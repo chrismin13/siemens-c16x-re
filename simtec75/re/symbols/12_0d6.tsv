@@ -1,0 +1,24 @@
+kind	addr	name	comment	confidence
+func	0d5d46	catstart_window_seg	task 0x0A (720 deg): ends the cold-start catalyst mode 0xFDC4.0 when timer bit 0xFDC4.13 is clear; clears it on MAP/MAF faults	high
+func	0d688a	catstart_lean_timer_cb	100 ms timer 6 (0xF630) expired: clear 0xFDC4.12, ends the lean cold-start fuel offset	high
+func	0d7558	obd_m09_vin	GAP fn (mode $09 InfoType 02): VIN, 17 bytes from RAM 0xC8A2, length 20	high
+func	0d7586	obd_m09_calid	GAP fn (mode $09 InfoType 04): CALID, 8 bytes program id 0x9004E + 8 bytes cal 0x70000, length 19	high
+func	0d87f4	eng_start_hook_empty	empty function (RETS), called from eng_state_machine at run-up	high
+func	0da22a	eng_fc_delay_cb	10 ms soft timer 18 (0xF614) callback: FD80.1 = overrun fuel-cut delay elapsed	high
+func	0db782	obd_clutch_edge_task	task 0x30 (10 ms): manual with clutch switch (FD74.6&.8 or cal 0x47F): FD82.5 = clutch release edge seen (FD40.7 1->0), FD82.4 = previous FD40.7	high
+func	0db7a6	obd_p0704_clutch_plaus	task 0x2F (1 s): P0704 (id 0x0A): FD82.6 latched when running at speed >= cal 0x449 (57 km/h); at the next standstill (FD76.10 clear) counter 0xCC0E += 1 (limit 16) unless a clutch release edge FD82.5 was seen (then 0 = passed); >= 16 -> failed; FD9E.10; not manual -> DTC cleared	high
+ram	0cc02	v_cut_ramp_mode	cylinder-cut ramp mode for 0bb0dc: 0 none, 1 ramp into fuel cut, 2 re-entry ramp after fuel cut (to idle/overrun), 3 re-entry on pedal	high
+ram	0cc03	v_cut_ramp_steps	cylinder-cut ramp steps left (4 at start; 4-x when a ramp is reversed)	high
+ram	0cc04	v_cut_ramp_hold	segments left on the current cut-ramp step (cal 0x72339 table + 8 = 8 segments), decremented per segment in 0d5812	high
+ram	0cc05	v_fc_exit_rpm32_ac	fuel-cut exit rpm/32 with A/C on, split map cal 0x77073(coolant, gear) (written by 0cf418)	high
+ram	0cc06	v_fc_exit_rpm32_noac	fuel-cut exit rpm/32 without A/C, split map cal 0x770F5(coolant, gear) (written by 0cf418)	high
+ram	0cc07	v_fc_entry_ofs32	fuel-cut entry margin rpm/32 above 0xCC08: step map 0x927D2(rpm/speed ratio 0xCBC4) = 9..12 (288..384 rpm); cal 0x265 after a very cold start	high
+ram	0cc08	v_fc_exit_rpm32	fuel-cut exit (resume) rpm/32 = 0xCC05 (A/C) or 0xCC06; cal 0x28F when both TPS failed (FD6A.8); entry needs rpm/32 >= 0xCC07+0xCC08	high
+ram	0cc09	v_idle_ovr_hyst	idle -> overrun rpm hysteresis above 0xE740 (cal 0x261/0x262/0x263 by trans mode; 255 rpm manual)	high
+ram	0fdc0	v_eng_trans_pulse	engine state transition pulses, cleared every segment task: .0 crank->part .1 part->crank .2 crank->idle .3 idle->crank .4 idle->part .5 part->idle .6 idle->overrun .7 overrun->idle .8 overrun->FC .9 FC->overrun .10 part->overrun .11 overrun->part .12 FC->idle .13 FC->part .14 ->crank .15 ->stop	high
+ram	0f630	v_tmr_catstart_lean	100 ms timer 6: lean cold-start offset, 0x7840E(start coolant) x odometer map 0x92816/0x9280E -> 0xFDC4.12 (100 s for 17.25 <= T < 39.75 C, else 0)	high
+ram	0f632	v_tmr_catstart_window	100 ms timer 7: cold-start catalyst mode, 0x78356(start coolant) x odometer map 0x92816/0x9280E -> 0xFDC4.13/.0 (100 s for 17.25 <= T < 39.75 C, else 0)	high
+ram	0cc0e	v_p0704_cnt	P0704 counter: standstills after >= 57 km/h without a clutch release edge (limit 16)	high
+cal	77073	m_fc_exit_rpm32_ac_data	split 2D u8 6x7 (A 70EF6 coolant, B 70EB3 gear): fuel-cut exit rpm/32 with A/C: 64 (2048) cold, 43-45 (1376-1440 rpm) at 80 C	high
+cal	770f5	m_fc_exit_rpm32_data	split 2D u8 6x7 (A 70EF6 coolant, B 70EB3 gear): fuel-cut exit rpm/32 without A/C: 156 (4992 rpm) at -30 C, 97 at -15, 69 at 0, 44-45 at 25, 39-41 at 50, 32-37 (1024-1184 rpm) at 80 C (gear 3-5: 32)	high
+cal	70449	c_p0704_min_speed	57 km/h: arms one P0704 count per drive	high

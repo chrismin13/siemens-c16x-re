@@ -1,0 +1,80 @@
+kind	addr	name	comment	confidence
+func	000180	sys_trapvec_60	not code in image: boot-block vector slot for software TRAP #0x60 (0x60*4=0x180); boot table jumps to mirror 0x90210+0x180 = JMPS 0x9DDE4. Called via TRAP from 0942c8	high
+func	00019c	sys_trapvec_67	not code in image: TRAP #0x67 vector slot (0x19C) -> mirror 0x903AC -> JMPS 0x9EAFA. TRAP from 0d6346	high
+func	0001a0	sys_trapvec_68	not code in image: TRAP #0x68 vector slot (0x1A0) -> mirror 0x903B0 -> JMPS 0x9F8AE. TRAP from 097fb8 (sync lost path)	high
+func	0001a4	sys_trapvec_69	not code in image: TRAP #0x69 vector slot (0x1A4) -> mirror 0x903B4 -> JMPS 0xA1668. TRAP from 097fb8 (sync lost path)	high
+func	09001f	sys_notcode_09001f	NOT CODE: inside the program CRC record at 0x90010 (range list). Bogus function, delete	high
+func	09099c	sys_notcode_09099c	NOT CODE: 0x9099C-0x90A5E = level-2 monitor map descriptors (e.g. 0x909DA, 0x909E6, 0x909F2, 0x909FA; data in cal 0x7E5EE-0x7E9BC), region 1 of the level-2 ROM-test table 0x901F0. Bogus function, delete	high
+func	090a5e	sys_notcode_090a5e	NOT CODE: end of level-2 ROM-test region 1 (0x90A5E), descriptor data. Bogus function, delete	high
+func	094000	io_adc_init	ADC init at power-up: 16 single conversions (ADCON 0x280|ch, busy-wait <=46 T1 ticks) into v_adc_res[], primes 8 external-mux channels (latch 0xA000 bits0-2) into v_adc_mux[], then sets PEC2 (src ADDAT, dst 0xF9AC), PECC2=0x2FF, ADCIC=0x7A, ADEIC=0x77	high
+func	094166	io_adc_stop	ADCON=0 twice, ADCIC=0 (ADC off; shutdown / flash entry table 0x90420)	high
+func	094174	io_adc_mux_step	10 ms (direct call from scheduler): store ADC ch0 (0xF9CA) as sample of current external-mux input v_adc_mux[v_adc_mux_idx], advance mux index 0..7 and write select bits0-2 of v_ext_latch to latch 0xA000 (each mux input sampled every 80 ms)	high
+func	094fe8	io_prior4	R4 = PRIOR(R12) & 0xF (index of highest set bit, helper for toggle requests)	high
+func	095bd6	io_prior4_b	duplicate of io_prior4 (PRIOR & 0xF)	high
+func	095bf4	io_cc10_capture_stop	CC10IC=0, CC10 mode off	high
+func	096538	sys_tick_init	start 1 ms base tick: CC26 compare on T8 (mode 5), CC26 = T1+0xBB, CC26IC=0x5B (ILVL 6); first divider v_tick_div5=9; ISR 0xA1AC8	high
+func	096558	sys_tick_stop	CC26IC off, CC26 mode 0	high
+func	096566	sys_timer_init	T1 and T8 stopped, both cleared, T1IC=0x74, T8IC=0x75, then both started at fcpu/128 (T1I=T8I=4, 5.333 us/tick at 24 MHz) -> T1 = free-running timestamp, T8 = tick/PWM time base	high
+func	096634	sys_time32_read	read 32-bit timestamp: T1 low word + overflow count F956 (overflow pending corrected via T1IC.IR); writes to [R12]=T1, [R12+2]=high	high
+func	096668	sys_scheduler	main loop: 3 FIFO run queues (Q1 0xCE13, Q2 0xCE53, Q3 0xCE93, 64 each), 5 ms tick fd96.13 from CC26 ISR, /2 10 ms (0xCED4, WDT service, 094174, 0dbaf4), /20 100 ms (0xCED5, CPU load), /200 1 s (0xF990); 4 software timer groups; event bits 0xFDF4; idle hook 0dbb10	high
+func	097918	sys_sched_div_init	init dividers: CED4=1, CED5=2, F990=1 (first 10 ms and 1 s slots on 1st tick, first 100 ms slot on 2nd)	high
+func	09792c	sys_task_nop	empty task 0x8E (100 ms, Q3)	high
+func	09792e	sys_stack_check	task 0x8F (1 s): counts untouched stack fill pattern -> v_sysstack_free (0xF988, from 0xF220, pattern 0x7D7F) and v_userstack_free (0xF98A, from 0xE012, pattern 0x7F7D)	high
+func	09796c	sys_main	C main, entered from boot block via entry table 0x90410[0]: stack fill patterns, HW init sequence, enable ints, wait KL15, warm/cold start check (E7F4/E7F6), start tick, sync to first tick, queue tasks 0x22 and 0x1B (app init), CC60=20, call sys_scheduler (never returns)	high
+func	097f1c	sys_stub_init	empty init hook (rets), called from main	high
+func	097f1e	sys_stub_shutdown	empty shutdown hook (rets), called from 097aea	high
+func	099376	can_isotp_send_fc	send ISO-TP flow control 0x30 00 02 (BS=0, STmin=2 ms, pad 0x55), id from 0x933B2, arm N_Cr timer F606=0x65	high
+func	0993c8	can_isotp_stmin_cb	5 ms soft-timer 0 callback (table 0x92DD8): queue task 0x48 (Q3)	high
+func	0993fa	can_isotp_send_cf	task 0x48: send next consecutive frame 0x2n (seq F407, data ptr F40C, remaining F3F8), re-arm STmin timer (F5EE) or N_Bs timer (F606)	high
+func	0994a2	can_isotp_timeout_cb	10 ms soft-timer 11 callback: queue task 0x4A (Q3)	high
+func	0994d4	can_isotp_timeout_task	task 0x4A: can_isotp_reset	high
+func	099592	can_hw_init	CAN controller init: CSR=0x074B (INIT+CCE), BTR=0x2701 = 500 kbit/s at 24 MHz, GMS/UGML/LGML=0xFFFF, UMLM 0xE0FF, message objects from table 0x933C2 (MCR 0x55A5/0x5595/0x5599), default data 0x93432	high
+ram	0fd96	v_sys_flags	bit13 5 ms tick (CC26 ISR every 5th 1 ms int), bit10/11/12 run-queue Q1/Q2/Q3 overflow, bit7 10 ms slot started (cleared by crk_sync_mgr), bit9 KL15 edge latch, bit6/14/15 set by CC26 ISR	high
+ram	0ce13	v_sched_q1	run queue 1 (highest priority), 64 task ids, FIFO	high
+ram	0ce0e	v_sched_q1_wr	Q1 write index (0..63)	high
+ram	0ce0d	v_sched_q1_rd	Q1 read index; on overflow the oldest entry is dropped and fd96.10 set	high
+ram	0ce53	v_sched_q2	run queue 2, 64 task ids	high
+ram	0ce10	v_sched_q2_wr	Q2 write index	high
+ram	0ce0f	v_sched_q2_rd	Q2 read index	high
+ram	0ce93	v_sched_q3	run queue 3 (lowest), 64 task ids	high
+ram	0ce12	v_sched_q3_wr	Q3 write index	high
+ram	0ce11	v_sched_q3_rd	Q3 read index	high
+ram	0ced3	v_tick_div5	CC26 ISR divider: 1 ms interrupt /5 -> fd96.13 (5 ms tick)	high
+ram	0ced4	v_sched_div10ms	scheduler divider /2 -> 10 ms slot	high
+ram	0ced5	v_sched_div100ms	scheduler divider /20 -> 100 ms slot	high
+ram	0f990	v_sched_div1s	scheduler divider /200 (word) -> 1 s slot	high
+ram	0f5ee	v_swtmr_5ms	one-shot soft timer group A (1 timer, decremented every 5 ms, callback table 0x92DD8). [0] ISO-TP STmin	high
+ram	0f5f0	v_swtmr_10ms	one-shot soft timers group B, 26 words (10 ms, callbacks 0x92DDC)	high
+ram	0f624	v_swtmr_100ms	one-shot soft timers group C, 35 words (100 ms, callbacks 0x92E44)	high
+ram	0f66a	v_swtmr_1s	one-shot soft timers group D, 10 words (1 s, callbacks 0x92ED0)	high
+ram	0f606	v_isotp_timer	= v_swtmr_10ms[11], ISO-TP N_Bs/N_Cr timeout (0x65 = 1.01 s)	high
+ram	0fdf4	v_sched_evt_pend	event-task request bits 15..5 -> table 0x93138 index 15-bit; run before any queue, highest bit first	high
+ram	0fdf6	v_sched_evt_enable	event enable mask (ISR does fdf8.n|=fdf4.n; fdf4.n=fdf6.n). main enables bits 13,12,11,7; io_pwm_init bit15	high
+ram	0fdf8	v_sched_evt_overrun	event overrun bits (event raised while still pending)	high
+ram	0f98c	v_sched_idle_cnt	idle loop counter (incremented each idle pass, cleared every 100 ms)	high
+ram	0f98e	v_cpu_load	CPU load per 100 ms = 65536 - idle_cnt*65536/21231 (0 idle .. 65535 busy)	high
+ram	0f984	v_tick_isr_cnt	CC26 1 ms interrupt counter (phase for 187/188 compare step)	high
+ram	0f988	v_sysstack_free	unused system stack bytes (high-water, from 0xF220 pattern 0x7D7F)	high
+ram	0f98a	v_userstack_free	unused user stack bytes (from 0xE012 pattern 0x7F7D)	high
+ram	0fdc6	v_app_flags	bit3 application init done (set at end of task 0x1B 0dcd76); gates most 10/100/1000 ms tasks	high
+ram	0f9ac	v_adc_res	ADC results 16 words written by PEC2 (auto-scan 15..0 started every 1 ms in CC26 ISR): ch15 at 0xF9AC .. ch0 at 0xF9CA, value&0x3FF, channel in bits 12..15	high
+ram	0f992	v_adc_mux	8 words: external analog mux inputs 0..7 read on ADC ch0, one per 10 ms	high
+ram	0ced6	v_adc_mux_idx	current external mux select 0..7	high
+ram	0f956	v_t1_ovf	T1 overflow count = high word of 32-bit timestamp	high
+ram	0f407	v_isotp_sn	consecutive-frame sequence number	high
+prog	90010	prog_crc_record	program CRC record: crc16 0xC160, n=6, ranges 0x90210-0x9FFF9, 0xA0000-0xAFFFD, 0xB0000-0xBFFFD, 0xC0000-0xCFFFF, 0xD0000-0xDFF0D, 0xE0000-0xE8001; marker 0x5AA5 at 0x90044	high
+prog	90113	prog_ecu_name	"SIMTEC75", 0x90120 word 0x0300 = SW 768, 0x90139 "20.05.2008" build date	high
+prog	901f0	prog_mon_rom_regions	4 (start,end) far-ptr pairs for the level-2 ROM test (09a9c2 / task 0x57 09aada): 0x9099C-0x90A5E, 0xA3000-0xA88B4 (lib + L2 monitor code), 0x73A00-0x73ADE, 0x7E5EE-0x7E9BC (cal)	high
+prog	90210	prog_vector_table	interrupt/trap vector mirror: entry for trap n at 0x90210+4n (JMPS). Reset -> 0x88050 (boot block). Not CRC-excluded (start of CRC range 1)	high
+prog	90410	prog_entry_table	far ptrs for the boot block: [0] 0x9796C sys_main, [1] 0xDFA10, [2] 0xDFA82, [3] 0xDFA84, [4] 0x94166 io_adc_stop, [5] 0x94000 io_adc_init, [6] 0xE0514, [7] 0x97ADA sys_hw_resume, [8] 0x97AEA sys_hw_shutdown, [9] 0x9A2BE, [10,11] 0xAFFFC, [12] 0x90052 prog id, [13] 0x90068; 0x9045C: cal 0x70000, 0x7004C, 0x7000C (cal CRC seed), 0x70010	high
+prog	92dd8	prog_swtmr_cb_5ms	soft-timer callback table group A (1 entry: 0993c8)	high
+prog	92ddc	prog_swtmr_cb_10ms	soft-timer callbacks group B (26 entries)	high
+prog	92e44	prog_swtmr_cb_100ms	soft-timer callbacks group C (35 entries)	high
+prog	92ed0	prog_swtmr_cb_1s	soft-timer callbacks group D (10 entries)	high
+prog	92ef8	prog_task_table	scheduler task table: task id 0..0x8F -> far code ptr (id*4)	high
+prog	93138	prog_event_table	event-task table: 11 entries, index = 15 - bit of v_sched_evt_pend	high
+prog	93722	prog_crc16_table	CRC-16/ARC table (poly 0xA001) used by sys_crc_check_a/b	high
+func	096594	sys_timer_stop	GAP (no callers found): T1/T8 run bits cleared (T01CON/T78CON high byte), T1IC=0, T8IC=0; counterpart of sys_timer_init	high
+ram	0f958	v_t8_ovf	T8 overflow counter (sys_isr_t8_ovf)	high
+ram	0e7f4	v_warmstart_sig	warm-start RAM signature: valid when [0xE7F4] == [0xE7F6] + 0x6393 (099a56); sys_main writes 0x56A9 / 0xF316 on a cold start	high
+ram	0e7f6	v_warmstart_sig_chk	check word of v_warmstart_sig (= sig - 0x6393)	high

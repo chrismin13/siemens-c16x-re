@@ -1,0 +1,29 @@
+kind	addr	name	comment	confidence
+func	0dcc36	nvm_app_restore_all	boot (from sys_main): find newest valid adaptive flash slot with id 0x92DCE (0e047e); valid+same id -> 0xE776/0xE778 = 0 and base 0xE76E = slot data; else masks 0xFFFF and base 0x4010 (all groups to defaults); then calls every nvm_load_* and owner init; ends with crk state 5, 0xCF29 = 0xAA, 0xE750 = boot status 0xF3A0 & 0x3F	high
+func	0de1be	nvm_load_cam_adapt	cam phaser adaptation (NOT fuel trims, those are 0dd670): v_cam_in/ex_hold_adapt (16 words each, +0x4EE/+0x50E), 0xD3EE..0xD3FA (+0x52E..+0x538), cam diag counters 0xC948..0xC94D (+0x53A..+0x53F); 0xE778.10 -> 0c0b46 (cam_nvm_adapt_clear)	high
+func	0df4d6	nvm_store_cam_adapt	write v_cam_in/ex_hold_adapt (+0x4EE/+0x50E), 0xD3EE..0xD3FA, 0xC948..0xC94D (+0x52E..+0x53F)	high
+func	0df7d4	nvm_store_all	called by nvm_blk_write after the slot header: base 0xE76E = new slot data; first re-inits every group whose bit is set in 0xE776/0xE778 (bit14 also obd_dtc_clear(0xFF), bit15 sets 0xFD4A.6), then calls every nvm_store_* and the owner writers (0d3ed0 config, 0b269a netcfg, 0b848a VIN, 0b3548 cruise, 0b83b4/0b866c/0b8558/0b86f4 DIDs, 0cc158, 0c3e9e, 0afb92)	high
+func	0dfa10	sys_reprog_enter	boot entry table [1] and $A5 03: if crank state 0xF3BE is 0 or 5 (engine stopped): 0xF3BC = 0, ADDRSEL2 = 0x402, sys_hw_shutdown (all outputs off); else 0xF3BC = 1 (refused, engine running)	high
+func	0dfa30	nvm_flash_write	write R15 bytes from RAM R14 to 32-bit flash address R13:R12 via boot-block service at [0x0020C] (args 0xF3A2..0xF3A8, key 0xC199=0x28); success 0xFD14.12, else sets 0xFD84.7 (write error)	high
+func	0dfa82	sys_boot_entry2_stub	boot entry table [2]: empty (RETS)	high
+func	0dfa84	sys_boot_entry3_stub	boot entry table [3]: empty (RETS)	high
+func	0dfd6c	sys_pwr_hook_state5_cyclic	crk_sync_mgr state 5 cyclic: empty	high
+func	0dfd78	sys_pwr_hook_kl15on_cyclic	crk_sync_mgr: KL15 on cyclic hook, empty	high
+func	0dfd7a	sys_pwr_hook_kl15off_cyclic	crk_sync_mgr: KL15 off cyclic hook, empty	high
+func	0dff00	lib_ldl_far	R11:R10 = 32-bit word at far address R5:R4 (EXTS)	high
+func	0e0022	nvm_blk_write	write the adaptive block into the next 2 KB slot of the two 8 KB flash sectors 0x4000/0x6000 (4 slots each, ring): header counter32 (+0), id[10] from R13:R12 (+4), data via nvm_store_all (+0x10, 0x55A bytes), CRC (+0x7E2, deliberately +2 on write error), length (+0x7DA), complemented counter (+0x7DC); erases the other sector when it becomes full; WDT 150 ms; R14 0x53AC selects key 0x96 else 0xAC	high
+func	0e047e	nvm_blk_find	scan both sectors (0e08fa), pick newest CRC-valid slot -> 0xF68E/0xF690 (data start); 0xFD84.4 found, .5 newest written slot was not valid (fell back), .6 id differs from R13:R12 (10 bytes)	high
+func	0e0514	nvm_reprog_save	boot entry table [6] (called by the boot loader on entry to programming): interrupts off, ADC off, nvm_blk_write with id from 0x9005C (NOT the normal 0x92DCE id) and key 0xAC53, 0xFD14.12 = !write error, sys_hw_resume	high
+ram	0e76e	v_nvm_blk_base	32-bit flash address (with 0xE770) of the active adaptive block data (slot + 0x10); 0x4010 default when no valid block	high
+ram	0e770	v_nvm_blk_base_hi	high word of v_nvm_blk_base	high
+ram	0e776	v_nvm_reset_mask_a	group reset mask (bit set = load defaults / re-init at next save): b0 knock, b1 0xE09C grp, b2 long-term fuel trims 0xF470, b3 0xD384 grp, b4 clutch marker, b5 cam ref, b7 throttle stops, b8 idle floor, b9 0xE3CE grp, b10 0xE114, b11 0xCB44, b12 CCP, b13 0xD6BC grp, b14 fault memory (DTC clear), b15 0xFD4A.6; 0xFFFF = no valid block	high
+ram	0e778	v_nvm_reset_mask_b	group reset mask word 2: b4 0xE52E, b9 0xE3D8/0xF5A2 grps, b10 cam phaser adaptation, b11 start adaptation; power-down sets both masks from cal 0x7011F..0x70122	high
+ram	0f67e	v_nvm_wr_counter	32-bit slot write counter (with 0xF680); highest counter found, +1 for the next write	high
+ram	0f68e	v_nvm_slot_ptr	newest valid slot (offset, with page 0xF690); +0x10 after nvm_blk_find = data start	high
+ram	0f690	v_nvm_slot_page	page of v_nvm_slot_ptr (1 = 0x4000..0x7FFF)	high
+ram	0cd0e	v_nvm_blk_id_buf	10-byte block id being written	high
+ram	0f3a2	v_flash_svc_args	4 words of arguments for the boot-block flash services (addr lo/hi, src, len)	high
+ram	0fd84	v_nvm_flags	b0 cal RAM mirror (memcfg), b3 CCP resume, b4 block found, b5 fell back to older slot, b6 id mismatch, b7 flash write error, b8 slot chosen, b9/b10 erase sector A/B, b11/b12 sector A marked 0x7C3E	high
+ram	0f3bc	v_reprog_refused	1 = reprogramming entry refused (engine running), 0 = hardware shut down for the boot loader	high
+cal	7011f	c_nvm_pwrdown_reset_mask	4 bytes 0x7011F..0x70122 -> 0xE776/0xE778 at power-down: adaptive groups re-initialised at every power-down save; 0 in all calibrations	high
+prog	9005c	prog_reprog_block_id	10 bytes '6577935656' used as block id by nvm_reprog_save; differs from prog_adapt_block_id, so the slot written on entry to programming never matches at the next start	high

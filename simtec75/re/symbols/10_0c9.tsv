@@ -1,0 +1,249 @@
+kind	addr	name	comment	confidence
+func	0c9e9c	lam_mon_peak_save	called by sys_pwr_hook_kl15_off: latches peak 0xF5CC into NVM byte 0xCAF7	high
+func	0ca062	lam_trim_mon_stop	called by eng_stop_init: clears 0xFDBC/0xF5C0..0xF5C6 and reports P0169 (0x75) pass if monitor ran	high
+func	0ca0c2	lam_trim_flags_clear	called by obd_mode04_clear: clears fuel-trim lean/rich latch flags 0xFD62.3..4	high
+func	0ca6b4	lam_o2_thresh_calc	called by sys_slot_dispatch: computes 90% (0xF592) and 10% (0xF594) O2 voltage thresholds between 0xF4D4 and 0xF4D2	high
+func	0ca6fa	lam_mon_counters_save	called by sys_pwr_hook_kl15_off: latches peak O2/cat monitor bytes 0xF5A2/F5A3/F58A/F58B into NVM 0xCAF9..0xCAFC	high
+func	0ca748	lam_htr_front_init	called by eng_crank_init: resets front O2 heater monitor state 0xE37E..0xE398	high
+func	0ca75e	lam_htr_rear_init	called by eng_crank_init: resets rear O2 heater monitor state 0xE38A..0xE396	high
+func	0caa68	air_p0068_heal	called by eng_stop_init: heals P0068 (fault 0x42) and updates 0xFDA6.2	high
+func	0caa76	air_p0068_clear_cb	gap function (t_fault_paths[0x42] clear callback): empty RETS	high
+func	0caa78	air_p0068_mon	task 0x41 (100 ms): MAF/MAP-throttle airflow plausibility monitor (0xE39A filtered to 0xE39C vs +/-22938) -> P0068 (fault 0x42)	high
+func	0cb6ce	obd_mode04_clear	called by diag_svc_04: clears DTCs (0xFF), fuel-trim flags (0ca0c2), and resets monitor states (0c6a56, 0c8da2)	high
+func	0cb6e6	obd_fuel_sys_status_a	called by 0c9408: returns OBD-II PID 0x03 fuel system status byte (1=OL, 2=CL, 4=OL-drive, 8=OL-fault)	high
+func	0cb752	sys_ols_diag_write	referenced by 0b8342: deserializes diagnostic write payload into Oil Life System RAM (inverse of 0cb83a)	high
+func	0cb83a	sys_ols_diag_read	gap function (table 0x9140C): serializes all Oil Life System counters/flags into diagnostic tx buffer [0xF422++]	high
+func	0cba82	sys_ols_task_1s	task 0x6D (1 s, gated by 0xFD74.14): GM/Opel Oil Life System (flexible service interval) updating days, revs, distance, fuel and temp penalties	high
+func	0cbf10	sys_ols_init	called by sys_app_init: zeroes 0xE418 and sets oil-life remaining 0xCB21 = 0xFF	high
+func	0cbf22	sys_ols_nvm_load	called by sys_app_init (id-independent): restores Oil Life System state from adaptive flash block +0xD4..+0xFF	high
+func	0cc158	sys_ols_nvm_store	called by nvm_store_all: writes Oil Life System state to adaptive flash block +0xD4..+0xFF	high
+func	0cc30e	sys_ols_reset_pct	called by sys_ols_task_1s: resets all Oil Life System remaining counters to param_1% of cal limits (0x7074E/6CE/56A/56C/558/556)	high
+func	0cc3be	sys_ols_calc_remaining	called by sys_ols_task_1s: computes remaining % of 6 oil-life criteria -> min % in 0xCB21 and limiting-factor mask in 0xCB30	high
+func	0cdcf6	diag_obd_fuel_sys_status	called by diag_pid_read: returns OBD-II PID 0x03 fuel system status byte (1=OL, 2=CL, 4=OL-drive, 8=OL-fault)	high
+func	0cdd32	diag_scale_ign_obd	called by diag_pid_read: converts internal spark byte to OBD scaling: (128-x)*95>>8	high
+func	0cdd5a	sens_pedal_init	called by sys_app_init: arms pedal diag timer 0xF602 and computes pedal 1/2 full-stroke (0xE442/0xE444) and kickdown (0xE446/0xE448) thresholds	high
+func	0cddb0	sens_pedal_task_10ms	task 0x3D (10 ms): reads dual pedal ADCs 0xF9BC/0xF9BA, applies hysteresis (cal 0x703F0=0), scales with deadzones (0x703F8/0x703F9) -> 0xCB37/0xCB38, calls 0cdf7e	high
+func	0cdf7e	sens_pedal_select	called by sens_pedal_task_10ms: selects pedal 1 (or min/good sensor in limp, capped 171, slew 26/10ms, 0 on brake) -> calls BOS -> writes v_pedal_pos	high
+func	0ce05a	sens_pedal_faults_heal	called by sys_pwr_hook_kl15_on: heals P2120/P2125 pedal sensor faults 0x39 and 0x3B	high
+func	0ce074	sens_pedal_clear_cb	gap function (t_fault_paths[0x39..0x3B] clear callback): clears 0xFD66.1 (both-pedal-fault) and 0xFD66.2 (correlation fault)	high
+func	0ce07a	sens_pedal_diag_swtmr	10 ms soft-timer 9 callback: reloads 0xF602 (cal 0x7033A=1) and queues task 0x40 (sens_pedal_diag) on Q2	high
+func	0ce0b4	sens_pedal_diag	task 0x40 (10 ms via timer 9): checks pedal 1/2 ADC range (0x39/0x3B P2120/P2125) and |P1-2*P2| vs map 0x92066 (0x3A); sets 0xFD66.1 if both failed	high
+func	0ce2a6	sys_egas_reset_latch_chk	called by nvm_app_restore_all: checks complement pair 0xE7EC/0xE7EE == 0xAF50 to preserve E-gas/L2 limp latch (0xFD66.4) across warm resets	high
+func	0ce2d6	sys_egas_reset_latch_clr	called by obd_dtc_clear/sys_pwr_hook_stall/kl15_off: clears warm-reset E-gas limp latch 0xFD66.4 and pair 0xE7EC/0xE7EE	high
+func	0ce2e8	sys_egas_reset_latch_task	task 0x5A (100 ms): while KL15 on, writes 0xAF50 into complement pair 0xE7EC/0xE7EE if dual-pedal/dual-TPS/L2-monitor fault active	high
+func	0ce612	sens_amb_temp_init	called by sys_app_init: initializes modeled ambient temp 0xCB45 = min(NVM 0xCB44, IAT, ECT); uses CAN ambient 0xC786 if valid	high
+func	0ce70e	tq_task_80_idle_tgt	task 0x80 (10 ms Q2): idle_load_timers, idle_target_rpm, 0c8390 (idle err), idle_tq_reserve	high
+func	0ce720	tq_task_81_demand	task 0x81 (10 ms Q2, Toggles 0xFD66.9!): odd 20ms: ac_switch_on_reserve/0c4cc8; even 20ms: idle_i_ctrl, tq_pedal_demand, cruise_maxsel, flare; 40ms alt: tq_max_calc / tq_mon_prelimit	high
+func	0ce772	tq_task_82_losses	task 0x82 (10 ms Q2): 0c8590, ac_torque_load, tq_alt_load, tq_loss_calc, tq_antistall_floor, fuel_inj_angle_task, cool_warmup_aux	high
+func	0ce790	tq_task_83_coord	task 0x83 (10 ms Q2): tq_actual_model, tq_loadchange_damping, tq_ign_path_filter, evap_idle_tq_reserve, ESP/MSR/TCU, tq_coordinator	high
+func	0ce7be	tq_task_84_ect_fc	task 0x84 (10 ms Q2): sens_ect_adc_filter (0cf70c), eng_fc_reinhibit_dec	high
+func	0ce7c8	tq_task_85_eff	task 0x85 (10 ms Q2): lam_cmd_calc, tq_ign_eff_calc	high
+func	0ce7d2	tq_task_86_actuators	task 0x86 (10 ms Q2): tq_antijerk_enable/antijerk, idle_pd_ctrl, tq_to_air_and_spark, tq_cyl_cut_request, thr_setpoint_task, ign_tq_req_grad	high
+func	0ce7f0	tq_task_87_actual	task 0x87 (10 ms Q2): tq_actual_calc	high
+func	0ce7f6	tq_task_88_ign	task 0x88 (10 ms Q2): can_rx_signed_offsets, ign_start_adv (cranking), ign_ofs_rpm_load, ign_task_spark_eff	high
+func	0ce80c	tq_task_89_adapt_100ms	task 0x89 (100 ms Q3): 0c680a, idle_adapt_enable, idle_tq_adapt, tq_loss_start_decay, tq_fan_load	high
+func	0ce822	tq_task_8a_limits_100ms	task 0x8A (100 ms Q3): cat_heat_torque_reserve, tq_gear_limit, eng_fc_fault_force, lam_enrich_hold, idle_reserve_adapt	high
+func	0ce838	tq_task_8b_slow_1s	task 0x8B (100 ms Q3, mod-10 counter 0xCB48 -> 1 s): step 0 tq_ign_opt_coolant_corr, step 1 obd_dtc_clear_by_cal	high
+func	0ce860	tq_task_8c_seg_knk_ign	task 0x8C (segment Q1): 0c1de4 (knock retard), ign_trans_retard	high
+func	0ce86a	tq_task_8d_seg_cut	task 0x8D (segment Q1): ign_start_adv (if cranking), tq_cyl_cut_eff	high
+func	0ce878	ign_init_all	called by sys_app_init: calls ign_adv/opt/tq_angle/cyl_angle/trans_retard_init	high
+func	0ce88e	tq_init_all	called by sys_app_init: calls 15 torque/lambda/ESP/TCU/loss init routines	high
+func	0ce8e8	cat_temp_init	called by sys_app_init: calls cat_dewpoint_reset and initializes exhaust/cat target temps 0xE456/0xE45E = cal 0x707A4 (100 degC)	high
+func	0ce8fa	cat_coldstart_cnt_clr	called by nvm_load_cc44: zeroes cold-start dew-point counter 0xCB4A	high
+func	0ce900	cat_coldstart_cnt_inc	called by eng_state_machine: increments cold-start dew-point counter 0xCB4A	high
+func	0ce906	cat_dewpoint_reset	called by cat_temp_init/eng_stop_init_a/eng_crank_init: resets exhaust energy integrator 0xE460..0xE464 and dew-point release flags 0xFD66.11..12	high
+func	0cee62	sens_temp_start_latch	called by sys_app_init: latches start ECT (0xCB57/0xCB54) and start ECT2 (0xCB5D/0xCB5B), sets sensor-ok bits 0xFD68 |= 0x745	high
+func	0cf6d4	sens_temp_startup_swtmr	100 ms soft-timer 8 callback: sets v_app_flags.9 (enables cold open-circuit check for IAT/ECT)	high
+func	0cf6d8	sens_ect_plaus_swtmr	100 ms soft-timer 18 callback: ECT plausibility timer expired -> reports P0115 (0x07) sym 4	high
+func	0cf6ea	sens_ect2_plaus_swtmr	100 ms soft-timer 19 callback: ECT2 plausibility timer expired -> reports P2182 (0x67) sym 4	high
+func	0cf6fe	sens_ect_plaus_tmr_clr	100 ms soft-timer 17 callback / called by sens_ect_task: clears ECT plausibility timers 0xF646/0xF648 and flags 0xFD68.0..1	high
+func	0cf70c	sens_ect_adc_filter	called by tq_task_84_ect_fc (10 ms): filters raw ECT ADC 0xF9B8 into 0xE47A with gain cal 0x7053E (=0xFFFF, unfiltered)	high
+func	0cf726	sens_temp_start_relatch	called by eng_stop_init_a: re-latches start ECT/IAT/ECT2 (0xCB56/57/54/51/5D/5B) on engine stop	high
+func	0cf754	sens_ect_diag_reset	called by eng_stop_init: clears ECT/ECT2 jump counters 0xCB62/0xCB64 and resets 0xFD68 plausibility bits	high
+func	0cfaea	thr_tps_clear_cb	gap function (t_fault_paths[0x3C..0x3D] clear callback): clears TPS fault flags 0xFD6A.8..11 and plausibility integrators 0xCB6C/0xE4A4..0xE4AA	high
+func	0cfb08	thr_tps_diag_init	called by thr_init: zeroes TPS plausibility counter 0xCB6C and integrators 0xE4A4..0xE4AA	high
+func	0cfb1e	thr_tps_diag_task	called by sys_call_group_5410 (10 ms): checks TPS1/TPS2 range (P0120 0x3C / P0220 0x3D), pair diff (0xFD6A.9), airflow plausibility vs 0x76EEE, sets 0xFD6A.8 if both failed	high
+ram	0c901	v_ols_cmd	Oil Life System command/reset byte (0xFE=disable, 0..100=reset to pct), NVM +0xE4	high
+ram	0ca61	v_knk_ect_scale	knock retard coolant-temp scale factor (map 0x92152, 141 cold / 179 warm, read by 0c1de4)	high
+ram	0caff	v_misf_cat_weight	catalyst-damaging misfire weight for current segment (0cb346)	high
+ram	0cb00	v_misf_cyl_mask	per-cylinder misfire detection bitmask for current segment (0cb126)	high
+ram	0cb01	v_misf_temp_fac	coolant-temp multiplier for misfire roughness threshold (0cac2e, 128=1.0)	high
+ram	0cb03	v_misf_start_skip	segment skip counter after startup/stall before misfire detection (0cab8a/0cab9e)	high
+ram	0cb04	v_misf_adapt_delay	100 ms re-enable delay counter for crank-wheel adaptation (0caca2/0cad46)	high
+ram	0cb05	v_misf_cyl_unfuelled	4-bit mask: bit set = the cylinder had an injection skipped or cut within its last 2 events (0caebe, countdown 0xCB06[cyl] = 2); misfire detection is off for that cylinder while set; crank-wheel adaptation needs all 4 set (0cad46) (2026-12-19, notes/19_inj_ign_outputs.md)	high
+ram	0cb0a	v_misf_cyl_injected	4-bit mask: bit set = that cylinder's last injection happened (copied from v_inj_evt_flags bits 0-3 per segment, 0cab9e) (2026-12-19, notes/19_inj_ign_outputs.md)	high
+ram	0cb0c	v_misf_cyl_idx	cylinder index 0..3 for current misfire segment (0cab9e)	high
+ram	0cb0d	v_misf_cyl_bit	1<<v_misf_cyl_idx mask for current misfire segment (0cab9e)	high
+ram	0cb12	v_misf_rough_road_hits	rough-road detection event counter (0cb38c)	high
+ram	0cb13	v_misf_rough_road_tmr	rough-road misfire-inhibit hold timer in 10 ms ticks (0cb38c)	high
+ram	0cb1b	v_ols_hist_bytes	Oil Life System 6-byte history/odometer snapshot (NVM +0xE5)	high
+ram	0cb21	v_ols_life_pct	Oil Life System remaining oil life (0..255, 0xFF=100%, 0cc3be)	high
+ram	0cb22	v_ols_diag_pcts	Oil Life System 8-byte per-criterion remaining % array (NVM +0xF2)	high
+ram	0cb30	v_ols_limit_mask	Oil Life System limiting-factor bitmask (0cc3be, NVM +0xFA)	high
+ram	0cb36	v_pedal_sel_raw	selected pedal sensor percentage before BOS/limp rate limit (0cdf7e)	high
+ram	0cb37	v_pedal1_pct	scaled pedal 1 position 0..255 after deadzones (0cddb0)	high
+ram	0cb38	v_pedal2_pct	scaled pedal 2 position 0..255 after deadzones (0cddb0)	high
+ram	0cb39	v_pedal_bos_delay_cnt	Brake-Override System activation delay counter in 10 ms ticks (0cde9c)	high
+ram	0cb3a	v_pedal_bos_step_cnt	Brake-Override System 100 ms ramp divider counter (0cde9c)	high
+ram	0cb3b	v_pedal_pre_bos	pedal position input to Brake-Override System (0cdf7e)	high
+ram	0cb3c	v_pedal_prev	previous-pass v_pedal_pos for BOS & limp slew limiting (0cdf7e)	high
+ram	0cb3d	v_starter_diag_cnt	starter relay open-load debounce counter (0ce1d8)	high
+ram	0cb42	v_starter_boot_tmr	cranking-reset starter hold timer in 10 ms ticks (0ce338/0ce35c)	high
+ram	0cb43	v_starter_pn_delay	P/N switch evaluation delay after KL15 on (0ce322/0ce35c)	high
+ram	0cb44	v_amb_temp	ambient air temperature (raw*0.75-48 degC; CAN 0xC786 if valid else 0xCB45; NVM +0x4C0)	high
+ram	0cb45	v_amb_temp_model	modeled ambient air temperature from IAT/ECT soak & driving (0ce612/0ce65c)	high
+ram	0cb46	v_amb_stop_cnt	ambient-temp low-speed inhibit counter in seconds (0ce65c)	high
+ram	0cb48	v_tq_task8b_div	mod-10 pass divider for task 0x8B (0ce838) -> 1 s rate	high
+ram	0cb4a	v_cat_coldstart_cnt	cold-start counter for O2 dew-point threshold scaling (0ce900/0ce92a)	high
+ram	0cb4b	v_cat_dew_fac_front	front O2 dew-point energy multiplier (default 0x80, 0ce906/0ce92a)	high
+ram	0cb4c	v_cat_dew_fac_rear	rear O2 dew-point energy multiplier (default 0x80, 0ce906/0ce92a)	high
+ram	0cb4e	v_iat_adc8	8-bit IAT ADC reading (0xF994>>2, 0cee90)	high
+ram	0cb4f	v_iat	intake air temperature (raw*0.75-48 degC, validated/fallback, 0cee90)	high
+ram	0cb50	v_iat_raw	unvalidated IAT temperature lookup from map 0x92162 (0cee90)	high
+ram	0cb51	v_iat_start	IAT latched at engine start/stop (0cf726)	high
+ram	0cb53	v_ect_raw	raw coolant temperature from ADC lookup (raw*0.75-48 degC, 0cef58)	high
+ram	0cb55	v_ect	validated coolant temperature (raw*0.75-48 degC; uses substitute 0xCB56 on P0115)	high
+ram	0cb56	v_ect_sub	modeled coolant temperature substitute used when ECT sensor fails (0cf76e)	high
+ram	0cb57	v_ect_start	coolant temperature latched at engine start (0cee62/0cf726)	high
+ram	0cb58	v_ect_rise_from_start	coolant temperature rise since start + 0x80 (0cef58)	high
+ram	0cb59	v_inj_ang_ect_weight	injection end-angle coolant correction weight (0cf418 case 3, all 0 in SA58300A)	high
+ram	0cb5a	v_ect2_raw	raw radiator-outlet coolant temp (ECT2, 0cef58)	high
+ram	0cb5c	v_ect2	validated radiator-outlet coolant temp (ECT2, 0cef58)	high
+ram	0cb5d	v_ect2_start	radiator-outlet coolant temp latched at start (0cee62/0cf726)	high
+ram	0cb60	v_temp_task_phase	mod-5 phase counter (0..4) for 100 ms task 0x1C (0cf418) -> 500 ms per phase	high
+ram	0cb65	v_fuel_lvl_scaled	current scaled fuel level for refueling detection (0cf86e/0cf8a6)	high
+ram	0cb66	v_fuel_lvl_saved	key-off saved scaled fuel level for start-enrichment adapt (NVM +0x553)	high
+ram	0cb6c	v_tps_plaus_cnt	TPS1/TPS2 airflow-plausibility integration counter in 10 ms ticks (0cfb1e)	high
+ram	0e37a	v_lam_mon_rpm_filt	filtered rpm for O2/cat steady-state monitor (0c9966)	high
+ram	0e37c	v_lam_mon_load_filt	filtered load for O2/cat steady-state monitor (0c9966)	high
+ram	0e37e	v_lam_htr_front_st	front O2 heater monitor state struct (0ca748/0ca774)	high
+ram	0e38a	v_lam_htr_rear_st	rear O2 heater monitor state struct (0ca75e/0ca8f0)	high
+ram	0e39a	v_air_p0068_err	instantaneous MAF/MAP-throttle airflow plausibility error (0caa78)	high
+ram	0e39c	v_air_p0068_err_filt	filtered airflow plausibility error compared against P0068 limits (0caa78)	high
+ram	0e3a2	v_misf_roughness	2nd-order crank-segment roughness value (0cb126)	high
+ram	0e3aa	v_misf_seg_period_corr	wheel-error-corrected 180 deg T5 segment period (0cb126)	high
+ram	0e3ca	v_misf_inhibit_tmr	misfire transient inhibit countdown timer in 10 ms ticks (0cac50/0caebe)	high
+ram	0e3ce	v_misf_adapt_rem	remaining crank-wheel adaptation countdown (0=learned, NVM +0x4B2)	high
+ram	0e3d0	v_misf_wheel_corr	4-cylinder crank-wheel 180 deg tooth-error adaptation array (NVM +0x4B4)	high
+ram	0e410	v_rough_road_filt	filtered wheel-speed jerk metric for rough-road detection (0cb38c)	high
+ram	0e412	v_rough_road_thr	speed-dependent rough-road detection threshold (0cb38c)	high
+ram	0e41a	v_ols_rem_fuel2	Oil Life System remaining fuel criterion 2 (NVM +0xE2)	high
+ram	0e41c	v_ols_rem_fuel1	Oil Life System remaining fuel criterion 1 (NVM +0xEC)	high
+ram	0e426	v_ols_rem_dist	Oil Life System remaining distance criterion (NVM +0xF0)	high
+ram	0e42e	v_ols_rem_days	Oil Life System remaining days criterion (NVM +0xD6)	high
+ram	0e43e	v_pedal1_adc	raw 10-bit pedal 1 ADC from 0xF9BC (0cddb0)	high
+ram	0e440	v_pedal2_adc	raw 10-bit pedal 2 ADC from 0xF9BA (0cddb0)	high
+ram	0e442	v_pedal1_full_adc	pedal 1 full-stroke ADC ceiling = max*4 - top_dead (707, 0cdd5a)	high
+ram	0e444	v_pedal2_full_adc	pedal 2 full-stroke ADC ceiling = max*4 - top_dead (352, 0cdd5a)	high
+ram	0e446	v_pedal1_kd_adc	pedal 1 kickdown threshold ADC (818, 0cdd5a)	high
+ram	0e448	v_pedal2_kd_adc	pedal 2 kickdown threshold ADC (406, 0cdd5a)	high
+ram	0e44a	v_pedal1_adc_hyst	hysteresis-latched pedal 1 ADC (0cddb0)	high
+ram	0e44c	v_pedal2_adc_hyst	hysteresis-latched pedal 2 ADC (0cddb0)	high
+ram	0e44e	v_starter_crank_tmr	active starter cranking duration in 10 ms ticks (0ce35c)	high
+ram	0e450	v_starter_delay_tmr	starter actuation delay timer from map 0x9206E (0ce35c)	high
+ram	0e456	v_exh_temp_target	modeled steady-state exhaust gas temperature target (degC*16, 0ce92a)	high
+ram	0e45c	v_cat_temp_scaled	scaled catalyst temperature = 4*v_cat_temp + 0x842 (0ce92a; read by O2/cat monitors)	high
+ram	0e45e	v_cat_temp_target	modeled steady-state catalyst temperature target = exh + exotherm (degC*16, 0ce92a)	high
+ram	0e462	v_cat_dew_energy_lo	32-bit exhaust heat energy integrator low word for O2 dew-point release (0ce92a)	high
+ram	0e464	v_cat_dew_energy_hi	32-bit exhaust heat energy integrator high word (0ce92a)	high
+ram	0e46a	v_cat_amb_temp_ofs	ambient-temp offset applied to exhaust temperature target (0ced34)	high
+ram	0e46c	v_ect_adc	filtered 10-bit ECT ADC reading used by sens_ect_task (0cef58)	high
+ram	0e46e	v_ect_q2	10-bit (0.25-unit) validated coolant temperature = v_ect<<2 (0cef58)	high
+ram	0e47a	v_ect_adc_filt	10 ms filtered ECT ADC from 0xF9B8 (0cf70c)	high
+ram	0e47c	v_ect2_adc	raw 10-bit radiator-outlet ECT2 ADC from 0xF9B6 (0cef58)	high
+ram	0e482	v_ect2_q2	10-bit validated radiator-outlet coolant temperature = v_ect2<<2 (0cef58)	high
+ram	0e484	v_start_adapt_segs	crank/start segment counter for start-enrichment adaptation (0cf8a6)	high
+ram	0e486	v_start_adapt_period	scaled segment period for start-enrichment adaptation (0cf8a6)	high
+ram	0e4a0	v_tps1_air_model	modeled air mass from TPS1 & rpm via map 0x76EEE (0cfb1e)	high
+ram	0e4a2	v_tps2_air_model	modeled air mass from TPS2 & rpm via map 0x76EEE (0cfb1e)	high
+ram	0e4a4	v_tps1_plaus_sum	integrated TPS1 vs measured air-mass plausibility error (0cfb1e)	high
+ram	0e4a6	v_tps2_plaus_sum	integrated TPS2 vs measured air-mass plausibility error (0cfb1e)	high
+ram	0e4a8	v_tps1_plaus_filt	filtered |TPS1 air error| used when TPS2 is faulted (0cfb1e)	high
+ram	0e4aa	v_tps2_plaus_filt	filtered |TPS2 air error| used when TPS1 is faulted (0cfb1e)	high
+ram	0e6f8	v_film_skip_fac	wall-film factor for a skipped injection (16384 = 1.0; 0.50 warm, 1.12 cold): F6C4 = base fuel x this, taken from the cylinder's film state on its first skipped event (0d655a) (2026-12-19, notes/19_inj_ign_outputs.md)	high
+ram	0e6fa	v_film_resume_fac	wall-film factor for resuming injection (16384 = 1.0; 0.10 warm, 1.88 cold): F6C6 = base fuel x this, added to the first injection after skips (0d655a) (2026-12-19, notes/19_inj_ign_outputs.md)	high
+ram	0e7ec	v_egas_reset_latch	complement-protected E-gas/L2 limp warm-reset latch (0xAF50=latched, 0ce2a6/0ce2e8)	high
+ram	0e7ee	v_egas_reset_latch_chk	complement word for v_egas_reset_latch (0ce2a6/0ce2e8)	high
+ram	0fd64	v_misf_ols_ped_flags	flag word: b0 wheel adapted, b2 misf inhibit, b4 rough road, b7-8 OLS service due, b14-15 pedal kickdown	high
+ram	0fd66	v_ped_start_cat_flags	flag word: b0 BOS latch, b1 dual-pedal fail, b2 ped corr, b4 warm-reset limp, b5 starter on, b9-10 task81 toggle, b11-12 O2 dewpoint	high
+ram	0fd68	v_temp_flags	flag word: b0-7 ECT diag/warm/plaus, b8-13 ECT2 diag/plaus, b14 ECT failed, b15 start-adapt inhibit	high
+ram	0fd6a	v_tps_start_flags	flag word: b2-3 fuel-lvl adapt, b4 TPS stops learned, b8 dual-TPS fail, b9 TPS diff, b10-12 TPS plaus	high
+map	91fa8	m_rough_road_thr	1D u16(u8 speed): rough-road jerk threshold (data 0x7E49C, 0cb38c)	high
+map	92040	m_ols_temp_penalty	1D u8(u8 oil_temp): Oil Life System oil-temp degradation factor (data 0x75CFE, 0cba82)	high
+map	92076	m_ecu_temp_ntc	1D u8(u16 adc): ECU/soak NTC sensor curve 251..11 (data 0x77C50, 0ce8cc)	high
+map	9207e	m_cat_dew_ign_fac	2D u8(u16 ign_eff, u16 air): exhaust dew-point energy weight (data 0x76DC0, 0ce92a)	high
+map	9208a	m_cat_dew_thr_front	2D u16(u8 start_ect, u8 iat): front O2 dew-point energy threshold (data 0x7C8FC, 0ce92a)	high
+map	92096	m_cat_dew_start_mul	1D step u8(u8 coldstarts): cold-start count multiplier for O2 dew-point (data 0x74C3D, 0ce92a)	high
+map	920b2	m_exh_temp_lam_fac	1D u16(u16 lam): exhaust temp lambda correction factor (data 0x7AB60, 0ce92a)	high
+map	920ba	m_exh_temp_cylcut_w	1D step u8(u8 cuts): exhaust temp weighting by cut cylinders (data 0x74C57, 0ce92a)	high
+map	920c2	m_exh_temp_cut_cool	1D u16(u16 air): cold-air exhaust temp term during cylinder cuts (data 0x78544, 0ce92a)	high
+map	920ca	m_exh_temp_spd_fac	1D u8(u8 speed): vehicle speed cooling factor on exhaust temp (data 0x76056, 0ce92a)	high
+map	920d2	m_exh_temp_tau_up	2D step u16(u16 lam, u16 air): exhaust temp heating filter constant (data 0x7822A, 0ce92a)	high
+map	920de	m_exh_temp_tau_dn	2D step u16(u16 lam, u16 air): exhaust temp cooling filter constant (data 0x7819A, 0ce92a)	high
+map	920ea	m_cat_dew_thr_rear	2D u16(u8 start_ect, u8 iat): rear O2 dew-point energy threshold (data 0x7C89C, 0ce92a)	high
+map	920f6	m_cat_exotherm	2D u16(u16 lam, u16 air): catalyst exothermic delta-T 50..150 degC*16 (data 0x784F0, 0ce92a)	high
+map	92102	m_cat_temp_tau_up	2D step u16(u16 lam, u16 air): catalyst temp heating filter constant (data 0x781FA, 0ce92a)	high
+map	9210e	m_cat_temp_tau_dn	2D step u16(u16 lam, u16 air): catalyst temp cooling filter constant (data 0x781CA, 0ce92a)	high
+map	9211a	m_ect_ntc	1D u16(u16 adc): engine coolant sensor NTC linearization curve (data 0x7D704, 0ced5a/0cef58)	high
+map	92122	m_ect_sub_step	1D u8(u16 air): substitute coolant temp step per 10s vs air mass (data 0x77C4C, 0cf76e)	high
+map	92132	m_ect2_jump_thr	1D u8(u8 ect2): max allowed single-step ECT2 jump before plausibility fault (data 0x77BEE, 0cef58)	high
+map	92142	m_ect_jump_thr	1D u8(u8 ect): max allowed single-step ECT jump (13/9 counts) before P0115 sym 4 (data 0x77C02, 0cef58)	high
+map	92152	m_knk_ect_scale	1D u8(u8 ect): knock retard coolant scale 141 (<0C) / 179 (>=20C) (data 0x75C8C, 0cf418)	high
+map	9215a	m_runup_rpm32	1D u8(u8 ect): engine run-up exit rpm/32 (800/800/800/768 rpm, data 0x77177, 0cf418)	high
+map	9216a	m_fuel_afterstart_b	2D u8(u8 ect, u8 start_ect): after-start factor 0xCBE4 when tq_ctrl_flags.11=1 (data 0x78040, 0cf418)	high
+map	92182	m_fuel_warmup_w	1D u8(u8 ect): warmup fuel correction weight 0xCBE3 (data 0x75E85, 0cf418)	high
+map	9218a	m_inj_ang_ect_w	1D u8(u8 ect): injection end-angle coolant weight 0xCB59 (all 0, data 0x73349, 0cf418)	high
+map	921b8	m_tps_plaus_max_pos	1D u16(u8 rpm32): max throttle angle for TPS airflow plausibility check (data 0x7D96A, 0cfb1e)	high
+cal	70125	c_p0068_filt	u8=13: low-pass filter gain for P0068 airflow plausibility error (0caa78)	high
+cal	70153	c_ect_jump_cnt	u8=6: consecutive ECT jump samples before P0115 sym 4 (0cef58)	high
+cal	70276	c_p0068_rpm_max	u8=188 (*32=6016 rpm): upper rpm limit for P0068 monitor (0caa78)	high
+cal	7028b	c_p0068_rpm_min	u8=47 (*32=1504 rpm): lower rpm limit for P0068 monitor (0caa78)	high
+cal	70299	c_misf_adapt_rpm_hi	u8=125 (*32=4000 rpm): upper rpm bound for crank-wheel adaptation (0cad46)	high
+cal	7029a	c_misf_adapt_rpm_lo	u8=59 (*32=1888 rpm): lower rpm bound for crank-wheel adaptation (0cad46)	high
+cal	7029d	c_runup_rpm32_camflt	u8=24 (*32=768 rpm): run-up exit rpm when cam fault active (0cf418)	high
+cal	702b8	c_ped_limp_slew	u8=26/10ms: pedal limp-home ramp-up slew limit (0cdf7e)	high
+cal	702bb	c_ped_limp_cap	u8=171 (67.1%): pedal limp-home maximum position cap (0cdf7e)	high
+cal	7033a	c_ped_diag_period	u8=1 (10 ms): pedal sensor diagnostic task 0x40 period (0cdd5a/0ce07a)	high
+cal	70347	c_tps_plaus_cnt	u8=40 (400 ms): TPS1/TPS2 airflow plausibility integration window (0cfb1e)	high
+cal	70356	c_amb_iat_ofs	u8=5 (3.75 degC): offset subtracted from IAT when updating modeled ambient temp (0ce65c)	high
+cal	70366	c_iat_cold_ect_thr	u8=91 (20.25 degC): ECT threshold selecting cold vs warm IAT default (0cee90)	high
+cal	7037f	c_ect_warm_thr	u8=91 (20.25 degC): ECT threshold latching warm flag 0xFD68.3 (0cf418)	high
+cal	70396	c_ect_default_init	u8=77 (9.75 degC): default ECT if both ECT and IAT fail at init (0ced5a)	high
+cal	70398	c_ect_sub_max	u8=211 (110.25 degC): upper cap of modeled coolant substitute 0xCB56 (0cf76e)	high
+cal	703af	c_iat_max	u8=231 (125.25 degC): IAT upper range limit for P0110 (0cee90)	high
+cal	703b5	c_iat_min	u8=12 (-39 degC): IAT lower range limit for P0110 (0cee90)	high
+cal	703ba	c_iat_def_cold	u8=51 (-9.75 degC): IAT substitute on P0110 when ECT < 20.25 degC (0cee90)	high
+cal	703bb	c_iat_def_warm	u8=111 (35.25 degC): IAT substitute on P0110 when ECT >= 20.25 degC (0cee90)	high
+cal	703d9	c_tps_diff_thr	u8=255 (*4=1020): TPS1 vs TPS2 diff threshold setting 0xFD6A.9 (0cfb1e)	high
+cal	703f0	c_ped_hyst_adc	u8=0: pedal ADC hysteresis deadband (disabled in SA58300A, 0cddb0)	high
+cal	703f1	c_ped1_max_u8	u8=230 (*4=920 ADC = 4.49 V): pedal 1 max ADC reference (0cdd5a/0ce0b4)	high
+cal	703f2	c_ped2_max_u8	u8=115 (*4=460 ADC = 2.25 V): pedal 2 max ADC reference (0cdd5a/0ce0b4)	high
+cal	703f3	c_ped_diag_tol	u8=20 (*4=80 ADC): pedal 1/2 out-of-range fault tolerance margin (0ce0b4)	high
+cal	703f4	c_ped1_min_u8	u8=52 (*4=208 ADC = 1.02 V): pedal 1 min ADC reference (0cddb0/0ce0b4)	high
+cal	703f5	c_ped2_min_u8	u8=26 (*4=104 ADC = 0.51 V): pedal 2 min ADC reference (0cddb0/0ce0b4)	high
+cal	703f6	c_ped1_top_dead	u8=213 ADC: pedal 1 top deadband subtracted from 920 -> full=707 (0cdd5a)	high
+cal	703f7	c_ped2_top_dead	u8=108 ADC: pedal 2 top deadband subtracted from 460 -> full=352 (0cdd5a)	high
+cal	703f8	c_ped1_bot_dead	u8=27 ADC (0.132 V): pedal 1 bottom deadzone added to 208 -> zero=235 (0cddb0)	high
+cal	703f9	c_ped2_bot_dead	u8=25 ADC (0.122 V): pedal 2 bottom deadzone added to 104 -> zero=129 (0cddb0)	high
+cal	703fa	c_ped1_kd_ofs	u8=51 (*2=102 ADC): pedal 1 kickdown offset below 920 -> 818 ADC (0cdd5a)	high
+cal	703fb	c_ped2_kd_ofs	u8=27 (*2=54 ADC): pedal 2 kickdown offset below 460 -> 406 ADC (0cdd5a)	high
+cal	70405	c_tps_tol	u8=32 (*2=64 ADC): TPS1/TPS2 out-of-range fault tolerance margin (0cfb1e)	high
+cal	70459	c_amb_spd_thr	u8=45 km/h: minimum speed for ambient-temp IAT update (0ce65c)	high
+cal	704bd	c_ped_bos_enable	u8=1: Brake-Override System enable during normal operation (0cdf7e)	high
+cal	704be	c_ped_bos_limp_en	u8=0: 0 = immediate pedal=0 on brake during pedal limp (0cdf7e)	high
+cal	7053e	c_ect_adc_filt	u16=65535 (0xFFFF): ECT ADC 10 ms filter gain (no filtering, 0cf70c)	high
+cal	70764	c_amb_drive_time	u16=240 s: driving duration above 45 km/h to update ambient temp (0ce65c)	high
+cal	707a4	c_cat_init_temp	u16=1600 (100 degC*16): initial exhaust/cat model temperature (0ce8e8/0ce92a)	high
+cal	707e2	c_tps_plaus_filt	u16=13: filter gain for single-TPS airflow plausibility (0cfb1e)	high
+cal	707e4	c_tps_plaus_sum_lim	u16=30720: integrated TPS airflow plausibility fault limit (0cfb1e)	high
+cal	707e6	c_tps_plaus_filt_lim	u16=256: filtered single-TPS airflow plausibility fault limit (0cfb1e)	high
+cal	7081e	c_ect2_adc_max	u16=1014: ECT2 ADC open-circuit limit (P2182, 0ced5a/0cef58)	high
+cal	70820	c_ect2_adc_min	u16=46: ECT2 ADC short-to-gnd limit (P2182, 0ced5a/0cef58)	high
+cal	70822	c_ect_adc_max	u16=1014: ECT ADC open-circuit limit (P0115, 0ced5a/0cef58)	high
+cal	70824	c_ect_adc_min	u16=46: ECT ADC short-to-gnd limit (P0115, 0ced5a/0cef58)	high
+cal	7082a	c_tps1_max	u16=922: TPS1 upper range limit (P0120, 0cfb1e)	high
+cal	7082c	c_tps2_min	u16=103: TPS2 lower range limit (P0220, 0cfb1e)	high
+cal	708d6	c_p0068_lim_hi	s16=22938: P0068 airflow plausibility upper limit (0caa78)	high
+cal	708da	c_p0068_lim_lo	s16=-22938: P0068 airflow plausibility lower limit (0caa78)	high
+cal	7841e	m_film_skip_fac_data	1D step u16 (ect axis 0x70E92, raw*0.75-48 degC): wall-film skip factor 18350 (-30 C) .. 8192 (>= 82 C) (2026-12-19, notes/19_inj_ign_outputs.md)	high
+cal	7842e	m_film_resume_fac_data	1D step u16 (ect axis 0x70E92): wall-film resume factor 30828 (-30 C) .. 1638 (>= 82 C) (2026-12-19, notes/19_inj_ign_outputs.md)	high

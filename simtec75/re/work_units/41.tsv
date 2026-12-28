@@ -1,0 +1,60 @@
+c_can380_err_max	count	X	can_rx_380 0b0eac
+c_cam_duty_return	%	X*100/256	drive level /256, cam_pwm_tables_upd 0c0924
+c_cam_duty_away	%	X*100/256	drive level /256, cam_pwm_tables_upd 0c0924
+c_cam_in_duty_away	%	X*100/256	drive level /256, cam_pwm_tables_upd 0c0924
+c_cam_in_duty_return	%	X*100/256	drive level /256, cam_pwm_tables_upd 0c0924
+c_cru_ignore_can_flt	flag	X	can_rx_380 0b0eea
+c_sport_force_en	flag	X	can_rx_381 0b0f80
+c_ac_can_load_max	Nm	X/32	capped value 0xD14A goes negated into v_ac_torque 0xE5F6 (1/32 Nm), 0d2296
+c_cam_hold_duty_ofs	%	X*100/256	movbs, <<8 into the Q16 hold duty, 0c0332
+c_cam_react_move_min	°CA	X*0.375	compared with cam movement in counts, 0aa7be
+c_cam_ex_mon_win_hi	°CA	X*6	crank tooth number, 6 deg per tooth, cam_ex_monitor 0b32d2
+c_cam_ex_mon_win_lo	°CA	X*6	crank tooth number, 6 deg per tooth, cam_ex_monitor 0b32d2
+c_cam_ex_mon_edge_a	°CA	X*6	crank tooth number, 6 deg per tooth, cam_ex_monitor 0b32d2
+c_cam_ex_mon_edge_b	°CA	X*6	crank tooth number, 6 deg per tooth, cam_ex_monitor 0b32d2
+c_cam_in_mon_win_hi	°CA	X*6	crank tooth number, 6 deg per tooth, cam_in_monitor 0b3198
+c_cam_in_mon_win_lo	°CA	X*6	crank tooth number, 6 deg per tooth, cam_in_monitor 0b3198
+c_cam_in_mon_edge_a	°CA	X*6	crank tooth number, 6 deg per tooth, cam_in_monitor 0b3198
+c_cam_in_mon_edge_b	°CA	X*6	crank tooth number, 6 deg per tooth, cam_in_monitor 0b3198
+c_cam_err_deadband	°CA	X*0.75	abs(position - position 2 edges ago)/2 in 0.375 deg counts, 0bcc9e
+c_cam_diag_pass_move	factor	X*4/256	tolerance x X*4/256, 0beaf2
+c_cam_sol_diag_hi	%	X*100/256	compared with the duty high byte D4C6/D5FA, 0be6ee
+c_cam_sol_diag_lo	%	X*100/256	compared with the duty high byte D4C6/D5FA, 0be6ee
+m_cam_pwm_duty_comp	%	X*100/65536	Q16 duty, 0c02a2
+m_cam_adapt_gain	%	X*100/65536	added to the Q16 hold duty correction, 0bc4b0
+m_cam_adapt_slow_add	%	(X-32768)*100/65536	signed offset on the Q16 hold duty correction, 0bc4b0
+c_cam_ex_slew_ret_ofs	°CA	X*0.375/256	added per crank turn to the slew limit toward park, 0c14b2
+c_cam_in_slew_ret_ofs	°CA	X*0.375/256	added per crank turn to the slew limit toward park, 0c13f4
+c_cam_park_seat_thr	ms	X*0.0053333	T1 ticks of 5.333 us; longer pulses use the voltage-scaled drive level, 0be42e
+c_cam_ex_dpid_ofs	°CA	X*0.375	cam position counts, 0bf906
+c_cam_in_dpid_ofs	°CA	X*0.375	cam position counts, 0bf906
+c_cam_ex_edge_ofs	°CA	X*0.375	cam position counts
+c_cam_in_edge_ofs	°CA	X*0.375	cam position counts
+c_cam_ex_tgt_ofs_cal	°CA	X*0.375	subtracted from the exhaust target in counts, 0c1a36
+c_cam_in_tgt_ofs_cal	°CA	X*0.375	added to the intake target in counts, 0c19e2
+ax_cam_err_8	°CA	X*0.375	cam position error in counts, 0bdfb2
+m_cam_ovr_ramp_step	°CA	X*0.375	target counts per crank turn
+m_cam_unstick_dur	passes	X	crank turns, scaled by 0x7017C../128, 0c110e
+m_cam_dither_cycles	count	X	number of shake cycles, by number of failed tracking checks (+0xDA), 0c036a
+m_cam_catheat_scale	factor	X/256	multiplies the cat-heat part-load offset
+m_cam_ex_ctrl_oil_fac	%	(X-128)*100/32	share of the _hi map against the _lo map, 0be01e
+m_cam_in_ctrl_oil_fac	%	(X-128)*100/32	share of the _hi map against the _lo map, 0be01e
+m_cam_dither_per	events	X	half period of the shaking in cam edge passes, 0c036a
+m_cam_ex_park_duty_ofs	ms	X*0.624	extra valve pulse length near park, cam_pos_ctrl 0bd52a
+m_cam_in_park_duty_ofs	ms	X*0.624	extra valve pulse length near park, cam_pos_ctrl 0bd52a
+m_cam_ex_ctrl_pos_hi	ms	X*0.624	valve pulse length for a position error, cam_pos_ctrl 0bd52a
+m_cam_ex_ctrl_pos_lo	ms	X*0.624	valve pulse length for a position error, cam_pos_ctrl 0bd52a
+m_cam_ex_ctrl_neg_hi	ms	X*0.624	valve pulse length for a position error, cam_pos_ctrl 0bd52a
+m_cam_ex_ctrl_neg_lo	ms	X*0.624	valve pulse length for a position error, cam_pos_ctrl 0bd52a
+m_cam_in_ctrl_pos_hi	ms	X*0.624	valve pulse length for a position error, cam_pos_ctrl 0bd52a
+m_cam_in_ctrl_pos_lo	ms	X*0.624	valve pulse length for a position error, cam_pos_ctrl 0bd52a
+m_cam_in_ctrl_neg_hi	ms	X*0.624	valve pulse length for a position error, cam_pos_ctrl 0bd52a
+m_cam_in_ctrl_neg_lo	ms	X*0.624	valve pulse length for a position error, cam_pos_ctrl 0bd52a
+m_cam_park_dwell_lim	passes	X	crank turns, scaled by 0xC952/256
+m_cam_learn_samples	passes	X	minimum samples for learning, and passes near park before tracking is judged
+m_cam_ex_tau_a	ms	X*0.026	time per 1 deg crank of cam travel, cam_pos_ctrl 0bdb66/0bdb82
+m_cam_ex_tau_b	ms	X*0.026	time per 1 deg crank of cam travel, cam_pos_ctrl 0bdb66/0bdb82
+m_cam_in_tau_a	ms	X*0.026	time per 1 deg crank of cam travel, cam_pos_ctrl 0bdb66/0bdb82
+m_cam_in_tau_b	ms	X*0.026	time per 1 deg crank of cam travel, cam_pos_ctrl 0bdb66/0bdb82
+ax_cat_dew_ect	°C	X*0.75-48	v_ect_start, 0ce92a
+ax_cat_exotherm_fa	factor	X/1024	lambda, 1024 = 1.0, 0ce92a

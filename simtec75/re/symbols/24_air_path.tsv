@@ -1,0 +1,271 @@
+kind	addr	name	comment	confidence
+func	0c47fa	air_pulsation_detect	intake pulsation flag FD54.3 from MAF ripple D6D4. Threshold curve 71CA0 is flat 65535 in SA58300A, so the flag can never set (and the MAF is not fitted)	high
+func	0c493a	air_model_init	seeds ambient, manifold and lag pressures from NVM baro D74E, clears PI terms, manifold const D74C=0x1190, first charge D6EA from 7015E and IAT	high
+func	0c4a38	air_model_seg_task	each half rev: MAF/MAP errors, baro adapt, baro PI, VE, area PI, psi, manifold ODE, cylinder charge; then lagged MAP D736 and predicted charge D6DE (torque estimate and spark load input), filtered D6EC	high
+func	0c4cf2	air_path_adapt_1s	1 s: IAT density D6F4; moves the filtered area-PI integral into NVM additive D752 (544-1216 rpm, ratio < 0.43) or multiplier D754 (3008-4992 rpm, ratio 0.48-0.55)	high
+func	0c4df8	air_pi_filter_10ms	PT1 of the two PI integrals for the inverse model (D70C->D70E k=70123/256, D6FA->D6FC k=70126/256). With FDA6.2 set a positive integral is frozen at the last D71E	high
+func	0c4eb4	air_path_pi_ctrl	throttle area PI from MAP (or MAF) error: D6F6=P+I; effective area D718 = E092*(1+D6F6+k(ratio)*D754)+D752 (Q15). Off for the first 706EE (3 s) of running	high
+func	0c5008	air_baro_pi_ctrl	ambient pressure PI (active while FD54.9, ratio above 706A6): D708 = D706 + P + I	high
+func	0c5144	air_baro_adapt	learns NVM ambient D74E: low ratio from throttle area vs flow (after 180 passes, step +7/-2, deadband 181), high ratio from the baro PI integral, or lambda trim E74C with no air sensor; clamp 7050E..7050C	high
+func	0c5480	air_manifold_pres_step	filling/emptying step: D74C = (IAT+300)*706CA*128 / V, V from four maps by idle/part and pressure rising/falling; trapezoidal pressure update D702, ratio D6FE	high
+func	0c577a	air_charge_to_throttle	inverse model: charge E50A*rpm -> flow -> manifold pressure -> pressure ratio -> area, PT1 (73147), minus adaptation, /(1+PI), map 71FFE -> angle D75A; blend to 720BE above 97% of max charge	high
+func	0c5a26	air_ve_and_sensor_mgr	upstream pressure E098, VE sub-models, throttle area E092 (91EA8), max charge E0A8, relative load E0A6, MAF/MAP selection	high
+func	0c5acc	air_model_flags_10ms	PI/adaptation inhibits FD54.10-15; copies the two flap output states (FD7C.3->FD56.4, FD7A.2->FD56.7) once their busy bits clear, debounce 702F4/F5/FE/FF all 0	high
+func	0c5c16	air_baro_density_1s	1 s: baro ratio E09A/E09C, density E0B0, baro corrections of VE offset E09E and slope E0A0, IAT x coolant density E0A4, VE diagnostic value CA83	high
+func	0c5d28	air_charge_temp_corr	port air temperature from IAT and coolant weighted by (rpm, charge) maps -> density factor E0A2 (1.0 at IAT 20 C, coolant 90 C); PT1 only while FDC2.13 (flags2 0x2000)	high
+func	0c5df8	air_ve_egr_resid_corr	residual correction E0B2 = f(rpm,overlap D404)*f(rpm, p/p_up); both SA58300A maps are flat 32768 and both column axes are all zero, so E0B2 is always 0	high
+func	0c5e78	air_ve_vvt_vis_interp	VE line (offset E0AA, slope E0AC) from 20 map pairs: exhaust cam bin x flap B (FD56.7) x flap A (FD56.4), rows intake cam D534, columns rpm; linear between exhaust bins; timed blend on flap change	high
+func	0d6a18	air_runner_switch	100 ms intake manifold runner control (flap A, solenoid Y21, Opel EPC 55561101/93185739, TIS2000 P11774 A84 XC101 pin 3): step map 751C7 (rpm x demand) is 1 at demand >= 90 % below 4576 rpm; output FDD2.4/odrvB.4 (P0075 fid 0x33 in 0dace2), state FD7C.3	high
+func	0d69ec	air_runner_out_init_a	flap A output to its rest state (polarity 704E5=0 -> output off)	high
+func	0d574a	air_intake_switch	100 ms intake flap B (FDCC.3/odrvA.3, state FD7A.2): step map 750DB is all zero in SA58300A, so it never switches	high
+func	0c673c	sens_map_stab_seg_task	MAP and throttle steadiness counters for the P0105 plausibility check; 70810=65535 makes the MAP gradient test always pass	high
+func	0c67a2	sens_map_grad_filter	filtered MAP ADC step size D77A for diagnostics only; the air model uses the unfiltered average	high
+func	0c682a	sens_map_diag_10ms	P0105: ADC range 80..881, key-on, full-throttle and overrun plausibility; fallback flag FD56.10 replaces MAP with the model pressure	high
+func	0c66fc	sens_map_diag_init	startup init (0ce88e): initializes MAP diag delay 0xCA8E (0x70321), prev ADC 0xD776, heals fault 5 (P0105), sets engine-off timer 0xCA8F / 0xFD58.0	high
+func	0bff44	air_maf_range_diag	MAF range check P0100; D6D0 is not a fitted sensor on this car (704A5=0)	high
+func	0d0000	thr_adapt_init	throttle adaptation init: defaults or stored stops; E494=closed TPS1+70401, E496=closed TPS2-70401, D0C0 = rest (limp-home) angle above closed	high
+func	0d00d6	thr_adapt_learn	5 ms (0d5376/event 15) throttle adaptation SM (E498 states 0..9): quick check (FD6A.4=0: 0->8->3->7, test 2468) or full stop relearn (FD6A.4=1: 1->2->3->4->5->9->6->7, learns rest E48A/C and closed E48E/90, tests 3427/275); FD6A.6 motor off, FD6A.5 inj cut; preconditions ubatt/rpm<=192/vss<=2/ECT/IAT (bypassed if 0x3D00==0xFF)/TPS/WDM; P2176 (0x3E) sym 1..8	high
+func	0b60da	thr_limp_level	E-gas limp level 0xC804 (0 none, 3 one sensor, 4/0x10 throttle, 8 pedal+brake, 0x20 both) from pedal/TPS/throttle faults; reports P2106 (id 0x43)	high
+func	0d12a2	tq_actual_model	10 ms: indicated torque E55C = map 7E2DC(rpm, predicted charge D6DE), no filter of its own, then spark/cylinder efficiencies	high
+map	925f2	m_air_flap_b_on	step u8(rpm/32, demand): intake flap B on/off (data 750DB), all zero in SA58300A	high
+cal	750db	m_air_flap_b_on_data	data of 925F2, all zero	high
+map	92646	m_air_flap_a_on	step u8(rpm/32, demand): intake flap A on/off (data 751C7): 1 at demand >= 29491/32768 up to the 4576 rpm row	high
+cal	751c7	m_air_flap_a_on_data	data of 92646	high
+cal	78af8	m_ve_ofs_ex171_b0a0	Not a VVT setpoint. VE line offset (subtracted from flow): exhaust cam position 171, flap B=0, flap A=0 (table 91E08 entry 0); rows intake cam 70DE4, columns rpm 71498 (16 pt). Normal part-load map set. Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	79ae4	m_ve_slp_ex171_b0a0	Not a VVT setpoint. VE line slope (flow per manifold pressure; rises with rpm x VE): exhaust cam position 171, flap B=0, flap A=0 (table 91E08 entry 0); rows intake cam 70DE4, columns rpm 71498 (16 pt). Normal part-load map set. Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	78bf8	m_ve_ofs_ex171_b0a1	VE line offset (subtracted from flow): exhaust cam position 171, flap B=0, flap A=1 (table 91E08 entry 1); rows intake cam 70DE4, columns rpm 714E6. Flap A = runner solenoid Y21 (on at demand >= 90 % below 4576 rpm). Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	79be4	m_ve_slp_ex171_b0a1	VE line slope (flow per manifold pressure; rises with rpm x VE): exhaust cam position 171, flap B=0, flap A=1 (table 91E08 entry 1); rows intake cam 70DE4, columns rpm 714E6. Flap A = runner solenoid Y21 (on at demand >= 90 % below 4576 rpm). Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	79398	m_ve_ofs_ex171_b1a0	VE line offset (subtracted from flow): exhaust cam position 171, flap B=1, flap A=0 (table 91E08 entry 2); rows intake cam 70DE4, columns rpm 714D0. Flap B never switches on this calibration, so unused. Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	7a384	m_ve_slp_ex171_b1a0	VE line slope (flow per manifold pressure; rises with rpm x VE): exhaust cam position 171, flap B=1, flap A=0 (table 91E08 entry 2); rows intake cam 70DE4, columns rpm 714D0. Flap B never switches on this calibration, so unused. Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	79438	m_ve_ofs_ex171_b1a1	VE line offset (subtracted from flow): exhaust cam position 171, flap B=1, flap A=1 (table 91E08 entry 3); rows intake cam 70DE4, columns rpm 714BA. Flap B never switches on this calibration, so unused. Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	7a424	m_ve_slp_ex171_b1a1	VE line slope (flow per manifold pressure; rises with rpm x VE): exhaust cam position 171, flap B=1, flap A=1 (table 91E08 entry 3); rows intake cam 70DE4, columns rpm 714BA. Flap B never switches on this calibration, so unused. Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	794d8	m_ve_ofs_ex144_b0a0	VE line offset (subtracted from flow): exhaust cam position 144, flap B=0, flap A=0 (table 91E08 entry 4); rows intake cam 70DE4, columns rpm 71498 (16 pt). Normal part-load map set. Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	7a4c4	m_ve_slp_ex144_b0a0	VE line slope (flow per manifold pressure; rises with rpm x VE): exhaust cam position 144, flap B=0, flap A=0 (table 91E08 entry 4); rows intake cam 70DE4, columns rpm 71498 (16 pt). Normal part-load map set. Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	795d8	m_ve_ofs_ex144_b0a1	VE line offset (subtracted from flow): exhaust cam position 144, flap B=0, flap A=1 (table 91E08 entry 5); rows intake cam 70DE4, columns rpm 714E6. Flap A = runner solenoid Y21 (on at demand >= 90 % below 4576 rpm). Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	7a5c4	m_ve_slp_ex144_b0a1	VE line slope (flow per manifold pressure; rises with rpm x VE): exhaust cam position 144, flap B=0, flap A=1 (table 91E08 entry 5); rows intake cam 70DE4, columns rpm 714E6. Flap A = runner solenoid Y21 (on at demand >= 90 % below 4576 rpm). Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	79678	m_ve_ofs_ex144_b1a0	VE line offset (subtracted from flow): exhaust cam position 144, flap B=1, flap A=0 (table 91E08 entry 6); rows intake cam 70DE4, columns rpm 714D0. Flap B never switches on this calibration, so unused. Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	7a664	m_ve_slp_ex144_b1a0	VE line slope (flow per manifold pressure; rises with rpm x VE): exhaust cam position 144, flap B=1, flap A=0 (table 91E08 entry 6); rows intake cam 70DE4, columns rpm 714D0. Flap B never switches on this calibration, so unused. Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	79718	m_ve_ofs_ex144_b1a1	VE line offset (subtracted from flow): exhaust cam position 144, flap B=1, flap A=1 (table 91E08 entry 7); rows intake cam 70DE4, columns rpm 714BA. Flap B never switches on this calibration, so unused. Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	7a704	m_ve_slp_ex144_b1a1	VE line slope (flow per manifold pressure; rises with rpm x VE): exhaust cam position 144, flap B=1, flap A=1 (table 91E08 entry 7); rows intake cam 70DE4, columns rpm 714BA. Flap B never switches on this calibration, so unused. Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	797b8	m_ve_ofs_ex107_b0a0	VE line offset (subtracted from flow): exhaust cam position 107, flap B=0, flap A=0 (table 91E08 entry 8); rows intake cam 70DE4, columns rpm 71498 (16 pt). Normal part-load map set. Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	7a7a4	m_ve_slp_ex107_b0a0	VE line slope (flow per manifold pressure; rises with rpm x VE): exhaust cam position 107, flap B=0, flap A=0 (table 91E08 entry 8); rows intake cam 70DE4, columns rpm 71498 (16 pt). Normal part-load map set. Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	798b8	m_ve_ofs_ex107_b0a1	VE line offset (subtracted from flow): exhaust cam position 107, flap B=0, flap A=1 (table 91E08 entry 9); rows intake cam 70DE4, columns rpm 714E6. Flap A = runner solenoid Y21 (on at demand >= 90 % below 4576 rpm). Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	7a8a4	m_ve_slp_ex107_b0a1	VE line slope (flow per manifold pressure; rises with rpm x VE): exhaust cam position 107, flap B=0, flap A=1 (table 91E08 entry 9); rows intake cam 70DE4, columns rpm 714E6. Flap A = runner solenoid Y21 (on at demand >= 90 % below 4576 rpm). Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	78c98	m_ve_ofs_ex107_b1a0	VE line offset (subtracted from flow): exhaust cam position 107, flap B=1, flap A=0 (table 91E08 entry 10); rows intake cam 70DE4, columns rpm 714D0. Flap B never switches on this calibration, so unused. Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	79c84	m_ve_slp_ex107_b1a0	VE line slope (flow per manifold pressure; rises with rpm x VE): exhaust cam position 107, flap B=1, flap A=0 (table 91E08 entry 10); rows intake cam 70DE4, columns rpm 714D0. Flap B never switches on this calibration, so unused. Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	78d38	m_ve_ofs_ex107_b1a1	VE line offset (subtracted from flow): exhaust cam position 107, flap B=1, flap A=1 (table 91E08 entry 11); rows intake cam 70DE4, columns rpm 714BA. Flap B never switches on this calibration, so unused. Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	79d24	m_ve_slp_ex107_b1a1	VE line slope (flow per manifold pressure; rises with rpm x VE): exhaust cam position 107, flap B=1, flap A=1 (table 91E08 entry 11); rows intake cam 70DE4, columns rpm 714BA. Flap B never switches on this calibration, so unused. Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	78dd8	m_ve_ofs_ex80_b0a0	VE line offset (subtracted from flow): exhaust cam position 80, flap B=0, flap A=0 (table 91E08 entry 12); rows intake cam 70DE4, columns rpm 71498 (16 pt). Normal part-load map set. Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	79dc4	m_ve_slp_ex80_b0a0	VE line slope (flow per manifold pressure; rises with rpm x VE): exhaust cam position 80, flap B=0, flap A=0 (table 91E08 entry 12); rows intake cam 70DE4, columns rpm 71498 (16 pt). Normal part-load map set. Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	78ed8	m_ve_ofs_ex80_b0a1	VE line offset (subtracted from flow): exhaust cam position 80, flap B=0, flap A=1 (table 91E08 entry 13); rows intake cam 70DE4, columns rpm 714E6. Flap A = runner solenoid Y21 (on at demand >= 90 % below 4576 rpm). Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	79ec4	m_ve_slp_ex80_b0a1	VE line slope (flow per manifold pressure; rises with rpm x VE): exhaust cam position 80, flap B=0, flap A=1 (table 91E08 entry 13); rows intake cam 70DE4, columns rpm 714E6. Flap A = runner solenoid Y21 (on at demand >= 90 % below 4576 rpm). Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	78f78	m_ve_ofs_ex80_b1a0	VE line offset (subtracted from flow): exhaust cam position 80, flap B=1, flap A=0 (table 91E08 entry 14); rows intake cam 70DE4, columns rpm 714D0. Flap B never switches on this calibration, so unused. Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	79f64	m_ve_slp_ex80_b1a0	VE line slope (flow per manifold pressure; rises with rpm x VE): exhaust cam position 80, flap B=1, flap A=0 (table 91E08 entry 14); rows intake cam 70DE4, columns rpm 714D0. Flap B never switches on this calibration, so unused. Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	79018	m_ve_ofs_ex80_b1a1	VE line offset (subtracted from flow): exhaust cam position 80, flap B=1, flap A=1 (table 91E08 entry 15); rows intake cam 70DE4, columns rpm 714BA. Flap B never switches on this calibration, so unused. Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	7a004	m_ve_slp_ex80_b1a1	VE line slope (flow per manifold pressure; rises with rpm x VE): exhaust cam position 80, flap B=1, flap A=1 (table 91E08 entry 15); rows intake cam 70DE4, columns rpm 714BA. Flap B never switches on this calibration, so unused. Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	790b8	m_ve_ofs_ex53_b0a0	VE line offset (subtracted from flow): exhaust cam position 53, flap B=0, flap A=0 (table 91E08 entry 16); rows intake cam 70DE4, columns rpm 71498 (16 pt). Normal part-load map set. Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	7a0a4	m_ve_slp_ex53_b0a0	VE line slope (flow per manifold pressure; rises with rpm x VE): exhaust cam position 53, flap B=0, flap A=0 (table 91E08 entry 16); rows intake cam 70DE4, columns rpm 71498 (16 pt). Normal part-load map set. Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	791b8	m_ve_ofs_ex53_b0a1	VE line offset (subtracted from flow): exhaust cam position 53, flap B=0, flap A=1 (table 91E08 entry 17); rows intake cam 70DE4, columns rpm 714E6. Flap A = runner solenoid Y21 (on at demand >= 90 % below 4576 rpm). Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	7a1a4	m_ve_slp_ex53_b0a1	VE line slope (flow per manifold pressure; rises with rpm x VE): exhaust cam position 53, flap B=0, flap A=1 (table 91E08 entry 17); rows intake cam 70DE4, columns rpm 714E6. Flap A = runner solenoid Y21 (on at demand >= 90 % below 4576 rpm). Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	79258	m_ve_ofs_ex53_b1a0	VE line offset (subtracted from flow): exhaust cam position 53, flap B=1, flap A=0 (table 91E08 entry 18); rows intake cam 70DE4, columns rpm 714D0. Flap B never switches on this calibration, so unused. Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	7a244	m_ve_slp_ex53_b1a0	VE line slope (flow per manifold pressure; rises with rpm x VE): exhaust cam position 53, flap B=1, flap A=0 (table 91E08 entry 18); rows intake cam 70DE4, columns rpm 714D0. Flap B never switches on this calibration, so unused. Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	792f8	m_ve_ofs_ex53_b1a1	VE line offset (subtracted from flow): exhaust cam position 53, flap B=1, flap A=1 (table 91E08 entry 19); rows intake cam 70DE4, columns rpm 714BA. Flap B never switches on this calibration, so unused. Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	7a2e4	m_ve_slp_ex53_b1a1	VE line slope (flow per manifold pressure; rises with rpm x VE): exhaust cam position 53, flap B=1, flap A=1 (table 91E08 entry 19); rows intake cam 70DE4, columns rpm 714BA. Flap B never switches on this calibration, so unused. Intake cam D534 and exhaust cam D668 proven via 0c0d56/0c0db4/0bcb90	high
+cal	70105	c_vvt_ex_bp_first	exhaust cam position of VE map bin 0 (171); bins 171/144/107/80/53	high
+cal	70106	c_ve_ex_bp1	exhaust cam position of VE map bin 1 (144)	high
+cal	70107	c_ve_ex_bp2	exhaust cam position of VE map bin 2 (107)	high
+cal	70108	c_ve_ex_bp3	exhaust cam position of VE map bin 3 (80)	high
+cal	70109	c_vvt_ex_bp_last	exhaust cam position of VE map bin 4 (53)	high
+cal	70718	c_ve_blend_b_on_ms	VE blend time after flap B switches on, ms (100)	high
+cal	7071a	c_ve_blend_b_off_ms	VE blend time after flap B switches off, ms (100)	high
+cal	7071e	c_ve_blend_a_on_ms	VE blend time after flap A switches on, ms (100)	high
+cal	70720	c_ve_blend_a_off_ms	VE blend time after flap A switches off, ms (200)	high
+cal	70264	c_intake_sw_rpm_hyst	flap B: rpm/32 change needed to re-evaluate (5)	high
+cal	705c2	c_intake_sw_dem_hyst	flap B: demand change needed to re-evaluate (1638 = 5 %)	high
+cal	70266	c_air_flap_a_rpm_hyst	flap A: rpm/32 change needed to re-evaluate (5)	high
+cal	705c4	c_air_flap_a_dem_hyst	flap A: demand change needed to re-evaluate (1638)	high
+cal	7027a	c_air_flap_b_max_rpm32	flap B held off at or above this rpm/32 (234)	high
+cal	70284	c_air_flap_a_max_rpm32	flap A held off at or above this rpm/32 (188 = 6016 rpm)	high
+cal	70385	c_intake_sw_ect_min	flap B needs coolant above this raw value (0)	high
+cal	70387	c_air_flap_a_ect_min	flap A needs coolant above this raw value (0)	high
+cal	704e5	c_air_flap_a_out_inv	flap A output polarity (0)	high
+cal	702fe	c_air_flap_a_deb_on	debounce ticks for FD56.4 to follow flap A on (0)	high
+cal	702ff	c_air_flap_a_deb_off	debounce ticks, flap A off (0)	high
+cal	702f4	c_air_flap_b_deb_on	debounce ticks for FD56.7 to follow flap B on (0)	high
+cal	702f5	c_air_flap_b_deb_off	debounce ticks, flap B off (0)	high
+map	710aa	c_air_vman_charge_axis	u16 axis (charge request E50A) of the four manifold volume maps	high
+cal	721b6	m_air_vman_idle_fall_data	effective manifold volume V, idle state, pressure falling; rows charge request, columns rpm/32. Bigger V = slower model. First of four separate 6x8 maps	high
+cal	72216	m_air_vman_idle_rise_data	effective manifold volume V, idle state, pressure rising (~0.65 of falling)	high
+cal	72276	m_air_vman_part_fall_data	effective manifold volume V, not idle, pressure falling (~1400-1570)	high
+cal	722d6	m_air_vman_part_rise_data	effective manifold volume V, not idle, pressure rising (~600-1000, so the model fills about twice as fast as it empties)	high
+cal	702c8	c_air_vman_update_div	D74C recomputed every 2^n segments (0 = every segment)	high
+cal	706b6	c_thr_wot_blend_hi	pressure ratio 0.975 above which throttle flow is taken equal to cylinder flow (no filling term)	high
+cal	7018a	c_air_purge_flow_gain_fwd	share of purge flow D072 added to the manifold model (255/256)	high
+cal	7018b	c_air_purge_flow_gain_inv	share of purge flow D072 subtracted in the inverse model (255/256)	high
+cal	71070	c_air_psi_ratio_axis	u16 axis of pressure ratios for the two outflow tables	high
+cal	7170a	m_psi_outflow_a	throttle outflow intercept b(ratio), psi = b - m*ratio (step table)	high
+cal	7172a	m_psi_outflow_b	throttle outflow slope m(ratio) (step table)	high
+cal	7012d	c_baro_adapt_flow_pt1	PT1 gain/256 of the flow reference D72E in the low-ratio baro learning (26)	high
+cal	7012e	c_air_pman_lag_pt1	PT1 gain/256 of the second lag step on manifold pressure D702 before MAP error D736 (255); clean byte read movbz r14,0x12e at 0c4b1e/0c4b34	high
+cal	7329d	m_air_map_lag_blend	u8(rpm/32), flat 128: mix of this and the previous lagged pressure for the MAP comparison D736	high
+cal	70203	c_air_charge_f_pt1	gain/256 of the filtered charge D6EC while the rise per segment is <= 7063E (8 = 1/32)	high
+cal	7063e	c_air_charge_f_bypass	charge rise per segment above which D6EC jumps to D6DE (472)	high
+cal	71d3c	m_air_flow_filt_time	4 u16 MAF flow-filter time constants in 1 us/LSB ([6210,5715,5217,4969] SA; [4687,4313,3937,3750] WA). Firmware bug in 0c4c08: calls lib_split1d_u16 without lib_axis_set_a (orphaning 4-pt airflow axis 710A0), inheriting 8-pt ubatt axis 70C27 from sole caller 0d5062 and reading out of bounds into 71D44 at normal voltage; harmless in MAP mode (704A5=0, D74A->D6EE unused)	high
+cal	71a7c	m_air_flow_filt_k	6 u16 exponential PT1 gain D74A = 65536*(1-exp(-x/8192)) over dt/tau axis 71092, for MAF flow filter D6EE (unused in MAP mode)	high
+cal	719bc	m_air_pi_maf_ki	area PI integral gain, MAF mode (unused).	high
+cal	71a4c	m_air_pi_map_kp	area PI proportional gain, MAP mode, rows rpm/32 [22,38,47,63,94,156], columns pressure ratio .25/.4/.5/.6	high
+cal	719ec	m_air_pi_map_ki	area PI integral gain, MAP mode, same axes	high
+cal	706ee	c_air_pi_min_time	running time before the area PI starts (30 = 3 s)	high
+cal	70516	c_air_pi_i_max	area PI integral upper clamp (+22938 Q15)	high
+cal	708de	c_air_pi_i_min	area PI integral lower clamp (-22938)	high
+cal	73163	m_air_adapt_mul_weight	weight/256 of the learnt multiplier D754 vs pressure ratio (axis 710B8): 255 up to 0.68, 0 at 0.85	high
+cal	71b98	m_air_iat_density	u16(IAT): sqrt-density factor D6F4 applied to throttle area	high
+cal	70123	c_air_pi_pt1_a	PT1 gain/256 of baro PI integral for the inverse model (13)	high
+cal	70126	c_air_pi_pt1_b	PT1 gain/256 of area PI integral for the inverse model (5)	high
+cal	70251	c_air_adapt_add_rpm_max	additive area adaptation: rpm/32 below (38)	high
+cal	70252	c_air_adapt_add_rpm_min	rpm/32 above (17)	high
+cal	706aa	c_air_adapt_add_pr_max	pressure ratio below (0.43)	high
+cal	70253	c_air_adapt_mul_rpm_max	multiplicative adaptation: rpm/32 below (156)	high
+cal	70254	c_air_adapt_mul_rpm_min	rpm/32 above (94)	high
+cal	706ae	c_air_adapt_mul_pr_min	pressure ratio above (0.48)	high
+cal	706ac	c_air_adapt_mul_pr_max	pressure ratio below (0.55)	high
+cal	700e4	c_air_adapt_step	share/256 of the PI integral moved into the NVM adaptation each second (32)	high
+cal	708ce	c_air_adapt_add_max	clamp of additive area adaptation D752 (+559 area units)	high
+cal	708d0	c_air_adapt_add_min	[s16] (-559)	high
+cal	708d2	c_air_adapt_mul_max	clamp of multiplier D754 (+655 = +2 %)	high
+cal	708d4	c_air_adapt_mul_min	(-655)	high
+cal	70506	c_baro_pi_ki_maf	baro PI integral gain, MAF mode	high
+cal	70508	c_baro_pi_a	baro PI integral gain, MAP mode (1074)	high
+cal	70512	c_baro_pi_kp_maf	baro PI proportional gain, MAF mode (0)	high
+cal	70514	c_baro_pi_kp_map	baro PI proportional gain, MAP mode (5935)	high
+cal	705f0	c_baro_pi_decay_step	ramp of baro PI terms back to zero when inactive (60 per pass)	high
+cal	708ca	c_baro_pi_i_max	baro PI integral clamp (+844)	high
+cal	708cc	c_baro_pi_i_min	(-844)	high
+cal	706ec	c_baro_pi_min_time	running time before baro PI (20 = 2 s)	high
+cal	706a2	c_baro_adapt_pratio	boundary between low-ratio and high-ratio baro learning (0.75)	high
+cal	70286	c_baro_adapt_rpm_min	rpm/32 above which low-ratio learning runs (22)	high
+cal	70646	c_baro_adapt_dp_max	max manifold pressure rate for learning (40)	high
+cal	707ec	c_baro_adapt_thr_min	min throttle angle for learning (411)	high
+cal	70124	c_baro_adapt_area_pt1	PT1 gain/256 of throttle area used in learning (26)	high
+cal	70462	c_baro_adapt_area_en	use adapted area in the low-load baro estimate (1)	high
+cal	706d2	c_baro_adapt_samples_lo	passes before one low-ratio step (180)	high
+cal	706d0	c_baro_adapt_samples_hi	passes before one high-ratio step (70)	high
+cal	70500	c_baro_adapt_deadband	no learning within this of current D74E (181, about 15 hPa)	high
+cal	708c2	c_baro_adapt_step_dn	low-ratio step down (-2)	high
+cal	708c4	c_baro_adapt_step_up	low-ratio step up (+7)	high
+cal	700e3	c_baro_adapt_pi_share	share/256 of baro PI integral moved into D74E at high ratio (13)	high
+cal	7024f	c_baro_adapt_hi_rpm_max	high-ratio baro learning: rpm/32 below (175 = 5600 rpm)	high
+cal	70250	c_baro_adapt_hi_rpm_min	high-ratio baro learning: rpm/32 above (47 = 1504 rpm)	high
+cal	7039a	c_baro_adapt_trim_ect_min	no-sensor learning from lambda trim: coolant above (77)	high
+cal	708c6	c_baro_adapt_trim_step_lo	D74E step when trim below 70964 (-12)	high
+cal	708c8	c_baro_adapt_trim_step_hi	D74E step when trim above 70962 (+12)	high
+cal	701fd	c_baro_ratio_pt1	PT1 gain/256 of baro ratio E09C (5)	high
+cal	719b4	m_air_intake_dp	u16(requested flow, axis 71104): pressure drop upstream of the throttle [0,25,111,240], inverse model	high
+cal	78550	m_air_intake_dp_fwd	same curve for the forward model (actual cylinder flow, axis 7142A): E098 = D708 - this	high
+cal	71104	c_air_intake_dp_axis_inv	u16 flow axis of 719B4	high
+cal	704c8	c_thr_wot_blend_en	blend to the WOT angle map enabled (1)	high
+cal	706b4	c_thr_wot_blend_lo	0.97: ratio cap of the inverse model and start of the WOT blend (fraction of max charge)	high
+cal	70463	c_thr_area_pt1_en	PT1 on desired area enabled (1)	high
+cal	73147	m_thr_area_pt1_k	desired-area PT1 gain/256 per 10 ms vs min(modelled, requested) pressure ratio [166,166,166,154,128,51,11,5] (step table)	high
+cal	720be	m_thr_angle_wot	angle ceiling and WOT target D75C, rows rpm/32, columns charge request. The output is an angle, not an area	high
+cal	7a950	m_ve_resid_overlap	rpm x overlap correction, flat 32768 (neutral); column axis 71434 all zero	high
+cal	79958	m_ve_baro_offset_fac	u16(ambient): factor on the VE offset (19661..36045, 1.0 at 12060)	high
+cal	7a944	m_ve_baro_slope_fac	u16(ambient): factor on the VE slope, flat 32768	high
+cal	78ab8	m_air_density_iat_ect	8x4 u16 (IAT x coolant): base charge density E0A4, about 1.0	high
+cal	77026	m_air_iat_corr_b	8 u8(IAT 70B16) sonic/density temp factor 128*sqrt(293K/T) (141..112, unity 128 at 20 C) -> CA83 (0c5c16), read only by thr_tps_diag_task (0cfb1e at 0cfc7c/cf2/d7c/db4) to scale m_tps_airflow_plaus (76EEE) for P0120/P0220	high
+cal	75a8e	m_air_port_w_ect	u8(rpm/32, charge): weight of (coolant-184) in port air temperature, 112 -> 43 falling with flow. Verified NOT Level-3 Q/A data (0x91F4A/91F42 end at 0x75A8D; 0c738a highest page-1D vector ends at 0x751C6)	high
+cal	75ace	m_air_port_w_iat	u8(rpm/32, charge): weight of (IAT-91) in port air temperature, 0 -> 237 rising with flow. Verified NOT Level-3 Q/A data (0x91F4A/91F42 end at 0x75A8D)	high
+cal	70395	c_air_wall_temp_corr_a	coolant reference of the port temperature model (184 = 90 C)	high
+cal	703b9	c_air_iat_ref	IAT reference of the port temperature model (91 = 20 C)	high
+cal	7039d	c_air_port_temp_ref	port temperature offset (168; 300+168 = 1.0 density)	high
+cal	75945	m_air_temp_corr_pt1	u8(rpm/32) PT1 gain of E0A2 while FDC2.13, flat 26	high
+cal	76ff6	m_air_max_charge_data	data of 91EB4: full-load reference charge vs rpm	high
+cal	78558	m_air_thr_to_area_data	data of 91EA8: effective area vs throttle angle and rpm	high
+cal	71ffe	m_air_area_to_thr_data	data of 91DFC: throttle angle vs area and rpm	high
+cal	7027b	c_air_puls_max_rpm32	pulsation detect below this rpm/32 (184)	high
+cal	70604	c_air_puls_max_dload	pulsation detect only while charge change < this (4718)	high
+cal	71ca0	m_air_pulsation_thr	pulsation threshold vs rpm, flat 65535 (never reached)	high
+cal	70642	c_air_puls_hyst	hysteresis on the pulsation threshold (708)	high
+cal	7313a	m_air_puls_min_thr_data	data of 91DEC	high
+cal	72336	m_air_puls_deb_data	data of 91DF4	high
+cal	7e2dc	m_tq_from_air_data	16x12 u16: indicated torque vs rpm and predicted charge (also max-torque map 92268); nearly linear in charge	high
+cal	7cc58	m_map_adc_to_pres_data	data of 91F0C: MAP ADC -> pressure, linear to 15316	high
+cal	70204	c_map_grad_in_gain	gain/128 of MAP ADC step in the gradient filter (128)	high
+cal	70205	c_map_grad_decay	decay/256 of the gradient filter (141)	high
+cal	70816	c_map_grad_deadband	MAP ADC step below this ignored (1)	high
+cal	70810	c_map_grad_ok_max	gradient below this counts as steady (65535 = always)	high
+cal	70151	c_map_grad_ok_cnt	steady samples needed (100)	high
+cal	70154	c_map_thr_ok_cnt	steady-throttle samples needed (100)	high
+cal	703d6	c_map_thr_step_max	throttle step (C1F5) below this counts as steady (6)	high
+cal	70812	c_map_adc_max	MAP ADC upper range (881)	high
+cal	70814	c_map_adc_min	MAP ADC lower range (80)	high
+cal	70321	c_map_diag_delay	MAP diagnostic start delay, 10 ms ticks (10)	high
+cal	70322	c_map_engoff_delay	engine-off time before the key-on MAP check, 100 ms ticks (30)	high
+cal	7043a	c_map_keyon_vmax	key-on check only at speed <= this (0)	high
+cal	7064e	c_map_keyon_min	key-on: pressure below this fails (6271)	high
+cal	70650	c_map_wot_min	full throttle: pressure below this fails (6271)	high
+cal	7064c	c_map_overrun_max	closed throttle overrun: pressure above this fails (5909)	high
+cal	70247	c_map_overrun_rpm_min	overrun check above rpm/32 (47)	high
+cal	70248	c_map_wot_rpm_max	full-throttle check below rpm/32 (203)	high
+cal	70384	c_map_overrun_ect_min	overrun check needs coolant >= (24)	high
+cal	703e1	c_map_overrun_tq_margin	x8 added to minimum torque to call the engine off-load (20)	high
+cal	707e0	c_map_wot_thr_margin	full throttle = WOT angle minus this (2056)	high
+cal	707e8	c_map_overrun_thr_max	closed throttle below this angle (1234)	high
+cal	70636	c_maf_hi_thr	MAF upper range (not fitted)	high
+cal	70638	c_maf_lo_thr	MAF lower range	high
+cal	7028d	c_maf_lo_min_rpm32	MAF low check above rpm/32	high
+cal	711b4	c_thr_dyn_rpm_axis	u16 rpm axis of 7312A	high
+cal	7312a	m_thr_dyn_rpm	u8(rpm): angle threshold for FD28.13, flat 21	high
+cal	70282	c_thr_adapt_max_rpm32	no learning above rpm/32 (6 = engine stopped)	high
+cal	7041f	c_thr_adapt_vbatt_min	no learning below this battery value (98)	high
+cal	70386	c_thr_adapt_ect_min	coolant window low (70)	high
+cal	70375	c_thr_adapt_ect_max	coolant window high (198)	high
+cal	703b7	c_thr_adapt_iat_min	IAT minimum (70)	high
+cal	70329	c_thr_adapt_timeout_a	5 ms ticks timeout (120 = 600 ms) for stop-learning states 1 (rest) and 5 (closed stop; state 9 inherits remaining ticks without reload)	high
+cal	7032a	c_thr_adapt_timeout_b	5 ms ticks timeout (120 = 600 ms) for rest-position verification states 0, 3, 6	high
+cal	7032b	c_thr_adapt_timeout_c	5 ms ticks settling timeout (120 = 600 ms) after ramping to test angle in state 2 (3427) or state 8 (2468)	high
+cal	70305	c_thr_adapt_stable_rest	consecutive 5 ms in-tolerance samples for rest verification in states 0/3/6 (20 = 100 ms)	high
+cal	70345	c_thr_adapt_stable_learn	consecutive 5 ms stable samples to store rest (state 1) or closed stop (state 5) (20 = 100 ms)	high
+cal	70402	c_thr_adapt_rest_tol	allowed ADC drift from stored rest position (25)	high
+cal	703fe	c_thr_adapt_noise_tol	sample-to-sample ADC tolerance while learning (4)	high
+cal	70400	c_thr_adapt_rest_win	x2: window round the default rest position (37)	high
+cal	703ff	c_thr_adapt_stop_win	x2: window round the default closed stop (31 = 62 ADC counts)	high
+cal	70401	c_thr_adapt_zero_margin	ADC counts added above the learnt closed stop to make angle zero (5)	high
+cal	70403	c_tps1_min_u8	default closed TPS1 /4 (26 = 104)	high
+cal	70404	c_tps2_max_u8	default closed TPS2 /4 (231 = 924)	high
+cal	70406	c_thr_stop_def_c	default rest TPS1 /4 (45 = 180)	high
+cal	70407	c_thr_rest_def_tps2	default rest TPS2 /4 (211 = 844)	high
+cal	703fc	c_thr_stop_default_1	unlearned fallback closed TPS1 /4 (10 = 40 ADC), loaded into E48E/E494 while FD6A.4=1 (0d000e, 0dd956)	high
+cal	703fd	c_thr_stop_default_2	unlearned fallback closed TPS2 /4 (246 = 984 ADC), loaded into E490/E496 while FD6A.4=1 (0d0018, 0dd960)	high
+cal	707fc	c_thr_adapt_test_angle_1	test opening 1 (3427)	high
+cal	707fe	c_thr_adapt_test_angle_2	test opening 2 (2468)	high
+cal	70800	c_thr_adapt_test_angle_3	test opening 3 near closed (275)	high
+cal	703dc	c_thr_adapt_ramp_up	ramp step up towards test angle 3427/2468/275 in states 2/8/9 (68 angle units per 5 ms call)	high
+cal	703da	c_thr_adapt_ramp_dn	ramp step down towards closed stop in state 4 (14 angle units per 5 ms call)	high
+cal	703db	c_thr_adapt_angle_tol	allowed angle error at a test point (28)	high
+cal	707ee	c_thr_angle_gain	angle units per TPS ADC count, >>10 (14349 = 14.0)	high
+ram	0e0be	v_ve_ofs_lo	VE offset map value, current exhaust bin	high
+ram	0e0c0	v_ve_slp_lo	VE slope map value, current exhaust bin	high
+ram	0e0b0	v_air_density	baro/(IAT+300) density factor	high
+ram	0e0a4	v_air_density_iat_ect	map 78AB8 value	high
+ram	0e0b4	v_air_temp_corr_raw	port temperature factor before PT1	high
+ram	0e09e	v_ve_baro_ofs_fac	factor on VE offset	high
+ram	0e0a0	v_ve_baro_slp_fac	factor on VE slope	high
+ram	0e0b2	v_ve_resid_ofs	residual offset correction (always 0 here)	high
+ram	0d74a	v_air_flow_filt_k	flow filter coefficient	high
+ram	0d71c	v_air_pi_p	area PI proportional term	high
+ram	0d756	v_air_adapt_mul_w	D754 weighted by 73163	high
+ram	0d76a	v_air_p_up_sp	upstream pressure used by the inverse model	high
+ram	0d772	v_air_thr_angle_map	angle from 71FFE before WOT blend	high
+ram	0d774	v_air_thr_angle_blend	after WOT blend	high
+ram	0d75e	v_air_rel_load_sp	requested charge / max charge	high
+ram	0e492	v_thr_adapt_cmd	throttle angle setpoint commanded by thr_adapt_init/learn (0d0000/0d00d6), selected by thr_setpoint_select (0ad1b2 at 0ad1ba) while FD6A.7=1	high
+ram	0e48a	v_thr_rest_tps1	learnt rest-position TPS1	high
+ram	0e48c	v_thr_rest_tps2	learnt rest-position TPS2	high
+ram	0e48e	v_thr_closed_tps1	learnt closed-stop TPS1	high
+ram	0e490	v_thr_closed_tps2	learnt closed-stop TPS2	high
+ram	0e494	v_thr_zero_tps1	TPS1 value of angle zero = closed + 70401	high
+ram	0e496	v_thr_zero_tps2	TPS2 value of angle zero = closed - 70401	high
+ram	0d0c0	v_thr_rest_angle	rest (limp-home) angle above the zero, from the learnt positions	high
+func	0ab492	thr_start_setpoint_calc	Output 0xCFEC is the throttle angle setpoint used while cranking (read by 0d0776), from rpm/coolant/pedal/IAT/ambient maps; it is not acceleration fuelling	high
+ram	0cfec	v_thr_start_sp	throttle setpoint while cranking (0ab492 -> 0d0776)	high

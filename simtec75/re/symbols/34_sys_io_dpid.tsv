@@ -1,0 +1,109 @@
+kind	addr	name	comment	confidence
+func	0cc570	diag_pid_read	GMLAN/OBD PID read switch (OBD 00..4C + 94 GM PIDs 1144..F120): writes RAM values to dest buffer; serves $AA DPID builder (0b8d00), Mode 01/02, and $1A 3A	high
+func	0cdd4e	diag_scale_load_obd	scales load word to OBD % via lib_div_shl8_sat_u8(val, c_obd_load_scale << 8) (cal 0x70200 = 95)	high
+func	0cdd1a	diag_scale_temp_obd	converts Simtec temp (raw*0.75-48 C) to OBD temp (C+40): sat(raw*96/128 - 8)	high
+func	0b8836	diag_svc_aa	GMLAN $AA ReadDataByPacketIdentifier handler: rate 00 stop/remove, 01 one-shot (<=20), 02 slow (1 Hz), 04 fast (10 Hz) into 16-slot buffer 0xC8B8; no positive response for periodic; unknown DPID -> NRC 0x31	high
+func	0b8d00	diag_dpid_builder	task 0x75 (10 ms): builds up to 4 DPID frames/tick into ring 0xD0D3 from predefined table 0x915F6 via diag_pid_read (0cc570); fast /10 (100 ms), slow /100 (1 s)	high
+func	0b908a	diag_devctl_stop_all	ends all GMLAN $AE device controls (ign, inj, thr, cruise); if starter/bit-11 mask 0xD0F6/F8 active sets v_starter_aux_cnt (0xCB3E) = c_devctl_starter_clr_cnt (0x702E5 = 100)	high
+func	0addaa	diag_comm_enable	end of $28 DisableNormalCommunication: clears 0xFD02.15 and reloads lost-comm monitor delay 0xF642 = c_can_lostcomm_delay (0x7032F = 30)	high
+func	0ad5b6	diag_stub_ret	empty RETS callback (called from 0b0000)	high
+func	0ad7fa	diag_session_flag_clear	clears 0xFD2A.1 (end of $10 02 diagnostic session)	high
+func	0da2b8	diag_svc_23_read_mem	GMLAN $23 ReadMemoryByAddress: exact 6-byte request (23 A2 A1 A0 S1 S0, S0=1..0xFB, S1 ignored); no security required for RAM 0x0C000-0x0CC80 and 0x0CCFC-0x0FFFF	high
+func	0d90fc	diag_a9_task	task 0x74 (10 ms): $A9 DTC readout state machine scanning 0x90E90 (up to 0x76 ids, 15/call) and pushing 0x80/0x81/0x8F frames to DPID ring 0xD0D3	high
+func	0d5062	sys_battery_voltage_task	10 ms task: ubatt window 0x70415/7040D -> 0xF616; when 0xFD8A.15 clear sets axis A = 0x70C27 (v_ubatt, 8 pts) for 0x71E04+0x700A8 -> 0xF6EC (coil dwell), 0x733ED<<3 -> 0xF6C0, 0x71E14 -> 0xF6F0; calls 0c4c08 (LEAVES ubatt axis A active into 0x71D3C!) and 0b4d7e; low-ubatt debounce 10 s -> 0xFD5E.1	high
+func	0dc7a6	sys_ubatt_coil_init	init: 0xF6EC/0xF6F0 from 0x71E04/0x71E14 on ubatt axis 0x70C27 (coil dwell, NOT injector dead time), 0xF6EE = 0x701D3 (24), 0xF6EA = 0x9FFF	high
+func	0c4c08	air_model_10ms_gains	called from 0d5062 @ 0d510a after 0c5acc (which does NOT touch axis A): reads 0x71D3C via lib_split1d_u16 using caller's ubatt axis A (0..7) so idx 4..7 (>=10.8 V) spills into 0x71D44..0x71D4B (32753..32766)	high
+func	0ce322	sys_starter_kl15_on	KL15-on starter init: clears 0xFD66.6/.7 (and .5 if v_starter_boot_tmr=0), sets v_starter_pn_delay = c_starter_pn_delay (0x702DD = 22)	high
+func	0ce338	sys_starter_boot_init	boot starter check: clears v_starter_aux_cnt; if reset during cranking latches P7.7/0xFDE8.15 and 0xFD66.5 for c_starter_boot_hold (0x702F7 = 100)	high
+func	0ce35c	sys_starter_ctrl_task	task 0x70 (10 ms): starter relay (P7.7/0xFDE8.15) state machine: P/N delay, start delay map 0x9206E (zeroed), cutoff rpm 0x77173/77175, max crank time 0x7D6E0 (30 s), re-crank lockout 0xCB3F (0x7033D = 100 = 1.0 s), $AE devctl	high
+func	0d5234	sys_start_conditions	1 s system/after-run/soak task: calls 0d4d3e/0c5c16/0c4cf2/0ce65c/0ce8cc, updates v_afterrun_s (0xE6DA) via 0x925B4, computes key-off after-run timer 0xF628 on 0xFD7E.13, latches hot-soak flag 0xFDC4.1, increments run-time seconds 0xE6D6 (DPID 1A b1)	high
+func	0d4ef4	sys_powerdown_reset	power-down: requests WDM shutdown (09a2be), calls 097aea, if !0xCE0C.0 copies 0x7011F..0x70122 to 0xE776/0xE778 and calls nvm_blk_write (0e0022), calls nvm_calram_writeback (09b334), waits ~1.87 ms then SRST	high
+func	0d5812	sys_queue_start_tasks	crank-segment (180 CA) task dispatcher: queues tasks 0x71,0x29,0x15,0x3F,0,1,0x5C,0x5B,0x18,0x16,0x8C,0x8D,2,3,0x17, steps fuel_cut_pattern (0bb0dc), ends mode 2 when rpm gradient <= 0x709F0 (s8 -62 = about -2000 rpm/s) or rpm <= idle target, decimates task 0xB via 0xFD3A.9 (>4512 rpm), queues 0x67,0x37/0x36+0x7B,0xD,0xA	high
+func	09b318	nvm_calram_init	boot: if !0xFD84.0 and !0xF3A0.12 copies full cal (0xEFF0 bytes) to overlay RAM via 09b406	high
+func	09b32a	nvm_calram_patch_check	if 0xFD84.3 calls nvm_calram_patch_restore (09b46c)	high
+func	09b334	nvm_calram_writeback	power-down: compares cal IDs 0x70010/20/30 (12 bytes each, masked) with prog 0x90068/74/80; erases/writes overlay RAM via boot service 0x208 when 0xFD84.1/.2	high
+func	09b406	nvm_calram_copy	copies 0xEFF0 bytes (0x70000..0x7EFEF) to overlay RAM (page 0x14 addr 0x8000, ADDRSEL2=0x405), restores DPP0=0x1C/DPP2=0x24/ADDRSEL2=0x402	high
+func	09b46c	nvm_calram_patch_restore	Patch list is at PROGRAM 0x908A4 (DPP2 0x88A4, NOT cal 0x708A4!): 9 (ram,len) records covering 0xC300..0xC735 (0x3E6 B), restored from 0x7F004 after length (0x7F000) and CRC-16 (0x7F002) check	high
+func	0e0544	nvm_write_cur_word	dead/unreferenced helper (88 B, 0e0544..0e059b): no calls/far ptrs in O758301C.BIN, not in boot table 0x90410, absent from forum dump boot block; writes 2 bytes from R12 to slot 0xF68E with keys 65/AC/CA/35	high
+func	0b30ac	crk_sensor_monitor	P0335 (id 1): crank tooth error count 0xF750/51 -> weight 0xC7BB (+cal 0x700CA=4, decay -1/seg), fault sym 2/5/4 against limits 0x700CE=40, 0x700CF=24 (with coil/misfire flags), 0x700D0=8 (with 0xFDBE.6)	high
+func	0b2c34	crk_highrpm_alternate	crank-sync task 0x71: above c_crk_highrpm_decim (0x70298 = 141 = 4512 rpm) sets 0xFD3A.8 and toggles 0xFD3A.9 each segment (decimates task 0xB in 0d5812)	high
+func	0b4f8e	io_gen_lamp_check_init	initializes P0621 generator lamp check counters 0xC7F0 = 0x70320 (200), 0xC7F1 = 0x702EF (80), 0xF61E = 1	high
+func	0b4fa6	io_gen_lamp_check	task 0x6F: P0621 (id 0x18) generator L-terminal (P8.3/0xFD40.11) plausibility vs rpm/32 >= 0x7024A (17 = 544 rpm)	high
+func	09fff0	io_isr_cc10	CC10 capture ISR (P2.10): when P3.1 set, latches 0xFD92.0 and clears P3.1 — throttle H-bridge overcurrent fault latch read/cleared every 5 ms by thr_diag_hbridge_5ms (0c7b78, P2118)	high
+func	09dd34	crk_isr_t5_stall	T5 overflow stall watchdog	high
+func	0b293e	can_rx_wheel_speed	walks wheel order list cal 0x75207 = {0,2,4,6}, takes the first of 4 wheel values with bit15 (invalid) clear, 0xD160 = abs(raw*2)>>3; none valid -> 0, 0xC7B5 = 8. One wheel, not an average	high
+func	0aef9e	ac_restart_delay	Sets 0xFD9A.13=1, .12=0, timer 0xF652 = 0x702D5 if hot-soak flag 0xFDC4.1 (NOT clutch!) else 0x702D4 (both 20)	high
+func	0aefc6	ac_relay_set	A/C relay output 0xFD9A.0 / smart-driver 0xFDD0/FDD2.13; auto-trans delay 0xC745 = 0x7030E (255)	high
+func	0b0fee	imm_startup_check	imm startup: 0xFD34.10 active unless 0xCC9F==0xCC and boot 0x3D22==0xA8A8; sets 0xCC9D/9E (DPID 02), 0xC795 = min(0x701D7, 0x20) grace start limit (checked in 0b1076)	high
+func	0dfa60	nvm_flash_erase	boot service [0x208] flash sector erase wrapper (keys 0xC199=0x28, addr R13:R12)	high
+cal	70200	c_obd_load_scale	u8=95 (WA differs): divisor for OBD Mode 01 PID 04 load % in diag_scale_load_obd (0cdd4e)	high
+cal	70213	c_obd_pid40_mask_b1	u8=0xFF: Mode 01 PID 40 supported mask byte 1 (masked & 0xD0 in 0cc570)	high
+cal	70216	c_obd_pid00_mask_b0	u8=0xFF: Mode 01 PID 00 supported mask byte 0 (masked & 0xBE in 0cc570)	high
+cal	70217	c_obd_pid00_mask_b1	u8=0xFF: Mode 01 PID 00 supported mask byte 1 (masked & 0x1F in 0cc570)	high
+cal	70218	c_obd_pid00_mask_b2	u8=0xFF: Mode 01 PID 00 supported mask byte 2 (masked & 0xB8 in 0cc570)	high
+cal	70219	c_obd_pid00_mask_b3	u8=0xFF: Mode 01 PID 00 supported mask byte 3 (masked & 0x11 in 0cc570)	high
+cal	7021a	c_obd_pid20_mask_b0	u8=0xFF: Mode 01 PID 20 supported mask byte 0 (masked & 0x80 in 0cc570)	high
+cal	7021b	c_obd_pid20_mask_b1	u8=0xFF: Mode 01 PID 20 supported mask byte 1 (masked & 0x06 in 0cc570)	high
+cal	7021d	c_obd_pid20_mask_b3	u8=0xFF: Mode 01 PID 20 supported mask byte 3 (masked & 0x11 in 0cc570)	high
+cal	7021e	c_obd_pid40_mask_b0	u8=0xFF: Mode 01 PID 40 supported mask byte 0 (masked & 0x78 in 0cc570)	high
+cal	7021f	c_obd_m02_pid00_mask_b0	u8=0xFF: Mode 02 freeze-frame PID 00 mask byte 0 (masked & 0x7E in 0cc570)	high
+cal	70220	c_obd_m02_pid00_mask_b1	u8=0xFF: Mode 02 freeze-frame PID 00 mask byte 1 (masked & 0x1E in 0cc570)	high
+cal	702a6	c_obd_std_code	u8=6 (EOBD): Mode 01 PID 1C OBD standard byte (0cc570)	high
+cal	702a7	c_obd_mon_support	u8=0x61: Mode 01 PID 01 byte 2 monitor support bitmask (cat/O2/heater)	high
+cal	702b0	c_obd_o2_present	u8=3: Mode 01 PID 13 O2 sensors present (B1S1+B1S2)	high
+cal	702e5	c_devctl_starter_clr_cnt	u8=100: passes to hold 0xCE0C.6 after $AE starter devctl ends (0b908a -> 0xCB3E)	high
+cal	7032f	c_can_lostcomm_delay	u8=30: lost-comm monitor delay loaded into 0xF642 (0addaa, 0b2274)	high
+cal	704e1	c_pid_1155_en	u8=1: enables GM PID 1155 (0xD33A >> 1, DPID 15 b6) in 0cc570	high
+cal	70120	c_nvm_pwrdown_reset_mask_b1	u8=0: byte 1 of 4-byte power-down adaptive reset mask 0x7011F..70122 (-> 0xE776 hi, 0d4ef4)	high
+cal	70121	c_nvm_pwrdown_reset_mask_b2	u8=0: byte 2 of 4-byte power-down adaptive reset mask 0x7011F..70122 (-> 0xE778 lo, 0d4ef4)	high
+cal	70122	c_nvm_pwrdown_reset_mask_b3	u8=0: byte 3 of 4-byte power-down adaptive reset mask 0x7011F..70122 (-> 0xE778 hi, 0d4ef4)	high
+cal	702dd	c_starter_pn_delay	u8=22 (WA differs): 10 ms passes before starter P/N check (0ce322 -> 0xCB43)	high
+cal	702f7	c_starter_boot_hold	u8=100: 10 ms ticks holding starter relay after reset during cranking (0ce338 -> 0xCB42)	high
+cal	7033d	c_starter_recrank_lockout	u8=100 (1.0 s): no new cranking for this long after the starter dropped with the engine not started (0xCB3F, 0ce35c); manual cars too	high
+cal	7036e	c_coil_dwell_cold_ect	u8=144 (60.0 C): ECT below which cold/start coil dwell 0x71E14 -> 0xF6F0 is active (0d5062)	high
+cal	70381	c_hotsoak_ect_thr	u8=211 (110.2 C): ECT threshold to latch hot-soak flag 0xFDC4.1 (0d5234)	high
+cal	70399	c_afterrun_ect_ext	u8=197 (99.8 C): ECT threshold to extend after-run timer 0xF628 (0d5234)	high
+cal	703b6	c_hotsoak_iat_thr	u8=139 (56.2 C): IAT threshold to latch hot-soak flag 0xFDC4.1 (0d5234)	high
+cal	703bc	c_afterrun_iat_ext	u8=104 (30.0 C): IAT threshold to extend after-run timer 0xF628 (0d5234)	high
+cal	7040d	c_ubatt_win_hi	u8=162 (16.2 V): upper voltage window threshold for 0xF616/0xFDC2.4 (0d5062)	high
+cal	70415	c_ubatt_win_lo	u8=95 (9.5 V): lower voltage window threshold for 0xF616/0xFDC2.4 (0d5062)	high
+cal	70420	c_ubatt_low_recov	u8=118 (11.8 V): voltage above which 0xFD5E.1 clears after 10 s (0d5062)	high
+cal	70421	c_ubatt_low_trip	u8=108 (10.8 V, WA differs): voltage below which 0xFD5E.1 sets after 10 s (0d5062)	high
+cal	7073c	c_afterrun_max_s	u16=120 s: max after-run time used to extend 0xF628 (0d5234)	high
+cal	7075a	c_starter_keyoff_abort	u16=1: 10 ms ticks, least cranking time counted from crank start; before it runs out the starter keeps turning after key release (0ce35c). 200 = one-touch start	high
+cal	709f0	c_cut_ramp2_grad_thr	[s8] = -62 (about -2000 rpm/s): the staged fuel return while coasting (mode 2) ends at once when rpm gradient 0xCADB is at or below this (0d5812, signed compare cc_SLE); -62 is rarely reached, clutch-in falls are about -20..-60. v5: -25.	high
+cal	70c27	ax_ubatt_8	u8 axis n=8: [69,78,88,98,108,118,137,157] (6.9..15.7 V) used by 0d5062/0dc7a6 and leaked into 0c4c08->0x71D3C	high
+cal	71e04	m_coil_dwell_data	8 u16 on ax_ubatt_8 (0x70C27): main coil dwell [1875,1721,1193,975,784,675,531,439] -> 0xF6EC (0d5062/0dc7a6; NOT injector dead time)	high
+cal	71e14	m_coil_dwell_cold_data	8 u16 on ax_ubatt_8 (0x70C27): cold/start coil dwell [1150,779,542,455,395,353,252,161] -> 0xF6F0 (0d5062/0dc7a6)	high
+cal	70e22	ax_starter_ect_2	u8 axis n=2: [0,224] (-48..120 C) for starter rpm/max-time tables (0ce35c)	high
+cal	77173	m_starter_cutoff_rpm_data	2 u8 on 0x70E22: [28,19] (896/608 rpm) starter disengage rpm/32 (0ce35c)	high
+cal	77175	m_starter_cutoff_rpm_at_data	2 u8 on 0x70E22: [25,25] (800 rpm) AT/Easytronic 4-seg starter disengage rpm/32 (0ce35c)	high
+cal	7d6e0	m_starter_max_crank_data	2 u16 on 0x70E22: [3000,3000] (30.0 s) max starter crank duration (0ce35c)	high
+map	9206e	m_starter_delay	u16x8 descriptor (data 0x7D2F0, x 0x70E25): all zeros (0 ms starter delay) in SA58300A (0ce35c)	high
+cal	702d4	c_ac_restart_delay_norm	u8=20: A/C restart delay ticks 0xF652 when hot-soak 0xFDC4.1 clear (0aef9e)	high
+cal	702d5	c_ac_restart_delay_hot	u8=20: A/C restart delay ticks 0xF652 when hot-soak 0xFDC4.1 set (0aef9e)	high
+cal	700ca	c_crk_err_step	u8=4: increment per tooth error on P0335 weight 0xC7BB (0b30ac)	high
+cal	700ce	c_crk_err_max	u8=40: P0335 sym-2 fault limit on 0xC7BB (0b30ac)	high
+cal	700cf	c_crk_err_misf_lim	u8=24: P0335 sym-5 limit when coil/misfire flags 0xFDA2.6-9 set (0b30ac)	high
+cal	700d0	c_crk_err_run_lim	u8=8: P0335 sym-2 limit when 0xFDBE.6 set (0b30ac)	high
+cal	70298	c_crk_highrpm_decim	u8=141 (4512 rpm): rpm/32 threshold to alternate 0xFD3A.9 / decimate task 0xB (0b2c34/0d5812)	high
+cal	70287	c_can_tx_rpm_thr	u8=13 (416 rpm): rpm/32 threshold for CAN status byte 0xC764 b6/b7 (0b015c)	high
+cal	701d7	c_imm_start_limit	u8=10: grace start count limit (clamped <=0x20 -> 0xC795) checked against burned start bits 0xCC99 (0b0fee/0b1076)	high
+cal	7024a	c_gen_lamp_rpm_thr	u8=17 (544 rpm): rpm/32 threshold for P0621 generator lamp check (0b4fa6)	high
+cal	7024e	c_io_p8_2_rpm	u8=0: rpm/32 threshold for driving P8.2 low while 0xFD8A.11 set (0d54ba)	high
+cal	70297	c_sw_fdc4_4_rpm	u8=0: rpm/32 threshold for clearing debounced 0xFDC4.4 (0b4d7e)	high
+cal	702ef	c_gen_lamp_hi_cnt	u8=80: P0621 high-rpm debounce counter 0xC7F1 (0b4f8e/0b4fa6)	high
+cal	70320	c_gen_lamp_lo_cnt	u8=200: P0621 low-rpm debounce counter 0xC7F0 (0b4f8e)	high
+cal	70330	c_sw_fdc4_4_clr_cnt	u8=255: clear debounce ticks for 0xFDC4.4 (0b4d7e)	high
+cal	70338	c_sw_fdc4_4_set_cnt	u8=255: set debounce ticks for 0xFDC4.4 (0b4d7e)	high
+cal	704bb	c_sw_fdc4_4_en	u8=0: enables 0xFDC4.4 switch debounce (disabled in SA58300A, 0b4d7e)	high
+cal	70013	c_hdr_compat_ids	45 B ASCII 'O750083000000111'x3 (0x70010..0x7003F): triple-stored program-compat IDs compared against 0x90068/74/80 in 09b334	high
+cal	7004c	c_hdr_pad_4c	4 B 0xFF reserved header padding after 'CAO75830.DAT'	high
+cal	70060	c_hdr_pad_60	9 B 0xFF reserved header padding before DID 0x9A	high
+cal	70073	c_hdr_pn_broadcast_str	11 B ASCII '55559394 DH' (z16-variants-differ): human-readable part number + broadcast code	high
+cal	71c80	m_misf_min_load_m_rows45	24 B (12 u16, WA differs): rows 4-5 of 6x6 m_misf_min_load_m (0x71C50..0x71C97, 0caebe; merged into 71c50..71c97 in cal_map.tsv)	high
+cal	7233a	m_fuel_cut_hold_tab_data	12 B (all 0 SA; WA has 0x08/0x04 at +1/+4): LIVE fuel_cut_pattern (0bb0dc @ 0bb1e0) hold-segments table indexed dynamically as 0x72339 + mode + (3-step)*3	high
+cal	741dc	ax_cam_err_8	9 B u8 axis n=8 [0,2,4,8,13,21,32,53]: cam tracking error axis read by cam_ctrl_pwm (0bd52a @ 0bdfb2)	high
+ram	0f6ec	v_coil_dwell	coil dwell time from 0x71E04 + 0x700A8 on ubatt axis 0x70C27 (0d5062/0dc7a6; NOT injector dead time; DPID 16 b1)	high
+ram	0f6f0	v_coil_dwell_cold	cold/start coil dwell time from 0x71E14 on ubatt axis 0x70C27 (0d5062/0dc7a6)	high
+ram	0c795	v_imm_start_limit	grace start count limit = min(0x701D7, 0x20) (0b0fee -> 0b1076)	high

@@ -1,0 +1,100 @@
+// inj_hw_init @ 095eda  (164 bytes)
+
+/* Gets the four injector outputs ready: compare registers CC0 to CC3 set to 0xFFF, interrupt levels
+   CC0 0x5C (injector index 0, cylinder 1), CC2 0x5D (index 1, cylinder 3), CC3 0x5E (index 2,
+   cylinder 4), CC1 0x5F (index 3, cylinder 2), wall-film terms 0xF6D6 to 0xF6DC and the skip
+   pattern cleared (0xF6E8 = 0, 0xF6E6 = 0x80), window bits FD86.8 to .15 cleared, FDDE set to
+   "first event of each injector" (bits 0 to 3 and 6 to 9). Does nothing while a tester holds the
+   injectors (FD86.5). Callers: power state machine 097fb8, tester functions 0b908a and 0b92b0 */
+
+void inj_hw_init(void)
+
+{
+  if ((DAT_00fd86 & 0x20) == 0) {
+    v_inj_skip_pat = 0;
+    v_inj_skip_rot = 0x80;
+    v_film_state = 0;
+    DAT_00f6d8 = 0;
+    DAT_00f6da = 0;
+    v_inj_evt_flags = v_inj_evt_flags | 0x3cf;
+    DAT_00fd86 = DAT_00fd86 & 0x7f | 0x40;
+    DAT_00f6dc = 0;
+    CC25 = 0xfff;
+    SSCTIC = 0x5a;
+    __atomic(1);
+    CCM6 = CCM6 & 0xffaf | 0xf0;
+    CC15IC = 0x4b;
+    CC0 = 0xfff;
+    __atomic(1);
+    CC0IC = 0x5c;
+    CC2 = 0xfff;
+    __atomic(1);
+    CC2IC = 0x5d;
+    CC3 = 0xfff;
+    __atomic(1);
+    CC3IC = 0x5e;
+    CC1 = 0xfff;
+    __atomic(1);
+    CCM0 = 0xff;
+    CC1IC = 0x5f;
+  }
+  return;
+}
+
+
+/* ---- disassembly ----
+095eda  jb 0xfd86.0x5,0x095f7c
+095ede  bset 0xfd86.0x6
+095ee0  bclr 0xfd86.0x7
+095ee2  mov 0xf6e8,0xff1c
+095ee6  mov r12,#0x80
+095eea  mov 0xf6e6,r12
+095eee  bset 0xfdde.0x6
+095ef0  bset 0xfdde.0x0
+095ef2  bclr 0xfd86.0x8
+095ef4  bclr 0xfd86.0x9
+095ef6  mov 0xf6d6,0xff1c
+095efa  bset 0xfdde.0x7
+095efc  bset 0xfdde.0x1
+095efe  bclr 0xfd86.0xa
+095f00  bclr 0xfd86.0xb
+095f02  mov 0xf6d8,0xff1c
+095f06  bset 0xfdde.0x8
+095f08  bset 0xfdde.0x2
+095f0a  bclr 0xfd86.0xc
+095f0c  bclr 0xfd86.0xd
+095f0e  mov 0xf6da,0xff1c
+095f12  bset 0xfdde.0x9
+095f14  bset 0xfdde.0x3
+095f16  bclr 0xfd86.0xe
+095f18  bclr 0xfd86.0xf
+095f1a  mov 0xf6dc,0xff1c
+095f1e  mov 0xfe72,#0xfff
+095f22  extr #0x1
+095f24  mov 0xff72,#0x5a
+095f28  atomic #0x1
+095f2a  bfldl 0xff26,#0x50,#0xf0
+095f2e  extr #0x1
+095f30  mov 0xff96,#0x4b
+095f34  mov 0xff78,#0x0
+095f38  mov 0xfe80,#0xfff
+095f3c  atomic #0x1
+095f3e  bfldl 0xff52,#0x0,#0xf
+095f42  mov 0xff78,#0x5c
+095f46  mov 0xff7c,#0x0
+095f4a  mov 0xfe84,#0xfff
+095f4e  atomic #0x1
+095f50  bfldh 0xff52,#0xf,#0x0
+095f54  mov 0xff7c,#0x5d
+095f58  mov 0xff7e,#0x0
+095f5c  mov 0xfe86,#0xfff
+095f60  atomic #0x1
+095f62  bfldh 0xff52,#0xf0,#0x0
+095f66  mov 0xff7e,#0x5e
+095f6a  mov 0xff7a,#0x0
+095f6e  mov 0xfe82,#0xfff
+095f72  atomic #0x1
+095f74  bfldl 0xff52,#0x0,#0xf0
+095f78  mov 0xff7a,#0x5f
+095f7c  LAB_095f7c: rets
+*/

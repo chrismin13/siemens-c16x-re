@@ -1,0 +1,3333 @@
+start	end	kind	descriptor	lib_func	dims	readers	note
+70000	70007	header					name=c_hdr_cal_id; cal ID 'SA58300A' (DID 0x74, 8 bytes)
+70008	70012	header					name=c_hdr_prog_id; program ID 'O7583000111' (O7583, 3 x '0', '111')
+70013	7003f	header					3 x 'O750083000000111' (program/boot block compatibility IDs)
+70040	7004b	header					name=c_hdr_file_name; 'CAO75830.DAT' calibration file name
+7004c	7004f	header					FF
+70050	70053	header					name=c_hdr_did_c1; DID 0xC1 (4 bytes): 00 00 03 00
+70054	7005f	header					name=c_hdr_did_c3; DID 0xC3 (12 bytes): '6577935870  '
+70060	70068	header					FF
+70069	7006a	header					name=c_hdr_did_9a; DID 0x9A (2 bytes): 0F 81
+7006b	7006c	header					name=c_hdr_did_95; DID 0x95 (2 bytes): 03 00
+7006d	70070	header					name=c_hdr_did_cb; DID 0xCB (4 bytes): 03 4F C4 E2 = 55559394 (end-model part number)
+70071	70072	header					name=c_hdr_did_db; DID 0xDB (2 bytes): 'DH' broadcast code
+70073	7007d	header					'55559394 DH' (part number + broadcast code, text)
+7007e	70083	header					name=c_hdr_did_97; DID 0x97 (6 bytes): 'Z16XER' engine
+70084	70089	header					name=c_hdr_did_96; DID 0x96 (6 bytes): 'S07004'
+7008a	70093	header					name=c_hdr_did_75; DID 0x75 (10 bytes): '3300A_3.00'
+70094	70097	header					'D+' + 00 00 (end of ID strings)
+70098	70099	scalar			u16	0ac646	
+7009a	7009b	scalar			u16	0ac646	
+7009c	7009c	scalar			u8	0d4d3e,0dbc5e,0dc0f0	
+7009d	7009d	scalar			u8	0d4d3e,0dbc5e,0dc0f0	
+7009e	7009e	scalar			u8	0d4d3e,0dbc5e,0dc0f0	
+7009f	7009f	scalar			u8	0d4d3e,0dbc5e,0dc0f0	
+700a0	700a0	scalar			u8	0d4d3e,0dbc5e,0dc0f0	
+700a1	700a1	scalar			u8	0c441c	
+700a2	700a2	scalar			u8	0c407a	
+700a3	700a3	unknown					
+700a4	700a5	scalar			u16	0c7eb8	
+700a6	700a7	scalar			u16	0d5dac,0d688e	
+700a8	700a9	scalar			u16	0d5062	
+700aa	700aa	scalar			u8	0d4d3e	
+700ab	700ab	scalar			u8	0d4d3e	
+700ac	700ac	scalar			u8	0d4d3e	
+700ad	700ad	scalar			u8	0d4d3e	
+700ae	700ae	scalar			u8	0d4d3e	
+700af	700af	unknown					
+700b0	700b1	scalar			u16	0d293c	
+700b2	700b3	scalar			u16	0d293c	
+700b4	700b5	scalar			u16	0d318e	
+700b6	700b7	scalar			u16	0d318e	
+700b8	700b9	scalar			u16	0d318e	
+700ba	700bb	scalar			u16	0d318e	
+700bc	700bd	scalar			u16	0d37e8	
+700be	700bf	scalar			u16	0d37e8	
+700c0	700c0	scalar			u8	0d293c	
+700c1	700c1	scalar			u8	0d318e	
+700c2	700c2	scalar			u8	0d37e8	
+700c3	700c3	scalar			u8	0d688e	
+700c4	700c5	scalar			u16	0da954	
+700c6	700c7	scalar			u16	0ac646,0da954	
+700c8	700c8	scalar			u8	0db852	
+700c9	700c9	scalar			u8	0b9c22	
+700ca	700ca	scalar			u8	0b30ac	
+700cb	700cb	scalar			u8	0c7858	
+700cc	700cc	scalar			u8	0c78d2	
+700cd	700cd	unknown					
+700ce	700ce	scalar			u8	0b30ac	
+700cf	700cf	scalar			u8	0b30ac	
+700d0	700d0	scalar			u8	0b30ac	
+700d1	700d1	scalar			u8	0c7858	
+700d2	700d2	scalar			u8	0c78d2	
+700d3	700d3	scalar			u8	0b4126	
+700d4	700d4	scalar			u8	0a9b12	
+700d5	700d5	scalar			u8	0ae5f2	
+700d6	700d6	scalar			u8	0a9b12	
+700d7	700d7	scalar			u8	0ae5f2	
+700d8	700d8	scalar			u8	0ae5f2	
+700d9	700d9	scalar			u8	0ae5f2	
+700da	700da	scalar			u8	0ae5f2	
+700db	700db	scalar			u8	0ae5f2	
+700dc	700dc	scalar			u8	0ae5f2	
+700dd	700dd	scalar			u8	0ae5f2	
+700de	700de	scalar			u8	0c7eb8	
+700df	700df	scalar			u8	0c7eb8	
+700e0	700e0	scalar			u8	0b623a	
+700e1	700e1	scalar			u8	0aeff6	
+700e2	700e2	scalar			u8	0aeff6	
+700e3	700e3	scalar			u8	0c5144	
+700e4	700e4	scalar			u8	0c4cf2	
+700e5	700e5	scalar			u8	0c15e0	
+700e6	700e6	scalar			u8	0c15e0	
+700e7	700e7	scalar			u8	0beaf2	
+700e8	700e8	scalar			u8	0beaf2	
+700e9	700e9	scalar			u8	0aa7be	
+700ea	700ea	scalar			u8	0bfa34	
+700eb	700eb	scalar			u8	0b32d2	
+700ec	700ec	scalar			u8	0ba6f6,0dc7f0	
+700ed	700ed	scalar			u8	0b32d2	
+700ee	700ee	scalar			u8	0ba6f6,0dc7f0	
+700ef	700ef	scalar			u8	0ba6f6,0dc7f0	
+700f0	700f0	scalar			u8	0b32d2	
+700f1	700f1	scalar			u8	0b32d2	
+700f2	700f2	scalar			u8	0bcb90	
+700f3	700f3	scalar			u8	0bcb90	
+700f4	700f4	scalar			u8	0aa464,0aa7be,0bcb90,0beaf2	
+700f5	700f5	scalar			u8	0bc4b0	
+700f6	700f6	scalar			u8	0be9fa	
+700f7	700f7	scalar			u8	0beaf2	
+700f8	700f8	scalar			u8	0bcb90,0be9fa	
+700f9	700f9	scalar			u8	0bfa34	
+700fa	700fa	scalar			u8	0bc4b0	
+700fb	700fb	scalar			u8	0b3198	
+700fc	700fc	scalar			u8	0ba6f6,0dc7f0	
+700fd	700fd	scalar			u8	0b3198	
+700fe	700fe	scalar			u8	0ba6f6,0dc7f0	
+700ff	700ff	scalar			u8	0ba6f6,0dc7f0	
+70100	70100	scalar			u8	0b3198	
+70101	70101	scalar			u8	0b3198	
+70102	70102	scalar			u8	0bc1b2	
+70103	70103	scalar			u8	0aa932,0aa950,0aa96e,0bcb90,0bf472,0bf6a0,0c0a00,0c0ac4,0c0ec2,0c1570,0c15e0	
+70104	70104	scalar			u8	0aa932,0aa950,0aa96e,0bcb90,0bf472,0bf678,0c0a00,0c0ac4,0c0ec2,0c1570,0c15e0,0d688e	
+70105	70105	scalar			u8	0c5e78	
+70106	70106	scalar			u8	0c5e78	
+70107	70107	scalar			u8	0c5e78	
+70108	70108	scalar			u8	0c5e78	
+70109	70109	scalar			u8	0c5e78	
+7010a	7010a	scalar			u8	0bfa04	
+7010b	7010b	scalar			u8	0bfa04	
+7010c	7010d	table			u16[]	0ca774,0d8298	extent guessed up to next known item; indexed base
+7010e	7010e	scalar			u8	0bcb90	
+7010f	7010f	scalar			u8	0c0ec2	
+70110	70110	scalar			u8	0c0ec2	
+70111	70111	scalar			u8	0c15e0	
+70112	70112	scalar			u8	0bf472	
+70113	70113	scalar			u8	0bf472	
+70114	70114	scalar			u8	0c15e0	
+70115	70115	scalar			u8	0c15e0	
+70116	70116	scalar			u8	0c0ec2	
+70117	70117	scalar			u8	0c0ec2	
+70118	70118	table			u8[]	0c3510	extent guessed up to next known item; indexed base
+70119	70119	table			u8[]	0c378c	extent guessed up to next known item; indexed base
+7011a	7011a	scalar			u8	0d761a	
+7011b	7011b	scalar			u8	0c9af0	
+7011c	7011c	scalar			u8	0ae5f2	
+7011d	7011d	scalar			u8	0ae5f2	
+7011e	7011e	scalar			u8	0b8628	
+7011f	7011f	scalar			u8	0d4ef4	
+70120	70120	scalar			u8	0d4ef4	
+70121	70121	scalar			u8	0d4ef4	
+70122	70122	scalar			u8	0d4ef4	
+70123	70123	scalar			u8	0c4df8	
+70124	70124	scalar			u8	0c5144	
+70125	70125	scalar			u8	0caa78	
+70126	70126	scalar			u8	0c4df8	
+70127	70127	scalar			u8	0af5b2	
+70128	70128	scalar			u8	0bcb90	
+70129	70129	scalar			u8	0bcb90	
+7012a	7012a	scalar			u8	0bc4b0	
+7012b	7012b	scalar			u8	0d0a98	name=c_antistall_filt_k
+7012c	7012c	scalar			u8	0dc484	
+7012d	7012d	scalar			u8	0c5144	
+7012e	7012e	scalar			u8	0c4a38	
+7012f	7012f	scalar			u8	0b39dc	
+70130	70130	scalar			u8	0b39dc	
+70131	70131	scalar			u8	0bcb90	
+70132	70132	scalar			u8	0ab7c6	
+70133	70133	scalar			u8	0bb220	
+70134	70134	scalar			u8	0d3634	
+70135	70135	scalar			u8	0d7cd6	
+70136	70136	scalar			u8	0d8298	
+70137	70137	scalar			u8	0d7cd6	
+70138	70138	scalar			u8	0d8298	
+70139	70139	scalar			u8	0c0ec2	
+7013a	7013a	scalar			u8	0beaf2	
+7013b	7013b	scalar			u8	0beaf2	
+7013c	7013c	scalar			u8	0bfa34	
+7013d	7013d	scalar			u8	0beaf2	
+7013e	7013e	scalar			u8	0aacec	
+7013f	7013f	scalar			u8	0be618	
+70140	70140	scalar			u8	0c3c64	
+70141	70141	scalar			u8	0c3c64	
+70142	70142	scalar			u8	0c3c64	
+70143	70143	scalar			u8	0af322	
+70144	70144	scalar			u8	0af176	
+70145	70145	scalar			u8	0af322	
+70146	70146	scalar			u8	0af322	
+70147	70147	scalar			u8	0af176	
+70148	70148	scalar			u8	0af322	
+70149	70149	scalar			u8	0aacec	
+7014a	7014a	scalar			u8	0aacec	
+7014b	7014b	scalar			u8	0be618	
+7014c	7014c	scalar			u8	0bc4b0	
+7014d	7014d	scalar			u8	0aacec	
+7014e	7014e	scalar			u8	0aacec	
+7014f	7014f	scalar			u8	0aacec	
+70150	70150	scalar			u8	0bfd3c	
+70151	70151	scalar			u8	0c673c	
+70152	70152	scalar			u8	0cef58	
+70153	70153	scalar			u8	0cef58	
+70154	70154	scalar			u8	0c673c	
+70155	70155	scalar			u8	0bac98	
+70156	70156	scalar			u8	0d655a	
+70157	70157	scalar			u8	0c441c	
+70158	70159	table			u16[]	0ca42e	extent guessed up to next known item; indexed base
+70159	70159	scalar			u8	0cb38c	
+7015a	7015a	scalar			u8	0bb568	
+7015b	7015b	scalar			u8	0bb568	
+7015c	7015c	scalar			u8	0c02a2	
+7015d	7015d	scalar			u8	0aacec	
+7015e	7015e	scalar			u8	0c493a,0cc570	
+7015f	7015f	scalar			u8	0a9e84	
+70160	70161	table			u16[]	0d7a80	extent guessed up to next known item; indexed base
+70162	70163	table			u16[]	0c9eb0	extent guessed up to next known item; indexed base
+70164	70165	table			u16[]	0c9eb0	extent guessed up to next known item; indexed base
+70165	70165	scalar			u8	0af5b2	
+70166	70166	scalar			u8	0b015c	
+70167	70167	scalar			u8	0c885c	
+70168	70168	scalar			u8	0a9e84	
+70169	70169	scalar			u8	0a9e84	
+7016a	7016a	scalar			u8	0a9e84	
+7016b	7016b	scalar			u8	0a9e84	
+7016c	7016c	scalar			u8	0bc4b0	
+7016d	7016d	scalar			u8	0af5b2	
+7016e	7016e	scalar			u8	0af5b2,0afb92	
+7016f	7016f	scalar			u8	0af5b2	
+70170	70170	scalar			u8	0af5b2	
+70171	70171	scalar			u8	0af5b2,0afb92	
+70172	70172	scalar			u8	0af5b2,0afb92	
+70173	70173	scalar			u8	0beaf2	
+70174	70174	scalar			u8	0beaf2	
+70175	70175	scalar			u8	0aacec	
+70176	70176	scalar			u8	0aacec	
+70177	70177	scalar			u8	0aacec	
+70178	70178	scalar			u8	0aacec	
+70179	70179	scalar			u8	0aacec	
+7017a	7017a	scalar			u8	0aacec	
+7017b	7017b	scalar			u8	0b67f2,0cc570	
+7017c	7017d	table			u16[]	0c9af0	indexed base
+7017c	7017c	table			u8[]	0c0ec2	extent guessed up to next known item; indexed base
+7017e	7017f	table			u16[]	0c9af0	extent guessed up to next known item; indexed base
+7017f	7017f	scalar			u8	0c02a2	
+70180	70180	scalar			u8	0d7cd6	
+70181	70181	scalar			u8	0d8298	
+70182	70182	scalar			u8	0b5dbc	
+70183	70183	scalar			u8	0d7cd6	
+70184	70184	scalar			u8	0d8298	
+70185	70185	scalar			u8	0d7cd6	
+70186	70186	scalar			u8	0d8298	
+70187	70187	scalar			u8	0b39dc	
+70188	70188	scalar			u8	0c0ec2	
+70189	70189	scalar			u8	0c0ec2	
+7018a	7018a	scalar			u8	0c5480,0c566e	
+7018b	7018b	scalar			u8	0c577a	
+7018c	7018c	scalar			u8	0c8590	
+7018d	7018d	scalar			u8	0b39dc	
+7018e	7018e	scalar			u8	0bc4b0	
+7018f	7018f	scalar			u8	0d7cd6	
+70190	70190	scalar			u8	0d8298	
+70191	70191	scalar			u8	0ca42e	
+70192	70192	scalar			u8	0b559c	
+70193	70193	scalar			u8	0b559c	
+70194	70194	scalar			u8	0b559c	
+70195	70195	scalar			u8	0b559c	
+70196	70196	scalar			u8	0b559c	
+70197	70197	scalar			u8	0a9b12	
+70198	70198	scalar			u8	0d655a	
+70199	70199	scalar			u8	0d5f32	
+7019a	7019a	scalar			u8	0aacec	
+7019b	7019b	scalar			u8	0aacec	
+7019c	7019c	scalar			u8	0ab3f8	
+7019d	7019d	scalar			u8	0aacec	
+7019e	7019e	scalar			u8	0aacec	
+7019f	7019f	scalar			u8	0aacec	
+701a0	701a0	scalar			u8	0aacec	
+701a1	701a1	scalar			u8	0aacec	
+701a2	701a2	scalar			u8	0aacec	
+701a3	701a3	scalar			u8	0aacd2	
+701a4	701a4	scalar			u8	0aacd2	
+701a5	701a5	scalar			u8	0aacd2	
+701a6	701a6	scalar			u8	0d5dac	
+701a7	701a7	scalar			u8	0d655a	
+701a8	701a8	scalar			u8	0d211c	name=c_standstill_addon_gain_easy
+701a9	701a9	unknown					
+701aa	701aa	scalar			u8	0d211c	name=c_standstill_addon_gain_man
+701ab	701ab	scalar			u8	0d211c	name=c_standstill_addon_gain_auto
+701ac	701ac	scalar			u8	0d23ee	
+701ad	701ad	scalar			u8	0d23ee	name=c_antijerk_gain_man
+701ae	701ae	scalar			u8	0d23ee	
+701af	701af	scalar			u8	0d3634	
+701b0	701b0	scalar			u8	0ab526	
+701b1	701b1	scalar			u8	0c1de4	
+701b2	701b2	scalar			u8	0d882a	
+701b3	701b3	scalar			u8	0d8b66	
+701b4	701b4	scalar			u8	0d4786	
+701b5	701b5	scalar			u8	0d4786	
+701b6	701b6	scalar			u8	0b67f2	
+701b7	701b7	scalar			u8	0d0814	name=c_ped_rpm_filt_k_a
+701b8	701b8	scalar			u8	0d0814	name=c_ped_rpm_filt_k_b
+701b9	701b9	scalar			u8	0d0814	name=c_ped_rpm_filt_k_c
+701ba	701ba	scalar			u8	0cf86e,0cf8a6	
+701bb	701bb	scalar			u8	0d410c	
+701bc	701bc	scalar			u8	0c885c	
+701bd	701bd	scalar			u8	0c1de4	
+701be	701be	scalar			u8	0c1de4	
+701bf	701bf	scalar			u8	0debce	
+701c0	701c0	scalar			u8	0c1de4	
+701c1	701c1	scalar			u8	0c1de4	
+701c2	701c2	scalar			u8	0c1de4	
+701c3	701c3	scalar			u8	0c1de4	
+701c4	701c4	scalar			u8	0c1de4	
+701c5	701c5	scalar			u8	0c1de4	
+701c6	701c6	scalar			u8	0caebe	
+701c7	701c7	scalar			u8	0caebe	
+701c8	701c8	scalar			u8	0aa22e	
+701c9	701c9	scalar			u8	0aa22e	
+701ca	701ca	scalar			u8	0aa22e	
+701cb	701cb	scalar			u8	0c1de4	
+701cc	701cc	scalar			u8	0dbc06	
+701cd	701cd	scalar			u8	0c1de4	
+701ce	701ce	scalar			u8	0c1de4	
+701cf	701cf	scalar			u8	0c1de4	
+701d0	701d0	scalar			u8	0c1de4	
+701d1	701d1	scalar			u8	0c1de4	
+701d2	701d2	scalar			u8	0dbc5e,0dc0f0	
+701d3	701d3	scalar			u8	0d5062,0dc7a6	
+701d4	701d4	scalar			u8	0b9c22	
+701d5	701d5	scalar			u8	0bab48	
+701d6	701d6	scalar			u8	0b9c22	
+701d7	701d7	scalar			u8	0b0fee	
+701d8	701d8	scalar			u8	0d451c	
+701d9	701d9	scalar			u8	0b8628,0d410c	
+701da	701da	scalar			u8	0c441c	
+701db	701dc	unknown					
+701dd	701dd	scalar			u8	0be6ee	
+701de	701de	scalar			u8	0be6ee	
+701df	701e0	unknown					
+701e1	701e1	scalar			u8	0c1d5a,0c1de4	
+701e2	701e2	scalar			u8	0c2b8a	
+701e3	701e3	scalar			u8	0c2b8a	
+701e4	701e4	scalar			u8	0c30ae	
+701e5	701e5	scalar			u8	0c30ae	
+701e6	701e6	scalar			u8	0c30ae	
+701e7	701e7	scalar			u8	0c30ae	
+701e8	701e8	scalar			u8	0c30ae	
+701e9	701e9	scalar			u8	0da456	
+701ea	701ea	scalar			u8	0c30ae	
+701eb	701eb	scalar			u8	0c30ae	
+701ec	701ec	scalar			u8	0c3652	
+701ed	701ed	scalar			u8	0abc5e	
+701ee	701ee	scalar			u8	0c30ae	
+701ef	701ef	scalar			u8	0c30ae	
+701f0	701f0	scalar			u8	0c30ae	
+701f1	701f1	scalar			u8	0d761a	
+701f2	701f2	scalar			u8	0b39dc	
+701f3	701f4	unknown					
+701f5	701f5	scalar			u8	0cde9c	
+701f6	701f6	scalar			u8	0cde9c	
+701f7	701f7	scalar			u8	0c407a	
+701f8	701f8	scalar			u8	0c407a	
+701f9	701f9	scalar			u8	0c407a	
+701fa	701fa	scalar			u8	0c407a	
+701fb	701fb	scalar			u8	0c407a	
+701fc	701fc	scalar			u8	0c407a	
+701fd	701fd	scalar			u8	0c5c16	
+701fe	701fe	scalar			u8	0da620	
+701ff	701ff	scalar			u8	0c1de4	
+70200	70200	scalar			u8	0cdd4e	
+70201	70201	scalar			u8	0c9eb0	
+70202	70202	scalar			u8	0c6b3a	
+70203	70203	scalar			u8	0c4a38	
+70204	70204	scalar			u8	0c67a2	
+70205	70205	scalar			u8	0c67a2	
+70206	70206	scalar			u8	0af5b2	
+70207	70207	scalar			u8	0ab298	
+70208	70208	scalar			u8	0ab2ce	
+70209	70209	scalar			u8	0ab2ce	
+7020a	7020a	scalar			u8	0ab2ce	
+7020b	7020b	scalar			u8	0ab2ce	
+7020c	7020c	scalar			u8	0c885c	
+7020d	7020d	scalar			u8	0c885c	
+7020e	7020e	scalar			u8	0ab2ce	
+7020f	7020f	scalar			u8	0ab2ce	
+70210	70210	scalar			u8	0ab2ce	
+70211	70211	scalar			u8	0c6b3a	
+70212	70212	scalar			u8	0c722e	
+70213	70213	scalar			u8	0cc570	
+70214	70215	unknown					
+70216	70216	scalar			u8	0cc570	
+70217	70217	scalar			u8	0cc570	
+70218	70218	scalar			u8	0cc570	
+70219	70219	scalar			u8	0cc570	
+7021a	7021a	scalar			u8	0cc570	
+7021b	7021b	scalar			u8	0cc570	
+7021c	7021c	unknown					
+7021d	7021d	scalar			u8	0cc570	
+7021e	7021e	scalar			u8	0cc570	
+7021f	7021f	scalar			u8	0cc570	
+70220	70220	scalar			u8	0cc570	
+70221	70242	filler					0xFF padding
+70243	70243	scalar			u8	0d2758	name=c_antijerk_variant
+70244	70244	scalar			u8	0d108a	name=c_drag_reached_mode
+70245	70245	scalar			u8	0b505e	
+70246	70246	scalar			u8	0b505e	name=c_engaged_keep_rpm
+70247	70247	scalar			u8	0c682a	
+70248	70248	scalar			u8	0c682a	
+70249	70249	scalar			u8	0bfbde	
+7024a	7024a	scalar			u8	0b4fa6	
+7024b	7024b	scalar			u8	0bcb90	
+7024c	7024c	scalar			u8	0aa464,0bc4b0	
+7024d	7024d	scalar			u8	0aacec	
+7024e	7024e	scalar			u8	0d54ba	
+7024f	7024f	scalar			u8	0c5144	
+70250	70250	scalar			u8	0c5144	
+70251	70251	scalar			u8	0c4cf2	
+70252	70252	scalar			u8	0c4cf2	
+70253	70253	scalar			u8	0c4cf2	
+70254	70254	scalar			u8	0c4cf2	
+70255	70255	scalar			u8	0d997c	
+70256	70256	scalar			u8	0ac448	
+70257	70257	scalar			u8	0ac448	
+70258	70258	scalar			u8	0bd52a	
+70259	70259	scalar			u8	0ae5f2	
+7025a	7025a	scalar			u8	0ae5f2	
+7025b	7025b	scalar			u8	0ae5f2	
+7025c	7025c	scalar			u8	0d997c	
+7025d	7025d	scalar			u8	0c885c	
+7025e	7025e	scalar			u8	0d4dec	
+7025f	7025f	scalar			u8	0ae5f2	
+70260	70260	scalar			u8	0bd52a	
+70261	70261	scalar			u8	0d997c	
+70262	70262	scalar			u8	0d997c	
+70263	70263	scalar			u8	0d997c	
+70264	70264	scalar			u8	0d574a	
+70265	70265	scalar			u8	0d98ba	
+70266	70266	scalar			u8	0d6a18	
+70267	70267	scalar			u8	0c1de4	
+70268	70268	scalar			u8	0d78ba	
+70269	70269	scalar			u8	0d78ba	
+7026a	7026a	scalar			u8	0ae5f2	
+7026b	7026b	scalar			u8	0ae5f2	
+7026c	7026c	scalar			u8	0ae5f2	
+7026d	7026d	scalar			u8	0c885c	
+7026e	7026e	scalar			u8	0b35d2	
+7026f	7026f	scalar			u8	0c885c	
+70270	70270	scalar			u8	0caebe	
+70271	70271	scalar			u8	0b5dbc	
+70272	70272	scalar			u8	0c885c	
+70273	70273	scalar			u8	0c885c	
+70274	70274	scalar			u8	0c885c	
+70275	70275	scalar			u8	0d997c	
+70276	70276	scalar			u8	0caa78	
+70277	70277	scalar			u8	0c3c64	
+70278	70278	scalar			u8	0c885c	
+70279	70279	scalar			u8	0c78d2	
+7027a	7027a	scalar			u8	0d574a	
+7027b	7027b	scalar			u8	0c47fa	
+7027c	7027c	scalar			u8	0d997c	
+7027d	7027d	scalar			u8	0cb38c	
+7027e	7027e	scalar			u8	0c6b3a,0cad46	
+7027f	7027f	scalar			u8	0c6b3a,0cad46	
+70280	70280	scalar			u8	0d997c	
+70281	70281	scalar			u8	0c885c	
+70282	70282	scalar			u8	0d00d6	
+70283	70283	scalar			u8	0bf472	
+70284	70284	scalar			u8	0d6a18	
+70285	70285	scalar			u8	0ae5f2	
+70286	70286	scalar			u8	0c5144	
+70287	70287	scalar			u8	0b015c	
+70288	70288	scalar			u8	0caebe	
+70289	70289	scalar			u8	0d566e	
+7028a	7028a	scalar			u8	0bfce0	
+7028b	7028b	scalar			u8	0caa78	
+7028c	7028c	scalar			u8	0c3c64	
+7028d	7028d	scalar			u8	0bff44	
+7028e	7028e	scalar			u8	0c2b8a	
+7028f	7028f	scalar			u8	0d997c	
+70290	70290	scalar			u8	0ae5f2	
+70291	70291	scalar			u8	0c6b3a,0cad46	
+70292	70292	scalar			u8	0c6b3a,0cad46	
+70293	70293	scalar			u8	0c9eb0	
+70294	70294	scalar			u8	0bf472	
+70295	70295	scalar			u8	0c6b3a	
+70296	70296	scalar			u8	0dba2c	
+70297	70297	scalar			u8	0b4d7e	
+70298	70298	scalar			u8	0b2c34	
+70299	70299	scalar			u8	0cad46	
+7029a	7029a	scalar			u8	0cad46	
+7029b	7029b	scalar			u8	0c7eb8	name=c_idle_target_rate
+7029c	7029c	scalar			u8	0c7eb8	
+7029d	7029d	scalar			u8	0c7db6,0cf418	
+7029e	7029e	scalar			u8	0b379c	
+7029f	7029f	scalar			u8	0b379c	
+702a0	702a0	scalar			u8	0d451c	
+702a1	702a1	scalar			u8	0c1de4	
+702a2	702a2	scalar			u8	0c1de4	
+702a3	702a3	scalar			u8	0bfe4a	
+702a4	702a4	scalar			u8	0c1de4	
+702a5	702a5	scalar			u8	0bfe4a	
+702a6	702a6	scalar			u8	0cc570	
+702a7	702a7	scalar			u8	0cc570	
+702a8	702a8	scalar			u8	0cba82	
+702a9	702a9	scalar			u8	0d997c	
+702aa	702aa	scalar			u8	0cba82	
+702ab	702ab	scalar			u8	0cba82	
+702ac	702ac	scalar			u8	0c5e78	
+702ad	702ad	scalar			u8	0c5e78	
+702ae	702ae	scalar			u8	0c5e78	
+702af	702af	scalar			u8	0c5e78	
+702b0	702b0	scalar			u8	0cc570	
+702b1	702b1	unknown					
+702b2	702b2	scalar			u8	0b505e	
+702b3	702b3	scalar			u8	0b505e	
+702b4	702b4	scalar			u8	0b505e	
+702b5	702b5	scalar			u8	0cde9c	
+702b6	702b6	scalar			u8	0b5368	
+702b7	702b7	scalar			u8	0b559c	
+702b8	702b8	scalar			u8	0cdf7e	
+702b9	702b9	scalar			u8	0ae5f2	
+702ba	702ba	scalar			u8	0ae5f2	
+702bb	702bb	scalar			u8	0cdf7e	
+702bc	702bc	scalar			u8	0d566e	
+702bd	702bd	scalar			u8	0ae5f2	
+702be	702be	scalar			u8	0ae5f2	
+702bf	702bf	scalar			u8	0dace2	
+702c0	702c0	scalar			u8	0dace2	
+702c1	702c1	scalar			u8	0da954	
+702c2	702c2	scalar			u8	0da954	
+702c3	702c3	scalar			u8	0ca8f0	
+702c4	702c4	scalar			u8	0ca774	
+702c5	702c5	scalar			u8	0ca8f0	
+702c6	702c6	scalar			u8	0ca774	
+702c7	702c7	scalar			u8	0b505e	
+702c8	702c8	scalar			u8	0c493a,0c5480	
+702c9	702c9	scalar			u8	0af50c	
+702ca	702ca	scalar			u8	0c9eb0	
+702cb	702cb	scalar			u8	0bc1e8	
+702cc	702cc	scalar			u8	0b6b68,0b6f98,0b7248,0b7850	
+702cd	702cd	scalar			u8	0b6b68,0b6f98,0b7850	
+702ce	702ce	scalar			u8	0bff20,0c1de4	
+702cf	702cf	scalar			u8	0c7eb8	
+702d0	702d0	scalar			u8	0c7eb8	
+702d1	702d1	scalar			u8	0aeeb2	
+702d2	702d2	scalar			u8	0ae5f2	
+702d3	702d3	scalar			u8	0ae5f2	
+702d4	702d4	scalar			u8	0aef9e	
+702d5	702d5	scalar			u8	0aef9e	
+702d6	702d6	scalar			u8	0d2758	
+702d7	702d7	scalar			u8	0b5368	
+702d8	702d8	scalar			u8	0d2366	
+702d9	702d9	scalar			u8	0d2366	
+702da	702da	scalar			u8	0b35d2	
+702db	702db	scalar			u8	0ae5f2	
+702dc	702dc	scalar			u8	0aeefe	
+702dd	702dd	scalar			u8	0ce322	
+702de	702de	scalar			u8	0b5368	
+702df	702df	scalar			u8	0b2c5e	
+702e0	702e0	scalar			u8	0d7c02,0d7c6c,0d7cd6	
+702e1	702e1	scalar			u8	0d81c4,0d822e,0d8298	
+702e2	702e2	scalar			u8	0d7c02,0d7c6c,0d7cd6	
+702e3	702e3	scalar			u8	0d81c4,0d822e,0d8298	
+702e4	702e4	scalar			u8	0ae5f2	
+702e5	702e5	scalar			u8	0b908a	
+702e6	702e6	scalar			u8	0aba92	
+702e7	702e7	scalar			u8	0b4600	
+702e8	702e8	scalar			u8	0d293c	
+702e9	702e9	scalar			u8	0d318e	
+702ea	702ea	scalar			u8	0d5062	
+702eb	702eb	scalar			u8	0b5368	
+702ec	702ed	unknown					
+702ee	702ee	scalar			u8	0d0ce4	
+702ef	702ef	scalar			u8	0b4f8e,0b4fa6	
+702f0	702f0	scalar			u8	0ae5f2	
+702f1	702f1	scalar			u8	0aca7c	
+702f2	702f2	scalar			u8	0b379c	
+702f3	702f3	scalar			u8	0dba2c	
+702f4	702f4	scalar			u8	0c5acc	
+702f5	702f5	scalar			u8	0c5acc	
+702f6	702f6	scalar			u8	0d997c	
+702f7	702f7	scalar			u8	0ce338	
+702f8	702f8	scalar			u8	0be618	
+702f9	702f9	scalar			u8	0b76d4	
+702fa	702fa	scalar			u8	0d566e	
+702fb	702fb	scalar			u8	0d318e	
+702fc	702fc	scalar			u8	0bbcca	
+702fd	702fd	scalar			u8	0da954	
+702fe	702fe	scalar			u8	0c5acc	
+702ff	702ff	scalar			u8	0c5acc	
+70300	70300	scalar			u8	0c378c	
+70301	70301	scalar			u8	0c378c	
+70302	70302	scalar			u8	0c3510	
+70303	70303	scalar			u8	0b505e	name=c_engaged_passes_drive
+70304	70304	scalar			u8	0b505e	name=c_engaged_passes_overrun
+70305	70305	scalar			u8	0d00d6	
+70306	70306	scalar			u8	0b5574,0b559c	
+70307	70307	scalar			u8	0bac8a,0bac98	
+70308	70308	scalar			u8	0b35d2	
+70309	70309	scalar			u8	0b663c	
+7030a	7030a	scalar			u8	0dcd76	
+7030b	7030b	scalar			u8	0ae5f2	
+7030c	7030c	scalar			u8	0db852	
+7030d	7030d	scalar			u8	0db852	
+7030e	7030e	scalar			u8	0aefc6	
+7030f	7030f	scalar			u8	0b663c	
+70310	70310	scalar			u8	0bff20	
+70311	70311	scalar			u8	0ae5f2	
+70312	70312	scalar			u8	0ae5f2	
+70313	70313	scalar			u8	0ae5f2,0aeea0	
+70314	70314	scalar			u8	0da620	
+70315	70315	scalar			u8	0c3f88	
+70316	70316	scalar			u8	0b4600	
+70317	70317	scalar			u8	0c407a	
+70318	70318	scalar			u8	0c407a	
+70319	70319	scalar			u8	0c407a	
+7031a	7031a	scalar			u8	0c407a	
+7031b	7031b	scalar			u8	0c441c	
+7031c	7031c	scalar			u8	0c441c	
+7031d	7031d	scalar			u8	0c441c	
+7031e	7031e	scalar			u8	0c441c	
+7031f	7031f	scalar			u8	0c407a	
+70320	70320	scalar			u8	0b4f8e	
+70321	70321	scalar			u8	0c66fc	
+70322	70322	scalar			u8	0c66fc,0c680a	
+70323	70323	scalar			u8	0da5be	
+70324	70324	scalar			u8	0da5be	
+70325	70325	scalar			u8	0da5be	
+70326	70326	scalar			u8	0bbec6	
+70327	70327	scalar			u8	0b5368	
+70328	70328	scalar			u8	0b505e	
+70329	70329	scalar			u8	0d0000,0d00d6	
+7032a	7032a	scalar			u8	0d0000,0d00d6	
+7032b	7032b	scalar			u8	0d00d6	
+7032c	7032c	scalar			u8	0ae5f2	
+7032d	7032d	scalar			u8	0c8e44	
+7032e	7032e	scalar			u8	0b505e	
+7032f	7032f	scalar			u8	0addaa,0b2274	
+70330	70330	scalar			u8	0b4d7e	
+70331	70331	scalar			u8	0c7db6,0c7e7e	
+70332	70332	scalar			u8	0bcb90	
+70333	70333	scalar			u8	0c7a4c,0c7a66,0c7a84	
+70334	70334	scalar			u8	0c8590	
+70335	70335	scalar			u8	0ae5f2	
+70336	70336	scalar			u8	0ae5f2	
+70337	70337	scalar			u8	0d2758	
+70338	70338	scalar			u8	0b4d7e	
+70339	70339	scalar			u8	0cde9c	
+7033a	7033a	scalar			u8	0cdd5a,0ce07a	
+7033b	7033b	scalar			u8	0ae5f2	
+7033c	7033c	scalar			u8	0ae5f2	
+7033d	7033d	scalar			u8	0ce35c	
+7033e	7033e	scalar			u8	0cad46	
+7033f	7033f	scalar			u8	0b4600	
+70340	70340	scalar			u8	0ce1d8	
+70341	70341	scalar			u8	0b6924	
+70342	70342	scalar			u8	0ce65c	
+70343	70343	scalar			u8	0cba82	
+70344	70344	scalar			u8	0d4e5c	
+70345	70345	scalar			u8	0d00d6	
+70346	70346	scalar			u8	0c7a4c,0c7a66,0c7a84	
+70347	70347	scalar			u8	0cfb1e	
+70348	70348	scalar			u8	0c7a4c,0c7a84	
+70349	70349	scalar			u8	0ad0e8	
+7034a	7034a	scalar			u8	0c7516	
+7034b	7034b	scalar			u8	0d451c	
+7034c	7034c	scalar			u8	0a9b12	
+7034d	7034d	scalar			u8	0ae5f2	
+7034e	7034e	scalar			u8	0a9d5c	
+7034f	7034f	scalar			u8	0ae5f2	
+70350	70350	scalar			u8	0c7eb8	
+70351	70351	scalar			u8	0c7eb8	
+70352	70352	scalar			u8	0c7eb8	
+70353	70353	scalar			u8	0c7eb8	
+70354	70354	scalar			u8	0c7eb8	
+70355	70355	scalar			u8	0c7eb8	
+70356	70356	scalar			u8	0ce65c	
+70357	70357	scalar			u8	0ced5a,0cef58	
+70358	70358	scalar			u8	0a9d5c	
+70359	70359	scalar			u8	0a9b12	
+7035a	7035a	scalar			u8	0cef58	
+7035b	7035b	scalar			u8	0a9d5c	
+7035c	7035c	scalar			u8	0bb568	
+7035d	7035d	scalar			u8	0bb568	
+7035e	7035e	scalar			u8	0bcb90	
+7035f	7035f	scalar			u8	0c0ec2	
+70360	70360	scalar			u8	0c0ec2	
+70361	70361	scalar			u8	0b623a,0d5234	
+70362	70362	scalar			u8	0b623a	
+70363	70363	scalar			u8	0cba82	
+70364	70364	scalar			u8	0cba82	
+70365	70365	scalar			u8	0cba82	
+70366	70366	scalar			u8	0cee90	
+70367	70367	scalar			u8	0b623a	
+70368	70368	scalar			u8	0b559c	
+70369	70369	scalar			u8	0b623a	
+7036a	7036a	scalar			u8	0a9b12	
+7036b	7036b	scalar			u8	0b623a	
+7036c	7036c	scalar			u8	0b623a	
+7036d	7036d	scalar			u8	0a9b12	
+7036e	7036e	scalar			u8	0d5062	
+7036f	7036f	scalar			u8	0cf418	
+70370	70370	scalar			u8	0a9b12	
+70371	70371	scalar			u8	0b5dbc	
+70372	70372	scalar			u8	0ae5f2	
+70373	70373	scalar			u8	0bcb90	
+70374	70374	scalar			u8	0c7eb8	
+70375	70375	scalar			u8	0d00d6	
+70376	70376	scalar			u8	0cef58	
+70377	70377	scalar			u8	0cf418	
+70378	70378	scalar			u8	0c9af0	
+70379	70379	scalar			u8	0ac2fe	
+7037a	7037a	scalar			u8	0b505e	
+7037b	7037b	scalar			u8	0b5368	
+7037c	7037c	scalar			u8	0a9b12	
+7037d	7037d	scalar			u8	0b623a	
+7037e	7037e	scalar			u8	0b623a	
+7037f	7037f	scalar			u8	0cf418	
+70380	70380	scalar			u8	0d5dac,0d98ba	
+70381	70381	scalar			u8	0d5234	
+70382	70382	scalar			u8	0b9c22	
+70383	70383	scalar			u8	0c36f8	
+70384	70384	scalar			u8	0c682a	
+70385	70385	scalar			u8	0d574a	
+70386	70386	scalar			u8	0d00d6	
+70387	70387	scalar			u8	0d6a18	
+70388	70388	scalar			u8	0c7eb8	
+70389	70389	scalar			u8	0c7eb8	
+7038a	7038a	scalar			u8	0b623a	
+7038b	7038b	scalar			u8	0b623a,0d5234	
+7038c	7038c	scalar			u8	0b559c	
+7038d	7038d	scalar			u8	0b559c	
+7038e	7038e	scalar			u8	0b559c	
+7038f	7038f	scalar			u8	0b559c	
+70390	70390	scalar			u8	0b559c	
+70391	70391	scalar			u8	0a9d2c	
+70392	70392	scalar			u8	0cef58	
+70393	70393	scalar			u8	0a9d2c	
+70394	70394	scalar			u8	0d98ba	
+70395	70395	scalar			u8	0c5d28	
+70396	70396	scalar			u8	0ced5a	
+70397	70397	scalar			u8	0cef58	
+70398	70398	scalar			u8	0cef58,0cf76e	
+70399	70399	scalar			u8	0d5234	
+7039a	7039a	scalar			u8	0c5144	
+7039b	7039b	scalar			u8	0cef58	
+7039c	7039c	scalar			u8	0a9d5c	
+7039d	7039d	scalar			u8	0c5d28	
+7039e	7039e	scalar			u8	0c9af0	
+7039f	7039f	scalar			u8	0c9af0	
+703a0	703a0	scalar			u8	0c9af0	
+703a1	703a1	scalar			u8	0c2b8a	
+703a2	703a2	scalar			u8	0c2b8a	
+703a3	703a3	scalar			u8	0c2b8a	
+703a4	703a4	scalar			u8	0c2b8a	
+703a5	703a5	scalar			u8	0c2b8a	
+703a6	703a6	scalar			u8	0c2b8a	
+703a7	703a7	scalar			u8	0d4786	
+703a8	703a8	scalar			u8	0c39ac	
+703a9	703a9	scalar			u8	0c39ac	
+703aa	703aa	scalar			u8	0d655a	
+703ab	703ab	scalar			u8	0c2b8a	
+703ac	703ac	scalar			u8	0c2b8a	
+703ad	703ad	scalar			u8	0cee90	
+703ae	703ae	scalar			u8	0a9b12	
+703af	703af	scalar			u8	0ced5a,0cee90	
+703b0	703b0	scalar			u8	0a9b12	
+703b1	703b1	scalar			u8	0ae5f2	
+703b2	703b2	scalar			u8	0ae5f2	
+703b3	703b3	scalar			u8	0ac448	
+703b4	703b4	scalar			u8	0b5eae	
+703b5	703b5	scalar			u8	0ced5a,0cee90	
+703b6	703b6	scalar			u8	0d5234	
+703b7	703b7	scalar			u8	0d00d6	
+703b8	703b8	scalar			u8	0a9d2c	
+703b9	703b9	scalar			u8	0c5d28	
+703ba	703ba	scalar			u8	0cee90	
+703bb	703bb	scalar			u8	0cee90,0dcd76	
+703bc	703bc	scalar			u8	0d5234	
+703bd	703bd	scalar			u8	0cef58	
+703be	703be	scalar			u8	0cee90,0cef58	
+703bf	703bf	scalar			u8	0c0ec2	
+703c0	703c0	scalar			u8	0c885c	
+703c1	703c1	scalar			u8	0a9b12	
+703c2	703c2	scalar			u8	0bc236	
+703c3	703c3	scalar			u8	0bfbde	
+703c4	703c4	scalar			u8	0bf472	
+703c5	703c5	scalar			u8	0a9b12	
+703c6	703c6	scalar			u8	0bcb90	
+703c7	703c7	scalar			u8	0aa464,0bc4b0	
+703c8	703c8	scalar			u8	0bd52a	
+703c9	703c9	scalar			u8	0c0ec2	
+703ca	703ca	scalar			u8	0bf472	
+703cb	703cb	scalar			u8	0bf472	
+703cc	703cc	scalar			u8	0a9b12	
+703cd	703cd	scalar			u8	0bc236	
+703ce	703ce	scalar			u8	0c3c64,0c3fb8	
+703cf	703cf	scalar			u8	0c0ec2	
+703d0	703d0	scalar			u8	0bf472	
+703d1	703d1	scalar			u8	0b623a,0d5234	
+703d2	703d2	scalar			u8	0c9966	
+703d3	703d3	scalar			u8	0d76f2	
+703d4	703d4	scalar			u8	0d76f2	
+703d5	703d5	scalar			u8	0c9966	
+703d6	703d6	scalar			u8	0c673c	
+703d7	703d7	scalar			u8	0acf94	
+703d8	703d8	scalar			u8	0bff44	
+703d9	703d9	scalar			u8	0cfb1e	
+703da	703da	scalar			u8	0d00d6	
+703db	703db	scalar			u8	0d00d6	
+703dc	703dc	scalar			u8	0d00d6	
+703dd	703dd	scalar			u8	0bc00a	
+703de	703de	scalar			u8	0bc00a	
+703df	703df	unknown					
+703e0	703e0	scalar			u8	0d1538	name=c_tq_rate_decay
+703e1	703e1	scalar			u8	0c682a	
+703e2	703e2	scalar			u8	0b5368,0bb0dc,0d997c	name=c_flare_detect_en
+703e3	703e3	scalar			u8	0aeff6	
+703e4	703e4	scalar			u8	0aeff6	
+703e5	703e5	scalar			u8	0aeff6	
+703e6	703e6	scalar			u8	0aeff6	
+703e7	703e7	scalar			u8	0c441c	
+703e8	703e8	scalar			u8	0c441c	
+703e9	703e9	scalar			u8	0c441c	
+703ea	703ea	scalar			u8	0c441c	
+703eb	703eb	scalar			u8	0c441c	
+703ec	703ec	scalar			u8	0c441c	
+703ed	703ed	unknown					
+703ee	703ee	scalar			u8	0b7a94	
+703ef	703ef	scalar			u8	0b7a94	
+703f0	703f0	scalar			u8	0cddb0	
+703f1	703f1	scalar			u8	0cdd5a,0ce0b4	
+703f2	703f2	scalar			u8	0cdd5a,0ce0b4	
+703f3	703f3	scalar			u8	0ce0b4	
+703f4	703f4	scalar			u8	0cc570,0cddb0,0ce0b4	
+703f5	703f5	scalar			u8	0cddb0,0ce0b4	
+703f6	703f6	scalar			u8	0cdd5a	
+703f7	703f7	scalar			u8	0cdd5a	
+703f8	703f8	scalar			u8	0cddb0	
+703f9	703f9	scalar			u8	0cddb0	
+703fa	703fa	scalar			u8	0cdd5a	
+703fb	703fb	scalar			u8	0cdd5a	
+703fc	703fc	scalar			u8	0d0000,0dd8da	
+703fd	703fd	scalar			u8	0d0000,0dd8da	
+703fe	703fe	scalar			u8	0d00d6	
+703ff	703ff	scalar			u8	0d00d6	
+70400	70400	scalar			u8	0d00d6	
+70401	70401	scalar			u8	0d0000,0d00d6	
+70402	70402	scalar			u8	0d00d6	
+70403	70403	scalar			u8	0cfb1e,0d00d6	
+70404	70404	scalar			u8	0cfb1e,0d00d6	
+70405	70405	scalar			u8	0cfb1e	
+70406	70406	scalar			u8	0d0000,0d00d6,0dd8da	
+70407	70407	scalar			u8	0d0000,0d00d6,0dd8da	
+70408	70408	scalar			u8	0d3cdc	
+70409	70409	scalar			u8	0be9fa	
+7040a	7040a	scalar			u8	0c407a	
+7040b	7040b	scalar			u8	0bfbde	
+7040c	7040c	scalar			u8	0db6f0	
+7040d	7040d	scalar			u8	0d5062	
+7040e	7040e	scalar			u8	0bc236	
+7040f	7040f	scalar			u8	0da954,0dace2	
+70410	70410	scalar			u8	0ca8f0	
+70411	70411	scalar			u8	0ca774	
+70412	70412	scalar			u8	0bfbde	
+70413	70413	scalar			u8	0b379c	
+70414	70414	scalar			u8	0db6f0	
+70415	70415	scalar			u8	0d5062	
+70416	70416	scalar			u8	0bc236	
+70417	70417	scalar			u8	0941fe	
+70418	70418	scalar			u8	0da954,0dace2	
+70419	70419	scalar			u8	0ca8f0	
+7041a	7041a	scalar			u8	0ca774	
+7041b	7041b	unknown					
+7041c	7041c	scalar			u8	0941fe	
+7041d	7041d	scalar			u8	0941fe	
+7041e	7041e	scalar			u8	0ab298	
+7041f	7041f	scalar			u8	0d00d6	
+70420	70420	scalar			u8	0d5062	
+70421	70421	scalar			u8	0d5062	
+70422	70422	scalar			u8	0c8544	
+70423	70423	scalar			u8	0c441c	
+70424	70424	scalar			u8	0b4d7e	
+70425	70425	scalar			u8	0b4d7e	
+70426	70426	scalar			u8	0ca42e	
+70427	70427	scalar			u8	0ca42e	
+70428	70428	scalar			u8	0ca0c8	
+70429	70429	scalar			u8	0ca0c8	
+7042a	7042a	scalar			u8	0d636c	
+7042b	7042b	scalar			u8	0d636c	
+7042c	7042c	scalar			u8	0b4126	
+7042d	7042d	scalar			u8	0b4126	
+7042e	7042e	scalar			u8	0af176	
+7042f	7042f	scalar			u8	0b2c5e	
+70430	70430	scalar			u8	0d44ee	
+70431	70431	scalar			u8	0b39dc	
+70432	70432	scalar			u8	0d44ee	
+70433	70433	scalar			u8	0b4bea	
+70434	70434	scalar			u8	0db852	
+70435	70435	scalar			u8	0c885c	
+70436	70436	scalar			u8	0af176	
+70437	70437	scalar			u8	0d410c	
+70438	70438	scalar			u8	0af176	
+70439	70439	scalar			u8	0c885c	
+7043a	7043a	scalar			u8	0c682a	
+7043b	7043b	scalar			u8	0c885c	
+7043c	7043c	scalar			u8	0ae5f2	
+7043d	7043d	scalar			u8	0ae5f2	
+7043e	7043e	scalar			u8	0c9af0	
+7043f	7043f	scalar			u8	0b3ed2,0b4600	
+70440	70440	scalar			u8	0b559c	
+70441	70441	scalar			u8	0b852e	
+70442	70442	scalar			u8	0c3c64	
+70443	70443	scalar			u8	0b852e	
+70444	70444	scalar			u8	0cb38c	
+70445	70445	scalar			u8	0b559c	
+70446	70446	scalar			u8	0c885c	
+70447	70447	scalar			u8	0c885c	
+70448	70448	scalar			u8	0c9af0	
+70449	70449	scalar			u8	0db7a6	
+7044a	7044a	scalar			u8	0b505e	name=c_engaged_min_kmh
+7044b	7044b	scalar			u8	0d1ed4	
+7044c	7044c	scalar			u8	0d566e	
+7044d	7044d	scalar			u8	0d997c	
+7044e	7044e	scalar			u8	0ae5f2	
+7044f	7044f	scalar			u8	0c3c64	
+70450	70450	scalar			u8	0d37e8	
+70451	70451	scalar			u8	0c885c	
+70452	70452	scalar			u8	0d2c24	
+70453	70453	scalar			u8	0d997c	
+70454	70454	scalar			u8	0cde9c	
+70455	70455	scalar			u8	0ae5f2	
+70456	70456	scalar			u8	0cb38c	
+70457	70457	scalar			u8	0b505e	
+70458	70458	scalar			u8	0d410c	
+70459	70459	scalar			u8	0ce65c	
+7045a	7045a	scalar			u8	0d5f32	
+7045b	7045b	scalar			u8	0d5f32	
+7045c	7045c	scalar			u8	0af5b2,0afb92	
+7045d	7045d	scalar			u8	0d0814	name=c_ped_moving_kmh
+7045e	7045e	scalar			u8	0d0814	name=c_ped_standstill_kmh
+7045f	7045f	scalar			u8	0d2758	name=c_antijerk_easytronic
+70460	70460	scalar			u8	0d2758	name=c_antijerk_when_disengaged
+70461	70461	scalar			u8	0d2758	
+70462	70462	scalar			u8	0c5144	
+70463	70463	scalar			u8	0c577a	
+70464	70464	scalar			u8	0d636c	
+70465	70465	scalar			u8	0af176	
+70466	70466	scalar			u8	0af176	
+70467	70467	scalar			u8	0af322	
+70468	70468	scalar			u8	0aacec	
+70469	70469	scalar			u8	0bf472,0c15e0	
+7046a	7046a	scalar			u8	0be89a,0be9fa	
+7046b	7046b	scalar			u8	0beaf2	
+7046c	7046c	scalar			u8	0beaf2	
+7046d	7046d	scalar			u8	0bf472,0c15e0	
+7046e	7046e	scalar			u8	0be89a,0be9fa	
+7046f	7046f	scalar			u8	0c0ec2	
+70470	70470	scalar			u8	0c15e0	
+70471	70471	scalar			u8	0c0ec2	
+70472	70472	scalar			u8	0b7700	
+70473	70473	scalar			u8	0c9af0	
+70474	70474	scalar			u8	0d5f32	
+70475	70475	scalar			u8	0a82d2	
+70476	70476	scalar			u8	0b35d2	
+70477	70477	scalar			u8	0b35ba	
+70478	70478	scalar			u8	0be9e4	
+70479	70479	scalar			u8	0c0ec2	
+7047a	7047a	unknown					
+7047b	7047b	scalar			u8	0bf472	
+7047c	7047c	scalar			u8	0b559c	
+7047d	7047d	scalar			u8	0bac98	
+7047e	7047e	scalar			u8	0d3a22	
+7047f	7047f	scalar			u8	0b4d7e,0db782,0db7a6	name=c_clutch_or_softdetect
+70480	70480	scalar			u8	0c0d56,0c0db4	
+70481	70481	scalar			u8	0d3a22	
+70482	70482	scalar			u8	0d3a22	
+70483	70483	scalar			u8	0d3a22	
+70484	70484	scalar			u8	0d3a22	
+70485	70485	scalar			u8	0d3a22	
+70486	70486	scalar			u8	0d3a22	
+70487	70487	unknown					
+70488	70488	scalar			u8	0cba82	
+70489	70489	scalar			u8	0c6b3a,0caebe	
+7048a	7048a	scalar			u8	0c6b3a,0caebe	
+7048b	7048b	scalar			u8	0b7a94,0cc570,0db852	
+7048c	7048c	scalar			u8	0d410c	name=c_clutch_forces_gear0
+7048d	7048d	scalar			u8	0b505e	
+7048e	7048e	scalar			u8	0c39ac	
+7048f	7048f	scalar			u8	0d636c	
+70490	70490	scalar			u8	0d566e	
+70491	70491	scalar			u8	0dbc5e,0dc0f0	
+70492	70492	scalar			u8	0dbc06	
+70493	70493	scalar			u8	0bab48	
+70494	70494	scalar			u8	0bab48	
+70495	70495	scalar			u8	0d997c	
+70496	70496	scalar			u8	0d3a22	
+70497	70497	scalar			u8	0d3a22	
+70498	70498	scalar			u8	0d3a22	
+70499	70499	scalar			u8	0d3a22	
+7049a	7049a	scalar			u8	0d3a22	
+7049b	7049b	scalar			u8	0d3a22	
+7049c	7049c	scalar			u8	0b9c22	
+7049d	7049d	scalar			u8	0d0a98	name=c_tq_min_overrun_sel
+7049e	7049e	scalar			u8	0d7cd6	
+7049f	7049f	scalar			u8	0d8298	
+704a0	704a0	scalar			u8	0ab596	
+704a1	704a1	scalar			u8	0ab596	
+704a2	704a2	scalar			u8	0bbec6	
+704a3	704a3	scalar			u8	0bbec6	
+704a4	704a4	scalar			u8	0bb648,0bb8d2	
+704a5	704a5	scalar			u8	0af50c,0c46f6,0c5a26,0c5acc,0c9408,0cc570	
+704a6	704a6	scalar			u8	0c0ec2	
+704a7	704a7	scalar			u8	0af50c,0c46f6,0c4a0c,0c5a26,0c5acc,0c9408,0cc570	
+704a8	704a8	scalar			u8	0baece	
+704a9	704a9	scalar			u8	0baece	
+704aa	704aa	scalar			u8	0d12a2	
+704ab	704ab	scalar			u8	0d12a2	
+704ac	704ac	scalar			u8	0d636c	
+704ad	704ad	scalar			u8	0d636c	
+704ae	704ae	scalar			u8	0bb8d2	
+704af	704af	scalar			u8	0bb648	
+704b0	704b0	scalar			u8	0c8590	
+704b1	704b1	scalar			u8	0b505e	
+704b2	704b2	scalar			u8	0aacec	
+704b3	704b3	scalar			u8	0d2c24	
+704b4	704b4	scalar			u8	0cba82	
+704b5	704b5	scalar			u8	0cba82	
+704b6	704b6	scalar			u8	0b35d2	
+704b7	704b7	scalar			u8	0d997c	
+704b8	704b8	scalar			u8	0d997c	
+704b9	704b9	scalar			u8	0bb0dc	
+704ba	704ba	scalar			u8	0bb0dc	
+704bb	704bb	scalar			u8	0b4d7e	
+704bc	704bc	scalar			u8	0cde9c	
+704bd	704bd	scalar			u8	0cdf7e	
+704be	704be	scalar			u8	0cdf7e	
+704bf	704bf	scalar			u8	0ae5f2	
+704c0	704c0	scalar			u8	0b505e	
+704c1	704c1	unknown					
+704c2	704c2	scalar			u8	0d0776	
+704c3	704c3	unknown					
+704c4	704c4	scalar			u8	09aada	
+704c5	704c5	scalar			u8	0aacec	
+704c6	704c6	scalar			u8	0ab3f8	
+704c7	704c7	scalar			u8	0d2c24	
+704c8	704c8	scalar			u8	0c577a	
+704c9	704c9	scalar			u8	0acb62,0d06a0	
+704ca	704ca	scalar			u8	0ab7c6	
+704cb	704cb	scalar			u8	0bb8d2	
+704cc	704cc	scalar			u8	0bb8d2	
+704cd	704cd	scalar			u8	0bb648	
+704ce	704ce	scalar			u8	0d1ed4	
+704cf	704cf	scalar			u8	0d1ed4	
+704d0	704d0	scalar			u8	0d1ed4	
+704d1	704d1	scalar			u8	0d1ed4	
+704d2	704d2	scalar			u8	0bac98	
+704d3	704d3	scalar			u8	0d0d0a	
+704d4	704d4	scalar			u8	0d0d0a	
+704d5	704d5	scalar			u8	0d0ef2	
+704d6	704d6	scalar			u8	0d0ef2	
+704d7	704d7	scalar			u8	0d0ef2	
+704d8	704d8	scalar			u8	0bb648	
+704d9	704d9	scalar			u8	0bb648	
+704da	704da	scalar			u8	0d3a22	
+704db	704db	scalar			u8	0d3a22	
+704dc	704dc	scalar			u8	0d1538	name=c_damp_disable
+704dd	704dd	scalar			u8	0d1538	name=c_damp_auto_bypass
+704de	704de	scalar			u8	0d21bc	name=c_gear_limit_off
+704df	704df	scalar			u8	0d1ed4	
+704e0	704e0	scalar			u8	0d0d0a	
+704e1	704e1	scalar			u8	0cc570	
+704e2	704e2	scalar			u8	0aff44	
+704e3	704e3	scalar			u8	0d3cdc	
+704e4	704e4	scalar			u8	0aff44	
+704e5	704e5	scalar			u8	0d69ec,0d6a02,0d6a18	
+704e6	704e6	scalar			u8	0b440e	
+704e7	704e7	scalar			u8	0d4786	
+704e8	704e9	scalar			u16	0c3c64	
+704ea	704eb	scalar			u16	0c3c64	
+704ec	704ed	scalar			u16	0c3c64	
+704ee	704ef	scalar			u16	0b4126	
+704f0	704f1	scalar			u16	0b4126	
+704f2	704f3	scalar			u16	0b4126	
+704f4	704f5	scalar			u16	0b4126	
+704f6	704f7	scalar			u16	0b4126	
+704f8	704f9	scalar			u16	0b4126	
+704fa	704fb	scalar			u16	0cac50	
+704fc	704fd	scalar			u16	0af50c	
+704fe	704ff	scalar			u16	0c8590	
+70500	70501	scalar			u16	0c5144	
+70502	70503	scalar			u16	0aacec	
+70504	70505	scalar			u16	0a9b12	
+70506	70507	scalar			u16	0c5008	
+70508	70509	scalar			u16	0c5008	
+7050a	7050b	scalar			u16	0c491c,0c5144,0c5c16	
+7050c	7050d	scalar			u16	0c4a0c,0c5144	
+7050e	7050f	scalar			u16	0c4a0c,0c5144	
+70510	70511	scalar			u16	0a9b12	
+70512	70513	scalar			u16	0c5008	
+70514	70515	scalar			u16	0c5008	
+70516	70517	scalar			u16	0c4eb4	
+70518	70519	scalar			u16	0af50c	
+7051a	7051f	table			u16[]	0bc4b0	extent guessed up to next known item; indexed base
+70520	70521	scalar			u16	0bc4b0	
+70522	70523	scalar			u16	0c0ec2	
+70524	70525	scalar			u16	0c0ec2	
+70526	70527	scalar			u16	0ac172,0c30ae	
+70528	70529	scalar			u16	0ac34a	
+7052a	7052b	scalar			u16	0c9af0	
+7052c	7052d	scalar			u16	0c9eb0	
+7052e	7052f	scalar			u16	0ac250	
+70530	70531	scalar			u16	0b35d2,0b440e,0b45b4,0b4600	
+70532	70533	scalar			u16	0cab6c,0cadf4	
+70534	70535	scalar			u16	0af5b2	
+70536	70537	scalar			u16	0d787a	
+70538	70539	scalar			u16	0d410c	name=c_gear_ratio_filt_k
+7053a	7053b	scalar			u16	0bb648	
+7053c	7053d	scalar			u16	0bbec6	
+7053e	7053f	scalar			u16	0cf70c	
+70540	70541	scalar			u16	0ce92a	
+70542	70543	scalar			u16	0ce92a	
+70544	70545	scalar			u16	0ce92a	
+70546	70547	scalar			u16	0ce92a	
+70548	70549	scalar			u16	0ce92a	
+7054a	7054b	scalar			u16	0ce92a	
+7054c	7054d	scalar			u16	0d28a8	
+7054e	7054f	scalar			u16	0d28a8	
+70550	70551	scalar			u16	0d7cd6	
+70552	70553	scalar			u16	0d8298	
+70554	70555	scalar			u16	0d8b66	
+70556	70557	scalar			u16	0cc30e,0cc3be	
+70558	70559	scalar			u16	0cc30e,0cc3be	
+7055a	7055b	scalar			u16	0d1ed4	
+7055c	7055d	scalar			u16	0c1d5a,0c1de4	
+7055e	7055f	scalar			u16	0c1d5a,0c1de4	
+70560	70561	scalar			u16	0c76ba	
+70562	70563	scalar			u16	0bac98,0dc484	
+70564	70565	scalar			u16	0af5b2,0afb92	
+70566	70567	scalar			u16	0aef42	
+70568	70569	scalar			u16	0cc3be	
+7056a	7056b	scalar			u16	0cc30e,0cc3be	
+7056c	7056d	scalar			u16	0cba82,0cc30e	
+7056e	7056f	scalar			u16	0d7cd6	
+70570	70571	scalar			u16	0d8298	
+70572	7057b	unknown					
+7057c	7057d	scalar			u16	0bfd3c	
+7057e	7057f	scalar			u16	0b5574,0b559c	
+70580	70581	scalar			u16	0b559c	
+70582	70583	scalar			u16	0b5cc4	
+70584	70585	scalar			u16	0a9d5c	
+70586	70587	scalar			u16	0b5cc4	
+70588	70589	scalar			u16	0bac98	
+7058a	7058b	scalar			u16	0bac98	
+7058c	7058d	scalar			u16	0bac98	
+7058e	7058f	scalar			u16	0d3a22	
+70590	70591	scalar			u16	0d3a22	
+70592	70593	scalar			u16	0d3a22	
+70594	70595	scalar			u16	0d1ed4	name=c_ignpath_blend_dn
+70596	70597	scalar			u16	0d1ed4	name=c_ignpath_blend_dn_flare
+70598	70599	scalar			u16	0d1ed4	name=c_ignpath_blend_dn_idle
+7059a	7059b	scalar			u16	0d1ed4	name=c_ignpath_blend_up
+7059c	7059d	scalar			u16	0d3a22	
+7059e	7059f	scalar			u16	0ba200	
+705a0	705a1	scalar			u16	0ba200	
+705a2	705a3	scalar			u16	0c407a	
+705a4	705a5	scalar			u16	0c407a	
+705a6	705a7	scalar			u16	0c8590	
+705a8	705a9	scalar			u16	0d0814	name=c_pedal_standstill_step
+705aa	705ab	scalar			u16	0d0814	name=c_ped_moving_ramp
+705ac	705ad	scalar			u16	0d0814	name=c_sport_blend_up
+705ae	705af	scalar			u16	0d0814	name=c_sport_blend_down
+705b0	705b1	scalar			u16	0bb220	
+705b2	705b3	scalar			u16	0bb220	
+705b4	705b5	scalar			u16	0bb220	
+705b6	705b7	scalar			u16	0bb220	
+705b8	705b9	scalar			u16	0bb220	
+705ba	705bb	scalar			u16	0bb220	
+705bc	705bd	scalar			u16	0b4c56	name=c_idle_exit_hyst
+705be	705bf	scalar			u16	0b3e40	
+705c0	705c1	scalar			u16	0b3e40	
+705c2	705c3	scalar			u16	0d574a	
+705c4	705c5	scalar			u16	0d6a18	
+705c6	705c7	scalar			u16	0b39dc	
+705c8	705c9	scalar			u16	0d1ed4	name=c_ignpath_blend
+705ca	705cb	scalar			u16	0ca8f0	
+705cc	705cd	scalar			u16	0ca774	
+705ce	705cf	scalar			u16	0b7a94	
+705d0	705d1	scalar			u16	0b7a94	
+705d2	705d3	scalar			u16	0db852	
+705d4	705d5	scalar			u16	0b7a94,0d4e5c	
+705d6	705d7	scalar			u16	0c6b3a	
+705d8	705d9	scalar			u16	0db852	
+705da	705db	scalar			u16	0ac172	
+705dc	705dd	scalar			u16	0d3a22	
+705de	705df	scalar			u16	0c1de4	
+705e0	705e1	scalar			u16	0bab48	
+705e2	705e3	scalar			u16	0b2d0e	
+705e4	705e5	scalar			u16	0aa368	
+705e6	705e7	scalar			u16	0aa368	
+705e8	705e9	scalar			u16	0da456	
+705ea	705eb	scalar			u16	0d76f2	
+705ec	705ed	scalar			u16	0acb40	
+705ee	705ef	scalar			u16	0d76f2	
+705f0	705f1	scalar			u16	0c5008	
+705f2	705f3	scalar			u16	0c4eb4	
+705f4	705f5	scalar			u16	0b5dbc	
+705f6	705f7	scalar			u16	0d3108	
+705f8	705f9	scalar			u16	0ac880	
+705fa	705fb	scalar			u16	0c9966	
+705fc	705fd	scalar			u16	0d76f2	
+705fe	705ff	scalar			u16	0aca7c	
+70600	70601	scalar			u16	0ac076	
+70602	70603	scalar			u16	0caebe	
+70604	70605	scalar			u16	0c47fa	
+70606	70607	scalar			u16	0aca7c	
+70608	70609	scalar			u16	0c9966	
+7060a	7060b	scalar			u16	0d76f2	
+7060c	7060d	scalar			u16	0c39ac	
+7060e	7060f	scalar			u16	0c9966	
+70610	70611	scalar			u16	0d78ba	
+70612	70613	scalar			u16	0d78ba	
+70614	70615	scalar			u16	0aca7c	
+70616	70617	scalar			u16	0d76f2	
+70618	70619	scalar			u16	0c386a	
+7061a	7061b	scalar			u16	0c35e6	
+7061c	7061d	scalar			u16	0c39ac	
+7061e	7061f	scalar			u16	0b4d50	
+70620	70621	scalar			u16	0b4d50	
+70622	70623	scalar			u16	0b4d16	
+70624	70625	scalar			u16	0b4d16	
+70626	70627	scalar			u16	0ca8f0	
+70628	70629	scalar			u16	0ca774	
+7062a	7062b	scalar			u16	0ca8f0	
+7062c	7062d	scalar			u16	0ca774	
+7062e	7062f	scalar			u16	0d7cd6	
+70630	70631	scalar			u16	0d8298	
+70632	70633	scalar			u16	0d78ba	
+70634	70635	scalar			u16	0d78ba	
+70636	70637	scalar			u16	0bff44	
+70638	70639	scalar			u16	0bff44	
+7063a	7063b	scalar			u16	0c48ba	
+7063c	7063d	scalar			u16	0bfce0	
+7063e	7063f	scalar			u16	0c4a38	
+70640	70641	scalar			u16	0d108a	
+70642	70643	scalar			u16	0c47fa	
+70644	70645	scalar			u16	0b505e	
+70646	70647	scalar			u16	0c5144	
+70648	70649	scalar			u16	0c682a	
+7064a	7064b	scalar			u16	0c682a	
+7064c	7064d	scalar			u16	0c682a	
+7064e	7064f	scalar			u16	0c682a	
+70650	70651	scalar			u16	0c682a	
+70652	70653	scalar			u16	0d3a22	
+70654	70655	scalar			u16	0d3a22	
+70656	70657	scalar			u16	0c6b3a	
+70658	70659	scalar			u16	0c6b3a,0cc570	
+7065a	7065b	scalar			u16	0c6b3a	
+7065c	7065d	scalar			u16	0c6b3a	
+7065e	7065f	scalar			u16	0c6a56,0c6b3a	
+70660	70661	scalar			u16	0c6a56,0c6b3a	
+70662	70663	scalar			u16	0c6b3a	
+70664	70665	scalar			u16	0c71e2	
+70666	70667	scalar			u16	0c7a84	
+70668	70669	scalar			u16	0c9966	
+7066a	7066b	scalar			u16	0d76f2	
+7066c	7066d	scalar			u16	0aca7c	
+7066e	7066f	scalar			u16	0bb568	
+70670	70671	scalar			u16	0c7e00	
+70672	70673	scalar			u16	0d0814	name=c_ped_rpm_filt_band
+70674	70675	scalar			u16	0c8590	
+70676	70677	scalar			u16	0c8590	
+70678	70679	scalar			u16	0aca7c	
+7067a	7067b	scalar			u16	0c9966	
+7067c	7067d	scalar			u16	0d76f2	
+7067e	7067f	scalar			u16	0c8590	
+70680	70681	scalar			u16	0c8590	
+70682	70683	scalar			u16	0c8590	
+70684	70685	scalar			u16	0b5368	
+70686	70687	scalar			u16	0bbec6	
+70688	70689	scalar			u16	0c7eb8	
+7068a	7068b	scalar			u16	0c7eb8	
+7068c	7068d	scalar			u16	0c7eb8	
+7068e	7068f	scalar			u16	0c7eb8	
+70690	70691	scalar			u16	0c7eb8	
+70692	70693	scalar			u16	0c7eb8	
+70694	70695	scalar			u16	0d0a98	name=c_antistall_filt_ratio_hi
+70696	70697	scalar			u16	0d0a98	name=c_antistall_unfilt_ratio
+70698	70699	scalar			u16	0c7eb8	
+7069a	7069b	scalar			u16	0d2758	name=c_antijerk_rpm_max
+7069c	7069d	scalar			u16	0d2758	name=c_antijerk_rpm_min
+7069e	7069f	scalar			u16	0c885c	
+706a0	706a1	scalar			u16	0c885c	
+706a2	706a3	scalar			u16	0c5144,0c5acc	
+706a4	706a5	scalar			u16	0c5144	
+706a6	706a7	scalar			u16	0c4e94	
+706a8	706a9	scalar			u16	0c4e94	
+706aa	706ab	scalar			u16	0c4cf2	
+706ac	706ad	scalar			u16	0c4cf2	
+706ae	706af	scalar			u16	0c4cf2	
+706b0	706b1	scalar			u16	0caa78	
+706b2	706b3	scalar			u16	0caa78	
+706b4	706b5	scalar			u16	0c577a	
+706b6	706b7	scalar			u16	0c5480,0c566e	
+706b8	706b9	scalar			u16	0d3634	
+706ba	706bb	scalar			u16	0c378c	
+706bc	706bd	scalar			u16	0c407a	
+706be	706bf	scalar			u16	0c407a	
+706c0	706c1	scalar			u16	0ca8f0	
+706c2	706c3	scalar			u16	0ca8f0	
+706c4	706c5	scalar			u16	0ca774	
+706c6	706c7	scalar			u16	0ca774	
+706c8	706c9	scalar			u16	0d8dc8	
+706ca	706cb	scalar			u16	0c5480	
+706cc	706cd	scalar			u16	0cba82	
+706ce	706cf	scalar			u16	0cc30e,0cc3be	
+706d0	706d1	scalar			u16	0c5144	
+706d2	706d3	scalar			u16	0c5144	
+706d4	706d5	scalar			u16	0d477c	
+706d6	706d7	scalar			u16	0cad46	
+706d8	706d9	scalar			u16	0cadf4	
+706da	706db	scalar			u16	0d98ba	
+706dc	706dd	scalar			u16	0ca42e	
+706de	706df	scalar			u16	0c9966	
+706e0	706e1	scalar			u16	0ca0c8	
+706e2	706e3	scalar			u16	0c9af0	
+706e4	706e5	scalar			u16	0ac34a	
+706e6	706e7	scalar			u16	0ac34a	
+706e8	706eb	filler					0xFF padding
+706ec	706ed	scalar			u16	0c5008	
+706ee	706ef	scalar			u16	0c4eb4	
+706f0	706f1	scalar			u16	0b5dbc,0caebe	
+706f2	706f3	scalar			u16	0b5dbc	
+706f4	706f5	scalar			u16	0c0ec2	
+706f6	706f7	scalar			u16	0d28a8	
+706f8	706f9	scalar			u16	0b35ba	
+706fa	706fb	scalar			u16	0d7c02,0d7c6c,0d7cd6	
+706fc	706fd	scalar			u16	0d81c4,0d822e,0d8298	
+706fe	706ff	scalar			u16	0b623a	
+70700	70701	scalar			u16	0af322	
+70702	70703	scalar			u16	0af0ae,0af176	
+70704	70705	scalar			u16	0af0ae,0af176	
+70706	70707	scalar			u16	0af322	
+70708	70709	scalar			u16	0af0ae,0af176	
+7070a	7070b	scalar			u16	0af0ae,0af176	
+7070c	7070d	scalar			u16	0aba92	
+7070e	7070f	scalar			u16	0aba92	
+70710	70711	scalar			u16	0bbd96	
+70712	70713	scalar			u16	0bbec6	
+70714	70715	scalar			u16	0ae5f2	
+70716	70717	scalar			u16	0ae5f2	
+70718	70719	scalar			u16	0c5e78	
+7071a	7071b	scalar			u16	0c5e78	
+7071c	7071d	scalar			u16	0d882a	
+7071e	7071f	scalar			u16	0c5e78	
+70720	70721	scalar			u16	0c5e78	
+70722	70723	scalar			u16	0c34a8,0c398a	
+70724	70725	scalar			u16	0c6b3a	
+70726	70727	scalar			u16	0d636c	
+70728	70729	scalar			u16	0bbd96	
+7072a	7072b	scalar			u16	0bbd96	
+7072c	7072d	scalar			u16	0c30ae	
+7072e	7072f	scalar			u16	0c30ae	
+70730	70731	scalar			u16	0ae5f2	
+70732	70733	scalar			u16	0ae5f2	
+70734	70735	scalar			u16	0dba2c	
+70736	70737	scalar			u16	0c3c64	
+70738	70739	scalar			u16	0c3c64	
+7073a	7073b	scalar			u16	0c3c64	
+7073c	7073d	scalar			u16	0d5234	
+7073e	7073f	scalar			u16	0d104e	
+70740	70741	scalar			u16	0ac34a	
+70742	70743	scalar			u16	0d8b38	
+70744	70745	scalar			u16	0d997c	
+70746	70747	scalar			u16	0c3652	
+70748	70749	scalar			u16	0c722e	
+7074a	7074b	scalar			u16	0dba2c	
+7074c	7074d	scalar			u16	0c8590	
+7074e	7074f	scalar			u16	0cc30e,0cc3be	
+70750	70751	scalar			u16	0a9d5c	
+70752	70753	scalar			u16	0bb8d2	
+70754	70755	scalar			u16	0bb8d2	
+70756	70757	scalar			u16	0bb648	
+70758	70759	scalar			u16	0bb648	
+7075a	7075b	scalar			u16	0ce35c	
+7075c	7075d	scalar			u16	0bd52a	
+7075e	7075f	scalar			u16	0c9eb0	
+70760	70761	scalar			u16	0c9eb0	
+70762	70763	scalar			u16	0c9eb0	
+70764	70765	scalar			u16	0ce65c	
+70766	70767	scalar			u16	0cef58	
+70768	70769	scalar			u16	0cef58	
+7076a	7076b	scalar			u16	0cef58	
+7076c	7076d	scalar			u16	0cf76e	
+7076e	7076f	scalar			u16	0cf76e	
+70770	70771	scalar			u16	0cf76e	
+70772	70773	scalar			u16	0cba82	
+70774	70775	scalar			u16	0cba82	
+70776	70777	scalar			u16	0d997c	
+70778	70779	scalar			u16	0d0ef2	
+7077a	7077b	scalar			u16	0b379c	
+7077c	7077d	scalar			u16	0b379c	
+7077e	7077f	scalar			u16	0abc5e	
+70780	70781	scalar			u16	0ca8f0	
+70782	70783	scalar			u16	0ca774	
+70784	70785	scalar			u16	0cef58	
+70786	70787	scalar			u16	0ae5f2	
+70788	70789	scalar			u16	0b5368	
+7078a	7078b	scalar			u16	0d636c	
+7078c	7078d	scalar			u16	0ca8f0	
+7078e	7078f	scalar			u16	0ca774	
+70790	70791	scalar			u16	0da954	
+70792	70793	scalar			u16	0ca8f0	
+70794	70795	scalar			u16	0ca774	
+70796	70797	scalar			u16	0bae42	
+70798	70799	scalar			u16	0bae42	
+7079a	7079b	scalar			u16	0d5f32	
+7079c	7079d	scalar			u16	0d636c	
+7079e	7079f	scalar			u16	0d636c	
+707a0	707a1	scalar			u16	0d636c	
+707a2	707a3	scalar			u16	0d636c	
+707a4	707a5	scalar			u16	0ce8e8,0ce92a	
+707a6	707a7	scalar			u16	0c39ac	
+707a8	707a9	scalar			u16	0c378c	
+707aa	707ab	scalar			u16	0c386a,0d87f6	
+707ac	707ad	scalar			u16	0dace2	
+707ae	707af	scalar			u16	0d5f32	
+707b0	707b1	scalar			u16	0d5f32	
+707b2	707b3	scalar			u16	0d7cd6	
+707b4	707b5	scalar			u16	0d8298	
+707b6	707b7	scalar			u16	0c3510,0c35e6,0c3652,0d8dc8	
+707b8	707b9	scalar			u16	0d636c	
+707ba	707bb	scalar			u16	0aac5e	
+707bc	707bd	scalar			u16	0d5f32	
+707be	707bf	scalar			u16	0c2b8a	
+707c0	707c1	scalar			u16	0c2b8a	
+707c2	707c3	scalar			u16	0c2b8a	
+707c4	707c5	scalar			u16	0c2b8a	
+707c6	707c7	scalar			u16	0d5f32	
+707c8	707c9	scalar			u16	0c2b8a	
+707ca	707cb	scalar			u16	0c2b8a	
+707cc	707cd	scalar			u16	0c2b8a	
+707ce	707cf	scalar			u16	0ac34a	
+707d0	707d1	scalar			u16	0d5dac	
+707d2	707d3	scalar			u16	0c7a84	
+707d4	707d5	scalar			u16	0c7a84	
+707d6	707d7	scalar			u16	0cac50	
+707d8	707d9	scalar			u16	0d76f2	
+707da	707db	scalar			u16	0d76f2	
+707dc	707dd	scalar			u16	0c9966	
+707de	707df	scalar			u16	0c9966	
+707e0	707e1	scalar			u16	0c682a	
+707e2	707e3	scalar			u16	0cfb1e	
+707e4	707e5	scalar			u16	0cfb1e	
+707e6	707e7	scalar			u16	0cfb1e	
+707e8	707e9	scalar			u16	0c682a	
+707ea	707eb	scalar			u16	0acf2e,0ad024,0ad0fc,0ad152,0cfef8	
+707ec	707ed	scalar			u16	0c5144	
+707ee	707ef	scalar			u16	0ad024,0ad0fc,0d0000,0d00d6	
+707f0	707f1	scalar			u16	0d06e0	
+707f2	707f3	scalar			u16	0d06e0	
+707f4	707f5	scalar			u16	0d06e0	
+707f6	707f7	scalar			u16	0d06a0	
+707f8	707f9	scalar			u16	0b05b0,0cc570,0cfef8,0d06e0	
+707fa	707fb	scalar			u16	0d06e0	
+707fc	707fd	scalar			u16	0d00d6	
+707fe	707ff	scalar			u16	0d00d6	
+70800	70801	scalar			u16	0d00d6	
+70802	70803	scalar			u16	0d06e0	
+70804	70805	scalar			u16	0d2ae2	
+70806	70807	scalar			u16	0d2ae2	
+70808	70809	scalar			u16	0d1538	name=c_tq_zone_min_width
+7080a	7080b	scalar			u16	0cff9a	name=c_tq_max_b_fac
+7080c	7080d	scalar			u16	0cff9a	name=c_tq_max_fac
+7080e	7080f	scalar			u16	0bfd3c	
+70810	70811	scalar			u16	0c673c	
+70812	70813	scalar			u16	0c682a	
+70814	70815	scalar			u16	0c682a	
+70816	70817	scalar			u16	0c67a2	
+70818	70819	scalar			u16	0db852	
+7081a	7081b	scalar			u16	0db852	
+7081c	7081d	scalar			u16	0da954	
+7081e	7081f	scalar			u16	0ced5a,0cef58	
+70820	70821	scalar			u16	0ced5a,0cef58	
+70822	70823	scalar			u16	0ced5a,0cef58	
+70824	70825	scalar			u16	0ced5a,0cef58	
+70826	70827	scalar			u16	0b60da	
+70828	70829	scalar			u16	0b60da	
+7082a	7082b	scalar			u16	0cfb1e	
+7082c	7082d	scalar			u16	0cfb1e	
+7082e	7082f	scalar			u16	0d3f38	
+70830	70831	scalar			u16	0d3f38	name=c_did_42
+70832	70833	scalar			u16	0d3f38	
+70834	70835	scalar			u16	0d3f38	
+70836	70837	scalar			u16	0d28a8	
+70838	70839	scalar			u16	0c8544	
+7083a	7083b	scalar			u16	0d8e72	
+7083c	7083d	scalar			u16	0d8dc8	
+7083e	7083f	scalar			u16	0d8dc8	
+70840	70841	scalar			u16	0cc570,0d8e72	
+70842	70843	scalar			u16	0d8dc8	
+70844	70845	scalar			u16	0d8dc8	
+70846	70847	scalar			u16	0c9af0	
+70848	70849	scalar			u16	0c9af0	
+7084a	7084b	scalar			u16	0c9af0	
+7084c	7084d	scalar			u16	0c9af0	
+7084e	7084f	scalar			u16	0d8b66	
+70850	70851	scalar			u16	0d8b66	
+70852	70853	scalar			u16	0c3652	
+70854	70855	scalar			u16	0c378c	
+70856	70857	scalar			u16	0d87f6	
+70858	70859	scalar			u16	0c378c	
+7085a	7085b	scalar			u16	0d87f6	
+7085c	7085d	scalar			u16	0d882a	
+7085e	7085f	scalar			u16	0d882a	
+70860	70861	scalar			u16	0d877c	
+70862	70863	scalar			u16	0d877c	
+70864	70865	scalar			u16	0da5be	
+70866	70867	scalar			u16	0c378c	
+70868	70869	scalar			u16	0c378c	
+7086a	7086b	scalar			u16	0c386a	
+7086c	7086d	scalar			u16	0d877c,0d882a	
+7086e	7086f	scalar			u16	0ca0c8	
+70870	70871	scalar			u16	0c3652,0d8ab6	
+70872	70873	scalar			u16	0c3652,0d8ab6	
+70874	70875	scalar			u16	0d7cd6	
+70876	70877	scalar			u16	0d8298	
+70878	70879	scalar			u16	0d7cd6	
+7087a	7087b	scalar			u16	0d8298	
+7087c	7087d	scalar			u16	0c39ac	
+7087e	7087f	scalar			u16	0c3510	
+70880	70881	scalar			u16	0c3510	
+70882	70883	scalar			u16	0c3510,0c36f8	
+70884	70885	scalar			u16	0c3510,0c36f8	
+70886	70887	scalar			u16	0c35e6	
+70888	70889	scalar			u16	0d8ab6,0d8b66	
+7088a	7088b	scalar			u16	0b35d2,0b4600,0cc570	
+7088c	7088d	scalar			u16	0b35d2,0b4600,0cc570	
+7088e	7088f	scalar			u16	0b379c	
+70890	70891	scalar			u16	0b379c	
+70892	70893	scalar			u16	0b4126	
+70894	70895	scalar			u16	0b440e	
+70896	70897	scalar			u16	0b4600	
+70898	70899	scalar			u16	0b4126	
+7089a	7089b	scalar			u16	0b4126	
+7089c	7089d	scalar			u16	0b4600	
+7089e	7089f	scalar			u16	0b4600	
+708a0	708a1	scalar			u16	0b39dc	
+708a2	708a3	scalar			u16	0b34c4	
+708a4	708a5	scalar			u16	0b379c	
+708a6	708a7	scalar			u16	0c885c	
+708a8	708a9	unknown					
+708aa	708ab	scalar			u16	0b440e	
+708ac	708ad	scalar			u16	0c885c	
+708ae	708af	scalar			u16	0b3ed2,0b4600	
+708b0	708b1	scalar			u16	0b3ed2,0b440e,0b4600	
+708b2	708b3	scalar			u16	0cb38c	
+708b4	708b5	scalar			u16	0c3c64	
+708b6	708b7	scalar			u16	0c3c64	
+708b8	708b9	scalar			u16	0b4600	
+708ba	708bb	scalar			u16	0b35d2	
+708bc	708bd	scalar			u16	0b4600	
+708be	708bf	scalar			u16	0b35d2	
+708c0	708c1	scalar			u16	0af176	
+708c2	708c3	scalar			u16	0c5144	
+708c4	708c5	scalar			u16	0c5144	
+708c6	708c7	scalar			u16	0c5144	
+708c8	708c9	scalar			u16	0c5144	
+708ca	708cb	scalar			u16	0c5008	
+708cc	708cd	scalar			u16	0c5008	
+708ce	708cf	scalar			u16	0c4cf2	
+708d0	708d1	scalar			u16	0c4cf2	
+708d2	708d3	scalar			u16	0c4cf2	
+708d4	708d5	scalar			u16	0c4cf2	
+708d6	708d7	scalar			u16	0caa78	
+708d8	708d9	scalar			u16	0caa78	
+708da	708db	scalar			u16	0caa78	
+708dc	708dd	scalar			u16	0caa78	
+708de	708df	scalar			u16	0c4eb4	
+708e0	708e1	scalar			u16	0ae5f2	
+708e2	708e3	scalar			u16	0ae5f2	
+708e4	708e5	scalar			u16	0aeefe,0aef42	
+708e6	708e7	scalar			u16	0bf9ba	
+708e8	708e9	scalar			u16	0bf8f4	
+708ea	708eb	scalar			u16	0bf938	
+708ec	708ed	scalar			u16	0bf876	
+708ee	708ef	scalar			u16	0c15e0	
+708f0	708f1	scalar			u16	0c15e0	
+708f2	708f3	scalar			u16	0d0ef2	
+708f4	708f5	scalar			u16	0d7cd6	
+708f6	708f7	scalar			u16	0d7cd6	
+708f8	708f9	scalar			u16	0d8298	
+708fa	708fb	scalar			u16	0d8298	
+708fc	708fd	scalar			u16	0a9e84	
+708fe	708ff	scalar			u16	0d23ee	
+70900	70901	scalar			u16	0d23ee	
+70902	70903	scalar			u16	0d23ee	
+70904	70905	scalar			u16	0d23ee	
+70906	70907	scalar			u16	0d23ee	
+70908	70909	scalar			u16	0d1ed4	name=c_ignpath_lp_a1
+7090a	7090b	scalar			u16	0d1ed4	name=c_ignpath_lp_a2
+7090c	7090d	scalar			u16	0d1ed4	name=c_ignpath_lp_b0
+7090e	7090f	scalar			u16	0d1ed4	name=c_ignpath_lp_b1
+70910	70911	scalar			u16	0d1ed4	name=c_ignpath_lp_b2
+70912	70913	scalar			u16	0c7516	
+70914	70915	scalar			u16	0c7516	
+70916	70917	scalar			u16	0c7516	
+70918	70919	scalar			u16	0d318e	
+7091a	7091b	scalar			u16	0d37e8	
+7091c	7091d	scalar			u16	0ac448	
+7091e	7091f	scalar			u16	0abc5e	
+70920	70921	scalar			u16	0abc5e	
+70922	70923	scalar			u16	0abc5e	
+70924	70925	scalar			u16	0c2a00	
+70926	70927	scalar			u16	0c2a00	
+70928	70929	scalar			u16	0c9eb0	
+7092a	7092b	scalar			u16	0c9eb0	
+7092c	7092d	scalar			u16	0d318e	
+7092e	7092f	scalar			u16	0d293c	
+70930	70931	scalar			u16	0caa78	
+70932	70933	scalar			u16	0caa78	
+70934	70935	scalar			u16	0aacec	
+70936	70937	scalar			u16	0b505e	
+70938	70939	scalar			u16	0bbec6	
+7093a	7093b	scalar			u16	0c8390	
+7093c	7093d	scalar			u16	0d23ee	
+7093e	7093f	scalar			u16	0d23ee	
+70940	70941	scalar			u16	0b505e	
+70942	70943	scalar			u16	0b505e	
+70944	70945	scalar			u16	0d0a98	name=c_antistall_runup_a
+70946	70947	scalar			u16	0d0a98	name=c_antistall_runup_b
+70948	70949	scalar			u16	0ac448	
+7094a	7094b	scalar			u16	0ac448	
+7094c	7094d	scalar			u16	0ac172,0ac448	
+7094e	7094f	scalar			u16	0b5368	
+70950	70951	scalar			u16	0b5368	
+70952	70953	scalar			u16	0d78ba	
+70954	70955	scalar			u16	0d78ba	
+70956	70957	scalar			u16	0b505e	
+70958	70959	scalar			u16	0b505e	
+7095a	7095b	scalar			u16	0c2b8a,0dd670	
+7095c	7095d	scalar			u16	0c2b8a,0dd670	
+7095e	7095f	scalar			u16	0c2b8a,0dd670	
+70960	70961	scalar			u16	0c2b8a,0dd670	
+70962	70963	scalar			u16	0c5144	
+70964	70965	scalar			u16	0c5144	
+70966	70967	scalar			u16	0ac448	
+70968	70969	scalar			u16	0d2366	
+7096a	7096b	scalar			u16	0d2366	
+7096c	7096d	scalar			u16	0ab596	
+7096e	7096f	scalar			u16	0ab596	
+70970	70971	scalar			u16	0bc156	
+70972	70973	scalar			u16	0bc156	
+70974	70975	scalar			u16	0ab596	
+70976	70977	scalar			u16	0ab596	
+70978	70979	scalar			u16	0ab596	
+7097a	7097b	unknown					
+7097c	7097d	scalar			u16	0c3c64	
+7097e	7097f	scalar			u16	0c3c64	
+70980	70981	scalar			u16	0af5b2,0afb92	
+70982	70983	scalar			u16	0bb8d2	
+70984	70985	scalar			u16	0bb8d2	
+70986	70987	scalar			u16	0d0d0a	
+70988	70989	scalar			u16	0d0d0a	
+7098a	7098b	scalar			u16	0bc00a	
+7098c	7098d	scalar			u16	0b505e	
+7098e	7098f	scalar			u16	0b5368	
+70990	70991	scalar			u16	0d0d0a	
+70992	70993	scalar			u16	0d0d0a	
+70994	70995	scalar			u16	0d0d0a	
+70996	70997	scalar			u16	0d0d0a	
+70998	70999	scalar			u16	0d0d0a	
+7099a	7099b	scalar			u16	0d0d0a	
+7099c	7099d	scalar			u16	0bb220	
+7099e	7099f	scalar			u16	0bb220	
+709a0	709a1	scalar			u16	0bb220	
+709a2	709a3	scalar			u16	0bb220	
+709a4	709a5	scalar			u16	0bb220	
+709a6	709a7	scalar			u16	0bb220	
+709a8	709a9	scalar			u16	0bb220	
+709aa	709ab	scalar			u16	0bb220	
+709ac	709ad	scalar			u16	0bb220	
+709ae	709af	scalar			u16	0bb220	
+709b0	709b1	scalar			u16	0bb220	
+709b2	709b3	scalar			u16	0bb220	
+709b4	709b5	scalar			u16	0bb220	
+709b6	709b7	scalar			u16	0d0ef2	
+709b8	709b9	scalar			u16	0d0ef2	
+709ba	709bb	scalar			u16	0d227c	
+709bc	709bd	scalar			u16	0bb8d2	
+709be	709bf	scalar			u16	0bb8d2	
+709c0	709c1	scalar			u16	0d451c	
+709c2	709c3	scalar			u16	0d1210,0d123e	name=c_tq_min_offset
+709c4	709c5	scalar			u16	0d108a	name=c_drag_reached_hyst
+709c6	709c7	scalar			u16	0d1274	name=c_near_min_hyst
+709c8	709c9	scalar			u16	0d123e	name=c_tq_min_offset_b
+709ca	709cb	scalar			u16	0d0eca	
+709cc	709cd	scalar			u16	0d318e	
+709ce	709cf	scalar			u16	0c8586,0c8590	
+709d0	709d1	scalar			u16	0d37e8	
+709d2	709d3	scalar			u16	0b505e	
+709d4	709d5	scalar			u16	0d0eca,0d0ef2	
+709d6	709d7	scalar			u16	0d0d0a	
+709d8	709d9	scalar			u16	0b3e40	
+709da	709db	scalar			u16	0b3e40	
+709dc	709dd	scalar			u16	0b3e40	
+709de	709df	scalar			u16	0b3e40	
+709e0	709e0	scalar			u8	0aacec	
+709e1	709e1	scalar			u8	0aacec	
+709e2	709e2	scalar			u8	0aacec	
+709e3	709e3	scalar			u8	0c1de4	
+709e4	709e4	scalar			u8	0aacec	
+709e5	709e5	scalar			u8	0aacec	
+709e6	709e6	scalar			u8	0aacec	
+709e7	709e8	unknown					
+709e9	709e9	scalar			u8	0aacec	
+709ea	709ea	scalar			u8	0c8590	
+709eb	709eb	scalar			u8	0b2c5e	
+709ec	709ec	scalar			u8	0b35d2	
+709ed	709ed	scalar			u8	0d997c	
+709ee	709ee	scalar			u8	0b505e	
+709ef	709ef	scalar			u8	0b505e	
+709f0	709f0	scalar			u8	0d5812	
+709f1	709f1	scalar			u8	0ae5f2	
+709f2	709f2	scalar			u8	0a9b12	
+709f3	709f3	scalar			u8	0a9b12	
+709f4	709f4	scalar			u8	0b559c	
+709f5	709f5	scalar			u8	0b559c	
+709f6	709f6	scalar			u8	0ca42e	
+709f7	709f7	scalar			u8	0ca42e	
+709f8	709f8	scalar			u8	0ca0c8	
+709f9	709f9	scalar			u8	0ca0c8	
+709fa	70a00	axis		lib_axis_set_a_u8	6 u8	0c4c08	split axis A
+70a01	70a07	axis		lib_axis_set_a_u8	6 u8	0b2c5e	split axis A
+70a08	70a0e	axis		lib_axis_set_a_u8	6 u8	0ac448	split axis A
+70a0f	70a17	axis		lib_axis_set_a_u8	8 u8	0abc5e,0ac172,0ac448	split axis A
+70a18	70a20	axis		lib_axis_set_b_u8	8 u8	0abc5e,0ac172,0ac448	split axis B
+70a21	70a27	axis		lib_axis_set_a_u8	6 u8	0ac448	split axis A
+70a28	70a2c	axis		lib_axis_idx_a_u8	4 u8	0ac2bc	split axis A
+70a2d	70a33	axis		lib_axis_set_a_u8	6 u8	0ac728	split axis A
+70a34	70a42	unknown					
+70a43	70a49	axis	92050	lib_axis_set_a_u8	6 u8	0b7a94,0cc570	split axis A
+70a4a	70a50	axis	92862,9286a		6 u8	0dbc5e	
+70a51	70a63	unknown					
+70a64	70a6a	axis		lib_axis_set_a_u8	6 u8	0d7890	split axis A
+70a6b	70a71	axis		lib_axis_set_a_u8	6 u8	0d78ba	split axis A
+70a72	70a76	axis		lib_axis_set_a_u8	4 u8	0d78ba	split axis A
+70a77	70a7b	axis		lib_axis_set_b_u8	4 u8	0d78ba	split axis B
+70a7c	70a84	axis		lib_axis_set_a_u8	8 u8	0d761a	split axis A
+70a85	70a8d	axis		lib_axis_set_b_u8	8 u8	0d761a	split axis B
+70a8e	70a94	axis		lib_axis_set_a_u8	6 u8	0c39ac	split axis A
+70a95	70a9b	axis		lib_axis_set_a_u8	6 u8	0da620	split axis A
+70a9c	70aa2	axis		lib_axis_set_a_u8	6 u8	0c407a	split axis A
+70aa3	70aa9	axis		lib_axis_set_b_u8	6 u8	0c407a	split axis B
+70aaa	70ab0	axis		lib_axis_set_a_u8	6 u8	0c4336	split axis A
+70ab1	70ab7	axis		lib_axis_set_a_u8	6 u8	0c4336	split axis A
+70ab8	70abe	axis		lib_axis_set_b_u8	6 u8	0c4336	split axis B
+70abf	70ac5	axis		lib_axis_set_a_u8	6 u8	0c441c	split axis A
+70ac6	70acc	axis		lib_axis_set_b_u8	6 u8	0c441c	split axis B
+70acd	70ad5	axis		lib_axis_set_a_u8	8 u8	0d8e72	split axis A
+70ad6	70ade	axis		lib_axis_idx_a_u8	8 u8	0d8b38	split axis A
+70adf	70ae5	axis		lib_axis_set_a_u8	6 u8	0c47fa	split axis A
+70ae6	70b07	unknown					
+70b08	70b10	axis	91dec		8 u8	0c47fa	
+70b11	70b15	axis	91df4		4 u8	0c47fa	
+70b16	70b1e	axis		lib_axis_set_a_u8	8 u8	0c4cf2,0c5c16	split axis A
+70b1f	70b27	axis		lib_axis_set_b_u8	8 u8	0c5480	split axis B
+70b28	70b30	axis		lib_axis_set_b_u8	8 u8	0c5480	split axis B
+70b31	70b37	axis	91dfc,91ea8		6 u8	0c577a,0c5a26	
+70b38	70b40	axis		lib_axis_set_a_u8	8 u8	0c577a	split axis A
+70b41	70b47	axis		lib_axis_set_a_u8	6 u8	0c9af0	split axis A
+70b48	70b4e	axis		lib_axis_set_a_u8	6 u8	0c9af0	split axis A
+70b4f	70b55	axis		lib_axis_set_b_u8	6 u8	0c9af0	split axis B
+70b56	70b5a	axis		lib_axis_set_a_u8	4 u8	0c98f2(direct),0c9966	split axis A
+70b5b	70b5f	axis		lib_axis_idx_a_u8	4 u8	0ca096	split axis A
+70b60	70b64	axis		lib_axis_idx_a_u8	4 u8	0ca036	split axis A
+70b65	70b6b	axis		lib_axis_set_a_u8	6 u8	0ca42e	split axis A
+70b6c	70b74	axis		lib_axis_idx_a_u8	8 u8	0cb346	split axis A
+70b75	70b7d	axis		lib_axis_idx_b_u8	8 u8	0cb346	split axis B
+70b7e	70b82	axis		lib_axis_set_a_u8	4 u8	0cb126	split axis A
+70b83	70b89	axis		lib_axis_set_a_u8	6 u8	0caebe	split axis A
+70b8a	70b92	axis		lib_axis_set_a_u8	8 u8	0cac2e	split axis A
+70b93	70b99	axis		lib_axis_set_a_u8	6 u8	0cac50	split axis A
+70b9a	70ba0	axis		lib_axis_set_b_u8	6 u8	0caebe	split axis B
+70ba1	70bab	axis		lib_axis_set_a_u8	10 u8	0cb126	split axis A
+70bac	70bb4	axis		lib_axis_set_a_u8	8 u8	0ced34	split axis A
+70bb5	70bb9	axis	9218a		4 u8	0cf418	
+70bba	70bc2	axis		lib_axis_set_a_u8	8 u8	0cf9a8	split axis A
+70bc3	70bcb	axis		lib_axis_set_b_u8	8 u8	0cf9a8	split axis B
+70bcc	70bd4	axis		lib_axis_set_a_u8	8 u8	0cf966	split axis A
+70bd5	70bdd	axis		lib_axis_set_b_u8	8 u8	0cf966	split axis B
+70bde	70be4	axis		lib_axis_set_a_u8	6 u8	0cf9a8	split axis A
+70be5	70bed	axis		lib_axis_set_b_u8	8 u8	0cf9a8	split axis B
+70bee	70bf6	axis		lib_axis_set_a_u8	8 u8	0cf9a8	split axis A
+70bf7	70bfc	axis		lib_axis_set_a_u8	5 u8	0cf9a8	split axis A
+70bfd	70c01	axis		lib_axis_set_a_u8	4 u8	0ad1b2	split axis A
+70c02	70c06	axis		lib_axis_set_a_u8	4 u8	0d4712,0d4c70	split axis A
+70c07	70c0f	axis		lib_axis_set_a_u8	8 u8	0d4786	split axis A
+70c10	70c18	axis		lib_axis_set_b_u8	8 u8	0d4786	split axis B
+70c19	70c21	axis		lib_axis_set_b_u8	8 u8	0d4786	split axis B
+70c22	70c26	axis		lib_axis_set_a_u8	4 u8	0d4786	split axis A
+70c27	70c2f	axis		lib_axis_set_a_u8	8 u8	0d5062,0d5dac,0dc7a6	split axis A
+70c30	70c38	axis		lib_axis_set_a_u8	8 u8	0d655a	split axis A
+70c39	70c41	axis		lib_axis_set_b_u8	8 u8	0d655a	split axis B
+70c42	70c4c	axis	927f6	lib_axis_set_b_u8	10 u8	0d655a,0d997c	split axis B
+70c4d	70c55	axis		lib_axis_idx_a_u8	8 u8	0d655a	split axis A
+70c56	70c5c	axis	9261a	lib_axis_set_a_u8	6 u8	0d5d62,0d5dac,0d688e	split axis A
+70c5d	70c63	axis		lib_axis_set_a_u8	6 u8	0d655a	split axis A
+70c64	70c6a	axis		lib_axis_set_b_u8	6 u8	0d655a	split axis B
+70c6b	70c71	axis		lib_axis_set_a_u8	6 u8	0d655a	split axis A
+70c72	70c78	axis		lib_axis_set_b_u8	6 u8	0d655a	split axis B
+70c79	70c81	axis	90964,90970,92802	lib_axis_set_a_u8,lib_axis_set_b_u8	8 u8	0aa2d6,0d5dac,0d5f32,0d98ba	split axis A; split axis B
+70c82	70c86	axis		lib_axis_set_a_u8	4 u8	0d5f32	split axis A
+70c87	70c8a	axis		lib_axis_set_b_u8	3 u8	0d5f32	split axis B
+70c8b	70c93	axis	92626		8 u8	0d688e	
+70c94	70c98	axis	9260e		4 u8	0d688e	
+70c99	70c9d	axis	9260e		4 u8	0d688e	
+70c9e	70ca4	axis		lib_axis_set_b_u8	6 u8	0d5f32	split axis B
+70ca5	70cab	axis		lib_axis_set_b_u8	6 u8	0d5f32	split axis B
+70cac	70cb6	unknown					
+70cb7	70cbe	axis		lib_axis_set_a_u8	7 u8	0ba6f6,0dc7f0	split axis A
+70cbf	70cc6	axis		lib_axis_set_b_u8	7 u8	0ba6f6,0dc7f0	split axis B
+70cc7	70ccd	axis	91c82		6 u8	0bf702	
+70cce	70cd4	axis	90a60		6 u8	0aacec	
+70cd5	70cdb	axis		lib_axis_set_a_u8	6 u8	0d4c70	split axis A
+70cdc	70ce4	axis		lib_axis_set_b_u8	8 u8	0d4c70	split axis B
+70ce5	70ce7	unknown					
+70ce8	70cee	axis		lib_axis_idx_b_u8	6 u8	0c1de4	split axis B
+70cef	70cf9	axis	91d9e	lib_axis_idx_a_u8	10 u8	0c1de4	split axis A
+70cfa	70cfe	unknown					
+70cff	70d07	axis		lib_axis_set_a_u8	8 u8	0ac728	split axis A
+70d08	70d0e	axis		lib_axis_set_a_u8	6 u8	0ac880	split axis A
+70d0f	70d15	axis	927da,927e2		6 u8	0d997c	
+70d16	70d1b	axis	90cf6,90cfe,90d06		5 u8	0b4126	
+70d1c	70d1e	axis	927f6		2 u8	0d997c	
+70d1f	70d22	axis	927ea		3 u8	0d997c	
+70d23	70d26	axis	927ea		3 u8	0d997c	
+70d27	70d2f	axis		lib_axis_idx_a_u8	8 u8	0d997c	split axis A
+70d30	70d36	axis	927d2		6 u8	0d997c	
+70d37	70d3f	axis		lib_axis_set_a_u8	8 u8	0d997c	split axis A
+70d40	70d48	axis		lib_axis_idx_a_u8	8 u8	0d997c	split axis A
+70d49	70d50	axis		lib_axis_set_b_u8	7 u8	0d997c	split axis B
+70d51	70d56	axis	90e34		5 u8	0b623a	
+70d57	70d5c	axis	90e4c		5 u8	0b623a	
+70d5d	70d62	axis	90e4c		5 u8	0b623a	
+70d63	70d68	axis	90e44		5 u8	0b623a	
+70d69	70d79	axis	9282e		16 u8	0dc484	
+70d7a	70d8a	axis	91ae8,92826		16 u8	0bae8a,0dc484	
+70d8b	70d91	axis		lib_axis_idx_a_u8	6 u8	0b9c22	split axis A
+70d92	70d96	axis		lib_axis_idx_b_u8	4 u8	0b9c22	split axis B
+70d97	70d9d	unknown					
+70d9e	70da3	axis		lib_axis_set_a_u8	5 u8	0c2b8a	split axis A
+70da4	70da8	axis		lib_axis_set_a_u8	4 u8	0c2a00	split axis A
+70da9	70daf	axis		lib_axis_set_a_u8	6 u8	0c29a0	split axis A
+70db0	70db8	axis		lib_axis_set_a_u8	8 u8	0c30ae	split axis A
+70db9	70dc1	axis		lib_axis_set_b_u8	8 u8	0c30ae	split axis B
+70dc2	70dca	axis	91dc2		8 u8	0c3f88	
+70dcb	70dd3	axis		lib_axis_set_a_u8	8 u8	0d7cd6,0d8298	split axis A
+70dd4	70dda	axis		lib_axis_set_a_u8	6 u8	0c5d28	split axis A
+70ddb	70de3	axis		lib_axis_set_a_u8	8 u8	0c5d28	split axis A
+70de4	70dec	axis		lib_axis_set_a_u8	8 u8	0c5e78	split axis A
+70ded	70df5	axis		lib_axis_set_a_u8	8 u8	0c5c16	split axis A
+70df6	70dfa	axis		lib_axis_set_b_u8	4 u8	0c5c16	split axis B
+70dfb	70e01	axis		lib_axis_set_b_u8	6 u8	0c6b3a	split axis B
+70e02	70e08	axis		lib_axis_set_a_u8	6 u8	0c6b3a	split axis A
+70e09	70e0f	axis	91f52		6 u8	0c76ba	
+70e10	70e18	axis	91fa8		8 u8	0cb38c	
+70e19	70e21	axis	92040		8 u8	0cba82	
+70e22	70e24	axis		lib_axis_set_a_u8	2 u8	0ce35c	split axis A
+70e25	70e2d	axis	9206e		8 u8	0ce35c	
+70e2e	70e34	axis	920ca		6 u8	0ce92a	
+70e35	70e3d	axis	9209e		8 u8	0ce92a	
+70e3e	70e46	axis	9209e		8 u8	0ce92a	
+70e47	70e4d	axis	92096		6 u8	0ce92a	
+70e4e	70e53	map1d	920ee		6 u8 (x u8 @70e61)		type inferred from structure (no lib call found); data width guessed u8
+70e4e	70e56	axis	9208a,920ea		8 u8	0ce92a	
+70e57	70e60	axis	920ba		9 u8	0ce92a	
+70e61	70e67	axis	9208a,920ea,920ee		6 u8	0ce92a	
+70e68	70e78	axis	92162		16 u8	0ced5a,0cee90	
+70e79	70e81	axis	9216a,92176,927c6		8 u8	0cf418,0d98ba	
+70e82	70e8a	axis	92152		8 u8	0cf418	
+70e8b	70e91	axis	92182		6 u8	0cf418	
+70e92	70e9a	axis		lib_axis_idx_a_u8	8 u8	0cf418	split axis A
+70e9b	70e9f	axis	9214a		4 u8	0cef58	
+70ea0	70ea4	axis	92142		4 u8	0cef58	
+70ea5	70ead	axis	9216a,92176,927c6		8 u8	0cf418,0d98ba	
+70eae	70eb2	axis	9213a		4 u8	0cef58	
+70eb3	70eba	axis		lib_axis_set_b_u8	7 u8	0c8390,0cf418	split axis B
+70ebb	70ecb	axis		lib_axis_set_a_u8	16 u8	0cfb1e	split axis A
+70ecc	70ed4	axis	921b0		8 u8	0cfb1e	
+70ed5	70ed9	axis	921b8	lib_axis_set_a_u8	4 u8	0cfb1e,0d06e0	split axis A
+70eda	70eea	axis		lib_axis_set_b_u8	16 u8	0cfb1e	split axis B
+70eeb	70eef	axis	9255c		4 u8	0d318e	
+70ef0	70ef5	axis	925b4		5 u8	0d5234	
+70ef6	70efc	axis		lib_axis_idx_a_u8,lib_axis_set_a_u8	6 u8	0c8390,0cf418,0dcd76,0df97a	split axis A
+70efd	70f01	axis		lib_axis_set_a_u8	4 u8	0d688e	split axis A
+70f02	70f08	axis		lib_axis_set_a_u8	6 u8	0c15e0	split axis A
+70f09	70f0d	axis		lib_axis_set_a_u8	4 u8	0bc4b0	split axis A
+70f0e	70f12	axis		lib_axis_set_a_u8	4 u8	0bc4b0	split axis A
+70f13	70f1d	axis	90aa0		10 u8	0ab43a,0ab450	
+70f1e	70f28	axis	90aa0		10 u8	0ab43a,0ab450	
+70f29	70f31	axis	9243c		8 u8	0d1538	name=m_damp_deadband
+70f32	70f3a	axis	9241c,92424,9242c,92434		8 u8	0d1538	name=m_tq_zone_in_lo,m_tq_zone_in_hi,m_tq_zone_out_lo,m_tq_zone_out_hi
+70f3b	70f41	axis	922c4		6 u8	0d211c	name=m_tq_standstill_addon_fac
+70f42	70f48	axis	922c4		6 u8	0d211c	name=m_tq_standstill_addon_fac
+70f49	70f51	axis	9259c		8 u8	0d3a22	
+70f52	70f58	axis	91ad8,92836		6 u8	0bac98,0dc484	
+70f59	70f60	axis	91f9a		7 u8	0c885c	
+70f61	70f68	axis	91f82,91f8a,91f92		7 u8	0c885c	
+70f69	70f71	axis		lib_axis_set_a_u8	8 u8	0ba200	split axis A
+70f72	70f78	axis		lib_axis_set_b_u8	6 u8	0ba200	split axis B
+70f79	70f81	axis		lib_axis_set_a_u8	8 u8	0ba200	split axis A
+70f82	70f88	axis		lib_axis_set_b_u8	6 u8	0ba200	split axis B
+70f89	70f8f	axis		lib_axis_set_b_u8	6 u8	0ba200	split axis B
+70f90	70f98	axis		lib_axis_set_a_u8	8 u8	0ba200	split axis A
+70f99	70f9e	axis	92294		5 u8	0d0c38	
+70f9f	70fa4	axis	92294		5 u8	0d0c38	
+70fa5	70fad	axis		lib_axis_set_b_u8	8 u8	0a9e84	split axis B
+70fae	70fb6	axis	90a68,90a74,90a80,90a8c		8 u8	0aacec	
+70fb7	70fbd	axis		lib_axis_set_a_u8	6 u8	0b5dbc	split axis A
+70fbe	70fc6	axis	90a98		8 u8	0aacec	
+70fc7	70fcb	axis		lib_axis_set_a_u8	4 u8	0d5f32	split axis A
+70fcc	70fd0	axis		lib_axis_set_b_u8	4 u8	0d5f32	split axis B
+70fd1	70fd1	unknown					
+70fd2	70fdb	axis		lib_axis_set_b_u16	4 u16	0c4c08	split axis B
+70fdc	70fe9	axis		lib_axis_set_a_u16	6 u16	0ac728	split axis A
+70fea	70ff3	axis	9281e		4 u16	0d997c	
+70ff4	7100d	axis		lib_axis_set_a_u16	12 u16	0d78ba	split axis A
+7100e	7101b	axis		lib_axis_set_a_u16	6 u16	0d78ba	split axis A
+7101c	71029	axis		lib_axis_set_a_u16	6 u16	0d78ba	split axis A
+7102a	7103d	axis		lib_axis_set_a_u16	9 u16	0c39ac	split axis A
+7103e	7104b	axis		lib_axis_set_a_u16	6 u16	0c39ac	split axis A
+7104c	7105d	axis		lib_axis_set_a_u16	8 u16	0c407a	split axis A
+7105e	7106f	axis		lib_axis_set_b_u16	8 u16	0d8e72	split axis B
+71070	71091	axis		lib_axis_idx_a_u16	16 u16	0c53fa,0c577a	split axis A
+71092	7109f	axis		lib_axis_set_a_u16	6 u16	0c4c08	split axis A
+710a0	710a9	unknown					
+710aa	710b7	axis		lib_axis_set_a_u16	6 u16	0c5480	split axis A
+710b8	710c5	axis		lib_axis_set_a_u16	6 u16	0c4eb4	split axis A
+710c6	710d7	axis		lib_axis_set_a_u16	8 u16	0c4cc8	split axis A
+710d8	710f9	axis	91dfc		16 u16	0c577a	
+710fa	71103	axis		lib_axis_set_b_u16	4 u16	0c577a	split axis B
+71104	7110d	axis		lib_axis_set_a_u16	4 u16	0c577a	split axis A
+7110e	7111f	axis		lib_axis_set_a_u16	8 u16	0c577a	split axis A
+71120	7112d	axis		lib_axis_set_b_u16	6 u16	0ca42e	split axis B
+7112e	7113b	axis		lib_axis_set_a_u16	6 u16	0ca0c8	split axis A
+7113c	71151	axis		lib_axis_set_a_u16	10 u16	0cb126	split axis A
+71152	7115f	axis		lib_axis_set_a_u16,lib_axis_set_b_u16	6 u16	0caebe,0cb126	split axis A; split axis B
+71160	71169	axis		lib_axis_set_b_u16	4 u16	0caebe	split axis B
+7116a	71177	axis		lib_axis_set_b_u16	6 u16	0cb126	split axis B
+71178	71199	axis	925ea	lib_axis_set_a_u16	16 u16	0aac5e,0d566e,0d655a	split axis A
+7119a	711b3	axis		lib_axis_set_b_u16	12 u16	0aac5e	split axis B
+711b4	711d5	axis		lib_axis_idx_a_u16	16 u16	0acf94	split axis A
+711d6	711df	axis		lib_axis_set_a_u16	4 u16	0d4786	split axis A
+711e0	711e9	axis		lib_axis_set_a_u16	4 u16	0d4786	split axis A
+711ea	711f7	axis		lib_axis_set_a_u16	6 u16	0d655a	split axis A
+711f8	71205	axis		lib_axis_set_a_u16	6 u16	0d655a	split axis A
+71206	7120f	axis	9261a	lib_axis_set_b_u16	4 u16	0d5d62,0d5dac,0d688e	split axis B
+71210	71217	axis		lib_axis_set_a_u16	3 u16	0d5f32	split axis A
+71218	71225	axis		lib_axis_idx_a_u16	6 u16	0d5f32	split axis A
+71226	7122f	axis	92802	lib_axis_set_b_u16	4 u16	0d5dac,0d98ba	split axis B
+71230	7123d	axis	90964,90970	lib_axis_set_a_u16	6 u16	0aa2d6,0d5f32	split axis A
+7123e	7124f	axis		lib_axis_set_a_u16	8 u16	0d655a	split axis A
+71250	71261	axis	92626		8 u16	0d688e	
+71262	71271	axis	92606		7 u16	0d636c	
+71272	71281	axis	925fe		7 u16	0d636c	
+71282	71293	axis		lib_axis_set_a_u16	8 u16	0d5f32	split axis A
+71294	712a5	axis		lib_axis_set_a_u16	8 u16	0d5f32	split axis A
+712a6	712af	axis		lib_axis_set_a_u16	4 u16	0d4786	split axis A
+712b0	712b9	axis	90bac		4 u16	0ae5f2,0aeeb2,0aeefe,0aef42	
+712ba	712c7	axis		lib_axis_set_a_u16	6 u16	0aba92,0abc5e,0ac076,0ac880,0b2e60	split axis A
+712c8	712d5	axis		lib_axis_set_a_u16	6 u16	0abc5e	split axis A
+712d6	712e3	axis		lib_axis_set_a_u16	6 u16	0abc5e	split axis A
+712e4	71305	axis		lib_axis_set_a_u16,lib_axis_set_b_u16	16 u16	0ac728	split axis A; split axis B
+71306	7131f	axis		lib_axis_set_a_u16	12 u16	0ac728	split axis A
+71320	7132b	axis	90ce6,90cee		5 u16	0b4126	
+7132c	71337	axis	90e2c		5 u16	0b623a	
+71338	71343	axis	90e3c		5 u16	0b623a	
+71344	7134f	axis		lib_axis_set_a_u16	5 u16	0b67f2	split axis A
+71350	71361	axis	912c8		8 u16	0b7a94	
+71362	71373	axis	912d0,92048		8 u16	0b7a94,0cc570	
+71374	7137f	axis		lib_axis_set_b_u16	5 u16	0c2b8a	split axis B
+71380	7138b	axis		lib_axis_set_b_u16	5 u16	0c2b8a	split axis B
+7138c	7139d	axis		lib_axis_set_a_u16	8 u16	0c2b8a,0c2fc4	split axis A
+7139e	713af	axis		lib_axis_set_b_u16	8 u16	0c2b8a,0c2fc4	split axis B
+713b0	713d1	axis	927b6		16 u16	0d7cd6	
+713d2	713e3	axis		lib_axis_set_a_u16	8 u16	0d7cd6	split axis A
+713e4	713f5	axis		lib_axis_set_a_u16	8 u16	0d8298	split axis A
+713f6	71417	axis	927be		16 u16	0d8298	
+71418	71429	axis		lib_axis_set_b_u16	8 u16	0c5d28	split axis B
+7142a	71433	axis		lib_axis_set_a_u16	4 u16	0c5a26	split axis A
+71434	7144d	axis		lib_axis_set_b_u16	12 u16	0c5df8	split axis B
+7144e	7145b	axis		lib_axis_set_a_u16	6 u16	0c5c16	split axis A
+7145c	71475	axis		lib_axis_set_b_u16	12 u16	0c5df8	split axis B
+71476	71497	axis	91ea8		16 u16	0c5a26	
+71498	714b9	axis		lib_axis_set_a_u16,lib_axis_set_b_u16	16 u16	0c5df8,0c5e78	split axis A; split axis B
+714ba	714cf	axis		lib_axis_set_b_u16	10 u16	0c5e78	split axis B
+714d0	714e5	axis		lib_axis_set_b_u16	10 u16	0c5e78	split axis B
+714e6	714fb	axis		lib_axis_set_b_u16	10 u16	0c5e78	split axis B
+714fc	71509	axis		lib_axis_idx_a_u16	6 u16	0c71e2	split axis A
+7150a	71517	axis	92066		6 u16	0ce0b4	
+71518	71525	axis	920c2		6 u16	0ce92a	
+71526	71533	axis	920aa		6 u16	0ce92a	
+71534	71541	axis	920f6,920fa		6 u16	0ce92a	
+71542	7154f	axis	920b2		6 u16	0ce92a	
+71550	71555	map1d	920fa		6 u8 (x u16 @71534)		type inferred from structure (no lib call found); data width guessed u8
+71550	7155d	axis	920f6		6 u16	0ce92a	
+7155e	7156b	axis	9207e		6 u16	0ce92a	
+7156c	71579	axis	9207e		6 u16	0ce92a	
+7157a	71583	axis	92122		4 u16	0cf76e	
+71584	715a5	axis	9211a		16 u16	0ced5a,0cef58	
+715a6	715b7	axis	925ac		8 u16	0d410c	name=m_gear_from_ratio_b
+715b8	715c9	axis	925a4		8 u16	0d410c	name=m_gear_from_ratio
+715ca	715d9	axis	92632		7 u16	0d636c	
+715da	715e3	axis		lib_axis_set_b_u16	4 u16	0d688e	split axis B
+715e4	715fd	axis	9244c		12 u16	0d1538	name=m_tip_gap_factor
+715fe	71617	axis	92444		12 u16	0d1538	name=m_tip_rate_factor
+71618	71639	axis	91ad0		16 u16	0bac98	
+7163a	7165b	axis	91ac8		16 u16	0bac98	
+7165c	7167d	axis	92076		16 u16	0ce8cc	
+7167e	7168b	axis	90d6e		6 u16	0b5368	
+7168c	71699	axis	90d66		6 u16	0b5368	
+7169a	716a5	axis	92288		5 u16	0d0c38	
+716a6	716b1	axis	92288		5 u16	0d0c38	
+716b2	716c3	axis		lib_axis_set_a_u16	8 u16	0a9e84	split axis A
+716c4	716d5	axis		lib_axis_set_a_u16	8 u16	0a9e84	split axis A
+716d6	716e7	axis	90a68,90a74,90a80,90a8c		8 u16	0aacec	
+716e8	716f5	axis		lib_axis_set_a_u16	6 u16	0b5dbc	split axis A
+716f6	71709	table			u16[]	09a3da	extent guessed up to next known item; indexed base
+7170a	71729	map1d		lib_split1d_step_u16	16 u16 (A @71070)	0c53fa,0c577a	split, step
+7172a	71749	map1d		lib_split1d_step_u16	16 u16 (A @71070)	0c53fa,0c577a	split, step
+7174a	71949	table					name=c_tab256_f69a; 256 x u16 rising curve (0..); far pointer stored in RAM 0xF69A/0xF69C by FUN_0943e2 at startup; reader not found statically; extent guessed up to next known item
+7194a	71959	table			u16[]	0bb0dc	extent guessed up to next known item; indexed base
+7195a	71971	table			u16[]	0bb0dc	extent guessed up to next known item; indexed base
+71972	7198b	table			u16[]	0bb0dc	extent guessed up to next known item; indexed base
+7198c	71993	map1d		lib_split1d_step_u16	4 u16 (A @70a28)	0ac2bc	split, step
+71994	719a3	map1d		lib_split1d_step_u16	8 u16 (A @70c4d)	0d655a	split, step
+719a4	719b3	map1d		lib_split1d_step_u16	8 u16 (A @70c4d)	0d655a	split, step
+719b4	719bb	map1d		lib_split1d_u16	4 u16 (A @71104)	0c577a	split
+719bc	719eb	map2d		lib_split2d_u16	6x4 u16 (A @709fa, B @70fd2)	0c4c08	split
+719ec	71a1b	map2d		lib_split2d_u16	6x4 u16 (A @709fa, B @70fd2)	0c4c08	split
+71a1c	71a4b	map2d		lib_split2d_u16	6x4 u16 (A @709fa, B @70fd2)	0c4c08	split
+71a4c	71a7b	map2d		lib_split2d_u16	6x4 u16 (A @709fa, B @70fd2)	0c4c08	split
+71a7c	71a87	map1d		lib_split1d_u16	6 u16 (A @71092)	0c4c08	split
+71a88	71a93	map1d	92862	lib_map1d_u16_x8	6 u16 (x u8 @70a4a)	0dbc5e	
+71a94	71a9f	map1d	9286a	lib_map1d_u16_x8	6 u16 (x u8 @70a4a)	0dbc5e	
+71aa0	71aab	map1d	92050	lib_map1d_u16_x8,lib_split1d_u16	6 u16 (x u8 @70a43)	0b7a94,0cc570	split
+71aac	71b2b	map2d		lib_split2d_u16	8x8 u16 (A @70a0f, B @70a18)	0ac448	split
+71b2c	71b37	map1d		lib_split1d_u16	6 u16 (A @70a08)	0ac448	split
+71b38	71b3f	map1d		lib_split1d_u16	4 u16 (A @70b56)	0c98f2(direct),0c9966	split
+71b40	71b4f	map1d		lib_split1d_u16	8 u16 (A @7104c)	0c407a	split
+71b50	71b5b	map1d		lib_split1d_u16	6 u16 (A @71152)	0caebe	split
+71b5c	71b67	map1d		lib_split1d_u16	6 u16 (A @7103e)	0c39ac	split
+71b68	71b73	map1d		lib_split1d_u16	6 u16 (A @70b41)	0c9af0	split
+71b74	71b7f	map1d		lib_split1d_u16	6 u16 (A @70b41)	0c9af0	split
+71b80	71b8b	map1d		lib_split1d_u16	6 u16 (A @70a6b)	0d78ba	split
+71b8c	71b97	map1d		lib_split1d_u16	6 u16 (A @70a6b)	0d78ba	split
+71b98	71ba7	map1d		lib_split1d_u16	8 u16 (A @70b16)	0c4cf2	split
+71ba8	71bd7	map2d		lib_split2d_u16	6x4 u16 (A @70b83, B @71160)	0caebe	split
+71bd8	71c07	map2d		lib_split2d_u16	6x4 u16 (A @70b83, B @71160)	0caebe	split
+71c08	71c4f	map2d		lib_split2d_u16	6x6 u16 (A @70b83, B @70b9a)	0caebe	split
+71c50	71c97	map2d		lib_split2d_u16	6x6 u16 (A @70b83, B @70b9a)	0caebe	split
+71c98	71c9f	map1d	9281e	lib_map1d_u16_x16	4 u16 (x u16 @70fea)	0d997c	
+71ca0	71cab	map1d		lib_split1d_u16	6 u16 (A @70adf)	0c47fa	split
+71cac	71cbb	map1d		lib_split1d_u16	8 u16 (A @710c6)	0c4cc8	split
+71cbc	71d3b	map2d		lib_split2d_u16	8x8 u16 (A @70a0f, B @70a18)	0ac448	split
+71d3c	71d43	map1d		lib_split1d_u16	4 u16	0c4c08	split data, axis omitted in code (OEM bug; 710a0 orphaned)
+71d44	71d5b	map1d		lib_split1d_u16	12 u16 (A @70ff4)	0d78ba	split
+71d5c	71d73	map1d		lib_split1d_u16	12 u16 (A @70ff4)	0d78ba	split
+71d74	71dbb	map2d		lib_split2d_u16	6x6 u16 (A @70b65, B @71120)	0ca42e	split
+71dbc	71e03	map2d		lib_split2d_u16	6x6 u16 (A @70b65, B @71120)	0ca42e	split
+71e04	71e13	map1d		lib_split1d_u16	8 u16 (A @70c27)	0d5062,0dc7a6	split
+71e14	71e23	map1d		lib_split1d_u16	8 u16 (A @70c27)	0d5062,0dc7a6	split
+71e24	71e33	map1d		lib_split1d_u16	8 u16 (A @70bac)	0ced34	split
+71e34	71e93	map2d		lib_split2d_u16	6x8 u16 (A @71230, B @70c79)	0d5f32	split
+71e94	71e9b	map1d		lib_split1d_u16	4 u16 (A @70c02)	0d4712,0d4c70	split
+71e9c	71ea3	map1d		lib_split1d_u16	4 u16 (A @711e0)	0d4786	split
+71ea4	71eb5	map2d		lib_split2d_u16	3x3 u16 (A @7458a, B @70c87)	0d5f32	split
+71eb6	71ec3	map1d	92606	lib_map1d_u16_x16	7 u16 (x u16 @71262)	0d636c	
+71ec4	71ed1	map1d	925fe	lib_map1d_u16_x16	7 u16 (x u16 @71272)	0d636c	
+71ed2	71edd	map1d		lib_split1d_u16	6 u16 (A @70a08)	0ac448	split
+71ede	71ee5	map1d		lib_split1d_u16	4 u16 (A @70c82)	0d5f32	split
+71ee6	71ef5	map1d		lib_split1d_u16	8 u16 (A @7123e)	0d655a	split
+71ef6	71efd	map1d		lib_split1d_u16	4 u16 (A @711e0)	0d4786	split
+71efe	71f0d	map1d		lib_split1d_u16	8 u16 (A @70c79)	0d5dac	split
+71f0e	71f8d	map2d		lib_split2d_u16	8x8 u16 (A @70bba, B @70bc3)	0cf9a8	split
+71f8e	71fed	map2d		lib_split2d_u16	6x8 u16 (A @70bde, B @70be5)	0cf9a8	split
+71fee	71ffd	map1d		lib_split1d_u16	8 u16 (A @70bee)	0cf9a8	split
+71ffe	720bd	map2d	91dfc	lib_map2d_u16_x16y8	16x6 u16 (x u16 @710d8, y u8 @70b31)	0c577a	
+720be	720fd	map2d		lib_split2d_u16	8x4 u16 (A @70b38, B @710fa)	0c577a	split
+720fe	72105	map1d		lib_split1d_u16	4 u16 (A @70bfd)	0ad1b2	split
+72106	7214d	map2d		lib_split2d_u16	6x6 u16 (A @70b48, B @70b4f)	0c9af0	split
+7214e	72195	map2d		lib_split2d_u16	6x6 u16 (A @70b48, B @70b4f)	0c9af0	split
+72196	721b5	map2d		lib_split2d_u16	4x4 u16 (A @70a72, B @70a77)	0d78ba	split
+721b6	72215	map2d		lib_split2d_u16	6x8 u16 (A @710aa, B @70b28)	0c5480	split
+72216	72275	map2d		lib_split2d_u16	6x8 u16 (A @710aa, B @70b28)	0c5480	split
+72276	722d5	map2d		lib_split2d_u16	6x8 u16 (A @710aa, B @70b1f)	0c5480	split
+722d6	72335	map2d		lib_split2d_u16	6x8 u16 (A @710aa, B @70b1f)	0c5480	split
+72336	72339	map1d	91df4	lib_step1d_u8_x8	4 u8 (x u8 @70b11)	0bb0dc(direct),0c47fa	step (no interpolation)
+7233a	72345	unknown					
+72346	7236d	table			40 bytes	obd_fault_report*	name=c_fault_records; extent guessed up to next known item; fault record for id 5b (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+7236e	72395	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 14 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72396	723bd	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 08 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+723be	723e5	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 09 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+723e6	7240d	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 62,63,65 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+7240e	72435	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 64,66 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72436	7245d	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 03 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+7245e	72485	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 02 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72486	724ad	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 52 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+724ae	724d5	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 53 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+724d6	724fd	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 54 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+724fe	72525	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 55 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72526	7254d	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 56 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+7254e	72575	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 76 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72576	7259d	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 0a,0b (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+7259e	725c5	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 32 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+725c6	725ed	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 01 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+725ee	72615	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 0c,0d,0e,0f,10,11 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72616	7263d	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 00 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+7263e	72665	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 68 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72666	7268d	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 48 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+7268e	726b5	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 5c (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+726b6	726dd	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 46 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+726de	72705	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 47 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72706	7272d	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 17 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+7272e	72755	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 43 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72756	7277d	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 75 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+7277e	727a5	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 12 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+727a6	727cd	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 18 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+727ce	727f5	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 5a (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+727f6	7281d	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 22,23,24,25 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+7281e	72845	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 1e,1f,20,21 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72846	7286d	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 49,4a,4b,4c,4d,4e,4f (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+7286e	72895	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 1a,1b,1c,1d (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72896	728bd	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 74 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+728be	728e5	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 71 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+728e6	7290d	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 73 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+7290e	72935	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 6e (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72936	7295d	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 72 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+7295e	72985	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 04 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72986	729ad	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 05 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+729ae	729d5	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 60 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+729d6	729fd	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 61 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+729fe	72a25	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 35 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72a26	72a4d	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 51 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72a4e	72a75	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 26,27,28,29 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72a76	72a9d	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 45 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72a9e	72ac5	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 3f (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72ac6	72aed	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 40 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72aee	72b15	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 41 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72b16	72b3d	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 16 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72b3e	72b65	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 5d (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72b66	72b8d	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 19 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72b8e	72bb5	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 36,37,38 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72bb6	72bdd	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 39,3a,3b (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72bde	72c05	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 42 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72c06	72c2d	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 30 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72c2e	72c55	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 2b (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72c56	72c7d	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 2c,2d,2e,2f (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72c7e	72ca5	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 2a (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72ca6	72ccd	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 31 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72cce	72cf5	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 5e (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72cf6	72d1d	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 5f (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72d1e	72d45	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 34 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72d46	72d6d	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 50 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72d6e	72d95	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 07 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72d96	72dbd	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 67 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72dbe	72de5	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 06 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72de6	72e0d	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 3c (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72e0e	72e35	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 3d (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72e36	72e5d	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 3e (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72e5e	72e85	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 57 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72e86	72ead	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 58 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72eae	72ed5	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 44 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72ed6	72efd	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 15 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72efe	72f25	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 33 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72f26	72f4d	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 6f (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72f4e	72f75	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 70 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72f76	72f9d	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 6c (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72f9e	72fc5	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 6a (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72fc6	72fed	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 6b (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+72fee	73015	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 69 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+73016	7303d	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 6d (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+7303e	73065	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 13 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+73066	7308d	table			40 bytes	obd_fault_report*	extent guessed up to next known item; fault record for id 59 (+0/+1 DTC, +2 debounce step, +3 limit, +5 symptom mask, +7 drive cycles, +0F.. per-symptom flags)
+7308e	730cd	map2d		lib_split2d_step_u8	8x8 u8 (A @70b6c, B @70b75)	0cb346	split, step
+730ce	7310d	unknown					
+7310e	73111	map1d		lib_split1d_step_u8	4 u8 (A @70b5b)	0ca096	split, step
+73112	73115	map1d		lib_split1d_step_u8	4 u8 (A @70b60)	0ca036	split, step
+73116	7311d	map1d		lib_split1d_step_u8	8 u8 (A @70ad6)	0d8b38	split, step
+7311e	73123	map1d	90a60	lib_step1d_u8_x8	6 u8 (x u8 @70cce)	0aacec	step (no interpolation)
+73124	73129	map1d		lib_split1d_step_u8	6 u8 (A @71218)	0d5f32	split, step
+7312a	73139	map1d		lib_split1d_step_u8	16 u8 (A @711b4)	0acf94	split, step
+7313a	73141	map1d	91dec	lib_step1d_u8_x8	8 u8 (x u8 @70b08)	0c47fa	step (no interpolation)
+73142	73146	map1d		lib_split1d_u8	5 u8 (A @70bf7)	0cf9a8	split
+73147	7314e	map1d		lib_split1d_step_u8	8 u8 (A @7110e)	0c577a	split, step
+7314f	73154	map1d		lib_split1d_u8	6 u8 (A @7101c)	0d78ba	split
+73155	73158	map1d		lib_split1d_u8	4 u8 (A @70b7e)	0cb126	split
+73159	7315c	map1d		lib_split1d_u8	4 u8 (A @70b7e)	0cb126	split
+7315d	73162	map1d		lib_split1d_u8	6 u8 (A @70fdc)	0ac728	split
+73163	73168	map1d		lib_split1d_u8	6 u8 (A @710b8)	0c4eb4	split
+73169	7316e	map1d		lib_split1d_u8	6 u8 (A @70a64)	0d7890	split
+7316f	73174	map1d		lib_split1d_u8	6 u8 (A @70a8e)	0c39ac	split
+73175	7317a	map1d		lib_split1d_u8	6 u8 (A @7100e)	0d78ba	split
+7317b	7317e	map1d		lib_split1d_u8	4 u8 (A @70b7e)	0cb126	split
+7317f	73182	map1d		lib_split1d_u8	4 u8 (A @70b7e)	0cb126	split
+73183	731b3	map2d		lib_split2d_u8	7x7 u8 (A @70cb7, B @70cbf)	0ba6f6	split
+731b4	731e4	map2d		lib_split2d_u8	7x7 u8 (A @70cb7, B @70cbf)	0dc7f0	split
+731e5	73224	map2d		lib_split2d_u8	8x8 u8 (A @70a7c, B @70a85)	0d761a	split
+73225	73254	map2d		lib_split2d_u8	6x8 u8 (A @70cd5, B @70cdc)	0d4c70	split
+73255	7325a	map1d		lib_split1d_u8	6 u8 (A @70a2d)	0ac728	split
+7325b	73260	map1d	92852	lib_map1d_u8_x8	6 u8 (x u8 @7457a)	0dbc5e	
+73261	73266	map1d	9285a	lib_map1d_u8_x8	6 u8 (x u8 @7457a)	0dbc5e	
+73267	7328a	map2d		lib_split2d_u8	6x6 u8 (A @70a9c, B @70aa3)	0c407a	split
+7328b	73290	map1d		lib_split1d_u8	6 u8 (A @70a21)	0ac448	split
+73291	73296	map1d		lib_split1d_u8	6 u8 (A @70a21)	0ac448	split
+73297	7329c	map1d		lib_split1d_u8	6 u8 (A @70a95)	0da620	split
+7329d	732a4	map1d		lib_split1d_u8	8 u8 (A @74581)	0c4a38	split
+732a5	732e0	map2d		lib_split2d_u8	10x6 u8 (A @70ba1, B @7116a)	0cb126	split
+732e1	732e6	map1d		lib_split1d_u8	6 u8 (A @70a01)	0b2c5e	split
+732e7	732fe	map2d	91c82	lib_map2d_u8_x8y8	6x4 u8 (x u8 @70cc7, y u8 @74597)	0bf702	
+732ff	73304	map1d		lib_split1d_u8	6 u8 (A @709fa)	0c4c08	split
+73305	73308	map1d		lib_split1d_u8	4 u8 (A @711d6)	0d4786	split
+73309	73348	map2d	92626	lib_map2d_u8_x8y16	8x8 u8 (x u8 @70c8b, y u16 @71250)	0d688e	
+73349	7334c	map1d	9218a	lib_map1d_u8_x8	4 u8 (x u8 @70bb5)	0cf418	
+7334d	7335c	map2d	9260e	lib_map2d_u8_x8y8	4x4 u8 (x u8 @70c94, y u8 @70c99)	0d688e	
+7335d	73374	map2d	9261a	lib_map2d_u8_x8y16,lib_split2d_u8	6x4 u8 (x u8 @70c56, y u16 @71206)	0d5d62,0d5dac,0d688e	split
+73375	733b4	map2d		lib_split2d_u8	8x8 u8 (A @70acd, B @7105e)	0d8e72	split
+733b5	733ba	map1d		lib_split1d_u8	6 u8 (A @7112e)	0ca0c8	split
+733bb	733c0	map1d		lib_split1d_u8	6 u8 (A @7112e)	0ca0c8	split
+733c1	733c8	map1d		lib_split1d_u8	8 u8 (A @70b8a)	0cac2e	split
+733c9	733ec	map2d		lib_split2d_u8	6x6 u8 (A @70ab1, B @70ab8)	0c4336	split
+733ed	733f4	map1d		lib_split1d_u8	8 u8 (A @70c27)	0d5062,0d5dac	split
+733f5	73418	map2d		lib_split2d_u8	6x6 u8 (A @70c5d, B @70c64)	0d655a	split
+73419	734d8	map2d		lib_split2d_u8	16x12 u8 (A @71178, B @7119a)	0aac5e	split
+734d9	73508	map2d		lib_split2d_u8	6x8 u8 (A @74ade, B @7458e)	0d5dac,0d5f32	split
+73509	73544	map2d		lib_split2d_u8	6x10 u8 (A @711f8, B @70c42)	0d655a	split
+73545	73574	map2d		lib_split2d_u8	8x6 u8 (A @71294, B @70ca5)	0d5f32	split
+73575	735a4	map2d		lib_split2d_u8	8x6 u8 (A @71282, B @70c9e)	0d5f32	split
+735a5	735aa	map1d		lib_split1d_u8	6 u8 (A @711ea)	0d655a	split
+735ab	735ad	map1d		lib_split1d_u8	3 u8 (A @71210)	0d5f32	split
+735ae	735b5	map1d		lib_split1d_u8	8 u8 (A @70c07)	0d4786	split
+735b6	735bd	map1d		lib_split1d_u8	8 u8 (A @70c07)	0d4786	split
+735be	735c5	map1d		lib_split1d_u8	8 u8 (A @70c07)	0d4786	split
+735c6	735cd	map1d		lib_split1d_u8	8 u8 (A @70c07)	0d4786	split
+735ce	735d6	map1d		lib_split1d_u8	9 u8 (A @7102a)	0c39ac	split
+735d7	73616	map2d		lib_split2d_u8	8x8 u8 (A @70c07, B @70c10)	0d4786	split
+73617	73656	map2d		lib_split2d_u8	8x8 u8 (A @70c07, B @70c10)	0d4786	split
+73657	73696	map2d		lib_split2d_u8	8x8 u8 (A @70c07, B @70c10)	0d4786	split
+73697	736d6	map2d		lib_split2d_u8	8x8 u8 (A @70c07, B @70c10)	0d4786	split
+736d7	736da	map1d		lib_split1d_u8	4 u8 (A @712a6)	0d4786	split
+736db	736ea	map1d		lib_split1d_u8	16 u8 (A @71178)	0d655a	split
+736eb	7370e	map2d		lib_split2d_u8	6x6 u8 (A @70c6b, B @70c72)	0d655a	split
+7370f	7372e	map2d	92802	lib_map2d_u8_x8y16,lib_split2d_u8	8x4 u8 (x u8 @70c79, y u16 @71226)	0d5dac,0d98ba	split
+7372f	7376e	map2d		lib_split2d_u8	8x8 u8 (A @70c07, B @70c19)	0d4786	split
+7376f	737ae	map2d		lib_split2d_u8	8x8 u8 (A @70c07, B @70c19)	0d4786	split
+737af	737ee	map2d		lib_split2d_u8	8x8 u8 (A @70c07, B @70c19)	0d4786	split
+737ef	7382e	map2d		lib_split2d_u8	8x8 u8 (A @70c07, B @70c19)	0d4786	split
+7382f	73832	map1d		lib_split1d_u8	4 u8 (A @70c22)	0d4786	split
+73833	73872	map2d		lib_split2d_u8	8x8 u8 (A @70c30, B @70c39)	0d655a	split
+73873	738b2	map2d		lib_split2d_u8	8x8 u8 (A @70bcc, B @70bd5)	0cf966	split
+738b3	738b8	map1d		lib_split1d_u8	6 u8 (A @70b93)	0cac50	split
+738b9	738dc	map2d		lib_split2d_u8	6x6 u8 (A @70abf, B @70ac6)	0c441c	split
+738dd	738e2	map1d		lib_split1d_u8	6 u8 (A @70aaa)	0c4336	split
+738e3	738e3	unknown					
+738e4	7395b	map2d		lib_split2d_u16	10x6 u16 (A @7113c, B @71152)	0cb126	split
+7395c	739d3	map2d		lib_split2d_u16	10x6 u16 (A @7113c, B @71152)	0cb126	split
+739d4	739ff	filler					0xFF padding
+73a00	73a01	unknown					
+73a02	73a02	scalar			u8	0a5a72	
+73a03	73a03	scalar			u8	0a4f88	
+73a04	73a04	scalar			u8	0a605e	
+73a05	73a05	scalar			u8	0a5a72	
+73a06	73a06	scalar			u8	0a51e8	
+73a07	73a07	scalar			u8	0a5a72	
+73a08	73a08	scalar			u8	0a5506	
+73a09	73a09	scalar			u8	0a560c	
+73a0a	73a0a	scalar			u8	0a51e8	
+73a0b	73a0b	scalar			u8	0a78ca	
+73a0c	73a0c	scalar			u8	0a78ca	
+73a0d	73a0d	scalar			u8	0a7ed8	
+73a0e	73a0e	scalar			u8	0a81a8	
+73a0f	73a0f	scalar			u8	0a82d2	
+73a10	73a10	scalar			u8	0a58c2	
+73a11	73a11	scalar			u8	0a5460	
+73a12	73a12	scalar			u8	0a4f88	
+73a13	73a13	scalar			u8	0a605e	
+73a14	73a14	scalar			u8	0a5a72	
+73a15	73a15	scalar			u8	0a51e8	
+73a16	73a16	scalar			u8	0a5a72	
+73a17	73a17	scalar			u8	0a5506	
+73a18	73a18	scalar			u8	0a560c	
+73a19	73a19	scalar			u8	0a51e8	
+73a1a	73a1a	scalar			u8	0a78ca	
+73a1b	73a1b	scalar			u8	0a78ca	
+73a1c	73a1c	scalar			u8	0a7ed8	
+73a1d	73a1d	scalar			u8	0a81a8	
+73a1e	73a1e	scalar			u8	0a82d2	
+73a1f	73a1f	scalar			u8	0a58c2	
+73a20	73a20	scalar			u8	0a5460	
+73a21	73a21	scalar			u8	0a5a72	
+73a22	73a22	scalar			u8	0a82d2	
+73a23	73a23	scalar			u8	0a82d2	
+73a24	73a24	scalar			u8	0a7ed8	
+73a25	73a25	scalar			u8	0a7398	
+73a26	73a26	scalar			u8	0a7398	
+73a27	73a27	scalar			u8	0a82d2	
+73a28	73a28	unknown					
+73a29	73a29	scalar			u8	0a5506	name=c_mon_rpm_tol
+73a2a	73a2a	scalar			u8	0a6a92	
+73a2b	73a2b	scalar			u8	0a6a92	
+73a2c	73a2c	scalar			u8	0a6a92	
+73a2d	73a2d	scalar			u8	0a6a92	
+73a2e	73a2e	scalar			u8	0c885c	
+73a2f	73a2f	scalar			u8	0a5460	name=c_mon_injcut_rpm_min
+73a30	73a30	scalar			u8	0a51e8	name=c_mon_load_rpm_min
+73a31	73a31	scalar			u8	0a560c	name=c_mon_pedal_rpm_min
+73a32	73a32	scalar			u8	0a6a92	
+73a33	73a33	scalar			u8	0a6a92	
+73a34	73a34	scalar			u8	0a6a92	
+73a35	73a35	scalar			u8	0a6a92	
+73a36	73a36	scalar			u8	0a82d2	
+73a37	73a37	scalar			u8	0a6a92	
+73a38	73a38	scalar			u8	0a7398	
+73a39	73a39	scalar			u8	0a7398	
+73a3a	73a3a	scalar			u8	0a51e8	name=c_mon_tps_diff_rpm_min
+73a3b	73a3b	scalar			u8	0d3a22	
+73a3c	73a3c	scalar			u8	0a560c	name=c_mon_pedal_limp_max
+73a3d	73a3d	scalar			u8	0a605e	
+73a3e	73a3e	scalar			u8	0a605e	
+73a3f	73a3f	scalar			u8	0a5a72	
+73a40	73a40	scalar			u8	0a5968,0a5a72	
+73a41	73a41	scalar			u8	0a5fa0,0a605e	
+73a42	73a42	scalar			u8	0a5968,0a5a72	
+73a43	73a43	scalar			u8	0a5a72	
+73a44	73a44	scalar			u8	0a580a	
+73a45	73a45	scalar			u8	0a85da,0a8634	
+73a46	73a46	scalar			u8	0a6a92	
+73a47	73a47	scalar			u8	0a580a	
+73a48	73a48	scalar			u8	0a580a	
+73a49	73a49	scalar			u8	0a580a	
+73a4a	73a4a	scalar			u8	0a78ca	
+73a4b	73a4b	scalar			u8	0a78ca	
+73a4c	73a4c	scalar			u8	0a78ca	
+73a4d	73a4d	scalar			u8	0a78ca	
+73a4e	73a4e	scalar			u8	0a7ed8	
+73a4f	73a4f	scalar			u8	0a78ca	
+73a50	73a50	scalar			u8	0a78ca	
+73a51	73a51	scalar			u8	0a6a92	
+73a52	73a52	scalar			u8	0a4f88	name=c_mon_ped2_tol
+73a53	73a53	scalar			u8	0a560c	name=c_mon_app1_gain
+73a54	73a54	scalar			u8	0a560c	name=c_mon_app2_gain
+73a55	73a55	scalar			u8	0a51e8	name=c_mon_tps_subst
+73a56	73a56	scalar			u8	0a51e8	name=c_mon_tps_diff_tol
+73a57	73a57	scalar			u8	0a5a72	
+73a58	73a58	scalar			u8	0a605e	
+73a59	73a59	scalar			u8	0a605e	
+73a5a	73a5a	scalar			u8	0a6a92	
+73a5b	73a5b	unknown					
+73a5c	73a5d	scalar			u16	0c8590	
+73a5e	73a5f	scalar			u16	0a755e	
+73a60	73a61	scalar			u16	0a78ca	
+73a62	73a63	scalar			u16	0a78ca	
+73a64	73a65	scalar			u16	0a51e8	name=c_mon_load_model_k
+73a66	73a67	scalar			u16	0a82d2	
+73a68	73a69	scalar			u16	0a82d2	
+73a6a	73a6b	scalar			u16	0a560c	name=c_mon_app1_offset
+73a6c	73a6d	scalar			u16	0a560c	name=c_mon_app2_offset
+73a6e	73a6f	scalar			u16	0a6a92	
+73a70	73a71	scalar			u16	0a6a92	
+73a72	73a73	scalar			u16	0a6a92	
+73a74	73a75	scalar			u16	0a8634	
+73a76	73a77	scalar			u16	0a8634	
+73a78	73a79	scalar			u16	0a8634	
+73a7a	73a7b	scalar			u16	0a82d2	
+73a7c	73a7d	scalar			u16	0a82d2	
+73a7e	73a7f	scalar			u16	0a82d2	
+73a80	73a81	scalar			u16	0a78ca	
+73a82	73a83	scalar			u16	0a6a92	
+73a84	73a85	scalar			u16	0a6a92	
+73a86	73a87	scalar			u16	0a6a92	
+73a88	73a89	scalar			u16	0a82d2	
+73a8a	73a8b	scalar			u16	0a7ed8	
+73a8c	73a8c	scalar			u8	0a7398	
+73a8d	73a8d	scalar			u8	0a6a92	
+73a8e	73a8e	scalar			u8	0a7ed8	
+73a8f	73a8f	scalar			u8	0a7ed8	
+73a90	73a94	axis		lib_axis_set_a_u8	4 u8	0a58c2	split axis A
+73a95	73a99	axis		lib_axis_set_b_u8	4 u8	0a58c2	split axis B
+73a9a	73a9c	axis		lib_axis_set_a_u8	2 u8	0a51e8	split axis A
+73a9d	73aa3	axis	9099e		6 u8	0a51e8	
+73aa4	73aac	axis		lib_axis_set_a_u8	8 u8	0a51e8	split axis A
+73aad	73ab5	axis		lib_axis_set_b_u8	8 u8	0a51e8	split axis B
+73ab6	73abc	axis		lib_axis_set_a_u8	6 u8	0a560c	split axis A
+73abd	73ac3	axis	90a02		6 u8	0a755e	
+73ac4	73acd	axis	9099e		4 u16	0a51e8	
+73ace	73add	map2d		lib_split2d_u8	4x4 u8 (A @73a90, B @73a95)	0a58c2	split
+73ade	73adf	unknown					
+73ae0	73edb	filler					0xFF padding
+73edc	73edf	checksum					4 bytes before the CRC record (not covered by the CRC; differs per file)
+73ee0	73ef3	checksum					name=c_cal_crc_record; CRC record: crc16, n=2, ranges 70000-73ADF, 74000-7E9BD
+73ef4	73efd	filler					0xFF padding
+73efe	73eff	checksum					name=c_cal_ok_marker; 'OK' marker (valid-calibration flag)
+73f00	73fff	filler					0xFF padding
+74000	74002	unknown					
+74003	74013	axis		lib_axis_set_a_u8	16 u8	0ae5f2	split axis A
+74014	7401a	axis	90bb8		6 u8	0aeeb2	
+7401b	74021	axis	90bb8		6 u8	0aeeb2	
+74022	74027	axis	90bac		5 u8	0ae5f2,0aeeb2,0aeefe,0aef42	
+74028	74032	axis	90ca2,90cae,90cba,90cc6,90cd2	lib_axis_set_a_u8	10 u8	0b39dc	split axis A
+74033	74037	axis	90c6a,90c72,90c7a,90cba,90cc6,90cd2		4 u8	0b39dc	
+74038	7403e	axis	90c8a,90c96		6 u8	0b39dc	
+7403f	74045	axis	90cde		6 u8	0b3e40	
+74046	7404b	axis	90c82		5 u8	0b39dc	
+7404c	7404f	axis		lib_axis_set_a_u8	3 u8	0b4c56	split axis A
+74050	74058	axis	90e64		8 u8	0b623a	
+74059	7405e	axis	90e58,90e64		5 u8	0b623a	
+7405f	74064	axis	90e58		5 u8	0b623a	
+74065	7406d	axis	9283e		8 u8	0dc0f0	
+7406e	74072	axis	9283e		4 u8	0dc0f0	
+74073	7407b	axis	9284a		8 u8	0dc0f0	
+7407c	74086	axis	91d1e,91d2a,91d36,91d42,91d4e,91d5a,91d66,91d72		10 u8	0c1de4	
+74087	7408b	axis	91d1e,91d2a,91d36,91d42,91d4e,91d5a,91d66,91d72		4 u8	0c1de4	
+7408c	74094	axis	91d12		8 u8	0c1de4	
+74095	74099	axis	91d12		4 u8	0c1de4	
+7409a	740aa	axis		lib_axis_set_a_u8	16 u8	0c1de4	split axis A
+740ab	740af	axis	91dae	lib_axis_set_b_u8	4 u8	0c1de4	split axis B
+740b0	740b4	axis	91da6,91dba		4 u8	0c1de4,0c293a	
+740b5	740bb	axis	91d7e,91d86,91d8e,91d96,91dae	lib_axis_set_a_u8	6 u8	0c1de4	split axis A
+740bc	740bf	axis		lib_axis_idx_a_u8	3 u8	0c1de4	split axis A
+740c0	740c8	axis		lib_axis_idx_a_u8	8 u8	0c1de4	split axis A
+740c9	740d1	axis		lib_axis_idx_a_u8	8 u8	0c1de4	split axis A
+740d2	740d8	axis		lib_axis_idx_a_u8	6 u8	0c1de4	split axis A
+740d9	740e9	axis	91eb4		16 u8	0c5a26	
+740ea	740f2	axis	91f1e		8 u8	0c7516	
+740f3	740fb	axis	91f1e		8 u8	0c7516	
+740fc	74102	axis	91f2a		6 u8	0c76ba	
+74103	7410b	axis	91f2a		8 u8	0c76ba	
+7410c	74114	axis	91f36		8 u8	0c76ba	
+74115	7411d	axis	91f36		8 u8	0c76ba	
+7411e	74122	axis		lib_axis_set_a_u8	4 u8	0c7858	split axis A
+74123	74127	axis		lib_axis_set_b_u8	4 u8	0c7858	split axis B
+74128	74130	axis	91f4a		8 u8	0c76ba	
+74131	74139	axis	91f42		8 u8	0c76ba	
+7413a	7413e	axis	92132		4 u8	0cef58	
+7413f	74147	axis	921c0		8 u8	0d0776	name=m_thr_start_ramp
+74148	7414d	axis	9263a		5 u8	0d655a	
+7414e	74156	axis	92646		8 u8	0d6a18	
+74157	7415d	axis	91b6c		6 u8	0bc236	
+7415e	74164	axis		lib_axis_set_a_u8	6 u8	0bc1e8	split axis A
+74165	7416b	axis		lib_axis_set_b_u8	6 u8	0bc1e8	split axis B
+7416c	74174	axis		lib_axis_set_a_u8	8 u8	0c1cdc	split axis A
+74175	7417d	axis		lib_axis_set_a_u8,lib_axis_set_b_u8	8 u8	0c0e54,0c1cdc	split axis A; split axis B
+7417e	74187	axis	91d0a		9 u8	0c15b6	
+74188	7418c	axis	9098c,91b84,91c3e,91caa	lib_axis_set_a_u8	4 u8	0aa464,0bc4b0,0bd52a,0beaf2,0c02a2	split axis A
+7418d	74191	axis	91b84,91b90,91b9c,91ba4,91c3e,91caa	lib_axis_set_a_u8	4 u8	0bc4b0,0beaf2,0bf636,0c02a2	split axis A
+74192	7419a	axis	91b90		8 u8	0bc4b0	
+7419b	741a1	axis	90984		6 u8	0aa464	
+741a2	741a8	axis		lib_axis_set_a_u8	6 u8	0bcb90	split axis A
+741a9	741af	axis	91bac		6 u8	0bcb90	
+741b0	741b8	axis		lib_axis_set_a_u8	8 u8	0bd52a	split axis A
+741b9	741c1	axis		lib_axis_set_b_u8	8 u8	0bd52a	split axis B
+741c2	741c8	axis		lib_axis_set_a_u8	6 u8	0bd52a	split axis A
+741c9	741d1	axis		lib_axis_set_a_u8,lib_axis_set_b_u8	8 u8	0aa748,0bd52a,0be5d2	split axis A; split axis B
+741d2	741d6	axis		lib_axis_set_a_u8	4 u8	0bd52a	split axis A
+741d7	741db	axis		lib_axis_set_a_u8,lib_axis_set_b_u8	4 u8	0bd52a,0c0000,0c02a2,0c0924	split axis A; split axis B
+741dc	741e4	unknown					
+741e5	741eb	axis		lib_axis_set_b_u8	6 u8	0bd52a	split axis B
+741ec	741f4	axis		lib_axis_set_a_u8	8 u8	0aa748	split axis A
+741f5	741fb	axis		lib_axis_idx_a_u8	6 u8	0beaf2	split axis A
+741fc	74202	axis		lib_axis_idx_b_u8	6 u8	0beaf2	split axis B
+74203	74209	axis		lib_axis_idx_b_u8	6 u8	0beaf2	split axis B
+7420a	74210	axis	91c32		6 u8	0be6ee	
+74211	74217	axis	91c32		6 u8	0be6ee	
+74218	7421c	axis	91c72,91cd6		4 u8	0bf472,0c0ec2	
+7421d	74221	axis	91c7a		4 u8	0bf1fc,0bf636	
+74222	74232	axis		lib_axis_set_a_u8	16 u8	0aa368,0ab450,0c02a2	split axis A
+74233	74237	axis		lib_axis_set_a_u8	4 u8	0c0000,0c0924	split axis A
+74238	7423c	axis		lib_axis_set_b_u8	4 u8	0c0000,0c0924	split axis B
+7423d	74242	axis	91ca2		5 u8	0c02a2	
+74243	74247	axis	91cb6,91cbe		4 u8	0bf876,0bf938	
+74248	7424c	axis	91cc6		4 u8	0c0c40	
+7424d	74251	axis	91cce		4 u8	0c0ec2	
+74252	74258	axis	91cf2,91cfa		6 u8	0c0ec2	
+74259	7425f	axis	91cea		6 u8	0c0ec2	
+74260	74270	axis	921cc,921d8,921e4,921f0,921fc,92208		16 u8	0d0814	name=m_ped_man_moving,m_ped_man_standstill,m_ped_ezt_moving,m_ped_ezt_standstill,m_ped_at_moving,m_ped_at_standstill
+74271	74281	axis	92220,9222c,92238,92244,92250,9225c		16 u8	0d0814	name=m_ped_man_sport_moving,m_ped_man_sport_standstill,m_ped_ezt_sport_moving,m_ped_ezt_sport_standstill,m_ped_at_sport_moving,m_ped_at_sport_standstill
+74282	74292	axis	92214		16 u8	0d0814	name=m_ped_override
+74293	742a3	axis	90aec,92268,922a0,922ac		16 u8	0ab596,0cff9a,0d0d0a,0d12a2	name=m_tq_from_air,m_air_from_tq,m_tq_from_air_b
+742a4	742a8	axis	92580		4 u8	0d376c	
+742a9	742b1	axis	9256c		8 u8	0d379a	
+742b2	742ba	axis	9256c		8 u8	0d379a	
+742bb	742c1	axis	92588		6 u8	0d3634	
+742c2	742c6	axis	92578		4 u8	0d35e8	
+742c7	742cf	axis	922d8,922e4,922f0,922fc,92308,92314,92320,9232c,92338,92368,92374,92380,9238c,92398,923a4,923b0,923bc,923c8,923d4,923e0,923ec,923f8,92404,92410,92454,92460,9246c,92478,92484,92490		8 u8	0d1538	name=m_tipin_z1_man,m_tipin_z2_man,m_tipin_z3_man,m_damp_easy_tipin_z1,m_damp_easy_tipin_z2,m_damp_easy_tipin_z3,m_damp_auto_tipin_z1,m_damp_auto_tipin_z2,m_damp_auto_tipin_z3,m_tipout_z1_man,m_tipout_z2_man,m_tipout_z3_man,m_damp_easy_tipout_z1,m_damp_easy_tipout_z2,m_damp_easy_tipout_z3,m_damp_auto_tipout_z1,m_damp_auto_tipout_z2,m_damp_auto_tipout_z3,m_tipout_idle,m_damp_easy_idle_tipout,m_damp_auto_idle_tipout,m_tipin_idle,m_damp_easy_idle_tipin,m_damp_auto_idle_tipin,m_tipin_z1_man_sport,m_tipin_z2_man_sport,m_tipin_z3_man_sport,m_damp_man_sport_tipout_z1,m_damp_man_sport_tipout_z2,m_damp_man_sport_tipout_z3
+742d0	742d8	axis	922d8,922e4,922f0,92320,9232c,92338,92368,92374,92380,923b0,923bc,923c8,923d4,923ec,923f8,92410,92454,92460,9246c,92478,92484,92490	lib_axis_idx_a_u8	8 u8	0bb648,0d1538	name=m_tipin_z1_man,m_tipin_z2_man,m_tipin_z3_man,m_damp_auto_tipin_z1,m_damp_auto_tipin_z2,m_damp_auto_tipin_z3,m_tipout_z1_man,m_tipout_z2_man,m_tipout_z3_man,m_damp_auto_tipout_z1,m_damp_auto_tipout_z2,m_damp_auto_tipout_z3,m_tipout_idle,m_damp_auto_idle_tipout,m_tipin_idle,m_damp_auto_idle_tipin,m_tipin_z1_man_sport,m_tipin_z2_man_sport,m_tipin_z3_man_sport,m_damp_man_sport_tipout_z1,m_damp_man_sport_tipout_z2,m_damp_man_sport_tipout_z3; split axis A
+742d9	742e1	axis	922fc,92308,92314,9238c,92398,923a4,923e0,92404		8 u8	0d1538	name=m_damp_easy_tipin_z1,m_damp_easy_tipin_z2,m_damp_easy_tipin_z3,m_damp_easy_tipout_z1,m_damp_easy_tipout_z2,m_damp_easy_tipout_z3,m_damp_easy_idle_tipout,m_damp_easy_idle_tipin
+742e2	742e6	axis	92344,92350,9235c		4 u8	0d1538	name=m_tipin_pedal_factor_1,m_tipin_pedal_factor_2,m_tipin_pedal_factor_3
+742e7	742eb	axis	92344,92350,9235c		4 u8	0d1538	name=m_tipin_pedal_factor_1,m_tipin_pedal_factor_2,m_tipin_pedal_factor_3
+742ec	742f2	axis	922d0		6 u8	0d1538	name=m_damp_gear_fac
+742f3	742fb	axis	922b8		8 u8	0d211c	name=m_tq_standstill_addon
+742fc	74308	axis	9227c	lib_axis_set_a_u8	12 u8	0d0a98,0d108a	name=m_tq_min_comb; split axis A
+74309	7430d	axis	9227c	lib_axis_set_b_u8	4 u8	0d0a98,0d108a	name=m_tq_min_comb; split axis B
+7430e	74316	axis		lib_axis_idx_a_u8,lib_axis_set_a_u8	8 u8	0d23ee,0d2758	split axis A
+74317	7431f	axis	924e0,924f4	lib_axis_idx_a_u8,lib_axis_set_a_u8	8 u8	0d23ee,0d2758	name=m_antijerk_gain,m_antijerk_gain_sport; split axis A
+74320	74326	axis	9249c,924a8		6 u8	0d21bc	name=m_tq_gear_limit_man,m_tq_gear_limit_easy
+74327	7432e	axis	9249c,924a8		7 u8	0d21bc	name=m_tq_gear_limit_man,m_tq_gear_limit_easy
+7432f	74337	axis	924e0,924f4		8 u8	0d23ee	name=m_antijerk_gain,m_antijerk_gain_sport
+74338	7433e	axis	92534		6 u8	0d2ae2	
+7433f	74347	axis	92528		8 u8	0d2ae2	
+74348	74350	axis	92510		8 u8	0d2ae2	
+74351	74357	axis	9251c		6 u8	0d2ae2	
+74358	74361	axis	92548		9 u8	0d2c24	
+74362	74364	axis	92548		2 u8	0d2c24	
+74365	7436d	axis		lib_axis_set_a_u8	8 u8	0d2c24	split axis A
+7436e	74376	axis		lib_axis_set_a_u8	8 u8	0d2c24	split axis A
+74377	7437f	axis		lib_axis_set_a_u8	8 u8	0d2c24	split axis A
+74380	74388	axis		lib_axis_set_a_u8	8 u8	0d2c24	split axis A
+74389	74391	axis		lib_axis_set_a_u8	8 u8	0d2c24	split axis A
+74392	7439a	axis		lib_axis_set_a_u8	8 u8	0d2c24	split axis A
+7439b	7439f	axis		lib_axis_set_a_u8	4 u8	0d2c24	split axis A
+743a0	743a4	axis		lib_axis_set_a_u8	4 u8	0d0ef2	split axis A
+743a5	743ab	axis	924b4		6 u8	0d227c	
+743ac	743b2	axis	924b4		6 u8	0d227c	
+743b3	743bb	axis	924c0		8 u8	0d227c	
+743bc	743c4	axis	924c8		8 u8	0d227c	
+743c5	743c9	axis	924d0		4 u8	0d2366	
+743ca	743cf	axis	92554		5 u8	0d3108	
+743d0	743d4	axis	924d8		4 u8	0d2366	
+743d5	743dd	axis		lib_axis_set_a_u8	8 u8	0aa0c6	split axis A
+743de	743e6	axis		lib_axis_set_b_u8	8 u8	0aa0c6	split axis B
+743e7	743ef	axis		lib_axis_set_a_u8	8 u8	0aa110	split axis A
+743f0	743f6	axis		lib_axis_set_b_u8	6 u8	0aa110	split axis B
+743f7	74407	axis	9094c,90958	lib_axis_set_a_u8	16 u8	0aa1c8,0aa22e,0ba6f6,0dc7f0	split axis A
+74408	74414	axis	9094c,90958	lib_axis_set_b_u8	12 u8	0aa1c8,0aa22e,0ba6f6,0dc7f0	split axis B
+74415	74419	axis	91ac0		4 u8	0bab48	
+7441a	7441e	axis	91aac,91ab8		4 u8	0bab48	
+7441f	74427	axis	90944		8 u8	0aa1b2	
+74428	74430	axis		lib_axis_set_a_u8	8 u8	0bb648,0bbcca	split axis A
+74431	74439	axis	91b10		8 u8	0bb648	
+7443a	74442	axis	91af8		8 u8	0bb648	
+74443	7444b	axis	91b1c		8 u8	0bb8d2	
+7444c	74454	axis	91b04		8 u8	0bb648	
+74455	7445b	axis	91b28,91b34,91b40,91b4c		6 u8	0bbcca	
+7445c	74464	axis		lib_axis_set_a_u8	8 u8	0bc00a	split axis A
+74465	7446d	axis		lib_axis_set_a_u8	8 u8	0bc00a	split axis A
+7446e	74472	axis		lib_axis_set_a_u8	4 u8	0c8390	split axis A
+74473	74479	axis	91f62		6 u8	0c7eb8	
+7447a	7447e	axis	91f72,9215a		4 u8	0c7db6,0cf418	
+7447f	74483	axis	91f5a		4 u8	0c7eb8	
+74484	7448a	axis	91f6a		6 u8	0c7eb8	
+7448b	74493	axis	90aac,90ab8		8 u8	0ab492	
+74494	7449a	axis	90acc		6 u8	0ab492	
+7449b	744a1	axis	90ac4		6 u8	0ab492	
+744a2	744a8	axis		lib_axis_set_a_u8	6 u8	0c8590	split axis A
+744a9	744ac	axis	91f7a		3 u8	0c885c	
+744ad	744b5	axis	90dde		8 u8	0b559c	
+744b6	744be	axis	90dde		8 u8	0b559c	
+744bf	744c5	axis	90e06		6 u8	0b559c	
+744c6	744ce	axis	90df6		8 u8	0b559c	
+744cf	744d7	axis	90dea		8 u8	0b559c	
+744d8	744de	axis	90dfe		6 u8	0b559c	
+744df	744e3	axis	90dc6		4 u8	0b4126	
+744e4	744e8	axis	90dba		4 u8	0b4126	
+744e9	744ed	axis	90dae		4 u8	0b4126	
+744ee	744f2	axis	90dd2		4 u8	0b4126	
+744f3	744f9	axis	90928		6 u8	0a9b12	
+744fa	74500	axis	90930		6 u8	0a9b12	
+74501	74509	axis	90930		8 u8	0a9b12	
+7450a	74510	axis	90918		6 u8	0a9b12	
+74511	74517	axis	90920		6 u8	0a9b12	
+74518	7451e	axis	9093c		6 u8	0a9d5c	
+7451f	74525	axis	91c2a		6 u8	0be618	
+74526	7452c	axis		lib_axis_set_a_u8	6 u8	0aab24	split axis A
+7452d	74533	axis		lib_axis_set_b_u8	6 u8	0aab24	split axis B
+74534	7453a	axis		lib_axis_set_a_u8	6 u8	0aac38	split axis A
+7453b	74541	axis	90d76		6 u8	0b505e	
+74542	74546	axis	90d76		4 u8	0b505e	
+74547	7454b	axis	90d8e		4 u8	0b505e	
+7454c	74554	axis	90d82		8 u8	0b505e	
+74555	74559	axis	90d82		4 u8	0b505e	
+7455a	7455e	axis	90da6		4 u8	0b5368	
+7455f	74563	axis	90d9e		4 u8	0b5368	
+74564	7456a	axis	90d96		6 u8	0b505e	
+7456b	74573	axis	925f2		8 u8	0d574a	
+74574	74579	axis	90bd6		5 u8	0af5b2	
+7457a	74580	axis	92852,9285a		6 u8	0dbc5e	
+74581	74589	axis		lib_axis_set_a_u8	8 u8	0c4a38	split axis A
+7458a	7458d	axis		lib_axis_set_a_u8	3 u8	0d5f32	split axis A
+7458e	74596	axis		lib_axis_set_b_u8	8 u8	0d5dac,0d5f32	split axis B
+74597	7459b	axis	91c82		4 u8	0bf702	
+7459c	745a7	axis	90ca2,90cae		5 u16	0b39dc	
+745a8	745b5	axis	90c8a,90c96		6 u16	0b39dc	
+745b6	745c1	axis	92540,9280e,92816		5 u16	0d2ae2,0d997c	
+745c2	745d7	axis	90d0e		10 u16	0b3ed2,0b440e	
+745d8	745e1	axis	92102,9210e		4 u16	0ce92a	
+745e2	745ef	axis	92102,9210e		6 u16	0ce92a	
+745f0	745f9	axis	920d2,920de		4 u16	0ce92a	
+745fa	74607	axis	920d2,920de		6 u16	0ce92a	
+74608	74629	axis	9212a		16 u16	0ced5a,0cef58	
+7462a	7463b	axis	921c0		8 u16	0d0776	name=m_thr_start_ramp
+7463c	7464d	axis	92564		8 u16	0d318e	
+7464e	74659	axis	9263a		5 u16	0d655a	
+7465a	7466b	axis	92646		8 u16	0d6a18	
+7466c	7468d	axis	91d02	lib_axis_idx_a_u16,lib_axis_set_a_u16	16 u16	0aa98c,0c15b6,0c15e0	split axis A
+7468e	746a7	axis		lib_axis_idx_b_u16,lib_axis_set_b_u16	12 u16	0aa98c,0c15e0	split axis B
+746a8	746b5	axis	91cde	lib_axis_idx_a_u16,lib_axis_set_a_u16	6 u16	0c0ec2,0c15e0	split axis A
+746b6	746c3	axis	91cde	lib_axis_idx_b_u16,lib_axis_set_b_u16	6 u16	0c0ec2,0c15e0	split axis B
+746c4	746cf	axis		lib_axis_set_a_u16	5 u16	0bc4b0	split axis A
+746d0	746e1	axis		lib_axis_idx_a_u16	8 u16	0c0ec2	split axis A
+746e2	746fb	axis		lib_axis_idx_b_u16	12 u16	0c0ec2	split axis B
+746fc	7471d	axis	921d8,921f0,92208		16 u16	0d0814	name=m_ped_man_standstill,m_ped_ezt_standstill,m_ped_at_standstill
+7471e	7473f	axis	92220,92238,92250		16 u16	0d0814	name=m_ped_man_sport_moving,m_ped_ezt_sport_moving,m_ped_at_sport_moving
+74740	74761	axis	9222c,92244,9225c		16 u16	0d0814	name=m_ped_man_sport_standstill,m_ped_ezt_sport_standstill,m_ped_at_sport_standstill
+74762	74783	axis	921cc,921e4,921fc		16 u16	0d0814	name=m_ped_man_moving,m_ped_ezt_moving,m_ped_at_moving
+74784	747a5	axis	92214		16 u16	0d0814	name=m_ped_override
+747a6	747bf	axis	92268,922ac		12 u16	0cff9a,0d12a2	name=m_tq_from_air,m_tq_from_air_b
+747c0	747cd	axis	92588		6 u16	0d3634	
+747ce	747ef	axis		lib_axis_set_a_u16	16 u16	0d3634	split axis A
+747f0	74801	axis		lib_axis_set_b_u16	8 u16	0d3634	split axis B
+74802	74813	axis	922b8		8 u16	0d211c	name=m_tq_standstill_addon
+74814	74821	axis		lib_axis_set_b_u16	6 u16	0d108a	split axis B
+74822	7483d	axis	92594		13 u16	0d3a22	
+7483e	7484f	axis	924ec,92500		8 u16	0d23ee	name=m_antijerk_tq_fac,m_antijerk_tq_fac_sport
+74850	74869	axis	90aec,922a0		12 u16	0ab596,0d0d0a	name=m_air_from_tq
+7486a	74877	axis	92534		6 u16	0d2ae2	
+74878	74889	axis	92528		8 u16	0d2ae2	
+7488a	7489b	axis	92510		8 u16	0d2ae2	
+7489c	748a9	axis	9251c		6 u16	0d2ae2	
+748aa	748bb	axis	92274		8 u16	0d0a98	name=m_antistall_addon
+748bc	748c5	axis		lib_axis_set_a_u16	4 u16	0d2c24	split axis A
+748c6	748d7	axis	92508		8 u16	0d28a8	
+748d8	748e9	axis		lib_axis_set_a_u16	8 u16	0ba6f6,0dc7f0	split axis A
+748ea	748f3	axis	91aac		4 u16	0bab48	
+748f4	74915	axis	91ae0		16 u16	0bae42	
+74916	74927	axis	91b10		8 u16	0bb648	
+74928	74941	axis		lib_axis_set_a_u16	12 u16	0bb8d2	split axis A
+74942	7495b	axis	91af8		12 u16	0bb648	
+7495c	74975	axis	91b1c		12 u16	0bb8d2	
+74976	7498f	axis	91b04		12 u16	0bb648	
+74990	7499d	axis	91b28,91b34,91b40,91b4c		6 u16	0bbcca	
+7499e	749a9	axis	91b60		5 u16	0bb648	
+749aa	749b5	axis	91b60		5 u16	0bb648	
+749b6	749c7	axis		lib_axis_set_a_u16	8 u16	0bc00a	split axis A
+749c8	749d9	axis		lib_axis_set_a_u16	8 u16	0bc00a	split axis A
+749da	749eb	axis		lib_axis_set_b_u16	8 u16	0bc00a	split axis B
+749ec	749fd	axis		lib_axis_set_a_u16	8 u16	0bc156	split axis A
+749fe	74a0f	axis	91af0		8 u16	0bb506	
+74a10	74a21	axis	90aac,90ab8,90ad4,90ae0		8 u16	0ab492	
+74a22	74a3b	axis	90ae0		12 u16	0ab492	
+74a3c	74a49	axis	90ad4		6 u16	0ab492	
+74a4a	74a5b	axis		lib_axis_set_a_u16	8 u16	0ab7c6	split axis A
+74a5c	74a6d	axis	90dea		8 u16	0b559c	
+74a6e	74a77	axis	90dc6		4 u16	0b4126	
+74a78	74a81	axis	90dba		4 u16	0b4126	
+74a82	74a8b	axis	90dae		4 u16	0b4126	
+74a8c	74a95	axis	90dd2		4 u16	0b4126	
+74a96	74a9b	axis	91f0c		2 u16	0c6616,0c6656	
+74a9c	74abd	axis		lib_axis_set_a_u16	16 u16	0aab24	split axis A
+74abe	74acb	axis	90d56,90d5e		6 u16	0b505e	
+74acc	74add	axis	925f2		8 u16	0d574a	
+74ade	74aeb	axis		lib_axis_set_a_u16	6 u16	0d5dac,0d5f32	split axis A
+74aec	74af5	table			u8[]	0c738a	extent guessed up to next known item; indexed base
+74af6	74aff	table			u8[]	0c738a	extent guessed up to next known item; indexed base
+74b00	74b23	map2d	91c32	lib_step2d_u8_x8y8	6x6 u8 (x u8 @7420a, y u8 @74211)	0be6ee	step (no interpolation)
+74b24	74b47	map2d	ptr@91c62	lib_split2d_step_u8	6x6 u8 (A @741f5, B @741fc)	0be9fa,0beaf2,0c0bdc,0c0c40	step; data via program pointer table (verified 0beaf2 @ 0bec08-0bec54)
+74b48	74b6b	map2d	ptr@91c54	lib_split2d_step_u8	6x6 u8 (A @741f5, B @74203)	0be9fa,0beaf2,0c0bdc,0c0c40	step; data via program pointer table (verified 0beaf2 @ 0bec08-0bec54)
+74b6c	74b6f	map1d	91cd6	lib_step1d_u8_x8	4 u8 (x u8 @74218)	0c0ec2	step (no interpolation)
+74b70	74bcf	map2d		lib_split2d_step_u8	8x12 u8 (A @746d0, B @746e2)	0c0ec2	split, step
+74bd0	74c2f	map2d		lib_split2d_step_u8	8x12 u8 (A @746d0, B @746e2)	0c0ec2	split, step
+74c30	74c38	map1d	91d0a	lib_step1d_u8_x8	9 u8 (x u8 @7417e)	0c15b6	step (no interpolation)
+74c39	74c3c	map1d	91cce	lib_step1d_u8_x8	4 u8 (x u8 @7424d)	0c0ec2	step (no interpolation)
+74c3d	74c42	map1d	92096	lib_step1d_u8_x8	6 u8 (x u8 @70e47)	0ce92a	step (no interpolation)
+74c43	74c46	map1d	91da6	lib_step1d_u8_x8	4 u8 (x u8 @740b0)	0c1de4	step (no interpolation)
+74c47	74c4a	map1d	91b9c	lib_step1d_u8_x8	4 u8 (x u8 @7418d)	0bc4b0	step (no interpolation)
+74c4b	74c4e	map1d	90c6a	lib_step1d_u8_x8	4 u8 (x u8 @74033)	0b39dc	step (no interpolation)
+74c4f	74c52	map1d	90c72	lib_step1d_u8_x8	4 u8 (x u8 @74033)	0b39dc	step (no interpolation)
+74c53	74c56	map1d	90c7a	lib_step1d_u8_x8	4 u8 (x u8 @74033)	0b39dc	step (no interpolation)
+74c57	74c5f	map1d	920ba	lib_step1d_u8_x8	9 u8 (x u8 @70e57)	0ce92a	step (no interpolation)
+74c60	74c67	map1d		lib_split1d_step_u8	8 u8 (A @740c0)	0c1de4	split, step
+74c68	74c6f	map1d		lib_split1d_step_u8	8 u8 (A @740c9)	0c1de4	split, step
+74c70	74caf	map2d		lib_split2d_step_u8	16x4 u8 (A @7409a, B @740ab)	0c1de4	split, step
+74cb0	74cef	map2d		lib_split2d_step_u8	16x4 u8 (A @7409a, B @740ab)	0c1de4	split, step
+74cf0	74d2f	map2d		lib_split2d_step_u8	16x4 u8 (A @7409a, B @740ab)	0c1de4	split, step
+74d30	74d6f	map2d		lib_split2d_step_u8	16x4 u8 (A @7409a, B @740ab)	0c1de4	split, step
+74d70	74d79	table			u8[]	0c738a	extent guessed up to next known item; indexed base
+74d7a	74d7e	map1d	90e44	lib_step1d_u8_x8	5 u8 (x u8 @70d63)	0b623a	step (no interpolation)
+74d7f	74d83	map1d	90e3c	lib_step1d_u8_x16	5 u8 (x u16 @71338)	0b623a	step (no interpolation)
+74d84	74d88	map1d	90e34	lib_step1d_u8_x8	5 u8 (x u8 @70d51)	0b623a	step (no interpolation)
+74d89	74d8d	map1d	90e2c	lib_step1d_u8_x16	5 u8 (x u16 @7132c)	0b623a	step (no interpolation)
+74d8e	74db5	map2d	90e64	lib_step2d_u8_x8y8	8x5 u8 (x u8 @74050, y u8 @74059)	0b623a	step (no interpolation)
+74db6	74dce	map2d	90e58	lib_step2d_u8_x8y8	5x5 u8 (x u8 @7405f, y u8 @74059)	0b623a	step (no interpolation)
+74dcf	74dd4	map1d	91d7e	lib_step1d_u8_x8	6 u8 (x u8 @740b5)	0c1de4	step (no interpolation)
+74dd5	74dda	map1d	91d86	lib_step1d_u8_x8	6 u8 (x u8 @740b5)	0c1de4	step (no interpolation)
+74ddb	74de0	map1d	91d8e	lib_step1d_u8_x8	6 u8 (x u8 @740b5)	0c1de4	step (no interpolation)
+74de1	74de6	map1d	91d96	lib_step1d_u8_x8	6 u8 (x u8 @740b5)	0c1de4	step (no interpolation)
+74de7	74dee	map1d	925ac	lib_step1d_u8_x16	8 u8 (x u16 @715a6)	0d410c	name=m_gear_from_ratio_b; step (no interpolation)
+74def	74df6	map1d	925a4	lib_step1d_u8_x16	8 u8 (x u16 @715b8)	0d410c	name=m_gear_from_ratio; step (no interpolation)
+74df7	74dfc	map1d		lib_split1d_step_u8	6 u8 (A @740d2)	0c1de4	split, step
+74dfd	74e08	unknown					
+74e09	74e0b	map1d		lib_split1d_step_u8	3 u8 (A @740bc)	0c1de4	split, step
+74e0c	74e0e	map1d		lib_split1d_step_u8	3 u8 (A @740bc)	0c1de4	split, step
+74e0f	74e18	table			u8[]	0c738a	extent guessed up to next known item; indexed base
+74e19	74e1c	map1d	91ac0	lib_map1d_u8_x8	4 u8 (x u8 @74415)	0bab48	
+74e1d	74e5c	map2d		lib_split2d_step_u8	16x4 u8 (A @7409a, B @740ab)	0c1de4	split, step
+74e5d	74e9c	map2d		lib_split2d_step_u8	16x4 u8 (A @7409a, B @740ab)	0c1de4	split, step
+74e9d	74edc	map2d		lib_split2d_step_u8	16x4 u8 (A @7409a, B @740ab)	0c1de4	split, step
+74edd	74f1c	map2d		lib_split2d_step_u8	16x4 u8 (A @7409a, B @740ab)	0c1de4	split, step
+74f1d	74f22	map1d	91c2a	lib_step1d_u8_x8	6 u8 (x u8 @7451f)	0be618	step (no interpolation)
+74f23	74f4a	map2d	91d1e	lib_step2d_u8_x8y8	10x4 u8 (x u8 @7407c, y u8 @74087)	0c1de4	step (no interpolation)
+74f4b	74f72	map2d	91d2a	lib_step2d_u8_x8y8	10x4 u8 (x u8 @7407c, y u8 @74087)	0c1de4	step (no interpolation)
+74f73	74f9a	map2d	91d36	lib_step2d_u8_x8y8	10x4 u8 (x u8 @7407c, y u8 @74087)	0c1de4	step (no interpolation)
+74f9b	74fc2	map2d	91d42	lib_step2d_u8_x8y8	10x4 u8 (x u8 @7407c, y u8 @74087)	0c1de4	step (no interpolation)
+74fc3	74fea	map2d	91d4e	lib_step2d_u8_x8y8	10x4 u8 (x u8 @7407c, y u8 @74087)	0c1de4	step (no interpolation)
+74feb	75012	map2d	91d5a	lib_step2d_u8_x8y8	10x4 u8 (x u8 @7407c, y u8 @74087)	0c1de4	step (no interpolation)
+75013	7503a	map2d	91d66	lib_step2d_u8_x8y8	10x4 u8 (x u8 @7407c, y u8 @74087)	0c1de4	step (no interpolation)
+7503b	75062	map2d	91d72	lib_step2d_u8_x8y8	10x4 u8 (x u8 @7407c, y u8 @74087)	0c1de4	step (no interpolation)
+75063	7506c	map1d		lib_split1d_step_u8	10 u8 (A @70cef)	0c1de4	split, step
+7506d	75076	map1d		lib_split1d_step_u8	10 u8 (A @70cef)	0c1de4	split, step
+75077	75080	table			u8[]	0c738a	extent guessed up to next known item; indexed base
+75081	75087	map1d	91f9a	lib_step1d_u8_x8	7 u8 (x u8 @70f59)	0c885c	step (no interpolation)
+75088	7508d	map1d		lib_split1d_step_u8	6 u8 (A @714fc)	0c71e2	split, step
+7508e	75097	table			u8[]	0c738a	extent guessed up to next known item; indexed base
+75098	750a1	map1d	91d9e	lib_step1d_u8_x8	10 u8 (x u8 @70cef)	0c1de4	step (no interpolation)
+750a2	750a7	map1d	927d2	lib_step1d_u8_x8	6 u8 (x u8 @70d30)	0d997c	step (no interpolation)
+750a8	750ad	map1d	927da	lib_step1d_u8_x8	6 u8 (x u8 @70d0f)	0d997c	step (no interpolation)
+750ae	750b3	map1d	927e2	lib_step1d_u8_x8	6 u8 (x u8 @70d0f)	0d997c	step (no interpolation)
+750b4	750ba	map1d	91f92	lib_step1d_u8_x8	7 u8 (x u8 @70f61)	0c885c	step (no interpolation)
+750bb	750c1	map1d	91f82	lib_step1d_u8_x8	7 u8 (x u8 @70f61)	0c885c	step (no interpolation)
+750c2	750c8	map1d	91f8a	lib_step1d_u8_x8	7 u8 (x u8 @70f61)	0c885c	step (no interpolation)
+750c9	750cd	map1d	91ca2	lib_step1d_u8_x8	5 u8 (x u8 @7423d)	0c02a2	step (no interpolation)
+750ce	750da	map1d	92594	lib_step1d_u8_x16	13 u8 (x u16 @74822)	0d3a22	step (no interpolation)
+750db	7511a	map2d	925f2	lib_step2d_u8_x8y16	8x8 u8 (x u8 @7456b, y u16 @74acc)	0d574a	step (no interpolation)
+7511b	75124	table			u8[]	0c738a	extent guessed up to next known item; indexed base
+75125	7512e	table			u8[]	0c738a	extent guessed up to next known item; indexed base
+7512f	7513e	map1d	925ea	lib_step1d_u8_x16	16 u8 (x u16 @71178)	0d566e	step (no interpolation)
+7513f	7514e	map1d	91d02	lib_step1d_u8_x16	16 u8 (x u16 @7466c)	0c15b6	step (no interpolation)
+7514f	75152	map1d	91cc6	lib_step1d_u8_x8	4 u8 (x u8 @74248)	0c0c40	step (no interpolation)
+75153	7515a	map1d	91dc2	lib_step1d_u8_x8	8 u8 (x u8 @70dc2)	0c3f88	step (no interpolation)
+7515b	75160	map1d	90dfe	lib_step1d_u8_x8	6 u8 (x u8 @744d8)	0b559c	step (no interpolation)
+75161	75166	map1d	90e06	lib_step1d_u8_x8	6 u8 (x u8 @744bf)	0b559c	step (no interpolation)
+75167	75170	table			u8[]	0c738a	extent guessed up to next known item; indexed base
+75171	751a0	map2d	90930	lib_step2d_u8_x8y8	6x8 u8 (x u8 @744fa, y u8 @74501)	0a9b12	step (no interpolation)
+751a1	751a6	map1d	90918	lib_step1d_u8_x8	6 u8 (x u8 @7450a)	0a9b12	step (no interpolation)
+751a7	751ac	map1d	90920	lib_step1d_u8_x8	6 u8 (x u8 @74511)	0a9b12	step (no interpolation)
+751ad	751b1	map1d		lib_split1d_step_u8	5 u8 (A @70d9e)	0c2b8a	split, step
+751b2	751b2	unknown					
+751b3	751b8	map1d	922d0	lib_step1d_u8_x8	6 u8 (x u8 @742ec)	0d1538	name=m_damp_gear_fac; step (no interpolation)
+751b9	751bc	map1d	91dba	lib_step1d_u8_x8	4 u8 (x u8 @740b0)	0c293a	step (no interpolation)
+751bd	751c6	table			u8[]	0c738a	extent guessed up to next known item; indexed base
+751c7	75206	map2d	92646	lib_step2d_u8_x8y16	8x8 u8 (x u8 @7414e, y u16 @7465a)	0d6a18	step (no interpolation)
+75207	7520a	table			u8[]	0b293e	extent guessed up to next known item; indexed base
+7520b	7520f	map1d	90cee	lib_map1d_u8_x16	5 u8 (x u16 @71320)	0b4126	
+75210	75214	map1d	90cfe	lib_map1d_u8_x8	5 u8 (x u8 @70d16)	0b4126	
+75215	75218	map1d	91cbe	lib_map1d_u8_x8	4 u8 (x u8 @74243)	0bf938	
+75219	7521c	map1d	91cb6	lib_map1d_u8_x8	4 u8 (x u8 @74243)	0bf876	
+7521d	7522c	map1d		lib_split1d_step_u8,lib_split1d_u8	16 u8 (A @7466c)	0c15e0	split; split, step
+7522d	7523c	map1d		lib_split1d_step_u8,lib_split1d_u8	16 u8 (A @7466c)	0c15e0	split; split, step
+7523d	75260	map2d		lib_split2d_step_u8,lib_split2d_u8	6x6 u8 (A @746a8, B @746b6)	0c15e0	split; split, step
+75261	75284	map2d		lib_split2d_step_u8,lib_split2d_u8	6x6 u8 (A @746a8, B @746b6)	0c15e0	split; split, step
+75285	75344	map2d		lib_split2d_step_u8,lib_split2d_u8	16x12 u8 (A @7466c, B @7468e)	0c15e0	split; split, step
+75345	75404	map2d		lib_split2d_step_u8,lib_split2d_u8	16x12 u8 (A @7466c, B @7468e)	0c15e0	split; split, step
+75405	75414	map1d		lib_split1d_u8	16 u8 (A @7466c)	0aa98c	split
+75415	75424	map1d		lib_split1d_u8	16 u8 (A @7466c)	0aa98c	split
+75425	754e4	map2d		lib_split2d_u8	16x12 u8 (A @7466c, B @7468e)	0aa98c	split
+754e5	755a4	map2d		lib_split2d_u8	16x12 u8 (A @7466c, B @7468e)	0aa98c	split
+755a5	755b4	map1d		lib_split1d_step_u8,lib_split1d_u8	16 u8 (A @7466c)	0c15e0	split; split, step
+755b5	755c4	map1d		lib_split1d_step_u8,lib_split1d_u8	16 u8 (A @7466c)	0c15e0	split; split, step
+755c5	755e8	map2d		lib_split2d_step_u8,lib_split2d_u8	6x6 u8 (A @746a8, B @746b6)	0c15e0	split; split, step
+755e9	7560c	map2d		lib_split2d_step_u8,lib_split2d_u8	6x6 u8 (A @746a8, B @746b6)	0c15e0	split; split, step
+7560d	756cc	map2d		lib_split2d_step_u8,lib_split2d_u8	16x12 u8 (A @7466c, B @7468e)	0c15e0	split; split, step
+756cd	7578c	map2d		lib_split2d_step_u8,lib_split2d_u8	16x12 u8 (A @7466c, B @7468e)	0c15e0	split; split, step
+7578d	7579c	map1d		lib_split1d_u8	16 u8 (A @7466c)	0aa98c	split
+7579d	757ac	map1d		lib_split1d_u8	16 u8 (A @7466c)	0aa98c	split
+757ad	7586c	map2d		lib_split2d_u8	16x12 u8 (A @7466c, B @7468e)	0aa98c	split
+7586d	7592c	map2d		lib_split2d_u8	16x12 u8 (A @7466c, B @7468e)	0aa98c	split
+7592d	7592d	ptrtarget	ptr@91bc0	struct@91bbc		0bca82,0bcb4a,0bcb90,0c0a00,0c0b46,0c0db4	data via program pointer table; extent to next item
+7592e	75932	filler					0xFF padding
+75933	75938	ptrtarget	ptr@91bb8	struct@91bb4		0bca82,0bcb4a,0bcb90,0c0a00,0c0b46,0c0d56	data via program pointer table; extent to next item
+75939	7593e	map1d		lib_split1d_u8	6 u8 (A @70f02)	0c15e0	split
+7593f	75944	map1d		lib_split1d_u8	6 u8 (A @70f02)	0c15e0	split
+75945	7594a	map1d		lib_split1d_u8	6 u8 (A @70dd4)	0c5d28	split
+7594b	75950	map1d	91bac	lib_map1d_u8_x8	6 u8 (x u8 @741a9)	0bcb90	
+75951	75954	map1d	9098c	lib_map1d_u8_x8	4 u8 (x u8 @74188)	0aa464	
+75955	75959	map1d	90d06	lib_map1d_u8_x8	5 u8 (x u8 @70d16)	0b4126	
+7595a	75999	map2d		lib_split2d_u8	8x8 u8 (A @741ec, B @741c9)	0aa748	split
+7599a	759d9	map2d		lib_split2d_u8	8x8 u8 (A @741ec, B @741c9)	0aa748	split
+759da	75a19	map2d		lib_split2d_u8	8x8 u8 (A @741ec, B @741c9)	0aa748	split
+75a1a	75a59	map2d		lib_split2d_u8	8x8 u8 (A @741ec, B @741c9)	0aa748	split
+75a5a	75a7d	map2d		lib_split2d_u8	6x6 u8 (A @7415e, B @74165)	0bc1e8	split
+75a7e	75a85	map1d	91f4a	lib_map1d_u8_x8	8 u8 (x u8 @74128)	0c76ba	
+75a86	75a8d	map1d	91f42	lib_map1d_u8_x8	8 u8 (x u8 @74131)	0c76ba	
+75a8e	75acd	map2d		lib_split2d_u8	8x8 u8 (A @70ddb, B @71418)	0c5d28	split
+75ace	75b0d	map2d		lib_split2d_u8	8x8 u8 (A @70ddb, B @71418)	0c5d28	split
+75b0e	75b3d	map2d	90ad4	lib_map2d_u8_x16y16	8x6 u8 (x u16 @74a10, y u16 @74a3c)	0ab492	
+75b3e	75b41	map1d		lib_split1d_u8	4 u8 (A @70f09)	0bc4b0	split
+75b42	75b45	map1d		lib_split1d_u8	4 u8 (A @70f0e)	0bc4b0	split
+75b46	75b69	map2d	91cde	lib_map2d_u8_x16y16	6x6 u8 (x u16 @746a8, y u16 @746b6)	0c0ec2	
+75b6a	75ba9	map2d		lib_split2d_u8	8x8 u8 (A @7416c, B @74175)	0c1cdc	split
+75baa	75be9	map2d		lib_split2d_u8	8x8 u8 (A @7416c, B @74175)	0c1cdc	split
+75bea	75c29	map2d		lib_split2d_u8	8x8 u8 (A @7416c, B @74175)	0c1cdc	split
+75c2a	75c69	map2d		lib_split2d_u8	8x8 u8 (A @7416c, B @74175)	0c1cdc	split
+75c6a	75c6f	ptrtarget	ptr@91c12	struct@91bfc		0bd52a,0c0db4	data via program pointer table; extent to next item
+75c70	75c75	ptrtarget	ptr@91be4	struct@91bce		0bd52a,0c0d56	data via program pointer table; extent to next item
+75c76	75c7b	map1d		lib_split1d_u8	6 u8 (A @716e8)	0b5dbc	split
+75c7c	75c85	map1d		lib_split1d_u8	10 u8 (A @74028)	0b39dc	split
+75c86	75c8b	map1d	91f52	lib_map1d_u8_x8	6 u8 (x u8 @70e09)	0c76ba	
+75c8c	75c93	map1d	92152	lib_map1d_u8_x8	8 u8 (x u8 @70e82)	0cf418	
+75c94	75ca3	map2d		lib_split2d_u8	4x4 u8 (A @74233, B @74238)	0c0000,0c0924	split
+75ca4	75cb3	map2d		lib_split2d_u8	4x4 u8 (A @74233, B @74238)	0c0000,0c0924	split
+75cb4	75cf3	map2d	91b10	lib_map2d_u8_x8y16	8x8 u8 (x u8 @74431, y u16 @74916)	0bb648	
+75cf4	75cfd	map1d		lib_split1d_u8	10 u8 (A @74028)	0b39dc	split
+75cfe	75d05	map1d	92040	lib_map1d_u8_x8	8 u8 (x u8 @70e19)	0cba82	
+75d06	75d0a	map1d	92816	lib_map1d_u8_x16	5 u8 (x u16 @745b6)	0d997c	
+75d0b	75d0f	map1d	9280e	lib_map1d_u8_x16	5 u8 (x u16 @745b6)	0d997c	
+75d10	75d17	map1d		lib_split1d_u8	8 u8 (A @70dcb)	0d7cd6	split
+75d18	75d1f	map1d		lib_split1d_u8	8 u8 (A @70dcb)	0d7cd6	split
+75d20	75d27	map1d		lib_split1d_u8	8 u8 (A @70dcb)	0d8298	split
+75d28	75d2f	map1d		lib_split1d_u8	8 u8 (A @70dcb)	0d8298	split
+75d30	75d3f	map2d	92344	lib_map2d_u8_x8y8	4x4 u8 (x u8 @742e2, y u8 @742e7)	0d1538	name=m_tipin_pedal_factor_1
+75d40	75d4f	map2d	92350	lib_map2d_u8_x8y8	4x4 u8 (x u8 @742e2, y u8 @742e7)	0d1538	name=m_tipin_pedal_factor_2
+75d50	75d5f	map2d	9235c	lib_map2d_u8_x8y8	4x4 u8 (x u8 @742e2, y u8 @742e7)	0d1538	name=m_tipin_pedal_factor_3
+75d60	75d65	map1d	91cea	lib_map1d_u8_x8	6 u8 (x u8 @74259)	0c0ec2	
+75d66	75d6b	map1d		lib_split1d_u8	6 u8 (A @70fb7)	0b5dbc	split
+75d6c	75dab	map2d		lib_split2d_u8	8x8 u8 (A @7138c, B @7139e)	0c2b8a,0c2fc4	split
+75dac	75deb	map2d		lib_split2d_u8	8x8 u8 (A @7138c, B @7139e)	0c2b8a,0c2fc4	split
+75dec	75e2b	map2d		lib_split2d_u8	8x8 u8 (A @7138c, B @7139e)	0c2b8a,0c2fc4	split
+75e2c	75e6b	map2d		lib_split2d_u8	8x8 u8 (A @7138c, B @7139e)	0c2b8a,0c2fc4	split
+75e6c	75e84	map2d	9263a	lib_map2d_u8_x16y8	5x5 u8 (x u16 @7464e, y u8 @74148)	0d655a	
+75e85	75e8a	map1d	92182	lib_map1d_u8_x8	6 u8 (x u8 @70e8b)	0cf418	
+75e8b	75e90	map1d	90acc	lib_map1d_u8_x8	6 u8 (x u8 @74494)	0ab492	
+75e91	75e96	map1d	91cfa	lib_map1d_u8_x8	6 u8 (x u8 @74252)	0c0ec2	
+75e97	75e9c	map1d	91cf2	lib_map1d_u8_x8	6 u8 (x u8 @74252)	0c0ec2	
+75e9d	75ea0	map1d	91c7a	lib_map1d_u8_x8	4 u8 (x u8 @7421d)	0bf1fc,0bf636	
+75ea1	75ec4	map2d	9251c	lib_map2d_u8_x16y8	6x6 u8 (x u16 @7489c, y u8 @74351)	0d2ae2	
+75ec5	75ec9	map1d	92540	lib_map1d_u8_x16	5 u8 (x u16 @745b6)	0d2ae2	
+75eca	75eed	map2d	92534	lib_map2d_u8_x16y8	6x6 u8 (x u16 @7486a, y u8 @74338)	0d2ae2	
+75eee	75f11	map2d	922c4	lib_map2d_u8_x8y8	6x6 u8 (x u8 @70f42, y u8 @70f3b)	0d211c	name=m_tq_standstill_addon_fac
+75f12	75f19	map1d	924c8	lib_map1d_u8_x8	8 u8 (x u8 @743bc)	0d227c	
+75f1a	75f21	map1d	924c0	lib_map1d_u8_x8	8 u8 (x u8 @743b3)	0d227c	
+75f22	75f61	map2d	91f1e	lib_map2d_u8_x8y8	8x8 u8 (x u8 @740ea, y u8 @740f3)	0c7516	
+75f62	75f89	map2d	90cba	lib_map2d_u8_x8y8	10x4 u8 (x u8 @74028, y u8 @74033)	0b39dc	
+75f8a	75fb1	map2d	90cc6	lib_map2d_u8_x8y8	10x4 u8 (x u8 @74028, y u8 @74033)	0b39dc	
+75fb2	75fd9	map2d	90cd2	lib_map2d_u8_x8y8	10x4 u8 (x u8 @74028, y u8 @74033)	0b39dc	
+75fda	7600b	map2d	90ca2	lib_map2d_u8_x8y16	10x5 u8 (x u8 @74028, y u16 @7459c)	0b39dc	
+7600c	7603d	map2d	90cae	lib_map2d_u8_x8y16	10x5 u8 (x u8 @74028, y u16 @7459c)	0b39dc	
+7603e	76049	map1d	9244c	lib_map1d_u8_x16	12 u8 (x u16 @715e4)	0d1538	name=m_tip_gap_factor
+7604a	76055	map1d	92444	lib_map1d_u8_x16	12 u8 (x u16 @715fe)	0d1538	name=m_tip_rate_factor
+76056	7605b	map1d	920ca	lib_map1d_u8_x8	6 u8 (x u8 @70e2e)	0ce92a	
+7605c	76063	map1d	90a98	lib_map1d_u8_x8	8 u8 (x u8 @70fbe)	0aacec	
+76064	760a3	map2d		lib_split2d_u8	16x4 u8 (A @7409a, B @740ab)	0c1de4	split
+760a4	760e3	map2d		lib_split2d_u8	16x4 u8 (A @7409a, B @740ab)	0c1de4	split
+760e4	76123	map2d		lib_split2d_u8	16x4 u8 (A @7409a, B @740ab)	0c1de4	split
+76124	76163	map2d		lib_split2d_u8	16x4 u8 (A @7409a, B @740ab)	0c1de4	split
+76164	76223	map2d		lib_split2d_u8	16x12 u8 (A @743f7, B @74408)	0ba6f6	split
+76224	762e3	map2d		lib_split2d_u8	16x12 u8 (A @743f7, B @74408)	0ba6f6	split
+762e4	763a3	map2d		lib_split2d_u8	16x12 u8 (A @743f7, B @74408)	0ba6f6	split
+763a4	76463	map2d		lib_split2d_u8	16x12 u8 (A @743f7, B @74408)	0ba6f6	split
+76464	76523	map2d		lib_split2d_u8	16x12 u8 (A @743f7, B @74408)	0ba6f6	split
+76524	7652b	map1d		lib_split1d_u8	8 u8 (A @748d8)	0ba6f6	split
+7652c	7655b	map2d		lib_split2d_u8	8x6 u8 (A @70f69, B @70f89)	0ba200	split
+7655c	7658b	map2d		lib_split2d_u8	8x6 u8 (A @70f90, B @70f82)	0ba200	split
+7658c	765cb	map2d		lib_split2d_u8	8x8 u8 (A @743d5, B @743de)	0aa0c6	split
+765cc	765fb	map2d		lib_split2d_u8	8x6 u8 (A @743e7, B @743f0)	0aa110	split
+765fc	7662b	map2d		lib_split2d_u8	8x6 u8 (A @743e7, B @743f0)	0aa110	split
+7662c	7665b	map2d		lib_split2d_u8	8x6 u8 (A @70f79, B @70f72)	0ba200	split
+7665c	76663	map1d	90944	lib_map1d_u8_x8	8 u8 (x u8 @7441f)	0aa1b2	
+76664	76723	map2d	90958	lib_map2d_u8_x8y8	16x12 u8 (x u8 @743f7, y u8 @74408)	0aa1c8	
+76724	767e3	map2d	9094c	lib_map2d_u8_x8y8	16x12 u8 (x u8 @743f7, y u8 @74408)	0aa22e	
+767e4	767f3	map1d	91ae0	lib_map1d_u8_x16	16 u8 (x u16 @748f4)	0bae42	
+767f4	76803	map1d	91ad0	lib_map1d_u8_x16	16 u8 (x u16 @71618)	0bac98	
+76804	76813	map1d	91ac8	lib_map1d_u8_x16	16 u8 (x u16 @7163a)	0bac98	
+76814	768d3	map2d		lib_split2d_u8	16x12 u8 (A @743f7, B @74408)	0dc7f0	split
+768d4	76993	map2d		lib_split2d_u8	16x12 u8 (A @743f7, B @74408)	0dc7f0	split
+76994	76a53	map2d		lib_split2d_u8	16x12 u8 (A @743f7, B @74408)	0dc7f0	split
+76a54	76b13	map2d		lib_split2d_u8	16x12 u8 (A @743f7, B @74408)	0dc7f0	split
+76b14	76bd3	map2d		lib_split2d_u8	16x12 u8 (A @743f7, B @74408)	0dc7f0	split
+76bd4	76bdb	map1d		lib_split1d_u8	8 u8 (A @748d8)	0dc7f0	split
+76bdc	76c1b	map2d	91f36	lib_map2d_u8_x8y8	8x8 u8 (x u8 @7410c, y u8 @74115)	0c76ba	
+76c1c	76c4b	map2d		lib_split2d_u8	8x6 u8 (A @70f69, B @70f89)	0ba200	split
+76c4c	76c7b	map2d		lib_split2d_u8	8x6 u8 (A @70f90, B @70f82)	0ba200	split
+76c7c	76cbb	map2d		lib_split2d_u8	8x8 u8 (A @743d5, B @743de)	0aa0c6	split
+76cbc	76ceb	map2d		lib_split2d_u8	8x6 u8 (A @743e7, B @743f0)	0aa110	split
+76cec	76d1b	map2d		lib_split2d_u8	8x6 u8 (A @743e7, B @743f0)	0aa110	split
+76d1c	76d4b	map2d		lib_split2d_u8	8x6 u8 (A @70f79, B @70f72)	0ba200	split
+76d4c	76d7b	map2d	90964	lib_map2d_u8_x16y8	6x8 u8 (x u16 @71230, y u8 @70c79)	0aa2d6	
+76d7c	76dab	map2d	90970	lib_map2d_u8_x16y8	6x8 u8 (x u16 @71230, y u8 @70c79)	0aa2d6	
+76dac	76dbb	map2d	91aac	lib_map2d_u8_x8y16	4x4 u8 (x u8 @7441a, y u16 @748ea)	0bab48	
+76dbc	76dbf	map1d	91ab8	lib_map1d_u8_x8	4 u8 (x u8 @7441a)	0bab48	
+76dc0	76de3	map2d	9207e	lib_map2d_u8_x16y16	6x6 u8 (x u16 @7155e, y u16 @7156c)	0ce92a	
+76de4	76de8	ptrtarget	ptr@91b80	struct@91b7c		0bc4b0,0c0db4	data via program pointer table; extent to next item
+76de9	76ded	ptrtarget	ptr@91b78	struct@91b74		0bc4b0,0c0d56	data via program pointer table; extent to next item
+76dee	76e2d	map2d		lib_split2d_u8	8x8 u8 (A @70db0, B @70db9)	0c30ae	split
+76e2e	76e6d	map2d		lib_split2d_u8	8x8 u8 (A @70db0, B @70db9)	0c30ae	split
+76e6e	76ead	map2d		lib_split2d_u8	8x8 u8 (A @70db0, B @70db9)	0c30ae	split
+76eae	76eed	map2d		lib_split2d_u8	8x8 u8 (A @70db0, B @70db9)	0c30ae	split
+76eee	76fed	map2d		lib_split2d_u8	16x16 u8 (A @70ebb, B @70eda)	0cfb1e	split
+76fee	76ff5	map1d	921b0	lib_map1d_u8_x8	8 u8 (x u8 @70ecc)	0cfb1e	
+76ff6	77005	map1d	91eb4	lib_map1d_u8_x8	16 u8 (x u8 @740d9)	0c5a26	
+77006	77025	map2d	91d12	lib_map2d_u8_x8y8	8x4 u8 (x u8 @7408c, y u8 @74095)	0c1de4	
+77026	7702d	map1d		lib_split1d_u8	8 u8 (A @70b16)	0c5c16	split
+7702e	77051	map2d		lib_split2d_u8	6x6 u8 (A @70e02, B @70dfb)	0c6b3a	split
+77052	77055	map1d		lib_split1d_u8	4 u8 (A @7446e)	0c8390	split
+77056	77059	map1d		lib_split1d_u8	4 u8 (A @7446e)	0c8390	split
+7705a	7705f	map1d	90d96	lib_map1d_u8_x8	6 u8 (x u8 @74564)	0b505e	
+77060	77065	map1d	90d5e	lib_map1d_u8_x16	6 u8 (x u16 @74abe)	0b505e	
+77066	7706b	map1d		lib_split1d_u8	6 u8 (A @744a2)	0c8590	split
+7706c	7706e	map1d	91f7a	lib_map1d_u8_x8	3 u8 (x u8 @744a9)	0c885c	
+7706f	77072	map1d		lib_split1d_u8	4 u8 (A @7418d)	0bf636	split
+77073	7709c	map2d		lib_split2d_u8	6x7 u8 (A @70ef6, B @70eb3)	0cf418	split
+7709d	770c6	map2d		lib_split2d_u8	6x7 u8 (A @70ef6, B @70eb3)	0cf418	split
+770c7	770f0	map2d		lib_split2d_u8	6x7 u8 (A @70ef6, B @70eb3)	0cf418	split
+770f1	770f4	map1d		lib_split1d_u8	4 u8 (A @7418d)	0bf636	split
+770f5	7711e	map2d		lib_split2d_u8	6x7 u8 (A @70ef6, B @70eb3)	0cf418	split
+7711f	77148	map2d		lib_split2d_u8	6x7 u8 (A @70ef6, B @70eb3)	0cf418	split
+77149	77172	map2d		lib_split2d_u8	6x7 u8 (A @70ef6, B @70eb3)	0cf418	split
+77173	77174	map1d		lib_split1d_u8	2 u8 (A @70e22)	0ce35c	split
+77175	77176	map1d		lib_split1d_u8	2 u8 (A @70e22)	0ce35c	split
+77177	7717a	map1d	91f72,9215a	lib_map1d_u8_x8	4 u8 (x u8 @7447a)	0c7db6,0cf418	
+7717b	7718a	map2d	91caa	lib_map2d_u8_x8y8	4x4 u8 (x u8 @74188, y u8 @7418d)	0c02a2	
+7718b	7718e	map1d	90da6	lib_map1d_u8_x8	4 u8 (x u8 @7455a)	0b5368	
+7718f	77192	map1d	90d9e	lib_map1d_u8_x8	4 u8 (x u8 @7455f)	0b5368	
+77193	771b6	map2d	90c8a	lib_map2d_u8_x8y16	6x6 u8 (x u8 @74038, y u16 @745a8)	0b39dc	
+771b7	771da	map2d	90c96	lib_map2d_u8_x8y16	6x6 u8 (x u8 @74038, y u16 @745a8)	0b39dc	
+771db	771ea	map1d		lib_split1d_u8	16 u8 (A @74003)	0ae5f2	split
+771eb	771fa	map1d		lib_split1d_u8	16 u8 (A @74003)	0ae5f2	split
+771fb	771ff	map1d	90ce6	lib_map1d_u8_x16	5 u8 (x u16 @71320)	0b4126	
+77200	77204	map1d	90cf6	lib_map1d_u8_x8	5 u8 (x u8 @70d16)	0b4126	
+77205	77209	map1d	90bd6	lib_map1d_u8_x8	5 u8 (x u8 @74574)	0af5b2	
+7720a	77219	map2d		lib_split2d_u8	4x4 u8 (A @70efd, B @715da)	0d688e	split
+7721a	77229	map2d		lib_split2d_u8	4x4 u8 (A @70efd, B @715da)	0d688e	split
+7722a	77239	map2d		lib_split2d_u8	4x4 u8 (A @70efd, B @715da)	0d688e	split
+7723a	77249	ptrtarget	ptr@91c26	struct@91bfc		0bd52a,0c0db4	data via program pointer table; extent to next item
+7724a	77259	ptrtarget	ptr@91bf8	struct@91bce		0bd52a,0c0d56	data via program pointer table; extent to next item
+7725a	77289	ptrtarget	ptr@91c0a	struct@91bfc		0bd52a,0c0db4	data via program pointer table; extent to next item
+7728a	772b9	ptrtarget	ptr@91bdc	struct@91bce		0bd52a,0c0d56	data via program pointer table; extent to next item
+772ba	772e9	ptrtarget	ptr@91c0e	struct@91bfc		0bd52a,0c0db4	data via program pointer table; extent to next item
+772ea	77319	ptrtarget	ptr@91be0	struct@91bce		0bd52a,0c0d56	data via program pointer table; extent to next item
+7731a	77349	ptrtarget	ptr@91c02	struct@91bfc		0bd52a,0c0db4	data via program pointer table; extent to next item
+7734a	77379	ptrtarget	ptr@91bd4	struct@91bce		0bd52a,0c0d56	data via program pointer table; extent to next item
+7737a	773a9	ptrtarget	ptr@91c06	struct@91bfc		0bd52a,0c0db4	data via program pointer table; extent to next item
+773aa	773d9	ptrtarget	ptr@91bd8	struct@91bce		0bd52a,0c0d56	data via program pointer table; extent to next item
+773da	77419	map2d	9238c	lib_map2d_u8_x8y8	8x8 u8 (x u8 @742c7, y u8 @742d9)	0d1538	name=m_damp_easy_tipout_z1
+7741a	77459	map2d	923b0	lib_map2d_u8_x8y8	8x8 u8 (x u8 @742c7, y u8 @742d0)	0d1538	name=m_damp_auto_tipout_z1
+7745a	77499	map2d	92368	lib_map2d_u8_x8y8	8x8 u8 (x u8 @742c7, y u8 @742d0)	0d1538	name=m_tipout_z1_man
+7749a	774d9	map2d	92478	lib_map2d_u8_x8y8	8x8 u8 (x u8 @742c7, y u8 @742d0)	0d1538	name=m_damp_man_sport_tipout_z1
+774da	77519	map2d	92398	lib_map2d_u8_x8y8	8x8 u8 (x u8 @742c7, y u8 @742d9)	0d1538	name=m_damp_easy_tipout_z2
+7751a	77559	map2d	923bc	lib_map2d_u8_x8y8	8x8 u8 (x u8 @742c7, y u8 @742d0)	0d1538	name=m_damp_auto_tipout_z2
+7755a	77599	map2d	92374	lib_map2d_u8_x8y8	8x8 u8 (x u8 @742c7, y u8 @742d0)	0d1538	name=m_tipout_z2_man
+7759a	775d9	map2d	92484	lib_map2d_u8_x8y8	8x8 u8 (x u8 @742c7, y u8 @742d0)	0d1538	name=m_damp_man_sport_tipout_z2
+775da	77619	map2d	923a4	lib_map2d_u8_x8y8	8x8 u8 (x u8 @742c7, y u8 @742d9)	0d1538	name=m_damp_easy_tipout_z3
+7761a	77659	map2d	923c8	lib_map2d_u8_x8y8	8x8 u8 (x u8 @742c7, y u8 @742d0)	0d1538	name=m_damp_auto_tipout_z3
+7765a	77699	map2d	92380	lib_map2d_u8_x8y8	8x8 u8 (x u8 @742c7, y u8 @742d0)	0d1538	name=m_tipout_z3_man
+7769a	776d9	map2d	92490	lib_map2d_u8_x8y8	8x8 u8 (x u8 @742c7, y u8 @742d0)	0d1538	name=m_damp_man_sport_tipout_z3
+776da	77719	map2d	923e0	lib_map2d_u8_x8y8	8x8 u8 (x u8 @742c7, y u8 @742d9)	0d1538	name=m_damp_easy_idle_tipout
+7771a	77759	map2d	923d4	lib_map2d_u8_x8y8	8x8 u8 (x u8 @742c7, y u8 @742d0)	0d1538	name=m_tipout_idle
+7775a	77799	map2d	923ec	lib_map2d_u8_x8y8	8x8 u8 (x u8 @742c7, y u8 @742d0)	0d1538	name=m_damp_auto_idle_tipout
+7779a	777a1	map1d		lib_split1d_u8	8 u8 (A @741c9)	0be5d2	split
+777a2	777a9	map1d		lib_split1d_u8	8 u8 (A @741c9)	0be5d2	split
+777aa	777b1	map1d		lib_split1d_u8	8 u8 (A @74365)	0d2c24	split
+777b2	777b5	map1d		lib_split1d_u8	4 u8 (A @7439b)	0d2c24	split
+777b6	777b9	map1d		lib_split1d_u8	4 u8 (A @7439b)	0d2c24	split
+777ba	777c1	map1d		lib_split1d_u8	8 u8 (A @74380)	0d2c24	split
+777c2	777c5	map1d		lib_split1d_u8	4 u8 (A @7439b)	0d2c24	split
+777c6	777c9	map1d		lib_split1d_u8	4 u8 (A @7439b)	0d2c24	split
+777ca	77809	map2d	922fc	lib_map2d_u8_x8y8	8x8 u8 (x u8 @742c7, y u8 @742d9)	0d1538	name=m_damp_easy_tipin_z1
+7780a	77849	map2d	92320	lib_map2d_u8_x8y8	8x8 u8 (x u8 @742c7, y u8 @742d0)	0d1538	name=m_damp_auto_tipin_z1
+7784a	77889	map2d	922d8	lib_map2d_u8_x8y8	8x8 u8 (x u8 @742c7, y u8 @742d0)	0d1538	name=m_tipin_z1_man
+7788a	778c9	map2d	92454	lib_map2d_u8_x8y8	8x8 u8 (x u8 @742c7, y u8 @742d0)	0d1538	name=m_tipin_z1_man_sport
+778ca	77909	map2d	92308	lib_map2d_u8_x8y8	8x8 u8 (x u8 @742c7, y u8 @742d9)	0d1538	name=m_damp_easy_tipin_z2
+7790a	77949	map2d	9232c	lib_map2d_u8_x8y8	8x8 u8 (x u8 @742c7, y u8 @742d0)	0d1538	name=m_damp_auto_tipin_z2
+7794a	77989	map2d	922e4	lib_map2d_u8_x8y8	8x8 u8 (x u8 @742c7, y u8 @742d0)	0d1538	name=m_tipin_z2_man
+7798a	779c9	map2d	92460	lib_map2d_u8_x8y8	8x8 u8 (x u8 @742c7, y u8 @742d0)	0d1538	name=m_tipin_z2_man_sport
+779ca	77a09	map2d	92314	lib_map2d_u8_x8y8	8x8 u8 (x u8 @742c7, y u8 @742d9)	0d1538	name=m_damp_easy_tipin_z3
+77a0a	77a49	map2d	92338	lib_map2d_u8_x8y8	8x8 u8 (x u8 @742c7, y u8 @742d0)	0d1538	name=m_damp_auto_tipin_z3
+77a4a	77a89	map2d	922f0	lib_map2d_u8_x8y8	8x8 u8 (x u8 @742c7, y u8 @742d0)	0d1538	name=m_tipin_z3_man
+77a8a	77ac9	map2d	9246c	lib_map2d_u8_x8y8	8x8 u8 (x u8 @742c7, y u8 @742d0)	0d1538	name=m_tipin_z3_man_sport
+77aca	77b09	map2d	92404	lib_map2d_u8_x8y8	8x8 u8 (x u8 @742c7, y u8 @742d9)	0d1538	name=m_damp_easy_idle_tipin
+77b0a	77b49	map2d	923f8	lib_map2d_u8_x8y8	8x8 u8 (x u8 @742c7, y u8 @742d0)	0d1538	name=m_tipin_idle
+77b4a	77b89	map2d	92410	lib_map2d_u8_x8y8	8x8 u8 (x u8 @742c7, y u8 @742d0)	0d1538	name=m_damp_auto_idle_tipin
+77b8a	77b91	map1d		lib_split1d_u8	8 u8 (A @749b6)	0bc00a	split
+77b92	77b95	map1d		lib_split1d_u8	4 u8 (A @7439b)	0d2c24	split
+77b96	77b9d	map1d		lib_split1d_u8	8 u8 (A @74389)	0d2c24	split
+77b9e	77ba5	map1d		lib_split1d_u8	8 u8 (A @74392)	0d2c24	split
+77ba6	77ba9	map1d		lib_split1d_u8	4 u8 (A @7439b)	0d2c24	split
+77baa	77bc9	ptrtarget	ptr@91c22	struct@91bfc		0bd52a,0c0db4	data via program pointer table; extent to next item
+77bca	77be9	ptrtarget	ptr@91bf4	struct@91bce		0bd52a,0c0d56	data via program pointer table; extent to next item
+77bea	77bed	map1d	9213a	lib_map1d_u8_x8	4 u8 (x u8 @70eae)	0cef58	
+77bee	77bf1	map1d	92132	lib_map1d_u8_x8	4 u8 (x u8 @7413a)	0cef58	
+77bf2	77bf7	map1d		lib_split1d_u8	6 u8 (A @70da9)	0c29a0	split
+77bf8	77bfd	map1d		lib_split1d_u8	6 u8 (A @70da9)	0c29a0	split
+77bfe	77c01	map1d	9214a	lib_map1d_u8_x8	4 u8 (x u8 @70e9b)	0cef58	
+77c02	77c05	map1d	92142	lib_map1d_u8_x8	4 u8 (x u8 @70ea0)	0cef58	
+77c06	77c15	map2d	90dae	lib_map2d_u8_x8y16	4x4 u8 (x u8 @744e9, y u16 @74a82)	0b4126	
+77c16	77c25	map2d	90dba	lib_map2d_u8_x8y16	4x4 u8 (x u8 @744e4, y u16 @74a78)	0b4126	
+77c26	77c35	map2d	90dc6	lib_map2d_u8_x8y16	4x4 u8 (x u8 @744df, y u16 @74a6e)	0b4126	
+77c36	77c45	map2d	90dd2	lib_map2d_u8_x8y16	4x4 u8 (x u8 @744ee, y u16 @74a8c)	0b4126	
+77c46	77c4b	map1d	90928	lib_map1d_u8_x8	6 u8 (x u8 @744f3)	0a9b12	
+77c4c	77c4f	map1d	92122	lib_map1d_u8_x16	4 u8 (x u16 @7157a)	0cf76e	
+77c50	77c5f	map1d	92076	lib_map1d_u8_x16	16 u8 (x u16 @7165c)	0ce8cc	
+77c60	77c78	map2d		lib_split2d_u8	5x5 u8 (A @70d9e, B @71380)	0c2b8a	split
+77c79	77c91	map2d		lib_split2d_u8	5x5 u8 (A @70d9e, B @71374)	0c2b8a	split
+77c92	77ca5	map2d	927f6	lib_map2d_u8_x8y8	2x10 u8 (x u8 @70d1c, y u8 @70c42)	0d997c	
+77ca6	77cae	map2d	927ea	lib_map2d_u8_x8y8	3x3 u8 (x u8 @70d1f, y u8 @70d23)	0d997c	
+77caf	77fff	filler					0xFF padding
+78000	7803f	map2d	92176,927c6	lib_map2d_u8_x8y8	8x8 u8 (x u8 @70ea5, y u8 @70e79)	0cf418,0d98ba	
+78040	7807f	map2d	9216a	lib_map2d_u8_x8y8	8x8 u8 (x u8 @70ea5, y u8 @70e79)	0cf418	name=m_warmup_temp_a_data
+78080	7808f	map1d	92162	lib_map1d_u8_x8	16 u8 (x u8 @70e68)	0ced5a,0cee90	
+78090	780f3	map2d	90aa0	lib_map2d_u8_x8y8	10x10 u8 (x u8 @70f13, y u8 @70f1e)	0ab43a,0ab450	
+780f4	780f9	map1d	91b6c	lib_map1d_u8_x8	6 u8 (x u8 @74157)	0bc236	
+780fa	78101	map1d		lib_split1d_u8	8 u8 (A @7445c)	0bc00a	split
+78102	78109	map1d		lib_split1d_u8	8 u8 (A @74428)	0bbcca	split
+7810a	78119	map2d		lib_split2d_u8	4x4 u8 (A @7411e, B @74123)	0c7858	split
+7811a	78149	map2d	91f2a	lib_map2d_u8_x8y8	6x8 u8 (x u8 @740fc, y u8 @74103)	0c76ba	
+7814a	7814f	map1d	91ad8,92836	lib_map1d_u8_x8	6 u8 (x u8 @70f52)	0bac98,0dc484	
+78150	7815b	map1d		lib_split1d_step_u16	6 u16 (A @741f5)	0beaf2	split, step
+7815c	78167	map1d		lib_split1d_step_u16	6 u16 (A @741f5)	0beaf2	split, step
+78168	78199	map2d	91b60	lib_map2d_u16_x16y16	5x5 u16 (x u16 @7499e, y u16 @749aa)	0bb648	
+7819a	781c9	map2d	920de	lib_step2d_u16_x16y16	4x6 u16 (x u16 @745f0, y u16 @745fa)	0ce92a	step (no interpolation)
+781ca	781f9	map2d	9210e	lib_step2d_u16_x16y16	4x6 u16 (x u16 @745d8, y u16 @745e2)	0ce92a	step (no interpolation)
+781fa	78229	map2d	92102	lib_step2d_u16_x16y16	4x6 u16 (x u16 @745d8, y u16 @745e2)	0ce92a	step (no interpolation)
+7822a	78259	map2d	920d2	lib_step2d_u16_x16y16	4x6 u16 (x u16 @745f0, y u16 @745fa)	0ce92a	step (no interpolation)
+7825a	78261	map1d	91c72	lib_step1d_u16_x8	4 u16 (x u8 @74218)	0bf472	step (no interpolation)
+78262	78275	table			u16[]	0c738a	extent guessed up to next known item; indexed base
+78276	78289	table			u16[]	0c738a	extent guessed up to next known item; indexed base
+7828a	78299	map1d		lib_split1d_step_u16	8 u16 (A @74317)	0d23ee	split, step
+7829a	782a9	map1d		lib_split1d_step_u16	8 u16 (A @74317)	0d23ee	split, step
+782aa	782b9	map1d		lib_split1d_step_u16	8 u16 (A @74317)	0d23ee	split, step
+782ba	782c9	map1d		lib_split1d_step_u16	8 u16 (A @742d0)	0bb648	split, step
+782ca	782d9	map1d		lib_split1d_step_u16	8 u16 (A @74317)	0d23ee	split, step
+782da	782e9	map1d		lib_split1d_step_u16	8 u16 (A @74317)	0d23ee	split, step
+782ea	782f9	map1d		lib_split1d_step_u16	8 u16 (A @74317)	0d23ee	split, step
+782fa	7830d	table			u16[]	0c738a	extent guessed up to next known item; indexed base
+7830e	78321	table			u16[]	0c738a	extent guessed up to next known item; indexed base
+78322	7832d	map1d	90984	lib_step1d_u16_x8	6 u16 (x u8 @7419b)	0aa464	step (no interpolation)
+7832e	78341	table			u16[]	0c738a	extent guessed up to next known item; indexed base
+78342	78355	table			u16[]	0c738a	extent guessed up to next known item; indexed base
+78356	78365	map1d		lib_split1d_step_u16	8 u16 (A @70d40)	0d997c	split, step
+78366	78395	map2d		lib_split2d_step_u16	6x4 u16 (A @70d8b, B @70d92)	0b9c22	split, step
+78396	783c5	map2d		lib_split2d_step_u16	6x4 u16 (A @70d8b, B @70d92)	0b9c22	split, step
+783c6	783cf	map1d	925b4	lib_step1d_u16_x8	5 u16 (x u8 @70ef0)	0d5234	step (no interpolation)
+783d0	78401	map2d	90e4c	lib_step2d_u16_x8y8	5x5 u16 (x u8 @70d57, y u8 @70d5d)	0b623a	step (no interpolation)
+78402	7840d	map1d	9093c	lib_step1d_u16_x8	6 u16 (x u8 @74518)	0a9d5c	step (no interpolation)
+7840e	7841d	map1d		lib_split1d_step_u16	8 u16 (A @70d27)	0d997c	split, step
+7841e	7842d	map1d		lib_split1d_step_u16	8 u16 (A @70e92)	0cf418	split, step
+7842e	7843d	map1d		lib_split1d_step_u16	8 u16 (A @70e92)	0cf418	split, step
+7843e	78447	map1d	92554	lib_step1d_u16_x8	5 u16 (x u8 @743ca)	0d3108	step (no interpolation)
+78448	7849b	map2d	924a8	lib_step2d_u16_x8y8	6x7 u16 (x u8 @74320, y u8 @74327)	0d21bc	name=m_tq_gear_limit_easy; step (no interpolation)
+7849c	784ef	map2d	9249c	lib_step2d_u16_x8y8	6x7 u16 (x u8 @74320, y u8 @74327)	0d21bc	name=m_tq_gear_limit_man; step (no interpolation)
+784f0	78537	map2d	920f6	lib_map2d_u16_x16y16	6x6 u16 (x u16 @71550, y u16 @71534)	0ce92a	
+78538	78543	map1d	920aa	lib_map1d_u16_x16	6 u16 (x u16 @71526)	0ce92a	
+78544	7854f	map1d	920c2	lib_map1d_u16_x16	6 u16 (x u16 @71518)	0ce92a	
+78550	78557	map1d		lib_split1d_u16	4 u16 (A @7142a)	0c5a26	split
+78558	78617	map2d	91ea8	lib_map2d_u16_x16y8	16x6 u16 (x u16 @71476, y u8 @70b31)	0c5a26	
+78618	7863f	map2d	90bac	lib_map2d_u16_x8y16	5x4 u16 (x u8 @74022, y u16 @712b0)	0ae5f2,0aeeb2,0aeefe,0aef42	
+78640	7864f	map1d		lib_split1d_u16	8 u16 (A @74175)	0c0e54	split
+78650	7865f	map1d		lib_split1d_u16	8 u16 (A @74175)	0c0e54	split
+78660	7866f	map1d		lib_split1d_u16	8 u16 (A @74175)	0c0e54	split
+78670	7867f	map1d		lib_split1d_u16	8 u16 (A @74175)	0c0e54	split
+78680	786ff	map2d		lib_split2d_u16	8x8 u16 (A @70a0f, B @70a18)	0ac172	split
+78700	7877f	map2d		lib_split2d_u16	8x8 u16 (A @70a0f, B @70a18)	0ac172	split
+78780	788ff	map2d		lib_split2d_u16	12x16 u16 (A @71306, B @712e4)	0ac728	split
+78900	7890f	map1d		lib_split1d_u16	8 u16 (A @70cff)	0ac728	split
+78910	7892f	map2d	91b84,91c3e	lib_map2d_u16_x8y8	4x4 u16 (x u8 @74188, y u8 @7418d)	0bc4b0,0beaf2	
+78930	78977	map2d	90bb8	lib_map2d_u16_x8y8	6x6 u16 (x u8 @74014, y u8 @7401b)	0aeeb2	
+78978	78987	map1d		lib_split1d_u16	8 u16 (A @716c4)	0a9e84	split
+78988	78a07	map2d	90dde	lib_map2d_u16_x8y8	8x8 u16 (x u8 @744ad, y u8 @744b6)	0b559c	
+78a08	78a17	map1d	90df6	lib_map1d_u16_x8	8 u16 (x u8 @744c6)	0b559c	
+78a18	78a97	map2d	90dea	lib_map2d_u16_x8y16	8x8 u16 (x u8 @744cf, y u16 @74a5c)	0b559c	
+78a98	78ab7	map1d		lib_split1d_u16	16 u16 (A @74a9c)	0aab24	split
+78ab8	78af7	map2d		lib_split2d_u16	8x4 u16 (A @70ded, B @70df6)	0c5c16	split
+78af8	78bf7	map2d	ptr@91e08	lib_split2d_u16	8x16 u16 (A u8 @70de4 = 0xd534, B u16 @71498 = rpm) mode 0, -> 0xe0be	0c5e78	name=m_vvt_sp_e0be_data; split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+78bf8	78c97	map2d	ptr@91e10	lib_split2d_u16	8x10 u16 (A u8 @70de4 = 0xd534, B u16 @714e6 = rpm) mode 1, -> 0xe0be	0c5e78	split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+78c98	78d37	map2d	ptr@91e58	lib_split2d_u16	8x10 u16 (A u8 @70de4 = 0xd534, B u16 @714d0 = rpm) mode 10, -> 0xe0be	0c5e78	split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+78d38	78dd7	map2d	ptr@91e60	lib_split2d_u16	8x10 u16 (A u8 @70de4 = 0xd534, B u16 @714ba = rpm) mode 11, -> 0xe0be	0c5e78	split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+78dd8	78ed7	map2d	ptr@91e68	lib_split2d_u16	8x16 u16 (A u8 @70de4 = 0xd534, B u16 @71498 = rpm) mode 12, -> 0xe0be	0c5e78	split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+78ed8	78f77	map2d	ptr@91e70	lib_split2d_u16	8x10 u16 (A u8 @70de4 = 0xd534, B u16 @714e6 = rpm) mode 13, -> 0xe0be	0c5e78	split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+78f78	79017	map2d	ptr@91e78	lib_split2d_u16	8x10 u16 (A u8 @70de4 = 0xd534, B u16 @714d0 = rpm) mode 14, -> 0xe0be	0c5e78	split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+79018	790b7	map2d	ptr@91e80	lib_split2d_u16	8x10 u16 (A u8 @70de4 = 0xd534, B u16 @714ba = rpm) mode 15, -> 0xe0be	0c5e78	split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+790b8	791b7	map2d	ptr@91e88	lib_split2d_u16	8x16 u16 (A u8 @70de4 = 0xd534, B u16 @71498 = rpm) mode 16, -> 0xe0be	0c5e78	split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+791b8	79257	map2d	ptr@91e90	lib_split2d_u16	8x10 u16 (A u8 @70de4 = 0xd534, B u16 @714e6 = rpm) mode 17, -> 0xe0be	0c5e78	split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+79258	792f7	map2d	ptr@91e98	lib_split2d_u16	8x10 u16 (A u8 @70de4 = 0xd534, B u16 @714d0 = rpm) mode 18, -> 0xe0be	0c5e78	split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+792f8	79397	map2d	ptr@91ea0	lib_split2d_u16	8x10 u16 (A u8 @70de4 = 0xd534, B u16 @714ba = rpm) mode 19, -> 0xe0be	0c5e78	split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+79398	79437	map2d	ptr@91e18	lib_split2d_u16	8x10 u16 (A u8 @70de4 = 0xd534, B u16 @714d0 = rpm) mode 2, -> 0xe0be	0c5e78	split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+79438	794d7	map2d	ptr@91e20	lib_split2d_u16	8x10 u16 (A u8 @70de4 = 0xd534, B u16 @714ba = rpm) mode 3, -> 0xe0be	0c5e78	split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+794d8	795d7	map2d	ptr@91e28	lib_split2d_u16	8x16 u16 (A u8 @70de4 = 0xd534, B u16 @71498 = rpm) mode 4, -> 0xe0be	0c5e78	split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+795d8	79677	map2d	ptr@91e30	lib_split2d_u16	8x10 u16 (A u8 @70de4 = 0xd534, B u16 @714e6 = rpm) mode 5, -> 0xe0be	0c5e78	split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+79678	79717	map2d	ptr@91e38	lib_split2d_u16	8x10 u16 (A u8 @70de4 = 0xd534, B u16 @714d0 = rpm) mode 6, -> 0xe0be	0c5e78	split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+79718	797b7	map2d	ptr@91e40	lib_split2d_u16	8x10 u16 (A u8 @70de4 = 0xd534, B u16 @714ba = rpm) mode 7, -> 0xe0be	0c5e78	split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+797b8	798b7	map2d	ptr@91e48	lib_split2d_u16	8x16 u16 (A u8 @70de4 = 0xd534, B u16 @71498 = rpm) mode 8, -> 0xe0be	0c5e78	split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+798b8	79957	map2d	ptr@91e50	lib_split2d_u16	8x10 u16 (A u8 @70de4 = 0xd534, B u16 @714e6 = rpm) mode 9, -> 0xe0be	0c5e78	split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+79958	79963	map1d		lib_split1d_u16	6 u16 (A @7144e)	0c5c16	split
+79964	79ae3	map2d		lib_split2d_u16	16x12 u16 (A @71498, B @7145c)	0c5df8	split
+79ae4	79be3	map2d	ptr@91e0c	lib_split2d_u16	8x16 u16 (A u8 @70de4 = 0xd534, B u16 @71498 = rpm) mode 0, -> 0xe0c0	0c5e78	name=m_vvt_sp_e0c0_data; split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+79be4	79c83	map2d	ptr@91e14	lib_split2d_u16	8x10 u16 (A u8 @70de4 = 0xd534, B u16 @714e6 = rpm) mode 1, -> 0xe0c0	0c5e78	split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+79c84	79d23	map2d	ptr@91e5c	lib_split2d_u16	8x10 u16 (A u8 @70de4 = 0xd534, B u16 @714d0 = rpm) mode 10, -> 0xe0c0	0c5e78	split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+79d24	79dc3	map2d	ptr@91e64	lib_split2d_u16	8x10 u16 (A u8 @70de4 = 0xd534, B u16 @714ba = rpm) mode 11, -> 0xe0c0	0c5e78	split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+79dc4	79ec3	map2d	ptr@91e6c	lib_split2d_u16	8x16 u16 (A u8 @70de4 = 0xd534, B u16 @71498 = rpm) mode 12, -> 0xe0c0	0c5e78	split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+79ec4	79f63	map2d	ptr@91e74	lib_split2d_u16	8x10 u16 (A u8 @70de4 = 0xd534, B u16 @714e6 = rpm) mode 13, -> 0xe0c0	0c5e78	split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+79f64	7a003	map2d	ptr@91e7c	lib_split2d_u16	8x10 u16 (A u8 @70de4 = 0xd534, B u16 @714d0 = rpm) mode 14, -> 0xe0c0	0c5e78	split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+7a004	7a0a3	map2d	ptr@91e84	lib_split2d_u16	8x10 u16 (A u8 @70de4 = 0xd534, B u16 @714ba = rpm) mode 15, -> 0xe0c0	0c5e78	split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+7a0a4	7a1a3	map2d	ptr@91e8c	lib_split2d_u16	8x16 u16 (A u8 @70de4 = 0xd534, B u16 @71498 = rpm) mode 16, -> 0xe0c0	0c5e78	split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+7a1a4	7a243	map2d	ptr@91e94	lib_split2d_u16	8x10 u16 (A u8 @70de4 = 0xd534, B u16 @714e6 = rpm) mode 17, -> 0xe0c0	0c5e78	split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+7a244	7a2e3	map2d	ptr@91e9c	lib_split2d_u16	8x10 u16 (A u8 @70de4 = 0xd534, B u16 @714d0 = rpm) mode 18, -> 0xe0c0	0c5e78	split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+7a2e4	7a383	map2d	ptr@91ea4	lib_split2d_u16	8x10 u16 (A u8 @70de4 = 0xd534, B u16 @714ba = rpm) mode 19, -> 0xe0c0	0c5e78	split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+7a384	7a423	map2d	ptr@91e1c	lib_split2d_u16	8x10 u16 (A u8 @70de4 = 0xd534, B u16 @714d0 = rpm) mode 2, -> 0xe0c0	0c5e78	split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+7a424	7a4c3	map2d	ptr@91e24	lib_split2d_u16	8x10 u16 (A u8 @70de4 = 0xd534, B u16 @714ba = rpm) mode 3, -> 0xe0c0	0c5e78	split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+7a4c4	7a5c3	map2d	ptr@91e2c	lib_split2d_u16	8x16 u16 (A u8 @70de4 = 0xd534, B u16 @71498 = rpm) mode 4, -> 0xe0c0	0c5e78	split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+7a5c4	7a663	map2d	ptr@91e34	lib_split2d_u16	8x10 u16 (A u8 @70de4 = 0xd534, B u16 @714e6 = rpm) mode 5, -> 0xe0c0	0c5e78	split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+7a664	7a703	map2d	ptr@91e3c	lib_split2d_u16	8x10 u16 (A u8 @70de4 = 0xd534, B u16 @714d0 = rpm) mode 6, -> 0xe0c0	0c5e78	split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+7a704	7a7a3	map2d	ptr@91e44	lib_split2d_u16	8x10 u16 (A u8 @70de4 = 0xd534, B u16 @714ba = rpm) mode 7, -> 0xe0c0	0c5e78	split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+7a7a4	7a8a3	map2d	ptr@91e4c	lib_split2d_u16	8x16 u16 (A u8 @70de4 = 0xd534, B u16 @71498 = rpm) mode 8, -> 0xe0c0	0c5e78	split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+7a8a4	7a943	map2d	ptr@91e54	lib_split2d_u16	8x10 u16 (A u8 @70de4 = 0xd534, B u16 @714e6 = rpm) mode 9, -> 0xe0c0	0c5e78	split; via far-pointer table 0x91E08 indexed by mode 0xCA87 = 4*0xCA86 + 2*FD56.7 + FD56.4
+7a944	7a94f	map1d		lib_split1d_u16	6 u16 (A @7144e)	0c5c16	split
+7a950	7aacf	map2d		lib_split2d_u16	16x12 u16 (A @71498, B @71434)	0c5df8	split
+7aad0	7ab4f	map2d		lib_split2d_u16	8x8 u16 (A @716b2, B @70fa5)	0a9e84	split
+7ab50	7ab5f	map1d		lib_split1d_u16	8 u16 (A @74377)	0d2c24	split
+7ab60	7ab6b	map1d	920b2	lib_map1d_u16_x16	6 u16 (x u16 @71542)	0ce92a	
+7ab6c	7ab7b	map1d	92274	lib_map1d_u16_x16	8 u16 (x u16 @748aa)	0d0a98	name=m_antistall_addon
+7ab7c	7ab8b	map1d		lib_split1d_u16	8 u16 (A @74428)	0bb648	split
+7ab8c	7ab9b	map1d		lib_split1d_u16	8 u16 (A @74428)	0bb648	split
+7ab9c	7ac1b	map2d	924e0	lib_map2d_u16_x8y8	8x8 u16 (x u8 @7432f, y u8 @74317)	0d23ee	name=m_antijerk_gain
+7ac1c	7ac2b	map1d	924ec	lib_map1d_u16_x16	8 u16 (x u16 @7483e)	0d23ee	name=m_antijerk_tq_fac
+7ac2c	7ac3b	map1d	92500	lib_map1d_u16_x16	8 u16 (x u16 @7483e)	0d23ee	name=m_antijerk_tq_fac_sport
+7ac3c	7acbb	map2d	924f4	lib_map2d_u16_x8y8	8x8 u16 (x u8 @7432f, y u8 @74317)	0d23ee	name=m_antijerk_gain_sport
+7acbc	7accb	map1d		lib_split1d_u16	8 u16 (A @7436e)	0d2c24	split
+7accc	7acd3	map1d		lib_split1d_u16	4 u16 (A @748bc)	0d2c24	split
+7acd4	7ace3	map1d	91af0	lib_map1d_u16_x16	8 u16 (x u16 @749fe)	0bb506	
+7ace4	7ace9	map1d		lib_split1d_u16	3 u16 (A @7404c)	0b4c56	name=m_idle_exit_thresh_data; split
+7acea	7acf5	map1d	90cde	lib_map1d_u16_x8	6 u16 (x u8 @7403f)	0b3e40	
+7acf6	7acff	map1d	90c82	lib_map1d_u16_x8	5 u16 (x u8 @74046)	0b39dc	
+7ad00	7aeff	map2d	921d8	lib_map2d_u16_x16y8	16x16 u16 (x u16 @746fc, y u8 @74260)	0d0814	name=m_ped_man_standstill
+7af00	7b0ff	map2d	921f0	lib_map2d_u16_x16y8	16x16 u16 (x u16 @746fc, y u8 @74260)	0d0814	name=m_ped_ezt_standstill
+7b100	7b2ff	map2d	92208	lib_map2d_u16_x16y8	16x16 u16 (x u16 @746fc, y u8 @74260)	0d0814	name=m_ped_at_standstill
+7b300	7b4ff	map2d	921cc	lib_map2d_u16_x16y8	16x16 u16 (x u16 @74762, y u8 @74260)	0d0814	name=m_ped_man_moving
+7b500	7b6ff	map2d	921e4	lib_map2d_u16_x16y8	16x16 u16 (x u16 @74762, y u8 @74260)	0d0814	name=m_ped_ezt_moving
+7b700	7b8ff	map2d	921fc	lib_map2d_u16_x16y8	16x16 u16 (x u16 @74762, y u8 @74260)	0d0814	name=m_ped_at_moving
+7b900	7baff	map2d	92214	lib_map2d_u16_x16y8	16x16 u16 (x u16 @74784, y u8 @74282)	0d0814	name=m_ped_override
+7bb00	7bcff	map2d	9222c	lib_map2d_u16_x16y8	16x16 u16 (x u16 @74740, y u8 @74271)	0d0814	name=m_ped_man_sport_standstill
+7bd00	7beff	map2d	92244	lib_map2d_u16_x16y8	16x16 u16 (x u16 @74740, y u8 @74271)	0d0814	name=m_ped_ezt_sport_standstill
+7bf00	7bfff	filler					0xFF padding
+7c000	7c1ff	map2d	9225c	lib_map2d_u16_x16y8	16x16 u16 (x u16 @74740, y u8 @74271)	0d0814	name=m_ped_at_sport_standstill
+7c200	7c3ff	map2d	92220	lib_map2d_u16_x16y8	16x16 u16 (x u16 @7471e, y u8 @74271)	0d0814	name=m_ped_man_sport_moving
+7c400	7c5ff	map2d	92238	lib_map2d_u16_x16y8	16x16 u16 (x u16 @7471e, y u8 @74271)	0d0814	name=m_ped_ezt_sport_moving
+7c600	7c7ff	map2d	92250	lib_map2d_u16_x16y8	16x16 u16 (x u16 @7471e, y u8 @74271)	0d0814	name=m_ped_at_sport_moving
+7c800	7c831	map2d	92288	lib_map2d_u16_x16y16	5x5 u16 (x u16 @716a6, y u16 @7169a)	0d0c38	
+7c832	7c83b	map1d		lib_split1d_u16	5 u16 (A @71344)	0b67f2	split
+7c83c	7c843	map1d		lib_split1d_u16	4 u16 (A @741d7)	0c0000,0c0924	split
+7c844	7c84b	map1d		lib_split1d_u16	4 u16 (A @741d7)	0c0000,0c0924	split
+7c84c	7c85b	map1d	912d0,92048	lib_map1d_u16_x16	8 u16 (x u16 @71362)	0b7a94,0cc570	
+7c85c	7c86b	map1d	912c8	lib_map1d_u16_x16	8 u16 (x u16 @71350)	0b7a94	
+7c86c	7c877	map1d		lib_split1d_u16	6 u16 (A @712ba)	0b2e60	split
+7c878	7c883	map1d		lib_split1d_u16	6 u16 (A @712ba)	0b2e60	split
+7c884	7c88f	map1d		lib_split1d_u16	6 u16 (A @740b5)	0c1de4	split
+7c890	7c89b	map1d		lib_split1d_u16	6 u16 (A @740b5)	0c1de4	split
+7c89c	7c8fb	map2d	920ea	lib_map2d_u16_x8y8	8x6 u16 (x u8 @70e4e, y u8 @70e61)	0ce92a	
+7c8fc	7c95b	map2d	9208a	lib_map2d_u16_x8y8	8x6 u16 (x u8 @70e4e, y u8 @70e61)	0ce92a	
+7c95c	7c9db	map2d		lib_split2d_u16	16x4 u16 (A @74222, B @741d7)	0c02a2	split
+7c9dc	7ca1b	map2d	91b90	lib_map2d_u16_x8y8	8x4 u16 (x u8 @74192, y u8 @7418d)	0bc4b0	
+7ca1c	7ca23	map1d	91ba4	lib_map1d_u16_x8	4 u16 (x u8 @7418d)	0bc4b0	
+7ca24	7ca2b	map1d		lib_split1d_u16	4 u16 (A @70da4)	0c2a00	split
+7ca2c	7ca33	map1d		lib_split1d_u16	4 u16 (A @70da4)	0c2a00	split
+7ca34	7ca7b	map2d		lib_split2d_u16	6x6 u16 (A @74526, B @7452d)	0aab24	split
+7ca7c	7ca87	map1d		lib_split1d_u16	6 u16 (A @74534)	0aac38	split
+7ca88	7caa7	map1d		lib_split1d_u16	16 u16 (A @712e4)	0ac728	split
+7caa8	7cc27	map2d	90aec,922a0	lib_map2d_u16_x8y16	16x12 u16 (x u8 @74293, y u16 @74850)	0ab596,0d0d0a	name=m_air_from_tq
+7cc28	7cc57	map2d	90d76	lib_map2d_u16_x8y8	6x4 u16 (x u8 @7453b, y u8 @74542)	0b505e	
+7cc58	7cc5b	map1d	91f0c	lib_map1d_u16_x16	2 u16 (x u16 @74a96)	0c6616,0c6656	
+7cc5c	7ccdb	map2d	90a80	lib_map2d_u16_x16y8	8x8 u16 (x u16 @716d6, y u8 @70fae)	0aacec	
+7ccdc	7cd5b	map2d	90a68	lib_map2d_u16_x16y8	8x8 u16 (x u16 @716d6, y u8 @70fae)	0aacec	
+7cd5c	7cddb	map2d	90a8c	lib_map2d_u16_x16y8	8x8 u16 (x u16 @716d6, y u8 @70fae)	0aacec	
+7cddc	7cde7	map1d	90d66	lib_map1d_u16_x16	6 u16 (x u16 @7168c)	0b5368	
+7cde8	7ce67	map2d	90a74	lib_map2d_u16_x16y8	8x8 u16 (x u16 @716d6, y u8 @70fae)	0aacec	
+7ce68	7cebb	map2d		lib_split2d_u16	6x7 u16 (A @70ef6, B @70eb3)	0c8390	name=m_fuelcut_rpm_offset_data; split
+7cebc	7cf0f	map2d		lib_split2d_u16	6x7 u16 (A @70ef6, B @70eb3)	0c8390	split
+7cf10	7cf63	map2d		lib_split2d_u16	6x7 u16 (A @70ef6, B @70eb3)	0c8390	split
+7cf64	7cf6b	map1d	90d8e	lib_map1d_u16_x8	4 u16 (x u8 @74547)	0b505e	
+7cf6c	7cfab	map2d	90d82	lib_map2d_u16_x8y8	8x4 u16 (x u8 @7454c, y u8 @74555)	0b505e	
+7cfac	7cfb7	map1d	90d6e	lib_map1d_u16_x16	6 u16 (x u16 @7167e)	0b5368	
+7cfb8	7cfc3	map1d	90d56	lib_map1d_u16_x16	6 u16 (x u16 @74abe)	0b505e	
+7cfc4	7cfcf	map1d		lib_split1d_u16	6 u16 (A @70ef6)	0cf418,0dcd76	name=m_idle_target_fd72a_data; split
+7cfd0	7cfdb	map1d		lib_split1d_u16	6 u16 (A @70ef6)	0cf418,0dcd76	split
+7cfdc	7cfe7	map1d		lib_split1d_u16	6 u16 (A @70ef6)	0cf418,0dcd76	name=m_idle_target_c741_data; split
+7cfe8	7cff3	map1d		lib_split1d_u16	6 u16 (A @70ef6)	0cf418,0dcd76	split
+7cff4	7cffb	map1d	91f5a	lib_map1d_u16_x8	4 u16 (x u8 @7447f)	0c7eb8	
+7cffc	7d007	map1d		lib_split1d_step_u16,lib_split1d_u16	6 u16 (A @70ef6)	0cf418,0dcd76,0df97a	name=m_idle_target_fd72b_data; split; split, step
+7d008	7d013	map1d		lib_split1d_step_u16,lib_split1d_u16	6 u16 (A @70ef6)	0cf418,0dcd76,0df97a	split; split, step
+7d014	7d01f	map1d		lib_split1d_step_u16,lib_split1d_u16	6 u16 (A @70ef6)	0cf418,0dcd76,0df97a	name=m_idle_target_base_data; split; split, step
+7d020	7d02b	map1d		lib_split1d_u16	6 u16 (A @70ef6)	0cf418,0dcd76	split
+7d02c	7d037	map1d	91f62	lib_map1d_u16_x8	6 u16 (x u8 @74473)	0c7eb8	
+7d038	7d043	map1d	91f6a	lib_map1d_u16_x8	6 u16 (x u8 @74484)	0c7eb8	
+7d044	7d067	map2d	92548	lib_map2d_u16_x8y8	9x2 u16 (x u8 @74358, y u8 @74362)	0d2c24	
+7d068	7d127	map2d	91af8	lib_map2d_u16_x16y8	12x8 u16 (x u16 @74942, y u8 @7443a)	0bb648	
+7d128	7d1e7	map2d	91b04	lib_map2d_u16_x16y8	12x8 u16 (x u16 @74976, y u8 @7444c)	0bb648	
+7d1e8	7d207	map1d	927b6	lib_map1d_u16_x16	16 u16 (x u16 @713b0)	0d7cd6	
+7d208	7d227	map1d	927be	lib_map1d_u16_x16	16 u16 (x u16 @713f6)	0d8298	
+7d228	7d233	map1d		lib_split1d_u16	6 u16 (A @70d08)	0ac880	split
+7d234	7d23f	map1d		lib_split1d_u16	6 u16 (A @712ba)	0abc5e	split
+7d240	7d24b	map1d		lib_split1d_u16	6 u16 (A @712d6)	0abc5e	split
+7d24c	7d257	map1d		lib_split1d_u16	6 u16 (A @712ba)	0abc5e	split
+7d258	7d2d7	map2d		lib_split2d_u16	8x8 u16 (A @70a0f, B @70a18)	0abc5e	split
+7d2d8	7d2e3	map1d		lib_split1d_u16	6 u16 (A @712ba)	0aba92,0ac076,0ac880	split
+7d2e4	7d2ef	map1d		lib_split1d_u16	6 u16 (A @70d08)	0ac880	split
+7d2f0	7d2ff	map1d	9206e	lib_map1d_u16_x8	8 u16 (x u8 @70e25)	0ce35c	
+7d300	7d37f	map2d	ptr@91c1e	lib_split2d_u16	8x8 u16 (A @741b0, B @741b9)	0bd52a,0c0db4	data via program pointer table (verified 0bd52a @ 0bdb2e-0bdb86)
+7d380	7d3ff	map2d	ptr@91bf0	lib_split2d_u16	8x8 u16 (A @741b0, B @741b9)	0bd52a,0c0d56	data via program pointer table (verified 0bd52a @ 0bdb2e-0bdb86)
+7d400	7d47f	map2d	ptr@91c1a	lib_split2d_u16	8x8 u16 (A @741b0, B @741b9)	0bd52a,0c0db4	data via program pointer table (verified 0bd52a @ 0bdb2e-0bdb86)
+7d480	7d4ff	map2d	ptr@91bec	lib_split2d_u16	8x8 u16 (A @741b0, B @741b9)	0bd52a,0c0d56	data via program pointer table (verified 0bd52a @ 0bdb2e-0bdb86)
+7d500	7d57f	map2d		lib_split2d_u16	8x8 u16 (A @70db0, B @70db9)	0c30ae	split
+7d580	7d5ff	map2d		lib_split2d_u16	8x8 u16 (A @70db0, B @70db9)	0c30ae	split
+7d600	7d66f	map2d		lib_split2d_u16	8x7 u16 (A @70d37, B @70d49)	0d997c	split
+7d670	7d6df	map2d		lib_split2d_u16	8x7 u16 (A @70d37, B @70d49)	0d997c	split
+7d6e0	7d6e3	map1d		lib_split1d_u16	2 u16 (A @70e22)	0ce35c	split
+7d6e4	7d703	map1d	9212a	lib_map1d_u16_x16	16 u16 (x u16 @74608)	0ced5a,0cef58	
+7d704	7d723	map1d	9211a	lib_map1d_u16_x16	16 u16 (x u16 @71584)	0ced5a,0cef58	
+7d724	7d7a3	map2d	9209e	lib_map2d_u16_x8y8	8x8 u16 (x u8 @70e3e, y u8 @70e35)	0ce92a	
+7d7a4	7d7c3	map2d		lib_split2d_u16	4x4 u16 (A @70fc7, B @70fcc)	0d5f32	split
+7d7c4	7d7d1	map1d	92632	lib_map1d_u16_x16	7 u16 (x u16 @715ca)	0d636c	
+7d7d2	7d7dd	map1d		lib_split1d_u16	6 u16 (A @712c8)	0abc5e	split
+7d7de	7d85d	map2d	90aac	lib_map2d_u16_x16y8	8x8 u16 (x u16 @74a10, y u8 @7448b)	0ab492	
+7d85e	7d8dd	map2d	90ab8	lib_map2d_u16_x16y8	8x8 u16 (x u16 @74a10, y u8 @7448b)	0ab492	
+7d8de	7d8e9	map1d	90ac4	lib_map1d_u16_x8	6 u16 (x u8 @7449b)	0ab492	
+7d8ea	7d969	map2d	921c0	lib_map2d_u16_x16y8	8x8 u16 (x u16 @7462a, y u8 @7413f)	0d0776	name=m_thr_start_ramp
+7d96a	7d971	map1d	921b8	lib_map1d_u16_x8,lib_split1d_u16	4 u16 (x u8 @70ed5)	0cfb1e,0d06e0	split
+7d972	7da31	map2d	90ae0	lib_map2d_u16_x16y16	8x12 u16 (x u16 @74a10, y u16 @74a22)	0ab492	
+7da32	7da39	map1d	924d0	lib_map1d_u16_x8	4 u16 (x u8 @743c5)	0d2366	
+7da3a	7da41	map1d	924d8	lib_map1d_u16_x8	4 u16 (x u8 @743d0)	0d2366	
+7da42	7dac1	map2d	92510	lib_map2d_u16_x8y16	8x8 u16 (x u8 @74348, y u16 @7488a)	0d2ae2	
+7dac2	7db41	map2d	92528	lib_map2d_u16_x8y16	8x8 u16 (x u8 @7433f, y u16 @74878)	0d2ae2	
+7db42	7db51	map1d		lib_split1d_u16	8 u16 (A @74a4a)	0ab7c6	split
+7db52	7db61	map1d		lib_split1d_u16	8 u16 (A @74465)	0bc00a	split
+7db62	7dbe1	map2d		lib_split2d_u16	8x8 u16 (A @749c8, B @749da)	0bc00a	split
+7dbe2	7dbf1	map1d		lib_split1d_u16	8 u16 (A @749ec)	0bc156	split
+7dbf2	7dc71	map2d	922b8	lib_map2d_u16_x8y16	8x8 u16 (x u8 @742f3, y u16 @74802)	0d211c	name=m_tq_standstill_addon
+7dc72	7dc79	map1d		lib_split1d_u16	4 u16 (A @7439b)	0d2c24	split
+7dc7a	7dc81	map1d		lib_split1d_u16	4 u16 (A @7439b)	0d2c24	split
+7dc82	7dc91	map1d	92564	lib_map1d_u16_x16	8 u16 (x u16 @7463c)	0d318e	
+7dc92	7dca9	map1d		lib_split1d_u16	12 u16 (A @74928)	0bb8d2	split
+7dcaa	7dd69	map2d	91b1c	lib_map2d_u16_x16y8	12x8 u16 (x u16 @7495c, y u8 @74443)	0bb8d2	
+7dd6a	7ddb1	map2d	924b4	lib_map2d_u16_x8y8	6x6 u16 (x u8 @743a5, y u8 @743ac)	0d227c	
+7ddb2	7ddc1	map1d	92508	lib_map1d_u16_x16	8 u16 (x u16 @748c6)	0d28a8	
+7ddc2	7de09	map2d	92588	lib_map2d_u16_x16y8	6x6 u16 (x u16 @747c0, y u8 @742bb)	0d3634	
+7de0a	7de51	map2d	91b28	lib_map2d_u16_x16y8	6x6 u16 (x u16 @74990, y u8 @74455)	0bbcca	
+7de52	7de99	map2d	91b34	lib_map2d_u16_x16y8	6x6 u16 (x u16 @74990, y u8 @74455)	0bbcca	
+7de9a	7dee1	map2d	91b40	lib_map2d_u16_x16y8	6x6 u16 (x u16 @74990, y u8 @74455)	0bbcca	
+7dee2	7df29	map2d	91b4c	lib_map2d_u16_x16y8	6x6 u16 (x u16 @74990, y u8 @74455)	0bbcca	
+7df2a	7df39	map1d	9243c	lib_map1d_u16_x8	8 u16 (x u8 @70f29)	0d1538	name=m_damp_deadband
+7df3a	7df49	map1d	9259c	lib_map1d_u16_x8	8 u16 (x u8 @70f49)	0d3a22	
+7df4a	7df59	map1d	9242c	lib_map1d_u16_x8	8 u16 (x u8 @70f32)	0d1538	name=m_tq_zone_out_lo
+7df5a	7df69	map1d	92434	lib_map1d_u16_x8	8 u16 (x u8 @70f32)	0d1538	name=m_tq_zone_out_hi
+7df6a	7df79	map1d	9241c	lib_map1d_u16_x8	8 u16 (x u8 @70f32)	0d1538	name=m_tq_zone_in_lo
+7df7a	7df89	map1d	92424	lib_map1d_u16_x8	8 u16 (x u8 @70f32)	0d1538	name=m_tq_zone_in_hi
+7df8a	7e089	map2d		lib_split2d_u16	16x8 u16 (A @747ce, B @747f0)	0d3634	split
+7e08a	7e109	map2d	9256c	lib_map2d_u16_x8y8	8x8 u16 (x u8 @742a9, y u8 @742b2)	0d379a	
+7e10a	7e111	map1d	92580	lib_map1d_u16_x8	4 u16 (x u8 @742a4)	0d376c	
+7e112	7e143	map2d	92294	lib_map2d_u16_x8y8	5x5 u16 (x u8 @70f99, y u8 @70f9f)	0d0c38	
+7e144	7e14b	map1d	92578	lib_map1d_u16_x8	4 u16 (x u8 @742c2)	0d35e8	
+7e14c	7e163	map1d		lib_split1d_u16	12 u16 (A @742fc)	0d108a	split
+7e164	7e183	map2d		lib_split2d_u16	4x4 u16 (A @743a0, B @7e6b8)	0d0ef2	split
+7e184	7e18b	map1d	9255c	lib_map1d_u16_x8	4 u16 (x u8 @70eeb)	0d318e	
+7e18c	7e1eb	map2d		lib_split2d_u16	12x4 u16 (A @742fc, B @74309)	0d108a	split
+7e1ec	7e27b	map2d		lib_split2d_u16	12x6 u16 (A @742fc, B @74814)	0d108a	split
+7e27c	7e2db	map2d	9227c	lib_map2d_u16_x8y8	12x4 u16 (x u8 @742fc, y u8 @74309)	0d0a98	name=m_tq_min_comb
+7e2dc	7e45b	map2d	92268,922ac	lib_map2d_u16_x8y16	16x12 u16 (x u8 @74293, y u16 @747a6)	0cff9a,0d12a2	name=m_tq_from_air,m_tq_from_air_b
+7e45c	7e46b	map1d		lib_split1d_u16	8 u16 (A @713d2)	0d7cd6	split
+7e46c	7e47b	map1d		lib_split1d_u16	8 u16 (A @713e4)	0d8298	split
+7e47c	7e487	map1d	92066	lib_map1d_u16_x16	6 u16 (x u16 @7150a)	0ce0b4	
+7e488	7e49b	map1d	90d0e	lib_map1d_u16_x16	10 u16 (x u16 @745c2)	0b3ed2,0b440e	
+7e49c	7e4ab	map1d	91fa8	lib_map1d_u16_x8	8 u16 (x u8 @70e10)	0cb38c	
+7e4ac	7e4cb	map1d	91ae8,92826	lib_map1d_u16_x8	16 u16 (x u8 @70d7a)	0bae8a,0dc484	
+7e4cc	7e4eb	map1d	9282e	lib_map1d_u16_x8	16 u16 (x u8 @70d69)	0dc484	
+7e4ec	7e50b	map2d	9283e	lib_step2d_u8_x8y8	8x4 u8 (x u8 @74065, y u8 @7406e)	0dc0f0	step (no interpolation)
+7e50c	7e515	table			u8[]	0c738a	extent guessed up to next known item; indexed base
+7e516	7e51d	map1d	9284a	lib_step1d_u8_x8	8 u8 (x u8 @74073)	0dc0f0	step (no interpolation)
+7e51e	7e535	map2d	91dae	lib_map2d_u8_x8y8	6x4 u8 (x u8 @740b5, y u8 @740ab)	0c1de4	
+7e536	7e545	map1d		lib_split1d_step_u16	8 u16 (A @7430e)	0d2758	split, step
+7e546	7e555	map1d		lib_split1d_step_u16	8 u16 (A @74317)	0d2758	split, step
+7e556	7e565	map1d		lib_split1d_step_u16	8 u16 (A @7430e)	0d2758	split, step
+7e566	7e575	map1d		lib_split1d_step_u16	8 u16 (A @74317)	0d2758	split, step
+7e576	7e589	table			u16[]	0c738a	extent guessed up to next known item; indexed base
+7e58a	7e59d	table			u16[]	0c738a	extent guessed up to next known item; indexed base
+7e59e	7e5b1	table			u16[]	0c738a	extent guessed up to next known item; indexed base
+7e5b2	7e5c5	table			u16[]	0c738a	extent guessed up to next known item; indexed base
+7e5c6	7e5d9	table			u16[]	0c738a	extent guessed up to next known item; indexed base
+7e5da	7e5ef	table			u16[]	0c738a	extent guessed up to next known item; indexed base
+7e5f0	7e5f6	axis	909aa		6 u8	0a6a92	
+7e5f7	7e5fb	axis	909aa		4 u8	0a6a92	
+7e5fc	7e600	axis	909b6		4 u8	0a7398	
+7e601	7e609	axis		lib_axis_set_a_u8	8 u8	0a6a92	split axis A
+7e60a	7e612	axis		lib_axis_set_b_u8	8 u8	0a6a92	split axis B
+7e613	7e61b	axis		lib_axis_set_a_u8	8 u8	0a6a92	split axis A
+7e61c	7e624	axis		lib_axis_set_b_u8	8 u8	0a6a92	split axis B
+7e625	7e62d	axis		lib_axis_set_a_u8	8 u8	0a6a92	split axis A
+7e62e	7e636	axis		lib_axis_set_b_u8	8 u8	0a6a92	split axis B
+7e637	7e63c	axis	909ca		5 u8	0a6a92	
+7e63d	7e642	axis	909d2		5 u8	0a6a92	
+7e643	7e64b	axis	909be		8 u8	0a7398	
+7e64c	7e654	axis	909be		8 u8	0a7398	
+7e655	7e65d	axis	909e6		8 u8	0a755e	
+7e65e	7e666	axis	909e6		8 u8	0a755e	
+7e667	7e66d	axis	909da		6 u8	0a755e	
+7e66e	7e676	axis	909da		8 u8	0a755e	
+7e677	7e67f	axis	909fa		8 u8	0a755e	
+7e680	7e688	axis	909f2		8 u8	0a755e	
+7e689	7e68e	axis	90a12		5 u8	0a78ca	
+7e68f	7e693	axis	90a0a		4 u8	0a78ca	
+7e694	7e699	axis	90a1a		5 u8	0a7ed8	
+7e69a	7e69f	axis	90a1a		5 u8	0a7ed8	
+7e6a0	7e6a5	axis	90a26		5 u8	0a7ed8	
+7e6a6	7e6ae	axis	90a52		8 u8	0a8634	
+7e6af	7e6b7	axis	90a52		8 u8	0a8634	
+7e6b8	7e6bc	axis		lib_axis_set_b_u8	4 u8	0d0ef2	split axis B
+7e6bd	7e6c3	axis	90a46		6 u8	0a82d2	
+7e6c4	7e6c8	axis	90a46		4 u8	0a82d2	
+7e6c9	7e6cf	axis	90a3e		6 u8	0a82d2	
+7e6d0	7e6d7	axis	90a2e		7 u8	0a81a8	
+7e6d8	7e6e3	axis	90a36		5 u16	0a8260,0a82d2	
+7e6e4	7e6e8	map1d	909d2	lib_map1d_u8_x8	5 u8 (x u8 @7e63d)	0a6a92	
+7e6e9	7e6f0	map1d	909fa	lib_map1d_u8_x8	8 u8 (x u8 @7e677)	0a755e	
+7e6f1	7e6f8	map1d	909f2	lib_map1d_u8_x8	8 u8 (x u8 @7e680)	0a755e	
+7e6f9	7e6fe	map1d	90a02	lib_map1d_u8_x8	6 u8 (x u8 @73abd)	0a755e	
+7e6ff	7e716	map2d	9099e	lib_map2d_u8_x8y16	6x4 u8 (x u8 @73a9d, y u16 @73ac4)	0a51e8	
+7e717	7e71b	map1d	90a12	lib_map1d_u8_x8	5 u8 (x u8 @7e689)	0a78ca	
+7e71c	7e75b	map2d		lib_split2d_u8	8x8 u8 (A @7e625, B @7e62e)	0a6a92	split
+7e75c	7e79b	map2d		lib_split2d_u8	8x8 u8 (A @7e613, B @7e61c)	0a6a92	split
+7e79c	7e7db	map2d		lib_split2d_u8	8x8 u8 (A @7e601, B @7e60a)	0a6a92	split
+7e7dc	7e81b	map2d	90a52	lib_map2d_u8_x8y8	8x8 u8 (x u8 @7e6a6, y u8 @7e6af)	0a8634	
+7e81c	7e85b	map2d	909be	lib_map2d_u8_x8y8	8x8 u8 (x u8 @7e643, y u8 @7e64c)	0a7398	
+7e85c	7e89b	map2d	909e6	lib_map2d_u8_x8y8	8x8 u8 (x u8 @7e655, y u8 @7e65e)	0a755e	
+7e89c	7e89f	map1d	909b6	lib_map1d_u8_x8	4 u8 (x u8 @7e5fc)	0a7398	
+7e8a0	7e8df	map2d		lib_split2d_u8	8x8 u8 (A @73aa4, B @73aad)	0a51e8	split
+7e8e0	7e8e1	map1d		lib_split1d_u8	2 u8 (A @73a9a)	0a51e8	split
+7e8e2	7e8e6	map1d	909ca	lib_map1d_u8_x8	5 u8 (x u8 @7e637)	0a6a92	
+7e8e7	7e8ec	map1d		lib_split1d_u8	6 u8 (A @73ab6)	0a560c	split
+7e8ed	7e8f0	map1d	90a0a	lib_map1d_u8_x8	4 u8 (x u8 @7e68f)	0a78ca	
+7e8f1	7e8f5	map1d	90a26	lib_map1d_u8_x8	5 u8 (x u8 @7e6a0)	0a7ed8	
+7e8f6	7e90e	map2d	90a1a	lib_map2d_u8_x8y8	5x5 u8 (x u8 @7e694, y u8 @7e69a)	0a7ed8	
+7e90f	7e915	map1d	90a2e	lib_map1d_u8_x8	7 u8 (x u8 @7e6d0)	0a81a8	
+7e916	7e945	map2d	909da	lib_map2d_u8_x8y8	6x8 u8 (x u8 @7e667, y u8 @7e66e)	0a755e	
+7e946	7e951	map1d	90a3e	lib_map1d_u16_x8	6 u16 (x u8 @7e6c9)	0a82d2	
+7e952	7e95b	map1d	90a36	lib_map1d_u16_x16	5 u16 (x u16 @7e6d8)	0a8260,0a82d2	
+7e95c	7e98b	map2d	909aa	lib_map2d_u16_x8y8	6x4 u16 (x u8 @7e5f0, y u8 @7e5f7)	0a6a92	
+7e98c	7e9bb	map2d	90a46	lib_map2d_u16_x8y8	6x4 u16 (x u8 @7e6bd, y u8 @7e6c4)	0a82d2	
+7e9bc	7e9bd	unknown					
+7e9be	7efef	filler					0xFF padding

@@ -1,0 +1,303 @@
+kind	addr	name	comment	confidence
+func	0aa456	cam_drift_pos_init	per cam phaser: initializes drift-meas start angle [r13+#0xb6] from nominal park ptr [r12] (70104/70103)	high
+func	0aa464	cam_drift_meas	per cam phaser in state 2 (0xD3EA==2): after >= m_cam_drift_min_cnt(9098C) edges in phase +0x36==3, computes |+0x12 - +0xb6|/dt (0dfe7e), maps drift speed via 90984 (78322, 0..2.0% Q16 duty) -> 0xCC6A -> signed hold-duty step +0xb2 (input to 0aa368); enabled while oil <= 703C7 (160 C) or rpm >= 7024C (0)	high
+func	0aa728	cam_adapt_rec_clr	per cam phaser init: zeroes struct +0x89 and +0x8a (adaptation record state)	high
+func	0aa738	cam_adapt_rec_clr_b	duplicate of 0aa728 called from cam_sys_stop (0c0ac4): zeroes struct +0x89 and +0x8a	high
+func	0aa748	cam_rpm_oil_maps	task 0x7B (0c0c40) in state 2: looks up four 8x8 u8 (rpm32 741EC x oil 741C9) hydraulic dead-time maps (10 ms/LSB) -> intake 0xD516 (7599A)/0xD517 (75A1A) and exhaust 0xD64A (7595A)/0xD64B (759DA) for 0bd52a Smith predictor and 0bc4b0 hold dwell	high
+func	0aa7be	cam_adapt_record_update	per cam phaser (gated by 70480): tracks 0xD3EC in +0x8a; in state 2 phase +0x36==3 checks park tolerance 700F4 and latches position +0x88, time +0x8c, phase-step durations +0x86/+0x87 (limit 700E9)	high
+func	0aa932	cam_tgt_default_a	sets default targets 0xD506 = 70104 (216) when 0xD40C==0 and 0xD63A = 70103 (171) when 0xD540==0	high
+func	0aa950	cam_tgt_default	sets alt-runner targets 0xD538 = 70104 (216) when 0xD40C==0 and 0xD66C = 70103 (171) when 0xD540==0	high
+func	0aa96e	cam_tgt_default_b	duplicate of 0aa950 called from cam_sys_stop (0c0ac4): sets 0xD538/0xD66C to park	high
+func	0aa98c	cam_target_calc	computes alt-runner (FD7C.3=1) targets 0xD538/0xD66C from 8 maps (7586D/754E5/7579D/75415 in, 757AD/75425/7578D/75405 ex) blended by D50F/D643 + offsets D51E/D652; calls 0aa950 when disabled	high
+func	0bc1b2	cam_init	clears 0xD3EA/0xD3EC and sets bank disable flags 0xD40C/0xD540 from c_cam_disable (70102: 1=in off, 2=ex off, else both active)	high
+func	0bc1e8	cam_start_init	crank->run init: loads 100 ms timer 0xF666 from 6x6 ECT x oil delay map 75A5A (1.0..5.0 s), clears FD4E.6, loads startup rev countdown 0xC941 = 702CB (32)	high
+func	0bc226	cam_stop_reset	engine stop: zeroes 0xD3EA, 0xD3EC, timer 0xF666 and clears FD4E.6	high
+func	0bc236	cam_ctrl_state	VVT release state machine 0xD3EA (0 off, 1 wait/park, 2 active, 3 fault, 4 re-adapt) & reason 0xD3EC: gates on FD4E.6, rev countdown 0xC941, ubatt 70416..7040E, min oil 703CD (-40 C), max oil 91B6C (780F4=160 C) with hysteresis 703C2 (3 C), faults FD50.1/.9	high
+func	0bc46e	cam_enable_timer_cb	soft-timer 0xF666 callback: sets FD4E.6 (post-start VVT enable delay elapsed)	high
+func	0bc472	cam_adapt_reset_a	per cam struct (0xD676): sets +0xa1 = +0xa0 = 1 and +0x94 = 0xFFFF	high
+func	0bc48a	cam_adapt_reset_b	per cam struct (0xD676): sets +0xa1 = +0xa0 = 1, +0x94 = 0xFFFF, zeroes +0x98/+0x9c/+0x9e	high
+func	0bc4b0	cam_adapt	tasks 0x7C/0x7D steady-state hold-duty adaptation in state 2: resets on |tgt_vel| > 700FA (2) or |err_int +0x9c| >= 70520 (2.0 degCA*s); requires dwell [+0x90]=91B84*75B42/3E, filters err after 7018E (80%), steps 3 tiers 7051A (4.0/1.25/0.50 degCA) and updates hold offset +0x98 via 91B90/91BA4/76DE9/76DE4	high
+func	0bca82	cam_struct_init_a	initializes phaser struct & param block from R12; seeds [r13+#0x30] (0xD534/0xD668), +0x31, +0x12/+0x14/+0x15/+0x20 to nominal park (70104/70103)	high
+func	0bcb28	cam_nop	empty	high
+func	0bcb2a	cam_struct_stop	engine stop: zeroes struct +0x1b/+0x1c/+0x1d, timer 0xF668, and clears FD4E.7/.8/.10/.11	high
+func	0bcb4a	cam_struct_init_b	binds NVM park ptrs +0x08 (0xD3EE/0xD3F2) and +0x0e (0xD3F0/0xD3F4); seeds park [+0x08]+1 to nominal park and zeroes [+0x0e]	high
+func	0bcb90	cam_ctrl_mode	tasks 0x7C/0x7D park end-stop learning (ECT>70373, oil>703C6, rpm<7024B, edges 91BAC, PT1 70131, gain 70129, clamp +-700F8), thermal re-adapt (|dECT|>=7035E, timer 0xF668=70332, abort 7010E), drift tracking (700F2, 70128), writes VE copy [r9+#0x30] (0xD534/0xD668) and updates Q8.8 PT1 +0x20 (75933/7592D)	high
+func	0bd410	cam_flag_cb	soft-timer 0xF668 callback: sets FD4E.8 (park re-adaptation dwell elapsed)	high
+func	0bd414	cam_struct_select	sets struct +0x38 = 1 (intake 0xD504) or 2 (exhaust 0xD638), zeroes +0x6a, calls cam_park_target (0be5d2)	high
+func	0bd45a	cam_capture_init	zeroes controller state +0x2a..+0x7d and sets up cam capture regs for intake (0xD40C) / exhaust (0xD540)	high
+func	0bd52a	cam_pos_ctrl	tasks 0x7C/0x7D closed-loop controller with Smith predictor (+0x62 + 12-slot delay ring +0x70..+0x7b indexed by 0aa748 dead-time maps via 0x753=10 ms), 8x8 u16 feedforward/inv-slew maps (7D300..7D480 via 0a3296/0a4a12/0a4504), 8x6 duty-step maps (7725A..773AA) * oil factor (75C6A/C70), park-seat check (7723A/4A, 7075C)	high
+func	0be5d2	cam_park_target	1 s task 0x7A: looks up oil-temp (741C9) park target offsets 777A2 (in) / 7779A (ex, both flat 0) -> 0xD514/0xD648	high
+func	0be610	cam_flush_init	init cold-oil solenoid flush cycle counter v_cam_flush_cyc = 1	high
+func	0be618	cam_flush_wave_step	10 ms cold-oil cam solenoid flush square-wave generator (FD50.10 -> v_cam_flush_duty)	high
+func	0be6ec	cam_100ms_stub	empty stub called from cam_task_100ms (0c0bdc)	high
+func	0be6ee	cam_sol_stage_diag	cam intake/exhaust solenoid output-stage fault check (P0010/P0013), called from obd_outdiag_task	high
+func	0be822	cam_in_sol_fault_rep	report intake cam solenoid fault id 0x5F (P0010, sym 1/2/3/0) -> v_flt_active_50.15	high
+func	0be85e	cam_ex_sol_fault_rep	report exhaust cam solenoid fault id 0x5E (P0013, sym 1/2/3/0) -> v_flt_active_50.14	high
+func	0be89a	cam_fault_flags_merge	merge solenoid and mechanical cam fault flags into v_cam_flags (FD50.1/.2/.3)	high
+func	0be90a	cam_sol_fault_heal_init	init: clear FD50.1 and heal solenoid faults 0x5F/0x5E	high
+func	0be926	cam_fault_heal_clear	DTC-clear hook: heal 0x5F/0x5E and clear cam mechanical fault latches and FD50.1/.8	high
+func	0be954	cam_diag_ptrs_init	bind intake/exhaust cam struct diagnostic counter pointers (D3F8/C948..A, D3FA/C94B..D)	high
+func	0be9c2	cam_diag_nvm_clear	zero NVM/persistent cam diagnostic error counters for intake and exhaust	high
+func	0be9e4	cam_diag_stop_reset	engine-stop reset of per-phaser diag flags (+0xD9 and optional +0xDA per cal 0x70478)	high
+func	0be9fa	cam_park_pos_diag	100 ms cam park/range plausibility monitor -> reports id 0x61 (P0011) / 0x60 (P0014) sym 5	high
+func	0beaf2	cam_ctrl_track_diag	segment cam tracking, slow-response, stuck-valve and active-test diagnostics (P0011/P0014)	high
+func	0bf1fc	cam_diag_init	init cam diagnostic inhibit flags, heal ids 0x60..0x66, init v_cam_diag_temp_fac	high
+func	0bf272	cam_park_dwell_reset	engine-stop reset of intake/exhaust park-dwell flags and timers (D4F2/D626/D4FA/D62E)	high
+func	0bf28c	cam_diag_heal_all	heal all 7 cam mechanical/tracking fault ids (0x60..0x66) and update FDAA bits	high
+func	0bf2e2	cam_flt64_clear_cb	gap: fault-clear callback for id 0x64 (P0011 sym 6) -> calls cam_in_diag_adapt_reset (0bf678)	high
+func	0bf2f4	cam_flt66_clear_cb	gap: fault-clear callback for id 0x66 (P0011 sym 8) -> calls cam_in_diag_adapt_reset (0bf678)	high
+func	0bf308	cam_flt62_clear_cb	gap: fault-clear callback for id 0x62 (P0014 sym 6) -> calls cam_ex_diag_adapt_reset (0bf6a0)	high
+func	0bf31a	cam_flt63_clear_cb	gap: fault-clear callback for id 0x63 (P0014 sym 7) -> calls cam_ex_diag_adapt_reset (0bf6a0)	high
+func	0bf32c	cam_flt65_clear_cb	gap: fault-clear callback for id 0x65 (P0014 sym 8) -> calls cam_ex_diag_adapt_reset (0bf6a0)	high
+func	0bf340	cam_park_fault_rep	report intake 0x61 (P0011) or exhaust 0x60 (P0014) sym 5 -> FDAA.1/.0	high
+func	0bf398	cam_in_track_fault_rep	report intake cam tracking fault id 0x64 (P0011 sym 6) -> FDAA.4	high
+func	0bf3c2	cam_ex_track_fault_rep	report exhaust cam tracking fault id 0x62 (P0014 sym 6) -> FDAA.2	high
+func	0bf3ec	cam_ex_slow_fault_rep	report exhaust cam slow-response fault id 0x63 (P0014 sym 7) -> FDAA.3	high
+func	0bf416	cam_active_fault_rep	report active-test stuck fault id 0x66 (P0011 sym 8) or 0x65 (P0014 sym 8) -> FDAA.6/.5	high
+func	0bf472	cam_diag_enable_cond	compute park-dwell timers (D4FA/D62E), diag inhibit flags (D4F4/D629/D62A) and active-test enable FD50.6/.7	high
+func	0bf636	cam_diag_temp_limits	1 s lookup of cam diag rpm min/max (C950/C951) and temp factor (C952) vs oil temp CB19	high
+func	0bf678	cam_in_diag_adapt_reset	reset intake cam diag counters, park target D3EF=cal 0x70104, adapt state and FD4E.7/.8/.10	high
+func	0bf6a0	cam_ex_diag_adapt_reset	reset exhaust cam diag counters, park target D3F3=cal 0x70103, adapt state and FD4E.7/.8/.10	high
+func	0bf6c8	cam_vel_pos_seed	seed previous cam angle (+0xF6, param+0x38) = arg<<8 for angular velocity calc	high
+func	0bf6e0	cam_vel_state_reset	clear cam velocity (+0xF4, param+0x36), sample count (+0x3A) and seed prev angle	high
+func	0bf702	cam_vel_calc	compute intake/exhaust phaser angular velocity (actual +0xF4 and target +0x36) from crank speed	high
+func	0bf856	cam_load_fault_snap	copy v_air_charge_sp -> v_cam_load (D402) and latch cam sensor faults (FD9C.2/.3 -> FD50.8)	high
+func	0bf876	cam_in_edge_decode	decode intake cam CC13 edge tooth+offset to 0.375 degCA angle D40E with coolant comp 91CB6	high
+func	0bf8f4	cam_in_dpid_angle	task 0x7E: add DPID offset cal 0x708E8 to intake raw/filt/target angles -> C956..C958	high
+func	0bf938	cam_ex_edge_decode	decode exhaust cam CC14 edge tooth+offset to inverted 0.375 degCA angle D542 with coolant comp 91CBE	high
+func	0bf9ba	cam_ex_dpid_angle	task 0x7F: subtract DPID offset cal 0x708E6 from exhaust raw/filt/target angles -> C959..C95B	high
+func	0bfa04	cam_overlap_calc	compute valve overlap D404/D40A = ((c10B+c10A)/2 + 200) - ex_pos - in_pos clamped 0..455	high
+func	0bfbde	cam_flush_enable	task 0x79 (100 ms): set FD50.10 when oil temp < -10 C, rpm < 512 and ubatt in window	high
+func	0bfc0e	cam_in_evt_handler	event 6 (CC13 intake cam ISR): decode edge (0bf876) and enqueue tasks 0x7C and 0x7E	high
+func	0bfc74	cam_ex_evt_handler	event 5 (CC14 exhaust cam ISR): decode edge (0bf938) and enqueue tasks 0x7D and 0x7F	high
+func	0bfcda	cam_evt_enable	enable scheduler events 5 and 6 (v_sched_evt_enable |= 0x60) at startup	high
+func	0c0000	cam_pwm_init	init cam solenoid PWM freq (250 Hz), voltage/temp duty scale C953/C954, and PW2/PW0 hardware	high
+func	0c0292	cam_dither_stop_reset	clear per-phaser dither state bytes (+0xBE, +0xBF) on engine stop	high
+func	0c02a2	cam_pwm_output	compute final cam solenoid PWM duty (park/dither/control) and update PW2 (in) / PW0 (ex)	high
+func	0c070e	cam_pwm_idle_hold	task 0x77 (10 ms): drive PW2/PW0 hold or flush duty (C944) while stopped or cam_ctrl_state == 0	high
+func	0c0924	cam_pwm_tables_upd	100 ms update of cam PWM freq (D3FC/D3FE) and ubatt/temp duty scale factors (C953/C954)	high
+func	0c0a00	cam_sys_init	master cam phaser subsystem power-on init (structs, diag, targets, PWM, capture)	high
+func	0c0ab6	cam_sys_start	engine crank->run hook (from eng_state_machine): cam_start_init + cat-heat offset lookup 0c0e54	high
+func	0c0ac4	cam_sys_stop	engine-stop master reset for intake and exhaust cam phasers	high
+func	0c0b46	cam_nvm_adapt_clear	NVM adaptive-reset hook (from 0de1be): clear cam adaptation tables and diag counters	high
+func	0c0b90	cam_task_1s	task 0x7A (1 s): update cold/warm blend (0c1cdc), park target, start count, diag temp limits	high
+func	0c0ba2	cam_task_10ms	task 0x77 (10 ms): increment 10 ms cam tick D67A and run cam_pwm_idle_hold for both phasers	high
+func	0c0bdc	cam_task_100ms	task 0x78 (100 ms): merge faults, clear scratch, flush enable, park diag, PWM scale tables	high
+func	0c0c3a	cam_flush_hook	10 ms wrapper (from task 0x81 0ce720) -> cam_flush_wave_step (0be618)	high
+func	0c0c40	cam_task_seg	task 0x7B (seg 1/3): seg divider, state machine, target offsets/maps, diag, fallback queue 0x7C/0x7D	high
+func	0c0d56	cam_in_ctrl_task	task 0x7C (intake cam event): jitter, vel, mode, pos ctrl, adapt, switch/learn, PWM, overlap	high
+func	0c0db4	cam_ex_ctrl_task	task 0x7D (exhaust cam event): jitter, vel, mode, pos ctrl, adapt, switch/learn, PWM, overlap	high
+func	0c0e12	cam_tgt_rate_init	init cam target enable flags (D529/D65D) and max slew rates (0xFFFF)	high
+func	0c0e54	cam_catheat_ofs_init	lookup post-start/cat-heat cam angle offsets (D520/D522, D654/D656) vs start coolant CB57	high
+func	0c0ec2	cam_target_offsets_rates	compute cold lock, overrun ramp, cat-heat offset, park unstick pulse, $AE override, load-grad slew limits	high
+func	0c150a	cam_unstick_stop_reset	engine-stop reset of park-unstick cycle counters D530/D664 and target offset state	high
+func	0c1524	cam_tgt_offset_reset	zero cam target offsets, overrun ramps, unstick state and re-init slew limits (0c0e12)	high
+func	0c1566	cam_tgt_sys_init	power-on init of cam target blend weights (0c1cdc) and park targets (0c1570)	high
+func	0c1570	cam_tgt_park_reset	set intake/exhaust target pipelines (D508..D510, D63C..D644) to park angles cal 0x70104/0x70103	high
+func	0c15b6	cam_fullload_mode_chk	set FD50.12 full-load VVT flag (pedal > 95.3% map 91D02) and mode C969 (map 91D0A, all 0)	high
+func	0c15e0	cam_target_schedule	compute final intake (D508) and exhaust (D63C) cam targets from idle/part/full maps, blend, slew, PT1	high
+func	0c1cdc	cam_cold_blend_upd	1 s update of cold/warm VVT blend weights (D50E/D50F, D642/D643) vs coolant CB55 x start_cool CB57	high
+cal	700e5	c_cam_ex_max_stroke	exhaust cam phaser max stroke = 120 (45.0 degCA at 0.375 deg/LSB)	high
+cal	700e6	c_cam_in_max_stroke	intake cam phaser max stroke = 160 (60.0 degCA at 0.375 deg/LSB)	high
+cal	700e7	c_cam_ex_diag_hi_thr	cam_ctrl_track_diag (0beaf2 @ 0beb6a/0bee1a): exhaust-only upper angle threshold (131 = 15.0 degCA from park 171) setting hysteresis latch +0xdc (0xD61C) = 1 to select P0014 sym 6 vs sym 7	high
+cal	700e8	c_cam_ex_diag_lo_thr	cam_ctrl_track_diag (0beaf2 @ 0bee0a): exhaust-only lower angle threshold (117 = 20.25 degCA from park 171) clearing hysteresis latch +0xdc (0xD61C) = 0	high
+cal	700ea	c_cam_jitter_thr	cam_edge_jitter_det (0bfa34): edge oscillation delta threshold (3 counts = 1.125 degCA)	high
+cal	700f2	c_cam_drift_stab_half	cam_ctrl_mode (0bcb90 @ 0bd262): half-delta stability band (2 => |+0x17 - +0x12| <= 4 counts = 1.5 degCA) enabling slow park-offset drift tracking	high
+cal	700f6	c_cam_act_range_tol	cam_park_pos_diag (0be9fa @ 0beaa8/0beac6): active-mode operating-range diagnostic margin past stroke/park (21 counts = 7.875 degCA)	high
+cal	700f8	c_cam_park_adapt_lim	cam_ctrl_mode (0bcb90 @ 0bcd9c/0bcdba/0bcdec/0bcdf8) & cam_park_pos_diag (0be9fa @ 0bea8a): park adaptation offset clamp & park plausibility limit (+-32 counts = +-12.0 degCA)	high
+cal	700fa	c_cam_adapt_vel_max	cam_adapt (0bc4b0 @ 0bc542): max target step/velocity |+0x3a| (2 counts) allowing steady-state hold-duty adaptation	high
+cal	70102	c_cam_disable	cam_init (0bc1b2 @ 0bc1ba/0bc1ca): phaser disable selector (0=both active, 1=disable intake 0xD40C=1, 2=disable exhaust 0xD540=1)	high
+cal	70103	c_cam_ex_park	exhaust cam park angle = 171 (0.375 degCA/LSB)	high
+cal	70104	c_cam_in_park	intake cam park position (216)	high
+cal	7010a	c_cam_overlap_const_b	cam_overlap_calc (0bfa04): overlap zero-reference constant B (219); ref = (235+219)/2 + 200	high
+cal	7010b	c_cam_overlap_const_a	cam_overlap_calc (0bfa04): overlap zero-reference constant A (235); ref = (235+219)/2 + 200	high
+cal	7010e	c_cam_readapt_abort_half	cam_ctrl_mode (0bcb90 @ 0bcca6 -> +0x24 -> 0bd0bc): half-delta motion threshold (5 => |raw - prev2| >= 10 counts = 3.75 degCA) aborting park re-adapt dwell (FD4E.9=1)	high
+cal	7010f	c_cam_ex_cold_tgt	exhaust cam cold-lock target = 144 (10.1 degCA retard) when coolant <= 9.8 C	high
+cal	70110	c_cam_in_cold_tgt	intake cam cold-lock target = 117 (37.1 degCA advance) when coolant <= 9.8 C	high
+cal	70111	c_cam_tgt_chg_hys	cam_target_schedule (0c15e0): target-changed hysteresis band for D510/D644 latch (5 counts = 1.875 degCA)	high
+cal	70112	c_cam_ex_diag_park_tol	cam_diag_enable_cond (0bf472): exhaust park tolerance (19 counts = 7.125 degCA); descriptor 91bfc+0x04	high
+cal	70113	c_cam_in_diag_park_tol	cam_diag_enable_cond (0bf472): intake park tolerance (12 counts = 4.5 degCA); descriptor 91bce+0x04	high
+cal	70114	c_cam_ex_park_snap	exhaust cam park snap deadband = 8 (3.0 degCA)	high
+cal	70115	c_cam_in_park_snap	intake cam park snap deadband = 8 (3.0 degCA)	high
+cal	70128	c_cam_drift_i_gain	cam_ctrl_mode (0bcb90 @ 0bd2a0): slow park-offset drift tracking integral gain (13/256) multiplied onto (+0x16 - +0x12) into +0x10	high
+cal	70129	c_cam_park_i_gain	cam_ctrl_mode (0bcb90 @ 0bccb6 -> param+0x33 -> 0bce5c): park-learning fine-offset integral gain (97/256) multiplied onto ((+0x18 - +0x02) - +0x11) into +0x10	high
+cal	7012a	c_cam_adapt_pt1_k	cam_adapt (0bc4b0): Q8 lerp weight for adaptation filter (51/256 = 0.20)	high
+cal	70131	c_cam_park_pt1_k	cam_ctrl_mode (0bcb90 @ 0bccae -> param+0x32 -> 0bcd74): park-learning Q8 PT1 filter weight (102/256 = 0.40) smoothing measured park angle into NVM [+0x08] via 0a438a	high
+cal	7013a	c_cam_ex_track_flt_cnt	cam_ctrl_track_diag (0beaf2 @ 0bee56): exhaust tracking fault (P0014 sym 6) fail-debounce counter reload (25) written to [+0xe2]	high
+cal	7013b	c_cam_in_track_flt_cnt	cam_ctrl_track_diag (0beaf2 @ 0bed0e): intake tracking fault (P0011 sym 6) fail-debounce counter reload (10) written to [+0xe2]	high
+cal	7013d	c_cam_ex_slow_flt_cnt	cam_ctrl_track_diag (0beaf2 @ 0bee6c): exhaust slow-response fault (P0014 sym 7) fail-debounce counter reload (10) written to [+0xe4]	high
+cal	7013f	c_cam_flush_max_cyc	cold-oil cam solenoid flush max cycles = 65	high
+cal	7014b	c_cam_flush_half_per	cam_flush_wave_step (0be618): flush square-wave half-period (4 ticks of 10 ms = 40 ms)	high
+cal	7014c	c_cam_adapt_cnt_lim	cam_adapt (0bc4b0): extra adaptation sample count limit (160) when abs(err) <= 40	high
+cal	7015c	c_cam_dither_hold_ofs	cam_pwm_output (0c02a2 @ 0c0428 -> +0xc7 -> 0c04e0): base cam-task pass count (10) added to scaled dither period before setting dither-done flag +0xbe = 1	high
+cal	7016c	c_cam_adapt_err_scale	cam_adapt (0bc4b0): multiplier <<2 on 91b84 diag_err_wt (13*4 = 52/256)	high
+cal	70174	c_cam_in_pass_swing_fac	cam_ctrl_track_diag (0beaf2 @ 0bedb4): scale (<<2, 128*4/256 = 2.0x) on intake band 74B48 (27 -> 54 counts = 20.25 degCA) qualifying target swing for P0011 sym 6 pass/heal	high
+cal	7017f	c_cam_dither_hold_fac	cam_pwm_output (0c02a2 @ 0c041c -> +0xc7 -> 0c04e0): multiplier (<<4, 32*16/256 = 2.0x) on m_cam_dither_per (91CAA) when computing dither-completion count +0xc7 = 2.0*per + 10	high
+cal	70188	c_cam_ex_slew_ret_fac	cam_target_offsets_rates (0c0ec2 @ 0c14a4): exhaust retard-to-advance slew ratio <<8/2048 (8 => 1.0); C decomp falsely showed DAT_070187._1_1_	high
+cal	70189	c_cam_in_slew_ret_fac	cam_target_offsets_rates (0c0ec2 @ 0c13e6): intake advance-to-retard slew ratio <<8/2048 (8 => 1.0)	high
+cal	7018e	c_cam_adapt_filt_start_fac	cam_adapt (0bc4b0 @ 0bc6ce): Q8 fraction (205/256 = 80.1%) of dwell window [+0x90] before PT1-filtering error into +0x9e	high
+cal	70249	c_cam_flush_rpm_max	cold-oil cam flush max rpm/32 = 16 (512 rpm)	high
+cal	7024b	c_cam_park_learn_rpm_max	cam_ctrl_mode (0bcb90 @ 0bcc78): max rpm/32 (250 = 8000 rpm) allowing park end-stop learning	high
+cal	70258	c_cam_ctrl_rpm_max	cam_pos_ctrl (0bd52a @ 0bd552/0bd5f4/0bd618): rpm/32 ceiling for state-2 init/hold (255 = 8160 rpm)	high
+cal	70260	c_cam_ctrl_rpm_hys	cam_pos_ctrl (0bd52a @ 0bd5f4/0bd618): rpm/32 hysteresis added to 70258 (3 = 96 rpm)	high
+cal	702cb	c_cam_start_rev_cnt	cam_start_init (0bc1e8 @ 0bc21c -> 0xC941) & cam_ctrl_state (0bc236 @ 0bc268/0bc2a8): startup revolution countdown (32 passes of 0bc236 = 32 crank revs) before exiting state 0	high
+cal	702f8	c_cam_flush_delay	cam_flush_wave_step (0be618 @ 0be66e): delay ticks (10 * 10 ms = 100 ms) before setting FD4E.14	high
+cal	70332	c_cam_readapt_dwell_100ms	cam_ctrl_mode (0bcb90 @ 0bd20a/0bd230): 100 ms soft-timer 0xF668 reload (30 = 3.0 s) for park re-adaptation dwell (callback 0bd410 sets FD4E.8)	high
+cal	7035e	c_cam_readapt_dect_min	cam_ctrl_mode (0bcb90 @ 0bd1c2): min ECT change |v_ect - 0xC942| (1 = 0.75 C) since last park learning to arm thermal re-adaptation (FD4E.10=1)	high
+cal	7035f	c_cam_ovr_ect_min	cam_target_offsets_rates (0c0ec2): overrun cam ramp min ECT (254 = 142.5 C, disables ramp)	high
+cal	70360	c_cam_cool_min	cam VVT map min coolant = 77 (9.8 C; below -> cold lock)	high
+cal	70373	c_cam_park_learn_ect_min	cam_ctrl_mode (0bcb90 @ 0bcc60): min ECT (84 = 15.0 C) allowing park end-stop learning	high
+cal	703bf	c_cam_oil_min	cam VVT map min oil temp = 30 (-10 C)	high
+cal	703c2	c_cam_oil_temp_hys	cam_ctrl_state (0bc236 @ 0bc2c4/0bc316/0bc372/0bc3f6): oil temperature hysteresis (3 = 3 C) subtracted from both min oil 703CD and max oil map 91B6C (780F4)	high
+cal	703c3	c_cam_flush_oil_max	cold-oil cam flush max oil temp = 30 (-10 C)	high
+cal	703c4	c_cam_diag_oil_max	cam_diag_enable_cond (0bf472): diag max oil temp (180 = 140 C)	high
+cal	703c6	c_cam_park_learn_oil_min	cam_ctrl_mode (0bcb90 @ 0bcc6c): min oil temperature (55 = 15 C) allowing park end-stop learning	high
+cal	703c8	c_cam_ctrl_oil_min	cam_pos_ctrl (0bd52a): oil temp threshold (-10 C, raw 30) gating cold-oil path	high
+cal	703c9	c_cam_ovr_oil_max	cam_target_offsets_rates (0c0ec2): overrun cam ramp max oil temp (0 = -40 C, disables ramp)	high
+cal	703cb	c_cam_diag_oil_min	cam_diag_enable_cond (0bf472): diag min oil temp (40 = 0 C)	high
+cal	703cd	c_cam_state_oil_min	cam_ctrl_state (0bc236 @ 0bc272/0bc2c0/0bc36e/0bc3f2): min oil temperature (0 = -40 C, never blocks) for cam control release out of state 0	high
+cal	703cf	c_cam_ovr_oil_min	cam_target_offsets_rates (0c0ec2): overrun cam ramp min oil temp (183 = 143 C, disables ramp)	high
+cal	70409	c_cam_park_diag_ubatt_min	cam_park_pos_diag (0be9fa): min ubatt raw (99) to run park plausibility diag	high
+cal	7040b	c_cam_flush_ubatt_max	cam_flush_enable (0bfbde @ 0bfc00): ubatt upper limit (157) for cold-oil flush	high
+cal	7040e	c_cam_state_ubatt_max	cam_ctrl_state (0bc236): ubatt upper limit (157) for cam control enable	high
+cal	70412	c_cam_flush_ubatt_min	cam_flush_enable (0bfbde): ubatt lower limit (98) for cold-oil flush	high
+cal	70416	c_cam_state_ubatt_min	cam_ctrl_state (0bc236): ubatt lower limit (98) for cam control enable	high
+cal	70469	c_cam_ex_flt_park_en_a	cam_target_schedule (0c15e0)/diag_enable_cond: force exhaust park on D614 fault flag (1=enabled)	high
+cal	7046a	c_cam_ex_flt_merge_en_a	cam_fault_flags_merge/park_pos_diag: include D614 in exhaust park fault merge (1=enabled)	high
+cal	7046d	c_cam_ex_flt_park_en_b	cam_target_schedule (0c15e0)/diag_enable_cond: force exhaust park on D615 fault flag (1=enabled)	high
+cal	7046e	c_cam_ex_flt_merge_en_b	cam_fault_flags_merge/park_pos_diag: include D615 in exhaust park fault merge (0=disabled)	high
+cal	7046f	c_cam_slew_dis	cam target slew-rate limiter disable = 0 (enabled)	high
+cal	70470	c_cam_step_mode	cam target map step-only mode = 0 (bilinear interpolated)	high
+cal	70471	c_cam_const_ovrd_en	cam constant-target calibration override = 0 (off)	high
+cal	70478	c_cam_diag_stop_clr_en	cam_diag_stop_reset (0be9e4): enable clearing struct+0xDA on engine stop (1=enabled)	high
+cal	70479	c_cam_unstick_en	cam_target_offsets_rates (0c0ec2): enable park-unstick sequence (1=enabled)	high
+cal	7047b	c_cam_act_test_en	cam active diagnostic test enable = 0 (off unless $AE)	high
+cal	70480	c_cam_adapt_rec_en	cam_in_ctrl_task/cam_ex_ctrl_task (0c0d56/0c0db4): enable cam_adapt_record_update (0aa7be) call (1=enabled)	high
+cal	704a6	c_cam_load_grad_alt	cam_target_offsets_rates (0c0ec2 @ 0c1308): select D680 (1) vs D682 (0) load-gradient delta (0 => 2-step delta * 0x7A2)	high
+cal	7051a	c_cam_adapt_tier_err	cam_adapt (0bc4b0 @ 0bc744/0bc77c): 3-word steady-state filtered-error convergence thresholds [1365, 427, 171] (Q7 counts = 4.0 / 1.25 / 0.50 degCA) stepping stage [r6] 0->1->2	high
+cal	70520	c_cam_adapt_err_int_max	cam_adapt (0bc4b0 @ 0bc56e/0bc692): max signed error-time integral |+0x9c| (533 counts*10 ms = 2.00 degCA*s) triggering hold-duty adapt re-latch (+0xa1=1) when 91B9C(oil)!=0	high
+cal	70522	c_cam_ex_slew_ret_ofs	cam_target_offsets_rates (0c0ec2 @ 0c14b2): additive offset on exhaust slew limit D65E (0)	high
+cal	70524	c_cam_in_slew_ret_ofs	cam_target_offsets_rates (0c0ec2 @ 0c13f4): additive offset on intake slew limit D52C (0)	high
+cal	705e4	c_cam_hold_duty_max	cam_hold_adapt_learn (0aa368 @ 0aa3da/0aa42e): learned hold-duty upper clamp passed to 0a478a (42598/65536 = 65.0% duty)	high
+cal	705e6	c_cam_hold_duty_min	cam_hold_adapt_learn (0aa368 @ 0aa3d6/0aa42a): learned hold-duty lower clamp passed to 0a478a (22938/65536 = 35.0% duty)	high
+cal	706f4	c_cam_catheat_delay	cam_target_offsets_rates (0c0ec2): run time threshold (1 * 100 ms) before cat-heat offsets active	high
+cal	7075c	c_cam_park_seat_thr	cam_pos_ctrl (0bd52a @ 0be42e): threshold (1125) on struct+0x54 deciding park-seated flag +0x7E	high
+cal	708e6	c_cam_ex_dpid_ofs	[s16] exhaust cam DPID angle offset = -27	high
+cal	708e8	c_cam_in_dpid_ofs	intake cam DPID angle offset = +27	high
+cal	708ea	c_cam_ex_edge_ofs	[s16] exhaust cam raw edge angle offset = -1004	high
+cal	708ec	c_cam_in_edge_ofs	intake cam raw edge angle offset = +93	high
+cal	708ee	c_cam_ex_tgt_ofs_cal	cam_target_schedule (0c15e0 @ 0c1a36): signed global offset subtracted from exhaust target D63D (0)	high
+cal	708f0	c_cam_in_tgt_ofs_cal	cam_target_schedule (0c15e0 @ 0c19e2): signed global offset added to intake target D509 (0)	high
+cal	732e7	m_cam_vel_sample_cnt_data	map2d_u8_x8y8 cam velocity sample count (all 2)	high
+cal	74b00	m_cam_sol_diag_en_data	step2d_u8_x8y8 cam solenoid stage-diag enable (temp x ubatt >= 98)	high
+cal	74b24	m_cam_ex_track_diag_data	cam_ctrl_track_diag via 91C58+0x0a (0bec54/0becc8): 6x6 u8 (oil 741F5 x ex_tgt 741FC) exhaust tracking error band (flat 27 = 10.125 degCA). The target points 741FC fall (171 to 53), so the lookup only ever uses the last column (target >= 53) or the first; no effect while the map is flat	high
+cal	74b48	m_cam_in_track_diag_data	cam_ctrl_track_diag via 91C4A+0x0a (0bec54/0becc8): 6x6 u8 (oil 741F5 x in_tgt 74203) intake tracking error band (flat 27 = 10.125 degCA)	high
+cal	74b6c	m_cam_ovr_ramp_step_data	step1d_u8_x8 cam overrun target ramp step vs rpm (8..3)	high
+cal	74b70	m_cam_ex_slew_rate_data	8x12 u8 exhaust cam slew-rate map (rpm x load_grad: 32..204)	high
+cal	74bd0	m_cam_in_slew_rate_data	8x12 u8 intake cam slew-rate map (rpm x load_grad: 40..255)	high
+cal	74c39	m_cam_unstick_dur_data	step1d_u8_x8 cam park-unstick pulse duration vs rpm (20..30)	high
+cal	74f1d	m_cam_flush_wave_data	step1d_u8_x8 cold-oil cam flush duty waveform (230,230,230,0,0,0)	high
+cal	750c9	m_cam_dither_cycles_data	How many times the cam valve is driven on and off to free a cam that failed the tracking check, by the number of failed checks (+0xDA), 0c036a. Half period of one shake: 0x7717B. Stock 2 to 12	high
+cal	7513f	m_cam_fl_pedal_thr_data	step1d_u8_x16 full-load VVT pedal threshold vs rpm (flat 243 = 95.3%)	high
+cal	7514f	m_cam_seg_div_data	step1d_u8_x8 cam task 0x7B segment divider vs rpm (1 up to 4500, 4 above 5792)	high
+cal	75215	m_cam_ex_cool_comp_data	map1d_u8_x8 exhaust cam edge angle coolant compensation (116..128)	high
+cal	75219	m_cam_in_cool_comp_data	map1d_u8_x8 intake cam edge angle coolant compensation (118..128)	high
+cal	7521d	m_cam_ex_fl_cold_data	16-pt u8 exhaust VVT full-load cold curve (flat 144)	high
+cal	7522d	m_cam_in_fl_cold_data	16-pt u8 intake VVT full-load cold curve (117..78)	high
+cal	7523d	m_cam_ex_idle_cold_data	6x6 u8 exhaust VVT idle cold map (flat 144)	high
+cal	75261	m_cam_in_idle_cold_data	6x6 u8 intake VVT idle cold map (flat 160)	high
+cal	75285	m_cam_ex_pl_cold_data	16x12 u8 exhaust VVT part-load cold map (flat 144)	high
+cal	75345	m_cam_in_pl_cold_data	16x12 u8 intake VVT part-load cold map (173..117)	high
+cal	75405	m_cam_ex_fl_cold_alt	cam_target_calc (0aa98c): alt-runner (FD7C.3=1) exhaust full-load cold 1x16 target map (flat 144, eq 7521d)	high
+cal	75415	m_cam_in_fl_cold_alt	cam_target_calc (0aa98c): alt-runner (FD7C.3=1) intake full-load cold 1x16 target map (flat 117)	high
+cal	75425	m_cam_ex_pl_cold_alt	cam_target_calc (0aa98c): alt-runner (FD7C.3=1) exhaust part-load cold 16x12 target map (flat 144, eq 75285)	high
+cal	754e5	m_cam_in_pl_cold_alt	cam_target_calc (0aa98c): alt-runner (FD7C.3=1) intake part-load cold 16x12 target map (117..173)	high
+cal	755a5	m_cam_ex_fl_warm_data	16-pt u8 exhaust VVT full-load warm curve (160, 133@4192, 147@4800)	high
+cal	755b5	m_cam_in_fl_warm_data	16-pt u8 intake VVT full-load warm curve (93..85..128..106)	high
+cal	755c5	m_cam_ex_idle_warm_data	6x6 u8 exhaust VVT idle warm map (flat 144)	high
+cal	755e9	m_cam_in_idle_warm_data	6x6 u8 intake VVT idle warm map (flat 160)	high
+cal	7560d	m_cam_ex_pl_warm_data	16x12 u8 exhaust VVT part-load warm map (171..67..171; heavy EGR 67 at 1-2k rpm). Light load: 5 deg at 28 Nm of air, 36 deg at 46 Nm; full retard costs about 8 Nm on petrol, 3-4 on LPG, against the ECU's torque estimate (parked test 2026-12-23)	high
+cal	756cd	m_cam_in_pl_warm_data	16x12 u8 intake VVT part-load warm map (213..53; retarded at low-mid load)	high
+cal	7578d	m_cam_ex_fl_warm_alt	cam_target_calc (0aa98c): alt-runner (FD7C.3=1) exhaust full-load warm 1x16 target map (160, dip 133 @ 4192; differs in WA)	high
+cal	7579d	m_cam_in_fl_warm_alt	cam_target_calc (0aa98c): alt-runner (FD7C.3=1) intake full-load warm 1x16 target map (93..133; differs in WA)	high
+cal	757ad	m_cam_ex_pl_warm_alt	cam_target_calc (0aa98c): alt-runner (FD7C.3=1) exhaust part-load warm 16x12 target map (43 cells differ from 7560d; differs in WA)	high
+cal	7586d	m_cam_in_pl_warm_alt	cam_target_calc (0aa98c): alt-runner (FD7C.3=1) intake part-load warm 16x12 target map (172 cells differ from 756cd; differs in WA)	high
+cal	7592d	m_cam_ex_pos_pt1_k_data	cam_ctrl_mode via 91BBC+0x04 (0bd3c8): 1x6 u8 exhaust measured-angle PT1 coeff over |curr-filt| axis 741A2 [3,8,15,27,54,80] = flat 255 (255/256 ~ bypass)	high
+cal	75933	m_cam_in_pos_pt1_k_data	cam_ctrl_mode via 91BB4+0x04 (0bd3c8): 1x6 u8 intake measured-angle PT1 coeff over |curr-filt| axis 741A2 [3,8,15,27,54,80] = flat 255 (255/256 ~ bypass)	high
+cal	75939	m_cam_ex_tgt_pt1_k	cam_target_schedule (0c15e0): exhaust target PT1 coeff over error 70f02 [0,5,7,13,17,27] = [1,1,3,57,102,255]/256	high
+cal	7593f	m_cam_in_tgt_pt1_k	cam_target_schedule (0c15e0): intake target PT1 coeff over error 70f02 [0,5,7,13,17,27] = [1,1,3,57,102,255]/256	high
+cal	7594b	m_cam_park_learn_edges_data	cam_ctrl_mode via descriptor 91BAC (0bccf8/0bcf1a): 1x6 u8 required edge-sample count [8,10,20,30,40,50] vs rpm32 (741A9) to settle park end-stop learning	high
+cal	75951	m_cam_drift_min_cnt_data	cam_drift_meas via descriptor 9098C (0aa532): 1x4 u8 minimum cam-edge count [6,12,16,22] vs rpm32 (74188) before computing hold-drift speed	high
+cal	7595a	m_cam_ex_deadtime_a	cam_rpm_oil_maps (0aa748 @ 0aa79c -> 0xD64A): 8x8 u8 (rpm32 741EC x oil 741C9) exhaust hydraulic dead-time dir A (10 ms/LSB, 60..1 = 600..10 ms) for 0bd52a Smith predictor & 0bc4b0 dwell	high
+cal	7599a	m_cam_in_deadtime_a	cam_rpm_oil_maps (0aa748 @ 0aa776 -> 0xD516): 8x8 u8 (rpm32 741EC x oil 741C9) intake hydraulic dead-time dir A (10 ms/LSB, 60..1 = 600..10 ms) for 0bd52a Smith predictor & 0bc4b0 dwell	high
+cal	759da	m_cam_ex_deadtime_b	cam_rpm_oil_maps (0aa748 @ 0aa7ac -> 0xD64B): 8x8 u8 (rpm32 741EC x oil 741C9) exhaust hydraulic dead-time dir B (10 ms/LSB, 60..1 = 600..10 ms) for 0bd52a Smith predictor & 0bc4b0 dwell	high
+cal	75a1a	m_cam_in_deadtime_b	cam_rpm_oil_maps (0aa748 @ 0aa786 -> 0xD517): 8x8 u8 (rpm32 741EC x oil 741C9) intake hydraulic dead-time dir B (10 ms/LSB, 60..1 = 600..10 ms) for 0bd52a Smith predictor & 0bc4b0 dwell	high
+cal	75a5a	m_cam_start_en_delay	cam_start_init (0bc1e8 @ 0bc208 -> 0xF666): 6x6 u8 (ECT 7415E x oil 74165) post-start VVT enable delay (100 ms/LSB, 50..10 = 5.0..1.0 s)	high
+cal	75b3e	m_cam_ex_adapt_dwell_fac	cam_adapt (0bc4b0 @ 0bc654): 1x4 u8 exhaust dwell-window scale [77,102,179,255] (30%..100%) vs |err| (70F09=[13,27,60,80]) multiplied onto 91B84 -> [+0x90]	high
+cal	75b42	m_cam_in_adapt_dwell_fac	cam_adapt (0bc4b0 @ 0bc62a): 1x4 u8 intake dwell-window scale [77,102,179,255] (30%..100%) vs |err| (70F0E=[13,27,80,107]) multiplied onto 91B84 -> [+0x90]	high
+cal	75b46	m_cam_catheat_scale_data	map2d_u8_x16y16 cam cat-heat part-load offset scale (all 0)	high
+cal	75b6a	m_cam_ex_blend_idle_data	8x8 u8 exhaust idle cold/warm blend (+0x80: 160<=50 C, 144@70 C, 128>=80 C)	high
+cal	75baa	m_cam_in_blend_idle_data	8x8 u8 intake idle cold/warm blend (+0x80: 160<=50 C, 144@70 C, 128>=80 C)	high
+cal	75bea	m_cam_ex_blend_pl_data	8x8 u8 exhaust part-load cold/warm blend (+0x80: 160<=50 C, 144@70 C, 128>=80 C)	high
+cal	75c2a	m_cam_in_blend_pl_data	8x8 u8 intake part-load cold/warm blend (+0x80: 160<=50 C, 144@70 C, 128>=80 C)	high
+cal	75c6a	m_cam_ex_ctrl_oil_fac_data	cam_pos_ctrl via 91bfc+0x16: 1x6 oil-temp gain factor [152,141,134,128,128,128] on axis 741c2	high
+cal	75c70	m_cam_in_ctrl_oil_fac_data	cam_pos_ctrl via 91bce+0x16: 1x6 oil-temp gain factor [152,141,134,128,128,128] on axis 741c2	high
+cal	75d60	m_cam_slew_cool_fac_data	map1d_u8_x8 cam slew-rate coolant scale (26@-30 C .. 255@>=17 C)	high
+cal	75e91	m_cam_ex_slew_oil_fac_data	map1d_u8_x8 exhaust cam slew-rate oil-temp scale (34@-20 C .. 255@>=90 C)	high
+cal	75e97	m_cam_in_slew_oil_fac_data	map1d_u8_x8 intake cam slew-rate oil-temp scale (34@-20 C .. 255@>=90 C)	high
+cal	75e9d	m_cam_diag_temp_fac_data	map1d_u8_x8 cam park-dwell oil-temp scale (all 255)	high
+cal	76de4	m_cam_ex_adapt_rate_cnt_data	cam_adapt via 91B7C+0x04 (0bc8a8): 1x5 u8 exhaust hold-duty step sample-count threshold [15,7,3,7,15] vs err+160 (746C4=[147,154,160,166,173]) compared against [+0xa2]	high
+cal	76de9	m_cam_in_adapt_rate_cnt_data	cam_adapt via 91B74+0x04 (0bc8a8): 1x5 u8 intake hold-duty step sample-count threshold [15,7,3,7,15] vs err+160 (746C4=[147,154,160,166,173]) compared against [+0xa2]	high
+cal	7706f	m_cam_diag_rpm_max	cam_diag_temp_limits (0bf636): 1x4 max rpm/32 vs oil 7418d [188,188,188,188] = 6016 rpm	high
+cal	770f1	m_cam_diag_rpm_min	cam_diag_temp_limits (0bf636): 1x4 min rpm/32 vs oil 7418d [23,23,23,39] = 736..1248 rpm	high
+cal	7717b	m_cam_dither_per_data	map2d_u8_x8y8 cam solenoid dither period (rpm x oil temp)	high
+cal	7723a	m_cam_ex_park_duty_ofs_data	cam_pos_ctrl via 91bfc+0x2a: 4x4 sol_temp x ubatt exhaust park-seat duty offset (32..16)	high
+cal	7724a	m_cam_in_park_duty_ofs_data	cam_pos_ctrl via 91bce+0x2a: 4x4 sol_temp x ubatt intake park-seat duty offset (flat 0)	high
+cal	7725a	m_cam_ex_ctrl_pos_hi_data	cam_pos_ctrl via 91bfc+0x0e: 8x6 err x rpm32 exhaust pos-err upper duty/step map (0..116)	high
+cal	7728a	m_cam_in_ctrl_pos_hi_data	cam_pos_ctrl via 91bce+0x0e: 8x6 err x rpm32 intake pos-err upper duty/step map (0..166)	high
+cal	772ba	m_cam_ex_ctrl_pos_lo_data	cam_pos_ctrl via 91bfc+0x12: 8x6 err x rpm32 exhaust pos-err base duty/step map (0..58)	high
+cal	772ea	m_cam_in_ctrl_pos_lo_data	cam_pos_ctrl via 91bce+0x12: 8x6 err x rpm32 intake pos-err base duty/step map (0..83)	high
+cal	7731a	m_cam_ex_ctrl_neg_hi_data	cam_pos_ctrl via 91bfc+0x06: 8x6 err x rpm32 exhaust neg-err upper duty/step map (0..192)	high
+cal	7734a	m_cam_in_ctrl_neg_hi_data	cam_pos_ctrl via 91bce+0x06: 8x6 err x rpm32 intake neg-err upper duty/step map (0..132)	high
+cal	7737a	m_cam_ex_ctrl_neg_lo_data	cam_pos_ctrl via 91bfc+0x0a: 8x6 err x rpm32 exhaust neg-err base duty/step map (0..96)	high
+cal	773aa	m_cam_in_ctrl_neg_lo_data	cam_pos_ctrl via 91bce+0x0a: 8x6 err x rpm32 intake neg-err base duty/step map (0..66)	high
+cal	7779a	m_cam_ex_park_oil_ofs	cam_park_target (0be5d2) and 91bfc+0x1a: 1x8 exhaust park offset vs oil 741c9 (flat 0)	high
+cal	777a2	m_cam_in_park_oil_ofs	cam_park_target (0be5d2) and 91bce+0x1a: 1x8 intake park offset vs oil 741c9 (flat 0)	high
+cal	77baa	m_cam_ex_hold_cnt_min_data	cam_pos_ctrl via 91bfc+0x26: 4x8 rpm32 x oil exhaust hold count threshold (flat 1)	high
+cal	77bca	m_cam_in_hold_cnt_min_data	cam_pos_ctrl via 91bce+0x26: 4x8 rpm32 x oil intake hold count threshold (flat 1)	high
+cal	780f4	m_cam_oil_temp_max_data	cam_ctrl_state via descriptor 91B6C (0bc308/0bc428): 1x6 u8 max oil temperature limit vs rpm32 (74157) = flat 200 (160 C; re-enable below limit - 703C2 = 157 C)	high
+cal	78150	m_cam_ex_track_err_int_lim	cam_ctrl_track_diag (0beaf2 @ 0bee26/0beed6): 1x6 u16 EXHAUST tracking error-integral limit [19531,9766,6510,6510,6510,13021] = [30,15,10,10,10,20] degCA*s vs oil 741F5 ([-20,-10,0,15,115,130] C)	high
+cal	7815c	m_cam_in_track_err_int_lim	cam_ctrl_track_diag (0beaf2 @ 0becee/0bed76): 1x6 u16 INTAKE tracking error-integral limit [19531,9766,6510,6510,6510,13021] = [30,15,10,10,10,20] degCA*s vs oil 741F5 ([-20,-10,0,15,115,130] C)	high
+cal	7825a	m_cam_park_dwell_lim_data	step1d_u16_x8 cam park-dwell timer threshold vs rpm (250..300)	high
+cal	78322	m_cam_drift_hold_step_data	cam_drift_meas via descriptor 90984 (0aa5f2): 1x6 u16 hold-duty step [0,164,328,655,983,1311] (0..2.00% Q16 duty) vs drift speed (7419B=[0,8,13,21,32,53])	high
+cal	78640	m_cam_catheat_in_idle	cam_catheat_ofs_init (0c0e54): 1x8 u16 intake idle cat-heat offset+160 (flat 160 => 0)	high
+cal	78650	m_cam_catheat_ex_idle	cam_catheat_ofs_init (0c0e54): 1x8 u16 exhaust idle cat-heat offset+160 (flat 160 => 0)	high
+cal	78660	m_cam_catheat_in_pl	cam_catheat_ofs_init (0c0e54): 1x8 u16 intake part-load cat-heat offset+160 (flat 160 => 0)	high
+cal	78670	m_cam_catheat_ex_pl	cam_catheat_ofs_init (0c0e54): 1x8 u16 exhaust part-load cat-heat offset+160 (flat 160 => 0)	high
+cal	78910	m_cam_learn_samples_data	Minimum number of samples for learning, and passes near the park position before the tracking check is judged; by rpm and oil temperature	high
+cal	7c83c	m_cam_pwm_freq_hz	cam_pwm_init/tables_upd (0c0000/0c0924): 1x4 u16 primary solenoid PWM freq (flat 250 Hz)	high
+cal	7c844	m_cam_pwm_freq_alt_hz	cam_pwm_init/tables_upd (0c0000/0c0924): 1x4 u16 alternate solenoid PWM freq (flat 300 Hz)	high
+cal	7d300	m_cam_ex_tau_b_data	cam_pos_ctrl via 91BFC+0x22 (0bdb82, lib_split2d_u16 0a3296): 8x8 u16 (mappack shows 8x16 u8) rpm32(741B0) x oil(741B9) exhaust hydraulic time-const/inv-slew dir B (810..50) for FF (0a4a12) & Smith predictor (0a4504)	high
+cal	7d380	m_cam_in_tau_b_data	cam_pos_ctrl via 91BCE+0x22 (0bdb82, lib_split2d_u16 0a3296): 8x8 u16 (mappack shows 8x16 u8) rpm32(741B0) x oil(741B9) intake hydraulic time-const/inv-slew dir B (1024..60) for FF (0a4a12) & Smith predictor (0a4504)	high
+cal	7d400	m_cam_ex_tau_a_data	cam_pos_ctrl via 91BFC+0x1e (0bdb66, lib_split2d_u16 0a3296): 8x8 u16 (mappack shows 8x16 u8) rpm32(741B0) x oil(741B9) exhaust hydraulic time-const/inv-slew dir A (1600..51) for FF (0a4a12) & Smith predictor (0a4504)	high
+cal	7d480	m_cam_in_tau_a_data	cam_pos_ctrl via 91BCE+0x1e (0bdb66, lib_split2d_u16 0a3296): 8x8 u16 (mappack shows 8x16 u8) rpm32(741B0) x oil(741B9) intake hydraulic time-const/inv-slew dir A (903..56) for FF (0a4a12) & Smith predictor (0a4504)	high
+prog	91b74	d_cam_in_adapt_blk	cam_adapt (0bc4b0) intake parameter block: 70104, 70115, ptr 76de9 (page 1d)	high
+prog	91b7c	d_cam_ex_adapt_blk	cam_adapt (0bc4b0) exhaust parameter block: 70103, 70114, ptr 76de4 (page 1d)	high
+prog	91bb4	d_cam_in_mode_blk	cam_ctrl_mode (0bcb90) intake parameter block: 70104, 7010d, ptr 75933 (page 1d)	high
+prog	91bbc	d_cam_ex_mode_blk	cam_ctrl_mode (0bcb90) exhaust parameter block: 70103, 7010c, ptr 7592d (page 1d)	high
+prog	91bce	d_cam_in_ctrl_blk	cam_pos_ctrl (0bd52a) intake 46B parameter block: 70104, 70115, 70113, ptrs 7734a/773aa/7728a/772ea/75c70/777a2/7d480/7d380/77bca/7724a	high
+prog	91bfc	d_cam_ex_ctrl_blk	cam_pos_ctrl (0bd52a) exhaust 46B parameter block: 70103, 70114, 70112, ptrs 7731a/7737a/7725a/772ba/75c6a/7779a/7d400/7d300/77baa/7723a	high
+prog	91c4a	d_cam_in_diag_blk	cam_ctrl_track_diag (0beaf2) intake 14B parameter block: 70104, 700e6, 70119, 706ea, 70115, ptr 74b48 (page 1d)	high
+prog	91c58	d_cam_ex_diag_blk	cam_ctrl_track_diag (0beaf2) exhaust 14B parameter block: 70103, 700e5, 70118, 706e8, 70114, ptr 74b24 (page 1d)	high
+prog	91c8e	d_cam_in_pwm_blk	cam_pwm_output (0c02a2) intake 10B parameter block: 70104, 70115, 701e0(0), 701dc(230), 709e8(0)	high
+prog	91c98	d_cam_ex_pwm_blk	cam_pwm_output (0c02a2) exhaust 10B parameter block: 70103, 70114, 701df(230), 701db(0), 709e7(0)	high
+ram	0d534	v_cam_in_pos_ve	Confirmed intake phaser (0d504+0x30 = 0d40c+0x128); written directly in cam_ctrl_mode (0bcb90 @ 0bcfce/0bd164/0bd396) as copy of D41E and init to 70104=216 in 0bca82 @ 0bcb0a; read by air_ve_vvt_vis_interp (0c5e78)	high
+ram	0d668	v_cam_ex_pos_ve	Confirmed exhaust phaser (0d638+0x30 = 0d540+0x128); written directly in cam_ctrl_mode (0bcb90 @ 0bcfce/0bd164/0bd396) as copy of D552 and init to 70103=171 in 0bca82 @ 0bcb0a; read by air_ve_vvt_vis_interp (0c5e78)	high
+ram	0d538	v_cam_in_tgt_alt	intake cam target byte computed by cam_target_calc (0aa98c) when FD7C.3=1 (alt intake runner maps 7586d/754e5/7579d/75415); consumed by 0c15e0 @ 0c1742	high
+ram	0d66c	v_cam_ex_tgt_alt	exhaust cam target byte computed by cam_target_calc (0aa98c) when FD7C.3=1 (alt intake runner maps 757ad/75425/7578d/75405); consumed by 0c15e0 @ 0c1752	high
+ram	0d67c	v_cam_seg_dt	time per cam_task_seg (0c0c40) execution: 0x00394044 * c968 / v_rpm = 4*60/rpm in 15633-tick/s units (16 us/LSB, 4x rev period)	high
+ram	0d67e	v_cam_load_grad	signed air-charge gradient computed in 0c0ec2 (scaled by 0x7a2 or 0xf44 / D67C) used as Y-axis of slew-rate maps 74bd0/74b70	high
+ram	0d52a	v_cam_in_slew_adv	intake cam Q8.8 advance slew step per segment (smaller angle) computed in 0c0ec2 @ 0c13e0	high
+ram	0d52c	v_cam_in_slew_ret	intake cam Q8.8 retard slew step per segment (larger angle) computed in 0c0ec2 @ 0c13fc	high
+ram	0d65e	v_cam_ex_slew_ret	exhaust cam Q8.8 retard slew step per segment (smaller inverted angle) computed in 0c0ec2 @ 0c14ba	high
+ram	0d660	v_cam_ex_slew_adv	exhaust cam Q8.8 advance/park slew step per segment (larger inverted angle) computed in 0c0ec2 @ 0c149e	high

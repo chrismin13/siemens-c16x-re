@@ -1,0 +1,58 @@
+# kind addr name comment confidence file: rows that are not proven yet (2026-12-24)
+cal	70344	c_pump_prime_cnt_max	Fuel pump prime with a factory-new ECU: total number of extra prime seconds allowed over its life (counter 0xCBD5). Stock 200. dormant here: only counts while the ECU is still marked new (FD6C.15 or boot byte 0x3D00 = 0xFF). Reader fuel_pump_prime_end_cb 0d4e5c ; inferred: that a used ECU never has boot byte 0x3D00 = 0xFF; the byte was not read from this car	med	37_fuel_ignition.tsv
+cal	70554	c_o2_up_rich_cnt_min	Number of lean-to-rich switches of the front O2 sensor in closed loop before the ECU sets its 'has switched often enough' bit (0xF4C8 bit 6). 5. lam_o2_up_signal (0d8b66); unknown: what the bit is for; no reader of it was found in the program, logging 0xF4C8 with a tester would show when it changes	med	39_exhaust_side.tsv
+cal	705d0	c_fuel_lvl_low_flag	Petrol level below which the "tank nearly empty" flag FD5E.15 would be set, so that misfire and mixture faults can be put down to an empty tank (3277). Dormant here: 0b7a94 only sets the flag if fault P0460 (record 0x277E) is enabled, and all its enable flags are 0; inferred: the level unit is X/655.36 litres (so 5 L), from round litre numbers in the tank tables	med	40_air_throttle_sensors.tsv
+cal	705d4	c_pump_prime_fuel_min	Petrol level needed for the extra pump run at key-on (328; 0d4e5c wants D340 at or above it), so the pump is not run dry. The same number is used as the level while the CAN level is missing for 1 s, not yet known, or fault P0460 is active, so the extra run is still allowed then (0b7a94); inferred: the unit is X/655.36 litres (so 0.5 L)	med	40_air_throttle_sensors.tsv
+cal	71994	m_wf_resume_decay	wall-film resume extra decays by this per injection (rpm) (notes/19)	med	20_notes_harvest.tsv
+cal	719a4	m_wf_skip_climb	wall-film skip factor climbs back by this per further skip (step map over rpm) (notes/19)	med	20_notes_harvest.tsv
+cal	71e34	m_start_fuel_base	start fuel 0xE6F0 = map(rpm, coolant) x start factor (notes/13)	med	20_notes_harvest.tsv
+cal	73419	m_fuel_base_ve	base fuel map (rpm x load) multiplying load * 0x707BA (notes/05 fuel_base_quantity)	low	20_notes_harvest.tsv
+cal	734d9	m_start_baro_corr	barometric altitude correction for start fuel (baro x coolant) (notes/18_simtec_lineage)	med	20_notes_harvest.tsv
+cal	73545	m_start_decay_a	start fuel decay vs segment count 0xE738 (notes/13; Z16XER cells 0 -> 77..86, notes/14)	med	20_notes_harvest.tsv
+cal	73575	m_start_decay_b	cranking decay map (segment count x coolant) (notes/18_simtec_lineage, notes/13)	med	20_notes_harvest.tsv
+cal	736db	m_fuel_fullload_enrich	full-load enrichment (pedal >= 95.3 %, coolant >= 75 C; +12..25 %) (notes/17)	med	20_notes_harvest.tsv
+cal	78040	m_warmup_temp_a_data	8x8 u8 vs two temperatures (70EA5 x 70E79), read by 0cf418; reduced in Euro 5 XA58301A	low	14_cal.tsv
+func	0aacd2	fuel_start_adapt_load	loads the three learned start factors 0xC1DE..E0 from 0x701A3..A5 image	med	22_fuel_transient.tsv
+func	0ab298	fuel_start_adapt_lowbatt	aborts start adaptation on repeated low battery voltage	med	22_fuel_transient.tsv
+func	0b67f2	fuel_cons_integrate	10 ms: fuel used from injector open time x flow(baro - MAP) x trim	med	22_fuel_transient.tsv
+func	0c34a0	lam_fc_clear_flag	eng_state_machine hook: clear 0xFD52.5 when 0xFD60.0 is clear	med	28_lambda_ctrl.tsv
+func	0d5380	fuel_pump_changed	after every pump on/off: restarts the on-time counter 0xCBD7 (10 ms timer 0xF5F4) when on, clears 0xCD50/0xCD27 and 0xFD78.2	med	11_tq.tsv
+func	0d53d8	fuel_pump_on_count	task 0x08: 0xCBD7++ (10 ms, up to 100) after pump on while 0xCD27 = 0, else sets 0xFD78.2 and stops; 0xFD78.2 is read by 0c6b3a	med	11_tq.tsv
+func	0d5d02	fuel_seg_task_16	task 0x16 (segment Q1): fuel_ae_wallfilm_seg (0d655a), 0c9210(0xE33C), counts down cold-start FC-offset hold 0xE73E (not in fuel cut), injector-time counter 0xE6E4:E6E6 every 2nd segment, drv_clutch_soft_detect	med	12_0d6.tsv
+func	0d688e	fuel_inj_angle_calc	end-of-injection angle 0xCD22 from rpm x (quantity + dead time), cam and coolant offsets	med	22_fuel_transient.tsv
+func	0d787a	lam_ofs_filter	PT1 filter 0xF4AA toward 0xF4B4 with coeff 0x70536 (55706 = 0.85)	med	28_lambda_ctrl.tsv
+func	0d7890	lam_ofs_init	start init: 0xF4B6 = map 0x73169(0xF5CC) (axis 0x70A64); 0xF4B4 = 0xF4AA	med	28_lambda_ctrl.tsv
+func	0da580	lam_adapt_reset	unreferenced reset helper: clears 0xF470..0xF47A, 0xCB4A, 0xFD80.9, 0xF5CC, 0xF4AA, 0xF4B2, 0xF4B4	med	28_lambda_ctrl.tsv
+map	73575	m_start_decay_b	Start: same as m_start_decay_a but falling much less, for an ECU that is still marked factory-new (empty fuel system). Used with FD6C.15 or boot byte 0x3D00 = 0xFF. Reader fuel_inj_quantity_calc 0d5f32 ; unknown: nothing was found that sets FD6C.15; a tester routine could	med	37_fuel_ignition.tsv
+map	7c832	m_fuel_cons_flow	Fuel-used counter: how much petrol an open injector passes, by manifold vacuum (outside pressure minus manifold pressure, 0xE6FE, axis 0 to 100 kPa). The curve rises 12 % from no vacuum to full vacuum. Stock 8171 to 9184. Only for the consumption figure, it does not change the injection. Used as open time x value x trim / 187 in fuel_cons_integrate 0b67f2 ; inferred: the rise fits an injector fed at about 3.8 bar above outside air ; unknown: the absolute flow unit; a measured tank-to-tank consumption against 0xD1DA would settle it	med	37_fuel_ignition.tsv
+map	912c8	m_fuel_lvl_slosh_thr	How far the momentary petrol level may be from the smoothed one before the fuel counts as slopping (FD46.15), by level. All 512. Dormant here: the flag is only used by the P0460 check of a sender wired to the engine ECU (0db852), and this car gets the level by CAN. Data 0x7C85C, read in 0b7a94; inferred: the unit is X/655.36 litres (so 0.8 L)	med	40_air_throttle_sensors.tsv
+map	927c6	m_warmup_weight_crank	2D u8 8x8 (coolant x start coolant): 0xCBE4 start fuel factor (146 cold .. 0 hot)	low	12_0d6.tsv
+ram	0c1cc	v_start_enrich_fac	start enrichment factor in use (0x80 = 1.0)	med	05_0aa.tsv
+ram	0c1d7	v_start_adapt_warm	learned start factor coolant > 25 C	med	05_0aa.tsv
+ram	0c1d8	v_start_adapt_mild	learned start factor 0..25 C	med	05_0aa.tsv
+ram	0c1d9	v_start_adapt_cold	learned start factor < 0 C	med	05_0aa.tsv
+ram	0caf7	v_lam_mon_peak_f5cc	NVM-saved peak of 0xF5CC from lam_mon_peak_save	med	10_0c9.tsv
+ram	0caf9	v_lam_mon_peak_f5a2	NVM-saved peak of 0xF5A2 (lam_mon_counters_save)	med	10_0c9.tsv
+ram	0cafa	v_lam_mon_peak_f5a3	NVM-saved peak of 0xF5A3 (lam_mon_counters_save)	med	10_0c9.tsv
+ram	0cafb	v_lam_mon_peak_f58a	NVM-saved peak of 0xF58A (lam_mon_counters_save)	med	10_0c9.tsv
+ram	0cafc	v_lam_mon_peak_f58b	NVM-saved peak of 0xF58B (lam_mon_counters_save)	med	10_0c9.tsv
+ram	0cbd3	v_pump_prime_left	extra prime seconds still allowed this start (cal 0x7030A - 3 = 7)	med	18_loads.tsv
+ram	0cbd5	v_pump_prime_cnt	lifetime count of extra prime seconds used (saved at adaptive +0x116; 44 on this car)	med	18_loads.tsv
+ram	0cbd7	v_pump_on_10ms	10 ms ticks from switching the fuel pump on to the first event of the output driver chip (0xCD27), at most 100; 45 to 52 seen on this car. Then FD78.2 is set, which 0c6b3a waits for ; unknown: which output of the driver chip gives the event	med	37_fuel_ignition.tsv
+ram	0cbe5	v_start_coolant_ase	coolant at run-up (axis of after-start decay map)	med	12_0d6.tsv
+ram	0cbf6	v_lam_div10	10-pass divider for the O2 monitors (9..0)	med	12_0d6.tsv
+ram	0d1da	v_fuel_total	Petrol used since the counter started, 32 bits (0xD1DA low, 0xD1DC high); held at 0 for the first 3 s after ignition on. The high word is sent on CAN. Counts the injectors only, so nothing on LPG ; unknown: the size of one count; a measured amount of petrol would settle it	med	37_fuel_ignition.tsv
+ram	0d1de	v_fuel_total_div256	The petrol used per pass / 256, added up, 32 bits (0xD1DE low, 0xD1E0 high). Written in 0b67f2; no direct reader found ; unknown: whether something reads it through a pointer	med	37_fuel_ignition.tsv
+ram	0d1e2	v_fuel_avg	Petrol used per 10 ms, averaged over 0x701B6 (20) passes, 32 bits. Written in 0b67f2; no direct reader found ; unknown: whether something reads it through a pointer	med	37_fuel_ignition.tsv
+ram	0d33a	v_fuel_level_raw2	fuel level ADC 0xCEDA * 2	med	07_0b7.tsv
+ram	0d33e	v_fuel_level_inst	instantaneous fuel level from tank map	med	07_0b7.tsv
+ram	0d340	v_fuel_level_f	filtered fuel level (cal 0x705CE), read by fuel_pump_prime_end_cb 0d4e5c	med	07_0b7.tsv
+ram	0e6f0	v_start_inj_qty	cranking fuel quantity (0d5f32 start branch)	med	12_0d6.tsv
+ram	0e74e	v_lam_w	CORRECTS v_lam_fa_ratio_w in 06_0b2.tsv: lambda (air/fuel relative), 1024 = 1.0: computed as base fuel / actual fuel	med	23_spark_path.tsv
+ram	0f5ec	v_lam_obj_ptr	pointer to the lambda object (0xF460)	med	12_0d6.tsv
+ram	0f6c4	v_film_skip_loss	film taken from a cylinder on its first skipped injection = base fuel x v_film_skip_fac (0d655a; 0 during torque interventions) (2026-12-19, notes/19_inj_ign_outputs.md)	med	03_099.tsv
+ram	0f6c6	v_film_resume_add	film added on the first injection after skips = base fuel x v_film_resume_fac (0d655a) (2026-12-19, notes/19_inj_ign_outputs.md)	med	03_099.tsv
+ram	0f6c8	v_film_skip_step	per further skipped injection: film state += this (step map 0x719A4 over rpm: 35 up to 2500 rpm, 48, 67) (2026-12-19, notes/19_inj_ign_outputs.md)	med	03_099.tsv
+ram	0f6ca	v_film_decay_step	per injection after resuming: film extra -= this (step map 0x71994 over rpm: 6 up to 1800 rpm, 12, 17) (2026-12-19, notes/19_inj_ign_outputs.md)	med	03_099.tsv
+ram	0f6cc	v_film_resume_ofs	added to the first injection after a skip (no writer found by direct address; probably 0 or block-written) (2026-12-19, notes/19_inj_ign_outputs.md)	med	03_099.tsv
+ram	0f6d6	v_film_state	4 words F6D6/F6D8/F6DA/F6DC: per-injector wall-film state for skipped injections (<= 0 while skipping, decays back to 0; extra fuel > 0 after resuming) (2026-12-19, notes/19_inj_ign_outputs.md)	med	03_099.tsv

@@ -1,0 +1,11 @@
+c_obd_load_scale	count	X*256	0cdd4e: PID 04 = 255 (100 %) when air charge = X*256
+c_obd_dc_start_dly	s	X*0.1	100 ms soft timer 0xF654 (0c8e44)
+c_can_lostcomm_delay	s	X*0.1	100 ms soft timer 0xF642 (0addaa, 0b2274)
+c_fuel_lvl_f_hi	%	X*100/65536	filtered petrol level 0xD340 (0db852)
+c_fuel_lvl_f_lo	%	X*100/65536	filtered petrol level 0xD340 (0db852)
+c_o2_rel_rear_air	g	X/32	air flow 1/32 kg/h * 0x71C>>16 summed every 100 ms (0c48ba)
+c_o2_rel_rear_fc	g	X/32	air flow 1/32 kg/h * 0x71C>>16 summed every 100 ms (0c48ba)
+c_o2_rel_front_air	g	X/32	air flow 1/32 kg/h * 0x71C>>16 summed every 100 ms (0c48ba)
+c_o2_rel_front_fc	g	X/32	air flow 1/32 kg/h * 0x71C>>16 summed every 100 ms (0c48ba)
+c_flt_count_stable	s	X*0.1	100 ms task 0x49 (0b76d4)
+c_tq_prelimit_fault_passes	s	X*0.04	0d104e runs every 40 ms (0ce720)

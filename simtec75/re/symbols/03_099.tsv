@@ -1,0 +1,67 @@
+kind	addr	name	comment	confidence
+func	09979a	can_hw_stop	CAN1 (0xEF00): XP0IC.IE off, CSR.INIT=1 (offline), F7EE=0 (last function of the CAN1 driver module)	high
+func	0997ca	can_memcpy_thunk	thunk into can_memcpy_loop (byte copy R12<-R13, R14 bytes)	high
+func	0997d0	can_memcpy_loop	byte copy loop dst R12, src R13, count R14 (entry at 0x997CC is the jump)	high
+func	099a4c	sys_pair16_write	store word R14 at [R12] and check word R14-0x6393 at [R13]	high
+func	099a56	sys_pair16_check	PSW.USR0 = 1 when [R12] != [R13]+0x6393 (corrupt pair)	high
+func	099a6a	sys_pair8_write	store byte at [R12] and check byte (+0x6D) at [R13]	high
+func	099a76	sys_pair8_check	PSW.USR0 = 1 when byte [R12] != [R13]-0x6D	high
+func	099b5c	sys_rstcnt_clear_all	clears the three reset-counter pairs (0xE7E1, 0xE7E4, 0xE7E2)	high
+func	09a35c	sys_xor8	XOR of 8 bytes at R12 (frame check byte of the watchdog-module frame)	high
+func	09a3a6	sys_wdm_errcnt_inc	error counter [R12] += R13 while < R14; at the limit sys_wdm_error_reset(R15)	high
+func	09a3c6	sys_wdm_errcnt_dec	error counter [R12] -1 (to 0)	high
+func	09ace2	sys_sum32_words	adds R14 words from far R13:R12 into the 32-bit sum at [R15]	high
+func	09ad0e	sys_crc_check_a	idle-hook incremental CRC-16/ARC: 3 jobs with state in 0xF3B0: boot-block record 0x003EE4 (page 0, 10 B/step, bits 11-14), program record 0x90010 (40 B/step, bits 5-9), calibration record 0x73EE0 (10 B/step, bits 0-4; 'OK' marker 0x73EFE)	high
+func	09b032	sys_crc_check_b	CRC-16/ARC step: R14 bytes from far pointer [R12] with CRC [R13] (table 0x93722); advances pointer	high
+func	09b0d8	knk_window_off	CC12IC = 0, CC12 mode 0, P2.12 driven low	high
+func	09bbba	can2_hw_init	CAN2 at 0xEE00: CSR 0x074B, BTR 0x2701 (500 kbit/s), masks; 15 message objects from table 0x9347C (MCR 0x5599 rx / 0x55A5 tx)	high
+func	09bcc8	can2_hw_offline	CAN2 CSR.INIT = 1	high
+func	09bf4e	can2_msgstate_clear	clears message states 0xCC58[7] and 0xFBE4	high
+func	09bf64	can2_memcpy_thunk	thunk into can2_memcpy_loop	high
+func	09bf6a	can2_memcpy_loop	byte copy loop (entry 0x9BF66)	high
+func	09c326	lib_inc_sat_u8	byte [R12] += 1 while < 0xFF	high
+func	09c354	can2_memcpy_b	GAP function: byte copy R12 <- R13, R14 bytes	high
+func	09c362	can2_buf_reset_entry	calls can2_buf_reset	high
+func	09c368	ccp_cro_rx_ind	GAP function (CAN2 rx callback): CCP CRO -> 0xF9D0[8], DLC 0xF9D8, FD92.2, raise event 11 (ccp_event_task)	high
+func	09ca8e	cam_isr_cc14	ISR CC14 (P2.14 exhaust cam, both edges): edge time F746 = CC14-CC15 (+T1 ext F74A/F74C), tooth no. 0xCD42, level FD8E.6, FD8E.5, raises event 5 (exhaust cam phase tasks 0x7D/0x7F)	high
+func	09cb2c	crk_isr_angle	ISR CC24 (T7 tooth-counter compare, bank 0xF2C4): resumable state machine (R4 = state address, JMPI [R4]); sync search -> gap check -> cam-phase decision -> table-driven angle actions (table 0x93558/0x93584: tooth,handler pairs over 120 tooth positions = 720 degCA); gap test = tooth period ratio, raises event bits 8/9/10/14, advances v_seg_cyl (0xCD43 -> 0xE000, next-cylinder table 0x93552) at each segment	high
+func	09d7e4	crk_ang_cycle_end_120	angle action at tooth 120: T0 = T7 = 0, table pointer back to 0x93558 (720 degCA cycle)	high
+func	09da62	crk_ang_t5_period	angle action at teeth 24/54/84/114: 32-bit T5 timestamp (F740/F742, overflow F782) -> F788 = 180 degCA period in T5 ticks (1.333 us), 0xFFFF if > 16 bit	high
+func	09dde4	crk_trap60_reset	TRAP #0x60 (crank bank): angle ISR resume address R4 = 0xCB34 (sync search) or 0xD3C8 (cam-only sync) when FD8E.2; used by crk_capture_init	high
+func	09f8ae	inj_trap68_reset	TRAP #0x68 (injection bank): RL3=RH3=RL4=RH4=0x0E (all four injector state machines idle); sync loss and diag injector control; sync loss is detected in crk_sync_mgr	high
+func	09fde6	ign_isr_cc4_bogus	BOGUS function start (mid-instruction inside ign_isr_cc4 state 0x0A at 0x9FDE2); delete	high
+func	09ffda	ign_isr_epilogue	shared epilogue of the coil ISRs (pop MDL/MDH/MDC/CP, RETI); not a function	high
+func	09ffe4	sys_isr_t1_ovf	ISR T1 overflow: 0xF956 += 1 (high word of the 32-bit T1 timestamp, 5.333 us ticks)	high
+func	09ffea	sys_isr_t8_ovf	ISR T8 overflow: 0xF958 += 1	high
+func	0a15c2	ign_isr_cc27_spark	GAP function: ISR CC27 (T1 compare): pops the sorted spark-time queue (index 0xCD32, times 0xF6FC, ids 0xF704 -> table 0x936C2), ends that coil's dwell (P2.x low = spark), state 10, re-arms CC27 for the next spark	high
+func	0a1668	ign_trap69_reset	TRAP #0x69 (ignition bank): 0xCD2A..0xCD2D = 0x14 (all coil state machines idle); sync loss	high
+func	0a1ac8	sys_tick_isr	ISR CC26 (vector 0x3A, bank 0xF32A), the 1 ms base tick: CC26 += 187/188 T8 ticks (187.25 avg = 0.9987 ms at 24 MHz); segment-averages ADC ch12 via lin. table F69A; ch13 sum; /5 -> fd96.13 5 ms scheduler tick; KL15 debounce (ch14 > 0xF8 on / < 0xA5 off, 10 ms); 8-sample ch14 average F71A; ADC liveness (channel nibble of 0xF9AE): 200 ms without a new scan -> reason 0x10 to 0xE7FC/0xE7FE + forced watchdog reset; restarts ADC auto-scan 15..0 (ADCON 0x2AF); state machine on 0xCD18 (table 0x936E2); state handlers at 0xA1C86-0xA1D9A	high
+func	0a1dca	io_isr_cc23_rpm_out	ISR CC23 (T7 tooth compare): toggles P8.7 every 15 teeth (CC23 += 15 mod 120): square-wave engine-speed output, 2 periods per revolution (tach/TD signal), started at sync on tooth 31/91	high
+func	09ddfa	io_adc_inject_isr	ISR ADC channel injection (vector 0x29): serves queued injected conversions (request bits 0xF9CC, channel table 0x935B0, result to 0xF9A2+2n), restarts the 1 ms auto-scan; used by the knock window (bit 15)	high
+ram	0f744	v_tooth_period_x120	180 degCA segment period in T5 ticks (1.333 us) = tooth period x 120 in T1 ticks; rpm = 22.5e6/F744 (rpm/32 = 703125/F744); copied from F788 at every segment (crk_ang_segment); first segment after sync = tooth period x 30 << 2; 0xFFFF = stopped / out of range (< 343 rpm)	high
+ram	0f788	v_seg_period_t5	180 degCA period from 32-bit GPT2 T5 time stamps taken at teeth 24/54/84/114 (crk_ang_t5_period); 0xFFFF if > 16 bit; source of F744	high
+ram	0f730	v_seg_time_t1	32-bit (F730 low, F732 high) 180 degCA segment time in T1 ticks (5.333 us), measured at teeth 2/32/62/92; v_rpm 0xE15A = 5625000 / F730 (0c7c20); 0xFFFFFFFF = stopped	high
+ram	0f734	v_seg_stamp_t1	32-bit T1 time stamp of the last segment tooth (F734 low, F736 high, with overflow word 0xF956)	high
+ram	0f740	v_seg_stamp_t5	32-bit T5 time stamp (F740/F742, overflow word 0xF782) for F788	high
+ram	0f782	v_t5_ovf	T5 overflow counter (crk_isr_t5_stall), high word of the T5 time stamp	high
+ram	0f780	v_crk_stall_cnt	T5 overflows (87 ms) without a new tooth (T7 unchanged vs 0xF74E)	high
+ram	0f77c	v_tooth_period	last plausible tooth period in T1 ticks (5.333 us; >= 22); 6 degCA	high
+ram	0f738	v_camin_edge_ofs	intake cam edge: T1 time since the last crank tooth (CC13-CC15); 0xF73A = tooth period at the edge	high
+ram	0f73c	v_camin_edge_stamp	32-bit T1 stamp of the last intake cam edge (F73C/F73E)	high
+ram	0cd3f	v_camin_edge_tooth	tooth number (1..120) of the last intake cam edge	high
+ram	0f746	v_camex_edge_ofs	exhaust cam edge: T1 time since the last crank tooth (CC14-CC15); 0xF748 = tooth period	high
+ram	0f74a	v_camex_edge_stamp	32-bit T1 stamp of the last exhaust cam edge (F74A/F74C)	high
+ram	0cd42	v_camex_edge_tooth	tooth number (1..120) of the last exhaust cam edge	high
+ram	0cd2a	v_ign_state	4 bytes: coil state machines (index 0..3 = P2.4/P2.6/P2.7/P2.5); 0x14 idle (TRAP 0x69), 10 = sparked	high
+ram	0cd32	v_spark_q_rd	read index of the sorted spark-time queue (step 2, & 7)	high
+ram	0cd33	v_spark_q_wr	write index of the spark-time queue	high
+ram	0f6fc	v_spark_q_time	4 words: queued spark (dwell end) times (T1), sorted	high
+ram	0f704	v_spark_q_id	4 words: coil id of each queued spark (CC27 handler index)	high
+ram	0cde3	v_knk_win_start	4 bytes: knock window start tooth per cylinder (19+30i)	high
+ram	0cde7	v_knk_win_end	4 bytes: knock window end tooth per cylinder (26+30i)	high
+ram	0c182	v_crc_prog	running CRC of the program job (0xC184 boot block, 0xC186 calibration)	high
+ram	0c188	v_crc_prog_ptr	32-bit read pointer of the program job (0xC18C boot block, 0xC190 calibration)	high
+ram	0c19a	v_crc_range_idx	range index boot block job (0xC19B program, 0xC19C calibration)	high
+prog	93558	prog_crk_actions_a	crank angle action table, phase A: (T7 tooth, handler) pairs; 1 gap check, 2/32/62/92 segment, 22/52/82/112 injection kick, 24/54/84/114 T5 period, 56/57/58 + 116/117/118 gap emulation, 60 post-gap, 61 gap check, 120 cycle end	high
+prog	93584	prog_crk_actions_b	same table entered at tooth 61 (phase B sync)	high
+prog	936c2	prog_inj_close_jt	CC27 injection-end handlers per injector (4)	high

@@ -1,0 +1,85 @@
+# kind addr name comment confidence file: rows that are not proven yet (2026-12-24)
+cal	73a52	c_mon_ped2_tol	Level-2 monitor: how far two readings of the second pedal sensor may differ, one taken by the ECU and one by the monitoring chip. Stock 12 of 255 = about 0.24 V, for 12 passes (480 ms); then the engine goes into light limp mode (fault 0xFD20.0, sub-code 1). Bigger = more tolerant. It is a check of the voltage measurement, not of the questions and answers as the name says (0a4f88: 0xCF13 = own reading 0xF9BA/4 from 0a1722, 0xCF11 = byte 5 of the chip's reply); inferred: that the chip's byte is its own reading of the same sensor (its two neighbour bytes are used as fuel level and ECU temperature)	med	35_watchdog_level2.tsv
+cal	7e6b8	c_mon_pad_7e6b8	unused axis gap 0x7E6B8-0x7E6BC inside L2 cal block	low	32_level2_monitor.tsv
+func	095ffe	sys_init_e7e0	E7E0 = ~(program const 0x9370C) & 0xF (=0xF); called by sys_main on a COLD start (RAM signature 0xE7F4/0xE7F6 invalid) and from 0dfc92	med	02_sys.tsv
+func	0965ac	sys_time32_elapsed_us	GAP (no callers found): R12 -> stored 32-bit T1 timestamp; returns R4:R5 = (now - stored) * 16/3 (5.333 us T1 ticks -> us), saturates 0xFFFFFFFF	med	02_sys.tsv
+func	097ada	sys_hw_resume	re-start tick (096538), enable interrupts, KL15 debounce init, ADC init (entry table 0x9042C; called from 0b2190, 0d4ef4, 0dcfb4)	med	02_sys.tsv
+func	097aea	sys_hw_shutdown	wait SPI idle, switch all smart-driver outputs off (FDCA=0, FDD0=0 + frames), disable interrupts, ports safe, ignition/injection/crank capture/PWM/CC10 off, CC12 off, SPI/ADC/tick off (entry table 0x90430; from 0d4ef4 power-latch end and 0dfa10 reprogramming)	med	02_sys.tsv
+func	097bcc	sys_memcfg_probe	ADDRSEL2=0x406 (temporary 256K window at 0x40000), write DEAD/BEEF/ABAD/FACE at 0x70000..6, if read back at 0x78000 (mirror) set fd84.0; clear, ADDRSEL2=0x402	med	02_sys.tsv
+func	099a8c	sys_l2_mon_arm	end of startup: SSC PEC pointers 0xFCE6/0xFCE0, FD94 bits 0,2 set, alive word 0xE7C8 / 0xFDEE = 0xA5A5, level-2 flow counters 0xCF04..0xCF0B = 3, CF12 = ~CF11; then sys_l2_romtest_init	med	03_099.tsv
+func	099b1c	sys_rstcnt_b_check	boot: complement-pair check of reset counter 0xE7E4/0xE7E5 (USR0 = corrupt)	med	03_099.tsv
+func	099b34	sys_rstcnt_a_check	boot: pair checks 0xE7E1/0xE7E3 and 0xE7E2/0xE7E6 (USR0 = corrupt)	med	03_099.tsv
+func	099b88	sys_wdm_exchange	task 0x32 (10 ms): external watchdog/monitor module SSC frame exchange (rx 0xCD7D..85, tx 0xCD86..8E, XOR check byte); state 0xCF27 (0x12 init, 0xCF, 0xAD run, 0x3B shutdown); answers the module's 40 questions (index = rx byte1 & 0x3F, 4 answer functions, seeds table 0x9343A); mirrors alive bits 0xFDEE; errors -> sys_wdm_error_reset; queues task 0x59	med	03_099.tsv
+func	09a388	sys_wdm_ssc_start	starts the next watchdog-module SSC job: lengths 0xCDD7/0xCDD8 = 9, F930 = 0x2F, SPI request bit14 (FDEA), T6IC.IR set	med	03_099.tsv
+func	09a3da	sys_wdm_answer_idx	index of word R12 in cal table 0x716F6 (10 words), 0xFF if absent	med	03_099.tsv
+func	09a9c2	sys_l2_romtest_init	level-2 ROM test init: region list 0x901F0 (4 far ranges: monitor map descriptors, 0xA3000-0xA88B4 code, monitor cal 0x73A00/0x7E5EE), sums 0xE7AC.. cleared	med	03_099.tsv
+func	09aada	sys_l2_romtest_task	task 0x57 (10 ms): incremental 32-bit word sum of the level-2 regions from seed 0xA5A5A5A5; compares with cal 0x73EDC (skip if cal 0x704C4 == 0xA5); mismatch -> sys_wdm_error_reset(8)	med	03_099.tsv
+func	0a4f7a	mon_qa_seq_init	init for mon_ped2_compare: clears 0xFD20.0 (sets 0xFDFA.0) and counter 0xC1A2/0xC1A3	med	32_level2_monitor.tsv
+func	0a4f88	mon_ped2_compare	slot 0 (40 ms): |0xCF13 - 0xCF11| (bytes from external watchdog-module SSC frame via 099b88) > cal 0x73A52 (12), debounced step 0x73A03 (1) limit 0x73A12 (12) -> fault 0xFD20.0 (light reaction, sub-code 1)	med	32_level2_monitor.tsv
+func	0d3ed0	sys_config_write	writes 0xCBBD/0xCBBE (2 bytes) to the NVM config block at +0x9E	med	11_tq.tsv
+func	0d53a2	sys_queue_task_08	queues task id 8 in the scheduler fast queue 0xCE13, 0xF5F4 = 1	med	11_tq.tsv
+func	0d53fa	sys_kl15_on_check	Returns 1 when the ignition is on (0xFD8A.11) and the input bit 0xFDE2.10 is 0. The scheduler uses it to end the start-up phase early (096668 at 0967fa). It does not check whether the engine runs, as the old name sys_running_check said; unknown: which signal is on pin P2.10 (0xFDE2.10); the Z16XER ECU pin list or a bench measurement would settle it	med	35_watchdog_level2.tsv
+func	0d5634	sys_queue_task_39	queues task 0x39 in queue 0xCE93, 0xF600 = 25	med	11_tq.tsv
+func	0dbb10	sys_idle_crc_hook	scheduler idle hook: step-wise program/cal CRC (sys_crc_check_a) driven by 0xF3B0 bits; results -> 0xE750 bits 7/8/9, FD94.5 (monitoring error); prog id byte 0x9004C	med	12_0d6.tsv
+func	0dcd76	sys_app_init	task 0x1B (once at start, pointer 0x92F64): application init fan-out (obd/mon/imm/throttle/fuel/cat/fan inits), idle target floor 0xE17E = min of hot-end values of idle target maps cal 0x7D014/0x7D008/0x7CFFC/0x7CFDC/0x7CFD0/0x7CFC4/0x7CFE8, sys_ubatt_coil_init, sets 0xFDC6.3, FUEL PUMP ON for the 3 s key-on prime (0xF674 = 3)	med	13_0dc.tsv
+func	0dfa86	sys_pwr_hook_stop_kl15off	crk_sync_mgr hook, state 0/5 -> 4 (KL15 off, engine stopped): after-run time 0xF628 (10, 50 in sys mode, or 0xE6DA x10 with 0xFD7E.13; 10 + imm_state_clear if boot data 0x3D00 blank), imm_timeout_cb	med	13_0dc.tsv
+func	0dfd40	sys_pwr_hook_afterrun_cyclic	crk_sync_mgr state 4 cyclic: if no KL15-on edge since boot (0xCF29 == 0xAA), after 500 passes (0xE7D0) drop main-relay latch bit 7 of 0xA000 (power off without save)	med	13_0dc.tsv
+func	0dfd7c	sys_pwr_hook_kl15_on	KL15 rising edge: main-relay latch 0xA000 bit 7 + 0xFDCC.9/odrvA.9, 0xCF29 = 0x55, 0xE7D0 = 0, inits (tq_damp_reset, obd_blink_init, cam_faults_heal, brake plausibility, can_nm_start, sys_config_cal_830, mon_init, cru_init, imm_task ...), diag_devctl_stop_all	med	13_0dc.tsv
+func	0dfe54	lib_div_s32	signed 32/32 divide R5:R4 / R11:R10 -> R5:R4 (Tasking runtime, wraps lib_div_u32)	med	13_0dc.tsv
+func	0dfe7e	lib_div_u32	unsigned 32/32 divide R5:R4 / R11:R10 -> R5:R4 (Tasking runtime)	med	13_0dc.tsv
+ram	0c1c2	v_mon_load_main	copy of main load byte 0xD6DF (complement 0xC1C6)	med	04_0a5.tsv
+ram	0c1c3	v_mon_load_model	monitor minimum-load model from throttle x rpm	med	04_0a5.tsv
+ram	0c1f1	v_mon_coolant	monitored coolant temperature (rate-limited copy of 0xCB55), complement 0xC1F3	med	04_0a5.tsv
+ram	0c1f2	v_mon_coolant_tmr	update timer for 0xC1F1 (complement 0xC1F4)	med	04_0a5.tsv
+ram	0c1fb	v_mon_tq_excess	actual minus permitted torque, saturated at 0	med	04_0a5.tsv
+ram	0c1fc	v_mon_tq_excess_tol	torque-excess tolerance from map cal 0x73ACE	med	04_0a5.tsv
+ram	0c796	v_mon_esp_tq_inc	permitted ESP/MSR torque increase (max(0xD15C,0xD15E)>>6), complement 0xC79D	med	04_0a5.tsv
+ram	0c798	v_mon_tcu_tq_inc	permitted TCU torque increase (max(0xD13A,0xD13C)>>6), complement 0xC7A2	med	04_0a5.tsv
+ram	0c7cc	v_mon_cruise_tq	permitted cruise torque request (0xD18E>>8), complement 0xC7D2	med	04_0a5.tsv
+ram	0c89c	v_boot_id	5-character ID of the boot program, 'C 2.1' when blank (0b7f2c); unknown: who uses it, no instruction reads it by its address. A diagnostic table pointing here would settle it	med	43_diag_obd.tsv
+ram	0cac7	v_mon_idle_err	0x80 + (mon idle target - mon rpm) /32	med	04_0a5.tsv
+ram	0cad3	v_mon_idle_target_b	monitored idle target /32	med	04_0a5.tsv
+ram	0cb6e	v_mon_cyl_factor	active-cylinder factor x32 (128 = 4 cylinders)	med	04_0a5.tsv
+ram	0cb72	v_mon_ign_eff	ignition efficiency (128 = 1.0)	med	04_0a5.tsv
+ram	0cbe1	v_after_start_enrich0	after-start enrichment start value = map 0x92A7F6/0x92A7EA(IAT, coolant) at run-up	med	12_0d6.tsv
+ram	0cc60	v_startup_cnt	startup delay: 20 x 10 ms (counts while KL15 on), monitoring tasks 0x32/0x57/0x58 start when 0	med	02_sys.tsv
+ram	0cc70	v_mon_load_model_f	density-corrected load model, PT1 on rise (cal 0x3A64), x256; complement 0xCC72	med	04_0a5.tsv
+ram	0cd7d	v_wdm_rx_frame	9-byte frame from the watchdog module (0xCD7D..0xCD85, byte 8 = XOR check)	med	03_099.tsv
+ram	0cd86	v_wdm_tx_frame	9-byte frame to the watchdog module (0xCD86..0xCD8E)	med	03_099.tsv
+ram	0cf05	v_mon_flow_cnt0	level-2 monitor program-flow counter (slot 0); expected 0xD0 at end of cycle	med	01_lib.tsv
+ram	0cf06	v_mon_flow_cnt1	level-2 monitor program-flow counter (slot 1)	med	01_lib.tsv
+ram	0cf07	v_mon_flow_cnt2	level-2 monitor program-flow counter (slot 2)	med	01_lib.tsv
+ram	0cf08	v_mon_flow_cnt3	level-2 monitor program-flow counter (slot 3)	med	01_lib.tsv
+ram	0cf11	v_wdm_rx_byte	Byte 5 of the monitoring chip's frame (0xCD81), inverse in 0xCF12: compared with the ECU's own reading of the second pedal sensor 0xCF13 (0a4f88); inferred: it is the chip's own reading of that sensor	med	35_watchdog_level2.tsv
+ram	0cf1b	v_wdm_question	question index (rx byte & 0x3F) >> 2; group 0xCF1C = & 3	med	03_099.tsv
+ram	0cf27	v_wdm_state	external watchdog-module frame state: 0 init, 0x12 hello, 0xCF, 0xAD running Q/A, 0x3B shutdown/fault	med	03_099.tsv
+ram	0cf29	v_kl15_edge_marker	0xAA at boot (set by nvm_app_restore_all), 0x55 after a KL15-on edge	med	13_0dc.tsv
+ram	0e134	v_mon_tq_ext_inc	permitted external torque increase = max(0xC796,0xC798)*64 - 0xE5BE	med	04_0a5.tsv
+ram	0e136	v_mon_tq_floor	permitted torque floor = min(map 0x89AA(rpm,coolant), 0xE54E) (+cal 0x3A51*64 just after rpm < cal 0x3A37)	med	04_0a5.tsv
+ram	0e13a	v_mon_idle_target	monitored idle target rpm, rate limited, max map 0x89CA*32 (1216 rpm)	med	04_0a5.tsv
+ram	0e13c	v_mon_rpm_ratio	mon rpm / mon idle target (65536 = 1.0)	med	04_0a5.tsv
+ram	0e532	v_mon_idle_tq_p	idle controller P/D torque max(0xD3B4,0xD3B6)	med	04_0a5.tsv
+ram	0e536	v_mon_idle_tq_i	idle controller I torque (0xD3B8)	med	04_0a5.tsv
+ram	0e5be	v_mon_tq_loss	copy of main loss torque 0xE646 (negative)	med	04_0a5.tsv
+ram	0e5c0	v_mon_tq_loss2	copy of main loss torque 0xE648	med	04_0a5.tsv
+ram	0e5c4	v_mon_tq_loss_f	PT1 of 0xE646 (cal 0x3A24)	med	04_0a5.tsv
+ram	0e5da	v_mon_tq_min_excess	0xE5D6 minus bound (0xE5DC, or loss 0xE5BE when 0xFD5C.14)	med	04_0a5.tsv
+ram	0e5f0	v_mon_tq_permitted	level-2 permitted torque (written by monitor 0a8634; hi byte read here)	med	11_tq.tsv
+ram	0e750	v_rom_fault_src	Which memory or self check caused P0601: bit 6 repeated watchdog/monitor restarts (0c7bae), bits 7-9 checksum results (0dbb20), bit 11 RAM/ROM check score CC18. Saved over ignition off (0dede8), cleared with the fault (0b79ce); unknown: the other bits, a full list of the callers of 0b7248 would settle them	med	43_diag_obd.tsv
+ram	0e7c6	v_wdm_answer	answer word to the current question	med	03_099.tsv
+ram	0e7d0	v_afterrun_nokl15_cnt	after-run passes without KL15 edge; 500 -> main relay off	med	13_0dc.tsv
+ram	0e7e2	v_rstcnt_mon	level-2 monitor software-reset counter (check 0xE7E6); 09a2fa executes SRST while <= 7 (see notes 04)	med	02_sys.tsv
+ram	0e7e4	v_rstcnt_b	One of three reset counters, protected by the check byte 0xE7E5; only checked and cleared (099b1c, 099b5c) ; unknown: which kind of reset it counts; no code that counts it up was found	low	37_fuel_ignition.tsv
+ram	0f5f6	v_swtmr_clutch_soft	soft timer: software clutch detector hold (never loaded here)	med	27_drivetrain.tsv
+ram	0f618	v_swtmr_10ms_20	= v_swtmr_10ms[20], set to 4 when startup ends -> 40 ms later callback 0ad72a	med	02_sys.tsv
+ram	0f638	v_swtmr_fullload	soft timer for cal 0x702FA full-load delay	med	27_drivetrain.tsv
+ram	0f71a	v_kl15_adc_avg	ch14 average of 8 x 1 ms samples (CC26 ISR)	med	02_sys.tsv
+ram	0fd20	v_mon_faults_a	shared flag word: bit0 L2 Q/A sequence fault; bit1 CCP address window found; bit2 stored fault/0xFDAA.8; bit3/5 thermostat-diag conditions bad, bit4 conditions ok, bit6 0xFD44.12/13; bit7 cold-start temp test armed, bit8 done, bit9 aborted, bit10 internal; bits 11-14 L2 reaction (11 any fault, 12 light, 13 heavy = all injectors off, 14 module-requested); bit15 heat-model hold	med	04_0a5.tsv
+ram	0fd22	v_mon_faults_b	shared flag word: bit0 heat-model timer running, bit1 heat model active, bit2/3 ignition temporary-reduction state; L2: bit4 load implausible (main load below throttle model), bit5 TPS1/TPS2 disagree, bit6 limp rpm limiter not effective (injectors on above 1760 rpm)	med	04_0a5.tsv
+ram	0fd28	v_mon_faults_c	bit8 rpm mismatch, bit9 pedal fault, bit10 pedal degraded, bit15 actual torque above permitted (main torque check), bit6 throttle drive disabled (read only, low)	med	04_0a5.tsv
+ram	0fd5c	v_mon_enable	bit4 engine running (0xFD8A.11), bit5 limp rpm limit required, bit6 torque monitoring active, bit7 start inhibit, bit8 ?, bit11/12 idle P/I active, bit13 cruise (0xFD3E.12), bit14 idle monitor state, bit15 bit6 delayed	med	04_0a5.tsv
+ram	0fd94	v_mon_status	bit7 level-2 global monitoring error (complement 0xFDFE.11); bit8 heavy reaction from inj-cut check; bit3 watchdog-module comm lost; bit4 watchdog-module error request	med	04_0a5.tsv
+ram	0fd98	v_sys_flags2	bit1 warm start (RAM signature was valid at boot); bit0 ADC injection in progress	med	02_sys.tsv
+ram	0fdee	v_mon_alive_bits	program-flow alive bits: low bit n = NOT high bit n+8 (high byte from external watchdog module frame); toggled at end of each slot	med	04_0a5.tsv
+ram	0fdfa	v_mon_faults_cpl	complement copies of 0xFD20/0xFD22/0xFD28/0xFD36 fault bits	med	04_0a5.tsv
+ram	0fdfc	v_mon_faults_cpl2	complement copies of 0xFD36.11 and 0xFD3E fault bits	med	04_0a5.tsv

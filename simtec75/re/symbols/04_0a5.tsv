@@ -1,0 +1,63 @@
+kind	addr	name	comment	confidence
+ram	0ca9e	v_mon_slot	level-2 monitor slot index 0..3	high
+ram	0c1c0	v_mon_tps1	monitor throttle angle from TPS1 (0xF9C0 - learned stop 0xE494)>>2	high
+ram	0c1c1	v_mon_tps2	monitor throttle angle from TPS2 (stop 0xE496 - 0xF9BE)>>2	high
+ram	0c1c4	v_mon_load_cnt	debounce counter for 0xFD22.4 (complement 0xC1C7)	high
+ram	0c1c5	v_mon_tps_cnt	debounce counter for 0xFD22.5 (complement 0xC1C8)	high
+ram	0c1c9	v_mon_injcut_cnt	debounce counter for 0xFD22.6 (complement 0xC1CA)	high
+ram	0c1e6	v_mon_rpm	monitored engine speed rpm/32 (complement 0xC1E9)	high
+ram	0c1e7	v_mon_rpm_cnt	debounce counter for 0xFD28.8 (complement 0xC1EA)	high
+ram	0c1e8	v_mon_rpm_tooth	independent rpm/32 from tooth period 0xF744	high
+ram	0c1eb	v_mon_pedal	monitored pedal position 0..255 (complement 0xC1EC)	high
+ram	0c1ed	v_mon_pedal_cnt	debounce counter for 0xFD28.9 (complement 0xC1EE)	high
+ram	0c1ef	v_mon_app1	pedal sensor 1 rescaled 0..255	high
+ram	0c1f0	v_mon_app2	pedal sensor 2 rescaled 0..255	high
+ram	0c1fd	v_mon_tq_cmp_cnt	debounce counter for 0xFD28.15 (complement 0xC1FE)	high
+ram	0cab7	v_mon_freeze_code	level-2 fault sub-code 1..15 (bits5-7 context flags) for fault id 0x45	high
+ram	0cab8	v_mon_freeze_1	level-2 fault freeze-frame byte 1	high
+ram	0cab9	v_mon_freeze_2	level-2 fault freeze-frame byte 2	high
+ram	0caba	v_mon_freeze_3	level-2 fault freeze-frame byte 3	high
+ram	0cabb	v_mon_pedal_demand	monitor pedal demand (128 = 100 %) from trans-specific map	high
+ram	0cabc	v_mon_trans_mode	copy of v_trans_mode (complement 0xCAC9)	high
+ram	0cb6d	v_mon_tq_actual	monitor's actual torque estimate (torque units = main/64), complement 0xCB6F	high
+ram	0cb73	v_mon_tq_from_load	torque from load map 0x89DA	high
+ram	0cb81	v_mon_idle_p_cnt	debounce counter 0xFD6E.8 (complement 0xCB86)	high
+ram	0cb84	v_mon_idle_i_cnt	debounce counter 0xFD6E.9 (complement 0xCB89)	high
+ram	0cb92	v_mon_loss_cnt	debounce counter 0xFD70.2	high
+ram	0e5d0	v_mon_tq_max	copy of v_tq_max 0xE4CC	high
+ram	0e5d2	v_mon_tq_max_excess	0xE4CC above monitor max-torque curve	high
+ram	0cb94	v_mon_max_cnt	debounce counter 0xFD70.4	high
+ram	0e5d6	v_mon_tq_min	copy of v_tq_min 0xE4D6	high
+ram	0cb97	v_mon_min_cnt	debounce counter 0xFD70.5	high
+ram	0cb9c	v_mon_demand	permitted relative demand = max(pedal, cruise) (128 = 100 %)	high
+ram	0cb9d	v_mon_perm_tq_b	unfiltered permitted torque byte	high
+ram	0cb9e	v_mon_perm_hold	hold counter before permitted torque may fall	high
+ram	0e5dc	v_mon_tq_min_bound	monitor bound for v_tq_min: max(map 0x90A46+loss, -loss*k/4096 + idle I 0xE536 + 0xE140); +0x7FFF (open) below cal 0x73A36 mon rpm unless 0xFD6C.0	high
+ram	0e5e2	v_mon_antistall_k	monitor anti-stall gain = map 0x90A36(0xE13C) - 0x8000 (mirror of main 0xE4DE)	high
+ram	0e5e4	v_mon_antistall_k_f	PT1 of 0xE5E2 with cal 0x73A23<<8 (3/256; 0x73A22 when idle state 1 and cal 0x70475 != 0) (mirror of main 0xE4DC)	high
+ram	0e5d8	v_mon_antistall_k_sel	selected gain: filtered 0xE5E4 in part load (0xFDBE.3) for 0.6<=ratio<=3.0 unless 0xFD5C.13, else unfiltered 0xE5E2 (mirror of main 0xE4DA)	high
+func	0a8ca8	ccp_cro_handler	task 0x65: CAN Calibration Protocol 2.1 command processor (CRO at 0xF9D0.., DLC 0xF9D8; CRM at 0xF9DA..: FF err ctr). Station address 1. CONNECT 01, SET_MTA 02, DNLOAD 03, UPLOAD 04, TEST 05, START_STOP 06, DISCONNECT 07, START_STOP_ALL 08, GET_ACTIVE_CAL_PAGE 09, SET_S_STATUS 0C, GET_S_STATUS 0D, BUILD_CHKSUM 0E (CRC-16 table 0x90680), SHORT_UP 0F, SELECT_CAL_PAGE 11, GET_SEED 12, UNLOCK 13, GET_DAQ_SIZE 14, SET_DAQ_PTR 15, WRITE_DAQ 16, EXCHANGE_ID 17, GET_CCP_VERSION 1B (2.1), DNLOAD_6 23; 10/18/19/20-22 -> err 0x36	high
+func	0a97e2	ccp_event_task	event task 4 (0x93138): 0xFD92.2 (CRO received) -> queue task 0x65 ccp_cro_handler (Q3); 0xFD92.3 -> queue task 0x6A ccp_daq_retry (Q1)	high
+func	0a9982	ccp_odt_clear	clear R13 ODTs at R12 (16 bytes each: PID byte = R14++, 7 entry words = 0x85FE (dummy address)) for GET_DAQ_SIZE	high
+func	0a99f0	ccp_mem_access_check	CCP memory window check: (addr, len) inside a table entry -> its resource mask (0 = not allowed). Write (R15!=0) table 0x90626: RAM 0xCF40-0xCF43 (CAL|DAQ), cal 0x70000-0x7000F (CAL|DAQ), cal 0x70000-0x7EFEF (CAL); read table 0x90644: 0xCF32-0xCF55 (free), RAM 0xC000-0xD7FF, 0xE000-0xE7FF, 0xF600-0xFDFF, 0x40000-0x43FFF, cal 0x70000-0x7EFEF (CAL|DAQ). Sets 0xFD20.1 when found	high
+func	0a9a64	ccp_crc16	BUILD_CHKSUM: CRC-16 (init 0xFFFF, MSB first, table 0x90680 = CCITT) over far memory	high
+func	0a9a90	ccp_daq_list_index	map a CCP DAQ list number to the internal index 0..5 via table 0x908CC (1,2,3,4,0x1E,0x1F); 6 = not found	high
+func	0a9aa6	ccp_far_to_near	convert a 24-bit address to a 16-bit DPP0-3 near address (0 if no DPP maps that page), used by WRITE_DAQ	high
+func	0a9ae8	ccp_write_long	write 2 words to far address (DNLOAD of 4 aligned bytes)	high
+ram	0f9d0	v_ccp_cro	CCP command receive object: [0] command, [1] counter, [2..7] params; DLC at 0xF9D8	high
+ram	0f9da	v_ccp_crm	CCP response: [0] PID FF (FE = event), [1] error code (0xF9DB), [2] counter, [3..7] data 0xF9DD-0xF9E1; length 0xF9E2	high
+ram	0c1a6	v_ccp_connected	CCP connected (station address 1)	high
+ram	0c1a7	v_ccp_res_avail	resources available for GET_SEED: 3 = CAL+DAQ, 2 = DAQ only	high
+ram	0c1a8	v_ccp_seed_res	resource of the pending GET_SEED (1 CAL, 2 DAQ, 0x40 PGM)	high
+ram	0c1a9	v_ccp_res_unlocked	unlocked resource mask (UNLOCK)	high
+ram	0c1aa	v_ccp_session_status	CCP session status byte (SET_S_STATUS)	high
+ram	0c1ab	v_ccp_daq_ptr_list	SET_DAQ_PTR list index	high
+ram	0c1ac	v_ccp_daq_ptr_odt	SET_DAQ_PTR ODT number	high
+ram	0c1ad	v_ccp_daq_ptr_elem	SET_DAQ_PTR element number	high
+ram	0cf2e	v_ccp_seed	32-bit seed of the last GET_SEED (0xCF2E-0xCF31)	high
+ram	0cf56	v_ccp_mta0	CCP MTA0 far address (0xCF56 offset, 0xCF58 segment)	high
+ram	0cf5a	v_ccp_mta1	CCP MTA1 far address (0xCF5A, 0xCF5C)	high
+prog	90626	t_ccp_write_windows	3 x (start32, end32, resource mask) CCP write windows	high
+prog	90644	t_ccp_read_windows	6 x (start32, end32, resource mask) CCP read windows	high
+prog	90880	t_ccp_daq_lists	6 DAQ lists x 6 bytes: ODT area (0xC306, 0xC386, 0xC406, 0xC486, 0xC506, 0xC5C6), ODT count (8,8,8,8,12,20), first PID (0x00,0x10,0x20,0x30,0x60,0x70)	high
+prog	908cc	t_ccp_daq_numbers	CCP DAQ list numbers 1,2,3,4,0x1E,0x1F	high

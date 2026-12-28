@@ -1,0 +1,139 @@
+kind	addr	name	comment	confidence
+func	0b338e	cru_task	task 0x2A (10 ms): calls cru_speed_filter every pass; if configured (FD74.8) runs cancel/deviation/status/switch every pass, command priority (cancel 1 > suspend 2 > switch 0xC7DC), updates 0xC7C0 (DPID 2021); every 10th pass (100 ms) computes 0xD180 accel and runs state_machine/setpoint_ramp/speed_controller (also immediately on cancel command 1 while active)	high
+func	0b3494	cru_init	cruise init: cmd=1 (off), divider 0xC7BF=9, startup delay 0xC7BE=9, clears 0xC7C0 and FD3C.5, calls switch/counters/state/controller/fuelcut/speed_filter init	high
+func	0b34c4	cru_load_learned	loads 0xC7C1 from adaptive flash +0xCC..+0xCE with 2-of-3 vote (offsets 0/+1/+2); sets resume/overspeed window 0xD18A = C7C1*128 or cal 0x708A2 (50 km/h) when C7C1=0; called by nvm_app_restore_all (0dcc36)	high
+func	0b3548	cru_store_learned	Writes [0xC7C1, 0xC7C1+1, 0xC7C1+2] to adaptive flash +0xCC..+0xCE via nvm_flash_write (0dfa30), called by nvm_store_all (0df7d4 at 0df954); never clears 0xC7C1	high
+func	0b35a0	cru_counters_reset	clears 0xD186, 0xD188, 0xC7C5, 0xC7C3, 0xC7C2, FD3C.7 (latched fault), FD3C.11 (brake seen once)	high
+func	0b35ba	cru_devctl_inhibit_start	if cal 0x70477 != 0 and cal 0x706F8 != 0 and FD74.8: sets FD3C.10 inhibit and arms 10 ms timer 0x1A (0xF622) = cal 0x706F8; both 0 in SA58300A (unused); called by 0dfd7c	high
+func	0b35d2	cru_cancel_conditions	10 ms cancel/inhibit logic -> FD3C.8 (cancel), FD3C.6 (erase target), FD3C.7 (latched fault), reason byte 0xC7C2; checks accel OOR, brake-seen-once, TCS/ESP debounces, limp/faults, brake/clutch switches, speed 20..255, rpm<=6816, rpm_grad, FD34.3/.5, P0500	high
+func	0b379c	cru_deviation_cancel	10 ms suspend logic -> FD3C.9: updates over/underspeed counters 0xD186/0xD188 and rpm/speed ratio 0xD184; cancels/erases if ubatt < cal 0x70413; suspends if gear<2, over/underspeed > cal 0x7077C/0x7077A, speed outside [target-0x7088E, target+0xD18A] in hold, or ratio deviation > cal 0x7029E (manual) / 0x7029F (AT)	high
+func	0b3926	cru_status_devctl	sets 0xCB7F (0 off, 1 controlling, 2 driver override pedal>=cruise and pedal!=0, 3 FD6E.2 L2 pre-limiter active); handles $AE device control bit 2 -> FD3C.10	high
+func	0b39b6	cru_devctl_inhibit_cb	10 ms timer 0x1A (0xF622) callback: clears FD3C.10	high
+func	0b39ba	cru_controller_reset	clears 0xC7C7, 0xD190, 0xD198, 0xD18E, 0xD196, 0xD194, 0xC7C8, 0xD192	high
+func	0b39dc	cru_speed_controller	100 ms cruise PI+FF controller (state 0xC7C7: 0 off, 1 ramp-out via 0x90C82, 2 active): err=ref-v -> soft deadband 0xD190 -> I 0xD194 (init from 0x90CBA/C6/D2<<8, frozen on override in hold) + P/FF 0xD196 (clamped +/-0x4000, added *2) -> demand 0xD18E (rate cal 0x705C6) -> filtered 0xD192 (alpha 0x70130 up / 0x7012F dn) -> pedal equiv 0xC7C8	high
+func	0b3e38	cru_fuelcut_gate_init	Sets FD3E.1=1 (0x0002), FD3E.2=0 (0x0004), FD3E.3=0 (0x0008)	high
+func	0b3e40	cru_fuelcut_gate	updates FD3E.1 (demand~0 hyst 0x705C0/0x705BE), FD3E.2 (err hyst 0x709DA/0x709D8), FD3E.3 (err window 0x709DE/0x709DC) when ctrl_state==2 (else FD3E.1=1, .2=.3=ctrl_state==1); FD3E.4 = active and 0xD192 > map 0x90CDE(rpm32)	high
+func	0b3ecc	cru_state_reset	clears 0xC7D8 = 0	high
+func	0b3ed2	cru_state_machine	100 ms state machine 0xC7D8 (0 off, 1 hold, 2 tap+, 3 tap-, 4 set, 5 accel, 6 resume, 7 decel) via table 0x90D16; computes vset_max 0xD1AA = min(0x708AE, (0xC8B6-0x7043F)*128); cmd 1/2 immediately clears FD3C.14 and sets state 0; tracks 0xC7D9 time in state	high
+func	0b4126	cru_setpoint_ramp	100 ms setpoint ramp 0xD19A -> 0xD19C: step table 0x90D26 (0x704EE..0x704F8, def 46), time-scale table 0x90D32 (0x90CF6/CFE/D06), speed fade (0x7042D..0x7042C -> 0x700D3), near-target scale (0x90CE6/CEE when |0xD190|<0x7089A), lead clamp (+0x70892/-0x70898); NOTE trailing 0b57a8..0b580a in decomp are Ghidra artifacts from cool_thst_ctrl (0b559c)	high
+func	0b440e	cru_command_apply	applies cmd 0xC7BD via table 0x90D3E: 3/4 tap +/- (0xC7DE * 0x708AA, max delta 0x70894 from v), 6 accel (target=vset_max, FD3E.10), 7 set (target=v + optional 0x90D0E if 0x704E6!=0), 8 decel (target=vset_min, FD3E.11, or off if c_cru_config.5)	high
+func	0b45b4	cru_switch_init	resets 0xC7E0=0, 0xC7DC=1; heals fault ids 0x0C/0x0D (P0570/P0569); sets cancel-fault mask 0xC7DF from c_cru_config (0x30 if bit14, 0x20 if bit0, else 0x10)	high
+func	0b4600	cru_switch_decode	10 ms stalk decoder (table 0x90D4A): packs FD32.0..3 -> 0xC7DD (gated by !FD34.3 & c_cru_config bits 13..15); faults 0x0C..0x11 (0x0C/0x0D gated by bit 6 = 0 here); press timing 0xC7E1 vs 0x702E7/0x70316/0x7033F -> cmd 0xC7DC and tap count 0xC7DE; c_cru_config.1=0 maps A=SET/+/ACCEL, B=RES/-/DECEL	high
+func	0b4bea	cru_speed_filter_init	computes Tustin low-pass coeffs 0xD1AE = round(65536/(n+1)) and 0xD1B0 = round(65536*(n-1)/(n+1)) with n = cal 0x70433 (60)	high
+func	0b4c10	cru_speed_filter	10 ms Tustin (bilinear) low-pass of 0xE694 (v_speed_x128) -> 0xD1AC (v_veh_speed_f, km/h*128); state 0xD1B2 = prev input	high
+func	0d2220	tq_demand_cruise_maxsel	20 ms (alt passes of task 0x81): 0xE5EC = max(0xD18E, 0xE4BE) while FD3C.14 else 0xE4BE (sets FD70.6 cruise>=pedal, FD70.7 cruise>pedal); 0xE5EE = min(0xE5EC, 0x8000); drops cruise immediately when FD3C.14 clears on cancel or suspend	high
+ram	0c7c0	v_cru_cancel_status	DPID 2021 (DPID 02 b7): snapshot of 0xC7C2 (bits 0..1 masked on engagement) with bit 1 = active/not-off-or-suspend cmd (cmd != 1 && cmd != 2)	high
+ram	0c7c4	v_cru_tcs_deb_cnt	passes with FD72.1 (ESP/TCS torque reduction active) toward cal 0x702DA (4 = 40 ms) -> FD3C.12	high
+ram	0c7c5	v_cru_at_ratio_hold	AT mode (trans_mode==2) countdown from cal 0x702F2 (4 passes) latching rpm/speed ratio 0xD19E after FD2E.13	high
+ram	0c7c6	v_cru_esp_deb_cnt	passes with FD3A.1 && !FD3A.2 (ESP/ABS status active) toward cal 0x70308 (4 = 40 ms) -> FD3C.13	high
+ram	0c7c9	v_cru_ki	Integral gain Ki from split map 0x75C7C (20..23 vs rpm32 axis 0x74028), used at 0b3bce for I term	high
+ram	0c7ca	v_cru_kp	Proportional gain Kp from split map 0x75CF4 (15..17 vs rpm32 axis 0x74028), used at 0b3c3c/0b3cea for P term	high
+ram	0c7da	v_cru_ramp_scale_spd	ramp speed-fade * near-target multiplier (0..255, init 255 in 0b4126)	high
+ram	0c7db	v_cru_ramp_scale_t	ramp time-in-state multiplier from 0x90CF6/CFE/D06 (0..255, init 255 in 0b4126)	high
+ram	0c7df	v_cru_cancel_flt_mask	bitmask against 0xC7DD for P0566 (id 0x10) cancel+A/B conflict: 0x30 (if c_cru_config.14), 0x20 (if .0), else 0x10	high
+ram	0d1a2	v_cru_vref_next	candidate ramped reference vref+step before speed-lead clamp (0xD1AC + 0x70892 / - 0x70898)	high
+ram	0d1a6	v_cru_ramp_up_max	base upward ramp step for current state (km/h*128 per 100 ms; default 46, from 0x704F4/F6/F8)	high
+ram	0d1a8	v_cru_ramp_dn_max	base downward ramp step for current state (km/h*128 per 100 ms; default 46, from 0x704EE/F0/F2)	high
+ram	0d1ae	v_cru_speed_filt_b	Tustin filter input coeff round(65536/(n+1)), n=cal 0x70433	high
+ram	0d1b0	v_cru_speed_filt_a	Tustin filter feedback coeff round(65536*(n-1)/(n+1)), n=cal 0x70433	high
+ram	0d1b2	v_cru_speed_raw_prev	previous raw speed 0xE694 for Tustin speed filter	high
+cal	700d3	c_cru_ramp_spd_fade_min	u8 x/256: minimum ramp scale at/above cal 0x7042C (SA=179 ~0.70; WA=128)	high
+cal	7012f	c_cru_demand_filt_dn	u8 x/256: falling lerp alpha for 0xD192 filtered cruise demand per 100 ms (SA=26 ~0.10)	high
+cal	70130	c_cru_demand_filt_up	u8 x/256: rising lerp alpha for 0xD192 filtered cruise demand per 100 ms (SA=102 ~0.40)	high
+cal	70187	c_cru_ki_ramp_scale	u8 x/256: I-term gain multiplier when state != 1 (during tap/set/accel/decel/resume) (SA=115 ~0.45)	high
+cal	7018d	c_cru_kp_ramp_scale	u8 x/256: P-term gain multiplier during active ramp (v_cru_ramp_step != 0) (SA=179 ~0.70; WA=128)	high
+cal	701f2	c_cru_prop_slew	u8 *32: max P/FF blend slew rate per 100 ms when exiting ramp (FD3E.0) (SA=255 -> 8160/100ms)	high
+cal	7026e	c_cru_rpm_max	u8 rpm/32: max engine speed for cruise (SA=213 -> 6816 rpm; WA=206 -> 6592 rpm)	high
+cal	7029e	c_cru_ratio_dev_max	u8 x/256: manual mode max |ratio-engaged|/engaged before suspend (SA=77 ~30 %)	high
+cal	7029f	c_cru_ratio_dev_max_at	u8 x/256: AT mode (trans_mode==2) max |ratio-engaged|/engaged before suspend (SA=77 ~30 %)	high
+cal	702da	c_cru_tcs_deb	u8 10 ms ticks: debounce of FD72.1 (ESP/TCS torque reduction) before FD3C.12 (SA=4 -> 40 ms; WA=100)	high
+cal	702e7	c_cru_set_hold_min	u8 10 ms ticks: minimum press time to trigger SET/RESUME on release from inactive (SA=0)	high
+cal	702f2	c_cru_at_ratio_hold_t	u8 10 ms ticks: AT mode delay latching 0xD19E after FD2E.13 clears (SA=4 -> 40 ms)	high
+cal	70308	c_cru_esp_deb	u8 10 ms ticks: debounce of FD3A.1 && !FD3A.2 before FD3C.13; 0xFF disables (SA=4 -> 40 ms; WA=100)	high
+cal	70316	c_cru_hold_time	u8 10 ms ticks: press duration threshold separating tap vs hold (ACCEL/DECEL) (SA=30 -> 300 ms; WA=40)	high
+cal	7033f	c_cru_press_deb	u8 10 ms ticks: press duration > threshold required for tap release or cancel/main-off (SA=0)	high
+cal	70413	c_cru_ubatt_min	u8 0.1 V: battery voltage floor below which cruise suspends and erases target (SA=98 -> 9.8 V)	high
+cal	7042c	c_cru_ramp_spd_fade_hi	u8 km/h: speed at which ramp scale reaches cal 0x700D3 (SA=180 km/h; WA=140)	high
+cal	7042d	c_cru_ramp_spd_fade_lo	u8 km/h: speed above which ramp scale starts fading from 255 (SA=80 km/h; WA=60)	high
+cal	70431	c_cru_err_gain_db	u8 x/256: soft-deadband error gain inside +/-cal 0x708A0 (SA=138 ~0.54)	high
+cal	70433	c_cru_speed_filt	u8 samples: Tustin speed filter constant n (10 ms passes) (SA=60, tau ~300 ms)	high
+cal	7043f	c_cru_vset_max_margin	u8 km/h: subtracted from v_vmax_kmh (0xC8B6) for v_cru_vset_max (SA=2 -> 238 km/h)	high
+cal	70476	c_cru_need_brake_once	u8 bool: require brake pedal pressed once since start (FD3C.11) before cruise engages (SA=1)	high
+cal	70477	c_cru_devctl_inh_en	u8 bool: enables cru_devctl_inhibit_start (0b35ba) (SA=0, disabled)	high
+cal	704e6	c_cru_set_offset_en	u8 bool: enables accel-based set-speed offset map 0x90D0E (SA=0, disabled)	high
+cal	704ee	c_cru_ramp_dn_tap	u16 km/h*128/100ms: downward ramp step in state 2/5 (tap+/accel) (SA=37 ~0.80 m/s^2)	high
+cal	704f0	c_cru_ramp_dn_decel	u16 km/h*128/100ms: downward ramp step in state 3/7 (tap-/decel) (SA=46 ~1.00 m/s^2)	high
+cal	704f2	c_cru_ramp_dn_resume	u16 km/h*128/100ms: downward ramp step in state 6 (resume) (SA=37 ~0.80 m/s^2)	high
+cal	704f4	c_cru_ramp_up_tap	u16 km/h*128/100ms: upward ramp step in state 2/5 (tap+/accel) (SA=25 ~0.54 m/s^2; WA=37)	high
+cal	704f6	c_cru_ramp_up_decel	u16 km/h*128/100ms: upward ramp step in state 3/7 (tap-/decel) (SA=23 ~0.50 m/s^2; WA=46)	high
+cal	704f8	c_cru_ramp_up_resume	u16 km/h*128/100ms: upward ramp step in state 6 (resume) (SA=37 ~0.80 m/s^2)	high
+cal	70530	c_cru_config	u16 bitfield (SA=0xE004): b15 main/cancel en, b14 sw A en, b13 sw B en, b6 P0569/P0570+hold checks en (0), b5 decel-off below vset_min (0), b2 TCS/ESP cancel en (1), b1 swap A/B active roles (0), b0 cancel-mask fallback (0)	high
+cal	705be	c_cru_fc_dem_hi	u16 0..0x7FFF: cruise demand above which FD3E.1 clears (hysteresis upper) (SA=1311 ~4.0 %)	high
+cal	705c0	c_cru_fc_dem_lo	u16 0..0x7FFF: cruise demand below which FD3E.1 sets (~zero demand) (SA=655 ~2.0 %)	high
+cal	705c6	c_cru_demand_rate	u16 0..0x7FFF/100ms: max slew rate of 0xD18E cruise demand per 100 ms (SA=1638 ~5.0 %)	high
+cal	706f8	c_cru_devctl_inh_ticks	u16 10 ms ticks: inhibit duration loaded into 0xF622 by cru_devctl_inhibit_start (SA=0, unused)	high
+cal	7077a	c_cru_underspeed_max_t	u16 10 ms ticks: underspeed suspend delay (SA=6000 -> 60 s)	high
+cal	7077c	c_cru_overspeed_max_t	u16 10 ms ticks: overspeed suspend delay (SA=6000 -> 60 s)	high
+cal	7088a	c_cru_vmax	u16 km/h*128: maximum operating cruise speed (SA=32640 -> 255 km/h)	high
+cal	7088c	c_cru_vmin	u16 km/h*128: minimum operating cruise speed (SA=2560 -> 20 km/h)	high
+cal	7088e	c_cru_underspeed_abort	u16 km/h*128: immediate suspend if v < target - val in hold (SA=6400 -> 50 km/h)	high
+cal	70890	c_cru_underspeed_thr	u16 km/h*128: underspeed counter threshold v < target - val (SA=1280 -> 10 km/h)	high
+cal	70892	c_cru_vref_lead_max	u16 km/h*128: max upward reference lead above actual speed (SA=384 -> 3.0 km/h)	high
+cal	70894	c_cru_tap_delta_max	u16 km/h*128: max |new_target - v| allowed on tap+/- command (SA=2560 -> 20 km/h)	high
+cal	70896	c_cru_res_win_hi	u16 km/h*128: max (v - target) allowed to resume (SA=8960 -> 70 km/h; WA=25600 -> 200 km/h)	high
+cal	70898	c_cru_vref_lag_max	u16 km/h*128: max downward reference lag below actual speed (SA=384 -> 3.0 km/h)	high
+cal	7089a	c_cru_ramp_near_err	u16 km/h*128: |0xD190| below which near-target ramp scale 0x90CE6/CEE applies (SA=640 -> 5.0 km/h)	high
+cal	7089c	c_cru_tapdn_hold_diff	u16 km/h*128: |v - target| threshold for tap/hold/decel gating in hold state (lib_absdiff_u16 at 0b48ea/490c/49ca/4aa6/4b10/4b98) (SA=256 -> 2.0 km/h; WA=204)	high
+cal	7089e	c_cru_res_win_lo	u16 km/h*128: max (target - v) allowed to resume (SA=8960 -> 70 km/h; WA=25600 -> 200 km/h)	high
+cal	708a0	c_cru_err_deadband	u16 km/h*128: soft-deadband half-width for speed error (SA=102 -> 0.80 km/h)	high
+cal	708a2	c_cru_resume_win_def	u16 km/h*128: default overspeed abort window 0xD18A when 0xC7C1==0 (SA=6400 -> 50 km/h)	high
+cal	708a4	c_cru_overspeed_thr	u16 km/h*128 overspeed counter threshold v > target + val read only by cru_deviation_cancel (0b379c) (SA=640 -> 5.0 km/h; WA=1280 -> 10 km/h)	high
+cal	708aa	c_cru_tap_step	u16 km/h*128: speed step per tap +/- (SA=256 -> 2.0 km/h)	high
+cal	708ae	c_cru_vset_max	u16 km/h*128: max set speed ceiling before 0xC8B6-margin clamp (SA=32640 -> 255 km/h)	high
+cal	708b0	c_cru_vset_min	u16 km/h*128: min set speed (SA=3200 -> 25 km/h)	high
+cal	708b8	c_cru_flt_decel_min	[s16] s16 km/h*128/100ms: P0569 (id 0x0D) decel fault threshold when c_cru_config.6=1 (SA=-32768, disabled)	high
+cal	708ba	c_cru_accel_oor_lo	[s16] s16 km/h*128/100ms: lower accel bound for 0xC7C3 OOR cancel (>43 passes=440ms) (SA=-92 ~-2.0 m/s^2)	high
+cal	708bc	c_cru_flt_accel_max	s16 km/h*128/100ms: P0570 (id 0x0C) accel fault threshold when c_cru_config.6=1 (SA=32767, disabled)	high
+cal	708be	c_cru_accel_oor_hi	s16 km/h*128/100ms: upper accel bound for 0xC7C3 OOR cancel (>43 passes=440ms) (SA=230 ~+5.0 m/s^2)	high
+cal	709d8	c_cru_fc_err_hi	[s16] s16 km/h*128: FD3E.2 set threshold (speed error > -13 ~ -0.10 km/h) (SA=-13)	high
+cal	709da	c_cru_fc_err_lo	[s16] s16 km/h*128: FD3E.2 clear threshold (speed error < -26 ~ -0.20 km/h) (SA=-26)	high
+cal	709dc	c_cru_fc_err_win_hi	[s16] s16 km/h*128: FD3E.3 set threshold (speed error > -39 ~ -0.30 km/h) (SA=-39)	high
+cal	709de	c_cru_fc_err_win_lo	[s16] s16 km/h*128: FD3E.3 clear threshold (speed error < -144 ~ -1.13 km/h) (SA=-144; WA=-192)	high
+map	75c7c	m_cru_ki	1D split u8 (1x10, axis 0x74028 rpm32 [32..188]): integral gain Ki -> 0xC7C9 (SA: 20,20,20,21,21,21,22,23,23,23)	high
+map	75cf4	m_cru_kp	1D split u8 (1x10, axis 0x74028 rpm32 [32..188]): proportional gain Kp -> 0xC7CA (SA: 16,16,15,15,15,15,16,16,17,17)	high
+map	90c6a	m_cru_kgear_at	1D step u8 (1x4, axis 0x74033 gear [2..5]): AT gear gain (SA: 63,99,133,131; WA differs)	high
+cal	74c4b	m_cru_kgear_at_data	data of 0x90C6A (m_cru_kgear_at)	high
+map	90c72	m_cru_kgear_man	1D step u8 (1x4, axis 0x74033 gear [2..5]): manual gear gain -> 0xC7CB (SA: 58,83,103,128; WA differs)	high
+cal	74c4f	m_cru_kgear_man_data	data of 0x90C72 (m_cru_kgear_man)	high
+map	90c7a	m_cru_kgear_ez	1D step u8 (1x4, axis 0x74033 gear [2..5]): Easytronic gear gain (SA: 90,102,115,128; WA differs)	high
+cal	74c53	m_cru_kgear_ez_data	data of 0x90C7A (m_cru_kgear_ez)	high
+map	90c82	m_cru_rampout	1D u16 (1x5, axis 0x74046 rpm32 [25,47,63,94,156]): 0xD18E ramp-out decrement per 100 ms in ctrl_state 1 (SA: 970,1507,1901,2130,2425)	high
+cal	7acf6	m_cru_rampout_data	data of 0x90C82 (m_cru_rampout)	high
+map	90c8a	m_cru_pedal_equiv	2D u8 (6x6, rpm32 [31..172] x demand [0..32768]): pedal equivalent 0xC7C8 (manual/AT, sent in CAN 0x110 b3 max)	high
+cal	77193	m_cru_pedal_equiv_data	data of 0x90C8A (m_cru_pedal_equiv)	high
+map	90c96	m_cru_pedal_equiv_ez	2D u8 (6x6, rpm32 [31..172] x demand [0..32768]): Easytronic pedal equivalent 0xC7C8 (WA differs)	high
+cal	771b7	m_cru_pedal_equiv_ez_data	data of 0x90C96 (m_cru_pedal_equiv_ez)	high
+map	90ca2	m_cru_ff_accel	2D u8 (10x5, rpm32 [32..188] x |ramp_step| [0,5,12,23,37]): accel ramp feed-forward *128 (SA: 1..32; WA differs)	high
+cal	75fda	m_cru_ff_accel_data	data of 0x90CA2 (m_cru_ff_accel)	high
+map	90cae	m_cru_ff_decel	2D u8 (10x5, rpm32 [32..188] x |ramp_step| [0,5,12,23,37]): decel ramp feed-forward *-128 (SA: 2..12; WA differs)	high
+cal	7600c	m_cru_ff_decel_data	data of 0x90CAE (m_cru_ff_decel)	high
+map	90cba	m_cru_i_init_at	2D u8 (10x4, rpm32 [32..188] x gear [2..5]): AT initial I term <<8; NOTE NOT Level-3 Q/A (build.py 0x75F22 range overrun; 0x91F1E is 8x8 -> 0x75F22..0x75F61)	high
+cal	75f62	m_cru_i_init_at_data	data of 0x90CBA (m_cru_i_init_at); NOT Level-3 Q/A	high
+map	90cc6	m_cru_i_init_man	2D u8 (10x4, rpm32 [32..188] x gear [2..5]): manual initial I term <<8 (SA: 19..98; WA differs); NOTE NOT Level-3 Q/A (build.py 0x75F22 range overrun)	high
+cal	75f8a	m_cru_i_init_man_data	data of 0x90CC6 (m_cru_i_init_man); NOT Level-3 Q/A	high
+map	90cd2	m_cru_i_init_ez	2D u8 (10x4, rpm32 [32..188] x gear [2..5]): Easytronic initial I term <<8 (SA: 19..122; WA differs)	high
+cal	75fb2	m_cru_i_init_ez_data	data of 0x90CD2 (m_cru_i_init_ez)	high
+map	90cde	m_cru_demand_high	1D u16 (1x6, rpm32 [16..203]): FD3E.4 threshold vs 0xD192 (SA: flat 32113 ~98 %)	high
+cal	7acea	m_cru_demand_high_data	data of 0x90CDE (m_cru_demand_high)	high
+map	90ce6	m_cru_ramp_near_res	1D u8 (1x5, (ref-target)+0x8000 [32256..33280] = -4..+4 km/h): resume ramp scale near target (SA: 232,69,13,171,255; WA differs)	high
+cal	771fb	m_cru_ramp_near_res_data	data of 0x90CE6 (m_cru_ramp_near_res)	high
+map	90cee	m_cru_ramp_near_up	1D u8 (1x5, (ref-target)+0x8000 [32256..33280] = -4..+4 km/h): non-resume ramp scale near target (SA: 255,116,13,116,255; WA differs)	high
+cal	7520b	m_cru_ramp_near_up_data	data of 0x90CEE (m_cru_ramp_near_up)	high
+map	90cf6	m_cru_ramp_resume_t	1D u8 (1x5, time_in_state [0,5,12,21,50] *100 ms): resume ramp time scale (SA: 180,154,159,141,130; WA differs)	high
+cal	77200	m_cru_ramp_resume_t_data	data of 0x90CF6 (m_cru_ramp_resume_t)	high
+map	90cfe	m_cru_ramp_tapup_t	1D u8 (1x5, time_in_state [0,5,12,21,50] *100 ms): tap+/accel ramp time scale (SA: 128,175,213,233,255; WA differs)	high
+cal	75210	m_cru_ramp_tapup_t_data	data of 0x90CFE (m_cru_ramp_tapup_t)	high
+map	90d06	m_cru_ramp_tapdn_t	1D u8 (1x5, time_in_state [0,5,12,21,50] *100 ms): tap-/decel ramp time scale (SA: 72,131,181,218,255; WA differs)	high
+cal	75955	m_cru_ramp_tapdn_t_data	data of 0x90D06 (m_cru_ramp_tapdn_t)	high
+map	90d0e	m_cru_set_offset	1D u16 (1x10, accel+0x8000 [32731..32805]): optional set-speed offset +0x8000 (unused since cal 0x704E6=0) (SA: 32730..32806)	high
+cal	7e488	m_cru_set_offset_data	data of 0x90D0E (m_cru_set_offset)	high

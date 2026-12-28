@@ -1,0 +1,94 @@
+kind	addr	name	comment	confidence
+func	0b7964	obd_fault_delete_slot	delete entry slot RL12: clear id bit in 0xFD9E bitmap, shift table 0xD1FA down, count 0xC81A -= 1	high
+func	0b79d4	obd_fault_count_active	0xC81C = number of entries with status bit 0x02 (named by 06)	high
+func	0b963c	diag_ae_idle_rpm	$AE CPID 0x30: idle speed device control, 0xD35A = 0xC73A (< 0x5E, rpm/16) and FD4A.0; idle_target_rpm then uses 0xD35A*16 as target; control 0 ends it	high
+func	0b9906	diag_ae_imm_60	$AE CPID 0x60 (len 7, engine stopped): AE 60 xx d1 d2 d3 d4 -> imm_diag_write_check only (code check)	high
+func	0b993c	diag_ae_imm_65	$AE CPID 0x65 (len 2, engine stopped): queues task 0x55 (ECU sends 0x480)	high
+func	0b9948	diag_ae_imm_6e	$AE CPID 0x6E (len 7, engine stopped): AE 6E xx d1 d2 d3 d4 -> imm_diag_write_check, then imm_secret_clear = IMMOBILISER RESET with this ECU's Car Pass (no $27 needed)	high
+func	0b9982	diag_ae_imm_6f	$AE CPID 0x6F (len 7, engine stopped): code check, then imm_diag_enable_learn (needs boot 0x3D22 == 0xA8A8)	high
+func	0b99bc	diag_ae_imm_7f	$AE CPID 0x7F (len 7, engine stopped): code check, then imm_diag_clear_immo_dtcs (needs boot 0x3D22 == 0xA8A8)	high
+func	0bb62a	idle_ctrl_reset	clears idle P/D and I states: 0xC93A, 0xD3C0, 0xC93C, 0xD3BA, 0xD3B8, 0xD3D4:0xD3D2	high
+func	0bb648	idle_pd_ctrl	task 0x86 (10 ms): idle P/D torque. calls idle_cl_enable; error 0xD3BA = 0xE170 (gain map 0x91B60 = 1.0); gradient 0xC937 = PT1(0xCADB, cal 0x7053A); in closed loop: not engaged 0xD3C0 = map 0x91B04(error, gradient*map 0x91B10(coolant, run time)), engaged = map 0x91AF8(error, gradient) * gear curve 0x782BA; ramp-out cal 0x70756 (20, engaged) / 0x70758 (5) passes; outputs P 0xD3B4 = 0xD3C0*curve 0x7AB8C(coolant) (air), D 0xD3B6 = 0xD3C0*curve 0x7AB7C(coolant) (spark)	high
+func	0bb8d2	idle_i_ctrl	task 0x81 (20 ms): idle I torque 0xD3B8 (32-bit 0xD3D4:0xD3D2); states 0 off/1 integrate/2 ramp-out to 0xD3C6(=0)/3 ramp to limit; increment/256 per pass = map 0x91B1C(error, gradient) not engaged, curve 0x7DC92(error) engaged; limits engaged [cal 0x70982 = 0, 0x709BC = 800], not engaged [0x70984 = -1280, 0x709BE = 1600]; entry value max(0, preload 0bbcca)	high
+func	0bbcca	idle_i_preload	I-part preload, evaluated only on the pass the I part enters closed loop: 0xD3D0 = map(error 0xE170, filtered gradient 0xC937) * curve 0x78102(coolant)/256; maps 0x91B4C/0x91B40 (A/C off, not engaged/engaged), 0x91B34/0x91B28 (A/C on); 0 before run time cal 0x702FC = 2.5 s; coolant weight 0 at >= 60 C	high
+func	0bc00a	idle_tq_reserve	task 0x80: idle torque reserve 0xD3E0 (idle state only): map 0x7DB62(predicted error 0xD3E4 = 0xE16C - 0xCADB*curve 0x77B8A (3), load 0xD6DE) * curve 0x780FA(coolant)*4/256 + A/C curve 0x7DB52(rpm/32) when FD30.8 + adaptive 0xD3E8; PT1 down cal 0x703DD / up 0x703DE; 0xD3E2 extra (cal 0x7098A = 0)	high
+ram	0d35a	v_idle_rpm_devctl	$AE CPID 0x30 idle speed request, rpm/16	high
+ram	0d384	v_idle_adapt_0	idle torque adaptation cell, A/C off, default config (feeds loss via 0xD392)	high
+ram	0d392	v_idle_adapt_0_rpm	0xD384 * rpm curve (loss model input)	high
+ram	0d39a	v_idle_adapt_ac_used	0xD398 when A/C on (else 0), loss model input	high
+ram	0fd4e	v_idle_cl_flags	bit0 FD30.8, bit1 FD30.2, bit2 IDLE CLOSED LOOP ACTIVE, bit3 starting (prev), bit4 overrun (prev), bit5 rpm fell after start, bits6-13 cam control flags	high
+ram	0c93f	v_idle_cl_state	idle CL enable state 0 off / 1 after start / 2 idle / 3 overrun	high
+ram	0d3dc	v_idle_overrun_delay	overrun idle-CL delay counter (cal 0x70712 = 200)	high
+ram	0d3ba	v_idle_err_f	idle rpm error used by P/D/I = filtered 0xE170 (gain 1.0: unfiltered), rpm, + = below target	high
+ram	0d3bc	v_idle_grad_f16	PT1 (cal 0x7053A = 0.04/10 ms, tau ~250 ms) of rpm gradient 0xCADB<<8	high
+ram	0c937	v_idle_grad_f	filtered rpm gradient, ~32 rpm/s per unit, + = rising	high
+ram	0c938	v_idle_pd_grad	gradient used by P/D (0xC937; raw 0xCADB if cal 0x704AF)	high
+ram	0c93b	v_idle_pd_grad_gain	gradient gain map 0x91B10(coolant, run time), 128 = 1.0	high
+ram	0c939	v_idle_pd_grad_scaled	0xC938 * 0xC93B >> 7	high
+ram	0c93a	v_idle_pd_state	P/D state 0 off / 1 active / 2 ramp-out	high
+ram	0d3c0	v_idle_pd_tq	P/D torque before coolant weighting	high
+ram	0d3c2	v_idle_pd_tq_eng	engaged P/D candidate (map 0x91AF8 * gear curve)	high
+ram	0d3be	v_idle_pd_ramp_step	P/D ramp-out step	high
+ram	0c93c	v_idle_i_state	I state 0 off / 1 integrate / 2 ramp-out / 3 ramp to limit	high
+ram	0c93d	v_idle_i_grad	gradient used by I (0xC937; raw if cal 0x704AE)	high
+ram	0d3ca	v_idle_i_incr	I increment per 20 ms pass, x256	high
+ram	0d3d4	v_idle_i_acc	integrator high word (= 0xD3B8)	high
+ram	0d3d2	v_idle_i_acc_lo	integrator low word (fraction)	high
+ram	0d3c4	v_idle_i_ramp_passes	I ramp passes (cal 0x70752 = 100 engaged / 0x70754 = 3)	high
+ram	0d3cc	v_idle_i_ramp_step	I ramp step	high
+ram	0d3ce	v_idle_i_ramp_bound	limit ramped to in state 3	high
+ram	0d3c8	v_idle_i_ramp_target	ramp-out target (= 0xD3C6)	high
+ram	0d3d0	v_idle_i_preload	I preload at closed-loop entry (was "falling-rpm damper")	high
+ram	0c940	v_idle_res_grad_k	curve 0x77B8A(rpm) = 3	high
+ram	0d3e6	v_idle_res_grad_term	0xCADB * 3	high
+ram	0d3e4	v_idle_err_pred	predicted idle error 0xE16C - 3*gradient (reserve map input)	high
+cal	7053a	c_idle_grad_k	rpm gradient PT1 2621 (0.04 per 10 ms, tau ~250 ms)	high
+cal	704cd	c_idle_pd_off	P/D off (0)	high
+cal	704a4	c_idle_ctrl_off	P/D and I off (0)	high
+cal	704cc	c_idle_i_off	I off (0)	high
+cal	704cb	c_idle_i_freeze	I frozen (0)	high
+cal	704af	c_idle_pd_raw_grad	P/D uses raw gradient (0 = filtered)	high
+cal	704ae	c_idle_i_raw_grad	I uses raw gradient (0 = filtered)	high
+cal	704d8	c_idle_pd_eng_direct	engaged P/D applied without latch (1)	high
+cal	704d9	c_idle_p_off	air-path P off (0)	high
+cal	70756	c_idle_pd_ramp_eng	P/D ramp-out 20 passes (10 ms) engaged	high
+cal	70758	c_idle_pd_ramp_dis	P/D ramp-out 5 passes not engaged	high
+cal	709bc	c_idle_i_max_eng	I max engaged 800 (~25 Nm)	high
+cal	70982	c_idle_i_min_eng	I min engaged 0	high
+cal	709be	c_idle_i_max_dis	I max not engaged 1600 (~50 Nm)	high
+cal	70984	c_idle_i_min_dis	I min not engaged -1280 (~-40 Nm)	high
+cal	702fc	c_idle_preload_time	I preload only after 2.5 s run time (x100 ms)	high
+cal	7066e	c_idle_adapt_err	adaptation needs |error| < 75 rpm	high
+cal	7015a	c_idle_adapt_time	for 35 x 100 ms	high
+cal	7035d	c_idle_adapt_cool_min	coolant raw 168 (78 C)	high
+cal	7035c	c_idle_adapt_cool_max	coolant raw 211 (110 C)	high
+cal	709ac	c_idle_adapt_init	[s16] adaptive reset value -320	high
+cal	709ae	c_idle_adapt0_max	[s16] +640 (limits 0x7099C..0x709B4 are +-640, A/C cell 1 +-800)	high
+cal	709b0	c_idle_adapt0_min	[s16] -640	high
+cal	703dd	c_idle_res_k_down	reserve PT1 decreasing 6<<8 (tau ~0.43 s)	high
+cal	703de	c_idle_res_k_up	reserve PT1 increasing 10<<8 (tau ~0.26 s)	high
+map	91b60	m_idle_err_gain	error PT1 gain (error x load 0xD6EA), all 65535 = no filter	high
+cal	78168	m_idle_err_gain_data	all 65535	high
+map	91b04	m_idle_pd	P/D torque, not engaged: error (rpm, -700..+200) x gradient (-47..+31 x 32 rpm/s), offset 0x8000: +3682 @ +200/-47, ~0 @ 0/0, -480..-633 @ -120..-200/+8	high
+map	91af8	m_idle_pd_eng	P/D torque engaged: error -600..+200 x gradient; >= -128 when rpm above target, +672 @ +50/0, +3262 @ +200/-47	high
+map	91b1c	m_idle_i	I increment x256 per 20 ms, not engaged: error -400..+400 x gradient; ~0 at +-20 rpm, +1769 @ +120, +2830 @ +200, -745 @ -75	high
+map	91b4c	m_idle_preload	I preload, not engaged, A/C off: error -800..0 x gradient -62..0; +810 @ 0/-62, +264 @ 0/-31, 0 at gradient 0	high
+map	91b40	m_idle_preload_eng	I preload engaged A/C off: 0..+54	high
+map	91b34	m_idle_preload_ac	I preload not engaged A/C on: up to +704	high
+map	91b28	m_idle_preload_ac_eng	I preload engaged A/C on: up to +384	high
+map	91af0	m_idle_adapt_rpm	adaptation rpm weight 1.0 to 1250 rpm, 0.30 @ 1750, 0 @ 3000	high
+cal	7d128	m_idle_pd_data	see 91b04	high
+cal	7d068	m_idle_pd_eng_data	see 91af8	high
+cal	7dcaa	m_idle_i_data	see 91b1c	high
+cal	7dee2	m_idle_preload_data	see 91b4c	high
+cal	7de9a	m_idle_preload_eng_data	see 91b40	high
+cal	7de52	m_idle_preload_ac_data	see 91b34	high
+cal	7de0a	m_idle_preload_ac_eng_data	see 91b28	high
+cal	7dc92	m_idle_i_eng	I increment engaged, axis 0x74928 error -500..+500: -2611..+1045 (x256 per 20 ms). Only with the foot off and a gear seen, so not at the clutch bite (below 2 km/h m_idle_i applies). The side above the target is slow: revs swing 740-850 rolling in 2nd (recorded 2026-12-24); doubling it calms them in simulation	high
+cal	7ab8c	m_idle_p_cool	P (air) weight vs coolant axis 0x74428: 0.40 @ -30 C .. 0.70 @ 60 C	high
+cal	7ab7c	m_idle_d_cool	D (spark) weight vs coolant: 0.40 @ -30 C .. 1.20 @ 60 C	high
+cal	78102	m_idle_preload_cool	preload weight vs coolant: 255 @ -30 C, 154 @ 0 C, 26 @ 20 C, 0 @ 60 C	high
+cal	7db62	m_idle_reserve	idle reserve (predicted error -150..+300 x load 0xD6DE): 192..320 (6-10 Nm); v2-v4 +25% (240..400): counter shows about 8-14% more warm idle fuel than stock (one stock evening)	high
+cal	780fa	m_idle_reserve_cool	reserve weight vs coolant (64 = 1.0 warm, 128 = 2.0 at -30 C)	high
+cal	7db52	m_idle_reserve_ac	A/C reserve vs rpm/32: 480 @ 608 rpm, 192 @ 800, 0 >= 992	high
+cal	77b8a	m_idle_res_grad	gradient lead factor 3 (all rpm)	high

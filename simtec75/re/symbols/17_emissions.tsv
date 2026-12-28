@@ -1,0 +1,5 @@
+kind	addr	name	comment	confidence
+ram	0e6a6	v_odometer_lo	ODOMETER low word, 32-bit, 1/8 km (0d451c; NVM triple-stored +0xBE; PID 1901 = value >> 3 = km)	high
+ram	0e6a8	v_odometer_hi	ODOMETER high word	high
+ram	0cbe3	v_catstart_lean_weight	weight of the lean cold-start offset vs coolant (map 0x92182: 0 at <= 9.8 C, 255 at 17.25-35 C, 0 at 45 C)	high
+ram	0e6f2	v_cpe_suppress_cnt	dormant: 100 ms counter for holding off component-protection enrichment (cal 0x70726 = 0)	high

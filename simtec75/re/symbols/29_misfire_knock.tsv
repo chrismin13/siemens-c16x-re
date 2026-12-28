@@ -1,0 +1,136 @@
+kind	addr	name	comment	confidence
+func	0c6a36	misf_nvm_default	NVM default (0dde88): clears persisted misfire counters 0xE114 and 0xE116	high
+func	0c6a40	misf_engstop_init	engine-stop init (0d97a8): clears cut-recovery state 0xCA92..CA95 (0xCA94=1) and 0xFD58.14	high
+func	0c6a56	misf_drivecycle_init	startup/reset init: clears OBD misfire envelopes 0xE348..E34F, heals P0301-P0304 (0x26..0x29), clears counters, sets 1000-rev thresh 0xE112 (0x7065E/0x70660)	high
+func	0c6ae4	misf_flt_clear_cb	t_flt_path clear callback for fault ids 0x17 and 0x26..0x29: resets windows, counts, cut mask 0xCA93, flags 0xFD58.5/.6/.7, calls fuel_cyl_disable_mask 0baece	high
+func	0c6b3a	misf_eval_cycle	called from 0cab9e: evaluates 200-rev cat-damage (400-seg, 0xFD58.5, cyl cut 0xCA93) and 1000-rev emission (2000-seg, 0xFD58.6) windows; arrays indexed in firing order 1-3-4-2 (fault ids 0x26..0x29 -> P0301/P0303/P0304/P0302)	high
+func	0c713a	misf_crk_adapt_chk	called from 0cab9e (slot 0): latches crank target-wheel adaptation error flag 0xFD58.12 if 0xE0E6 != 0, then clears 0xE0E6	high
+func	0c7154	misf_crk_adapt_diag	called from 0cab9e (slot 0): reports P0315 (id 0x17) when 0xFD62.14 active (sym 4 if 0xFD58.12, sym 2 if 0xFD62.13)	high
+func	0c7184	misf_tmr7_stub	1 s timer slot 7 callback (0x92EEC): empty 2-byte rets stub	high
+func	0c7186	misf_cat_recov_tmr_cb	100 ms timer slot 16 callback (0x92E84): steps cat-damage cut-recovery state 0xCA94 (2 if no fuel cut, else decrements 0xCA92 -> 3/4)	high
+func	0c71b2	misf_peak_update	updates persisted peak misfire counts 0xE10E (from 0xE10A) and 0xE110 (from 0xE10C)	high
+func	0c71d8	misf_peak_reset	engine-stop init (0d98ba): clears drive-cycle peak misfire counts 0xE10A and 0xE10C	high
+func	0c71e2	misf_lowload_confirm	called by 0c6b3a: checks low-rpm/low-load count 0xE100 >= 0x70664 and step table 0x75088(v_cat_temp_scaled 0xE45C); in SA58300A 0x70295=0 and 0x75088=all 2 so always returns true on first window	high
+func	0c722e	misf_cat_cut_recov_sm	called by 0c6b3a when 0xFD58.14 set: 5-state machine 0xCA94 clearing misfire cyl-cut 0xCA93 after fuel-cut timer 0xF644 (0x70748=1000)	high
+func	0c7292	misf_report_cyl_flt	wrapper for obd_fault_report(0x26..0x29, 0xCA9D): arbitrates cat-damage (sym 1) vs emission (sym 2/3) vs pass (0) and updates 0xFDA2.6..9	high
+func	0c92e2	obd_misf_cat_mon_done	called by 0c6b3a after 200-rev window: sets test-ran bit 0x20 on 4 cat-damage similar-cond records 0xE1FA[0..3]+4	high
+func	0c9302	obd_misf_emiss1_mon_done	called by 0c6b3a after first 1000-rev window: sets test-ran bit 0x20 on 4 first-window emission records 0xE212[0..3]+4	high
+func	0c9322	obd_misf_emiss2_mon_done	called by 0c6b3a after subsequent 1000-rev windows: sets test-ran bit 0x20 on 0xE22A[0..3]+4 and v_flt_id_state[0x26..0x29], clears v_flt_not_complete if not stored	high
+func	0cab6c	misf_adapt_reset	zeroes wheel corrections 0xE3D0[4], clears 0xFD64.0, sets 0xE3CE = cal 0x70532 << 4	high
+func	0cab8a	misf_init	called by sys_app_init: sets startup mask 0xCB03=9, zeroes 0xE3D0, sets wheel-adapted flag 0xFD64.0 if 0xE3CE==0	high
+func	0cab9e	misf_seg_task	segment misfire coordinator: buffers rpm/load, calls inhibit/roughness/cat-weight/eval and slot-0 wheel adapt	high
+func	0cac2e	misf_temp_factor_calc	looks up coolant misfire roughness threshold multiplier 0xCB01 from 0x733C1(ECT) (128 = 1.0)	high
+func	0cac50	misf_inhibit_timer_10ms	task 0x63 (10 ms): decrements 0xE3CA, reloads on throttle delta 0xC1F5 > 0x738B3(0xC1F6) or A/C clutch edge 0xFD9A.0	high
+func	0caca2	misf_adapt_delay_100ms	task 0x64 (100 ms): decrements crank-wheel adaptation re-enable delay 0xCB04	high
+func	0cacae	misf_pwrdown_counts_save	key-off hook: accumulates per-cyl misfire counts 0xE3F8[4] into NVM totals 0xE3E0[4] and peaks 0xE3D8[4]	high
+func	0cad16	misf_peak_clear	crank init: zeroes per-cyl peak misfire counts 0xE3D8[4]	high
+func	0cad2a	misf_muldiv_s16	helper called by misf_wheel_adapt_update: signed (R12 * R13) / R14	high
+func	0cad34	misf_stub_ret0	1-byte ret stub	high
+func	0cad38	misf_fifo_shift_u16	shifts 8-word segment-period FIFO 0xE3AC[8] left and appends newest T_corr at 0xE3BA	high
+func	0cad46	misf_wheel_adapt_enable	slot 0: enables crank-wheel adaptation 0xFD62.14 in overrun fuel cut with all 4 cyl unfuelled, 1888<rpm<4000, |0xE3A8|<76	high
+func	0cadf4	misf_wheel_adapt_update	slot 0: updates 3 relative tooth-error terms 0xE3D2..E3D6 (1 LSB = 2^-22 relative period) and decrements 0xE3CE	high
+func	0caebe	misf_inhibit_check	evaluates misfire inhibit conditions (load delta, spark-angle spread, rough road 0xFD64.4, runtime, fuel cut, min-load map 0x71C50/0x71C08) -> 0xFD62.15	high
+func	0cb126	misf_roughness_calc	applies wheel correction 0xE3D0[slot], computes 2nd-order roughness 0xE3A2 = sat_s16(0xE3A6 - 0xE3A8 + 0xE3C4) unconditionally every segment, compares < 0xE3A4 when enabled -> 0xCB00, 0xE3F8[slot]++	high
+func	0cb346	misf_cat_damage_weight	looks up step map 0x7308E(rpm, load) -> 0xCAFF when misfire bit set (all 50 = 0x32 in SA58300A)	high
+func	0cb38c	misf_rough_road_task	task 0x62 (10 ms): rough-road detector from VSS pulse ring 0xF78E or CAN wheel speed -> sets inhibit 0xFD64.4 (timer 0xCB13)	high
+func	0c1d5a	knk_ctrl_init	engine-stop/power-on init of knock state, noise floors, thresholds, retards, 0xFDAE=0, sets 0xFD50.13	high
+func	0c1de4	knk_ctrl_task	segment task 0x8C: knock enable, window/SPI staging, cell lookup, detection, retard, 60-cell NVM adapt, global adapt (off), diag	high
+func	0c293a	knk_tq_grad_trans_chk	called from ign_tq_req_grad (0bac5c): sets 0xFDAE.9 transient knock-threshold boost when 0xD370>>8 > 0x751B9(rpm)	high
+ram	0cb02	v_misf_spark_ang_cnt	Misfire inhibit countdown (segments) triggered when inter-cylinder final spark-angle complement diff |~spark[i] - ~spark[i-1]| (0xCD2E..0xCD31) exceeds 0x701C7 (69 = 25.875 degCA)	high
+ram	0e3a4	v_misf_roughness_thr	signed 16-bit misfire roughness threshold (negative; 0x8000 when inhibited by 0xFD62.15=1); misfire flagged when s16(0xE3A2) < s16(0xE3A4)	high
+ram	0e3a6	v_misf_dperiod_4x	s16 = 4*(T[n-4] - T[n-3]) segment period step term in roughness calc (0cb126)	high
+ram	0e3a8	v_misf_accel_720	s16 = T[n-6] - T[n-2] 720-deg trend/acceleration cancellation term (0cb126); also checked in 0cad46	high
+ram	0e3ac	v_misf_period_fifo	8 x u16 ring/FIFO of wheel-corrected 180-deg segment periods T[n-8..n-1] (0cb126/0cad38)	high
+ram	0e3c4	v_misf_d2_4seg_filt	u16 PT1-filtered positive 4-segment second difference (T[n-8]-2*T[n-4]+T[n]) term added to 0xE3A2 (0cb126); useful filtered idle ripple proxy for $23	high
+ram	0e3c6	v_misf_eval_seg_lo	u32 low word of total enabled misfire evaluation segments (0cb126)	high
+ram	0e3c8	v_misf_eval_seg_hi	u32 high word of total enabled misfire evaluation segments (0cb126)	high
+ram	0e3cc	v_misf_min_load_cur	active minimum load threshold for misfire enable (0caebe; 0 when inhibited)	high
+ram	0e3d8	v_misf_cyl_peak	4 x u16 per-slot (firing order 1-3-4-2) peak misfire counts (0cacae/0cad16)	high
+ram	0e3e0	v_misf_cyl_total	4 x u16 per-slot (firing order 1-3-4-2) NVM-persisted lifetime misfire totals (0cacae)	high
+ram	0e3f8	v_misf_cyl_cnt	4 x u16 per-slot (firing order 1-3-4-2) cumulative drive-cycle misfire counts (0cb126) — primary $23 metric for idle misfire comparison	high
+ram	0e100	v_misf_lowload_cnt	low-rpm/low-load misfire counter in 200-rev window (0c6b3a/0c71e2; never incremented in SA58300A since 0x70295=0)	high
+ram	0e108	v_misf_cat_sum_peak	peak 200-rev weighted catalyst misfire sum (0c6b3a)	high
+ram	0ca5e	v_knk_cyl_slot	firing-order slot index 0..3 (= phys cyl 1,3,4,2 per P1326-P1329 in 0bfe6a), copied from v_seg_cyl_next2 (0c1de4)	high
+ram	0ca70	v_knk_trans_hold	knock transient threshold boost hold countdown in firings (0c1de4)	high
+ram	0ca74	v_knk_ref_cyl_ret	reference-slot knock retard byte copied for disabled cross-cylinder copy (0c1de4)	high
+ram	0cdeb	v_knk_spi_b1	4 bytes: knock-chip SPI frame byte 1 (0xCD79, constant 0xE0) indexed by v_knk_cyl (0c1de4/0a1e7e)	high
+ram	0cdef	v_knk_spi_b4	4 bytes: knock-chip SPI frame byte 4 (0xCD7C = 0x80 | map_0x76064..124) indexed by v_knk_cyl (0c1de4/0a1e7e)	high
+ram	0cdf3	v_knk_spi_b3	4 bytes: knock-chip SPI frame byte 3 (0xCD7B = 0xC0 | map_0x74E1D..DD) indexed by v_knk_cyl (0c1de4/0a1e7e)	high
+ram	0cdf7	v_knk_spi_b2	4 bytes: knock-chip SPI frame byte 2 (0xCD7A = bandpass word from 0x91D7E..96, flat 55) indexed by v_knk_cyl (0c1de4/0a1e7e)	high
+cal	70159	c_misf_rr_hold_10ms	rough-road misfire-inhibit hold time = 100 (1.0 s at 10 ms) (0cb38c)	high
+cal	701c6	c_misf_spark_ang_cnt	misfire inhibit duration in segments after inter-cylinder spark-angle spread > 0x701C7 = 12 (0caebe)	high
+cal	701c7	c_misf_spark_ang_thr	max allowed inter-cylinder final spark-angle diff before misfire inhibit = 69 (25.875 degCA) (0caebe)	high
+cal	70202	c_misf_lowload_load_hi	low-load cat-misfire confirmation max load high byte = 1 (unused: 0x70295=0) (0c6b3a)	high
+cal	70211	c_misf_cat_cut_max_cyl	max simultaneous cylinders cut for cat-damaging misfire = 2 (0c6b3a)	high
+cal	70212	c_misf_recov_cnt_init	cat-damage misfire cut-recovery 100 ms countdown reload = 255 (25.5 s) (0c722e/0c7186)	high
+cal	70270	c_misf_max_rpm32	max rpm/32 for misfire detection = 194 (6208 rpm) (0caebe)	high
+cal	7027d	c_misf_rr_max_rpm32	max rpm/32 for rough-road detector = 194 (6208 rpm) (0cb38c)	high
+cal	7027e	c_misf_adapt_dis_hi_a	auto crank-wheel adapt exclusion upper rpm/32 = 0 (disabled; Z16XER manual uses 0x7027F) (0c6b3a/0cad46)	high
+cal	7027f	c_misf_adapt_dis_hi_m	manual crank-wheel adapt exclusion upper rpm/32 = 0 (disabled) (0c6b3a/0cad46)	high
+cal	70288	c_misf_min_rpm32	min rpm/32 for misfire detection = 17 (544 rpm) (0caebe)	high
+cal	70291	c_misf_adapt_dis_lo_a	auto crank-wheel adapt exclusion lower rpm/32 = 0 (disabled) (0c6b3a/0cad46)	high
+cal	70292	c_misf_adapt_dis_lo_m	manual crank-wheel adapt exclusion lower rpm/32 = 0 (disabled) (0c6b3a/0cad46)	high
+cal	70295	c_misf_lowload_rpm32	low-load cat-misfire confirmation max rpm/32 = 0 (disables 0xE100 increment) (0c6b3a)	high
+cal	7033e	c_misf_adapt_delay	crank-wheel adaptation re-enable delay = 2 (200 ms at 100 ms task) (0cad46)	high
+cal	70444	c_misf_rr_max_spd	rough-road detector max vehicle speed = 220 (km/h) (0cb38c)	high
+cal	70456	c_misf_rr_min_spd	rough-road detector min vehicle speed = 5 (km/h) (0cb38c)	high
+cal	704fa	c_misf_ac_inh_tmr	misfire inhibit reload on A/C clutch edge = 50 (500 ms at 10 ms) (0cac50)	high
+cal	70532	c_misf_adapt_max_err	crank-wheel adaptation clamp base = 510 (clamped to ±510<<6 = ±32640 = ±0.778% period; init 0xE3CE = 510<<4 = 8160) (0cab6c/0cadf4)	high
+cal	705d6	c_misf_min_fuel_lvl	min filtered fuel level 0xD340 to count misfires = 0 (disabled) (0c6b3a)	high
+cal	70602	c_misf_load_d_inh_tmr	misfire inhibit reload on air-charge step > 0x71B50 = 30 (300 ms at 10 ms) (0caebe)	high
+cal	70656	c_misf_cat_cyl_thresh	per-cylinder 200-rev weighted cat-damage misfire threshold = 140 (0c6b3a)	high
+cal	70658	c_misf_cat_sum_thresh	4-cyl total 200-rev weighted cat-damage misfire threshold = 3070 (0c6b3a, read by 0cc570)	high
+cal	7065a	c_misf_emiss_init_thr_a	auto first 1000-rev window emission misfire threshold = 3000 (suppressed > 2000 segs) (0c6b3a)	high
+cal	7065c	c_misf_emiss_init_thr_m	manual first 1000-rev window emission misfire threshold = 3000 (suppressed > 2000 segs) (0c6b3a)	high
+cal	7065e	c_misf_emiss_thresh_a	auto 1000-rev emission misfire threshold = 70 (3.5%; differs across Z16XER variants) (0c6a56/0c6b3a)	high
+cal	70660	c_misf_emiss_thresh_m	manual 1000-rev emission misfire threshold = 70 (3.5%; differs across Z16XER variants) (0c6a56/0c6b3a)	high
+cal	70662	c_misf_emiss_cyl_thresh	per-cylinder 1000-rev emission misfire threshold = 40 (0c6b3a)	high
+cal	70664	c_misf_lowload_cnt_thr	low-load cat-misfire confirmation count threshold = 400 (unused: 0x70295=0) (0c71e2)	high
+cal	706d6	c_misf_adapt_max_accel	max |0xE3A8| 720-deg period trend for crank-wheel adaptation = 76 T5 ticks (0cad46)	high
+cal	706d8	c_misf_adapt_gain	crank-wheel adaptation lerp gain = 655/65536 (~0.010 per cyl-0 fuel-cut event) (0cadf4)	high
+cal	707d6	c_misf_thr_tr_inh_tmr	misfire inhibit reload on throttle delta 0xC1F5 > 0x738B3 = 50 (500 ms at 10 ms) (0cac50)	high
+cal	708b2	c_misf_rr_pt1	rough-road jerk filter PT1 gain = 65280/65536 (~0.996, nearly unfiltered) (0cb38c)	high
+cal	71b50	m_misf_load_delta_thr	1D u16(v_air_charge_pred): max |0xD6E2| per-segment load step before 300 ms misfire inhibit [1510,1887,1415,1415,1180,1180] (0caebe)	high
+cal	71ba8	m_misf_min_load_baro_a	2D u16(rpm, v_air_p_amb): auto baro offset added to misfire min-load threshold (6x4, all 0) (0caebe)	high
+cal	71bd8	m_misf_min_load_baro_m	2D u16(rpm, v_air_p_amb): manual baro offset added to misfire min-load threshold (6x4, all 0) (0caebe)	high
+cal	71c08	m_misf_min_load_a	2D u16(rpm, ECT): auto min v_air_charge_pred to enable misfire detection (6x6, 3067..8021) (0caebe)	high
+cal	71c50	m_misf_min_load_m	2D u16(rpm, ECT): manual min v_air_charge_pred to enable misfire detection (6x6, 3067..8021; mappack erroneously shows 6x4 baro axis, code uses 6x6 axis 0x70B83 x 0x70B9A) (0caebe)	high
+cal	73155	m_misf_d2_pt1_a	1D u8(rpm): auto PT1 gain for 0xE3C4 4-seg 2nd-diff term (flat 102/256) (0cb126)	high
+cal	73159	m_misf_d2_pt1_m	1D u8(rpm): manual PT1 gain for 0xE3C4 4-seg 2nd-diff term (flat 102/256) (0cb126)	high
+cal	7317b	m_misf_d2_gain_a	1D u8(rpm): auto gain for positive 4-seg 2nd-diff term [26,13,13,13] (0cb126)	high
+cal	7317f	m_misf_d2_gain_m	1D u8(rpm): manual gain for positive 4-seg 2nd-diff term [64,19,6,0] at 992..4000 rpm (0cb126)	high
+cal	733c1	m_misf_temp_fac	1D u8(ECT): misfire roughness threshold multiplier /128 [205..128] = 1.60 at -30C, 1.0 above 0C (0cac2e)	high
+cal	75088	m_misf_cat_confirm_step	1D step u8(v_cat_temp_scaled 0xE45C): step added to 0xCA9A in misf_lowload_confirm (6 pts, all 2 -> confirms immediately) (0c71e2)	high
+cal	701bd	c_knk_adapt_ret_gain_lo	cell knock-adaptation retard learning gain (x/256) when dyn retard within 0x701C1 of trigger = 255 (0.996x) (0c1de4)	high
+cal	701be	c_knk_adapt_ret_gain_hi	cell knock-adaptation retard learning gain (x*4/256) when dyn retard exceeds 0x701C1 below trigger = 255 (3.98x) (0c1de4)	high
+cal	701c0	c_knk_cell_slew_step	cell knock-retard slew step on cell change or adapt disabled = 32 (32*64/256 = 8 counts = 3.0 degCA/firing) (0c1de4)	high
+cal	701c1	c_knk_adapt_fast_delta	Step threshold (counts) below trigger switching cell-adapt retard gain from 0x701BD to 0x701BE = 1 (NOT a min adapt clamp; 0x74DF7 is the clamp) (0c1de4)	high
+cal	701c2	c_knk_dyn_ret_adv_thr	dynamic retard high-byte threshold above which cell adapt recovers toward 0x80 via 0x7C884 = 127 (-0.375 degCA) (0c1de4)	high
+cal	701c4	c_knk_glob_dec_thr	average cell-adapt high-byte threshold <= which global octane adapt decrements = 117 (-4.125 degCA; unused: 0x75063=all 255) (0c1de4)	high
+cal	701c5	c_knk_glob_inc_thr	average cell-adapt high-byte threshold > which global octane adapt increments = 123 (-1.875 degCA; unused: 0x75063=all 255) (0c1de4)	high
+cal	701cd	c_knk_xcyl_copy_a	cross-cylinder copy A min rpm/32 = 255 (8160 rpm = disabled) (0c1de4)	high
+cal	701ce	c_knk_xcyl_copy_b	cross-cylinder copy B min rpm/32 = 255 (8160 rpm = disabled) (0c1de4)	high
+cal	701cf	c_knk_ref_cyl_slot	reference firing-order slot copied to 0xCA74 = 1 (phys cyl 3) (0c1de4)	high
+cal	701d0	c_knk_xcyl_dst_a	cross-cylinder copy A target firing-order slot = 0 (phys cyl 1; disabled by 0x701CD=255) (0c1de4)	high
+cal	701d1	c_knk_xcyl_dst_b	cross-cylinder copy B target firing-order slot = 3 (phys cyl 2; disabled by 0x701CE=255) (0c1de4)	high
+cal	701ff	c_knk_load_hyst	hysteresis step for v_knk_load_hyst (0xCA6E) = 4 load counts (0c1de4)	high
+cal	70267	c_knk_rpm32_hyst	hysteresis step for v_knk_rpm32_hyst (0xCA6F) = 3 (96 rpm) (0c1de4)	high
+cal	702a4	c_knk_nf_thr_floor	minimum noise-floor high byte used in knock threshold formula = 10 (0c1de4)	high
+cal	7055c	c_knk_glob_dec_tmr	global octane knock-adapt retard countdown timer reload = 2000 (unused: 0x75063=all 255) (0c1d5a/0c1de4)	high
+cal	7055e	c_knk_glob_inc_tmr	global octane knock-adapt advance countdown timer reload = 2000 (unused: 0x75063=all 255) (0c1d5a/0c1de4)	high
+cal	705de	c_knk_dis_recov_step	u16 knock retard recovery step per firing while knock control disabled (0xFDAE.15=0) = 32192 (0x7DC0 -> clears any normal retard immediately to 0x80) (0c1de4)	high
+cal	709e3	c_knk_adapt_trig_ofs	offset added to (0x80 - step_norm) setting dynamic retard threshold for cell-adapt learning = 3 (0c1de4)	high
+cal	74c60	m_knk_thr_mul_ret	1D step u8(v_knk_retard_cyl): knock threshold multiplier vs current retard [41..29] (higher threshold when retarded) (0c1de4)	high
+cal	74c68	m_knk_thr_mul_noise	1D step u8(noise_floor_hi): knock threshold multiplier vs noise floor [38..18] (0c1de4)	high
+cal	74c70	m_knk_thr_base_s0	2D step u8(rpm_hyst, load_hyst): knock threshold base map firing-order slot 0 (phys cyl 1, 16x4, flat 80) (0c1de4)	high
+cal	74cb0	m_knk_thr_base_s1	2D step u8(rpm_hyst, load_hyst): knock threshold base map firing-order slot 1 (phys cyl 3, 16x4, 72..81) (0c1de4)	high
+cal	74cf0	m_knk_thr_base_s2	2D step u8(rpm_hyst, load_hyst): knock threshold base map firing-order slot 2 (phys cyl 4, 16x4, 72..81) (0c1de4)	high
+cal	74d30	m_knk_thr_base_s3	2D step u8(rpm_hyst, load_hyst): knock threshold base map firing-order slot 3 (phys cyl 2, 16x4, 74..77) (0c1de4)	high
+map	91d1e	m_knk_win_start_c4	Knock window start, tooth offset; indexed by v_seg_cyl_cur==3 (sequential firing-order slot 3, tooth base 17, default 19), not guaranteed phys cyl 4	high
+map	91d2a	m_knk_win_start_c1	Knock window start, tooth offset; indexed by v_seg_cyl_cur==0 (sequential firing-order slot 0, tooth base 47, default 49), not guaranteed phys cyl 1	high
+map	91d36	m_knk_win_start_c2	Knock window start, tooth offset; indexed by v_seg_cyl_cur==1 (sequential firing-order slot 1, tooth base 77, default 79); firing order is 1-3-4-2 so slot 1 is phys cyl 3	high
+map	91d42	m_knk_win_start_c3	Knock window start, tooth offset; indexed by v_seg_cyl_cur==2 (sequential firing-order slot 2, tooth base 107, default 109); firing order is 1-3-4-2 so slot 2 is phys cyl 4	high
+map	91d4e	m_knk_win_end_c4	Knock window end, tooth offset; indexed by v_seg_cyl_cur==3 (slot 3, tooth base 17, default 26)	high
+map	91d5a	m_knk_win_end_c1	Knock window end, tooth offset; indexed by v_seg_cyl_cur==0 (slot 0, tooth base 47, default 56)	high
+map	91d66	m_knk_win_end_c2	Knock window end, tooth offset; indexed by v_seg_cyl_cur==1 (slot 1, tooth base 77, default 86)	high
+map	91d72	m_knk_win_end_c3	Knock window end, tooth offset; indexed by v_seg_cyl_cur==2 (slot 2, tooth base 107, default 116)	high

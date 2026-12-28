@@ -1,0 +1,45 @@
+c_road_power_k	factor	X/256	0af5b2: wheel power = torque*rpm*k/256
+c_booster_air_k	factor	X/256	0af5b2/0afb92: lerp toward ambient, share*k/65536
+c_booster_use_hi	factor	X/255	0af5b2: share of a full application, complement is 255-X
+c_booster_use_lo	factor	X/255	0af5b2: share of a full application, complement is 255-X
+c_booster_use_min_a	factor	X/255	0af5b2: share of a full application, complement is 255-X
+c_booster_use_min_b	factor	X/255	0af5b2: share of a full application, complement is 255-X
+c_booster_decel_ref	m/s²	X/460.8	0af5b2: accel 0xD180 (46.08 per m/s²) * 10
+c_booster_p_offset	kPa	X/120.6	0af50c: added to 0xD110, pressure scale of 0xD702
+c_brake_booster_p_fixed	kPa	X/120.6	0af50c: 12060 = 100 kPa
+c_brake_decel_diag_accel	m/s²	X/46.08	0af176: compared with accel 0xD180 (s16)
+c_engaged_alt_load_sub	mg/stroke	X/47.18592	0b505e: subtracted from map compared with 0xD6DE
+m_engaged_alt	mg/stroke	X/47.18592	0b505e: compared with predicted charge 0xD6DE
+c_engaged_alt_grad	rpm/s	X*32	0b505e: compared with 0xCADB (s8)
+c_flare_cat_temp_max	°C	X/16	0b5368: compared with modelled cat temperature 0xE45A
+m_ase_start_val_hotsoak	factor	X/64	0d655a: X*decay/4 with 4096 = 1.0 and decay 256 = 1.0 (extra fuel, 0.25 = +25 %)
+m_ase_start_val	factor	X/64	0d655a: X*decay/4 with 4096 = 1.0 and decay 256 = 1.0 (extra fuel, 0.25 = +25 %)
+c_idle_overshoot_tmr	s	X*0.01	0c7db6: timer 0xF5F8 is slot 4 of the 10 ms group (0x92DDC)
+c_temp_sens_open_dly	s	X*0.1	0d997c: timer 0xF634 is slot 8 of the 100 ms group, callback 0cf6d4
+c_idle_ovr_clamp	rpm	X	0c8390: clamp of 0xE176 (s16)
+m_idle_ovr_gain	factor	X/256	0c8390: multiplied, >>8
+m_idle_ovr_filt	factor	X/256	0c8390: u8<<8 filter weight
+c_engaged_jerk_neg	rpm	X/64	0b505e: 0xE5FE, 0d23ee forms rpm error minus 0xE5FE>>6
+c_engaged_jerk_pos	rpm	X/64	0b505e: 0xE5FE, 0d23ee forms rpm error minus 0xE5FE>>6
+m_engaged_osc_disengage	rpm	X/64	0b505e: 0xE5FE, 0d23ee forms rpm error minus 0xE5FE>>6
+m_engaged_osc_max	rpm	X/64	0b505e: 0xE5FE, 0d23ee forms rpm error minus 0xE5FE>>6
+c_clutch_soft_acc_min	count	X	0b2c5e: accumulated s8 gradient
+m_clutch_soft_grad	rpm/s	(X-128)*32	0b2c5e: value-128 compared with 0xCADB
+c_brake_pair_tmr_a	s	X*0.01	0af176/0af322 run in 10 ms task 0x31
+c_brake_pair_tmr_b	s	X*0.01	0af176/0af322 run in 10 ms task 0x31
+c_brake_recheck_tmr_light	s	X*0.01	0af176/0af322 run in 10 ms task 0x31
+c_brake_recheck_tmr_test	s	X*0.01	0af176/0af322 run in 10 ms task 0x31
+c_brake_decel_tmr_light	s	X*0.01	0af176/0af322 run in 10 ms task 0x31
+c_brake_decel_tmr_test	s	X*0.01	0af176/0af322 run in 10 ms task 0x31
+c_fc_delay_easy	s	X*0.01	0d997c: timer 0xF614 is in the 10 ms group
+c_engaged_idle_band	rpm	X	0b505e: compared with idle target - rpm (s16)
+c_flare_pedal_rate_arm	%	X/326.4	pedal 0..255 * 128, compared with 0xD1B4 (s16)
+c_flare_pedal_rate_end	%	X/326.4	pedal 0..255 * 128, compared with 0xD1B4 (s16)
+c_decouple_pedal_rate	%	X/326.4	pedal 0..255 * 128, compared with 0xD1B4 (s16)
+c_decouple_pedal_rate2	%	X/326.4	pedal 0..255 * 128, compared with 0xD1B4 (s16)
+c_fc_fastfall_grad	rpm/s	X*32	compared with 0xCADB (s8)
+c_engaged_grad_overrun	rpm/s	X*32	compared with 0xCADB (s8)
+c_fuel_fl_enrich_dly	s	X*0.1	0d566e: timer 0xF638 is slot 10 of the 100 ms group
+m_catstart_odo_easytronic	factor	X/256	lib_mul_u16_u8_shr8 (0d997c)
+m_catstart_odo_man	factor	X/256	lib_mul_u16_u8_shr8 (0d997c)
+m_idle_res_grad	s	X/32	0bc00a: rpm lead = X * 0xCADB, 0xCADB = 32 rpm/s per unit (3 = 0.094 s)

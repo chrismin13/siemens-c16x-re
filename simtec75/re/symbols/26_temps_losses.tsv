@@ -1,0 +1,175 @@
+kind	addr	name	comment	confidence
+func	0a9af2	cool_thst_diag_init	init for cool_thst_mode_bounds: sets FD20.3, 0xC1B0=0xCB44, 0xC1AE=0xC1AF=0x40 (-0 C), 0xC1B1=0x80	high
+func	0a9b12	cool_thst_mode_bounds	Called by 0d544c slot 7 when FD76.0; computes thermostat map-control mode enables FD20.2/.3/.4/.5/.6 (ECT, ECT2, oil 0xCB19, IAT, baro, thst err 0xC7F9, A/C pressure) AND target bounds 0xC1AE (min) / 0xC1AF (max) read by 0b559c from 0x90918/90920/90928/90930(rpm32, gear)	high
+func	0a9d2c	cool_temp_rat_start	called by eng_state_machine 0d997c at start: if start ECT 0xCB57 in (70393,70391) and IAT > 703b8 arms FD20.7 and clears CC62/CC64, else sets FD20.9 (abort/not run)	high
+func	0a9e84	misf_rough_blend_model	Called by 0d5d38 when FD42.9/.10 (NOT thermostat/coolant heat input); computes rpm^3 * misfire roughness 0xE3A2/0xE3A8 -> 0xCF62[cyl], per-cyl HPF, asymmetric gains 70169/7016a, max4 0xCF8A - 0x7AAD0(load,rpm), hold timer 0xCF90, PT1 -> 0xCF60; all SA58300A cals are 0 (0x7AAD0 flat 32768)	high
+func	0b5574	cool_thst_init	thermostat init: sets C7FD/C7FE=0x40, coolant filter 0xD1CC=ECT<<8, start delay 0xC7FC=70306, duty 0xD1C0=7057e	high
+func	0b559c	cool_thst_ctrl	called by 0d544c slot 7 when FD76.0: map-controlled thermostat heater PWM; state machine 0..5, gear jump table 0x90E1A -> 4 load-vs-rpm target maps (0x90DAE/DBA/DC6/DD2), bounded by 0xC1AE/0xC1AF, FF 0x90DDE + P 0x90DEA + I 0x90DF6 -> duty 0xD1C0 (2.5..97.5%) -> 0xF724	high
+func	0b5cc4	cool_thst_diag	called by 0dace2: P0597 (id 0x68) thermostat heater output stage diagnosis from driver status 0xF968/F96C/F970 bit 14 within duty window [70586, 70582] (4.5..97.5%) and 0xC1B2 rationality pass	high
+func	0b5dbc	misf_warmup_blend	Called by 0ce772 (10 ms); consumes 0xCF60 from 0a9e84 -> 0xC803 -> 0xD1D4 (rate-limited, read by 0d4786, 0d5f32, 0d688e fuel/spark blends); latches FD42.13 off immediately in SA58300A because 70371=0 (-48 C)	high
+func	0b663c	cool_fan_output	called by 0b623a: steps fan stage 0xC805 toward request 0xC808 (one stage per 70309 s, delayed on A/T down-step via 7030f), drives relay bits FDCC/FDCA.11, FDD2/FDD0.6, FDCC/FDCA.13 or PWM 0xF728 (FD76.9)	high
+func	0bb220	idle_tq_adapt	task 0x89 (100 ms): while FD4C.3 updates 6 learned idle torque cells 0xD384/D386/D388 (A/C off) and 0xD38C/D38E/D390 (A/C on, PT1 into 0xD38A via 70133) by -= idle I 0xD3B8 * gain 705b0..705ba; clamps 7099c..709b4 (+-640/+-800); resets to 709ac=-320 on first start after programming (0x3D00==0xFF)	high
+func	0bb506	idle_adapt_rpm_scale	task 0x81 (10 ms Q2): multiplies learned cells 0xD384..0xD38A by rpm curve 0x91AF0 (1.0 <=1250 rpm, 0.30 at 2000, 0 at 3000) -> 0xD392..0xD398; gates 0xD39A on A/C on (FD70.8) or FD2A.5; feeds 0d3634	high
+func	0bb568	idle_adapt_enable	task 0x89 (100 ms): sets FD4C.3 when idle CL (FD4E.2), ECT in [7035d, 7035c] (168..211 = 78..110 C), |err 0xE16C| < 7066e (75 rpm) for 7015a (35x100 ms), no sensor fault (FD4C.10), stopped (FD76.10 clear), !FD4C.11, config stable >= 7015b (0)	high
+func	0c3c64	sens_oil_lvl_monitor	task 0x6E (100 ms, FD74.13): steady-cruise low oil-level switch (P2.11 FD52.13) -> 3 time-windowed counters (CA79..CA7B) -> CAN warning FD52.12 and status byte 0xCA78; requires oil temp 0xCB19 >= 703ce (50 C)	high
+func	0c3f88	sens_oil_lvl_init	init dynamic oil-level post-start delay 0xCA7C (step map 0x91DC2, all 0) and 1 s timer 0xF67C; optional timer 0xF660 from 70315 (0)	high
+func	0c3fb8	sens_oil_lvl_delay_cb	1 s soft-timer callback (0xF67C): decrements oil-level warm-up delay 0xCA7C once FD8A.11 and oil temp 0xCB19 >= 703ce (50 C)	high
+func	0ce65c	sens_amb_temp_task_1s	called by sys_start_conditions (1 s): updates ambient model 0xCB45 (tracks IAT-5 after >45 km/h for 240 s; instant drop if IAT < model; clamped 0x11..0x7C); prefers CAN 0xC786 -> 0xCB44 when FD32.7 && !FD32.8	high
+func	0ce8cc	sens_ecu_temp_calc	called by sys_start_conditions (1 s): converts 0xCED8<<2 -> 0xE454 via NTC map 0x92076 (raw*0.75-48 C) -> 0xCB49; unpopulated/pinned 0xCED8=255 -> 0xE454=1020 -> 0xCB49=37 (-20.25 C) on snap_keyon.log and 0xCB49 has no other readers	high
+func	0ce92a	cat_temp_model_task	task 0x47 (100 ms Q3): exhaust (0xE456/E458) and catalyst (0xE45E/E45A/E45C) temperature models (1/16 C/bit from map ranges) plus front/rear O2 dew-point energy integrator releasing FD66.11/.12; PT1 gains 70540..7054a	high
+func	0ced5a	sens_temp_boot_init	called by sys_app_init: initial ECT (0xF9B8 -> 0xCB55, fallback IAT / 70396) and radiator-outlet ECT2 (0xF9B6 -> 0xCB5C, if FD76.0)	high
+func	0cee90	sens_iat_task	called by sys_app_init and 0cf418 case 4 (500 ms): reads IAT ADC 0xF994 -> map 0x92162 -> 0xCB4F, jump filter 703ad, P0110 (fault 6), fallbacks 703ba/703bb	high
+func	0cef58	sens_ect_task	called by 0cf418 case 0 (500 ms): reads filtered ECT 0xE47A -> 0xCB55, P0115 (fault 7 range/jump/plausibility), substitute fallback 0xCB56; ECT2 0xF9B6 -> 0xCB5C, P2182 (fault 0x67) if FD76.0	high
+func	0cf418	sens_temp_tables_task	task 0x1C (100 ms Q3, mod-5 phase 0xCB60 -> 500 ms per case): c0 ECT/ECT2/sub/misf/runup; c1 film 0xE6F8/FA; c2 idle targets 0xE18C..96 and FC exit rpm 0xCC05/06; c3 inj ang/catstart/knk/ign_coolant_ofs; c4 IAT/thst_fault_flag	high
+func	0cf76e	sens_ect_substitute_model	called by 0cf418 case 0 (500 ms): models coolant warmup/cooldown substitute 0xCB56 every 20 calls (10 s) via air-mass map 0x92122 up to 70398 (110 C) with start/overrun timers 7076c/7076e/70770	high
+func	0cf966	cool_oil_temp_init	called by sys_app_init: initializes modeled oil temp 0xCB19/0xCB1A/0xCB69 and Q8 0xE488 from 2D map 0x73873(ECT 0xCB55, IAT 0xCB4F); scale raw - 40 C (1 K/bit)	high
+func	0cf9a8	cool_oil_temp_task_1s	task 0x6C (1 s Q3, runs unconditionally even KOEO): updates Q8 oil temp 0xE488 -> 0xCB19 (peak 0xCB1A/0xCB69) with heat 0x71F0E(rpm32,load)*0x73142(oil)/32 + amb cool 0x71F8E(damb,spd) + ECT exchange 0x71FEE(dect) in 1/256 K/s; KOEO cooling verified against snap_keyon.log	high
+func	0d0c38	tq_loss_cam_calc	Called by 0d35fe; computes cam-phasing pumping-loss term 0xE4EC = map 0x92288(rpm, MAP 0xD702) * (map 0x92294(cam_in 0xD41E, cam_ex 0xD552) - 0x8000) >> 15; double-disabled in SA58300A (0x7C800 all 0, 0x7E112 all 32768)	high
+func	0d35e8	tq_loss_start_temp	called by 0d978e at engine start: 0xE64C = map 0x92578(start ECT 0xCB57) - 0x8000 (cold friction add-on, -22..0 Nm)	high
+func	0d35fe	tq_loss_calc	called by 0ce772 (10 ms Q2): calls 0affe6 (0xE4BC) and 0d0c38 (0xE4EC), sums 0xE654 = 0xE64E + 0xE4BC + 0xE4EC, clamps 0xE646 = max(0xE656 floor, 0xE654)	high
+func	0d3634	tq_loss_model	called by 0ce720 (10 ms Q2): computes 0xE658 = D700-D702, 0xE650 = map 0x7DF8A(rpm, dP), 0xE64E = 0xE650 + 0xE64A + 0xE64C + 0xD39A + 0xD392/D394; 0xE648 = PT1(k=70134/256) of [map(rpm, 706b8=8442 if nonzero) + non-pump + 0xE4BC*701af/256 + 0xE4EC]; 0xE656 = map 0x92588(rpm, ECT); FD72.15 = (0xE654 < 0xE656)	high
+func	0d376c	tq_loss_start_decay	called by 0ce80c (100 ms Q3): while 0xE64C != 0 and FD C2.13, moves negative 0xE64C toward 0 by map 0x92580(start ECT 0xCB57) - 0x8000 (-0.22..-2.0 Nm/call)	high
+func	0d379a	tq_loss_coolant	called by 0ce88e (init) and 0d544c slot 7: 0xE64A = map 0x9256C(ECT 0xCB55, oil temp 0xCB19) - 0x8000 (-32..0 Nm)	high
+ram	0cb19	v_oil_temp	modeled engine oil temperature byte (raw - 40 C, 1 K/bit), high byte of 0xE488, written by 0cf966/0cf9a8; verified in snap_keyon.log (65=25 C) and 0049/0059_v2 (95/98 C)	high
+ram	0cb1a	v_oil_temp_peak	peak modeled oil temperature byte since ECU start (raw - 40 C), copy of 0xCB69; verified in snap_keyon.log (79=39 C > CB19=25 C after KOEO cooling)	high
+ram	0cb67	v_oil_delta_amb	oil minus ambient temp K (clamped u8), input to 0x71F8E in 0cf9a8; verified in snap_keyon.log (19=25-6)	high
+ram	0cb68	v_oil_delta_ect	oil minus ECT K + 128, input to 0x71FEE in 0cf9a8; verified in snap_keyon.log (113=25-40+128)	high
+ram	0cb69	v_oil_temp_max_run	internal peak modeled oil temp byte (raw - 40 C) copied to 0xCB1A in 0cf9a8; verified in snap_keyon.log (79=39 C)	high
+ram	0e488	v_oil_temp_q8	modeled oil temperature Q8 ((C+40)*256) updated every 1 s by 0cf9a8; verified in snap_keyon.log (16757=25.46 C)	high
+ram	0e454	v_ecu_temp_adc_q2	0xCED8 << 2 fed into NTC map 0x92076 in 0ce8cc; 1020 (CED8=255) in snap_keyon.log	high
+ram	0cb49	v_ecu_temp	ECU NTC temperature (raw*0.75-48 C) from 0x92076 in 0ce8cc; 37 (-20.25 C) in snap_keyon.log, unused elsewhere	high
+ram	0e4ec	v_tq_loss_aux	cam-phasing pumping-loss torque term (Nm*32, negative = drag) from 0d0c38; identically 0 in SA58300A	high
+ram	0e646	v_tq_loss	live clamped total loss torque (Nm*32, negative = drag) = max(0xE656, 0xE64E+0xE4BC+0xE4EC) from 0d35fe; feeds CAN 0x120 CFF2 and b4 floor(|E646|/32)	high
+ram	0e648	v_tq_loss_f	PT1-filtered fixed-dP loss torque (Nm*32, negative = drag) from 0d3634; feeds anti-stall floor 0xE4D6 and max torque 0xE4CC/0xE4D4	high
+ram	0c1ae	v_thst_target_min	thermostat target temperature lower bound (raw*0.75-48 C) from 0x90920(0xC1B0), read by 0b559c	high
+ram	0c1af	v_thst_target_max	thermostat target temperature upper bound (raw*0.75-48 C) from min(0x90918(0xC1B0), 0x90928(0xC1B1), 0x90930(rpm32,gear)), read by 0b559c	high
+ram	0c7fd	v_thst_target_load	thermostat load/gear target temp (raw*0.75-48 C) from 0b559c gear jump table 0x90E1A (0x90DAE/DBA/DC6/DD2)	high
+ram	0cf60	v_misf_rough_blend	output of 0a9e84 (0 in SA58300A) read by 0b5dbc -> 0xC803 -> 0xD1D4	high
+ram	0d1d4	v_misf_warmup_blend	output of 0b5dbc (0 in SA58300A) read by 0d4786, 0d5f32, 0d688e fuel/spark blends	high
+cal	70140	c_oil_lvl_cnt1_lim	oil level low-event counter 1 warning threshold in 0c3c64 (u8=35)	high
+cal	70141	c_oil_lvl_cnt2_lim	oil level low-event counter 2 warning threshold in 0c3c64 (u8=8)	high
+cal	70142	c_oil_lvl_cnt3_lim	oil level low-event counter 3 warning threshold in 0c3c64 (u8=1)	high
+cal	70152	c_ect2_jump_cnt	ECT2 jump debounce count (500 ms calls) before P2182 jump fault in 0cef58 (u8=6 -> 3.5 s)	high
+cal	7015f	c_misf_rb_tmr_dec	hold timer 0xCF90 decrement per call in 0a9e84 (u8=0)	high
+cal	70168	c_misf_rb_out_k	output PT1 gain for 0xCF92/CF94 in 0a9e84 (u8=0)	high
+cal	70169	c_misf_rb_neg_gain	negative high-pass roughness gain in 0a9e84 (u8=0)	high
+cal	7016a	c_misf_rb_pos_gain	positive high-pass roughness gain in 0a9e84 (u8=0)	high
+cal	7016b	c_misf_rb_cyl_k	per-cylinder PT1 gain in 0a9e84 (u8=0)	high
+cal	70182	c_misf_wb_thr	threshold on 0xC803 setting FD42.11 in 0b5dbc (u8=0)	high
+cal	70192	c_thst_rate_gain	coolant-rate multiplier for thermostat P-term input 0xD1CA in 0b559c (u8=1)	high
+cal	70193	c_thst_rate_filt_k	PT1 gain (k/256) for coolant rate 0xD1D2 in 0b559c (u8=51)	high
+cal	70194	c_thst_ect_filt_k	PT1 gain (k/256) for filtered coolant 0xD1CC in 0b559c (u8=38)	high
+cal	70195	c_thst_i_decay_dn	integrator 0xD1C4 decay factor (x/256) when target drops below 709f4 in 0b559c (u8=128 = 0.5)	high
+cal	70196	c_thst_i_decay_up	integrator 0xD1C4 decay factor (x/256) when target rises above 709f5 in 0b559c (u8=77 = 0.3)	high
+cal	70197	c_thst_knk_filt_k	PT1 gain (k/256) for knock retard 0xCA60 -> 0xC1B1 in 0a9b12 (u8=0 = disabled)	high
+cal	70271	c_misf_wb_rpm32_max	rpm/32 ceiling for 0b5dbc active branch (u8=0 = disabled)	high
+cal	702b7	c_thst_delay_ped_max	pedal threshold canceling thermostat target-drop delay 0xC801 in 0b559c (u8=251)	high
+cal	7030f	c_fan_at_step_delay	A/T down-step delay loaded into 0xC80F in 0b663c (u8=255)	high
+cal	70315	c_oil_lvl_init_tmr	optional oil-level init timer 0xF660 in 0c3f88 (u8=0 = off)	high
+cal	70342	c_amb_stop_cnt_max	stationary hold count (s) before ambient model freezes upward tracking in 0ce65c (u8=60)	high
+cal	7034c	c_thst_min_amb_hys	ambient temp drop hysteresis for 0xC1B0 min-tracker in 0a9b12 (u8=4 = 3.0 C)	high
+cal	7034e	c_rat_amb_min	min ambient temp (raw*0.75-48 C) for cold-start rationality 0a9d5c (u8=51 = -9.75 C)	high
+cal	70357	c_ect2_fallback_ofs	offset subtracted from ECT (then +0x40) for ECT2 fallback in 0ced5a/0cef58 (u8=64 -> ECT2=ECT+0)	high
+cal	70359	c_thst_ect2_max	max ECT2 (raw*0.75-48 C) for FD20.5 clear in 0a9b12 (u8=214 = 112.5 C)	high
+cal	7035a	c_ect2_plaus_start_max	max ECT2 start temp 0xCB5B for P2182 plausibility test in 0cef58 (u8=0 = disabled)	high
+cal	7035b	c_rat_ect2_rise_min	min ECT2 rise (0xCB5C-0x40 vs 0xCB5D+cal-0x80) in 0a9d5c (u8=98)	high
+cal	70368	c_thst_i_err_max	max |thst error 0xC7F9| enabling thermostat I-term integration in 0b559c (u8=20 = 15 K)	high
+cal	7036a	c_thst_err_hys	thermostat error hysteresis (raw) for FD20.3/.5 in 0a9b12 (u8=4 = 3 K)	high
+cal	7036d	c_thst_temp_hys	coolant temp hysteresis (raw) for FD20.3/.5 in 0a9b12 (u8=4 = 3 K)	high
+cal	7036f	c_temp_win_hi	upper ECT (raw*0.75-48 C) for FD68.4 window flag in 0cf418 case 3 (u8=231 = 125.25 C)	high
+cal	70370	c_thst_ect_max	max ECT (raw*0.75-48 C) for FD20.5 in 0a9b12 (u8=218 = 115.5 C)	high
+cal	70371	c_misf_wb_ect_max	ECT ceiling latching FD42.13 off in 0b5dbc (u8=0 = -48 C, disabled)	high
+cal	70376	c_ect_plaus_min	min raw ECT below which P0115 plausibility triggers if substitute > 70397 in 0cef58 (u8=64 = 0 C)	high
+cal	70377	c_temp_win_lo	lower ECT (raw*0.75-48 C) for FD68.4 window flag in 0cf418 case 3 (u8=164 = 75.0 C)	high
+cal	7037c	c_thst_ect_min	min ECT (raw*0.75-48 C) for FD20.3 in 0a9b12 (u8=157 = 69.75 C)	high
+cal	7038e	c_thst_target_flt	thermostat target in state 5 (fault) in 0b559c (u8=184 = 90.0 C)	high
+cal	7038f	c_thst_target_vhigh	thermostat target when speed > c_thst_vhigh in 0b559c (u8=184 = 90.0 C)	high
+cal	70390	c_thst_target_vnorm	thermostat target when speed <= c_thst_vhigh in 0b559c (u8=204 = 105.0 C)	high
+cal	70391	c_rat_ects_max	max start ECT (raw*0.75-48 C) arming 0a9d2c (u8=131 = 50.25 C)	high
+cal	70392	c_ect_plaus_start_max	max start ECT 0xCB54 for P0115 plausibility test in 0cef58 (u8=104 = 30.0 C)	high
+cal	70393	c_rat_ects_min	min start ECT (raw*0.75-48 C) arming 0a9d2c (u8=51 = -9.75 C)	high
+cal	70397	c_ect_sub_plaus_thr	substitute ECT 0xCB56 threshold for P0115 plausibility in 0cef58 (u8=130 = 49.5 C)	high
+cal	7039b	c_ect2_plaus_ect_min	min ECT enabling P2182 plausibility test in 0cef58 (u8=0)	high
+cal	703ad	c_iat_jump_max	max single-sample IAT delta (raw) before holding previous sample in 0cee90 (u8=5 = 3.75 K)	high
+cal	703ae	c_thst_iat_hys	IAT hysteresis (raw) for FD20.5 clear in 0a9b12 (u8=4 = 3 K)	high
+cal	703b0	c_thst_iat_max	max IAT (raw*0.75-48 C) for FD20.5 in 0a9b12 (u8=164 = 75.0 C)	high
+cal	703b8	c_rat_iat_min	min IAT (raw*0.75-48 C) arming 0a9d2c (u8=51 = -9.75 C)	high
+cal	703bd	c_ect2_iat_thr	IAT threshold for ECT2 open-circuit fault check in 0cef58 (u8=24 = -30.0 C)	high
+cal	703be	c_ect_iat_thr	IAT/ECT cold threshold for ECT/IAT open-circuit fault check in 0cee90/0cef58 (u8=24 = -30.0 C)	high
+cal	703c1	c_thst_oil_hys	oil temp hysteresis (K) for FD20.3/.5 in 0a9b12 (u8=3)	high
+cal	703c5	c_thst_oil_max	max oil temp (raw-40 C) for FD20.5 in 0a9b12 (u8=167 = 127 C)	high
+cal	703cc	c_thst_oil_min	min oil temp (raw-40 C) for FD20.3 in 0a9b12 (u8=80 = 40 C)	high
+cal	70440	c_thst_vhigh_hys	vehicle speed hysteresis (km/h) for c_thst_vhigh in 0b559c (u8=20)	high
+cal	7047c	c_thst_force_flt_duty	nonzero forces thermostat duty to c_thst_duty_fault in 0b559c (u8=0)	high
+cal	704e8	c_oil_lvl_t1	oil-level low switch duration 1 (100 ms ticks) in 0c3c64 (u16=180 = 18 s)	high
+cal	704ea	c_oil_lvl_t2	oil-level low switch duration 2 (100 ms ticks) in 0c3c64 (u16=400 = 40 s)	high
+cal	704ec	c_oil_lvl_t3	oil-level low switch duration 3 (100 ms ticks) in 0c3c64 (u16=2100 = 210 s)	high
+cal	70504	c_thst_baro_hys	baro hysteresis for FD20.5 clear in 0a9b12 (u16=302)	high
+cal	70510	c_thst_baro_min	min baro 0xD706 for FD20.5 in 0a9b12 (u16=7839)	high
+cal	70540	c_cat_exh_k_off	exhaust temp PT1 gain (k/65536 per 100 ms) key-off/crank in 0ce92a (u16=7, tau~936 s)	high
+cal	70542	c_cat_exh_k_idle	exhaust temp PT1 gain (k/65536 per 100 ms) when FDBE.4 cooling in 0ce92a (u16=262, tau~25 s)	high
+cal	70544	c_cat_exh_k_fc	exhaust temp PT1 gain (k/65536 per 100 ms) in fuel cut FDBE.5 cooling in 0ce92a (u16=1311, tau~5 s)	high
+cal	70546	c_cat_k_off	cat temp PT1 gain (k/65536 per 100 ms) key-off/crank in 0ce92a (u16=13, tau~504 s)	high
+cal	70548	c_cat_k_idle	cat temp PT1 gain (k/65536 per 100 ms) when FDBE.4 cooling in 0ce92a (u16=66, tau~99 s)	high
+cal	7054a	c_cat_k_fc	cat temp PT1 gain (k/65536 per 100 ms) in fuel cut FDBE.5 cooling in 0ce92a (u16=39, tau~168 s)	high
+cal	70582	c_thst_diag_duty_max	max duty enabling thermostat driver diag 0b5cc4 (u16=63898 = 97.5%)	high
+cal	70584	c_rat_thst_duty_max	max thermostat duty before aborting cold-start rationality 0a9d5c (u16=1704 = 2.6%)	high
+cal	70586	c_thst_diag_duty_min	min duty enabling thermostat driver diag 0b5cc4 (u16=2949 = 4.5%)	high
+cal	705f4	c_misf_wb_ratelim_dn	downward rate limit for 0xD1D4 in 0b5dbc (u16=0)	high
+cal	706f0	c_misf_wb_rt_max	run-time ceiling (100 ms) for FD42.12 in 0b5dbc (u16=50 = 5.0 s)	high
+cal	706f2	c_misf_wb_rt_min	run-time floor (100 ms) for FD42.9/.12 in 0b5dbc (u16=0)	high
+cal	70736	c_oil_lvl_w1	oil-level window 1 duration (100 ms ticks) in 0c3c64 (u16=12000 = 20 min)	high
+cal	70738	c_oil_lvl_w2	oil-level window 2 duration (100 ms ticks) in 0c3c64 (u16=12000 = 20 min)	high
+cal	7073a	c_oil_lvl_w3	oil-level window 3 duration (100 ms ticks) in 0c3c64 (u16=65535 = 109 min)	high
+cal	70750	c_rat_fc_tmr_max	max fuel-cut ticks 0xCC64 before aborting rationality 0a9d5c (u16=60)	high
+cal	70766	c_ect2_plaus_tmr_init	initial value of ECT2 plausibility timer 0xF64A in 0cef58 (u16=1)	high
+cal	70768	c_ect_plaus_tmr_init	initial value of ECT plausibility timer 0xF648 in 0cef58 (u16=6000)	high
+cal	7076a	c_ect_plaus_fc_tmr_init	initial value of ECT fuel-cut hold timer 0xE470 in 0cef58 (u16=600)	high
+cal	7076c	c_ect_sub_delay_a	ECT substitute warmup delay 1 (500 ms calls) in 0cf76e (u16=30 = 15 s)	high
+cal	7076e	c_ect_sub_delay_b	ECT substitute warmup delay 2 (500 ms calls) in 0cf76e (u16=50 = 25 s)	high
+cal	70770	c_ect_sub_fc_delay	ECT substitute fuel-cut cooldown delay (500 ms calls) in 0cf76e (u16=120 = 60 s)	high
+cal	70784	c_ect2_plaus_thst_duty	min thermostat duty enabling P2182 plausibility test in 0cef58 (u16=0)	high
+cal	708fc	c_misf_rb_init	initial value of 0xCF94 in 0a9e84 (u16=0)	high
+cal	7097c	c_oil_lvl_tq_max	max net torque 0xCFF2 (Nm*32) for oil-level check in 0c3c64 (s16=3200 = 100 Nm)	high
+cal	7097e	c_oil_lvl_tq_min	min net torque 0xCFF2 (Nm*32) for oil-level check in 0c3c64 (s16=320 = 10 Nm)	high
+cal	709f2	c_thst_err_min_ok	signed thst error threshold for FD20.3 clear in 0a9b12 (s8=33)	high
+cal	709f3	c_thst_err_max_ok	[s8] signed thst error threshold for FD20.5 clear in 0a9b12 (s8=-24 = 232 u8)	high
+cal	709f4	c_thst_dtarget_dn	[s8] negative target-step threshold triggering delay 0xC801 & I decay in 0b559c (s8=-7 = 249 u8)	high
+cal	709f5	c_thst_dtarget_up	positive target-step threshold triggering delay 0xC802 & I decay in 0b559c (s8=+7)	high
+cal	71f8e	m_oil_cool_amb	2D u16(oil-amb 0x70BDE, spd 0x70BE5): oil ambient cooling rate (raw-32768)/256 K/s; sharp step from 0 at damb=0 to -0.059 K/s (0 km/h) / -0.102 K/s (>=50 km/h) at damb=1; varied in 4 Z16XER files	high
+cal	71fee	m_oil_cool_ect	1D u16(oil-ECT+128 0x70BEE): oil-to-coolant exchange rate (raw-32768)/256 K/s; SA/SD (MY2007 Z16XER, no oil-to-coolant heat exchanger) +2.09 K/s at -35 K, +0.082 at -26 K, +0.027 at -12 K, +0.008 at 0 K, -0.051 at +24 K, -0.301 at +60 K; 3-7x stronger in 2008+ VA/VD/VF/XA & WA (with heat exchanger)	high
+cal	73142	m_oil_heat_scale	1D u8(oil 0x70BF7): oil heating multiplier (raw/32: [0.91, 1.22, 1.38, 1.50, 1.69] at -30..100 C); same across Z16XER, differs in TD/TH/TM	high
+cal	73873	m_oil_init_temp	2D u8(ECT 0x70BCC, IAT 0x70BD5): initial modeled oil temp (raw-40 C) at ECU start in 0cf966; varied in 4 Z16XER files	high
+cal	75c76	m_misf_wb_heat_w	1D u8(0xCF60-0x8000, axis 0x716E8) in 0b5dbc: all 0 in SA58300A	high
+cal	75d66	m_misf_wb_ect_w	1D u8(ECT, axis 0x70FB7) in 0b5dbc: all 0 in SA58300A	high
+cal	7709d	m_fc_exit_rpm32_ac_easy	2D u8(ECT, gear) fuel-cut exit rpm/32 with A/C for Easytronic (0cf418 case 2, 43..64)	high
+cal	770c7	m_fc_exit_rpm32_ac_auto	2D u8(ECT, gear) fuel-cut exit rpm/32 with A/C for auto (0cf418 case 2, 45..64)	high
+cal	7711f	m_fc_exit_rpm32_easy	2D u8(ECT, gear) fuel-cut exit rpm/32 no A/C for Easytronic (0cf418 case 2, 40..156)	high
+cal	77149	m_fc_exit_rpm32_auto	2D u8(ECT, gear) fuel-cut exit rpm/32 no A/C for auto (0cf418 case 2, 32..156)	high
+cal	7aad0	m_misf_rb_thr	2D u16(pred load 0x716B2, rpm32 0x70FA5) threshold in 0a9e84: flat 32768 (0) in SA58300A	high
+cal	7cfd0	m_idle_target_alt_a	1D u16(ECT 0x70EF6) idle target for FD C4.7 (Easytronic/auto) -> 0xE18C in 0cf418 case 2 ([1000..780] rpm)	high
+cal	7cfe8	m_idle_target_alt_b	1D u16(ECT 0x70EF6) idle target for FD C4.7 (Easytronic/auto) -> 0xE18E in 0cf418 case 2 ([900..780] rpm)	high
+cal	7d008	m_idle_target_alt_c	1D u16(ECT 0x70EF6) idle target for FD C4.7 (Easytronic/auto) -> 0xE190 in 0cf418 case 2 ([1000..780] rpm)	high
+cal	7d020	m_idle_target_alt_d	1D u16(ECT 0x70EF6) idle target for FD C4.7 (Easytronic/auto) -> 0xE192 in 0cf418 case 2 ([900..780] rpm)	high
+cal	751a1	m_thst_target_max_amb_data	data for 0x90918 (6x u8 = [204]*6 = 105.0 C)	high
+cal	751a7	m_thst_target_min_amb_data	data for 0x90920 (6x u8 = [197,191,191,184,184,184])	high
+cal	77c46	m_thst_target_max_knk_data	data for 0x90928 (6x u8 = [191,191,197,197,204,204])	high
+map	90930	m_thst_target_max_rpm_gear	2D u8(rpm32 0x744FA, gear 0x74501): gear-specific upper thermostat target (95.2 C >=1504 rpm N, 90.0 C >=4608 rpm g1 / >=4800 all) in 0a9b12	high
+cal	75171	m_thst_target_max_rpm_gear_data	data for 0x90930 (6x8 u8 = 184..204, 90.0..105.0 C)	high
+map	9093c	m_rat_check_delay	1D u16(start ECT 0xCB57, axis 0x74518): run-time delay before cold-start rationality check in 0a9d5c ([3000,2400,1800,1800,1200,1200] x 100 ms)	high
+cal	78402	m_rat_check_delay_data	data for 0x9093c (6x u16)	high
+map	90dae	m_thst_target_g018	2D u8(rpm32, ind torque 0xCFF0+0x8000): thermostat target for gears 0/1/8 in 0b559c jump table 0x90E1A (90..105 C)	high
+cal	77c06	m_thst_target_g018_data	data for 0x90dae	high
+map	90dba	m_thst_target_g2	2D u8(rpm32, ind torque 0xCFF0+0x8000): thermostat target for gear 2 in 0b559c jump table 0x90E1A (90..105 C)	high
+cal	77c16	m_thst_target_g2_data	data for 0x90dba	high
+map	90dc6	m_thst_target_g3	2D u8(rpm32, ind torque 0xCFF0+0x8000): thermostat target for gear 3 in 0b559c jump table 0x90E1A (90..105 C)	high
+cal	77c26	m_thst_target_g3_data	data for 0x90dc6	high
+map	90dd2	m_thst_target_g47	2D u8(rpm32, ind torque 0xCFF0+0x8000): thermostat target for gears 4-7 in 0b559c jump table 0x90E1A (90..105 C)	high
+cal	77c36	m_thst_target_g47_data	data for 0x90dd2	high
+map	90dfe	m_thst_delay_dn	1D u8(target step-128, axis 0x744D8): hold timer 0xC801 for target drop in 0b559c (flat 15)	high
+cal	7515b	m_thst_delay_dn_data	data for 0x90dfe (6x u8 = [15]*6)	high
+map	90e06	m_thst_delay_up	1D u8(target step-128, axis 0x744BF): hold timer 0xC802 for target rise in 0b559c (flat 25)	high
+cal	75161	m_thst_delay_up_data	data for 0x90e06 (6x u8 = [25]*6)	high
+cal	7c800	m_tq_loss_cam_scale_data	data for 0x92288 (5x5 u16 = all 0)	high
+map	92294	m_tq_loss_cam_map	2D u16(cam_in 0xD41E, cam_ex 0xD552): cam-phasing loss factor minus 0x8000 in 0d0c38 (flat 32768 = 0 in SA58300A)	high
+cal	7e112	m_tq_loss_cam_map_data	data for 0x92294 (5x5 u16 = all 32768)	high

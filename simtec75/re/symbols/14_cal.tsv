@@ -1,0 +1,46 @@
+kind	addr	name	comment	confidence
+map	921d8	m_ped_man_standstill	pedal->demand, manual, normal, <3 km/h (data 7AD00, 16x16 u16, rows filtered rpm 0xE4C6, cols pedal axis 74260)	high
+map	921cc	m_ped_man_moving	pedal->demand, manual, normal, >7 km/h (data 7B300); 2010+ Z16XER cals raise the 400-1000 rpm rows	high
+map	9222c	m_ped_man_sport_standstill	pedal->demand, manual, Sport, standstill (data 7BB00)	high
+map	92220	m_ped_man_sport_moving	pedal->demand, manual, Sport, moving (data 7C200)	high
+map	921f0	m_ped_ezt_standstill	pedal->demand, Easytronic, normal, standstill (data 7AF00); zeroed in 2010+ manual-only cals	high
+map	921e4	m_ped_ezt_moving	pedal->demand, Easytronic, normal, moving (data 7B500)	high
+map	92244	m_ped_ezt_sport_standstill	pedal->demand, Easytronic, Sport, standstill (data 7BD00)	high
+map	92238	m_ped_ezt_sport_moving	pedal->demand, Easytronic, Sport, moving (data 7C400)	high
+map	92208	m_ped_at_standstill	pedal->demand, automatic, normal, standstill (data 7B100)	high
+map	921fc	m_ped_at_moving	pedal->demand, automatic, normal, moving (data 7B700)	high
+map	9225c	m_ped_at_sport_standstill	pedal->demand, automatic, Sport, standstill (data 7C000)	high
+map	92250	m_ped_at_sport_moving	pedal->demand, automatic, Sport, moving (data 7C600)	high
+map	92344	m_tipin_pedal_factor_1	tip-in zone 1 pedal factor (pedal, rpm) /256; shared by Normal and Sport; shortens downshift blips' way through engine drag	high
+map	92444	m_tip_rate_factor	damping step factor vs target rate 0xCB90 (/255)	high
+map	9244c	m_tip_gap_factor	damping step factor vs gap target-filtered (/255)	high
+map	9241c	m_tq_zone_in_lo	tip-in zone threshold 0xE5AE vs rpm/32	high
+map	92424	m_tq_zone_in_hi	tip-in zone threshold 0xE5B0 vs rpm/32	high
+map	9242c	m_tq_zone_out_lo	tip-out zone threshold 0xE5B2 vs rpm/32	high
+map	92434	m_tq_zone_out_hi	tip-out zone threshold 0xE5B4 vs rpm/32 (lift-off drops to here in one pass)	high
+map	92274	m_antistall_addon	part-load anti-stall torque add-on vs rpm/idle-target ratio (x 4096 = 0.5 .. 8192 = 1.0)	high
+cal	7ce68	m_fuelcut_rpm_offset_data	split 2D u16 6x7 (A 70EF6 coolant, B 70EB3 gear): fuel-cut rpm = idle target + this	high
+cal	7d014	m_idle_target_base_data	split 1D u16 vs coolant (axis 70EF6): base idle target rpm	high
+cal	7cfdc	m_idle_target_c741_data	split 1D u16 vs coolant: idle target when 0xC741 = 1	high
+cal	7012b	c_antistall_filt_k	anti-stall add-on PT1 factor /256 (3; Z18XER WA 10)	high
+cal	70696	c_antistall_unfilt_ratio	rpm/idle-target ratio /8192 below which the add-on is unfiltered (4915 = 0.6; WA 0)	high
+cal	7045d	c_ped_moving_kmh	7 km/h: above, blend toward moving maps AND fade out the air reserve 0xE596 (the only effect left when both maps are equal, v2-v4); custom v5: 13	high
+cal	7045e	c_ped_standstill_kmh	3 km/h: below, blend toward standstill maps AND fade in the air reserve 0xE596; 3-7 km/h holds the last state; custom v5 and v7: 11, so rolling starts in 1st get the reserve	high
+cal	705aa	c_ped_moving_ramp	blend step toward moving map per pass (328/65535; WA 459)	high
+cal	7029b	c_idle_target_rate	idle target rate limit per pass (2; WA 8)	high
+cal	70808	c_tq_zone_min_width	minimum zone width for the damping step (320)	high
+cal	70000	c_hdr_cal_id	'SA58300A' calibration ID (GMLAN DID 0x74)	high
+cal	70008	c_hdr_prog_id	'O7583000111' program compatibility ID	high
+cal	70040	c_hdr_file_name	'CAO75830.DAT'	high
+cal	70050	c_hdr_did_c1	DID 0xC1 (4 bytes, 00 00 03 00)	high
+cal	70054	c_hdr_did_c3	DID 0xC3 (12 bytes, '6577935870 ')	high
+cal	70069	c_hdr_did_9a	DID 0x9A (2 bytes, 0F 81)	high
+cal	7006b	c_hdr_did_95	DID 0x95 (2 bytes, 03 00)	high
+cal	7006d	c_hdr_did_cb	DID 0xCB end-model part number, u32 BE 55559394	high
+cal	70071	c_hdr_did_db	DID 0xDB broadcast code 'DH'	high
+cal	7007e	c_hdr_did_97	DID 0x97 'Z16XER'	high
+cal	70084	c_hdr_did_96	DID 0x96 'S07004'	high
+cal	7008a	c_hdr_did_75	DID 0x75 '3300A_3.00'	high
+cal	73ee0	c_cal_crc_record	CRC-16 record: crc, n=2, ranges 70000-73ADF, 74000-7E9BD	high
+cal	73efe	c_cal_ok_marker	'OK' valid-calibration marker	high
+prog	90e90	t_fault_paths	fault path table, 8 bytes per fault id 0..0x76: near ptr to the 40-byte cal record, clear callback, DTC offset	high

@@ -1,0 +1,4 @@
+kind	addr	name	comment	confidence
+# Calibration items that the notes describe but no symbol file named until 2026-12-20 (found by the map pack:
+# unnamed items whose address appears in ecu/simtec75/re/notes, docs/ECU_SIMTEC75.md or custom/*.md). Each comment
+# cites the note; confidence follows the note's.

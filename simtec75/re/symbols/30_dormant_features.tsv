@@ -1,0 +1,137 @@
+kind	addr	name	comment	confidence
+# Package W10: dormant / variant-gated features, coding words, Easytronic creep, TCU/ESP/MSR interventions, OLS, cyl-cut, Vmax, override pedal map (2026-12-20)
+# --- Configuration / variant decode (0d3cdc, 0d3eea, 0d3f38, 0aff44, 0b2598) ---
+func	0d3cdc	sys_trans_mode_from_config	decodes DID 0x2E config word 0xE67E (0xC514 on this car) from NVM +0x9E/+0x9F into CBBA/CBBB/CBBC/CBB9 and FD74/FD76/FDC4.7, calls 0b2598/0aff44/0d3eea/0d3f38	high
+func	0d3eea	sys_variant_check	validates program byte 0x90110 (blank in the file O758301C, written on the ECU by $3B FB after a program flash; blank or wrong -> FD74.7=0, CE0C|=0x10, engine blocked) against {0x16,0x18,0x20,0x22} and cal 0x7007F/0x70080 nibbles unless 0x9004C==0xA8	high
+func	0d3f38	sys_config_cal_830	decodes radiator fan config 0x70830/0x7082E/0x70832/0x70834 into FD76 bits, stage count 0xCBC1 and relay pattern table 0xE680	high
+func	0b2598	can_netcfg_from_flash	decodes network config 0xD154 from NVM +0xA2/+0xA3 (>=2 bits set) into FD36.12/.14/.15 and FD38.0/.1/.3	high
+cal	7007f	c_variant_id_hi	u8=0x31 ('1'): upper nibble of expected variant byte in sys_variant_check (0d3eea); all 7 SPS files 0x31	high
+cal	70080	c_variant_id_lo	u8=0x36 ('6'): lower nibble of expected variant byte (0x16=Z16XER; WA58300A=0x38='8' -> 0x18=Z18XER)	high
+cal	704e3	c_cfg_fd76_0_ovr_en	u8=1: overrides DID 0x2E bit 12 for FD76.0 with cal 0x70408 (0d3cdc); all 7 SPS files 1	high
+cal	70408	c_cfg_fd76_0_ovr_val	u8=1: forced value of FD76.0 when 0x704E3!=0 (0d3cdc); all 7 SPS files 1	high
+# --- Easytronic creep & shift intervention (0d2c24, 0a82d2) ---
+func	0d2c24	tq_easytronic_creep	every 20 ms (task 0x81): open-loop Easytronic creep torque 0xE622 = f(idle_target^2, temp, d396, input_rpm/idle_target) ramped by state 0xCBA7, plus shift pulse 0xE624 on C780==8/11; forced 0 when FDC4.7==0 (manual)	high
+ram	0e624	v_easytronic_shift_tq	Easytronic shift-intervention torque pulse added to 0xE62C (0d2c24), checked by L2 in 0a82d2 (clamped by 0x73A7A)	high
+ram	0e626	v_ezt_creep_idle_trim	Easytronic creep idle-target trim factor from 0x7ACCC(idle_target) (0d2c24, Q15)	high
+ram	0e628	v_ezt_input_rpm	Easytronic gearbox input-shaft rpm from CAN 0xD134 or map 0x92548(gear,speed)-0x8000 (0d2c24)	high
+ram	0e62a	v_ezt_creep_ramp_step	Easytronic creep torque ramp step per pass (0d2c24, min 1)	high
+ram	0e62c	v_ezt_creep_tq_target	Easytronic creep target torque before ramp state machine 0xCBA7 (0d2c24)	high
+ram	0e62e	v_ezt_shift_tq_amp	Easytronic shift-intervention peak torque amplitude (0x7DC72 or 0x7DC7A - 0x8000, 0d2c24)	high
+ram	0e630	v_ezt_shift_tq_step	Easytronic shift-intervention per-pass ramp step (0d2c24)	high
+ram	0cbaa	v_ezt_creep_slip_ratio	round(256 * max(0xE628,0) / idle_target), Q8 input/idle speed ratio clamped 255 (0d2c24)	high
+ram	0cba7	v_ezt_creep_state	Easytronic creep ramp state: 0=off/delay, 1=ramp-up, 2=hold, 3=ramp-down (0d2c24)	high
+ram	0cba8	v_ezt_creep_flag_tmr	delay counter before setting FD72.5 (Easytronic creep idle-target select) after FDC4.6 rises (0d2c24)	high
+ram	0cba9	v_ezt_creep_on_delay	delay counter before creep ramp-up starts (0d2c24, from 0x777AA)	high
+ram	0cbb0	v_ezt_creep_temp	temperature input for creep/shift tables: CAN 0xC77D if 0x704C7!=0 and !FD2E.8, else oil temp 0xCB19 (0d2c24)	high
+ram	0cbab	v_ezt_tcu_state_prev	previous TCU state 0xC780 for edge detection of states 8 and 11 (0d2c24)	high
+ram	0cbac	v_ezt_shift_delay_cnt	Easytronic shift pulse start delay counter (0d2c24, from 0x777B2/0x777B6)	high
+ram	0cbad	v_ezt_shift_rampup_cnt	Easytronic shift pulse ramp-up counter (0d2c24, from 0x77B92/0x77BA6)	high
+ram	0cbae	v_ezt_shift_rampdn_cnt	Easytronic shift pulse ramp-down counter (0d2c24, initialized to ramp-up count, 0d2c24)	high
+ram	0cbaf	v_ezt_shift_hold_cnt	Easytronic shift pulse hold counter (0d2c24, from 0x777C2/0x777C6)	high
+cal	704b3	c_ezt_creep_tcu_en	u8=1: use CAN input-shaft rpm 0xD134 and enable TCU shift pulse 0xE624 when !FD2E.7 and speed>=0x70452 (0d2c24)	high
+cal	704c7	c_ezt_creep_temp_src	u8=1: use CAN trans temp 0xC77D for creep/shift tables when !FD2E.8, else oil temp 0xCB19 (0d2c24)	high
+cal	70452	c_ezt_creep_min_speed	u8=0 km/h: min speed for CAN input-shaft rpm and shift pulse 0xE624 in tq_easytronic_creep (0d2c24)	high
+cal	7d044	m_ezt_input_rpm_data	2D u16 9x2 column-major data for 0x92548 (gear 1..5 at 255 km/h -> 22586/13010/8637/6400/5865 rpm; +0x8000)	high
+cal	74358	ax_ezt_input_rpm_gear	u8[9] gear axis [0..8] for 0x92548	high
+cal	74362	ax_ezt_input_rpm_spd	u8[2] speed axis [0, 255] km/h for 0x92548	high
+cal	748bc	ax_ezt_creep_idle_rpm	u16[4] (padded count) idle-target rpm axis [780,850,1000,1150] for 0x7ACCC (0d2c24); WA=[780,850,900,1200]	high
+cal	7accc	m_ezt_creep_idle_trim_data	1D u16[4] Q15 idle-target multiplier [32768,32768,27034,25395] = [1.0,1.0,0.825,0.775] (0d2c24); WA=[1.0,1.0,0.825,0.4]	high
+cal	7436e	ax_ezt_creep_slip_ratio	u8[8] Q8 ratio axis [0,51,77,128,179,205,243,255] (input_rpm/idle_target) for 0x7ACBC (0d2c24)	high
+cal	7acbc	m_ezt_creep_slip_mult_data	1D u16[8] Q15 slip-ratio multiplier [1.0,1.1,1.219,1.301,1.32,1.35,1.465,1.506] (0d2c24); WA decreases 0.7->0.02	high
+cal	73a7a	c_mon_ezt_shift_tq_max	s16=768: L2 clamp on Easytronic shift pulse 0xE624 in mon_min_tq_check (0a82d2; WA=640)	high
+map	90a3e	m_mon_ezt_creep_temp	1D u16 (x 6-pt temp 0x7E6C9): L2 mirror of Easytronic creep temp gain (0a82d2, when CABC==1/3)	high
+cal	7e946	m_mon_ezt_creep_temp_data	1D u16[6] [4701,4388,4186,4088,4040,3967] for 0x90A3E (0a82d2)	high
+cal	7e6c9	ax_mon_ezt_creep_temp	u8[6] temp axis [25,53,81,109,136,198] for 0x90A3E (0a82d2)	high
+# --- TCU intervention (0d318e) ---
+func	0d318e	tq_tcu_intervention	task 0x83 (10 ms): TCU max/min torque arbitration from CAN 0x150 (0xD138/36/3C/3A, FD2E.9-12) -> 0xE634/36/38/3A; inactive on manual unless cal 0x700C1!=0	high
+cal	700c1	c_tq_tcu_force_en	u8=0: forces FD72.11=1 in tq_tcu_intervention (0d318e) overriding absent CAN flags; all 7 SPS files 0	high
+cal	700b4	c_tq_tcu_max_fast_ofs	s16=0: offset added to CAN TCU max torque 0xD138 before -loss -> spark/fast limit 0xE634 (0d318e)	high
+cal	700b6	c_tq_tcu_min_fast_ofs	s16=0: offset added to CAN TCU min torque 0xD13C before -loss -> spark/fast floor 0xE638 (0d318e)	high
+cal	700b8	c_tq_tcu_max_slow_ofs	s16=0: offset added to CAN TCU max torque 0xD136 before -loss -> air/slow limit 0xE636 (0d318e)	high
+cal	700ba	c_tq_tcu_min_slow_ofs	s16=0: offset added to CAN TCU min torque 0xD13A before -loss -> air/slow floor 0xE63A (0d318e)	high
+cal	702e9	c_tq_tcu_hold	u8=0: TCU state 2 hold time (x10 ms) before ramp-out (0d318e)	high
+cal	702fb	c_tq_tcu_auto_delay	u8=20: automatic (CBBA==2) delay (x10 ms) after gear 0xC77F leaves nonzero before adding 0xE644 (0d318e)	high
+cal	7092c	c_tq_tcu_rampout_step	s16=3200: TCU state 3 ramp-out step per 10 ms pass for 0xE634/36/38/3A (0d318e)	high
+map	9255c	m_tcu_tq_floor	Floor for TCU max-torque limits 0xE634/0xE636 vs rpm/32 (data 0x7E184, x 0x70EEB [512,736,992,1216 rpm] -> [1600,1280,0,0], +0x8000)	high
+cal	7e184	m_tcu_tq_floor_data	1D u16[4] [1600,1280,0,0] (+0x8000) for 0x9255C (0d318e)	high
+cal	70eeb	ax_tcu_tq_floor_rpm	u8[4] rpm/32 axis [16,23,31,38] = [512,736,992,1216 rpm] for 0x9255C (0d318e)	high
+map	92564	m_tcu_auto_shift_tq	1D u16 (x 8-pt torque 0x7463C [0..5120]): automatic-only offset 0xE644 added to 0xE636 (0d318e; flat 800 on SA, 6400->1920 on WA)	high
+cal	7dc82	m_tcu_auto_shift_tq_data	1D u16[8] flat 800 (+0x8000) for 0x92564 (0d318e; WA=[6400,6400,6400,6400,4160,1920,1920,1920])	high
+cal	7463c	ax_tcu_auto_shift_tq	u16[8] (padded count) torque axis [0,640,1280,1920,2560,3200,3840,5120] (+0x8000) for 0x92564 (0d318e)	high
+ram	0e634	v_tcu_tq_max_fast	Limits spark/fast path 0xE578 in tq_coordinator (0d13b6); defaults to current torque 0xE55E when FD2E.9==0	high
+ram	0e636	v_tcu_tq_max_slow	Limits air/slow path 0xE576 in tq_coordinator (0d13b6); defaults to 0x7FFF when FD2E.10==0	high
+ram	0e638	v_tcu_tq_min_fast	Floors spark/fast path 0xE578 in tq_coordinator (0d13b6); defaults to 0xE55E when FD2E.11==0	high
+ram	0e63a	v_tcu_tq_min_slow	Floors air/slow path 0xE576 in tq_coordinator (0d13b6); defaults to 0 when FD2E.12==0	high
+# --- ESP ASR & MSR interventions + CAN2 0xCEDC (0d293c, 0d37e8, 0b276c, 09c1b8) ---
+func	0d293c	tq_esp_asr_intervention	task 0x83 (10 ms): ESP/TCS torque reduction from CAN2 0xD158/0xD15A (FD38.6/7) -> 0xE618 (spark/fast) / 0xE61A (air/slow); forced enable cal 0x700C0	high
+func	0d37e8	tq_esp_msr_intervention	task 0x83 (10 ms): ESP MSR drag-torque increase from CAN2 0xD15C/0xD15E (FD38.8/9) -> 0xE65A (spark/fast) / 0xE65C (air/slow); forced enable cal 0x700C2	high
+func	0b276c	can_rx_esp_torque_req	CAN2 obj 1 (0xCEDC..0xCEE0, ID unknown): decodes alive/checksum, flags FD38.6-9, 12-bit torque *8-0x1900 (0.25 Nm/bit, -200 Nm) into 0xD158/5A/5C/5E	high
+cal	700c0	c_tq_asr_force_en	u8=0: forces FD72.3=1 in tq_esp_asr_intervention (0d293c); all 7 SPS files 0	high
+cal	700c2	c_tq_msr_force_en	u8=0: forces FD74.2=1 in tq_esp_msr_intervention (0d37e8); all 7 SPS files 0	high
+cal	700b0	c_tq_asr_fast_ofs	Offset added to 0xD158 before -loss -> spark/fast limit 0xE618 (0d293c, 0d13b6)	high
+cal	700b2	c_tq_asr_slow_ofs	Offset added to 0xD15A before -loss -> air/slow limit 0xE61A (0d293c, 0d13b6)	high
+cal	700bc	c_tq_msr_fast_ofs	Offset added to 0xD15C before -loss -> spark/fast floor 0xE65A (0d37e8, 0d13b6)	high
+cal	700be	c_tq_msr_slow_ofs	Offset added to 0xD15E before -loss -> air/slow floor 0xE65C (0d37e8, 0d13b6)	high
+ram	0e618	v_esp_tq_lim_fast	Limits spark/fast path 0xE578 in tq_coordinator (0d13b6); holds 0xE55E when FD38.6==0; CAN byte1 bit4=1 selects 0xD158 alone	high
+ram	0e61a	v_esp_tq_lim_slow	Limits air/slow path 0xE576 in tq_coordinator (0d13b6); 0x7FFF when FD38.7==0	high
+ram	0e65a	v_msr_tq_min_fast	Floors spark/fast path 0xE578 in tq_coordinator (0d13b6); holds 0xE55E when FD38.8==0	high
+ram	0e65c	v_msr_tq_min_slow	Floors air/slow path 0xE576 in tq_coordinator (0d13b6); 0 when FD38.9==0	high
+ram	0d15c	v_esp_tq_inc_fast	MSR spark/fast torque increase request from CAN2 0xCEDC (0b276c -> 0d37e8 -> 0xE65A)	high
+ram	0d15e	v_esp_tq_inc_slow	MSR air/slow torque increase request from CAN2 0xCEDC (0b276c -> 0d37e8 -> 0xE65C)	high
+# --- Oil Life System (0cba82, 0cc30e, 0cc3be, 0d5d02) — ACTIVE on this car (FD74.14=1)! ---
+cal	7074e	c_ols_days_max	u16=720 stock / 180 v2 calendar-days limit (0xE426=scaled-days 0xE420, 0xCB2C; 0cc30e/0cc3be/0cba82)	high
+cal	706ce	c_ols_rev_therm_max	u16=31000 stock / 11500 v2 thermal-weighted rev-block limit (0xE42E decr per 0x706CC=2000 revs*m_ols_temp_penalty/16, 0xCB2F; 0cba82/0cc3be)	high
+cal	7056a	c_ols_dist_max_km	u16=35000 stock / 7500 v2 km distance limit 1 (0xE698:9A in 1/8 km = <<3, 0xCB2D; 0cc30e/0cc3be)	high
+cal	7056c	c_ols_dist_aged_km	u16=28000 stock / 6000 v2 km low-mileage threshold checked once days>=0x70774 (zeros 0xCB2E; 0cbc26)	high
+cal	70558	c_ols_shorttrip_max	u16=4200 stock / 1050 v2 short/cold-trip counter (0xE41C decr when ddist>=0.25 km and start_temp 0xCB32<=0x70365, 0xCB2B; 0cbbd2)	high
+cal	70556	c_ols_coldstart_max	u16=730 stock / 180 v2 cold-start counter (0xE41A decr once/trip when CB32<=0x70364, ECT<=0x70363, ddist>=0.25 km; zeroed on overheat 0x704B4, 0xCB2A)	high
+cal	706cc	c_ols_rev_block	u16=2000: thermal-weighted revolution accumulator threshold per decrement of 0xE42E (0cba82)	high
+cal	70363	c_ols_coldstart_ect	u8=164 (75.0 C): max ECT for cold-start decrement of 0xE41A (0cbe44)	high
+cal	70364	c_ols_coldstart_tstart	u8=100 (27.0 C): max start temp 0xCB32 for cold-start decrement of 0xE41A (0cbe3c)	high
+cal	70365	c_ols_shorttrip_tstart	u8=131 (50.25 C): max start temp 0xCB32 for short-trip decrement of 0xE41C (0cbbd6)	high
+cal	70343	c_ols_overheat_tmr	u8=3 s: hold time above 0x702A8 before overheat zeros 0xE41A (0cbc06)	high
+cal	704b5	c_ols_low_warn_en	u8=1: enables FD64.8 flag when oil life 0xCB21<=0x702AB (8) (0cbc70)	high
+cal	702ab	c_ols_warn_thr_b	u8=8: oil life byte threshold (0xCB21) setting FD64.8 when 0x704B5!=0 (0cbc6a)	high
+cal	70772	c_ols_min_days_warn	u16=1: min days 0xE420 before checking warning thresholds 0x702AA/0x702AB (0cbc60)	high
+ram	0e6e4	v_ols_rev_cnt_lo	low word of 32-bit engine revolution counter (incremented every 2nd segment while FD8A.11 set, 0d5d02; read by 0cba82)	high
+# --- Override pedal map (0b0c80, 0d0814) & cylinder cut (0d3a22) ---
+map	92214	m_ped_override	16x16 pedal map (0x7B900) used when FD34.8=1; NOT dead in code — set by can_rx_380 (0b0c80) on manual if 0x380 byte6 bit1=1 & bit2=0 (all 0 in immo_keyon.log)	high
+cal	7047e	c_cyl_cut_force_en	u8=0: forces 0xE668=0x70592 in tq_cyl_cut_request (0d3a22)	high
+cal	70481	c_cyl_cut_lam_ovr_en	u8=0: forces lambda eff 0xE66E=0x7058E (0d3a22)	high
+cal	70482	c_cyl_cut_esp_eff_en	u8=0: allows 0xE4F8 eff blend during ESP/ASR FD72.1 (0d3a22)	high
+cal	70483	c_cyl_cut_flag3_eff_en	u8=1: forces 0xE678=0x8000 when FD6C.3 set (0d3a22)	high
+cal	70484	c_cyl_cut_tcu_eff_en	u8=0: forces 0xE678=0x8000 during TCU FD72.8 && FD6C.9 (0d3a22)	high
+cal	70485	c_cyl_cut_revlim_eff_en	u8=0: forces 0xE678=0x8000 during soft revlim FD5E.5 (0d3a22)	high
+cal	70486	c_cyl_cut_flag4_eff_en	u8=0: forces 0xE678=0x8000 when FD6C.4 set (0d3a22)	high
+cal	70496	c_cyl_cut_esp_dis	u8=0: if 0, allows cyl cut during ESP/ASR FD72.1 (unless FD6C.10) (0d3a22)	high
+cal	70497	c_cyl_cut_flag3_en	u8=0: if 0, forces FD74.4=1 (cut allowed) when FD6C.3 set (0d3a22)	high
+cal	70498	c_cyl_cut_tcu_dis	u8=1: disables cyl cut during TCU FD72.8 (when 0xE644==0) (0d3a22)	high
+cal	70499	c_cyl_cut_tcu_flag8_en	u8=1: if 0 allows TCU cyl cut when FD6C.8 set (0d3a22)	high
+cal	7049a	c_cyl_cut_revlim_dis	u8=0: if 0, forces FD74.4=1 during soft revlim FD5E.5 (0d3a22)	high
+cal	7049b	c_cyl_cut_flag4_en	u8=1: if 0 forces FD74.4=1 when FD6C.4 set (0d3a22)	high
+cal	704da	c_cyl_cut_force_allow	u8=0: forces FD74.4=1 (allow cyl cut) unconditionally (0d3a22)	high
+cal	704db	c_cyl_cut_flag5_dis	u8=1: suppresses FD6C.5 forcing FD74.4=1 when FD6C.6==0 (0d3a22)	high
+cal	73a3b	c_cyl_cut_hard_n	u8=8: cylinders/events cut during hard rev-limiter cut (FD5E.6 && FD5E.10) (0d3a22)	high
+cal	7058e	c_cyl_cut_lam_ovr_val	u16=32768 (1.0): forced lambda efficiency when 0x70481!=0 (0d3a22)	high
+cal	70590	c_cyl_cut_hyst	u16=0: hysteresis step threshold for updating 0xE666 from 0xE668 (0d3a22)	high
+cal	70592	c_cyl_cut_force_val	u16=32768 (1.0): forced 0xE668 value when 0x7047E!=0 (0d3a22)	high
+map	9259c	m_cyl_cut_tcu_tq_thr	1D u16 (x 8-pt rpm/32 0x70F49 [800..6496]): torque threshold (+0x8000) for TCU cyl cut (data 0x7DF3A = flat 32000) (0d3a22)	high
+cal	7df3a	m_cyl_cut_tcu_tq_thr_data	1D u16[8] flat 32000 (+0x8000) for 0x9259C (0d3a22)	high
+# --- Vmax / revlim items (0c885c) ---
+cal	70439	c_revlim_vmax_band	u8=10 km/h: speed band below Vmax where rpm ramp-down begins (0c885c)	high
+cal	7020d	c_revlim_vmax_vss_man	u8=24: rpm/kmh factor for VSS-fault Vmax cap on manual (24*240=5760 rpm) (0c885c)	high
+cal	7069e	c_revlim_vmax_min_rpm	u16=1500: min rpm floor for Vmax rpm cap 0xE1C4 (0c885c)	high
+cal	706a0	c_revlim_vmax_rpm_filt	u16=26214 (Q16 ~0.4): PT1 coeff for rpm copy 0xE1C6 in Vmax calc (0c885c)	high
+cal	708a6	c_revlim_vmax_dspd_gain	u16=58982 (Q16 ~0.9): decay/gain on speed-rate lead term 0xE1C8 in Vmax calc (0c885c)	high
+cal	708ac	c_revlim_vmax_spd_filt	u16=32768 (Q16 0.5): PT1 coeff for speed copy 0xE1CC in Vmax calc (0c885c)	high
+cal	703c0	c_revlim_overheat_oil	u8=0: oil temp threshold (raw) for Easytronic overheat rpm cap 0xCAED when FD2E.14 (0c885c)	high
+cal	70281	c_revlim_overheat_rpm32	u8=255 (8160 rpm = off): Easytronic overheat rpm cap 0xCAED (0c885c)	high
+cal	7025d	c_revlim_ezt_stall_rpm32	u8=255 (8160 rpm = off): Easytronic stall-protection rpm cap 0xCAEC (0c885c)	high
+cal	70435	c_revlim_ezt_stall_spd	u8=255 km/h: max speed for Easytronic stall-protection cap (0c885c)	high
+cal	70446	c_revlim_ezt_n_spd_lo	u8=5 km/h: Easytronic N-gear speed threshold for cap 0xCAE8 (0c885c)	high
+cal	70447	c_revlim_ezt_n_spd_hi	u8=10 km/h: Easytronic in-gear speed threshold for cap 0xCAE8 (0c885c)	high
+cal	7026d	c_revlim_ezt_n_rpm32	u8=203 (6496 rpm): Easytronic standstill/low-speed rpm cap 0xCAE8 (0c885c)	high
+# --- Anti-jerk & load-change damping flags ---
+cal	704dd	c_damp_auto_bypass	u8=1: bypasses load-change damping on automatic (CBBA==2) when TCU active (FD72.8) (0d1538)	high
+cal	704de	c_tq_gear_limit_off	u8=0: disables tq_gear_limit (0d21bc); manual map 0x9249C is all 65535 anyway	high
+cal	70460	c_antijerk_dis_eng	u8=0: inhibits active anti-jerk when drivetrain not engaged (FD40.13) (0d2758)	high

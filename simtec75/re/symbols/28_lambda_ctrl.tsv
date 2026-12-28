@@ -1,0 +1,152 @@
+kind	addr	name	comment	confidence
+func	0c2962	lam_ltft_snap_copy	copy idle additive LTFT 0xF47A -> 0xF49C/0xF49E on start init (called from 0d7bc6)	high
+func	0c2970	lam_ctrl_stop_reset	clear closed-loop flags 0xFDB6.4/.7/.8/.10/.15, 0xFD50.15, 0xFD52.0, and lambda object state 0xF460/66/68/6A/84/86/92/94	high
+func	0c29a0	lam_warm_ready_flags	Sets 0xFD52.0 (idle) / 0xFD50.15 (non-idle) when coolant rise since start 0xCB58 (= v_ect - v_ect_start + 0x80, NOT a timer) exceeds 0x77BF8 / 0x77BF2 (both flat 88 = -30 C rise, so always immediately true in SA58300A)	high
+func	0c2a00	lam_cl_ctrl_step	task 0x26: computes asymmetric PI clamp limits (+0x0C/+0x0E) keeping LTFT+STFT within ±25 % warm (-10 %/-15 % cold) or [-5 %, +10 %] during initial swing (0xFDB6.7); calls lam_cl_pi_regulator (0c30ae) or lam_cl_pi_reset (0c347a); handles evap_trim_stable snapshot at delay==1	high
+func	0c2b8a	lam_ltft_adapt	task 0x26: cold-hold branch when coolant <= 0x703AB (80.25 C) scaling LTFT by 0x77C60/0x77C79/0x751AD (all flat 255 = 1.0); warm learn branch updating idle additive (+0x1A) or 4-cell multiplicative (+0x12..18) every 6/8 switch cycles; computes +0x1C/+0x1E/+0x20 and final factor +0x22 = clamp_u16(0x7FFF + ((+0x1C + +0x04) >> 1))	high
+func	0c2fc4	lam_ltft_cell_blend	segment task 0x15: weighted average of 4 multiplicative LTFT cells (0xF472..0xF478) via 8x8 maps 0x75D6C..0x75E2C (rpm 0x7138C x load 0x7139E) -> blended LTFT 0xF470 (+0x10)	high
+func	0c30ae	lam_cl_pi_regulator	narrowband O2 switching PI regulator: idle vs part-load rich/lean P-jump, I-ramp, and switching delay (shifted by rear-O2 asymmetry trim +0x48); +0x68.2==0 (rich, high V) subtracts fuel, +0x68.2==1 (lean, low V) adds fuel; adds evap purge jump 0xD024 on 0xFD26.0 rising edge; PT1-filters average +0x42 into +0x44	high
+func	0c347a	lam_cl_pi_reset	zero closed-loop PI state (+0x40..+0x44), delay timers (+0x2A..+0x30), clear 0xFDB6.8/.9	high
+func	0d566e	eng_pedal_state_flags	Writes 0xFDC2.10 = full-load enrichment active (not "state 6"), gated by pedal released, 0xFD28.13, pedal >= map 0x925EA/0x7512F(rpm) = 95.3 % (0xFD7A.1), rpm >= 0x70289 (512 rpm), speed >= 0x7044C (0), and !0xFD4C.2 (no coil cut); sets 0xFDC4.11 when pedal > 0x702BC (40 %)	high
+func	0d5720	fuel_fl_enrich_enable	sets 0xFD7E.12 and sets 0xFDC2.10 (full-load enrichment active) when !0xFD4C.2 (no coil cut)	high
+func	0d761a	lam_adapt_mult_learn	task 0x25 (every 10th pass = 100 ms): rear-O2 trim adaptation enable (!0xFD42.15, 0xFDB6.0, cat temp high byte 0xE45D > 0x701F1, cat aging 0xF5CC < 0x7011A, rear O2 valid +0x96.0, steady 0xFDBA.5, STFT+LTFT inside clamp limits); calls 0d78ba or 0d7a74; computes delay-asymmetry trim +0x48 = (+0x50 + +0x54) * 0x731E5(rpm, load) >> 8	high
+func	0d76f2	lam_adapt_steady_detect	task 0x25 (every 10th pass = 100 ms): steady-state detector for rear-O2 trim adaptation: PT1 of +0x08 (0x705EA, band 0x705EE), rpm 0xE730 (0x7066A, band 0x7067C) and load 0xE732 (0x705FC, band 0x7060A) -> 0xFD7E.4, air-mass hold +0x5A > 0x70616 -> 0xFDBA.5; 0xFDBA.8 branch disabled (0x707DA=65535 > 0x707D8=0)	high
+func	0d78ba	lam_adapt_mult_calc	task 0x25 (100 ms, called from 0d761a): rear-O2 error +0x4E = target map 0x72196(rpm, load) - rear O2 ADC +0x98; computes proportional (+0x50 from 0x71D5C * 0x73175 * +0x56) and clamped integral (+0x54 from 0x71D44 * 0x7314F, clamped to 0x70954..0x70952 = ±5120) switching-delay asymmetry shifts	high
+func	0d7a74	lam_adapt_mult_clear	clears rear-O2 P trim +0x50 and flags 0xFDBA.4/.7	high
+func	0d7a80	lam_task_5ms	task 0x06 (5 ms): copies flag words 0xFDB6/0xFDBA/0xFDBC into lambda object 0xF460, sets 0xF5EC = 0xF460, toggles 0xFD7E.5 and every 2nd call (10 ms) queues tasks 0x25 (lam_task_a) and 0x26 (lam_task_b)	high
+func	0d7b38	lam_task_a	task 0x25 (10 ms): lam_o2_down_signal (0d882a), lam_ctrl_enable (0da456), rear-O2 diagnostics (every 10th pass), cat_fc_o2_purge_enrich (0c39ac), lam_adapt_steady_detect & lam_adapt_mult_learn (every 10th pass)	high
+func	0d7b62	lam_task_b	task 0x26 (10 ms): lam_o2_up_signal (0d8b66), O2/trim diagnostics (every 10th pass), circuit tests, lam_o2_up_switch_count (0d8e72), lam_mon_steady_check, lam_trim_mon, lam_cat_mon_sm, lam_cl_ctrl_step (0c2a00), lam_ltft_adapt (0c2b8a); 0xCBF6 = 9..0 divider	high
+func	0d7bb0	lam_stop_init	engine stop init (called from 0d97a8): stops heaters, clears diagnostics, calls lam_ctrl_stop_reset (0c2970)	high
+func	0d7bc6	lam_start_init	crank start init (called from 0d98ba): copies LTFT snapshot (0c2962), resets O2 circuit tests, calls lam_ofs_init (0d7890), resets heaters/diags	high
+func	0d7be8	lam_boot_init	boot init (called from 0dcd76): resets O2 circuit tests, calls lam_ctrl_stop_reset (0c2970), resets heaters/diags	high
+func	0da456	lam_ctrl_enable	task 0x25 (10 ms): post-FC delay +0x26 (0x705E8 = 1 -> 10 ms) -> 0xFDB6.10; calls lam_fullload_open_loop (0da620); sets 0xFD80.8 when !0xFD44.4 AND (0xCC0C==0 override OR all CL gates hold: post-FC, O2 ready, rpm>0x701E9, !crank, !0xFDC2.8/.10/.14, !0xFD7A.11, !0xFD4C.1, !0xFD6C.12, warm ready, !0xFD80.9); 0xFDB6.0 = 0xFD80.8 && !0xFDBA.1; copies 0xF46A -> 0xE74C	high
+func	0da504	lam_cmd_calc	task 0x85 (10 ms): computes relative lambda 0xCC0D (u8) and 0xE74E = 0xCC0D<<3 (0x400 = 1.0 when 0xFDB6.0 closed-loop) as (base*LTFT + add) / (F6B2/E700 + purge - E6B4)	high
+func	0da5b0	lam_ratio_init	init: 0xE74E = 0x400 (lambda 1.0), 0xCC0C = 0xFF (open-loop timeout inactive)	high
+func	0da5be	lam_enrich_hold	Task 0x8A (100 ms): maximum open-loop timeout (NOT a post-enrichment hold); while upstream O2 is lean (+0x68.2==1), rear O2 < 0x70864 (703 mV), and any of 0xFDC2.10/.14 or 0xFD7A.11 is set, counts 0xCC0C down from 100 (10.0 s) to 0, at which point 0da456 forces closed loop 0xFD80.8 = 1	high
+func	0da620	lam_fullload_open_loop	sets 0xFD80.9 (full-load open loop) when load byte 0xD6DF > map 0x73297(coolant) (flat 110); clears after 0x70314 (128) toggle passes below map - 0x701FE (0)	high
+func	0cdcea	obd_trim_pct_encode	Mode 01 PID 06/07 encoder: ((s16 x >> 1) + 0x8000) >> 8 (0x80 = 0 %, 1 LSB = 100/128 = 0.78125 %, +7864 -> +11.72 %, -7864 -> -12.50 %)	high
+ram	0f460	v_lam_obj	base of lambda controller object (pointer 0xF5EC); +0x00 mirrors 0xFDB6	high
+ram	0f464	v_lam_stft	STFT correction (+0x04), s16, 1 LSB = 1/65536 (±16384 = ±25 %); reported on Mode 01 PID 06	high
+ram	0f466	v_lam_stft_prev	previous STFT peak at switching (+0x06), s16, used to average +0x42	high
+ram	0f468	v_lam_stft_avg	average STFT between O2 switches (+0x08), s16, used by evap_trim_stable & lam_adapt_steady_detect	high
+ram	0f46a	v_lam_stft_filt	PT1-filtered STFT (+0x0A), s16, copied to 0xE74C by lam_ctrl_enable	high
+ram	0f46c	v_lam_pi_lo_lim	dynamic lean (negative) PI clamp (+0x0C), s16	high
+ram	0f46e	v_lam_pi_hi_lim	dynamic rich (positive) PI clamp (+0x0E), s16	high
+ram	0f470	v_lam_ltft_mul	blended multiplicative LTFT (+0x10), s16, ±7864 (±12.0 %), NVM +0x214, reported on Mode 01 PID 07 (0x80 when CL off)	high
+ram	0f472	v_lam_ltft_cell0	multiplicative LTFT cell 0 (+0x12), low rpm / low load, s16, NVM +0x216	high
+ram	0f474	v_lam_ltft_cell1	multiplicative LTFT cell 1 (+0x14), low rpm / high load, s16, NVM +0x218	high
+ram	0f476	v_lam_ltft_cell2	multiplicative LTFT cell 2 (+0x16), high rpm / high load, s16, NVM +0x21A	high
+ram	0f478	v_lam_ltft_cell3	multiplicative LTFT cell 3 (+0x18), high rpm / low load, s16, NVM +0x21C	high
+ram	0f47a	v_lam_ltft_add	idle additive LTFT (+0x1A), s16, clamped -95..+93 (5.333 us fuel ticks), NVM +0x212 (NOT reported on PID 07)	high
+ram	0f47c	v_lam_ltft_mul_act	active multiplicative LTFT (+0x1C): 0xF470 warm, cold-scaled 0xF49E cold	high
+ram	0f47e	v_lam_trim_add	additive fuel trim per injection (+0x1E), s16, 5.333 us ticks	high
+ram	0f480	v_lam_ltft_add_rel	additive trim normalized by base fuel (+0x20), s16	high
+ram	0f482	v_lam_fac_total	final multiplicative lambda factor (+0x22), u16, 0x7FFF/0x8000 = 1.0	high
+ram	0f484	v_lam_switch_cnt	upstream O2 switch cycle counter (+0x24), u8	high
+ram	0f486	v_lam_fc_cl_dly	post-fuel-cut closed-loop delay countdown (+0x26), u16, 10 ms ticks	high
+ram	0f49c	v_lam_ltft_add_cold	cold-scaled idle additive LTFT (+0x3C), s16	high
+ram	0f49e	v_lam_ltft_mul_cold	cold-scaled multiplicative LTFT (+0x3E), s16	high
+ram	0f4a0	v_lam_pi_out	raw closed-loop PI output (+0x40), s16	high
+ram	0f4a2	v_lam_pi_avg	closed-loop PI peak-pair average (+0x42), s16, feeds LTFT learning in 0c2b8a	high
+ram	0f4a4	v_lam_pi_filt	PT1-filtered PI average (+0x44), s16	high
+ram	0f4a8	v_lam_dly_trim	rear-O2 switching-delay asymmetry trim (+0x48), s16, shifts rich/lean delays in lam_cl_pi_regulator	high
+ram	0f4ae	v_lam_o2_dn_err	rear-O2 error (+0x4E = target map 0x72196 - +0x98), s16	high
+ram	0f4b0	v_lam_dly_trim_p	rear-O2 proportional delay trim (+0x50), s16	high
+ram	0f4b4	v_lam_dly_trim_i	rear-O2 integral delay trim (+0x54), s16, clamped to ±5120	high
+ram	0f4c2	v_cat_purge_enrich	post-FC cat O2 purge enrichment (+0x62), u8, shifted <<4 and added to 0xF482 in 0d5f32 (0 in SA58300A)	high
+ram	0f4ca	v_lam_o2_up_adc	upstream O2 ADC reading (+0x6A), u16, 10-bit 5 V/1024 (4.883 mV/LSB)	high
+ram	0f4f8	v_lam_o2_dn_adc	downstream O2 ADC reading (+0x98), u16, 10-bit 5 V/1024 (4.883 mV/LSB)	high
+ram	0f5cc	v_cat_age_metric	catalyst aging/oxygen-storage metric (+0x16C), u8, written by lam_cat_mon_sm (0c9af0)	high
+ram	0e45d	v_cat_temp_scaled_hi	high byte of v_cat_temp_scaled (0xE45C = 4*v_cat_temp + 0x842)	high
+ram	0e74c	v_lam_stft_filt_copy	copy of 0xF46A written by lam_ctrl_enable (0da456)	high
+cal	7011a	c_lam_dly_adapt_cat_age_max	max catalyst aging metric (+0x16C) for rear-O2 trim adaptation (SA/SD=64, VA/VD/VF/XA=24)	high
+cal	701e2	c_lam_ltft_pl_cycles	part-load switch cycles between multiplicative LTFT updates (8)	high
+cal	701e3	c_lam_ltft_idle_cycles	idle switch cycles between additive LTFT updates (6)	high
+cal	701e4	c_lam_sat_p0170_dly	x10 = 10 ms ticks at PI clamp & purge steady before 0xFDB6.15 (100 -> 10.0 s)	high
+cal	701e5	c_lam_sat_dly	x10 = 10 ms ticks at PI clamp before 0xFDB6.4 (200 -> 20.0 s)	high
+cal	701e6	c_lam_pi_idle_i_mult	idle I-step multiplier (2)	high
+cal	701e7	c_lam_pi_idle_p_mult	idle P-jump multiplier (26)	high
+cal	701e8	c_lam_pi_filt_k	PT1 filter coeff (u8<<8)/65536 for PI average +0x42 -> +0x44 (2 -> 0.0078)	high
+cal	701e9	c_lam_cl_rpm_min	min rpm/32 for closed-loop enable (17 = 544 rpm)	high
+cal	701ea	c_lam_pi_idle_i_rich	idle I-step when upstream O2 rich (+0x68.2==0), x 0x701E6 (4 -> 8/10ms)	high
+cal	701eb	c_lam_pi_idle_p_rich	idle P-jump when upstream O2 rich (+0x68.2==0), x 0x701E7 (51 -> 1326 = 2.02 %)	high
+cal	701ee	c_lam_pi_idle_i_lean	idle I-step when upstream O2 lean (+0x68.2==1), x 0x701E6 (4 -> 8/10ms)	high
+cal	701ef	c_lam_pi_idle_p_lean	idle P-jump when upstream O2 lean (+0x68.2==1), x 0x701E7 (51 -> 1326 = 2.02 %)	high
+cal	701f0	c_lam_pi_idle_trans_cyc	idle/non-idle transition hold cycles before PI resumes (2 switch cycles)	high
+cal	701f1	c_lam_dly_adapt_cattemp_min	min v_cat_temp_scaled_hi (0xE45D) for rear-O2 trim adaptation (71 -> ~251 C; VF58301A=255 disables it)	high
+cal	701fe	c_lam_fl_load_hyst	hysteresis below 0x73297 to exit full-load open loop (0)	high
+cal	70268	c_lam_dly_adapt_p_rpm_hi	max rpm/32 for rear-O2 P trim +0x50 (250 = 8000 rpm)	high
+cal	70269	c_lam_dly_adapt_p_rpm_lo	min rpm/32 for rear-O2 P trim +0x50 (19 = 608 rpm; VF58301A=250 disables it)	high
+cal	70289	c_fuel_fl_rpm_min	min rpm/32 for full-load enrichment enable 0xFDC2.10 (16 = 512 rpm)	high
+cal	7028e	c_lam_overrun_lean_rpm	overrun rpm/32 above which STFT is clamped to lean-only (255 = 8160 rpm, disabled)	high
+cal	702bc	c_thr_pedal_hi_latch	pedal threshold (u8) setting 0xFDC4.11 (102 = 40 %)	high
+cal	702fa	c_fuel_fl_enrich_dly	delay timer 0xF638 before setting 0xFDC2.10 (0 = immediate)	high
+cal	70314	c_lam_fl_exit_passes	toggle passes (2x10 ms) below FL load threshold before clearing 0xFD80.9 (128 -> ~2.56 s)	high
+cal	70323	c_lam_ol_timeout_comp	max OL timeout (100 ms ticks) on comp-protect enrich 0xFDC2.14 when both O2 lean (100 = 10.0 s)	high
+cal	70324	c_lam_ol_timeout_cathot	max OL timeout (100 ms ticks) on cat-hot enrich 0xFD7A.11 when both O2 lean (100 = 10.0 s)	high
+cal	70325	c_lam_ol_timeout_fl	max OL timeout (100 ms ticks) on full-load enrich 0xFDC2.10 when both O2 lean (100 = 10.0 s)	high
+cal	703a1	c_lam_ltft_cell0_wt_min	min weight (0..128) in 0x75D6C to update LTFT cell 0 0xF472 (115)	high
+cal	703a2	c_lam_ltft_cell1_wt_min	min weight (0..128) in 0x75DAC to update LTFT cell 1 0xF474 (115)	high
+cal	703a3	c_lam_ltft_cell2_wt_min	min weight (0..128) in 0x75DEC to update LTFT cell 2 0xF476 (115)	high
+cal	703a4	c_lam_ltft_cell3_wt_min	min weight (0..128) in 0x75E2C to update LTFT cell 3 0xF478 (115)	high
+cal	703a5	c_lam_ltft_pl_gain	part-load LTFT learn gain, u8/256 (26 = 0.102)	high
+cal	703a6	c_lam_ltft_idle_gain	idle LTFT learn gain, u8/256 (77 = 0.301)	high
+cal	703a8	c_cat_purge_step_dn	post-FC cat purge enrich ramp-down step per 10 ms (1)	high
+cal	703a9	c_cat_purge_step_up	post-FC cat purge enrich ramp-up step per 10 ms (205)	high
+cal	703ab	c_lam_ltft_cool_min	min coolant raw for LTFT learning (171 = 80.25 C)	high
+cal	703ac	c_lam_ltft_iat_max	max IAT raw for LTFT learning (164 = 75.0 C)	high
+cal	7044c	c_fuel_fl_spd_min	min vehicle speed (km/h) for full-load enrichment 0xFDC2.10 (0)	high
+cal	705e8	c_lam_fc_cl_dly	post-fuel-cut delay in 10 ms ticks before closed loop re-enables (1 = 10 ms)	high
+cal	705ea	c_lam_steady_stft_k	PT1 coeff for +0x58 tracking +0x08 (328 = 0.005)	high
+cal	705ec	c_evap_trim_stable_band	max |0xF468 - 0xD09E| for 0xFD28.4 (2560 = 3.91 %)	high
+cal	705ee	c_lam_steady_stft_band	max |+0x08 - +0x58| for steady flag (3473 = 5.30 %)	high
+cal	705fc	c_lam_steady_load_k	PT1 coeff for filtered load 0xE732 (590 = 0.009)	high
+cal	7060a	c_lam_steady_load_band	max |0xD6DE - 0xE732| for 0xFD7E.4 (5662)	high
+cal	70610	c_lam_dly_adapt_enter_cnt	air-integral +0x4C threshold to start rear-O2 trim calc (360)	high
+cal	70612	c_lam_dly_adapt_exit_cnt	air-integral +0x4C threshold to leave rear-O2 trim calc (72)	high
+cal	70616	c_lam_steady_hold_air	integrated air mass +0x5A threshold for 0xFDBA.5 steady flag (144)	high
+cal	70632	c_lam_dly_adapt_p_load_hi	max load 0xD6DE for rear-O2 P trim +0x50 (28309)	high
+cal	70634	c_lam_dly_adapt_p_load_lo	min load 0xD6DE for rear-O2 P trim +0x50 (0; VF58301A=28309 disables it)	high
+cal	7066a	c_lam_steady_rpm_k	PT1 coeff for filtered rpm 0xE730 (524 = 0.008)	high
+cal	7067c	c_lam_steady_rpm_band	max |v_rpm - 0xE730| for 0xFD7E.4 (270 rpm)	high
+cal	7072c	c_lam_pi_idle_dly_lean	idle switching delay when upstream O2 lean (+0x68.2==1), >>9+1 passes (0 -> 10 ms)	high
+cal	7072e	c_lam_pi_idle_dly_rich	idle switching delay when upstream O2 rich (+0x68.2==0), >>9+1 passes (4096 -> 90 ms)	high
+cal	707be	c_lam_ltft_add_load	max load 0xD6DE for idle additive LTFT learn (7077)	high
+cal	707c0	c_lam_ltft_mul_load_hi	max load 0xD6DE for 4-cell LTFT learn (23591)	high
+cal	707c2	c_lam_ltft_mul_load_lo	min load 0xD6DE for 4-cell LTFT learn (4718)	high
+cal	707c4	c_lam_ltft_en_load_max	max load 0xD6DE for LTFT learning enable (25495)	high
+cal	707c8	c_lam_ltft_add_rpm	max rpm for idle additive LTFT learn (1200)	high
+cal	707ca	c_lam_ltft_mul_rpm_hi	max rpm for 4-cell LTFT learn (5500)	high
+cal	707cc	c_lam_ltft_mul_rpm_lo	min rpm for 4-cell LTFT learn (1300)	high
+cal	7083a	c_o2_up_lean_thr	upstream O2 lean switch threshold ADC (61 = 298 mV at 5 V/1024)	high
+cal	70840	c_o2_up_rich_thr	upstream O2 rich switch threshold ADC (123 = 601 mV at 5 V/1024)	high
+cal	70864	c_lam_ol_timeout_o2dn_max	rear O2 ADC below which 0da5be OL timeout counts down (144 = 703 mV)	high
+cal	70924	c_lam_pi_init_hi_lim	initial-swing upper (enriching, adding fuel) PI clamp when 0xFDB6.7 set (6554 = +10.0 %)	high
+cal	70926	c_lam_pi_init_lo_lim	initial-swing lower (enleaning, pulling fuel) PI clamp when 0xFDB6.7 set (62259 = -5.0 %)	high
+cal	7095a	c_lam_ltft_add_max	max idle additive LTFT (+93 ticks)	high
+cal	7095c	c_lam_ltft_add_min	min idle additive LTFT (-95 ticks)	high
+cal	7095e	c_lam_ltft_mul_max	max multiplicative LTFT (+7864 = +12.0 %)	high
+cal	70960	c_lam_ltft_mul_min	min multiplicative LTFT (-7864 = -12.0 %)	high
+cal	71b5c	m_cat_purge_enrich_air	1D u16[6] post-FC cat O2 purge air-deficit vs FC air mass (axis 0x7103E; all 0 in SA58300A)	high
+cal	71b80	m_lam_dly_adapt_i_load_hi	1D u16[6] max load 0xD6DE vs rpm for rear-O2 I trim (axis 0x70A6B; 15098..16985 at 1696..3008 rpm, 0 elsewhere)	high
+cal	71b8c	m_lam_dly_adapt_i_load_lo	1D u16[6] min load 0xD6DE vs rpm for rear-O2 I trim (axis 0x70A6B; 3775 at 1696..3008 rpm, 47181 elsewhere)	high
+cal	71d44	m_lam_dly_adapt_i_step	1D u16[12] rear-O2 integral delay step vs (+0x4E + 1023) (axis 0x70FF4; 0x8000 = 0)	high
+cal	71d5c	m_lam_dly_adapt_p_ofs	1D u16[12] rear-O2 proportional delay offset vs (+0x4E + 1023) (axis 0x70FF4; 0x8000 = 0)	high
+cal	7314f	m_lam_dly_adapt_i_air_wt	1D u8[9] air-flow weight for rear-O2 I trim step (axis 0x7101C)	high
+cal	73175	m_lam_dly_adapt_p_air_wt	1D u8[6] air-flow weight for rear-O2 P trim (axis 0x7100E; flat 255)	high
+cal	73297	m_lam_fl_load_thr	1D u8[6] load byte 0xD6DF threshold for full-load open loop 0xFD80.9 vs coolant (axis 0x70A95; flat 110)	high
+cal	73375	m_o2_up_switch_deb	2D u8[8x8] upstream O2 switch debounce (axes 0x70ACD/0x7105E all 0 -> always 0)	high
+cal	735ce	m_cat_purge_tgt_air	1D u8[9] post-FC cat O2 purge enrichment target vs air flow (axis 0x7102A; all 0 in SA58300A)	high
+cal	751ad	m_lam_ltft_add_cold_fac	1D u8[5] cold-hold multiplier for idle additive LTFT vs coolant (axis 0x70D9E; flat 255 = 1.0 in all 7 O7583 files; only shared axis differs in XA/WA)	high
+cal	75d6c	m_lam_ltft_cell0_wt	2D u8[8x8] weight (0..128) for LTFT cell 0 0xF472 (rpm 0x7138C x load 0x7139E)	high
+cal	75dac	m_lam_ltft_cell1_wt	2D u8[8x8] weight (0..128) for LTFT cell 1 0xF474 (rpm 0x7138C x load 0x7139E)	high
+cal	75dec	m_lam_ltft_cell2_wt	2D u8[8x8] weight (0..128) for LTFT cell 2 0xF476 (rpm 0x7138C x load 0x7139E)	high
+cal	75e2c	m_lam_ltft_cell3_wt	2D u8[8x8] weight (0..128) for LTFT cell 3 0xF478 (rpm 0x7138C x load 0x7139E)	high
+cal	77bf2	m_lam_warm_ect_rise_pl	1D u8[6] min coolant rise 0xCB58 for non-idle warm-ready flag 0xFD50.15 (axis 0x70DA9; flat 88 = -30 C rise)	high
+cal	77bf8	m_lam_warm_ect_rise_idle	1D u8[6] min coolant rise 0xCB58 for idle warm-ready flag 0xFD52.0 (axis 0x70DA9; flat 88 = -30 C rise)	high
+cal	77c60	m_lam_ltft_add_cool_map	2D u8[5x5] cold-hold multiplier for idle additive LTFT (coolant 0x70D9E x add 0x71380; flat 255 = 1.0 in all 7 O7583 files; only shared axis 0x70D9E differs in XA/WA)	high
+cal	77c79	m_lam_ltft_mul_cool_map	2D u8[5x5] cold-hold multiplier for multiplicative LTFT (coolant 0x70D9E x mul 0x71374; flat 255 = 1.0 in all 7 O7583 files; only shared axis 0x70D9E differs in XA/WA)	high
+map	925ea	m_thr_pedal_fl_enrich	descriptor for 0x7512F (16x u8 pedal threshold vs rpm 0x71178 setting 0xFD7A.1 in 0d566e; flat 243 = 95.3 %)	high
+cal	7512f	m_thr_pedal_fl_enrich_data	16x u8 pedal threshold vs rpm 0x71178 (512..6496 rpm) for full-load enrichment 0xFDC2.10 (flat 243 = 95.3 %)	high
+cal	7ca24	m_lam_pi_rich_lim	1D u16[4] upper (enriching / adding fuel, for lean exhaust) PI clamp offset (+0x8000) vs coolant 0x70DA4 (flat 49152 -> +16384 = +25.0 %; sets 0xFDB6.3 -> P0170-11)	high
+cal	7ca2c	m_lam_pi_lean_lim	1D u16[4] lower (enleaning / pulling fuel, for rich exhaust) PI clamp offset (+0x8000) vs coolant 0x70DA4 (26214..16384 -> -10..-25.0 %; sets 0xFDB6.2 -> P0170-12)	high

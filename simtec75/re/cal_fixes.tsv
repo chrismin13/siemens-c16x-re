@@ -1,0 +1,36 @@
+# Hand-checked corrections to what the scripts derive (cal_map.tsv, inputs.py). Read by tools/simtec_mappack/definition.py.
+# addr	field	value	source
+# field: readers (function addresses, or - for none) | rows / cols (RAM signal that picks them, as inputs.py writes it) | drop (not an item of its own)
+70e4e	drop	axis	8-point scale of 0x9208A and 0x920EA, already shown there; the "map" was a wrong guess (notes/44)
+71550	drop	axis	6-point scale of 0x920F6, already shown there; the "map" was a wrong guess (notes/44)
+7010c	readers	0bcb90	offsets in the RAM block 0xF460 were taken for this address (notes/44)
+70118	readers	0beaf2	same
+70119	readers	0beaf2	same
+70158	readers	-	same, no real reader
+70160	readers	-	same, no real reader
+70162	readers	-	same, no real reader
+70164	readers	-	same, no real reader
+7017c	readers	0c0ec2	same
+7017e	readers	0c0ec2	same
+700cd	readers	0b0c80	notes/46
+7047a	readers	0b0c80	notes/46
+7097a	readers	0b0c80	notes/46
+704c1	readers	0b0f24	notes/46
+701db	readers	0c0924	through blocks 0x91C98, 0x91C8E (notes/46)
+701df	readers	0c0924	through blocks 0x91C98, 0x91C8E (notes/46)
+709e7	readers	0c02a2	through blocks 0x91C98, 0x91C8E (notes/46)
+7174a	readers	0a1ac8	through pointer 0xF69A (notes/46)
+7233a	readers	0bb0dc	indexed from 0x72339
+741dc	readers	0bd52a	0bdfb2
+77177	cols	0xcb55	0c7dc8 (0c7db6)
+78000	rows	0xcb55	0cf418, 0d98ba (notes/45)
+78000	cols	0xcb57	0cf418, 0d98ba (notes/45)
+7814a	cols	0xd6df	0bac98, 0dc484
+7c84c	cols	0xd33c	0b7a94; ADC x 128 (notes/45)
+7e4ac	cols	0xc92c	0baec0 (0bae8a); 0dc484 reads the same table with 0xCC20
+7caa8	rows	0xcada	notes/41
+7caa8	cols	0xe50c	main use 0d0d0a; 0ab596 reads it with the reserve torque
+7e2dc	rows	0xcada	notes/41
+7e2dc	cols	0xd6de	main use 0d12a2; 0cff9a reads it with the highest possible air 0xE0A8
+74b24	cols	0xd63c	0bec3e: [r9+4] of the exhaust block 0xD638 (notes/30)
+74b48	cols	0xd508	0bec26: [r9+4] of the intake block 0xD504 (notes/30)

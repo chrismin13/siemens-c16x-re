@@ -1,0 +1,37 @@
+c_tq_report_rpm_k	Nm	X/32	0ab526: per count of 0xCADB (about 32 rpm/s), result unused
+c_revlim_pi_p	Nm	X/32	0c8590: per rpm above the limit
+c_revlim_pi_i	Nm/s	X*100/8192	0c8590 (10 ms): per rpm above the limit
+c_revlim_grad_lead_k	ms	X*31.25	0c8590: look-ahead, 0xCADB about 32 rpm/s per count
+c_cyl_cut_timer	s	X*0.1	0d0ce4: timer 0xF62C, 100 ms ticks
+c_drag_air_margin	mg/stroke	X/47.18592	0d108a: compared with 0xE50A and 0xD6DE
+c_tq_loss_dp_fixed	kPa	X/120.6	0d3634: same scale as 0xD700 - 0xD702
+m_air_from_tq	mg/stroke	X/47.18592	0d0d0a, 0ab596: air charge like 0xD6DE
+c_tq_tcu_excess_sum_max	Nm	X/32	0d318e: really Nm times seconds
+c_tq_msr_excess_sum_max	Nm	X/32	0d37e8: really Nm times seconds
+c_ignpath_lp_a1	factor	X/16384	0d1ed4: s16
+c_ignpath_lp_b0	factor	X/1048576	0d1ed4: Q14 product shifted right by another 6
+c_ignpath_lp_b1	factor	X/1048576	0d1ed4: Q14 product shifted right by another 6
+c_ignpath_lp_b2	factor	X/1048576	0d1ed4: Q14 product shifted right by another 6
+m_antijerk_thr_neg	rpm	X	0d2758: s16, compared with 0xE5FC
+m_antijerk_thr_neg_auto	rpm	X	0d2758: s16, compared with 0xE5FC
+m_antijerk_inv_inertia_m13	rpm/s	X*100/65536	0d23ee (10 ms): per Nm of net torque
+m_antijerk_obs_fb_m13	Nm	X/8192	0d23ee: per rpm of model error
+m_antijerk_inv_inertia_man	rpm/s	X*100/65536	0d23ee (10 ms): per Nm of net torque
+m_antijerk_obs_fb_man	Nm	X/8192	0d23ee: per rpm of model error
+m_antijerk_inv_inertia_m2	rpm/s	X*100/65536	0d23ee (10 ms): per Nm of net torque
+m_antijerk_obs_fb_m2	Nm	X/8192	0d23ee: per rpm of model error
+m_ezt_creep_on_delay	ms	X*10	0d2c24: value is shifted right when run every 20 or 40 ms, so 10 ms per count
+m_ezt_creep_flag_delay	ms	X*10	0d2c24: value is shifted right when run every 20 or 40 ms, so 10 ms per count
+m_ezt_creep_rampdn	ms	X*10	0d2c24: value is shifted right when run every 20 or 40 ms, so 10 ms per count
+m_ezt_creep_rampup	ms	X*10	0d2c24: value is shifted right when run every 20 or 40 ms, so 10 ms per count
+m_ezt_shift11_delay	ms	X*10	0d2c24: value is shifted right when run every 20 or 40 ms, so 10 ms per count
+m_ezt_shift8_delay	ms	X*10	0d2c24: value is shifted right when run every 20 or 40 ms, so 10 ms per count
+m_ezt_shift11_hold	ms	X*10	0d2c24: value is shifted right when run every 20 or 40 ms, so 10 ms per count
+m_ezt_shift8_hold	ms	X*10	0d2c24: value is shifted right when run every 20 or 40 ms, so 10 ms per count
+m_ezt_shift11_ramp	ms	X*10	0d2c24: value is shifted right when run every 20 or 40 ms, so 10 ms per count
+m_ezt_shift8_ramp	ms	X*10	0d2c24: value is shifted right when run every 20 or 40 ms, so 10 ms per count
+m_ezt_shift11_tq	Nm	(X-32768)/32	0d2c24: offset 0x8000
+m_ezt_creep_temp_gain	factor	X/4096	0d2c24
+m_tq_loss_cam_scale	factor	X/32768	0d0c38: Q15
+c_tq_alt_filt_dn	%	X*100/65536	0d28a8: share of the difference per 10 ms
+c_tq_alt_filt_up	%	X*100/65536	0d28a8: share of the difference per 10 ms

@@ -1,0 +1,3 @@
+kind	addr	name	comment	confidence
+# Items that ecu/simtec75/custom/build.py edits (v1/v2) but no symbol file named until 2026-12-20 (found by
+# tools.simtec_mappack diff). Names and meanings are build.py's; the reader functions agree with them.

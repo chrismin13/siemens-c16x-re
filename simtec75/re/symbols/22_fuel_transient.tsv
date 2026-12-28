@@ -1,0 +1,120 @@
+kind	addr	name	comment	confidence
+func	0d4786	fuel_transient_comp	per-segment transient (wall-film) fuel compensation; recomputes base fuel, filters its step change into a fast and a slow PT1 part, result 0xE6B4 is added to each injection by 0d5f32	high
+func	0d4738	fuel_transient_comp_reset	Engine stop: clears all transient compensation state, sets negative-hold counter 0xCBC9 = 255	high
+func	0d477c	fuel_tc_afterstart_gain_init	At start->run, after-start gain counter 0xE6CE = cal 0x706D4 (1000 segments)	high
+func	0d4c70	fuel_tc_thresh_adapt_calc	0xE6D4 = minimum base-fuel step (coolant); 0xE6D0 = 1.0 (0x2000) + (start adapt 0xC1CC - 128) x map 0x73225 (all zero, so always 1.0)	high
+func	0d4712	fuel_tc_thresh_init	init: 0xCBC9 = 255, 0xE6D4 = minimum base-fuel step vs coolant	high
+func	0aac5e	fuel_base_quantity	0xCC74 = base petrol quantity per injection (5.333 us units) = air charge 0xD6DE x cal 0x707BA x map 0x73419; called only from fuel_transient_comp, once per segment	high
+func	0d5f32	fuel_inj_quantity_calc	per-segment quantity 0xF6B2: run = base x (lambda 0xF482 + purge-after-cut 0xF4C2 + off term) + additive LTFT 0xF47E, x after-start/warm-up factor, + transient 0xE6B4, - canister purge, x injector pressure corr 0xE700, x 1.2 when cat-hot inhibits cut, floor 1.0 ms	high
+func	0d655a	fuel_after_start_enrich	per segment (from 0d5d02): after-start 0xE6EA, full-load ramp 0xE6FC, cat-heating lean 0xE6EC, warm-up 0xE6EE, injector pressure corr 0xE700, skipped-injection film terms 0xF6C4..CA	high
+func	0d5dac	fuel_start_prime_calc	one-off prime pulse 0xF6B6 during cranking before sync (map vs coolant, restart/baro factors), dead time 0xF6C0, prime injection angle	high
+func	0d5d62	fuel_inj_calc_init	engine stop/init: quantity and angle defaults	high
+func	0d636c	fuel_comp_protect_enrich	100 ms component protection (exhaust/cat temperature) enrichment 0xE70A; 0 in overrun, cut and idle	high
+func	0ab48c	thr_crank_setpoint_clear	Clears crank throttle setpoint 0xCFEC; no fuel involved	high
+func	0aacc2	fuel_start_adapt_init_w	wrapper: fuel_start_adapt_init	high
+func	0aacc8	fuel_start_adapt_reset_init	reset + init of the cold-start adaptation	high
+func	0aacec	fuel_start_adapt	cold-start run-up adaptation of the fuel-quality factor per coolant band from rpm rise per segment; the learned factor has no effect on fuel in this calibration (all consumers weighted 0)	high
+func	0ab2ce	fuel_start_factor_select	picks 0xC1CC from the band factors by coolant; sets FD22.7/.8 (apply flags) below cal 0x7020B/0x70208	high
+func	0ab392	fuel_start_adapt_reset	clears start adaptation counters/flags	high
+func	0ab3f8	fuel_start_adapt_init	0xC1CC = 1.0, band factors from learned or fixed value	high
+func	0cf840	fuel_start_adapt_boot_init	clears refuel-detection/start-adapt counters	high
+func	0cf85c	fuel_start_adapt_arm	called by eng_state_machine: sets 0xFD6A.2 to arm key-off fuel-level snapshot for refueling detection	high
+func	0cf860	fuel_start_adapt_stop	clears start-adapt segment counter and period	high
+func	0cf86e	fuel_start_adapt_kl15_off	called by sys_pwr_hook_kl15_off: snapshots scaled fuel level v_fuel_level_inst/cal_701BA into NVM 0xCB66 (sets 0xFD6A.3)	high
+func	0cf8a6	fuel_start_adapt_seg	called by eng_segment_task: tracks clean-start eligibility (0xFD68.15, pedal==0, no faults), scaled fuel level 0xCB65, crank segment count 0xE484 & period 0xE486	high
+ram	0e6b4	v_fuel_tc	transient fuel correction per injection, s16, 5.333 us units; + adds fuel	high
+ram	0e6b6	v_fuel_tc_step	(base - previous base)/8 this segment, 0 if |step| < 0xE6D4	high
+ram	0e6b8	v_fuel_tc_in_fast	fast-film share of this step before redistribution	high
+ram	0e6ba	v_fuel_tc_in_slow	slow-film share of this step before redistribution	high
+ram	0e6bc	v_fuel_tc_fast_x	input of the fast PT1	high
+ram	0e6be	v_fuel_tc_slow_x	input of the slow PT1	high
+ram	0e6c0	v_fuel_tc_fast_frac	fast PT1 state, fraction word	high
+ram	0e6c2	v_fuel_tc_fast	fast PT1 state (s16 ticks)	high
+ram	0e6c4	v_fuel_tc_slow_frac	slow PT1 state, fraction word	high
+ram	0e6c6	v_fuel_tc_slow	slow PT1 state (s16 ticks)	high
+ram	0e6c8	v_fuel_tc_fast_out	fast PT1 after dead-band 0x71E9C	high
+ram	0e6ca	v_fuel_tc_slow_out	slow PT1 after dead-band 0x71EF6	high
+ram	0e6cc	v_fuel_tc_sum	fast + slow before adaptation and after-start gain	high
+ram	0e6ce	v_fuel_tc_astart_cnt	segments left of the after-start gain on positive correction	high
+ram	0e6d0	v_fuel_tc_adapt_fac	0x2000 = 1.0; always 1.0 in this calibration	high
+ram	0e6d2	v_fuel_tc_base_prev	base fuel of the previous segment	high
+ram	0e6d4	v_fuel_tc_step_min	minimum base step per segment, ticks	high
+ram	0cbc9	v_fuel_tc_neg_hold	segments after stop/init during which a negative correction is forced to 0	high
+ram	0cbca	v_fuel_tc_warmup_aux	extra after-start gain from 0xD1D4 (0 in this calibration)	high
+ram	0cc74	v_fuel_base	base petrol quantity per injection, 5.333 us units (DPID 16 byte 2 is this in 0.1 ms)	high
+ram	0f6b2	v_inj_quantity	final petrol quantity per injection, 5.333 us units, without dead time	high
+ram	0e700	v_inj_dp_corr	injector pressure correction vs (baro - MAP), 0x4000 = 1.0	high
+ram	0e6fe	v_baro_minus_map	baro - MAP (manifold vacuum)	high
+ram	0e6fc	v_fullload_enrich	full-load enrichment ramp, 1/4096	high
+map	735ae	m_fuel_tc_fast_k_dn	fast PT1 coefficient per segment vs rpm, /512 (255 = half per segment); only on segments where base is falling (FD78.0=0)	high
+map	735be	m_fuel_tc_fast_k_up	fast PT1 coefficient per segment vs rpm, /512 (133..199, 128); used while base rising or steady (FD78.0=1)	high
+map	735b6	m_fuel_tc_slow_k_dn	slow PT1 coefficient per segment vs rpm, /512 (13..5); only on falling segments (FD78.0=0)	high
+map	735c6	m_fuel_tc_slow_k_up	slow PT1 coefficient per segment vs rpm, /512 (16..5); used while base rising or steady (FD78.0=1)	high
+map	71e9c	m_fuel_tc_fast_db	dead band of the fast part vs base fuel, ticks	high
+map	71ef6	m_fuel_tc_slow_db	dead band of the slow part vs base fuel, ticks	high
+map	71e94	m_fuel_tc_step_min	minimum base-fuel step per segment vs coolant, ticks	high
+map	73305	m_fuel_tc_astart_gain	after-start gain on positive correction vs segments remaining (/256, on top of 1.0)	high
+map	7382f	m_fuel_tc_astart_ect	weight of that gain vs start coolant, /256	high
+map	736d7	m_fuel_tc_aux_gain	extra gain vs 0xD1D4, all zero	high
+map	73225	m_fuel_tc_adapt_weight	weight of start-adapt factor on the transient correction vs start coolant x coolant; all zero	high
+cal	706d4	c_fuel_tc_astart_segs	after-start gain duration, segments (1000)	high
+cal	701b4	c_fuel_tc_overrun_slow_frac	share of the slow input kept slow in overrun (236/256); rest goes to the fast part	high
+cal	701b5	c_fuel_tc_fc_slow_frac	same during fuel cut (255/256)	high
+cal	703a7	c_fuel_tc_idle_fast_k_sub	subtracted from the fast coefficient at idle (0)	high
+cal	704e7	c_fuel_tc_adapt_neg_en	apply inverse adaptation factor to negative correction (0)	high
+cal	707c6	c_inj_qty_min	minimum injection quantity, 188 ticks = 1.0 ms	high
+cal	707ae	c_fc_cat_inhibit_temp_hys	hysteresis of that threshold	high
+cal	7045b	c_fc_cat_inhibit_speed_hys	hysteresis of that speed	high
+cal	707bc	c_cat_hot_enrich_fac	enrichment in idle/overrun while fuel cut is inhibited, /16384 (1.2)	high
+map	71ede	m_start_qty_decay_step	after cranking the quantity may fall at most this much per segment until it meets the run value, vs coolant	high
+cal	70199	c_start_adapt_k_crank	weight of start-adapt factor on cranking quantity (0 = none)	high
+map	73509	m_afterstart_decay	after-start decay vs segments since start x start coolant	high
+cal	703aa	c_fullload_enrich_step	ramp of the full-load enrichment per segment (246/4096)	high
+cal	70198	c_start_adapt_k_astart	weight of start-adapt factor on after-start enrichment (0 = none)	high
+cal	701a7	c_start_adapt_k_warmup	weight of start-adapt factor on warm-up enrichment (0 = none)	high
+map	71ee6	m_inj_dp_corr	injector quantity factor vs (baro - MAP), 0x4000 = 1.0 (1.00 at WOT to 0.90 at high vacuum)	high
+cal	70156	c_wf_skip_hold_after_tq	passes the skipped-injection film terms stay 0 after a torque intervention (4)	high
+map	71efe	m_start_prime_qty	prime pulse vs coolant, ticks	high
+map	733ed	m_inj_deadtime	injector dead time vs battery voltage, x8 ticks	high
+cal	701a6	c_start_adapt_k_prime	weight of start-adapt factor on the prime pulse (0 = none)	high
+map	90ab8	m_crank_air_man	crank air fraction vs rpm x coolant, manual (throttle, not fuel)	high
+map	7d85e	m_crank_air_man_data	crank air fraction vs rpm x coolant, manual (throttle, not fuel)	high
+map	90aac	m_crank_air_auto	crank air fraction vs rpm x coolant, FDC4.7 (auto/Easytronic) (throttle, not fuel)	high
+map	7d7de	m_crank_air_auto_data	crank air fraction vs rpm x coolant, FDC4.7 (auto/Easytronic) (throttle, not fuel)	high
+map	90ac4	m_crank_air_pedal	crank air added vs pedal (throttle, not fuel)	high
+map	7d8de	m_crank_air_pedal_data	crank air added vs pedal (throttle, not fuel)	high
+map	90acc	m_crank_air_iat	factor vs IAT, /128 (throttle, not fuel)	high
+map	75e8b	m_crank_air_iat_data	factor vs IAT, /128 (throttle, not fuel)	high
+map	90ad4	m_crank_air_baro	factor vs rpm x ambient pressure, /128 (throttle, not fuel)	high
+map	75b0e	m_crank_air_baro_data	factor vs rpm x ambient pressure, /128 (throttle, not fuel)	high
+map	90ae0	m_crank_thr_from_air	throttle setpoint (x4) vs rpm x crank air fraction (throttle, not fuel)	high
+map	7d972	m_crank_thr_from_air_data	throttle setpoint (x4) vs rpm x crank air fraction (throttle, not fuel)	high
+cal	7042a	c_cpe_suppress_vmin	speed above which the enrichment delay applies	high
+cal	7042b	c_cpe_suppress_vcancel	dormant enrichment hold-off: cancelled above this speed (255 = never)	high
+cal	704ac	c_cpe_suppress_en_man	dormant enrichment hold-off enable, manual (0 = off in all ten calibrations)	high
+cal	704ad	c_cpe_suppress_en_auto	delay enable, mode 2	high
+cal	70726	c_cpe_suppress_time	delay length, 100 ms (0)	high
+cal	7019c	c_start_fac_fixed	factor used when adaptation is off (128)	high
+cal	7019d	c_start_fac_max_first	Upper clamp of the warm-band factor (166)	high
+cal	7019e	c_start_fac_max_mid	upper clamp, mild band	high
+cal	7019f	c_start_fac_max_last	upper clamp, cold band	high
+cal	701a0	c_start_fac_min_first	Lower clamp of the warm-band factor (128)	high
+cal	701a1	c_start_fac_min_mid	lower clamp, mild band	high
+cal	701a2	c_start_fac_min_last	lower clamp, cold band	high
+cal	70208	c_start_apply_ect_ase	coolant below which FD22.8 applies the factor to after-start enrichment	high
+cal	7020b	c_start_apply_ect_tc	coolant below which FD22.7 applies the factor to the transient correction	high
+cal	704b2	c_start_adapt_use_rpm	1: rpm from 0xE15A, else from the segment period	high
+cal	709e9	c_start_adapt_end_rpm_ofs	rpm/32 above idle target that ends the window	high
+cal	7014a	c_start_adapt_slow_cnt	too-slow segments that step the factor up	high
+cal	70149	c_start_adapt_fast_cnt	too-fast segments that step the factor down	high
+cal	7014f	c_start_adapt_blank	segments skipped after a decision	high
+cal	7019a	c_start_adapt_down_scale	scale on the cross-band steps for a down step, /128	high
+cal	70175	c_start_adapt_x_warm_mild	share of a warm-band step applied to mild, /128	high
+cal	70176	c_start_adapt_x_warm_cold	warm step applied to cold, /128	high
+cal	70177	c_start_adapt_x_mild_warm	mild step applied to warm, /128	high
+cal	70178	c_start_adapt_x_mild_cold	mild step applied to cold, /128	high
+cal	70179	c_start_adapt_x_cold_warm	cold step applied to warm, /128	high
+cal	7017a	c_start_adapt_x_cold_mild	cold step applied to mild, /128	high
+cal	709e4	c_start_adapt_up_first	up step, warm band (+13)	high
+cal	709e5	c_start_adapt_up_mid	up step, mild band	high
+cal	709e6	c_start_adapt_up_last	up step, cold band	high

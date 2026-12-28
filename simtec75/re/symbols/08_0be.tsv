@@ -1,0 +1,165 @@
+kind	addr	name	comment	confidence
+func	0bfce0	knk_diag_dispatch	gate knock diagnostics (load, rpm, not FC/overrun/crk fault) -> noise/sensor/retard DTCs	high
+func	0bfd3c	knk_sensor_diff_check	check knock integrator vs noise-floor deviation (|D686 - v_knk_integ| >> 6) for sensor fault	high
+func	0bfe4a	knk_noise_range_check	clear P0325 sensor-stuck flag FDAE.4 when knock noise floor high byte is within [5, 240]	high
+func	0bfe6a	knk_max_retard_diag	report per-cylinder max knock retard DTCs P1326..P1329 (ids 0x22..0x25, firing order 1-3-4-2)	high
+func	0bfef4	knk_sensor_fault_rep	report knock sensor circuit fault id 0x16 (P0325 sym 4/0) on cyl 0 -> FDA0.6	high
+func	0bff20	knk_adapt_enable	task 0x6B (100 ms): clear FD50.13 to enable knock adaptation once run_time >= 3 s or part load	high
+func	0bffd4	air_maf_crk_heal	heal P0100 (id 0x04) if P0335 crank fault active within 400 passes (D6D8 < 401)	high
+func	0bfff8	sys_call_far_r4r5	indirect far call: push R5 (segment), push R4 (offset), RETS -> jumps to R5:R4; target returns to the caller	high
+func	0c350c	lam_diag_clear_done	DTC-clear hook (from 0dfd7c): clear FD52.11 (downstream O2 FC test done latch)	high
+func	0c398a	lam_p0170_delay_tick	1 s soft-timer callback (F670): decrement P0170 low-fuel delay D6B6 when FD52.7 set	high
+func	0c3b70	sens_oil_lvl_nvm_load	load or clear dynamic oil-level monitor counters/timers from adaptive NVM +0x100..+0x110	high
+func	0c3e9e	sens_oil_lvl_nvm_save	save dynamic oil-level counters/timers to adaptive NVM +0x100..+0x110 on shutdown	high
+func	0c3fb4	sens_oil_lvl_tmr_cb	soft-timer callback (F660): clear FD52.15 oil-level initial-inhibit bit	high
+func	0c3fe2	lam_o2h_rear_start	eng_state_machine start hook: set rear O2 heater (B1S2) state F56E=1 and queue task 0x05	high
+func	0c4022	lam_o2h_rear_stop	engine-stop hook (0d7bb0): turn off rear O2 heater (B1S2) state F56E=0 and PWM F72C=0	high
+func	0c404c	lam_o2h_rear_reset	reset rear O2 heater (B1S2) PI integrator F574=0x8000, duty F570=0, PWM F72C=0	high
+func	0c4300	lam_o2h_rear_timer_cb	100 ms soft-timer callback (F62A): re-arm F62A=5 and enqueue task 0x05	high
+func	0c43fa	lam_o2h_front_reset	zero front O2 heater (B1S1) target voltage D6CC, duty D6CA and PWM F72A	high
+func	0c46b0	lam_o2h_front_timer_cb	1 s soft-timer callback (F66E): re-arm F66E=1 and enqueue task 0x27	high
+func	0c46e8	air_maf_minmax_init	init MAF pulsation min F6AC=0xFFFF, max F6AA=0 and counter CA80=0 for task 0x5C (0c46f6)	high
+ram	0c944	v_cam_flush_duty	cold-oil cam solenoid flush PWM duty byte (0..255)	high
+ram	0c945	v_cam_flush_cyc	cold-oil cam solenoid flush cycle counter	high
+ram	0c946	v_cam_flush_step	cold-oil cam solenoid flush waveform index	high
+ram	0c947	v_cam_flush_active	cold-oil cam solenoid flush active flag	high
+ram	0c950	v_cam_diag_rpm_min	cam diag min rpm/32 vs oil temp (from 0bf636)	high
+ram	0c951	v_cam_diag_rpm_max	cam diag max rpm/32 vs oil temp (from 0bf636)	high
+ram	0c952	v_cam_diag_temp_fac	cam diag park-dwell time scale vs oil temp (map 91C7A)	high
+ram	0c953	v_cam_pwm_scale_a	cam solenoid PWM duty scale factor A (ubatt x temp, 128=1.0)	high
+ram	0c954	v_cam_pwm_scale_b	cam solenoid PWM duty scale factor B (ubatt x temp, 128=1.0)	high
+ram	0c956	v_cam_in_pos_raw_dpid	intake cam raw angle + DPID offset 0x708E8 (task 0x7E)	high
+ram	0c957	v_cam_in_pos_dpid	intake cam filtered angle + DPID offset 0x708E8 (task 0x7E)	high
+ram	0c958	v_cam_in_tgt_dpid	intake cam target angle + DPID offset 0x708E8 (task 0x7E)	high
+ram	0c959	v_cam_ex_pos_raw_dpid	exhaust cam raw angle - DPID offset 0x708E6 (task 0x7F)	high
+ram	0c95a	v_cam_ex_pos_dpid	exhaust cam filtered angle - DPID offset 0x708E6 (task 0x7F)	high
+ram	0c95b	v_cam_ex_tgt_dpid	exhaust cam target angle - DPID offset 0x708E6 (task 0x7F)	high
+ram	0c968	v_cam_seg_cnt	cam task 0x7B segment divider counter	high
+ram	0c969	v_cam_mode_sel	cam special target mode from map 91D0A (always 0 in SA58300A)	high
+ram	0ca5a	v_knk_retard_cyl	4 bytes: final per-cylinder knock retard (0x80=0 deg, <0x80=retard, 0.375 degCA/LSB)	high
+ram	0ca5f	v_knk_dyn_avg	4-cylinder average dynamic knock retard high byte (0x80=0)	high
+ram	0ca60	v_knk_retard_avg	4-cylinder average total knock retard byte (0x80=0)	high
+ram	0ca62	v_knk_cell_idx	current knock adaptation cell index (0..59 = rpm_idx*6 + load_idx)	high
+ram	0ca63	v_knk_prev_cell	4 bytes: previous knock adaptation cell index per cylinder	high
+ram	0ca67	v_knk_init_skip	post-enable skip counter (4 firings before knock detection activates)	high
+ram	0ca68	v_knk_step_norm	current normal knock retard step (from 0x74E09, 6..7 = 2.25..2.625 degCA)	high
+ram	0ca69	v_knk_step_heavy	current heavy knock retard step (from 0x74E0C, 9..11 = 3.375..4.125 degCA)	high
+ram	0ca6a	v_knk_thr_cyl	4 bytes: per-cylinder dynamic knock detection threshold	high
+ram	0ca6e	v_knk_load_hyst	hysteresis-filtered load high byte for knock cell lookup	high
+ram	0ca6f	v_knk_rpm32_hyst	hysteresis-filtered rpm/32 for knock cell lookup	high
+ram	0ca71	v_knk_diag_hold	knock P1326-P1329 inhibit counter (200 on sensor fault, 3 on cyl-spread clamp)	high
+ram	0ca72	v_knk_max_retard	max allowed knock retard byte from map 91DAE (flat 224 = -32 = -12 degCA)	high
+ram	0ca73	v_knk_event_mask	4-bit mask: cylinder experienced knock in current cell	high
+ram	0ca78	v_oil_lvl_status	packed dynamic oil-level monitor status byte (counters + bits 6/7)	high
+ram	0ca79	v_oil_lvl_cnt1	oil-level short-event counter (NVM +0x102, limit 35)	high
+ram	0ca7a	v_oil_lvl_cnt2	oil-level mid-event counter (NVM +0x108, limit 8)	high
+ram	0ca7b	v_oil_lvl_cnt3	oil-level long-event counter (NVM +0x10E, limit 1)	high
+ram	0ca7c	v_oil_lvl_delay	oil-level monitor warm-up delay counter (1 s ticks)	high
+ram	0ca7d	v_oil_lvl_win_mask	3-bit active window mask for oil-level counters 1..3	high
+ram	0ca7e	v_o2h_front_init_temp_idx	front O2 heater (B1S1) initial coolant/IAT index (from 0x733C9)	high
+ram	0ca7f	v_o2h_front_init_volt	front O2 heater (B1S1) initial ramp voltage (from 0x738DD)	high
+ram	0d3fc	v_cam_pwm_freq	cam solenoid PWM frequency (250 Hz from 0x7C83C)	high
+ram	0d3fe	v_cam_pwm_freq_alt	cam solenoid secondary PWM frequency (300 Hz from 0x7C844)	high
+ram	0d402	v_cam_load	air charge setpoint snapshot for VVT maps (copied from v_air_charge_sp)	high
+ram	0d404	v_cam_overlap	calculated valve overlap (0.375 degCA units, offset 200, clamped 0..455)	high
+ram	0d406	v_cam_in_edge_raw	intake cam raw edge crank angle (16 counts/tooth = 0.375 degCA)	high
+ram	0d408	v_cam_ex_edge_raw	exhaust cam raw edge crank angle (16 counts/tooth = 0.375 degCA)	high
+ram	0d40a	v_cam_overlap_copy	copy of calculated valve overlap v_cam_overlap	high
+ram	0d40e	v_cam_in_pos_raw	intake cam measured angle (0.375 degCA, park=216, smaller=more advance)	high
+ram	0d41e	v_cam_in_pos_filt	intake cam filtered position (struct+0x12)	high
+ram	0d4c6	v_cam_in_pwm_duty	intake cam solenoid PWM duty word (struct+0xBA, 0..0xFFFF)	high
+ram	0d508	v_cam_in_tgt	intake cam final target angle byte (0.375 degCA, park=216)	high
+ram	0d509	v_cam_in_tgt_raw	intake cam pre-slew target angle byte	high
+ram	0d50a	v_cam_in_tgt_slew	intake cam slew-limited target word (angle<<8)	high
+ram	0d50c	v_cam_in_tgt_pt1	intake cam PT1-filtered target word (angle<<8)	high
+ram	0d50e	v_cam_in_blend_idle	intake cam idle cold/warm blend weight (s8 Q5: 32=cold, 0=warm)	high
+ram	0d50f	v_cam_in_blend_pl	intake cam part-load cold/warm blend weight (s8 Q5: 32=cold, 0=warm)	high
+ram	0d51e	v_cam_in_tgt_ofs	intake cam additive target offset (s16: overrun/cat-heat/unstick)	high
+ram	0d520	v_cam_in_catheat_idle	intake cam start-coolant idle offset (0 in SA58300A)	high
+ram	0d522	v_cam_in_catheat_pl	intake cam start-coolant part-load offset (0 in SA58300A)	high
+ram	0d542	v_cam_ex_pos_raw	exhaust cam measured angle inverted (0.375 degCA, park=171, smaller=more retard)	high
+ram	0d552	v_cam_ex_pos_filt	exhaust cam filtered position (struct+0x12)	high
+ram	0d5fa	v_cam_ex_pwm_duty	exhaust cam solenoid PWM duty word (struct+0xBA, 0..0xFFFF)	high
+ram	0d63c	v_cam_ex_tgt	exhaust cam final target angle byte (0.375 degCA, park=171)	high
+ram	0d63d	v_cam_ex_tgt_raw	exhaust cam pre-slew target angle byte	high
+ram	0d63e	v_cam_ex_tgt_slew	exhaust cam slew-limited target word (angle<<8)	high
+ram	0d640	v_cam_ex_tgt_pt1	exhaust cam PT1-filtered target word (angle<<8)	high
+ram	0d642	v_cam_ex_blend_idle	exhaust cam idle cold/warm blend weight (s8 Q5: 32=cold, 0=warm)	high
+ram	0d643	v_cam_ex_blend_pl	exhaust cam part-load cold/warm blend weight (s8 Q5: 32=cold, 0=warm)	high
+ram	0d652	v_cam_ex_tgt_ofs	exhaust cam subtractive target offset (s16: overrun/cat-heat/unstick)	high
+ram	0d654	v_cam_ex_catheat_idle	exhaust cam start-coolant idle offset (0 in SA58300A)	high
+ram	0d656	v_cam_ex_catheat_pl	exhaust cam start-coolant part-load offset (0 in SA58300A)	high
+ram	0d67a	v_cam_tick_10ms	cam subsystem 10 ms free-running tick counter (task 0x77)	high
+ram	0d686	v_knk_noise_floor	4 words: per-cylinder PT1-filtered knock background noise floor	high
+ram	0d68e	v_knk_cell_ret_cur	4 words: per-cylinder active cell knock adaptation retard (hi byte = 0x80 neutral)	high
+ram	0d696	v_knk_dyn_ret_cyl	4 words: per-cylinder dynamic fast knock retard (0x8000 = 0 deg)	high
+ram	0d69e	v_knk_adapt_sum_cyl	4 words: per-cylinder cell+global knock adaptation sum (0x8000 = 0 deg)	high
+ram	0d6a6	v_knk_det_bits	2 bits/cyl knock event indicator (1=normal, 2=heavy)	high
+ram	0d6a8	v_knk_glob_inc_tmr	global knock adaptation advance/recovery countdown timer	high
+ram	0d6aa	v_knk_glob_dec_tmr	global knock adaptation retard countdown timer	high
+ram	0d6ac	v_knk_noise_freeze	2 bits/cyl noise-floor freeze state during knock event	high
+ram	0d6b0	v_knk_diag_diff_sum	knock sensor diagnostic accumulated signal-vs-noise diff	high
+ram	0d6b8	v_lam_o2_up_slow_tmr	upstream O2 P0130 slow-response enable timer (1 s, limit 300 s)	high
+ram	0d6bc	v_oil_lvl_t1	oil-level event 1 continuous low-switch timer (100 ms, NVM +0x100)	high
+ram	0d6be	v_oil_lvl_w1	oil-level event 1 sliding window timer (100 ms, NVM +0x104)	high
+ram	0d6c0	v_oil_lvl_t2	oil-level event 2 continuous low-switch timer (100 ms, NVM +0x106)	high
+ram	0d6c2	v_oil_lvl_w2	oil-level event 2 sliding window timer (100 ms, NVM +0x10A)	high
+ram	0d6c4	v_oil_lvl_t3	oil-level event 3 continuous low-switch timer (100 ms, NVM +0x10C)	high
+ram	0d6c6	v_oil_lvl_w3	oil-level event 3 sliding window timer (100 ms, NVM +0x110)	high
+ram	0d6cb	v_o2h_front_state_tmr	front O2 heater (B1S1) state dwell timer (1 s ticks)	high
+ram	0d6cc	v_o2h_front_v_eff	front O2 heater (B1S1) effective target voltage byte	high
+ram	0d6cd	v_o2h_front_hi_tmr	front O2 heater (B1S1) over-voltage-cap dwell timer (1 s)	high
+ram	0d6ce	v_o2h_front_cap_tmr	front O2 heater (B1S1) thermal-cap active timer (1 s)	high
+ram	0d6d8	v_maf_flt_ticks	10 ms tick counter since P0100 MAF fault became active (used for P0335 heal)	high
+ram	0f571	v_o2h_rear_heat_tmr	rear O2 heater (B1S2) heat-up step timer (200 ms ticks)	high
+ram	0f572	v_o2h_rear_sat_tmr	rear O2 heater (B1S2) PI saturation reset timer	high
+ram	0f574	v_o2h_rear_pi_gain	rear O2 heater (B1S2) resistance PI gain factor (0x8000 = 1.0)	high
+ram	0f576	v_o2h_rear_res_err	rear O2 heater (B1S2) resistance control error (target - actual)	high
+ram	0f6aa	v_maf_seg_max	MAF segment peak sample (reset to 0 by 0c46e8/0c46f6)	high
+ram	0f6ac	v_maf_seg_min	MAF segment trough sample (reset to 0xFFFF by 0c46e8/0c46f6)	high
+ram	0fd50	v_cam_flags	cam phaser status/fault/mode flags (.1 fault, .4 test, .6/.7 diag, .10 flush, .12 fullload, .13 knk_adapt_dis, .15 lam_warm)	high
+ram	0fd52	v_lam_oil_flags	lambda/oil-level flags (.0 idle_warm, .1 ltft_cold, .2/.3 o2_lo, .7 p0170_dly, .12 oil_low_warn, .13 oil_sw, .14 oil_mon_en)	high
+ram	0fdae	v_knk_flags	knock control flags (.2/.4/.6 sensor diag, .8 rpm_grad, .9 tq_grad, .10 knk_evt, .12 glob_en, .13 adapt_en, .14 diag_en, .15 knk_en)	high
+cal	701b1	c_knk_trans_mult	transient knock threshold multiplier = 38/32 (1.1875x)	high
+cal	701c3	c_knk_glob_min	global octane knock adaptation min = 114 (-5.25 degCA, unused: load min=255)	high
+cal	701cb	c_knk_cyl_spread	max dynamic knock retard spread from 4-cyl average = 24 (9.0 degCA)	high
+cal	701e1	c_knk_thr_max	max knock detection threshold cap = 205	high
+cal	70277	c_oil_lvl_rpm_max	oil-level monitor max rpm/32 = 125 (4000 rpm)	high
+cal	7028a	c_knk_diag_min_rpm32	knock diagnostic min rpm/32 = 78 (2496 rpm)	high
+cal	7028c	c_oil_lvl_rpm_min	oil-level monitor min rpm/32 = 31 (992 rpm)	high
+cal	702a1	c_knk_pt1_norm	knock noise-floor PT1 filter gain normal = 7/256	high
+cal	702a2	c_knk_pt1_trans	knock noise-floor PT1 filter gain transient = 36/256	high
+cal	702ce	c_knk_adapt_en	knock adaptation enable switch = 1	high
+cal	70310	c_knk_adapt_delay	knock adaptation post-start delay = 30 (3.0 s)	high
+cal	703ce	c_oil_lvl_temp_min	oil-level monitor min oil temp = 90 (50 C)	high
+cal	70442	c_oil_lvl_spd_max	oil-level monitor max speed = 150 km/h	high
+cal	7044f	c_oil_lvl_spd_min	oil-level monitor min speed = 10 km/h	high
+cal	7063c	c_knk_diag_min_load	knock diagnostic min load = 10380	high
+cal	75063	m_knk_glob_load_min_data	10-pt u8 global knock adapt min load (all 255 -> global adapt OFF)	high
+cal	7506d	m_knk_adapt_load_min_data	10-pt u8 cell knock adapt min load (34..50 vs rpm)	high
+map	91c2a	m_cam_flush_wave	step1d_u8_x8 cold-oil cam flush duty waveform (230,230,230,0,0,0)	high
+map	91c32	m_cam_sol_diag_en	step2d_u8_x8y8 cam solenoid stage-diag enable (temp x ubatt >= 98)	high
+map	91c3e	m_cam_learn_samples	Minimum number of samples for learning, and passes near the park position before the tracking check is judged; by rpm and oil temperature (data 0x78910)	high
+map	91c72	m_cam_park_dwell_lim	step1d_u16_x8 cam park-dwell timer threshold vs rpm (250..300)	high
+map	91c7a	m_cam_diag_temp_fac	map1d_u8_x8 cam park-dwell oil-temp scale (all 255)	high
+map	91c82	m_cam_vel_sample_cnt	map2d_u8_x8y8 cam velocity sample count (all 2)	high
+map	91ca2	m_cam_dither_cycles	How many times the cam valve is driven on and off to free a cam that failed the tracking check, by the number of failed checks (+0xDA), 0c036a (data 0x750C9)	high
+map	91caa	m_cam_dither_per	map2d_u8_x8y8 cam solenoid dither period (rpm x oil temp)	high
+map	91cb6	m_cam_in_cool_comp	map1d_u8_x8 intake cam edge angle coolant compensation (118..128)	high
+map	91cbe	m_cam_ex_cool_comp	map1d_u8_x8 exhaust cam edge angle coolant compensation (116..128)	high
+map	91cc6	m_cam_seg_div	step1d_u8_x8 cam task 0x7B segment divider vs rpm (1 up to 4500, 4 above 5792)	high
+map	91cce	m_cam_unstick_dur	step1d_u8_x8 cam park-unstick pulse duration vs rpm (20..30)	high
+map	91cd6	m_cam_ovr_ramp_step	step1d_u8_x8 cam overrun target ramp step vs rpm (8..3)	high
+map	91cde	m_cam_catheat_scale	map2d_u8_x16y16 cam cat-heat part-load offset scale (all 0)	high
+map	91cea	m_cam_slew_cool_fac	map1d_u8_x8 cam slew-rate coolant scale (26@-30 C .. 255@>=17 C)	high
+map	91cf2	m_cam_in_slew_oil_fac	map1d_u8_x8 intake cam slew-rate oil-temp scale (34@-20 C .. 255@>=90 C)	high
+map	91cfa	m_cam_ex_slew_oil_fac	map1d_u8_x8 exhaust cam slew-rate oil-temp scale (34@-20 C .. 255@>=90 C)	high
+map	91d02	m_cam_fl_pedal_thr	step1d_u8_x16 full-load VVT pedal threshold vs rpm (flat 243 = 95.3%)	high
+map	91d12	m_knk_en_load_thr	map2d_u8_x8y8 knock control min load threshold (rpm x coolant: 28..65)	high
+map	91d7e	m_knk_filter_c3	step1d_u8_x8 knock IC bandpass filter word cyl 3 (flat 55)	high
+map	91d86	m_knk_filter_c4	step1d_u8_x8 knock IC bandpass filter word cyl 4 (flat 55)	high
+map	91d8e	m_knk_filter_c1	step1d_u8_x8 knock IC bandpass filter word cyl 1 (flat 55)	high
+map	91d96	m_knk_filter_c2	step1d_u8_x8 knock IC bandpass filter word cyl 2 (flat 55)	high
+map	91d9e	m_knk_rpm_grad_thr	step1d_u8_x8 knock transient rpm-gradient threshold vs rpm (69..125)	high
+map	91da6	m_knk_trans_hold	step1d_u8_x8 knock transient boost hold firings vs rpm (24..12)	high
+map	91dba	m_knk_tq_grad_thr	step1d_u8_x8 spark-torque-grad knock boost threshold vs rpm (2..3)	high

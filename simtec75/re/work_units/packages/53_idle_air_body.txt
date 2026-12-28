@@ -1,0 +1,111 @@
+# kind addr name comment confidence file: rows that are not proven yet (2026-12-24)
+cal	70206	c_road_accel_k	Car weight used in the estimate of the road slope, in 10 kg steps (205 = 2050 kg). The ECU works out the acceleration it expects from wheel power minus drag divided by this weight, and takes the difference to the real acceleration as slope or headwind (0xD114). Bigger = less acceleration expected. Used only inside the brake-booster vacuum model 0af5b2; inferred: the 10 kg scale follows from the drag map 0x77205 being in 10 N steps, the code itself only fixes the ratio between the two	med	38_idle_drivetrain.tsv
+cal	70568	c_ols_ipc_disp_scale	Distance shown for 100 % oil life. The ECU sends oil life x this value on CAN 0x301 bytes 3 and 4 (0xE418, 0cc3be) and the dashboard uses it for the remaining distance. It does not change when the service is due; that is 0x7056A and the other limits. Stock 350, custom v7 75; inferred: one count is 100 km (350 matches the 35,000 km limit); a reading of the remaining distance in the dashboard would settle it	med	35_watchdog_level2.tsv
+cal	7174a	c_maf_adc_lin	Converts the voltage of an air mass meter to air flow: 256 words, one per 4 ADC steps, read every 1 ms by the tick interrupt through the pointer 0xF69A/0xF69C (0a1b02), halfway values are averaged; the result is averaged per segment by air_maf_seg_task (0c46f6). Rises from 0 to 46470. dormant here: the car has no air mass meter (0x704A5 = 0, air comes from the pressure sensor); unknown: the flow unit of one count, a file for an engine with an air mass meter would settle it	med	41_cam_io_leftovers.tsv
+cal	71cac	m_air_flow_dp	Pressure added to outside pressure as air flow rises (0 to 46 kPa at 10 to 390 kg/h), giving D700. D700 is only used for the pumping part of the engine loss torque (0d3634) and for the leftover-exhaust correction (flat, no effect). Bigger = the ECU counts on more engine drag at high flow. It is not used for flow through the throttle. 0c4cc8; inferred: it is exhaust back-pressure and not intake pressure, as the name suggests, because the engine is not charged	med	40_air_throttle_sensors.tsv
+cal	77205	m_road_drag_coeff_data	Force the car needs just to keep rolling (air and tyres) by speed, in 10 N steps: 100 N at standstill, 200 at 45, 480 at 100, 1100 at 140, 2200 N at 180 km/h. Subtracted from the wheel power to estimate road slope or headwind. Used only inside the brake-booster vacuum model 0af5b2; inferred: the 10 N scale comes from the formula with rpm, torque and km/h put in, and gives a sensible value at 100 km/h	med	38_idle_drivetrain.tsv
+func	09b06a	drv_vss_capture_init	P7.4 input, CC28 capture falling edge on T8 (CCM7 nibble 0xA), CC28IC = 0x53 (ISR 0xA1E02); arg -> 0xCD4D, 0xCD4C = 1	med	03_099.tsv
+func	09b08a	drv_vss_capture_stop	vehicle-speed input off: CC28IC = 0, CC28 off, 0xCD4E/0xCD4F = 0	med	03_099.tsv
+func	0a1e02	drv_isr_cc28_vss	ISR CC28 (P7.4 capture on T8): every 0xCD4D (= 4) pulses stores the 32-bit period in a 16-entry ring 0xF78E (index 0xCD4E), pulse count 0xF78C; vehicle-speed-sensor input used by drv_speed_gear_calc when speed is not from CAN	med	03_099.tsv
+func	0acb62	thr_pos_controller	E-gas position controller (1 ms): setpoint 0xD0BE vs actual 0xD0BC, state/PID with ROM gains 0x90B12..0x90B22, H-bridge enable P3.1 and PWM; drive OFF (0xFD28.6) on limp 0xC804&0x34, monitor reaction 0xFD20.11, engine stop	med	05_0aa.tsv
+func	0acf2e	thr_init	0xD0BC = 0xD0BA = cal 0x707EA, monitor history 0xC1F6..0xC1FA = 0xFF, inits 0d0000/0cfb08/0c7a4c/0c5770	med	05_0aa.tsv
+func	0acf94	thr_dyn_detect	throttle angle history and step for monitors (C1F5 used by MAP P0105); FD28.13 when angle >= 21 (cal 7312A, flat); no effect on the throttle command	med	24_air_path.tsv
+func	0ad024	thr_angle_fast	0xD0BA = throttle angle from raw ADC (avg of both sensors, single sensor if 0xFDA4.12/.13), (raw - stop)*cal 0x707EE>>10 clamp cal 0x707EA	med	05_0aa.tsv
+func	0ad1b2	thr_setpoint_select	setpoint 0xD0BE = learn value 0xE492 (0xFD6A.7) / 0xE4B2 (0xFD8A.11) / limp curve(rpm, cal 0x720FE) (0xFD28.14) / fallback 0xD0C0; then 0cfef8	med	05_0aa.tsv
+func	0aef42	ac_vacuum_reaction	cancels the cold-start catalyst mode (0xFDC4.0/.11-.13, timers 0xF630/0xF632, 0xE6EC) for this drive (0xFD2A.7) when brake-booster vacuum is too low; never triggers in SA58300A (offset cal 0x708E4 = +32767)	med	05_0aa.tsv
+func	0aeff6	ac_pressure_sensor	0xC74D = A/C pressure from ADC mux 2 (0xF996>>2) linear cal 0x703E3..0x703E6 -> 0x700E1/0x700E2; range faults id 0x14 (DPID 11 bytes 6/7)	med	05_0aa.tsv
+func	0af0ae	drv_brake_plaus_reset	crank init: reload brake plausibility timers; a failed switch (FD2C.9/.10) is moved to the re-check flags FD2C.12/.11; restarts pair state machine	med	27_drivetrain.tsv
+func	0af176	drv_brake_switch_plaus	CORRECTS comment of drv_brake_switch_plaus (05_0aa.tsv: enable is cal 0x70465, not 0x70463): brake switch faults 8/9: (a) re-check after earlier failure: still active above cal 0x70436*2 km/h for 5 s -> symptom 1/2; (b) two 2 s decelerations below cal 0x708C0 with switch never seen -> symptom 4; then drv_brake_switch_pair; FD2C.8 = either fault. Enables cal 0x70465/0x70466	med	27_drivetrain.tsv
+func	0af50c	drv_brake_booster_prep	CORRECTS drv_brake_decel_prep in 05_0aa.tsv: runs ONCE at start (from sys_app_init 0dcd76, not every 10 ms): START value of the booster pressure model 0xD10E per cal 0x702C9 (0 fixed, 1 MAP sensor/model, 2 ambient, else last drive's 0xD110 from NVM + cal 0x704FC) and brake state 0xC756. From then on drv_brake_booster_model 0af5b2 (task 0x33, 10 ms) runs the model	med	27_drivetrain.tsv
+func	0af5b2	drv_brake_booster_model	CORRECTS drv_brake_decel_check in 05_0aa.tsv: brake-booster pressure model 0xD10E: follows manifold pressure down (check valve), moves toward ambient on each brake application/release by an amount from the deceleration 0xD11A; also road-load estimate 0xD112/0xD114 (wheel power minus drag). Does not feed pedal or clutch logic	med	27_drivetrain.tsv
+func	0b5d92	cool_thst_fault_flag	FD42.7 = thermostat function degraded (coolant sensor id 7 failed, ids 0x67/0x68, FD42.8, engine stopped)	med	06_0b2.tsv
+func	0b61ae	cool_fan_init	fan init: PWM variant (FD76.9) sets CC17/P8.1 compare on T8 (period 0x493E), then cool_fan_ctrl	med	06_0b2.tsv
+func	0b65d0	cool_fan_switch_lock_cb	1 s timer 0x46 (0xF67A) callback: clears FD44.15 (stage-change lock)	med	06_0b2.tsv
+func	0b65d8	cool_fan_fault_mask	latches failed fan relays (ids 0x2C-0x2F) into FD46.4-7 and marks unusable stages 0xE681[]	med	06_0b2.tsv
+func	0b7a94	sens_fuel_level	task 0x2D (100 ms): fuel level ADC 0xCEDA -> 0xD33A/0xD33C, range check cal 0x703EE/0x703EF (FD48.0), filtered level 0xD340 (lerp cal 0x705CE), tank map 0x91AA0 / curve 0x912D0, slosh flag FD46.15 (diff > curve 0x912C8), low-fuel FD5E.15 (< cal 0x705D0 with P0460 symptom); CAN path when FD34.4	med	07_0b7.tsv
+func	0b852e	drv_vmax_select	0xC8B6 = vehicle max speed: NVM 0xC8B7 (min cal 0x70443 = 170) or cal 0x70441 = 240 km/h; read by cruise set-speed limit	med	07_0b7.tsv
+func	0b8628	drv_speed_scaling	0xD348 = 50000*2*cal 0x701D9(1309)/circ, 0xC8B4 = circ*64/100 (wheel-pulse distance scale); circ = 0xC8B3 or cal 0x7011E = 198 cm	med	07_0b7.tsv
+func	0bc156	idle_reserve_adapt	task 0x8A (100 ms): 0xD3E8 += curve 0x7DBE2(throttle angle) - 0x8000, clamp cal 0x70972..0x70970 (all 0: disabled)	med	07_0b7.tsv
+func	0d06a0	thr_setpoint_task	throttle setpoint chain: calls 0c4df8, 0c577a (air->throttle 0xD75A), 0ab492, 0d0776; 0xE4B8 = 0xE4BA (or cal 0x707F6 test value when cal 0x704C9 and prog 0x9004C=0xA8); 0d06e0; 0xE4B2 = result	med	11_tq.tsv
+func	0d06e0	thr_setpoint_limit	clamp throttle setpoint 0xE4B8 to [cal 0x707FA, cal 0x707F8]; limp-home cap map 0x7D96A(rpm) when 0xFD6A.9 or 0xFDA4.12/13 (pedal/throttle fault); rate limit cal 0x707F4/pass vs 0xE4B2; near-stop limits cal 0x70802/0x707F0/0x707F2 -> 0xE4B4/0xE4B6	med	11_tq.tsv
+func	0d0776	thr_setpoint_start_ramp	after-start throttle setpoint 0xE4BA: in start (0xFDBE.1) = 0xCFEC; afterwards approaches the air-path setpoint 0xD75A by map 0x921C0(rpm, coolant) per pass (cal 0x704C2 enables)	med	11_tq.tsv
+func	0d2366	ac_switch_on_reserve	A/C switch-on torque reserve 0xE5F4 for cal 0x702D8 passes (map 0x924D0 rpm, idle cal 0x7096A), CAN A/C cal 0x702D9/map 0x924D8	med	11_tq.tsv
+func	0d44ee	drv_speed_filter	0xCBC7 = PT1 of speed (cal 0x70430), 0xFD76.11 when abs diff > cal 0x70432	med	11_tq.tsv
+func	0d5cb0	eng_segment_task	task 0x15 (segment Q1): sens_cadb_filter, FD7A.7 toggle when rpm/32>140, clears transition pulses 0xFDC0; when 0xFD28.11 (10 ms flag): eng_pedal_state_flags + eng_state_machine; then 0cf8a6, fuel_start_adapt, imm_segment_check (rpm>512), 0c2fc4	med	12_0d6.tsv
+func	0d97a8	eng_stop_init	engine stopped: 0xCC01 = 0, FDBE = 0x01 (stopped), FDC2 &= 0x51, FDC0.15; resets fuel/clutch/torque/lambda/AC/ignition states (0xE6EA, 0xE6EC, 0xE6EE, 0xF630/2, 0xCD2E..31 = 0xC0, 0xCC0A = 0, FD80.5, FD7E.15 ...), many subsystem inits	med	12_0d6.tsv
+func	0d98ba	eng_crank_init	enter start/crank state (CC01 = 1, FDBE = 0x02, FDC0.14): 0xCBE4 = map 0x92A7C6(coolant, start coolant), 0xCBE2 = map 0x92A802(coolant, 0xE736) when FDC2.6; cold (coolant < cal 0x394): FC offset 0xCC07 = cal 0x265 held for cal 0x6DA segments (0xE73E); lambda/cruise/cat-heat inits; heals O2 (0x69) and trim (0x74) faults; run time 0xE742 = 0	med	12_0d6.tsv
+func	0da22e	eng_fc_fault_force	task 0x8A (100 ms): FD80.0 = any of crank/MAP/MAF/IAT/coolant/VSS/battery/injector 1-4/coil 1-4/purge/throttle/O2 heater/rear O2/P0141/P0030/P0036/fuel-trim faults, cruise fault or FD58.5/.6 -> overrun goes straight to fuel cut and stays (catalyst protection)	med	12_0d6.tsv
+func	0da2ac	eng_fc_reinhibit_dec	(10 ms task 0x84) counts down 0xCC0A (fuel-cut re-entry inhibit after a flare; cal 0x2F6 = 0 here)	med	12_0d6.tsv
+func	0df97a	idle_floor_from_cal	0xE774 = hot-end (last coolant point, axis cal 0x70EF6) of idle map cal 0x7D014, or min(0x7CFFC, 0x7D008) when v_start_gear_flags.7; 0xE772 = same; here 780 rpm	med	13_0dc.tsv
+map	90bd6	m_road_drag_coeff	Force the car needs just to keep rolling (air and tyres) by speed, in 10 N steps: 100 N at standstill, 200 at 45, 480 at 100, 1100 at 140, 2200 N at 180 km/h. Subtracted from the wheel power to estimate road slope or headwind. Used only inside the brake-booster vacuum model 0af5b2; inferred: the 10 N scale comes from the formula with rpm, torque and km/h put in, and gives a sensible value at 100 km/h	med	38_idle_drivetrain.tsv
+ram	0c74d	v_ac_pressure	A/C refrigerant pressure (DPID 11 b7)	med	05_0aa.tsv
+ram	0c7b8	v_clutch_soft_acc	accumulated rpm gradient while armed (soft clutch detector)	med	06_0b2.tsv
+ram	0c7be	v_cru_start_delay	startup inhibit divider	med	06_0b2.tsv
+ram	0c7c1	v_cru_resume_win_nvm	learned/persisted km/h byte loaded from adaptive flash +0xCC..+0xCE (2-of-3 vote); 0xD18A = C7C1*128 if != 0 else cal 0x708A2; never written by runtime code in O758301C (external/legacy)	med	31_cruise.tsv
+ram	0c7c2	v_cru_cancel_reason	cancel reason byte: bit0 brake seen once, bit1 unused (masked in on engagement), 0x04 brake/clutch/cancel, 0x08 FD34.5/main-off, 0x10 speed/accel/rpm/voltage/range, 0x20 TCS/ESP/gear<2/AT-not-in-gear, 0x40 fault/P0500, 0x80 FD34.3	med	31_cruise.tsv
+ram	0c7c8	v_cru_pedal_equiv	pedal-equivalent of cruise demand, map 0x90C8A(rpm, 0xD192)	med	06_0b2.tsv
+ram	0c7e4	v_brake_analog_ratio	brake light switch analog input relative to battery (0x80 = 50 %)	med	06_0b2.tsv
+ram	0c7fb	v_thst_state	thermostat control state 0..5	med	06_0b2.tsv
+ram	0c80c	v_fan_stage_step	next fan stage on the way to the request	med	18_loads.tsv
+ram	0c8b3	v_tyre_circ_cm	tyre rolling circumference cm (DID 0x24, default cal 0x7011E = 198)	med	07_0b7.tsv
+ram	0c8b4	v_tyre_dist_scale	circ*64/100, wheel-pulse distance scale (can_rx_wheel_pulses)	med	07_0b7.tsv
+ram	0c931	v_idle_stable_cnt	idle error stable counter (100 ms)	med	07_0b7.tsv
+ram	0c93e	v_idle_start_grad	high byte of 0xD3DE	med	07_0b7.tsv
+ram	0ca83	v_air_iat_corr_b	IAT-indexed byte correction from 0x77026 (0c5c16)	med	09_0c4.tsv
+ram	0ca85	v_air_swirl_deb	swirl/intake flap state debounce counter for 0xFD56.4 (0c5acc)	med	09_0c4.tsv
+ram	0ca8a	v_air_swirl_blend	swirl flap VE transition blend 0..100% (0c5e78)	med	09_0c4.tsv
+ram	0ca8b	v_air_vis_blend	VIS intake-length flap VE transition blend 0..100% (0c5e78)	med	09_0c4.tsv
+ram	0ca8c	v_air_vis_deb	VIS flap state debounce counter for 0xFD56.7 (0c5acc)	med	09_0c4.tsv
+ram	0cb3e	v_starter_aux_cnt	starter control auxiliary countdown byte (0ce338/0ce35c)	med	10_0c9.tsv
+ram	0cb4d	v_runup_rpm32	run-up rpm/32 = map 0x89F72(coolant) 24..25 (768..800 rpm) or cal 0x7029D	med	11_tq.tsv
+ram	0cd3a	v_ubatt	supply voltage 0.1 V/bit = F71A*242/1024 (io_ubatt_eval)	med	02_sys.tsv
+ram	0cfee	v_thr_start_air	intermediate of the cranking throttle setpoint	med	24_air_path.tsv
+ram	0d0ba	v_thr_angle_fast	throttle angle from raw ADC (fast path)	med	05_0aa.tsv
+ram	0d11a	v_brake_decel_peak	largest |accel*10| during the brake event	med	27_drivetrain.tsv
+ram	0d1aa	v_cru_vset_max	maximum set speed min(cal 0x8AE, (0xC8B6-cal 0x43F)*128)	med	06_0b2.tsv
+ram	0d1c4	v_thst_i	integral part	med	06_0b2.tsv
+ram	0d1d6	v_fan_afterrun	fan afterrun time	med	06_0b2.tsv
+ram	0d1d8	v_fan_afterrun_min	second fan after-run counter (100 ms), cal 0x706FE = 100 (10 s)	med	18_loads.tsv
+ram	0d348	v_speed_pulse_scale	50000*2*cal 0x701D9/circ	med	07_0b7.tsv
+ram	0d386	v_idle_adapt_1	idle torque adaptation cell, A/C off, trans mode 1/3 with FD30.8	med	07_0b7.tsv
+ram	0d388	v_idle_adapt_2	idle torque adaptation cell, A/C off, 0xFDC4.6 set	med	07_0b7.tsv
+ram	0d38a	v_idle_adapt_ac_f	A/C-on adaptation, PT1 (cal 0x70133) of the active A/C cell	med	07_0b7.tsv
+ram	0d38c	v_idle_adapt_ac0	idle torque adaptation cell, A/C on	med	07_0b7.tsv
+ram	0d38e	v_idle_adapt_ac1	idle torque adaptation cell, A/C on, FD30.8	med	07_0b7.tsv
+ram	0d390	v_idle_adapt_ac2	idle torque adaptation cell, A/C on, 0xFDC4.6	med	07_0b7.tsv
+ram	0d394	v_idle_adapt_1_rpm	0xD386 * rpm curve	med	07_0b7.tsv
+ram	0d396	v_idle_adapt_2_rpm	0xD388 * rpm curve	med	07_0b7.tsv
+ram	0d398	v_idle_adapt_ac_rpm	0xD38A * rpm curve	med	07_0b7.tsv
+ram	0d3b4	v_idle_tq_p	idle controller P torque, added to the air request 0xE518 (0 outside idle closed loop 0xFD4E.2)	med	11_tq.tsv
+ram	0d3b6	v_idle_tq_spark	idle controller fast (spark) torque, added to 0xE50E	med	11_tq.tsv
+ram	0d3b8	v_idle_tq_i	idle controller I torque (0bb8d2); added to the anti-stall floor 0xE4E0; outside idle closed loop ramps to 0xD3C6 (=0) in cal 0x70754 (3, disengaged) / 0x70752 (100, engaged) 20 ms passes	med	11_tq.tsv
+ram	0d3de	v_idle_start_grad_f	PT1 (cal 0x7053C) of rpm gradient after start	med	07_0b7.tsv
+ram	0d3e0	v_idle_tq_reserve	idle-state torque reserve (0bc00a), 0 outside idle state; one input of the reserve max-select in 0ab596	med	11_tq.tsv
+ram	0d3e2	v_idle_res_extra	extra reserve (cal 0x7098A = 0)	med	07_0b7.tsv
+ram	0d3e8	v_idle_res_adapt	reserve adaptation (disabled by cal)	med	07_0b7.tsv
+ram	0e16c	v_idle_err_raw	idle target - rpm (0c8390)	med	07_0b7.tsv
+ram	0e170	v_idle_err	idle error for control = (target - rpm) - fraction of the filtered overshoot 0xE176 (written 0c8390, other range)	med	07_0b7.tsv
+ram	0e174	v_runup_rpm_margin	0xCB4D*32 - rpm (written 0c8390/0c7db6); <= 0 sets 0xFD6C.0	med	11_tq.tsv
+ram	0e498	v_thr_adapt_state	throttle adaptation state 0..9	med	11_tq.tsv
+ram	0e49e	v_thr_adapt_flags	throttle adaptation status/abort reasons	med	11_tq.tsv
+ram	0e4b2	v_thr_setpoint_run	final throttle setpoint to the position controller 0ad1b2	med	11_tq.tsv
+ram	0e4b4	v_thr_setpoint_rl	rate-limited throttle setpoint	med	11_tq.tsv
+ram	0e4b6	v_thr_setpoint_lim	limited throttle setpoint	med	11_tq.tsv
+ram	0e4b8	v_thr_setpoint_raw	throttle setpoint input (0xE4BA or test value)	med	11_tq.tsv
+ram	0e4ba	v_thr_setpoint_start	after-start ramped throttle setpoint	med	11_tq.tsv
+ram	0e50a	v_air_charge_sp	air charge setpoint from inverse torque map 0x922A0 (to 0c577a throttle)	med	11_tq.tsv
+ram	0e5f4	v_ac_reserve	A/C switch-on torque reserve	med	11_tq.tsv
+ram	0e5f6	v_ac_torque	A/C compressor torque	med	11_tq.tsv
+ram	0e680	v_fan_stage_tab	per fan stage: relay pattern, usable flag (2 bytes each)	med	18_loads.tsv
+ram	0e6b2	v_vss_diag_delay	300-pass (3 s) delay after start before the P0500 check	med	27_drivetrain.tsv
+ram	0e772	v_idle_floor_auto_gear	idle target floor from NV used when v_start_gear_flags.6 (default 780 rpm)	med	13_0dc.tsv
+ram	0e774	v_idle_floor_nv	idle target floor from NV (max-selected into the idle target, source 0x80), default hot-end of cal 0x7D014 = 780 rpm	med	13_0dc.tsv
+ram	0f78c	v_vss_pulse_cnt	vehicle-speed-sensor pulse counter	med	03_099.tsv
+ram	0f78e	v_vss_period_ring	16 x 32-bit vehicle-speed-sensor periods (T8 ticks per 0xCD4D pulses), index 0xCD4E	med	03_099.tsv
+ram	0fd3a	v_drv_misc_flags	bit1/2 ESP status, bit8-10 high-rpm alternate, bit11 soft clutch, bit12 overrun prev, bit13 soft clutch armed, bit14 purge devctl, bit15 purge toggle	med	06_0b2.tsv
+ram	0fd3e	v_cru_flags2	cruise: bit0 ramp FF pending, 1 demand~0, 2/3 fuel-cut gate, 4 demand high, 10/11 accel/decel to limit, 12 released demand (idle/overrun eligible), 13-15 o2 release	med	06_0b2.tsv
+ram	0fd42	v_drv_flags2	bit0 flare armed, 1/2 prev overrun/fuel cut, 3 prev clutch, 4 prev clutch, 5 thermostat ctrl enable, 6/8 thst driver fault, 7 thst degraded, 9-14 warm-up aux, 15 monitor inhibit	med	06_0b2.tsv
+ram	0fd7e	v_eng_flags3	.4 lambda steady .5 5 ms toggle .6/.7 O2 ready delays .8/.10 DTC readout .11 soft-clutch overrun FC bypass (never: map 0x7A81E = 0xFFFF) .12 FC enable (0d566e) .13 .14 clutch-variant after-start enrich .15 overrun with drivetrain disengaged (allows FC)	med	12_0d6.tsv
+ram	0fd80	v_eng_fc_flags	.0 fault-forced fuel cut (0da22e) .1 FC delay elapsed (timer 0xF614) .2 Easytronic shift flag .3 left idle/overrun to part load .4 previous flare FD40.15 .5 flare FC latch (cal 0x4B7) .6 $23 range ok .7/.8 lambda closed-loop .9/.10 full-load open loop .11 enrich hold .12 ign test .13 after-start output diag .14/.15 P0075	med	12_0d6.tsv
+ram	0fd9a	v_ac_flags	bit0 compressor relay, bit1 request, bit2 pressure high, bit3 pressure low, bit4 coolant hot	med	05_0aa.tsv
+ram	0fdc2	v_eng_flags2	.1 after-start enrichment active .3 rpm < cal 0x275 (992) and rpm gradient < cal 0x9ED (-16): resume fuel at once .6 .8 .9 .10 state 6 .11 latch of .3 at overrun/FC .12 a fuel-cut exit/re-entry happened .13 engine has run up .14 comp-protection enrichment active	med	12_0d6.tsv

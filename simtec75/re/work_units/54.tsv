@@ -1,0 +1,10 @@
+m_fuel_cons_flow	cm³/min	X*0.02801	0b67f2: 5.333 us ticks * X/187; 0xD1DC step = 1/32768 l (GID firmware 0x7C160)
+c_fuel_cons_trim	factor	(X+128)/256	0b67f2: (X + 128) >> 8
+c_fuel_lvl_low_flag	l	X/655.36	0b7bca: compared with petrol level 0xD340
+c_pump_prime_fuel_min	l	X/655.36	0b7afe, 0d4e74: petrol level 0xD340
+m_fuel_lvl_slosh_thr	l	X/655.36	0b7b9e: difference of petrol levels 0xD33E and 0xD340
+m_fuel_lvl_tank_wired	l	X/655.36	0b7b4a: petrol level 0xD33E
+m_fuel_lvl_tank_can	l	X/655.36	0b7b22: petrol level 0xD33E
+c_fuel_lvl_f_hi	l	X/655.36	0db852: compared with petrol level 0xD340
+c_fuel_lvl_f_lo	l	X/655.36	0db852: compared with petrol level 0xD340
+c_start_lowbatt_cnt	s	X*0.02	0ab298 runs every 20 ms (0ce720)

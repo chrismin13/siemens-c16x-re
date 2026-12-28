@@ -1,0 +1,274 @@
+kind	addr	name	comment	confidence
+func	0c46f6	air_maf_seg_task	task 0x5C (segment Q1): averages MAF ADC accumulators 0xF69E..F6A8 -> 0xD6D0, MAF charge 0xD6D6, load select 0xD6D2 (0x704A5 MAF / 0x704A7 MAP), pulsation amplitude 0xD6D4	high
+func	0c48ac	air_mass_int_init	engine-stop init: zeros air-mass integrals 0xD6DA/0xD6DC, latches v_eng_flags.5 into 0xFD54.6	high
+func	0c48ba	air_mass_int_task	task 0x1A (100 ms Q1): integrates air mass flow 0xD6E4*0x71C/65536 into 0xD6DA (v_eng_flags.5=1) or 0xD6DC (v_eng_flags.5=0, > 0x7063A); resets on edge	high
+func	0c491c	air_adapt_nvm_default	NVM default for baro/air-path group: 0xD74E = cal 0x7050A (11819 = 1013 hPa), clears 0xD750/D752/D754/D710/D712	high
+func	0c49d4	air_adapt_nvm_prestore	NVM pre-store filter: averages additive/multiplicative air-path adaptations 0xD752/D754 with session-start copies 0xD710/D712	high
+func	0c49fa	air_adapt_nvm_postload	NVM post-load hook: snapshots restored air-path adaptations 0xD752/D754 into 0xD710/D712	high
+func	0c4a0c	air_baro_keyon_seed	engine-stop/key-on init: once per cold RAM (0c66d4), seeds baro 0xD74E/0xD706 from MAP 0xE0DA if MAP enabled (0x704A7) and within 0x7050E..0x7050C	high
+func	0c4cc8	air_upstream_pres_calc	10 ms (task 0x81) / init: upstream throttle pressure 0xD700 = ambient 0xD706 + intake pressure rise/drop 0xD758(0xD6E8)	high
+func	0c4e58	air_pi_int_step	helper for 0c4eb4/0c5008: computes integrator step = (err * ((gain * dt_seg) >> n)) >> 16, min +-1 LSB when gain != 0	high
+func	0c4e94	air_pratio_high_hyst	hysteresis on pressure ratio 0xD6FE vs 0x706A6 (hyst 0x706A8): sets 0xFD54.9 when p_ratio high (enables baro PI, disables air-path PI)	high
+func	0c53fa	air_outflow_psi_lookup	predicts next-step manifold pressure 0xD714 and ratio 0xD72A = D714/E098, looks up piecewise-linear St. Venant outflow coeff intercept 0xD730 (0x7170A) and slope 0xD732 (0x7172A)	high
+func	0c566e	air_cyl_charge_step	computes cylinder mass flow 0xD6E8 = (D702*E096>>11)-E094, charge 0xD6EA, throttle mass flow 0xD6E6 (via psi + EVAP 0xD072), manifold dp/dt 0xD704, predicted p_man 0xD722	high
+func	0c5770	air_thr_inv_init	called by thr_init (0acf2e): clears throttle angle setpoint 0xD75A and filtered desired throttle area 0xD76E	high
+func	0c59f2	air_ve_clear	clears volumetric efficiency slope 0xE096 and residual offset 0xE094 (called at shutdown/stop 0dfd7c)	high
+func	0c59fc	air_ve_init	startup init (0dcd76): clears MAF 0xD6D0, flags 0xFD56.1/0xFD54.15, VE temps 0xE0AE/E0BC, seeds baro ratio 0xE09A = 0xE09C, density corr 0xE0A4 = 0x8000	high
+func	0c65e0	air_ve_apply_corr	applies baro/temp/residual corrections to base VE offset 0xE0AA and slope 0xE0AC -> final cylinder offset 0xE094 and slope 0xE096	high
+func	0c6616	sens_map_init_sample	startup init (0ce88e): averages initial MAP ADC accumulator 0xFCB2..FCBC -> 0xE0DC and converts via 0x91F0C -> 0xE0DA	high
+func	0c6656	sens_map_seg_task	task 0x00 (segment Q1) & from 0c66ac: averages MAP ADC bank -> 0xE0DC, converts via 0x91F0C -> raw 0xE0DE / working 0xE0DA (fallback to modeled 0xD702 if MAP fault 0xFD56.10), calls 0c67a2	high
+func	0c66ac	sens_map_nostart_task	task 0x23 (10 ms Q2 while no crank signal): swaps MAP ADC double-buffer bank 0xFD18.0, clears inactive bank, calls sens_map_seg_task	high
+func	0c66d4	air_baro_coldboot_once	checks cold-RAM sentinel pair 0xE0E0/E0E2 via sys_pair16_check; if uninitialized, writes 0xA0FA and returns USR0=1 (one-shot key-on baro seed)	high
+func	0c672e	sens_map_puls_reset	engine-stop init (0d97a8): resets MAP pulsation/load stability counters 0xCA90/0xCA91 and flags 0xFD58.1/.2	high
+func	0c680a	sens_map_engoff_100ms	100 ms (task 0x89 0ce80c): counts engine-stopped ticks 0xCA8F (v_crk_flags.5==0) up to 0x70322 to enable key-on MAP plausibility check 0xFD58.0	high
+func	0c7344	sys_wdm_qa_task	task 0x59 (queued by sys_wdm_exchange 099b88): EGAS Level-3 watchdog Q/A functional self-test; runs 0c738a..0c799c on test vector 0xCF0E -> answer 0xE7C4	high
+func	0c7362	sys_wdm_qa_deb_inc	increments byte counter *R12 by R13 clamped to limit R14; returns PSW.USR0=1 when limit reached	high
+func	0c7380	sys_wdm_qa_deb_dec	decrements byte counter *R12 by 1 down to 0	high
+func	0c738a	sys_wdm_qa_load_vec	unpacks Level-3 watchdog Q/A test vector indexed by 0xCF0E from cal arrays (0x74AEC..0x7E5DA) into working vars 0xCA9F..CAB6, 0xE118..E132, 0xFD5A, v_mon_enable	high
+func	0c7516	sys_wdm_qa_perm_tq	computes synthetic permitted torque (0xCAA8/CAA9, IIR filtered 0xE132 using 0x70912..70916, map 0x91F1E) for watchdog Q/A self-test	high
+func	0c76ba	sys_wdm_qa_act_tq	computes synthetic actual torque (0xCAAB from maps 0x91F2A/91F36/91F42/91F4A/91F52, avg ign 0xCAA0[4], cyl-cut eff 0xCAB0) for watchdog Q/A self-test	high
+func	0c7858	sys_wdm_qa_tq_cmp	compares synthetic actual 0xCAAB vs permitted 0xE132.hi against 2D tolerance 0x7810A; debounces 0xCAB5 (0x700CB/700D1) -> sets v_mon_enable.2	high
+func	0c78d2	sys_wdm_qa_cut_chk	checks synthetic overrun/cut condition (0xFD5A.0, rpm > 0x70279, cut mask 0xCAA6); debounces 0xCAB6 (0x700CC/700D2) -> sets v_mon_enable.3	high
+func	0c7910	sys_wdm_qa_react	evaluates synthetic Level-2 reaction state bits in 0xFD5A.13..15 and v_mon_enable.0..1 from synthetic fault flags 0xFD5A.1..10 and v_mon_enable.2..3	high
+func	0c799c	sys_wdm_qa_pack_ans	packs synthetic status flags into 0xE130 and computes 16-bit XOR checksum answer 0xE7C4 for external watchdog exchange 099b88	high
+func	0c7a32	thr_flt_clear_cb	gap function (t_flt_path clear callback for fault ids 0x3F/0x40/0x41 = P2101/P2118/P2119): reloads throttle fault debounce counters 0xCAD7..CAD9 from 0x70346/70333/70348	high
+func	0c7a4c	thr_diag_init	called by thr_init (0acf2e): loads throttle fault debounce counters 0xCAD7 (0x70346), 0xCAD9 (0x70333), 0xCAD8 (0x70348)	high
+func	0c7a66	thr_diag_engstop	engine-stop init (0d97a8): heals fault 0x3F (P2101), reloads 0xCAD7 and 0xCAD9	high
+func	0c7a84	thr_diag_pos_10ms	10 ms (task 0x43 via 0d5410): monitors throttle tracking error |setpoint-angle| > 0x707D4 and ctrl effort |0xD0A0| > 0x70666 (fault 0x3F P2101), and limp spring return |angle-0xD0C0| > 0x707D2 (fault 0x41 P2119)	high
+func	0c7b78	thr_diag_hbridge_5ms	task 0x42 (5 ms Q1 via 0d540a): reports throttle H-bridge/actuator current fault 0x40 (P2118) from 0xFD92.0 via obd_fault_report_deb, then clears 0xFD92.0	high
+func	0c7bae	sys_wdm_reset_diag_cb	10 ms timer slot 20 callback (0x92E2C): sets ROM/WDM fault source bit 6 (_v_rom_fault_src) if reset counters v_rstcnt_mon >= 2 or 0xCF10 >= 2, calls obd_fault_report_rom	high
+func	0c7be6	crk_rpm_reset	zeros v_rpm, v_rpm32, v_rpm_grad, 0xCADC, and sets segment period buffers 0xE15C..E168 to 0xFFFF	high
+func	0c7c1a	crk_rpm_init	wrapper calling crk_rpm_reset (called by sens_cadb_filter_init 0d4e24)	high
+func	0c7c20	crk_rpm_seg_calc	segment task (via sens_cadb_filter 0d4dec): computes v_rpm 0xE15A = 5625000/T1, v_rpm32, segment dt 0xE15C, next-cyl indices 0xCADD..CAE0 (table 0x93552), and rpm gradient v_rpm_grad 0xCADB (~32 rpm/s/LSB)	high
+func	0c7db6	idle_runup_init	engine-stop init (0d978e): sets v_runup_rpm32 from map 0x91F72(coolant) or limp 0x7029D, seeds 0xE186 = 0xE190*4, timer 0xF5F8 = 0x70331, clears ambient floors 0xE178/E17A	high
+func	0c7e00	idle_overshoot_state	task 0x1E (100 ms via timer 4 0c7e7e): classifies idle approach/overshoot state 0xCAE4 (1=falling above target, 2=crossed below, 3=settled/rising within +0x70670) for 0c8390	high
+func	0c7e7e	idle_overshoot_tmr_cb	10 ms timer slot 4 callback (0x92DEC): reloads timer 0xF5F8 = cal 0x70331 (10 = 100 ms) and queues task 0x1E (0c7e00) into Q2	high
+func	0c7eb8	idle_target_rpm	10 ms (task 0x80 0ce70e): computes v_idle_target 0xE16A from base table 0xE180, max of vbatt 0xE17C, speed 0x91F6A, cold-amb 0xE178, hot-amb-AC 0xE17A, oil-temp 0x91F62, NV floor 0xE772/E774, rate-limited by 0x7029B, plus the cold-start catalyst-mode raise 0x91F5A; clamp 2400 rpm; ratio 0xE172	high
+func	0c8390	idle_err_and_fc_rpm	10 ms (task 0x80 0ce70e): computes v_idle_err_raw 0xE16C, overshoot-reduced v_idle_err 0xE170 (curves 0x77056/77052 disabled in SA58300A), v_fuelcut_rpm 0xE740 = v_idle_target + map(coolant,gear), and v_runup_rpm_margin 0xE174	high
+func	0c850c	idle_vbatt_tmr_cb	1 s timer slot 1 callback (0x92ED4, started by 0d5062): reloads 0xF66C = 1 s and queues task 0x1D (0c8544) into Q3	high
+func	0c8544	idle_vbatt_floor_1s	task 0x1D (1 s via 0c850c): ramps low-battery idle floor 0xE17C at 0x70422 (10 rpm/s) between 0xE17E (780 rpm) and 0xE17E + 0x70838 (+200 = 980 rpm) per 0xFD5E.1	high
+func	0c8580	tq_revlim_clear_drpm	shutdown/stop init (0dfd7c): clears rev-limiter delta-rpm lead state 0xE1B8	high
+func	0c8586	tq_revlim_init	startup init (0ce88e): sets v_tq_revlim = cal 0x709CE (32767 = inactive)	high
+func	0c8590	tq_revlim_ctrl	10 ms (task 0x82 0ce772): soft PI torque rev-limiter -> v_tq_revlim using predicted rpm 0xE1BC vs v_rpm_limit 0xE1C0, hard cut 0xFD5E.6 at +0x704FE (+300 rpm, limp +0x73A5C = +50 rpm), logs peak overspeed 0xE1A0/CAE5/E1A2	high
+func	0c8828	tq_revlim_target_init	startup init (0ce88e): sets all 9 rpm/32 caps 0xCAE7..CAEF = 0xFF, v_rpm_limit 0xE1C0 = 0x1FE0 (8160 rpm), clears 0xFD5E.11..13	high
+func	0c885c	tq_revlim_arbiter	task 0x76 (100 ms Q3): computes Vmax rpm cap 0xE1C4, 9 individual limp/standstill/sensor caps 0xCAE7..CAEF (incl L2 limp 0xCAEB = 1504 rpm), per-gear redline 0xE1C2 (6496 rpm), min -> v_rpm_limit 0xE1C0; reports P0219 (0x5C) > 7136 rpm	high
+func	0c8c7a	obd_fault_test_status_upd	updates OBD readiness/test-complete bits (0xE24E, 0xE1D0) and triggers similar-conditions envelope/trip confirmation (0c9642/0c9860/0c978c) for fault ids 0x26..0x29, 0x74, 0x75	high
+func	0c8da2	obd_readiness_clear_all	called by obd_dtc_clear (0b75cc) & 0cb6ce: resets all readiness bits 0xE1D0 (0c9024), freeze frame 0xE1E0 (0c96e2), similar-cond records 0xE1FA..E24D, and v_flt_id_state 0xE24E[119]	high
+func	0c8e24	obd_simcond_slot	returns index 0..5 if fault id RL12 is in similar-conditions table 0x91FA2 ({0x26..0x29, 0x74, 0x75}), else 6	high
+func	0c9024	obd_not_complete_set_all	sets all 119 bits (ids 0..0x76) in v_flt_not_complete bitmap 0xE1D0 (all OBD monitors incomplete)	high
+func	0c904c	obd_drivecycle_end_heal	engine-stop init (0d97a8): runs end-of-drive-cycle healing across stored faults; calls 0c9706 (similar-cond) for table 0x91FA2 ids and decrements 3-trip MIL-off counter for other OBD faults	high
+func	0c91e0	obd_drivecycle_reset	engine-stop/startup init (0d97a8/0dcd76): clears warmup flags 0xCAF1, 0xFD60.0/.5, timer 0xF654, and per-id run-this-cycle bits (0x30) in v_flt_id_state	high
+func	0c9210	obd_env_update	updates 4-byte OBD similar-conditions operating envelope [rpm_min, load_min, rpm_max, load_max] at near ptr R12 (0xE33C/E340/E344/E348/E34C) from v_rpm32 and load 0xD6DF	high
+func	0c9268	obd_flt_slot_deleted_cb	called by 0b7364 when a fault is deleted: clears v_flt_id_state[id], clears freeze frame (0c96e2) if it owned it, clears any similar-conditions records via 0c9772	high
+func	0c9388	obd_fuel_sys2_mon_done	called by 0c9eb0: marks fuel-system fault 0x75 (table 0x91FA2[5]) test-ran bit 0x20 in 0xE24C and v_flt_id_state, clears v_flt_not_complete if 0xFDAC.5 clear	high
+func	0c93c6	obd_fuel_sys1_mon_done	called by 0c36f8: marks fuel-system fault 0x74 (table 0x91FA2[4]) test-ran bit 0x20 in 0xE246 and v_flt_id_state, clears v_flt_not_complete if 0xFDAC.4 clear	high
+func	0c9404	obd_dc_delay_tmr_cb	100 ms timer slot 24 callback (0x92EA4): sets 0xFD60.5 (OBD drive-cycle monitor delay elapsed)	high
+func	0c9408	obd_freeze_frame_capture	captures 26-byte OBD-II Mode 02 freeze frame into 0xE1E0..E1F9 (DTC, fault id, fuel status 0cb6e6, rpm, load, MAP, STFT/LTFT, speed, coolant) with misfire/fuel-sys priority	high
+func	0c9560	obd_simcond_match	SAE J1979 similar-conditions check on 6-byte record R12 against drive-cycle envelope 0xE33C..E33F: warmup state 0xCAF1, rpm within +-384 rpm (0x0C*32), load within +-19.5% (25/128) -> PSW.USR0	high
+func	0c9642	obd_simcond_store_env	copies/merges 4-byte failure envelope R13 into 6-byte similar-conditions record R12, sets flags (0x10 failed, 0x40 warmup, 0x80 low-fuel) and 80-warmup-cycle counter (0x50) at +5	high
+func	0c96e2	obd_freeze_frame_clear	clears freeze-frame status flags 0xFD60.2..4, 0xE6AA, and zeroes 26-byte freeze frame 0xE1E0..E1F9	high
+func	0c9706	obd_simcond_heal_step	end-of-cycle healing step for 6-byte similar-cond record R12: if similar conditions met (0c9560), decrements 3-good-trip MIL-off counter; else decrements 80-cycle clear counter -> 0c9772	high
+func	0c9772	obd_simcond_clear_rec	zeroes all 6 bytes of a similar-conditions record at near ptr R12	high
+func	0c978c	obd_simcond_sync_state	merges status bits of the 3 misfire sub-records (0xE1FA/E212/E22A) or fuel-system record (0xE242) into main v_flt_id_state[id]	high
+func	0c9860	obd_flt_trip_confirm	increments 2-bit trip counter in status byte *R12 (or sets to 3 immediately if 1-trip flag 0x40 set); calls obd_freeze_frame_capture (pending on trip 1, confirmed + MIL bits 0x0C on trip 3)	high
+ram	0ca80	v_air_puls_cnt	intake pulsation debounce counter (0c47fa)	high
+ram	0ca81	v_air_const_div	manifold gas-const update divider counter (0c5480)	high
+ram	0ca82	v_air_pred_lead	manifold pressure prediction lead gain from 0x732FF(rpm) (0c4c08/0c566e)	high
+ram	0ca86	v_air_cam_bin	exhaust cam phaser breakpoint bin 0..4 (0c5e78)	high
+ram	0ca87	v_air_ve_idx	VE map table index 0..19 = cam_bin*4 + vis*2 + swirl (0c5e78)	high
+ram	0ca8e	v_map_diag_delay	MAP key-on plausibility startup delay counter (0c66fc/0c682a)	high
+ram	0ca8f	v_map_engoff_cnt	MAP engine-off duration counter in 100 ms ticks (0c680a)	high
+ram	0ca90	v_map_grad_ok_cnt	MAP low-gradient stability counter for P0105 (0c673c)	high
+ram	0ca91	v_map_thr_ok_cnt	throttle stability counter for P0105 (0c673c)	high
+ram	0ca92	v_misf_recov_cnt	cat-damage misfire cut-recovery counter (0c7186/0c722e)	high
+ram	0ca93	v_misf_cyl_cut_mask	4-bit cylinder fuel-cut mask requested by cat-damaging misfire (0c6b3a)	high
+ram	0ca94	v_misf_recov_state	misfire cut-recovery state machine 0..4 (0c7186/0c722e)	high
+ram	0ca95	v_misf_cut_cyl_cnt	number of cylinders currently cut by misfire protection (0c6b3a)	high
+ram	0ca9b	v_misf_emiss_win_cnt	post-start 1000-rev misfire window counter (0c6b3a)	high
+ram	0ca9d	v_misf_rpt_sym	symptom byte staged for misf_report_cyl_flt (0c6b3a/0c7292)	high
+ram	0caa8	v_wdm_qa_perm_raw	watchdog Q/A synthetic permitted torque raw u8 (0c7516)	high
+ram	0caab	v_wdm_qa_act_tq	watchdog Q/A synthetic actual torque u8 (0c76ba)	high
+ram	0cab5	v_wdm_qa_tq_deb	watchdog Q/A synthetic torque-fault debounce counter (0c7858)	high
+ram	0cab6	v_wdm_qa_cut_deb	watchdog Q/A synthetic cut-fault debounce counter (0c78d2)	high
+ram	0cad7	v_thr_pos_err_deb	P2101 throttle position error debounce counter (0c7a84)	high
+ram	0cad8	v_thr_limp_err_deb	P2119 throttle limp-spring error debounce counter (0c7a84)	high
+ram	0cad9	v_thr_ctrl_err_deb	P2101 throttle controller effort debounce counter (0c7a84)	high
+ram	0cadc	v_rpm_grad_prev	previous segment rpm gradient (0c7c20)	high
+ram	0cadd	v_seg_cyl_next1	next firing cylinder index +1 from table 0x93552 (0c7c20)	high
+ram	0cade	v_seg_cyl_next2	next firing cylinder index +2 (0c7c20)	high
+ram	0cadf	v_seg_cyl_prev	previous firing cylinder index (0c7c20)	high
+ram	0cae0	v_seg_cyl_cur	current segment cylinder index copy of v_seg_cyl_isr (0c7c20)	high
+ram	0cae1	v_idle_target_src	active idle target source bitmap: b0 idle-state, b1 clutch-bump, b3 speed, b4 cold-amb/oil, b5 hot-AC, b6 vbatt, b7 NV floor (0c7eb8)	high
+ram	0cae2	v_idle_ovr_gain	idle overshoot error reduction gain /256 (0 in SA58300A) (0c8390)	high
+ram	0cae3	v_idle_ovr_filt_k	idle overshoot error PT1 coefficient /256 (0c8390)	high
+ram	0cae4	v_idle_ovr_state	idle approach/overshoot state 1..3 (0c7e00)	high
+ram	0cae5	v_revlim_ovr_events	overspeed event counter (0c8590)	high
+ram	0cae6	v_revlim_grad_lead	positive rpm gradient latched for rev-limiter lead (0c8590)	high
+ram	0cae7	v_revlim_standstill	standstill rev limit rpm/32 (manual, speed < 10 km/h) (0c885c)	high
+ram	0cae8	v_revlim_auto_pn	auto P/N standstill rev limit rpm/32 (0c885c)	high
+ram	0cae9	v_revlim_vss_flt	VSS-fault / neutral rev limit rpm/32 (0c885c)	high
+ram	0caea	v_revlim_thr_limp	throttle limp-home rev limit rpm/32 (0c885c)	high
+ram	0caeb	v_revlim_mon_limp	Level-2 monitor light-reaction limp rev limit rpm/32 (47 = 1504 rpm) (0c885c)	high
+ram	0caec	v_revlim_auto_stall	auto stall/launch rev limit rpm/32 (0c885c)	high
+ram	0caed	v_revlim_overheat	oil/trans overheat rev limit rpm/32 (0c885c)	high
+ram	0caee	v_revlim_crk_limp	crank sensor limp rev limit rpm/32 (0c885c)	high
+ram	0caef	v_revlim_cam_limp	cam sensor limp rev limit rpm/32 (0c885c)	high
+ram	0caf0	v_obd_dc_count	OBD drive-cycle start counter (0c8e44)	high
+ram	0caf1	v_obd_warmup_flags	OBD warmup/similar-cond flags: b4 coolant<72C seen, b5 warmed>=72C & +21C (0cf418/0c91e0/0c9560)	high
+ram	0d6d0	v_air_maf_flow	measured MAF air mass flow (unused on Z16XER, 0x704A5=0) (0c46f6)	high
+ram	0d6d2	v_air_charge_sens	sensor-derived air charge per stroke (MAP-based when 0x704A7=1) (0c46f6)	high
+ram	0d6d4	v_air_maf_puls	MAF segment pulsation amplitude (0c46f6/0c47fa)	high
+ram	0d6d6	v_air_charge_maf	MAF-derived air charge per stroke (0c46f6)	high
+ram	0d6da	v_air_mass_int_a	integrated air mass flow while v_eng_flags.5=1 (0c48ba)	high
+ram	0d6dc	v_air_mass_int_b	integrated air mass flow while v_eng_flags.5=0 (0c48ba)	high
+ram	0d6de	v_air_charge_pred	predicted cylinder air charge per stroke (u16; high byte 0xD6DF = load byte read by L2 monitor 0xC1C2) (0c4a38)	high
+ram	0d6e0	v_air_flow_pred	predicted cylinder air mass flow from 0xD722 (0c4a38)	high
+ram	0d6e2	v_air_charge_grad	segment-to-segment delta of predicted air charge 0xD6DE (0c4a38)	high
+ram	0d6e4	v_air_flow_ref	reference air mass flow (MAF 0xD6D0 if MAF active, else modeled throttle flow 0xD6E6) (0c4a38)	high
+ram	0d6e6	v_air_flow_thr	modeled throttle air mass flow (0c566e)	high
+ram	0d6e8	v_air_flow_cyl	modeled cylinder air mass flow (0c566e)	high
+ram	0d6ea	v_air_charge_cyl	modeled cylinder air charge per stroke (0c566e)	high
+ram	0d6ec	v_air_charge_f	PT1-filtered predicted air charge 0xD6DE (step bypass > 0x7063E) (0c4a38)	high
+ram	0d6f0	v_air_maf_err	MAF mass-flow error (0xD6E4 - 0xD6EE) for air-path/baro PI (0c4a38)	high
+ram	0d6f2	v_air_map_err	MAP pressure error (measured 0xE0DA - modeled 0xD736) for air-path/baro PI (0c4a38)	high
+ram	0d6f4	v_air_iat_density	IAT density factor sqrt(T0/T) from 0x71B98(IAT) (0c4cf2)	high
+ram	0d6f6	v_air_pi_out	air-path PI controller output P+I (0c4eb4)	high
+ram	0d6fa	v_air_pi_i	air-path PI controller integrator state (0c4eb4)	high
+ram	0d6fc	v_air_pi_i_f	PT1-filtered air-path PI integrator (0c4df8)	high
+ram	0d6fe	v_air_pratio	modeled manifold pressure ratio p_man/p_up (0..65535 = 0..1.0) (0c5480)	high
+ram	0d700	v_air_p_up_nom	nominal upstream throttle pressure = 0xD706 + 0xD758 (0c4cc8)	high
+ram	0d702	v_air_p_man	modeled intake manifold pressure (0c5480; MAP fallback in 0c6656)	high
+ram	0d704	v_air_p_man_dp	modeled manifold pressure rate dp/dt (0c566e)	high
+ram	0d706	v_air_p_amb	working ambient/barometric pressure copy of 0xD74E (120.6 LSB/kPa = 12.06/hPa) (0c5144/0c4a0c)	high
+ram	0d708	v_air_p_amb_corr	baro-PI-corrected ambient pressure = 0xD706 + 0xD744 (0c5008)	high
+ram	0d70c	v_air_baro_pi_i	baro PI controller integrator state (0c5008)	high
+ram	0d70e	v_air_baro_pi_i_f	PT1-filtered baro PI integrator (0c4df8)	high
+ram	0d714	v_air_p_man_next	extrapolated next-step manifold pressure for psi lookup (0c53fa)	high
+ram	0d716	v_air_dt_seg	segment time step used by manifold ODE & PI controllers (0c4a38)	high
+ram	0d718	v_air_thr_area_eff	adaptation-corrected effective throttle area (0c4eb4)	high
+ram	0d722	v_air_p_man_pred	lead-predicted manifold pressure for cylinder charge 0xD6DE (0c566e)	high
+ram	0d730	v_air_psi_b	piecewise-linear St. Venant outflow intercept (0c53fa)	high
+ram	0d732	v_air_psi_m	piecewise-linear St. Venant outflow slope (0c53fa)	high
+ram	0d736	v_air_p_man_lag	sensor-lag-matched modeled MAP pressure compared against 0xE0DA (0c4a38)	high
+ram	0d740	v_air_area_x_temp	effective throttle area * IAT density factor (0c5480)	high
+ram	0d744	v_air_baro_pi_out	baro PI controller output P+I (0c5008)	high
+ram	0d746	v_air_pi_kp	air-path PI proportional gain (0c4c08)	high
+ram	0d748	v_air_pi_ki	air-path PI integral gain (0c4c08)	high
+ram	0d74c	v_air_man_const	manifold gas-constant R*T/V factor for dp/dt ODE (0c5480)	high
+ram	0d74e	v_air_baro_nvm	NVM-persisted adapted barometric pressure (default 11819 = 1013 hPa) (0c491c/0c5144)	high
+ram	0d752	v_air_adapt_add_nvm	NVM-persisted additive throttle-area adaptation (0c4cf2)	high
+ram	0d754	v_air_adapt_mul_nvm	NVM-persisted multiplicative throttle-area adaptation (0c4cf2)	high
+ram	0d75a	v_air_thr_angle_sp	inverse-model throttle angle setpoint output of 0c577a (to thr_setpoint_task)	high
+ram	0d75c	v_air_thr_wot	full-load (WOT) throttle angle from 2D map 0x720BE(rpm, load) (0c577a)	high
+ram	0d760	v_air_flow_sp	desired cylinder mass flow from v_air_charge_sp (0c577a)	high
+ram	0d762	v_air_p_man_sp	desired manifold pressure from inverse VE model (0c577a)	high
+ram	0d764	v_air_pratio_sp	desired manifold pressure ratio clamped <= 0x706B4 (0c577a)	high
+ram	0d766	v_air_psi_sp	St. Venant outflow psi at desired pressure ratio (0c577a)	high
+ram	0d76c	v_air_thr_area_sp	desired raw effective throttle area (0c577a)	high
+ram	0d76e	v_air_thr_area_sp_f	PT1-filtered desired effective throttle area (0c577a)	high
+ram	0d770	v_air_thr_area_cmd	adaptation-inverted throttle area input to 0x91DFC (0c577a)	high
+ram	0d776	v_map_adc_prev	previous MAP ADC sample for gradient filter (0c67a2)	high
+ram	0d77a	v_map_adc_grad_f	filtered MAP ADC step magnitude for P0105 stability gate (0c67a2)	high
+ram	0e092	v_air_thr_area_meas	effective throttle area from map 0x91EA8(v_thr_angle_fast, rpm) (0c5a26)	high
+ram	0e094	v_air_ve_offset	final cylinder VE residual offset (0c65e0)	high
+ram	0e096	v_air_ve_slope	final cylinder VE pressure slope (0c65e0)	high
+ram	0e098	v_air_p_up	upstream throttle pressure = 0xD708 - intake drop (0c5a26)	high
+ram	0e09c	v_air_baro_ratio_nvm	NVM-persisted filtered barometric pressure ratio (0c5c16)	high
+ram	0e0a2	v_air_temp_corr_f	PT1-filtered charge temperature density correction (0c5d28)	high
+ram	0e0a6	v_air_rel_load	relative load = 0xD6DE / (2*0xE0A8) (0c5a26)	high
+ram	0e0a8	v_air_max_charge	full-load reference air charge from map 0x91EB4(rpm) * density 0xE0B0 (0c5a26)	high
+ram	0e0aa	v_air_ve_offset_base	VVT/VIS-interpolated base VE residual offset (0c5e78)	high
+ram	0e0ac	v_air_ve_slope_base	VVT/VIS-interpolated base VE slope (0c5e78)	high
+ram	0e0da	v_map_pres	working intake manifold absolute pressure (120.6 LSB/kPa = 12.06/hPa; fallback 0xD702 on fault) (0c6656)	high
+ram	0e0dc	v_map_adc	averaged 10-bit MAP sensor ADC value (0c6656)	high
+ram	0e0de	v_map_pres_raw	raw MAP pressure from curve 0x91F0C(0xE0DC) before fallback (0c6656)	high
+ram	0e0e0	v_map_coldboot_key	cold-RAM sentinel word paired with 0xE0E2 (0c66d4)	high
+ram	0e0e8	v_misf_cat_cyl	4x u16 weighted 200-rev catalyst-damage misfire sums per cylinder (0c6b3a)	high
+ram	0e0f0	v_misf_emiss_cyl	4x u16 1000-rev emission misfire counts per cylinder (0c6b3a)	high
+ram	0e0f8	v_misf_cat_cnt	200-rev window raw misfire count (0c6b3a)	high
+ram	0e0fa	v_misf_emiss_cnt	1000-rev window total misfire count (0c6b3a)	high
+ram	0e0fc	v_misf_cat_seg_cnt	200-rev window crank segment counter 0..400 (0c6b3a)	high
+ram	0e0fe	v_misf_emiss_seg_cnt	1000-rev window crank segment counter 0..2000 (0c6b3a)	high
+ram	0e106	v_misf_cat_sum	total 200-rev weighted misfire sum across 4 cylinders (0c6b3a)	high
+ram	0e10a	v_misf_cat_peak_dc	drive-cycle peak 200-rev misfire count (0c6b3a)	high
+ram	0e10c	v_misf_emiss_peak_dc	drive-cycle peak 1000-rev misfire count (0c6b3a)	high
+ram	0e10e	v_misf_cat_peak_nvm	persisted peak 200-rev misfire count (0c71b2)	high
+ram	0e110	v_misf_emiss_peak_nvm	persisted peak 1000-rev misfire count (0c71b2)	high
+ram	0e112	v_misf_emiss_thresh	1000-rev emission misfire threshold (0c6a56)	high
+ram	0e130	v_wdm_qa_status	watchdog Q/A packed status word XORed into 0xE7C4 (0c738a/0c799c)	high
+ram	0e132	v_wdm_qa_perm_f	watchdog Q/A IIR-filtered synthetic permitted torque (hi byte = u8) (0c7516)	high
+ram	0e15c	v_seg_dt_4us	180 degCA crank segment duration in 4 us counts (0c7c20)	high
+ram	0e15e	v_seg_time_ring	4x u16 per-cylinder T1 segment time ring buffer (0c7c20)	high
+ram	0e176	v_idle_ovr_err_f	filtered negative idle overshoot error clamped >= 0x7093A (0c8390)	high
+ram	0e178	v_idle_floor_cold_amb	cold-ambient idle target floor 780/850/900 rpm (0c7eb8)	high
+ram	0e17a	v_idle_floor_hot_ac	hot-ambient A/C idle target floor 850 rpm (0c7eb8)	high
+ram	0e17c	v_idle_floor_vbatt	low-battery idle target floor ramped 780..980 rpm at 10 rpm/s (0c8544)	high
+ram	0e180	v_idle_target_base	selected base idle target from coolant/AC/trans tables before floors (0c7eb8)	high
+ram	0e182	v_idle_ovr_rpm_prev	previous 100 ms rpm sample for idle overshoot detector (0c7e00)	high
+ram	0e184	v_idle_target_req	un-rate-limited idle target request (0c7eb8)	high
+ram	0e186	v_idle_target_x4	rate-limited idle target in 0.25 rpm units (0c7eb8)	high
+ram	0e1a0	v_revlim_peak_rpm	maximum engine speed recorded while rev limiter active (0c8590)	high
+ram	0e1a2	v_revlim_ovr_ticks	overspeed duration tick counter (0c8590)	high
+ram	0e1a6	v_revlim_rpm_err	rev-limiter error = v_rpm_limit - predicted rpm 0xE1BC (0c8590)	high
+ram	0e1b4	v_revlim_rpm_f	PT1-filtered rpm for rev limiter (0c8590)	high
+ram	0e1bc	v_revlim_rpm_pred	lead-predicted rpm for rev limiter (0c8590)	high
+ram	0e1c0	v_rpm_limit	active engine speed limit rpm = min(redline, Vmax, limp caps) (0c885c)	high
+ram	0e1c2	v_rpm_limit_gear	normal per-gear redline rpm from 0x91F82/8A/92 (6496 rpm) (0c885c)	high
+ram	0e1c4	v_rpm_limit_vmax	vehicle-speed (Vmax) derived rpm limit (0c885c)	high
+ram	0e1e0	v_obd_ff_buf	26-byte OBD-II Mode 02 freeze-frame buffer 0xE1E0..E1F9 (0c9408/0c96e2)	high
+ram	0e1fa	v_obd_simcond_misf_cat	4x 6-byte similar-conditions records for cat-damaging misfire P0301-P0304 (0c8c7a/0c904c)	high
+ram	0e212	v_obd_simcond_misf_e1	4x 6-byte similar-conditions records for 1st-window emission misfire (0c8c7a/0c904c)	high
+ram	0e22a	v_obd_simcond_misf_e2	4x 6-byte similar-conditions records for normal emission misfire (0c8c7a/0c904c)	high
+ram	0e242	v_obd_simcond_fuelsys	2x 6-byte similar-conditions records for fuel-system faults 0x74/0x75 (0c8c7a/0c904c)	high
+ram	0e33c	v_obd_env_drive	4-byte drive-cycle operating envelope [rpm_min, load_min, rpm_max, load_max] (0c9210 via 0d5d02)	high
+ram	0e348	v_obd_env_misf_cat	4-byte 200-rev misfire window operating envelope (0c9210 via 0c6b3a)	high
+ram	0e34c	v_obd_env_misf_emiss	4-byte 1000-rev misfire window operating envelope (0c9210 via 0c6b3a)	high
+ram	0e7c4	v_wdm_qa_answer	16-bit XOR checksum response from Level-3 watchdog Q/A task 0x59 to 099b88 (0c799c)	high
+ram	0fd54	v_air_flags	air-model flags: b3 pulsation, b6 eng_flags.5 latch, b7 add-adapt, b8 mul-adapt, b9 p_ratio high, b10..15 PI/baro inhibit (0c47fa/0c4cf2/0c4e94/0c5acc)	high
+ram	0fd56	v_air_sens_flags	air/MAP flags: b0 adapt-inhibit, b1 sensor-fault, b2 MAF active, b3 MAP active, b4..9 swirl/VIS flaps & ramps, b10..15 MAP P0105 fault & fallback (0c5a26/0c5acc/0c682a)	high
+ram	0fd58	v_misf_map_flags	MAP/misfire flags: b0..4 MAP diag gates, b5 cat misfire, b6 emiss misfire, b7 1st-1000rev done, b10..14 misfire enable/crk-adapt, b15 WDM Q/A enable (0c673c/0c6b3a/0c738a)	high
+ram	0fd5a	v_wdm_qa_flags	watchdog Q/A synthetic fault & reaction flags unpacked from test vector (0c738a/0c7910)	high
+ram	0fd5e	v_idle_revlim_flags	idle/revlim flags: b1 low-vbatt idle raise, b2 hot-AC enable, b3/b4 idle-state latches, b5 revlim active, b6 hard cut, b7/b8 overspeed, b9..14 revlim/Vmax active, b15 low-fuel (0c7eb8/0c8590/0c885c)	high
+ram	0fd60	v_obd_dc_flags	OBD drive-cycle & freeze-frame flags: b0/b1 DC started, b2..4 FF stored/priority, b5 DC delay elapsed, b6 simcond new-fail (0c8e44/0c9404/0c9408/0c9642)	high
+cal	700a4	c_idle_target_override	override fixed idle target rpm (0 = disabled) (0c7eb8)	high
+cal	70167	c_revlim_p0219_rpm32	P0219 overspeed fault threshold = 223 (7136 rpm) (0c885c)	high
+cal	7026f	c_revlim_thr_limp	throttle limp (bit4) rev limit = 47 (1504 rpm) (0c885c)	high
+cal	70272	c_revlim_cam_limp	cam sensor limp rev limit = 203 (6496 rpm) (0c885c)	high
+cal	70273	c_revlim_crk_limp	crank sensor limp rev limit = 109 (3488 rpm) (0c885c)	high
+cal	70274	c_revlim_vss_flt	VSS-fault/neutral rev limit = 203 (6496 rpm) (0c885c)	high
+cal	70278	c_revlim_standstill	manual standstill (<10 km/h) rev limit = 203 (6496 rpm) (0c885c)	high
+cal	7029c	c_idle_amb_ramp_step	ambient/AC idle floor ramp step = 1 rpm / 10 ms (100 rpm/s) (0c7eb8)	high
+cal	702cf	c_idle_hot_ac_en	enable hot-ambient A/C idle floor 0xE17A = 1 (0c7eb8)	high
+cal	702d0	c_idle_cold_amb_en	enable cold-ambient idle floor 0xE178 = 1 (0c7eb8)	high
+cal	70422	c_idle_vbatt_rate	low-battery idle floor ramp step = 10 rpm/s (u8) (0c8544)	high
+cal	704fe	c_revlim_hardcut_margin	hard fuel-cut margin above v_rpm_limit = 300 rpm (6796 rpm) (0c8590)	high
+cal	7050a	c_air_baro_default	default barometric pressure = 11819 (~1013 hPa) (0c491c/0c5144)	high
+cal	7050c	c_air_baro_max	adapted barometric pressure upper clamp = 12663 (~1085 hPa) (0c5144)	high
+cal	7050e	c_air_baro_min	adapted barometric pressure lower clamp = 7839 (~672 hPa) (0c5144)	high
+cal	70688	c_idle_hot_ac_t1	hot-ambient A/C idle floor tier 1 (>24.8C) = 850 rpm (0c7eb8)	high
+cal	7068a	c_idle_hot_ac_t2	hot-ambient A/C idle floor tier 2 (>33C) = 850 rpm (0c7eb8)	high
+cal	7068c	c_idle_hot_ac_t3	hot-ambient A/C idle floor tier 3 (>39.8C) = 850 rpm (0c7eb8)	high
+cal	7068e	c_idle_cold_amb_t3	cold-ambient idle floor tier 3 (<-24.8C) = 900 rpm (0c7eb8)	high
+cal	70690	c_idle_cold_amb_t2	cold-ambient idle floor tier 2 (<-12C) = 850 rpm (0c7eb8)	high
+cal	70692	c_idle_cold_amb_t1	cold-ambient idle floor tier 1 (<0C) = 780 rpm (0c7eb8)	high
+cal	70698	c_idle_thr_limp_rpm	fixed idle target in throttle limp bit 3 = 1500 rpm (0c7eb8)	high
+cal	707d2	c_thr_limp_err_max	P2119 limp-spring return position error threshold = 274 (0c7a84)	high
+cal	707d4	c_thr_pos_err_max	P2101 throttle tracking position error threshold = 685 (0c7a84)	high
+cal	70838	c_idle_vbatt_offset	low-battery idle target raise offset = +200 rpm (0c8544)	high
+cal	7cebc	m_fuelcut_rpm_off_easy_data	2D u16 fuel-cut rpm offset above v_idle_target (Easytronic) (0c8390)	high
+cal	7cf10	m_fuelcut_rpm_off_auto_data	2D u16 fuel-cut rpm offset above v_idle_target (auto) (0c8390)	high
+map	91dec	m_air_puls_min_thr	1D step u8(rpm): min throttle/pedal for pulsation detect (0c47fa)	high
+map	91df4	m_air_puls_deb	1D step u8(rpm): pulsation detect debounce count (0c47fa)	high
+map	91dfc	m_air_area_to_thr	2D u16(area, rpm) -> throttle angle setpoint (data 0x71FFE, inverse of 0x91EA8) (0c577a)	high
+map	91ea8	m_air_thr_to_area	2D u16(thr_angle, rpm) -> effective throttle area (data 0x78558) (0c5a26)	high
+map	91eb4	m_air_max_charge	1D u8(rpm): full-load reference air charge (data 0x76FF6, peak 85 at 3800 rpm) (0c5a26)	high
+map	91f0c	m_map_adc_to_pres	1D u16(ADC): MAP sensor transfer [0..1023] -> [0..15316] (0..127.0 kPa at 120.6 LSB/kPa) (0c6616/0c6656)	high
+map	91f5a	m_idle_catstart_bump	1D u16(coolant): idle raise during the cold-start catalyst mode (0xFDC4.0) until the first pedal press (0xFDC4.11): [0, 0, 50, 50] rpm at [-6.8, 0, 17.3, 39.8]C (data 0x7CFF4). Not a clutch function	high
+map	91f62	m_idle_oil_temp_floor	1D u16(oil_temp): high oil/trans temp idle floor [700..700, 900, 1000] rpm (data 0x7D02C) (0c7eb8)	high
+map	91f6a	m_idle_speed_floor	1D u16(v_speed): rolling idle target floor (data 0x7D038 = flat 255 rpm = disabled) (0c7eb8)	high
+map	91f7a	m_revlim_thr_limp_ped	1D step u8(pedal): throttle-limp (bit2) rpm/32 cap [47, 109, 188] = 1504/3488/6016 rpm (data 0x7706C) (0c885c)	high
+map	91f82	m_revlim_gear_man	1D step u8(gear): manual per-gear redline rpm/32 = flat 203 (6496 rpm) (data 0x750BB) (0c885c)	high
+map	91f8a	m_revlim_gear_auto	1D step u8(gear): auto per-gear redline rpm/32 = flat 203 (6496 rpm) (data 0x750C2) (0c885c)	high
+map	91f92	m_revlim_gear_easy	1D step u8(gear): Easytronic per-gear redline rpm/32 = flat 203 (6496 rpm) (data 0x750B4) (0c885c)	high
+prog	91fa2	t_obd_simcond_ids	6-byte list of OBD-II similar-conditions fault ids: {0x26, 0x27, 0x28, 0x29, 0x74, 0x75} (0c8e24)	high
+prog	93552	prog_next_cyl	next-cylinder ring table {1, 2, 3, 0, 1, 2, 1, 0} for 4-cyl firing-order segment lookup (0c7c20)	high

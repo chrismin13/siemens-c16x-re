@@ -1,0 +1,144 @@
+# Calibration items named by reading the decompiled code (ecu/simtec75/re/decomp/<func>.c), 2026-12-20.
+# Trans mode 0xCBBA (config DID 0x2E bits 0-1, docs/ECU_SIMTEC75.md section 5): 0 = manual (this car), 1/3 = Easytronic (sets 0xFDC4.7), 2 = automatic.
+# A/C type 0xCBB9 (bits 10-11): 1 = A/C with the ECU's own switch/relay (0xFD74.11, this car: config C5 14 = 0xC514), 3 = also 0xFD74.12 (A/C torque/state over CAN).
+# kind	addr	name	comment	confidence
+# --- tq_antijerk 0d23ee: driveline observer. model rpm 0xE602 += ((tq 0xE506 + loss 0xE646 - k_fb * (model - rpm)/256) * k_inv_inertia) >> 21 per 10 ms;
+#     error clamped to cal 0x7093C/0x7093E, low-passed by the 2nd-order filter 0x708FE..0x70906 (x64 scale, poles at ~0.78 Hz);
+#     oscillation 0xE5FC = clamped error - filter/64. Per-gear tables are split step tables on gear axis 0x74317 (manual, gear 0xCBC2) or 0x7430E (mode 1/3, 0xCBC3); index 0 = neutral.
+cal	7093c	c_antijerk_err_max	[s16] upper clamp of the model-minus-rpm error fed to the oscillation filter (rpm, =150)	high
+cal	7093e	c_antijerk_err_min	[s16] lower clamp of the model-minus-rpm error (rpm, =-150)	high
+cal	708fe	c_antijerk_filt_b0	[s16] oscillation filter feed-forward coefficient on x[k] (>>13; =781). Filter: y = (b0 x + b2 x[-2])>>13 + (b1 x[-1])>>12 - (a1 y[-1] + a2 y[-2])>>14, DC gain ~57 (x64 nominal); oscillation 0xE5FC = x - y/64, so a high-pass of the model error (notes/11)	high
+cal	70900	c_antijerk_filt_b1	[s16] oscillation filter feed-forward coefficient on x[k-1] (>>12; =781)	high
+cal	70902	c_antijerk_filt_b2	[s16] oscillation filter feed-forward coefficient on x[k-2] (>>13)	high
+cal	70904	c_antijerk_filt_a1	[s16] oscillation filter feedback coefficient on y[k-1] (>>14, subtracted; =-30540)	high
+cal	70906	c_antijerk_filt_a2	[s16] oscillation filter feedback coefficient on y[k-2] (>>14, subtracted; =14266). Poles r=0.933, 0.049 rad/10 ms = 0.78 Hz	high
+cal	701ac	c_antijerk_gain_m13	anti-jerk output gain, trans mode 1 (128 = 1.0; mode 3 uses no gain; manual 0x701AD)	high
+cal	701ae	c_antijerk_gain_m2	anti-jerk output gain, trans mode 2 (128 = 1.0; =23 = 0.18)	high
+# --- tq_antijerk_enable 0d2758
+cal	70461	c_antijerk_inhibit_m2	!= 0: inhibit anti-jerk (0xFD70.14) in trans mode 2 while 0xFD2E.13	high
+# --- idle_tq_adapt 0bb220: six learned idle torque cells, one per (A/C off/on) x path; path 0 = no gear selected (0xFDC4.6 clear) or mode 2,
+#     path 1 = mode 1/3 with 0xFD30.3, path 2 = gear selected (0xFDC4.6) and not mode 2. Each cell -= idle I 0xD3B8 * gain, clamped to its pair.
+cal	709b2	c_idle_adapt1_max	[s16] upper limit of learned idle torque cell 1 (A/C off, mode 1/3 with 0xFD30.3) (=640)	high
+cal	709b4	c_idle_adapt1_min	[s16] lower limit of learned idle torque cell 1 (=-640)	high
+cal	709a8	c_idle_adapt2_max	[s16] upper limit of learned idle torque cell 2 (A/C off, gear selected 0xFDC4.6) (=640)	high
+cal	709aa	c_idle_adapt2_min	[s16] lower limit of learned idle torque cell 2 (=-640)	high
+cal	709a0	c_idle_adapt_ac0_max	[s16] upper limit of learned idle torque cell, A/C on, path 0 (=640)	high
+cal	709a2	c_idle_adapt_ac0_min	[s16] lower limit, A/C on, path 0 (=-640)	high
+cal	709a4	c_idle_adapt_ac1_max	[s16] upper limit, A/C on, path 1 (=800)	high
+cal	709a6	c_idle_adapt_ac1_min	[s16] lower limit, A/C on, path 1 (=-800)	high
+cal	7099c	c_idle_adapt_ac2_max	[s16] upper limit, A/C on, path 2 (gear selected) (=640)	high
+cal	7099e	c_idle_adapt_ac2_min	[s16] lower limit, A/C on, path 2 (=-640; WA differs)	high
+# --- idle_target_rpm 0c7eb8: ambient idle floors
+cal	70351	c_idle_hot_ac_amb_temp2	hot-ambient A/C idle floor tier 2: T_amb above this (raw*0.75-48 degC, 108 = 33 C) -> c_idle_hot_ac_t2	high
+cal	70352	c_idle_hot_ac_amb_temp3	hot-ambient A/C idle floor tier 3: T_amb above this (raw*0.75-48 degC, 117 = 39.75 C) -> c_idle_hot_ac_t3	high
+cal	70374	c_idle_cold_amb_ect_max	cold-ambient idle floor only while coolant below this (raw*0.75-48 degC, 211 = 110 C)	high
+cal	70389	c_idle_hot_ac_ect_on	hot-ambient A/C floor armed (v_idle_revlim_flags bit 2) when coolant below this (raw*0.75-48, 213 = 111.75 C) and A/C pressure below 0x700DF	high
+cal	70388	c_idle_hot_ac_ect_off	hot-ambient A/C floor disarmed above this coolant (217 = 114.75 C) (hysteresis of 0x70389)	high
+cal	700df	c_idle_hot_ac_pac_on	hot-ambient A/C floor armed when A/C pressure 0xC74D below this (=125, unit not established)	high
+cal	700de	c_idle_hot_ac_pac_off	hot-ambient A/C floor disarmed when A/C pressure above this (=140)	high
+# --- tq_to_air_and_spark 0d0d0a: spark-intervention window. Spark request after reserve reduction outside [lo, hi] sets 0xFD6E.0
+#     (re-armed inside lo+hyst_lo .. hi-hyst_hi); with 0xFD6E.0 and 0xFD6C.2 (or c_spark_interv_force) the spark follows the corrected
+#     request (0xFD6E.1). Separate sets for driving and idle (0xFDBE.2). All 0 in every O7583 file.
+cal	70986	c_spark_win_lo_drive	[s16] spark-intervention window lower edge, driving (=0)	high
+cal	70988	c_spark_win_hi_drive	[s16] spark-intervention window upper edge, driving (=0)	high
+cal	70990	c_spark_win_hyst_lo_drive	[s16] re-arm hysteresis above the lower edge, driving (=0)	high
+cal	70992	c_spark_win_hyst_hi_drive	[s16] re-arm hysteresis below the upper edge, driving (=0)	high
+cal	70998	c_spark_win_lo_idle	[s16] spark-intervention window lower edge, idle (=0)	high
+cal	7099a	c_spark_win_hi_idle	[s16] spark-intervention window upper edge, idle (=0)	high
+cal	70994	c_spark_win_hyst_lo_idle	[s16] re-arm hysteresis above the lower edge, idle (=0)	high
+cal	70996	c_spark_win_hyst_hi_idle	[s16] re-arm hysteresis below the upper edge, idle (=0)	high
+# --- tq_air_req_reserve 0ab596: torque reserves on the air path
+cal	704a1	c_tq_res_cat_off	!= 0: no catalyst-heating / 0xE4F2 reserve 0xD01A on the air request (=0)	high
+cal	70976	c_tq_res_cat_flag_thr	[s16] 0xD01A above this sets 0xFD24.13 (spark path then uses the reserve-reduced request) (=0)	high
+cal	70974	c_tq_res_on_thr	[s16] max of the idle/standstill/A/C/other reserves above this arms the air reserve 0xD00E (0xFD24.15) (=96)	high
+cal	7096c	c_tq_res_on_hyst	[s16] reserve disarms at or below c_tq_res_on_thr minus this (=0)	high
+cal	70978	c_tq_res_on_thr_cruise	[s16] as c_tq_res_on_thr while 0xFD70.7 (cruise dominates) (=0)	high
+cal	7096e	c_tq_res_on_hyst_cruise	[s16] as c_tq_res_on_hyst while 0xFD70.7 (=16)	high
+cal	704a0	c_tq_res_air_off	!= 0: air reserve 0xD00E never applied (=0)	high
+# --- tq_mon_prelimit 0d0ef2 (disabled in this cal by 0x704D5..0x704D7)
+cal	70778	c_tq_prelimit_hold_cnt	passes the pre-limitation flag 0xFD6E.6 is held after the limit is no longer exceeded (=3)	high
+cal	708f2	c_tq_prelimit_ofs_decay	decrement per pass of the pre-limit offset 0xE52C (=32)	high
+cal	709b8	c_tq_prelimit_rate_up	[s16] rising rate limit of the pre-limit 0xE526 (fast limit 0xE51C) (=16)	high
+cal	709b6	c_tq_prelimit_slow_rate_dn	[s16] falling rate limit of the slow pre-limit 0xE51E (=16)	high
+# --- tq_ign_path_filter 0d1ed4: when the ignition path follows the filtered request (0xFD70.1 clear) or blends to actual torque
+cal	7044b	c_ignpath_kmh_max	while not engaged (0xFD40.13 clear), the normal (unfiltered) path needs vehicle speed <= this (255 = always)	high
+cal	704ce	c_ignpath_force_filt	!= 0: the spark always follows the filtered request (0xFD70.1 set) (=0)	high
+cal	704cf	c_ignpath_flare_engaged	!= 0: flare-armed (0xFD42.0) also forces the filtered path while engaged (=0)	high
+cal	704d0	c_ignpath_ef10_filt	!= 0: engine flag 0xFDBE.4 forces the filtered path (=0; WA differs)	high
+cal	704df	c_ignpath_no_lp	!= 0: blend actual torque with the unfiltered request 0xE588 instead of the low-passed 0xE594 (=0)	high
+cal	7055a	c_ignpath_start_segs	the spark-path blend 0xE5A4 may move once segments since start 0xE73A reach this or the pedal is pressed (=100)	high
+# --- tq_revlim_ctrl 0c8590: rpm prediction for the soft limiter = filtered rpm + gradient lead + acceleration term
+cal	77066	m_revlim_grad_thr	rpm gradient threshold (value-128) vs rpm/32 (axis 0x744A2) above which the gradient lead 0xCAE4 is added to the predicted rpm (all 255 = never)	high
+cal	709ea	c_revlim_grad_hyst	gradient lead drops when the gradient falls this far below m_revlim_grad_thr (=0)	high
+cal	70676	c_revlim_accel_decay	decay of the leaky sum of rpm steps 0xE1B8 (64225/65536 = 0.98 per 10 ms)	high
+cal	70674	c_revlim_accel_gain	predicted rpm 0xE1BE += 0xE1B8 * this >> 13 (983 = 0.12)	high
+cal	704b0	c_revlim_ovr_by_rpm	0: overspeed events (0xCAE5 count) follow the hard-cut flag; != 0: rpm above c_revlim_ovr_rpm (=0)	high
+cal	70680	c_revlim_ovr_rpm	overspeed event rpm when c_revlim_ovr_by_rpm != 0 (=6800)	high
+cal	70682	c_revlim_ovr_rpm_b	overspeed event rpm while engine flag 0xFDBE.5, after c_revlim_ovr_delay passes (=0)	high
+cal	7074c	c_revlim_ovr_delay	passes before c_revlim_ovr_rpm_b applies (=0)	high
+# --- tq_revlim_arbiter 0c885c: Vmax rpm cap and the per-condition caps (rpm/32)
+# --- tq_cyl_cut_request 0d3a22: cylinder cut as torque intervention. 0xFD74.4 = cut allowed; per-source switches below (0 = that source may request a cut) (sources:
+#     rev limiter 0xFD5E.5, ESP 0xFD72.1, TCU 0xFD72.8, torque-ctrl bits 0xFD6C.3/.4/.8/.9/.10 whose meaning is not traced).
+#     Expected efficiency without cut 0xE66C = base torque * ign eff * blend(base eff, retarded eff, weight 0xE678); cut efficiency 0xE668 = request / 0xE66C.
+# --- ac_compressor_ctrl 0ae5f2: compressor cut-outs (v_ac_flags 0xFD9A, 0xFD2A, 0xFD2C). A/C pressure 0xC74D units not established.
+cal	700d5	c_ac_p_high	A/C pressure above this cuts the compressor (0xFD9A.2) (=155)	high
+cal	700d7	c_ac_p_high_hyst	high-pressure cut clears below c_ac_p_high minus this (=35)	high
+cal	700d8	c_ac_p_low	A/C pressure below this cuts the compressor (0xFD9A.3), normal case (=14)	high
+cal	700da	c_ac_p_low_hyst	low-pressure cut clears above c_ac_p_low plus this (=2)	high
+cal	700d9	c_ac_p_low_b	low-pressure cut threshold with 0xFD32.7 set and .8 clear (=12)	high
+cal	700db	c_ac_p_low_b_hyst	hysteresis of c_ac_p_low_b (=2)	high
+cal	7034d	c_ac_amb_min	in the 0xFD32.7 case, ambient below this cuts the compressor (0xFD2A.4) (raw*0.75-48: 60 = -3 C)	high
+cal	7034f	c_ac_amb_min_hyst	ambient cut clears above c_ac_amb_min plus this (=4 = 3 C)	high
+cal	709f1	c_ac_droop_grad	[s8] idle-droop cut-out: rpm gradient 0xCADB below this (-25 = about -800 rpm/s) arms the smaller droop threshold	high
+cal	70259	c_ac_droop_rpm4_falling	idle-droop cut-out (0xFD9A.8) when (idle target - rpm)/4 >= this and rpm falling past c_ac_droop_grad (50 = 200 rpm)	high
+cal	7025a	c_ac_droop_rpm4	idle-droop cut-out when (idle target - rpm)/4 >= this regardless of gradient (75 = 300 rpm)	high
+cal	7025b	c_ac_droop_rpm4_off	idle-droop cut-out ends when (target - rpm)/4 <= this (12 = 48 rpm)	high
+cal	702d2	c_ac_droop_restart_delay	delay before the compressor may restart after an idle-droop cut-out (timer 0xF652, 100 ms ticks: 30 = 3.0 s), 0xFDC4.1 clear (WA differs)	high
+cal	702d3	c_ac_droop_restart_delay_b	same delay with 0xFDC4.1 set (30 = 3.0 s)	high
+cal	70290	c_ac_wot_rpm32_max	WOT cut-out (0xFD2C.2) arms only below this rpm/32 (=0: never)	high
+cal	702ba	c_ac_wot_ped_on	WOT cut-out arms with pedal above this (243 = 95 %)	high
+cal	702b9	c_ac_wot_ped_off	WOT cut-out re-arms / ends with pedal below this (205 = 80 %)	high
+cal	70714	c_ac_wot_time	WOT cut-out duration 0xD0FA (=1000)	high
+cal	70455	c_ac_pullaway_kmh	pull-away cut-out (0xFD2C.3) arms below this speed with pedal above m_ac_pullaway_ped_on (=2 km/h)	high
+cal	704bf	c_ac_pullaway_manual_only	!= 0: pull-away cut-out only in trans mode 0 (manual) (=1)	high
+cal	70716	c_ac_pullaway_time	pull-away cut-out duration 0xD0FC (=1000)	high
+cal	7044e	c_ac_pullaway_end_kmh	pull-away cut-out ends above this speed (=3 km/h; WA differs)	high
+cal	703b1	c_ac_lowspd_wot_iat	low-speed full-load cut-out (0xFD9A.6): IAT above this (254: never), or A/C pressure above c_ac_lowspd_wot_pac (manual)	high
+cal	703b2	c_ac_lowspd_wot_iat_off	low-speed full-load cut-out release needs IAT >= this (=0)	high
+cal	700dc	c_ac_lowspd_wot_pac	manual: A/C pressure above this also arms the low-speed full-load cut-out (=0: always)	high
+cal	700dd	c_ac_lowspd_wot_pac_off	manual: release needs A/C pressure >= this (=0)	high
+cal	7043c	c_ac_lowspd_wot_kmh	low-speed full-load cut-out below this speed (=20 km/h)	high
+cal	7043d	c_ac_lowspd_wot_kmh_off	held while speed <= this (=25 km/h)	high
+cal	702bd	c_ac_lowspd_wot_ped	low-speed full-load cut-out with pedal above this (244 = 96 %)	high
+cal	702be	c_ac_lowspd_wot_ped_off	held while pedal >= this (205 = 80 %)	high
+cal	7026b	c_ac_lowspd_wot_rpm32	low-speed full-load cut-out only below this rpm/32 (255 = any)	high
+cal	7026c	c_ac_lowspd_wot_rpm32_off	held while rpm/32 <= this (=255)	high
+cal	7026a	c_ac_rpm32_max	compressor not engaged above this rpm/32 when off (185 = 5920 rpm)	high
+cal	70336	c_ac_relay_on_delay	delay 0xF5FA before the relay closes on request (10 ms ticks, 100 = 1.0 s; 0 = at once)	high
+cal	70335	c_ac_relay_off_delay	delay 0xF5FC before the relay opens when the request ends (10 ms ticks, 150 = 1.5 s; WA differs)	high
+cal	702d1	c_ac_load_cutout_time	enable and duration (0xF65C) of the A/C load cut-out 0xFD2C.6 (100 ms ticks, 40 = 4 s; 0 = off)	high
+cal	702dc	c_ac_vac_check_delay	delay before ac_vacuum_reaction when the vacuum reference is exceeded (100 ms ticks, 255 = 25.5 s)	high
+cal	708e4	c_ac_vac_ofs	[s16] offset added to m_ac_pman_limit in the vacuum check (=32767: never triggers)	high
+cal	70566	c_ac_vac_d10e_ofs	added to 0xD10E in ac_vacuum_reaction (=0)	high
+# --- ac_switch_on_reserve 0d2366: air-path torque reserve 0xE5F4 when the compressor is switched on, for a fixed number of passes, then 0
+cal	702d8	c_ac_on_reserve_passes	passes (20 ms, task 0x81 odd slot) the switch-on reserve lasts, local A/C switch (100 = 2.0 s)	high
+cal	702d9	c_ac_on_reserve_passes_can	passes (20 ms) the switch-on reserve lasts, A/C over CAN 0xFD74.12 (75 = 1.5 s)	high
+cal	7096a	c_ac_on_reserve_idle	[s16] switch-on reserve at idle (0xFDBE.2), torque units (=480, 15 Nm at 1/32 Nm; WA differs)	high
+# --- ac_pressure_sensor 0aeff6: 0xC74D = linear from ADC byte 0xC74E (0..255 = 0..5 V)
+cal	703e5	c_ac_p_adc_lo	ADC at the low end of the pressure line (13 = 0.25 V); below it the pressure is c_ac_p_val_lo	high
+cal	703e3	c_ac_p_adc_hi	ADC at the high end of the pressure line (243 = 4.76 V); above it the pressure is c_ac_p_val_hi	high
+cal	700e2	c_ac_p_val_lo	pressure value at c_ac_p_adc_lo (=5)	high
+cal	700e1	c_ac_p_val_hi	pressure value at c_ac_p_adc_hi (=170)	high
+cal	703e6	c_ac_p_adc_flt_lo	ADC below this = sensor fault low (fault id 0x14) (=3)	high
+cal	703e4	c_ac_p_adc_flt_hi	ADC above this = sensor fault high (fault id 0x14) (=250)	high
+# --- evap_idle_tq_reserve 0ab7c6
+cal	704ca	c_evap_idle_reserve_en	!= 0: idle torque reserve while purging (state 4) (=0: off)	high
+cal	7db42	m_evap_idle_reserve	idle reserve while purging (value - 0x8000) vs canister load 0xD02A (axis 0x74A4A; all 0)	high
+cal	70132	c_evap_idle_reserve_pt1	PT1 factor (x256) of the purge idle reserve 0xD01C (=0)	high
+# --- cool_fan_ctrl 0b623a (100 ms)
+cal	70369	c_fan_ectdiff_hyst	hysteresis (not a decay) of the coolant difference 0xC810 used for the thermostat-error fan request: a rise counts only beyond 2 raw = 1.5 K	high
+cal	70367	c_fan_thsterr_hyst	hysteresis (not a decay) of the thermostat error 0xC811: a rise counts only beyond 2 raw = 1.5 K	high
+cal	7038a	c_fan_hot_soak_ect	engine off: coolant above this sets 0xFD44.13 (hot soak) (raw*0.75-48: 211 = 110 C)	high
+cal	7036c	c_fan_hot_ect_hyst	hysteresis of c_fan_hot_soak_ect and c_thst_overheat_open_ect (7 = 5.25 C)	high
+cal	7037d	c_fan_thst_req_ect	thermostat-error fan request (maps 0x90E58/0x90E64) only above this coolant (171 = 80.25 C)	high
+cal	7037e	c_fan_thst_req_ect_hyst	hysteresis of c_fan_thst_req_ect (7 = 5.25 C)	high

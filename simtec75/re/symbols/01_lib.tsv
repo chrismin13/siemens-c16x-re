@@ -1,0 +1,144 @@
+kind	addr	name	comment	confidence
+func	0a3002	lib_axis_set_a_u8	split axis A, byte axis (n,x0..xn-1) far ptr R12=off R13=page(DPP0), x=RL14 -> idx 0xCC45, frac 0xE780 = (x-a[i])*65536/(a[i+1]-a[i]), clamped ends frac 0	high
+func	0a3058	lib_axis_set_b_u8	split axis B, byte axis (R12 off, R13 page, RL14 x) -> idx 0xCC46, axis count 0xCC47, frac 0xE782	high
+func	0a30b6	lib_axis_set_a_u16	split axis A, word axis (count word + n words) (R12 off, R13 page, R14 x) -> idx 0xCC45, frac 0xE780	high
+func	0a310a	lib_axis_set_b_u16	split axis B, word axis (R12 off, R13 page, R14 x) -> idx 0xCC46, count 0xCC47 (low byte), frac 0xE782	high
+func	0a3168	lib_split1d_u8	1D byte data (R12 off, R13 page, no header) at idx 0xCC45 interpolated with frac 0xE780, rounded; returns u8	high
+func	0a31a0	lib_split1d_u16	1D word data at idx 0xCC45 interpolated with frac 0xE780, rounded; returns u16	high
+func	0a31d8	lib_split2d_u8	2D byte data [idxA*0xCC47+idxB], interp along B (frac 0xE782) in rows A and A+1 then along A (0xE780); u8	high
+func	0a3296	lib_split2d_u16	2D word data [idxA*0xCC47+idxB], bilinear with fracs 0xE782 then 0xE780, rounded; u16	high
+func	0a3358	lib_split1d_step_u8	1D byte data[0xCC45], no interpolation	high
+func	0a3364	lib_split1d_step_u16	1D word data[0xCC45], no interpolation	high
+func	0a3372	lib_split2d_step_u8	2D byte data[0xCC45*0xCC47+0xCC46], no interpolation	high
+func	0a338c	lib_split2d_step_u16	2D word data[0xCC45*0xCC47+0xCC46], no interpolation	high
+func	0a33a8	lib_axis_idx_a_u8	split axis A, byte axis, index only (largest i with a[i]<=x) -> 0xCC45; frac not touched	high
+func	0a33e0	lib_axis_idx_b_u8	split axis B, byte axis, index only -> 0xCC46, count -> 0xCC47; frac not touched	high
+func	0a3420	lib_axis_idx_a_u16	split axis A, word axis, index only -> 0xCC45	high
+func	0a3458	lib_axis_idx_b_u16	split axis B, word axis, index only -> 0xCC46, count -> 0xCC47	high
+func	0a349a	lib_map1d_u8_x8	1D map via descriptor R12 {data,x}: byte data, byte axis, x=RL13; linear interp rounded; u8 in RL4	high
+func	0a3524	lib_map1d_u8_x16	1D map: byte data, word axis, x=R13 (u16); interp rounded; u8 in RL4	high
+func	0a35ae	lib_map1d_u16_x8	1D map: word data, byte axis, x=RL13; interp rounded; u16	high
+func	0a363a	lib_map1d_u16_x16	1D map: word data, word axis, x=R13; interp rounded; u16	high
+func	0a36bc	lib_map2d_u8_x8y8	2D map via descriptor R12 {data,x,y}: byte data, byte x axis (R13), byte y axis (R14); rows=x; bilinear rounded	high
+func	0a37e4	lib_map2d_u8_x8y16	2D map: byte data, byte x axis (RL13), word y axis (R14); bilinear	high
+func	0a390e	lib_map2d_u8_x16y8	2D map: byte data, word x axis (R13), byte y axis (RL14); bilinear	high
+func	0a3a34	lib_map2d_u8_x16y16	2D map: byte data, word x axis (R13), word y axis (R14); bilinear	high
+func	0a3b5c	lib_map2d_u16_x8y8	2D map: word data, byte x axis (RL13), byte y axis (RL14); bilinear	high
+func	0a3c84	lib_map2d_u16_x8y16	2D map: word data, byte x axis (RL13), word y axis (R14); bilinear	high
+func	0a3da2	lib_map2d_u16_x16y8	2D map: word data, word x axis (R13), byte y axis (RL14); bilinear (pedal maps)	high
+func	0a3ec4	lib_map2d_u16_x16y16	2D map: word data, word x axis (R13), word y axis (R14); bilinear	high
+func	0a3fdc	lib_step1d_u8_x8	1D step lookup: byte data, byte axis, x=RL13 -> data[largest i with a[i]<=x] (i=0 below a[0])	high
+func	0a4014	lib_step1d_u8_x16	1D step lookup: byte data, word axis, x=R13	high
+func	0a404a	lib_step1d_u16_x8	1D step lookup: word data, byte axis, x=RL13	high
+func	0a4084	lib_step2d_u8_x8y8	2D step lookup: byte data, byte x (RL13), byte y (RL14)	high
+func	0a40f0	lib_step2d_u8_x8y16	2D step lookup: byte data, byte x (RL13), word y (R14)	high
+func	0a415c	lib_step2d_u16_x8y8	2D step lookup: word data, byte x (RL13), byte y (RL14)	high
+func	0a41cc	lib_step2d_u16_x16y16	2D step lookup: word data, word x (R13), word y (R14)	high
+func	0a4232	lib_add_sat_s8	s8 a + s8 b, clamp -128..127	high
+func	0a4256	lib_add_u8_s8_sat_s8	u8 a + s8 b -> s8, clamp high to 127 (low cannot overflow)	high
+func	0a4270	lib_add_sat_s16	s16 a + s16 b, clamp 0x8000..0x7FFF (V flag)	high
+func	0a4280	lib_add_u16_s16_sat_s16	u16 a + s16 b -> s16, clamp high to 0x7FFF	high
+func	0a4290	lib_add_sat_s32	s32 (R13:R12) + s32 (R15:R14) -> R5:R4, clamp 0x80000000..0x7FFFFFFF	high
+func	0a42b0	lib_add_u8_s8_sat_u8	u8 a + s8 b -> u8, clamp 0..255	high
+func	0a42ce	lib_add_sat_u8	u8 a + u8 b, clamp 255	high
+func	0a42e6	lib_add_sat_u16	u16 a + u16 b, clamp 0xFFFF	high
+func	0a42f4	lib_add_u16_s16_sat_u16	u16 a + s16 b -> u16, clamp 0..0xFFFF	high
+func	0a4308	lib_add_sat_u32	u32 (R13:R12) + u32 (R15:R14) -> R5:R4, clamp 0xFFFFFFFF	high
+func	0a431c	lib_add3_sat_u16	u16 a + b + c, clamp 0xFFFF	high
+func	0a432e	lib_add3_sat_s16	s16 a + b + c, clamp 0x8000..0x7FFF (intermediate overflow tolerated)	high
+func	0a4352	lib_lerp_s16	s16 a + (b-a)*f/65536 (f=R14 u16), rounded; moves at least 1 LSB toward b when (b-a)*f != 0; PT1 step y=lerp(y,x,k)	high
+func	0a438a	lib_lerp_u16	u16 a + (b-a)*f/65536 (f=R14), rounded; at least 1 LSB toward b when (b-a)*f != 0; blend and PT1 step	high
+func	0a43c2	lib_avg_u16	(u16 a + u16 b + 1) >> 1 with 17-bit carry	high
+func	0a43d6	lib_pt1_hl32	PT1 with 32-bit state: state=R13:R12 (hi=s16 value, lo=fraction), x=R14, k=R15: state += (x-hi)*k; x==hi -> lo=0x8000; returns R5:R4	high
+func	0a4400	lib_div_s32_s16_rnd_sat	s32 (R13:R12) / s16 R14, rounded half away from zero, clamp to s16	high
+func	0a444a	lib_div_s16_u16_rnd_l	s16 a / u16 b (DIVLU), rounded half away from zero, clamp s16; b=0 -> 0x7FFF/0x8000	high
+func	0a449e	lib_div_s16_u16_rnd	s16 a / u16 b (DIVU), rounded half away from zero; b=0 -> 0x7FFF/0x8000	high
+func	0a44e6	lib_div_shl8_sat_u8	round(u16 a * 256 / u16 b) -> u8, clamp 255 (b=0 -> 255)	high
+func	0a4504	lib_div_shl16_rnd_sat	round(u16 a * 65536 / u16 b) -> u16, clamp 0xFFFF	high
+func	0a4528	lib_div_u32_u16_rnd_sat	round(u32 (R13:R12) / u16 R14) -> u16, clamp 0xFFFF	high
+func	0a4550	lib_muldiv_s16_u16_s16_rnd_sat	round(s16 a * u16 b / s16 c) -> s16 saturated; c=0 -> 0x7FFF/0x8000	high
+func	0a45be	lib_muldiv_u16_s16_u16_rnd_sat	round(u16 a * s16 b / u16 c) -> s16 saturated	high
+func	0a461a	lib_muldiv_u16_rnd_sat	round(u16 a * u16 b / u16 c) -> u16, clamp 0xFFFF	high
+func	0a4640	lib_muldiv_u16_u32_sat	floor(u16 a * u16 b / u32 c (R15:R14)) -> u16, clamp 0xFFFF; c=0 -> 0xFFFF	high
+func	0a46ce	lib_div_u32_u16_rnd_u32	round(u32 (R13:R12) / u16 R14) -> u32 R5:R4, clamp 0xFFFFFFFF	high
+func	0a4702	lib_muldiv_s16_s16_u16_rnd_sat	round(s16 a * s16 b / u16 c) -> s16 saturated; c=0 -> by sign	high
+func	0a4744	lib_limit_s16_signed	b>=0: min(a,b); b<0: max(a,b) (limit a by a bound whose sign says which side)	high
+func	0a4756	lib_clamp_s16	clamp s16 x(R12) to [lo R13, hi R14]; hi tested first	high
+func	0a476a	lib_clamp_u8	clamp u8 x to [lo, hi]; hi tested first	high
+func	0a478a	lib_clamp_u16	clamp u16 x to [lo, hi]; hi tested first	high
+func	0a479e	lib_ratelim_dn_u16	u16 max(target R12, prev R13 - step R14): limits falling rate only	high
+func	0a47b2	lib_ratelim_u16	u16 rate limiter: target R12 limited to prev R13 +/- step R14	high
+func	0a47d6	lib_ratelim_up_s16	s16 rate limiter, rising only: min(target, prev+step)	high
+func	0a47ec	lib_ratelim_dn_s16	s16 rate limiter, falling only: max(target, prev-step)	high
+func	0a4800	lib_ratelim_s16	s16 rate limiter: target R12 limited to prev R13 +/- step R14 (u16)	high
+func	0a4824	lib_min_u16	unsigned min(a,b)	high
+func	0a4830	lib_min_s16	signed min(a,b)	high
+func	0a483c	lib_max_u16	unsigned max(a,b)	high
+func	0a4848	lib_max_s16	signed max(a,b)	high
+func	0a4854	lib_mul_s8_u16_shr8_sat	s8 a * u16 b >> 8 toward zero -> s8 saturated	high
+func	0a4884	lib_mul_s8_u8_shr8	s8 a * u8 b >> 8 toward zero -> s8	high
+func	0a48a4	lib_mul_s8_u8_shr7_sat	s8 a * u8 b >> 7 toward zero -> s8 saturated (128 = x1.0)	high
+func	0a48dc	lib_muldiv_s16_trunc_sat	s16 a * s16 b / s16 c (DIVL, truncated toward zero), saturated by sign(a*b)	high
+func	0a48fa	lib_mul_q15_sat	s16 a * s16 b >> 15 toward zero (Q15), clamp 0x7FFF	high
+func	0a492e	lib_mul_q14_sat	s16 a * s16 b / 16384 toward zero (Q14), saturated	high
+func	0a4950	lib_mul_s16_shr8_sat	s16 a * s16 b >> 8 (arithmetic, floor), saturated	high
+func	0a4970	lib_mul_s16_u8_shr8	s16 a * u8 b >> 8 toward zero -> s16	high
+func	0a4996	lib_mul_s16_u8_shr7_sat	s16 a * u8 b >> 7 toward zero, saturated (128 = x1.0)	high
+func	0a49da	lib_mul_s16_u16_sat	s16 a * u16 b -> s16 saturated (no shift)	high
+func	0a4a12	lib_muldiv_s16_u16_u16_trunc_sat	s16 a * u16 b / u16 c toward zero, saturated	high
+func	0a4a42	lib_mul_s16_u16_shr16	s16 a * u16 b >> 16 toward zero (u16 b = 0..1 factor)	high
+func	0a4a5a	lib_mul_s16_u16_shr15_sat	s16 a * u16 b >> 15 toward zero, saturated (0x8000 = x1.0)	high
+func	0a4a96	lib_mul_s16_u16_s32	s16 a * u16 b -> s32 R5:R4	high
+func	0a4abc	lib_mul_u8_u16_shr8_sat	u8 a * u16 b >> 8 -> u8, clamp 255	high
+func	0a4ad0	lib_mul_u8_shr8	u8 a * u8 b >> 8 -> u8 (truncated)	high
+func	0a4ae0	lib_mul_u8_shr7_sat	u8 a * u8 b >> 7 -> u8, clamp 255 (128 = x1.0)	high
+func	0a4afa	lib_mul_u16_shr16_dup	u16 a * u16 b >> 16 (duplicate of 0a4b74)	high
+func	0a4b02	lib_mul_u16_shr8_sat	u16 a * u16 b >> 8, clamp 0xFFFF	high
+func	0a4b1a	lib_mul_u16_u8_shr8	u16 a * u8 b >> 8 -> u16 (bits 8..23, no clamp)	high
+func	0a4b2a	lib_mul_u16_u8_shr7_sat	u16 a * u8 b >> 7, clamp 0xFFFF (128 = x1.0)	high
+func	0a4b48	lib_mul_u16_shr16n	u16 a * u16 b >> (16 + n), n=R14	high
+func	0a4b52	lib_mul_u16_shrn_sat	u16 a * u16 b >> n (n=R14 word), clamp 0xFFFF	high
+func	0a4b74	lib_mul_u16_shr16	u16 a * u16 b >> 16 (u16 b = 0..1 factor)	high
+func	0a4b7c	lib_mul_u16_shr15_sat	u16 a * u16 b >> 15, clamp 0xFFFF (0x8000 = x1.0)	high
+func	0a4b96	lib_mul_u32_u16_sat	u32 (R13:R12) * u16 R14 -> u32 R5:R4, clamp 0xFFFFFFFF	high
+func	0a4bba	lib_blend_u8_q5	u8 b + (u8 a - b) * s8 c / 32 toward zero, clamp 0..255 (c=32 -> a)	high
+func	0a4bfa	lib_mul_sat_u16	u16 a * u16 b, clamp 0xFFFF	high
+func	0a4c0a	lib_argmax_u16	index of the largest u16 in array R12[count RL13]; ties -> last index	high
+func	0a4c2a	lib_shl2_sat_s16	s16 x << 2, saturated	high
+func	0a4c48	lib_shl3_sat_s16	s16 x << 3, saturated	high
+func	0a4c66	lib_s32_to_s16_sat	s32 (R13:R12) -> s16 saturated	high
+func	0a4c7a	lib_s16_shr2_to_u8_sat	s16 x >> 2 -> u8, clamp 0..255 (x<0 -> 0)	high
+func	0a4c94	lib_u16_to_u8_sat	u16 -> u8, clamp 255	high
+func	0a4ca2	lib_s16_max0	s16 x < 0 -> 0, else x	high
+func	0a4cae	lib_u32_to_u16_sat	u32 (R13:R12) -> u16, clamp 0xFFFF	high
+func	0a4cbc	lib_shr_s32	s32 (R13:R12) >> (n & 15) arithmetic -> R5:R4	high
+func	0a4cd2	lib_shr_u32_to_u16_sat	u32 (R13:R12) >> (n & 15) -> u16, clamp 0xFFFF	high
+func	0a4cf8	lib_shr_u32	u32 (R13:R12) >> (n & 15) logical -> R5:R4	high
+func	0a4d0e	lib_s16_to_s8_sat	s16 -> s8, clamp -128..127	high
+func	0a4d24	lib_abs_s16	abs(s16) (0x8000 stays 0x8000)	high
+func	0a4d2e	lib_mul_u16_shrn_sat_b	u16 a * u16 b >> n (n=RL14), clamp 0xFFFF; fast path when product < 65536	high
+func	0a4d58	lib_mul_s16_u16_shrn_sat	s16 a * u16 b >> n (n=RL14) toward zero, saturated	high
+func	0a4db0	lib_shl6_sat_s16	s16 x << 6, saturated	high
+func	0a4dc6	lib_s32_to_u16_sat	s32 (R13:R12) -> u16: hi=0 -> lo, hi>0 -> 0xFFFF, hi<0 -> 0	high
+func	0a4dd4	lib_shl_sat_u16	u16 x << n (n=RL13), clamp 0xFFFF	high
+func	0a4dec	lib_sub_s8_u8_sat_s8	s8 a - u8 b -> s8, clamp low -128	high
+func	0a4e06	lib_sub_u8_sat_s8	u8 a - u8 b -> s8, clamp -128..127	high
+func	0a4e2a	lib_sub_sat_s16	s16 a - s16 b, clamp 0x8000..0x7FFF	high
+func	0a4e3a	lib_sub_s16_u16_sat_s16	s16 a - u16 b -> s16, clamp low 0x8000	high
+func	0a4e4a	lib_sub_u16_s16_sat_s16	u16 a - s16 b -> s16, clamp high 0x7FFF	high
+func	0a4e66	lib_sub_u16_sat_s16	u16 a - u16 b -> s16, clamp 0x8000..0x7FFF	high
+func	0a4e82	lib_absdiff_u8	abs(u8 a - u8 b) -> u8	high
+func	0a4e94	lib_sub_sat_u8	u8 a - u8 b, clamp 0	high
+func	0a4ea8	lib_absdiff_u16	abs(u16 a - u16 b)	high
+func	0a4eb2	lib_sub_sat_u16	u16 a - u16 b, clamp 0	high
+func	0a4ebe	lib_absdiff_s16	abs(s16 a - s16 b) as u16	high
+func	0a4ec8	lib_sub_sat_u32	u32 (R13:R12) - u32 (R15:R14) -> R5:R4, clamp 0	high
+func	0a4eda	lib_sub_u16_s16_sat_u16	u16 a - s16 b -> u16, clamp 0..0xFFFF	high
+func	0a4ef6	lib_sub_sat_s32	s32 (R13:R12) - s32 (R15:R14) -> R5:R4, saturated	high
+func	0ae07a	lib_bitset_u32	u32 (R13:R12) with bit n (R14, 0..31) set -> R5:R4	high
+ram	0cc45	v_lib_axis_a_idx	split-axis A index (byte), written by 0a3002/0a30b6/0a33a8/0a3420	high
+ram	0cc46	v_lib_axis_b_idx	split-axis B index (byte)	high
+ram	0cc47	v_lib_axis_b_cnt	split-axis B point count = 2D row length (byte)	high
+ram	0e780	v_lib_axis_a_frac	split-axis A fraction 0..65535 (word)	high
+ram	0e782	v_lib_axis_b_frac	split-axis B fraction 0..65535 (word)	high
+ram	0c81c	v_flt_active_count	number of entries with status bit 0x02	high

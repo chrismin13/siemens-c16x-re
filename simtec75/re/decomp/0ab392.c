@@ -1,0 +1,66 @@
+// fuel_start_adapt_reset @ 0ab392  (102 bytes)
+
+/* clears start adaptation counters/flags */
+
+void fuel_start_adapt_reset(void)
+
+{
+  DAT_00c1ce = 0;
+  DAT_00c1cd = 0;
+  DAT_00c1cf = 0;
+  DAT_00c1d0 = 0;
+  DAT_00c1d1 = 0;
+  v_start_rpm_rise = 0;
+  v_start_rpm_seg = 0;
+  v_mon_faults_b = v_mon_faults_b & 0x87f;
+  DAT_00c1cb = 0;
+  DAT_00c1d2 = 0;
+  DAT_00c1d3 = 0;
+  DAT_00c1d4 = 0;
+  DAT_00fd24 = DAT_00fd24 & 0xf000;
+  DAT_00c1d5 = 0;
+  DAT_00c1da = 0;
+  DAT_00c1db = 0;
+  DAT_00c1dc = 0;
+  return;
+}
+
+
+/* ---- disassembly ----
+0ab392  bclr 0xfd22.0xa
+0ab394  bclr 0xfd22.0xd
+0ab396  bclr 0xfd22.0x9
+0ab398  bclr 0xfd22.0xc
+0ab39a  bclr 0xfd22.0xe
+0ab39c  movb 0xc1ce,0xff1c
+0ab3a0  bclr 0xfd22.0xf
+0ab3a2  bclr 0xfd24.0x0
+0ab3a4  movb 0xc1cd,0xff1c
+0ab3a8  bclr 0xfd24.0x1
+0ab3aa  bclr 0xfd24.0x2
+0ab3ac  movb 0xc1cf,0xff1c
+0ab3b0  bclr 0xfd24.0x3
+0ab3b2  movb 0xc1d0,0xff1c
+0ab3b6  movb 0xc1d1,0xff1c
+0ab3ba  mov 0xcc76,0xff1c
+0ab3be  mov 0xcc78,0xff1c
+0ab3c2  bclr 0xfd24.0x7
+0ab3c4  bclr 0xfd24.0x8
+0ab3c6  bclr 0xfd24.0x9
+0ab3c8  bclr 0xfd24.0xa
+0ab3ca  bclr 0xfd24.0xb
+0ab3cc  bclr 0xfd22.0x7
+0ab3ce  bclr 0xfd22.0x8
+0ab3d0  movb 0xc1cb,0xff1c
+0ab3d4  movb 0xc1d2,0xff1c
+0ab3d8  movb 0xc1d3,0xff1c
+0ab3dc  movb 0xc1d4,0xff1c
+0ab3e0  bclr 0xfd24.0x4
+0ab3e2  bclr 0xfd24.0x5
+0ab3e4  bclr 0xfd24.0x6
+0ab3e6  movb 0xc1d5,0xff1c
+0ab3ea  movb 0xc1da,0xff1c
+0ab3ee  movb 0xc1db,0xff1c
+0ab3f2  movb 0xc1dc,0xff1c
+0ab3f6  ret
+*/

@@ -1,0 +1,70 @@
+# kind addr name comment confidence file: rows that are not proven yet (2026-12-24)
+func	0942c8	crk_capture_init	crank/cam capture HW init (on sync start, from 097fb8): CC15 capture falling edge on T1 + PEC7 (CC15 -> buffer 0xF758, PECC7=0x212), CC13/CC14 capture any edge (T1) = cam phase inputs, CC24 compare (T7), T5CON=0xA003 (CAPREL), T6CON=0x85, T0/T7 counter mode, TRAP #0x60; clears sync flags fd8c/fd8e, CD44..CD47, F752	med	02_sys.tsv
+func	094396	crk_capture_stop	stop crank/cam capture: CC24/CC13/CC14/CC15/T5/T6 int off, T0/T1?/T5/T6/T7 run bits cleared, fd8c.3 set (sync lost), tooth periods F744/F788 = 0xFFFF (rpm 0)	med	02_sys.tsv
+func	097fb8	crk_sync_mgr	10 ms (task 0x22) and per segment (task 0x29): voltage eval, then state machine F3BE 0..5 on KL15 (fd8a.11), sync flags fd8c.3/.4/.5 and ce0c: (re)initialises crank capture, ignition and injection HW on sync, switches them off on loss (TRAP 0x68/0x69), 0dfxxx state hooks	med	02_sys.tsv
+func	09cb34	crk_ang_sync_start	crank angle state (TRAP 0x60 entry): start sync search; alternative path when F752 != 0 (not used, F752 = 0)	med	03_099.tsv
+func	09cb6e	crk_ang_reinit	crank angle state: re-arm T7 = 0x1000, CC24 = 0x1001 (interrupt on next tooth), CC13 int level	med	03_099.tsv
+func	09cb96	crk_ang_first_tooth	crank angle state: first tooth seen: FD90.0, FD8E.12, starts T5 (stall watchdog), R9 = CC15 time	med	03_099.tsv
+func	09cbac	crk_ang_second_tooth	crank angle state: first tooth period (22..6250 T1 ticks = 0.12..33 ms), FD8C.6 engine turning, raises events 8 and 9 once; > 6250 ticks = stall	med	03_099.tsv
+func	09cc7c	crk_ang_count_teeth	crank angle state: per tooth ratio = period*256/predicted (pred = p1^2/p2); 0.5..2.0 normal tooth (counts 7 teeth, cd47), 2.2..5.5 = gap (resync, error 0x4040/0xC0C0/0x8080 in F750); FD8E.8 slow (<500 rpm: period > 375 ticks)	med	03_099.tsv
+func	09d3c8	crk_ang_cam_sync	crank angle state (TRAP 0x60 entry when FD8E.2): sync taken from the cam-only quick start (FD8C.8 phase bit) instead of the gap	med	03_099.tsv
+func	09d65a	crk_ang_pregap_56	angle action at teeth 56/116: tooth period (PEC buffer) -> T6 = 1.5 x period (gap tooth emulation)	med	03_099.tsv
+func	09d6fc	crk_ang_gap_58	angle action at teeth 58/118 (last tooth before the gap): stop T0/T7/CC15 capture, T6/CAPREL emulate the 2 missing teeth; slow-crank period extrapolation into the PEC buffer	med	03_099.tsv
+func	09d7c2	crk_ang_postgap_60	angle action at tooth 60: re-enable CC15 capture and T0/T7 counting after the gap	med	03_099.tsv
+func	09d812	crk_ang_gap_check	angle action at teeth 1/61 (first tooth after the gap): checks gap timing (tooth gap >= 2 x period), else loss of sync (F750 error code, stop all, F744 = 0xFFFF)	med	03_099.tsv
+func	09da32	crk_ang_ign_trigger	angle action at teeth 22/52/82/112: per-cylinder table 0x936BA/0x936BE -> 0xCD34, triggers the CC31 software interrupt (ign_isr_cc31_kick: dwell start planning) (names swapped 2026-12-19, see notes/19_inj_ign_outputs.md)	med	03_099.tsv
+func	09db0a	crk_isr_t6	ISR T6 (crank bank): virtual tooth generator: in the 60-2 gap or in cam-only mode T6 (reloaded with 1.5 x tooth period / CAPREL) inserts missing teeth into T7/T0 and CC15; counts inserted/extra teeth 0xCD48/0xCD49; too many -> stall (F744 = 0xFFFF)	med	03_099.tsv
+func	09ddc0	crk_isr_tooth	ISR CC15 (P2.15 crank, falling edge, T1): resets the PEC7 tooth timestamp ring (0xF758, PECC7 = 0x212 = 18 transfers) and saves the last two stamps 0xF778/7A -> 0xF754/56	med	03_099.tsv
+func	0aa30a	cam_hold_adapt_init	per cam phaser (0xD676 = 0xD40C intake / 0xD540 exhaust): hold-duty adaptation table pointer +0xA6 = 0xCF96 / 0xCFB6, 16 words = 0x8000 (neutral)	med	25_vvt.tsv
+func	0aa346	cam_hold_adapt_ptr	per cam phaser: set hold-duty adaptation table pointer +0xA6 = 0xCF96 (intake) / 0xCFB6 (exhaust)	med	25_vvt.tsv
+func	0aa368	cam_hold_adapt_learn	per cam phaser, in state 0xD3EA == 2: bin = axis cal 0x74222 over the solenoid temperature 0xC1E1; adds the measured correction (+0x9A, +0xB2) once to table[bin], clamp cal 0x5E6..0x5E4; cam_pwm_output adds table[bin] - 0x8000 to the solenoid duty	med	25_vvt.tsv
+func	0ab43a	cam_sol_temp_init	cam solenoid temperature estimate 0xC1E1 (raw-40 degC) = map 0x90AA0(oil temperature 0xCB19, coolant 0xCB55)	med	25_vvt.tsv
+func	0ab450	cam_sol_temp_task	as 0ab43a (1 s); 0xFD24.12 = the adaptation bin (axis cal 0x74222) changed	med	05_0aa.tsv
+func	0b2fb4	cam_sync_check_trigger	FD8C.15 = id 2 ok and id 1 failed; then cam_sync_lost_check	med	06_0b2.tsv
+func	0b3008	crk_fault_heal_timer_start	10 ms timer 0x17 (0xF61C) = 250 (2.5 s)	med	06_0b2.tsv
+func	0b3012	crk_fault_heal_timer_stop	0xF61C = 0	med	06_0b2.tsv
+func	0b304a	crk_fault_heal_check	task 0x38: heals P0335 (id 1) if its stored symptom is 2..5	med	06_0b2.tsv
+func	0b3082	crk_cam_monitor	task 0x36 (crank-sync): crank sensor monitor, then (from 2nd call) intake cam monitor, summary, 0x0D4FC8	med	06_0b2.tsv
+func	0b309e	cam_ex_monitor_task	task 0x37 (crank-sync): exhaust cam monitor + summary	med	06_0b2.tsv
+func	0b3198	cam_in_monitor	P0340 (id 2): intake cam edge position 0xCD3F vs window cal 0x100/0x101 +/- 0xFB/0xFD	med	25_vvt.tsv
+func	0b32d2	cam_ex_monitor	P0365 (id 3): exhaust cam edge position 0xCD42 vs window cal 0xF0/0xF1 +/- 0xEB/0xED	med	25_vvt.tsv
+func	0b336c	cam_fault_summary	FD3C.1/.4 = cam fault (id 2 or 3 active); on change sets FD44.7	med	25_vvt.tsv
+func	0bf624	cam_diag_100ms_clr	100 ms clear of transient cam fault scratch flags D4F7/D4F8 and D62B/D62C	med	25_vvt.tsv
+func	0bfa34	cam_edge_jitter_det	detect alternating cam-edge oscillation/jitter per bank -> struct+0xF2 (D4FE/D632)	med	25_vvt.tsv
+ram	0c1e1	v_cam_sol_temp	estimated cam solenoid temperature (raw-40 degC, map 0x90AA0 of oil and coolant; sets the PWM scale with the battery voltage)	med	05_0aa.tsv
+ram	0c1e2	v_cam_sol_temp_bin	last solenoid temperature bin (axis cal 0x74222)	med	05_0aa.tsv
+ram	0c92f	v_cyl_cut_count	cut count nibble of the active step (8 = all / fuel cut). In the Z16XER cals it is the index of the step's mask in table 0x7194A, not a bit count; read by the cat temperature model, fuel_cyl_disable_mask and ign_coil_diag	med	07_0b7.tsv
+ram	0c948	v_cam_in_diag_cnt0	intake cam tracking fault occurrence counter (NVM/reset by 0bf678)	med	08_0be.tsv
+ram	0c949	v_cam_in_diag_cnt1	intake cam diag counter 1 (reset by 0bf678)	med	08_0be.tsv
+ram	0c94a	v_cam_in_diag_cnt2	intake cam diag counter 2 (reset by 0bf678)	med	08_0be.tsv
+ram	0c94b	v_cam_ex_diag_cnt0	exhaust cam tracking fault occurrence counter (reset by 0bf6a0)	med	08_0be.tsv
+ram	0c94c	v_cam_ex_diag_cnt1	exhaust cam diag counter 1 (reset by 0bf6a0)	med	08_0be.tsv
+ram	0c94d	v_cam_ex_diag_cnt2	exhaust cam diag counter 2 (reset by 0bf6a0)	med	08_0be.tsv
+ram	0cbb6	v_cyl_cut_n	cylinders to cut	med	11_tq.tsv
+ram	0cd43	v_seg_cyl_isr	crank ISR segment counter, advanced through next-cylinder table 0x93552	med	02_sys.tsv
+ram	0cd46	v_crk_tooth_no	tooth counter during sync search (0..119)	med	03_099.tsv
+ram	0cd47	v_crk_teeth_req	normal teeth needed before the gap is accepted (program byte 0x9370F - 1 = 7)	med	03_099.tsv
+ram	0cd48	v_crk_teeth_inserted	teeth inserted by the T6 virtual tooth generator (missing-tooth errors)	med	03_099.tsv
+ram	0cd4b	v_cam_edge_cnt	plausible cam edges counted in the cam-only quick start (sync at > 3-4)	med	03_099.tsv
+ram	0cf96	v_cam_in_hold_adapt	16 words: intake cam hold-duty adaptation per solenoid temperature bin (0x8000 neutral; stored at power-down)	med	04_0a5.tsv
+ram	0cfb6	v_cam_ex_hold_adapt	16 words: exhaust cam hold-duty adaptation per solenoid temperature bin (0x8000 neutral; stored at power-down)	med	04_0a5.tsv
+ram	0d416	v_cam_in_diag_word	intake cam struct +0x0A word cleared by cam_in_diag_adapt_reset (0bf678; DPID 37 b3-4)	med	34_sys_io_dpid.tsv
+ram	0d4dc	v_cam_in_learn_state	intake cam end-stop learn state 0..5 (0beaf2; DPID 36 b5)	med	34_sys_io_dpid.tsv
+ram	0d4ec	v_cam_in_learn_a	intake cam end-stop learn/adapt byte (0beaf2; DPID 36 b1)	med	34_sys_io_dpid.tsv
+ram	0d4ed	v_cam_in_learn_b	intake cam end-stop learn/adapt byte (0beaf2; DPID 36 b2)	med	34_sys_io_dpid.tsv
+ram	0d54a	v_cam_ex_diag_word	exhaust cam struct +0x0A word cleared by cam_ex_diag_adapt_reset (0bf6a0; DPID 37 b5-6)	med	34_sys_io_dpid.tsv
+ram	0d610	v_cam_ex_learn_state	exhaust cam end-stop learn state 0..5 (0beaf2; DPID 36 b6)	med	34_sys_io_dpid.tsv
+ram	0d620	v_cam_ex_learn_a	exhaust cam end-stop learn/adapt byte (0beaf2; DPID 36 b3)	med	34_sys_io_dpid.tsv
+ram	0d621	v_cam_ex_learn_b	exhaust cam end-stop learn/adapt byte (0beaf2; DPID 36 b4)	med	34_sys_io_dpid.tsv
+ram	0e000	v_seg_cyl	current segment cylinder index 0..3 (crank ISR copies 0xCD43 here at each segment; scheduler rotates it every 10 ms while no crank signal, fd8c.6=0, and calls 0a9850)	med	02_sys.tsv
+ram	0e458	v_exh_temp	modeled exhaust gas temperature (likely 1/16 C/bit from map ranges 360..1010 C), PT1-filtered by 0ce92a	med	26_temps_losses.tsv
+ram	0e666	v_cyl_cut_eff	requested cylinder efficiency for cut-off	med	11_tq.tsv
+ram	0f3be	v_crk_sync_state	crk_sync_mgr state 0..5	med	02_sys.tsv
+ram	0f74e	v_crk_stall_t0	tooth counter snapshot for the stall watchdog	med	03_099.tsv
+ram	0f750	v_crk_sync_err	last sync-loss reason: 0x8080 tooth < 22 ticks (noise), 0xC0C0 gap ratio in 2.0..2.2, 0x4040 tooth ratio out of range, or gap-check code	med	03_099.tsv
+ram	0f754	v_tooth_stamp_prev	T1 stamp of the tooth before the last (F754) and of the last tooth (F756)	med	03_099.tsv
+ram	0f758	v_tooth_stamp_ring	PEC7 ring of CC15 tooth time stamps (18 words up to 0xF77B, pointer 0xFCFE)	med	03_099.tsv
+ram	0f77e	v_cam_tooth_period	tooth period derived from cam edges in the cam-only quick start (CAPREL/T6 reload)	med	03_099.tsv
+ram	0f78a	v_crk_cam_phase_ref	expected cam level pattern at the last two gaps (3, or 0 when FD8E.7)	med	03_099.tsv
+ram	0fd8c	v_crk_flags	Crank and cam flags: bit0 ignition off, bit1 half-rate toggle of the PWM interrupt, bit2 lambda heater order, bit3 no sync or capture stopped, bit4/5 sync stages, bit6 crank is turning, bit7 intake cam edge seen since the last check, bit8 last intake cam level; unknown: what bits 9 and 10 mean exactly (0x9 is used by the injection interrupt 09f37a, 0xA by the crank sensor check 0b30b8), tracing crk_ang_count_teeth would settle it	med	41_cam_io_leftovers.tsv
+ram	0fd8e	v_crk_flags2	bit2 cam-only sync mode, bit4 T5 stamp valid, bit5 exhaust cam edge, bit6 exhaust cam level, bit7 cam polarity (F78A = 0), bit8 slow cranking (< 250..500 rpm, CAPREL path), bits 9-11 gap emulation, bit12 first tooth, bit13 first segment after sync, bit14/15 T6 states	med	03_099.tsv

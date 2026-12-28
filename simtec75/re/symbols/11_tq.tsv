@@ -1,0 +1,88 @@
+kind	addr	name	comment	confidence
+func	0cff9a	tq_max_calc	max torque: 0xE4D0 = map 0x92268(rpm/32 0xCADA, max air charge 0xE0A8); 0xE4CE = *cal 0x7080C (x1.10); 0xE4CC = 0xE4CE + loss 0xE648; 0xE4D4 = 0xE4D0*cal 0x7080A + 0xE648; 0xE4D2 incl. efficiency 0xE56E	high
+func	0d0814	tq_pedal_demand	driver demand 0xE4BE (0..32768) from pedal 0xCB35 and filtered rpm 0xE4C6/0xE4C8: lerp(standstill map, moving map, 0xE4C4) per normal/Sport, then lerp(normal, Sport, 0xE4CA); maps by 0xCBBA; single map 0x92214 when 0xFD34.8; runs every 20 ms (alternate calls of task 0x81); rpm inputs are PT1 copies with k 255/256	high
+func	0d0a98	tq_antistall_floor	part-load min torque 0xE4D6 (bottom of pedal range): floor = max(|loss 0xE648|*k/4096 + idle I 0xD3B8 (+Easytronic creep 0xE622), loss+min-combustion 0xE4D8); k = map 0x92274(rpm/idle 0xE172), PT1 cal 0x7012B (3/256 per 40 ms, tau 3.4 s) used only in part load for 0.6<=ratio<=3.0 (cal 0x70696/0x70694), raw otherwise; every 4th 10 ms pass once run-up latch 0xFD6C.0 is set and not idle; = loss in fuel cut	high
+func	0d0bde	tq_target_from_demand	torque target 0xE4E6 = 0xE4D6 + (0xE4CC-0xE4D6)*0xE5EE/32768 (net torque, 20 ms); 0xE4EA = min(target, 0xE4D4); 0xE4E8 = max(0xE4D6-loss, 0) only when drivetrain not engaged (0xFD40.13 clear), else 0 (min request in the coordinator)	high
+func	0d0ca4	sys_stub_0d0ca4	empty (rets), slot 6 of 0d544c	high
+func	0d13b6	tq_coordinator	torque coordinator (task 0x83, 10 ms): ign path 0xE578 = min(prelimit 0xE51C, max(MSR/TCU min 0xE65A/0xE638, max(neutral floor 0xE4E8, min(rev limiter 0xE19E, 0xE500, gear limit 0xE5EA, 0xE502, ign request 0xE590, ESP 0xE618, TCU 0xE634)))); air path 0xE576 = min(prelimit 0xE51E, max(MSR/TCU min 0xE65C/0xE63A, 0xE4E8, min(same static limits, ESP 0xE61A, TCU 0xE636, reserve request 0xCFFC))); 0xFD6E.15 = min request dominates	high
+func	0d1538	tq_loadchange_damping	tip-in/tip-out 3-zone ramp filter 0xE4E6 -> 0xE58A; zones from 1D maps 0x9241C/24/2C/34 (rpm); passes from 2D maps (rpm, gear) per zone, normal/Sport, idle-state one-zone maps 0x923F8/0x923D4; tip-in pedal factor; step scaled by rate 0x92444 and gap 0x9244C factors; 0xE588 = 0xE58A + abs(loss) (indicated)	high
+func	0d3108	tq_fan_load	radiator fan load torque 0xE632 = step map 0x92554(fan stage 0xC805) - 0x8000: 0 / -124 / -278 (stage 0 / 1 / 2+), rate limit cal 0x705F6 = 160 per 100 ms; 0 with the engine stopped	high
+func	0d3c70	tq_cyl_cut_eff	current and previous enabled counts (0xFDDE bits 0..3) / 8 -> 0xE67A, 0xE670 forced to unity until first full pair (0xFD74.5)	high
+func	0d4cf0	sys_cal_id_check	compares cal bytes 0x70008..0x7000D with program 0x90056..0x9005B; mismatch sets 0xCE0C.0	high
+func	0d4dda	sys_task_stub_0d4dda	empty task (rets), task table 0x92DDC	high
+func	0d4ddc	sys_task_stub_0d4ddc	empty task (rets), task table 0x92F30	high
+func	0d4dde	sys_task_stub_0d4dde	empty task (rets), task table 0x92E58	high
+func	0d4de0	sys_task_stub_0d4de0	empty task (rets), task table 0x92F38	high
+func	0d4dea	sys_stub_0d4dea	empty (rets), called from 0b5eae	high
+func	0d4e32	fuel_pump_on	FUEL PUMP ON: clears the off-request bit 0 of 0xCBD2; with none left 0xFDE8.14 = 1 and P7.6 high (pump relay, the pin and bit P0230 0da6cc tests)	high
+func	0d4e5c	fuel_pump_prime_end_cb	1 s soft timer 5 (0xF674) callback = end of the key-on prime: pump off when the engine is stopped. Extends the prime 1 s at a time (0xCBD3 left, 0xCBD5 lifetime count < cal 0x70344) only with fuel level >= cal 0x705D4 and (0xFD6C.15 or blank boot byte 0x3D00)	high
+func	0d4ecc	fuel_pump_off	FUEL PUMP OFF: sets the off-request bit 0 of 0xCBD2, 0xFDE8.14 = 0, P7.6 low. Also 100 ms soft timer 11 (0xF63A) callback: 0.2 s after the last crank pulse with no sync	high
+ram	0e4be	v_pedal_demand	driver demand from pedal maps, 0..32768 = 0..100 % (map value/2)	high
+ram	0e4c0	v_pedal_demand_normal	normal-map demand = lerp(standstill, moving, 0xE4C4)	high
+ram	0e4c2	v_pedal_demand_sport	Sport-map demand = lerp(standstill, moving, 0xE4C4)	high
+ram	0e4c4	v_standstill_blend	0 = standstill maps, 65535 = moving maps; -3277/pass below cal 0x7045E km/h, +328/pass above cal 0x7045D	high
+ram	0e4c6	v_rpm_f_pedal_a	rpm PT1 for the standstill pedal map (k = cal 0x701B8 or 0x701B7 <<8; all 255 = almost unfiltered)	high
+ram	0e4c8	v_rpm_f_pedal_b	rpm PT1 for the moving pedal map (k = cal 0x701B8 or 0x701B9 <<8)	high
+ram	0e4ca	v_sport_blend	Sport map blend 0..65535 (+10484/pass while 0xFD32.14, -328/pass otherwise, 0 when 0xFDA4.9/10/11)	high
+ram	0e4cc	v_tq_max	maximum brake torque = 0xE4CE + loss 0xE648	high
+ram	0e4ce	v_tq_max_ind	max indicated torque = 0xE4D0 * 1.10 (cal 0x7080C)	high
+ram	0e4d0	v_tq_max_base	map 0x92268(rpm, max air charge 0xE0A8)	high
+ram	0e4d6	v_tq_min	min torque of the pedal range: anti-stall floor 0xE4E2 / 0xE4F4 before run-up / loss 0xE646 in overrun and fuel cut	high
+ram	0e4da	v_antistall_k_sel	selected anti-stall factor (filtered 0xE4DC or direct 0xE4DE), 4096 = 1.0	high
+ram	0e4dc	v_antistall_k_f	PT1-filtered anti-stall factor (cal 0x7012B<<8)	high
+ram	0e4de	v_antistall_k	anti-stall factor = map 0x92274(0xE172) - 0x8000, >= -4096	high
+ram	0e4e0	v_antistall_tq	0xE622 + (0xE622-0xE648)*0xE4DA/4096 + 0xD3B8	high
+ram	0e4e2	v_tq_floor	max(0xE4E0, 0xE4E4)	high
+ram	0e4e6	v_tq_target	torque target before load-change damping	high
+ram	0cb78	v_antistall_div	pass divider for 0d0a98 (runs every 4th pass after run-up)	high
+ram	0cb8d	v_pedal_delta	(pedal - previous pedal + 255)/2	high
+ram	0cb8f	v_damp_passes	ramp passes N for the current zone	high
+ram	0cb90	v_damp_rate_fac	rate factor map 0x92444(0xE59C)	high
+ram	0cb91	v_damp_gap_fac	gap factor map 0x9244C(0xE59A)	high
+ram	0e588	v_tq_ind_req	indicated torque request = 0xE58A + abs(0xE646), >= 0	high
+ram	0e58a	v_tq_damped	load-change damped torque request	high
+ram	0e598	v_tq_target_avg	(target + previous target)/2	high
+ram	0e59a	v_tq_damp_gap	0xE598 - damped	high
+ram	0e59c	v_tq_target_rate	leaky integrator of target changes (x cal 0x703E0/256 per pass)	high
+ram	0e59e	v_tq_damp_step	step before the rate/gap factors	high
+ram	0e5a0	v_damp_dir	0 bypass, 1 tip-in, 2 tip-out (no reader)	high
+ram	0e5a2	v_damp_zone	zone 1..3 (no reader)	high
+ram	0e5ac	v_damp_deadband	map 0x9243C - 0x8000 (0 in this cal)	high
+ram	0e5ae	v_damp_tipin_z1	tip-in zone 1/2 boundary (map 0x9241C) -192..-800	high
+ram	0e5b0	v_damp_tipin_z2	tip-in zone 2/3 boundary (map 0x92424) +256..+768	high
+ram	0e5b2	v_damp_tipout_z1	tip-out zone 1/2 boundary (map 0x9242C) -1120..-1280	high
+ram	0e5b4	v_damp_tipout_z2	tip-out zone 2/3 boundary (map 0x92434) +320..+640	high
+ram	0e5b8	v_tq_target_prev	previous target	high
+ram	0e5ba	v_tq_damped_prev	previous damped	high
+ram	0e5bc	v_tq_target_avg_prev	previous 0xE598	high
+ram	0e5ec	v_demand_maxsel	max(cruise, pedal) demand before the 0x8000 cap	high
+ram	0e5ee	v_demand_final	driver demand after cruise max-select, <= 0x8000	high
+ram	0e67e	v_config_word	coding word (DID 0x2E)	high
+ram	0e694	v_speed_x128	vehicle speed *128	high
+map	922ac	m_tq_from_air_b	same data as 0x92268 (actual torque model)	high
+map	9243c	m_damp_deadband	deadband (0)	high
+map	922d0	m_damp_gear_fac	gear factor x/32 when 0xFD74.10 (all 32 = 1.0)	high
+map	922b8	m_tq_standstill_addon	setting-off air reserve E596 (rpm/32, requested indicated torque 0xE588 on its own axis 0x74802), offset 0x8000. Stock is full (10-19 Nm) from 10 Nm on, so while holding revs in neutral it grows as revs fall, raises the load and swings the exhaust cam from 5 to 36 deg, which costs up to 8 Nm on petrol that CFF2 does not show: revs slide from 2000 to 1400 unless the pedal map rises faster (measured 2026-12-23). v5: no reserve below 36 Nm from 1216 rpm up	high
+cal	705a8	c_pedal_standstill_step	3277/pass (20 ms) toward standstill = 0.4 s; also the fade-in of reserve 0xE596; custom v5: 1311 (1 s); custom v7: 720 (1.8 s) = as fast as the stock spark hand-over 0x70594. With the limits at 11/13 km/h the stock 0.4 s gives an unasked 25 Nm for a moment when slowing down in 2nd (v6_study/slowing.py)	high
+cal	705ac	c_sport_blend_up	10484/pass	high
+cal	705ae	c_sport_blend_down	328/pass	high
+cal	70694	c_antistall_filt_ratio_hi	24576 = 3.0 (filter used up to this ratio)	high
+cal	7080c	c_tq_max_fac	36045 = 1.10	high
+cal	704dc	c_damp_disable	0 (non-zero bypasses load-change damping)	high
+ram	0e632	v_tq_fan_load	radiator fan load torque (1/32 Nm, negative = drag)	high
+map	92540	m_cat_heat_odo_factor	catalyst-heating factor vs ODOMETER (x = 32 km): SA58300A 0 up to 4992 km, 92/256 at 24992, 181 at 49984, 255 from 75008 km. NOT air mass. See notes/17	high
+ram	0e57e	v_tq_ign_lim_a	min(static max limits 0xE19E/0xE500/0xE5EA/0xE502, spark-path request 0xE590)	high
+ram	0e582	v_tq_ign_lim_b	min(0xE57E, ESP 0xE618, TCU 0xE634)	high
+ram	0e586	v_tq_ign_lim_floor	max(0xE582, neutral floor 0xE4E8)	high
+ram	0e584	v_tq_ign_minreq	max(MSR 0xE65A, TCU min 0xE638) (external torque-increase requests)	high
+ram	0e57c	v_tq_ign_coord	0xE584 when it exceeds 0xE586 (0xFD6E.15) else 0xE586	high
+ram	0e580	v_tq_air_lim	min(static max limits, ESP 0xE61A, TCU 0xE636, reserve-raised air request 0xCFFC)	high
+ram	0e57a	v_tq_air_coord	max(MSR 0xE65C, TCU min 0xE63A, neutral floor 0xE4E8, 0xE580)	high
+ram	0e506	v_tq_spark_req_lim	min(0xE578, 0xE516)	high
+ram	0e50e	v_tq_spark_req_corr	0xE506 + idle D torque 0xD3B6 + anti-jerk 0xE5FA, >= 0	high
+ram	0e512	v_tq_spark_req_sel	0xE50E when 0xFD6E.1 (always with cal 0x704D3=1) else 0xE510	high
+ram	0e516	v_tq_act_minus_catret	actual 0xE55E - cat-heating spark retard torque 0xE61E	high
+ram	0e51a	v_tq_air_req_eff	0xE518/2 / efficiency 0xE570	high
+ram	0e556	v_tq_min_ind_raw	map 0x7E18C(rpm, coolant) + A/C add map 0x7E1EC	high
+ram	0e172	v_rpm_idle_ratio	rpm / idle target, 8192 = 1.0 (written by idle_target_rpm 0c7eb8)	high
+cal	701af	c_tq_loss_e4bc_gain	weight (/256, 255 = all) of the A/C + fan + alternator load in the filtered loss 0xE648, i.e. in the bottom and top of the pedal range (0xE4D6, 0xE4CC). 255 moves the pedal's zero point with the compressor. Does not touch the live loss 0xE646. Lower: same pull at the same pedal with the A/C on, but the overrun fuel cut comes later and below about 128 not at all at high A/C pressure; Level 2 compares 0xE646 and 0xE648 (0x73A4E, 30 Nm)	high

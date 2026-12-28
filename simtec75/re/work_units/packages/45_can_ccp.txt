@@ -1,0 +1,91 @@
+# kind addr name comment confidence file: rows that are not proven yet (2026-12-24)
+cal	70166	c_can_tx_byte_c773	Constant sent as byte 2 (counting from 0) of the CAN message 0x301, every 100 ms (0b0494 -> 0xC773 -> can_tx_301 0b08cc). Nothing in the ECU uses it. Stock 75 (WA file 64); unknown: what the receiving unit does with it, the decoder of 0x301 in the cluster or display would settle it	med	41_cam_io_leftovers.tsv
+func	0981a4	can_api_init	clear CAN API state F908, ISO-TP state F888, F806	med	02_sys.tsv
+func	0981b2	can_event_task	event task (FDF4 bit 13, set by CAN ISR): can_drv_process(0xF7EC)	med	02_sys.tsv
+func	0981bc	can_isotp_tick	task 0x5D (10 ms Q1): for 2 channels count 0xCD74[i] down; at 0 call can_api_request(0xF900) with code 0x31 and channel i (periodic driver indication / timeout)	med	02_sys.tsv
+func	0981f2	can_api_request	(named in 01_lib) CAN interface request dispatcher, R12 = request block {code, -, msg index, len, data}; codes 0x13 start, 0x14 stop, 0x15 status, 0x16 read rx, 0x18/0x19 transmit, 0x23..0x27/0x31 driver indications; msg table 0x93282	med	02_sys.tsv
+func	098546	can_isotp	ISO 15765-2 transport layer: requests '+'(open) ','(close) ' '(tx confirm) '!'(rx); SF/FF/CF/FC handling, rx buffer 0xC200, N_Bs/N_Cr timeout via 10 ms soft timer 11 (0x65 = 1.01 s), STmin via 5 ms timer, ext. address table 0x93430, state F3FA	med	02_sys.tsv
+func	098d26	can_drv_process	CAN1 driver core (request block R12): TX into msg objs 0xEF10+, RX copy to F7F4..F81C, error/bus-off counters CD53..CD55, tables 0x933FC/0x9340E	med	34_sys_io_dpid.tsv
+func	0994da	can_isotp_reset	reset ISO-TP state: F3F8/F3FA/F402..F416 cleared, buffers -> 0xC200, per-channel F418/F420 cleared, F606=0	med	02_sys.tsv
+func	09954e	can_msgobj_int_ack	CAN1 ISR helper: reads INTID via PRIOR of [R12], clears INTPND via mask table 0x93410 with XP0IC.IE masked	med	34_sys_io_dpid.tsv
+func	099584	can_hw_start	can_hw_init then XP0IC=0x0A (ESFR 0xF186) and enable	med	02_sys.tsv
+func	0997ae	can_drv_get_busstate	CAN1 driver request: writes 1 (ok) or 3 (bus-off, C1CSR bit15) into request byte +2	med	03_099.tsv
+func	0997d6	can_id_to_arb	convert a CAN identifier to C167 message-object arbitration format (UAR/LAR); R14 bit2 = 29-bit	med	03_099.tsv
+func	099822	can_drv_ctrl_sm	CAN1 driver control state machine 0xF7E2 (0 off, 0x20 on, 0x30 passive)	med	34_sys_io_dpid.tsv
+func	099a22	can_flag_set_from_tab	sets one bit in RAM byte array 0xF7E0[] selected by table 0x933E2[R12] (0xFF = none)	med	34_sys_io_dpid.tsv
+func	09b75c	can2_init	boot: CAN2 (0xEE00) stack init: can2_msgtab_init, can2_msgstate_clear, can2_nm_init	med	03_099.tsv
+func	09b76a	can2_event_task	event task bit 12 (raised by XP1 = CAN2 ISR 0xA2176): can2_hw_request(0xF7D4)	med	03_099.tsv
+func	09b774	can2_il_request	CAN2 interaction-layer dispatcher (cmds 0x0E, 0x11, 0x1D..0x20; bad count 0xCC5F)	med	34_sys_io_dpid.tsv
+func	09b834	can2_drv_api	CAN2 message-level API (state 0xFBE4, object table 0x934CC 12 B/obj; error count 0xCC57)	med	34_sys_io_dpid.tsv
+func	09ba44	can2_hw_request	CAN2 controller driver (state 0xFBB0 0/0x20/0x30): 0x1A init, 0x1B offline, 0x12/0x13 transmit, 0x1C bus status, interrupt indications rx/tx/err/wake; re-raises event 12 when more is pending; errors 0xCC56	med	03_099.tsv
+func	09bbac	can2_hw_init_entry	XP1IC off then can2_hw_init	med	03_099.tsv
+func	09bcda	can2_msgobj_write	writes 8 data bytes into a CAN2 message object (MCR CPUUPD set/clear)	med	03_099.tsv
+func	09bd06	can2_tx_queue	CAN2 per-object linked-list TX queue/start	med	34_sys_io_dpid.tsv
+func	09bd86	can2_busoff_status	request byte +2 = 3 when CAN2 CSR bit15 (bus-off) else 0	med	03_099.tsv
+func	09bda2	can2_pend_pop	returns and clears the highest pending bit of [R12] (mask table 0x9345C)	med	03_099.tsv
+func	09bdc6	can2_rx_indication	CAN2 RX indication: pops pending RX object and notifies can2_drv_api (0x10)	med	34_sys_io_dpid.tsv
+func	09be14	can2_txconf_indication	CAN2 TX confirmation handler	med	34_sys_io_dpid.tsv
+func	09bf00	can2_msgtab_init	builds object pointer table 0xFBB4[] and mask 0xFBB2 from the 7-entry program table 0x9347C; clears 0xE78E[15]	med	03_099.tsv
+func	09bf70	can2_nm_init	clears CAN2 NM/CCP states 0xFB70/72/74, FD92.9, error counters, buffer reset	med	03_099.tsv
+func	09bf90	can2_nm_cmd	R12 0 = start (0x2C), 1 = stop (0x2D) -> can2_nm_sm	med	03_099.tsv
+func	09c1a2	can2_hw_resume	Sets the CAN2 hardware layer state 0xFBB0 to 0x20 (running) and gives it an empty request, so it carries on; unknown: who calls it, probably a function pointer in the driver table	med	41_cam_io_leftovers.tsv
+func	09c1b8	can2_rx_ind_1	GAP function (rx callback): read CAN2 object 1 into 0xCEDC[8] (ESP torque request), FD92.5, raise event 7 (can_rx_chassis_dispatch)	med	03_099.tsv
+func	09c1ea	can2_rx_ind_2	GAP function: object 2 -> 0xCEE4[8], FD92.6, event 7	med	03_099.tsv
+func	09c21c	can2_rx_ind_3	GAP function: object 3 -> 0xCEEC[8] (wheel speeds), FD92.7, 0xCEFC = 25, event 7	med	03_099.tsv
+func	09c256	can2_rx_ind_4	GAP function: object 4 -> 0xCEF4[8], FD92.8, event 7	med	03_099.tsv
+func	09c338	can2_nm_busoff_cb	CAN2 dropped out: counts it in 0xCC55 (max 255) and clears the online flag 0xFD92.10, then sends a mode request; inferred: called through a function pointer when the bus goes off, no direct caller exists	med	41_cam_io_leftovers.tsv
+func	09c3d0	ccp_dto_tx_conf	GAP function: CCP DTO transmitted: FD92.3, raise event 11	med	03_099.tsv
+func	09c3dc	ccp_crm_send	task 0x66: send CCP command return message (request 0x30 0x8C)	med	03_099.tsv
+func	09c3f6	ccp_dto_send	send one CCP DAQ DTO (ODT) via can2_drv_api (buffer 0xF9F4..)	med	03_099.tsv
+func	09de58	can_isr	ISR XP0 = CAN1 (0xEF00): message-object interrupts, raises event 13 (can_event_task)	med	03_099.tsv
+func	0a2176	can2_isr	ISR XP1 = CAN2 (0xEE00) interrupt: collects pending rx/tx/error indications into 0xF7D4 and raises event 12 (can2_event_task)	med	03_099.tsv
+func	0a8c00	ccp_init	CCP slave init at boot (from 0dcd76): available resources 0xC1A7 = 3 (CAL+DAQ) or 2 (DAQ only if 0xFD84.0 or 0xF3A0.12); if DAQ resume was requested (0xC1A4) restarts DAQ lists (0xC706[i]: 3 -> 1), session status 0xC1AA = 4, sends event message FE 20 via task 0x66	med	04_0a5.tsv
+func	0a9850	ccp_daq_send_list	send the pending ODTs of DAQ list R12 (0..5) if running (0xC706[n*8] == 1): 09c3f6(ODT table ptr from 0x90880[n] + cur*16, list, count); returns 0 when done, 1 when the CAN buffer was full	med	04_0a5.tsv
+func	0a98e0	ccp_daq_evt_var	task 0x67: DAQ event for list 0xCAE0 (set elsewhere, probably per crank segment); on CAN-busy sets retry bit 0xCF5E	med	04_0a5.tsv
+func	0a98fc	ccp_daq_evt_4	task 0x68: DAQ event for list 4; on CAN-busy sets retry bit 0xCF5E.11	med	04_0a5.tsv
+func	0a9910	ccp_daq_evt_5	task 0x69: DAQ list 5 round robin: one ODT per call (current 0xC730, last 0xC72F) via 09c3f6	med	04_0a5.tsv
+func	0a995a	ccp_daq_retry	task 0x6A: resend the highest-priority DAQ list flagged in 0xCF5E, clear its bit when sent	med	04_0a5.tsv
+func	0a99c4	ccp_exchange_id_copy	EXCHANGE_ID: copy the station-id pieces listed at program 0x90602 (ptr,len pairs) into 0xCF32, return length	med	04_0a5.tsv
+func	0aff14	can_tx_init	can rx/esp defaults, tx inits, 0xD132 = 300/cal; start CAN API (code 0x13)	med	05_0aa.tsv
+func	0aff44	can_flag_fd36_67	sets 0xFD36.6 (if 0xFD36.15) and 0xFD36.7 from PSW.Z using cal enables 0x704E2/0x704E4 (both 1)	med	34_sys_io_dpid.tsv
+func	0b015c	can_tx_status_update	task 0x5F: builds CAN status payload 0xC761..0xC778 (ids 0x300/0x510/0x301), forces send on change; reads 0x70287 (rpm/32 = 13) and 0x70166 (0x4B -> 0xC773)	med	34_sys_io_dpid.tsv
+func	0b0c06	can_rx_init_a	defaults for CAN rx values 0xD134..0xD146, 0xC77D = 0x14, 0xFD2E/0xFD30 bits	med	05_0aa.tsv
+func	0b0f98	can_rx_init_b	defaults 0xC786 = 0x61, 0xC78C = 2, flags 0xFD30..0xFD34	med	05_0aa.tsv
+func	0b2274	can_nm_start	CAN network start: driver cmd 10 (0x099822), 0b26fe, monitor-enable delay 0xF642 = cal 0x32F (30 x 100 ms), clears FD30.1/FD3A.6/FD34.0	med	06_0b2.tsv
+func	0b22a8	can_nm_stop	CAN network stop: driver cmd 11, clears 0xD152, 0xF642, FD36.13	med	06_0b2.tsv
+func	0b22c2	can_monitor_enable_cb	100 ms timer 0x2A callback: sets FD36.13 (lost-communication monitoring enabled)	med	06_0b2.tsv
+func	0b269a	can_netcfg_write_flash	writes 0xC7AA/0xC7AB to adaptive flash +0xA2	med	06_0b2.tsv
+func	0b26b4	can_rx_timeout_set	CAN driver callback: msg 2 timeout -> FD38.4, msg 3 -> FD38.5 (only when monitoring enabled)	med	06_0b2.tsv
+func	0b26cc	can_rx_timeout_clear	CAN driver callback: clears FD38.4 / FD38.5	med	06_0b2.tsv
+func	0b26e0	can_busoff_indication	CAN driver callback: state 3 = bus-off (0xC7AE = 11, FD38.2, FDA8.2), 0 = recovered	med	06_0b2.tsv
+func	0b2742	can_rx_chassis_dispatch	task 0x98: runs the 4 chassis-message handlers flagged in FD92 bits 5..8	med	06_0b2.tsv
+func	0b29a4	can_rx_esp_status	ESP/ABS status byte 0xCEEE: FD3A.2 = bit5 (TCS/ESP active), FD3A.1 = bit4	med	06_0b2.tsv
+func	0b29d0	can_rx_wheel_pulses	two 14-bit wheel pulse counters with source fallback -> distance accumulators 0xD162/0xD164 scaled by 0xC8B4	med	27_drivetrain.tsv
+func	0b2be0	can_esp_rx_defaults	defaults when ESP/ABS messages are invalid: torque requests neutral (0x7FFF / 0), wheel speed 0	med	06_0b2.tsv
+ram	0c1a4	v_ccp_daq_resume	DAQ resume requested (session status bit 0x04 with DAQ unlocked)	med	04_0a5.tsv
+ram	0c300	v_ccp_cf40_copy	Copy of the four bytes 0xCF40..0xCF43 made after a CCP download (0a9726); no direct reader. 0xC300 is also the start of the area that diagnostic service 0x3D may write; unknown: who uses the copy, only a tester reading memory was found possible	med	41_cam_io_leftovers.tsv
+ram	0c304	v_ccp_daq_cfg	bit n = DAQ list n initialised by GET_DAQ_SIZE	med	04_0a5.tsv
+ram	0c706	v_ccp_daq_lists	6 x 8 bytes: [0] mode (0 stop, 1 run, 2 prepared, 3 resume), [1] last ODT, [2] current ODT, [4] prescaler word, [6] counter	med	04_0a5.tsv
+ram	0c773	v_can_tx_byte_c773	CAN TX status payload byte = cal 0x70166 (0b015c)	med	34_sys_io_dpid.tsv
+ram	0c781	v_tcu_382_b3	byte from CAN 0x382 (TCM); fuel-cut entry offset input on auto/Easytronic only	med	27_drivetrain.tsv
+ram	0c7ae	v_can_busoff_cnt	bus-off report counter (11)	med	06_0b2.tsv
+ram	0c7af	v_esp_msg_error	ESP torque message error (1 alive counter, 2 checksum) -> U0415 symptom	med	06_0b2.tsv
+ram	0cedc	v_can2_rx1	8 bytes: CAN2 rx object 1 (ESP/TCS torque request, read by can_rx_esp_torque_req)	med	03_099.tsv
+ram	0cf40	v_ccp_user_word	4 bytes a calibration tool may write over CCP. After such a write they are copied to 0xC300 to 0xC303 (0a8ca8 at 0a9722); unknown: whether anything reads 0xC300; no direct reader was found, a check of indexed reads would settle it	med	35_watchdog_level2.tsv
+ram	0cf5e	v_ccp_daq_retry	bit per DAQ list (0x8000 >> n) whose send must be retried	med	04_0a5.tsv
+ram	0d154	v_can_netcfg	network configuration word from adaptive flash +0xA2 (bit 9 TCM, 10 ABS, 13, 12)	med	06_0b2.tsv
+ram	0d158	v_esp_tq_red_fast	ESP/TCS torque reduction request A (0x7FFF = none), (raw&0xFFF)*8-0x1900	med	06_0b2.tsv
+ram	0d15a	v_esp_tq_red_slow	ESP/TCS torque reduction request B (0x7FFF = none)	med	06_0b2.tsv
+ram	0d162	v_wheel_dist_a	Distance rolled by one wheel (pulses x 0xC8B4 / 128), sent in CAN message 0x410 and used by the speed check when the other wheel is not valid (0b2b5c, 0d4672); unknown: which wheel, comparing CAN2 object 4 in a tight turn would settle it	med	41_cam_io_leftovers.tsv
+ram	0d164	v_wheel_dist_b	Distance rolled by the second wheel (pulses x 0xC8B4 / 128), sent in CAN message 0x410 and the first choice of the speed check (0b2bd0, 0d4648); unknown: which wheel, comparing CAN2 object 4 in a tight turn would settle it	med	41_cam_io_leftovers.tsv
+ram	0d172	v_esp_tq_red_min	minimum of active ESP torque reduction requests	med	06_0b2.tsv
+ram	0e70a	v_comp_prot_enrich	exhaust/catalyst component-protection enrichment (max of 0xE70C, 0xE70E) >> 4	med	12_0d6.tsv
+ram	0e70c	v_comp_prot_enrich_a	protection enrichment from temperature model 0xE458	med	12_0d6.tsv
+ram	0e70e	v_comp_prot_enrich_b	protection enrichment from temperature model 0xE45A	med	12_0d6.tsv
+ram	0f3f8	v_isotp_remain	bytes left to send	med	02_sys.tsv
+ram	0f40c	v_isotp_buf_ptr	transmit data pointer (buffer 0xC200)	med	02_sys.tsv
+ram	0f888	v_isotp_state	ISO-TP open state (0 closed, 0x20 open)	med	02_sys.tsv
+ram	0fbb0	v_can2_hw_state	CAN2 controller driver state 0/0x20/0x30	med	03_099.tsv
+ram	0fd06	v_ext_latch	shadow of external output latch at 0x0A000 (EXTP page 2): bits0-2 analog mux select, bits3-6 SPI chip selects (1 = idle), bits 8/10/12 output stage enables	med	02_sys.tsv
+ram	0fd36	v_can_flags	bit12 netcfg valid, bit13 lost-comm monitoring enabled, bit14/15 config bits (15 TCM present)	med	06_0b2.tsv
+ram	0fd38	v_can_rx_flags	bit0 ABS present, bit1, bit2 bus-off, bit4/5 msg timeouts, bits6-9 ESP torque req valid, bit10/11 wheel speed, bit12-15 wheel pulse errors	med	06_0b2.tsv

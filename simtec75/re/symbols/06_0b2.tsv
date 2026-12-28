@@ -1,0 +1,83 @@
+kind	addr	name	comment	confidence
+func	0b1ea4	sys_queue_task55	push task 0x55 on prio-2 queue 0xCE93 (overflow -> FD96.12)	high
+func	0b1f80	imm_diag_write_check	Car Pass check: request bytes [0..1] vs word 0xCCF0, [2..3] vs 0xCCEE (wire order = Car Pass reading order). Passes without compare if boot 0x003D00 == 0xFF or no code stored (0xFFFFFFFF). Locked out (0xCC9D.2) -> NRC 0xA4. Mismatch: attempts 0xCCA0 - 1, lockout 0xF676 from table 0x90C0C, then nvm_adapt_block_rewrite (immediate flash write). Callers: $AE 60/6E/6F/7F, 0x488 $3B 61/63/6C	high
+func	0b2272	sys_stub_0b2272	empty function (RETS)	high
+func	0b22c6	can_lostcomm_monitor	task 0x60 (10 ms): U-code fault paths 0x52 U0009?,0x53 U0001,0x54 U0101 TCM,0x55 U0140 BCM,0x56 U0121 ABS,0x57 U0402,0x58 U0415,0x59 P0501,0x5A P0564,0x5B U0424	high
+func	0b26fc	sys_stub_0b26fc	empty function (RETS)	high
+func	0b2cfa	drv_clutch_soft_timeout_cb	10 ms timer 4 (0xF5F6) callback: clears FD3A.13 (armed) and FD3A.11	high
+func	0b2d00	drv_clutch_soft_reset	init: clears 0xF5F6, FD3A.13/.11, 0xC7B8	high
+func	0b2f8a	crk_sensor_faults_heal	heals fault ids 1 (P0335), 2 (P0340), 3 (P0365); clears FD8C.15, 0xCE0C.5	high
+func	0b2ff0	cam_faults_heal	heals fault ids 2, 3	high
+func	0b3018	crk_fault_heal_timer_cb	timer 0x17 callback: queues task 0x38 (crk_fault_heal_check)	high
+func	0b5022	io_gen_lamp_timer_cb	10 ms timer 0x18 (0xF61E) callback: queues task 0x6F	high
+func	0b6200	cool_fan_faults_heal	heals fan relay faults 0x2C-0x2F (P0480-P0483)	high
+func	0b623a	cool_fan_ctrl	task 0x51 (100 ms): fan stage request 0xC808 from coolant (maps 0x90E2C/E3C), A/C pressure 0xC74D (0x90E34/E44), thermostat error (0x90E58/E64), afterrun 0xD1D6; device control bit 10	high
+func	0b6940	obd_blink_timer_cb	10 ms timer 0x0D (0xF608): queues task 0x35, re-arms 250 ms	high
+func	0b7412	obd_fault_find_slot	slot index (0..9) of fault id RL12 in 0xD1FA, 0xFF if not stored (name from 01_lib, verified)	high
+func	0b743c	obd_fault_get_status	entry +4 status of fault id, or 0	high
+func	0b7460	obd_fault_get_symptom	entry +2 symptom of fault id, 0 if not stored (verified)	high
+func	0b7484	obd_fault_get_entry_ptr	&entry[+6] (debounce counter) of fault id, or 0xFF1C (verified)	high
+func	0b74aa	obd_fault_symptom_flags	OR of cal record +0x10..+0x17 per-symptom flags (verified)	high
+func	0b74fc	obd_dtc_to_fault_id	DTC number (R12) -> fault id 0..0x76 via table 0x90E90, 0xFF if none	high
+func	0b7548	obd_fault_heal	fault id passed: if entry debounce counter != 0, clears active bit 0x02 (and MIL 0x80 unless id flag 8), counter = 0; deletes entry if never confirmed (0x10 clear) (verified)	high
+func	0b75cc	obd_dtc_clear	clear one fault id (delete entry, clear its bit in 0xFD9E bitmap, callback, 0xC81D |= 0x24) or 0xFF = all (also 0xD1F4 = 0xD1F6, 0x0C8DA2, monitor re-init 0x0A63FE, 0x0CE2D6, 0x0D0EC4) (verified)	high
+ram	0fda8	v_flt_active_50	fault-active bitmap ids 0x50..0x5F (bit n = id 0x50+n)	high
+ram	0c7b9	v_rpm_grad_change	rpm gradient change 0xCADB-0xCADC (soft clutch detector)	high
+ram	0fd3c	v_cru_flags	cruise: bit0/3 crank err, 1/4 cam fault, 6 erase memory, 7 fault, 8 cancel, 9 suspend, 10 devctl inhibit, 11 brake seen, 12/13 TCS, 14 ACTIVE, 15 first pass	high
+ram	0c7bd	v_cru_cmd	effective cruise command (1 off,2 suspend,3 tap+,4 tap-,5 resume,6 accel,7 set,8 decel)	high
+ram	0c7bf	v_cru_div	pass divider 9..0, controller runs at 0 (every 100 ms)	high
+ram	0c7c3	v_cru_accel_oor_cnt	passes with acceleration outside cal 0x8BA..0x8BE	high
+ram	0d180	v_veh_accel	vehicle acceleration: d(0xD1AC) per 100 ms, km/h*128 (46 = 1 m/s^2)	high
+ram	0d182	v_veh_speed_prev	previous 0xD1AC for 0xD180	high
+ram	0d184	v_cru_rpm_speed_ratio	rpm*64/speed (max 0x1FE0)	high
+ram	0d186	v_cru_overspeed_cnt	passes with speed > target + cal 0x8A4 (5 km/h)	high
+ram	0d188	v_cru_underspeed_cnt	passes with speed < target - cal 0x890 (10 km/h)	high
+ram	0d19e	v_cru_ratio_engaged	rpm/speed ratio latched at engagement	high
+ram	0cb7f	v_cru_status	0 off, 1 controlling, 2 driver override (pedal demand >= cruise), 3	high
+ram	0c7c7	v_cru_ctrl_state	controller state 0 off, 1 ramp-out, 2 controlling	high
+ram	0d198	v_cru_speed_err	speed error ref - actual (km/h*128)	high
+ram	0d190	v_cru_err_shaped	speed error with soft deadband (x138/256 inside +/-0.8 km/h)	high
+ram	0d194	v_cru_integral	integral part (0..0x7FFF), initialised from map 0x90CC6(rpm, gear)<<8	high
+ram	0d196	v_cru_prop	proportional + ramp feed-forward part (clamped +/-0x4000)	high
+ram	0d18e	v_cru_demand	cruise driver-demand request (0..0x7FFF), max-selected with pedal in tq_demand_post	high
+ram	0d192	v_cru_demand_f	filtered cruise demand (up 102/256, down 26/256 per 100 ms)	high
+ram	0c7cb	v_cru_kgear	gear gain (map 0x90C72 manual: 58/83/103/128 for gear 2..5)	high
+ram	0d19a	v_cru_vref	ramped speed reference (km/h*128)	high
+ram	0d19c	v_cru_vtarget	target / memorised set speed (km/h*128)	high
+ram	0c7d8	v_cru_state	0 off,1 hold,2 tap+,3 tap-,4 set,5 accel,6 resume,7 decel	high
+ram	0c7d9	v_cru_state_time	passes in current state	high
+ram	0c7de	v_cru_tap_count	pending tap steps (+/-)	high
+ram	0d1a0	v_cru_ramp_step	reference step this pass (signed)	high
+ram	0d1a4	v_cru_ref_gap	ref - target	high
+ram	0c7dc	v_cru_switch_cmd	decoded stalk command	high
+ram	0c7dd	v_cru_switch_bits	stalk bits (1 A, 2 B, 0x10 cancel, 0x20 main off)	high
+ram	0c7e0	v_cru_switch_state	stalk decoder state	high
+ram	0c7e1	v_cru_switch_timer	press duration	high
+ram	0d1ac	v_veh_speed_f	filtered vehicle speed km/h*128 (cruise)	high
+ram	0c7f2	v_engage_cnt	passes of steady drivetrain toward engaged	high
+ram	0c7f3	v_clutch_press_cnt	passes clutch pressed (max cal 0x328 = 50)	high
+ram	0c7f4	v_engaged_gear_prev	gear at last pass (engaged detection)	high
+ram	0d1b6	v_decouple_rpm_latch	rpm latched at overrun start for FD40.14	high
+ram	0d1bc	v_aj_osc_prev	previous anti-jerk oscillation signal 0xE5FE	high
+ram	0d1b4	v_pedal_rate_f	leaky integral of pedal change (pedal*128 per pass), decay maps 0x90D9E/0x90DA6	high
+ram	0d1ba	v_pedal_x128_prev	previous pedal*128	high
+ram	0d1be	v_rpm_prev	previous rpm (flare detector)	high
+ram	0d1b8	v_flare_arm_rpm	rpm when the flare detector was armed	high
+ram	0c7f5	v_flare_clutch_age	passes since clutch pressed	high
+ram	0c7f6	v_flare_arm_age	passes since armed (0xFF after a flare)	high
+ram	0c7f7	v_flare_age	passes since flare set (max 26)	high
+ram	0c7f8	v_flare_lockout	passes since flare set (re-trigger lockout 26)	high
+ram	0c7fa	v_thst_target	thermostat target coolant (raw, 0.75x-48 C: 204 = 105 C, 184 = 90 C)	high
+ram	0c7f9	v_thst_err	target - coolant (s8)	high
+ram	0d1c0	v_thst_duty	thermostat heater duty 0x666..0xF999 (2.5..97.5 %)	high
+ram	0d1c8	v_thst_ff	feed-forward duty map 0x90DDE(rpm, target)	high
+ram	0d1cc	v_coolant_f	filtered coolant x256	high
+ram	0c804	v_thr_limp_level	E-gas limp level (0,3,4,8,0x10,0x20)	high
+ram	0c808	v_fan_stage_req	fan stage request	high
+ram	0c805	v_fan_stage	fan stage output	high
+ram	0fd9c	v_flt_status_tmp	merged status of the last reported fault entry (bit1 active)	high
+cal	7038d	c_thst_target_def	thermostat target ONLY while warming up (state 1: coolant < ~80 C or oil < 40 C) and in standby (states 0/4), raw 204 (105 C). Normal driving (state 2) uses the maps by gear, capped by c_thst_target_vnorm 0x70390. Lowering it changes nothing once warm (v6_study/cooling.py)	high
+cal	7038c	c_thst_target_low	target in state 3 (raw 184 = 90 C): A/C on with pressure > c_thst_ac_p_max, coolant > 115.5 C, oil > 127 C, thin air; also with the heater forced open (c_thst_overheat_open_ect)	high
+cal	70445	c_thst_vhigh	speed above which target = cal 0x38F (160 km/h, hyst 0x440 = 20)	high
+cal	70580	c_thst_duty_fault	duty on fault 0xB333 (70 %)	high
+map	90dde	m_thst_ff	thermostat feed-forward duty (rpm/32, target): 100 % at 80 C target, 0 at 105 C	high

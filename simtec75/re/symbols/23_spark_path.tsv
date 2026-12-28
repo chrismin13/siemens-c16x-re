@@ -1,0 +1,91 @@
+kind	addr	name	comment	confidence
+func	0bab3a	ign_trans_retard_init	0xD36E = 0x8000 (no retard), 0xD372 = 0	high
+func	0bab48	ign_trans_retard	segment task 0x8C: D372 = (D372 + D6E2/2)*decay/256; retard factor D36E = 0x8000 - f(IAT)*(0x80 - map(rpm, D372)); runs in part load and idle; reset to no retard in overrun/fuel cut; negative load steps give none. Verified in disassembly	high
+func	0ba6f6	ign_base_angle	base angle 0xC91D: 4 cam-corner maps + lambda corr + 5th map weighted by cam position	high
+func	0dc7f0	ign_spark_map_blend	optimum-angle 0xCC33: same structure as ign_base_angle; 0xCC35 weighted correction, 0xCC3C at the reference cam position	high
+func	0ba124	ign_opt_sum	0xC919 = CC33 + C1B5 + CC3F(0) + C91A, clamp 0..255	high
+func	0b9be0	ign_adv_sum	0xC906 = C91D + C1B4 + CC3E(0) + high byte of D36E - 0x80 + C91B	high
+func	0aa22e	ign_basic_adv	latest allowed angle 0xC1B9 = 0xC919 - 0xC1B8 - temporary reduction (map all 0). Larger counts = more advance	high
+func	0bac98	ign_tq_to_eff	required efficiency = E508/(E55C*D37E*CFD8); latch FD4C.0/FD4A.15 below E766 - margin; only when latched 0xC927 = C919 - inverse curve, else 0xFF (no cap)	high
+func	0bac8a	ign_tq_angle_init	0xC927 = 0xFF (no torque-angle cap), 0xC92A = cal 0x70307 (200 post-cut passes)	high
+func	0bac5c	ign_tq_req_grad	0xD370 = E508 - E508 three passes ago, then knk_tq_grad_trans_chk	high
+func	0bae42	ign_knock_limit_f	0xD382 from exhaust temp 0xE458 (offset when hot); 0xC92D = curve(D382), all 255 = inert	high
+func	0bae8a	ign_knock_retard_eff	0xC92C = min(C1B8, C92D); 0xC92B = C919 - C92C; 0xD380 = efficiency at that retard (used by the air reserve, not a knock action)	high
+func	0dbc06	ign_cyl_angle_init	per-cylinder angles = cal 0x701CC, efficiencies 0x8000, FD82.13 = (cal 0x70492 != 0)	high
+func	0dbc5e	ign_cyl_angle_final	This is the cranking/after-start path: it computes only while FD82.11 is set (or FDBE.1 start), not an rpm >= 3008 path. Adds the after-start ramp CC30	high
+func	0dc0f0	ign_cyl_angle_final_lo	normal-running final angle per cylinder: min(max(C906 + knock + trims, C1B9), max(C927, C1B9)) when trims=0 (nonzero trims bypass both limits). Segment task 0x03 and from 0dc484 below 3008 rpm	high
+func	0dc484	ign_task_spark_eff	10 ms ignition body: maps, sums, spark efficiencies E766 (base), E768 (max retard), E764 (final), E76A, torque angle, final angles	high
+func	0aa110	ign_temp_corr_weight	C1B5/C1B4 = temperature corrections weighted by rpm x load maps	high
+func	0aa0c6	ign_temp_corr_base	raw temperature corrections from coolant x intake temp maps	high
+func	0aa1c8	ign_retard_lim_calc	0xC1B8 is the maximum permitted retard from optimum, map(rpm, load) - C1BA	high
+func	0d0ca6	knk_retard_copy_signed	Copies knock retard CA5A..CA5D and average CA60, minus 0x80, to CB7B..CB7E/CB7A. Nothing comes from CAN	high
+func	0aab24	tq_lam_eff_calc	Efficiency of mixture, not spark: inputs are lambda words (1024 = 1.0) E4FA/E74E/E4FC/E4FE against optimum lambda 0xCFDC (870); curve 0x78A98	high
+func	0aac38	tq_lam_opt_coolant_corr	Coolant correction of the optimum LAMBDA 0xCFE2; curve 0x7CA7C is all zero	high
+func	0d4d3e	sys_cal_copy_f6b8	F6B8..F6BE = per-cylinder fuel factors (cal 0xAB..0xAE x 0xAA / 4); CBCB..CBCE = per-cylinder spark trims (cal 0x9D..0xA0 + 0x9C)	high
+func	0d1ed4	tq_ign_path_filter	E58E ~ E588 (c_ignpath_blend 0x705C8 = 65535); E594 = 2nd-order low-pass; E590 = E594 + (E55E - E594)*E5A4/65536. E5A4 ramps to 1 in normal driving (no spark shaping), to 0 in idle CL, flare, fuel cut, or active reserve (FD24.13 when 0x704D1 = 1)	high
+func	0ab596	tq_air_req_reserve	air request = damped request plus reserves, capped at what max spark retard could still take back; no output to the spark angle	high
+func	0d0d0a	tq_to_air_and_spark	E508 = max(0, min(E578, E55E - E61E) + idle D D3B6 + anti-jerk E5FA) (704D3 = 1 forces this branch); air request from E576 + D3B4	high
+func	0d23ee	tq_antijerk	E5FA = E5FC x gain(rpm, gear) x factor(torque) x u8 cal gain (0x701AC..0x701AE / 128) when FD70.10; reaches the angle only through E508	high
+func	0d2758	tq_antijerk_enable	anti-jerk permission (800 < rpm < 6500, not idle CL) and trigger thresholds; see notes/20	high
+ram	0c906	v_ign_adv	base spark angle incl. transient retard. 1 count = 0.375 deg, 63 = TDC, larger = more advance	high
+ram	0c919	v_ign_opt	optimum (MBT) angle, same scale	high
+ram	0c91d	v_ign_base	base map result before corrections	high
+ram	0c927	v_ign_tq_angle	torque-demanded angle cap; 0xFF when the efficiency latch is off	high
+ram	0c928	v_ign_tq_retard	retard from optimum (counts) for the required efficiency	high
+ram	0d380	v_ign_retard_eff	efficiency at the maximum permitted retard (C92C)	high
+ram	0c1b8	v_ign_retard_lim	Maximum permitted retard from optimum, counts	high
+ram	0c1b9	v_ign_angle_latest	Latest (most retarded) angle allowed = C1BD - C1BC	high
+ram	0c1bd	v_ign_angle_latest_raw	C919 - C1B8	high
+ram	0c1bc	v_ign_tmp_red	temporary reduction, map all zero	high
+ram	0cc1b	v_ign_angle_avg	mean of the four final cylinder angles	high
+ram	0cc1e	v_ign_cyl_cap	max(C927, C1B9): torque cap applied to each cylinder	high
+ram	0cc33	v_ign_map_blend	optimum-angle map result	high
+ram	0d36e	v_ign_trans_factor	transient retard factor; (D36E >> 8) - 128 = retard counts in C906	high
+ram	0d372	v_ign_trans_dload	filtered load step (counts of D6DE/2), signed	high
+ram	0e766	v_ign_eff_base	efficiency of C906 + average knock retard vs optimum (includes transient retard). 0x8000 = 1.0	high
+ram	0e768	v_ign_eff_retlim	Efficiency at the maximum permitted retard C1B8	high
+ram	0e764	v_ign_eff_final	efficiency of the delivered average angle CC1B	high
+ram	0d37a	v_ign_eff_req_clip	required efficiency clipped to 1.0	high
+ram	0d37c	v_ign_eff_req	required spark efficiency (0x8000 = 1.0)	high
+ram	0cb7a	v_knk_retard_avg_s	signed average knock retard	high
+ram	0e590	v_tq_req_ign_in	ignition-path request: E55E in normal driving, filtered demand in idle/flare/cut	high
+ram	0e594	v_tq_req_lp	low-passed demand (about 3 Hz)	high
+ram	0e5a4	v_tq_ign_blend	0 = spark follows filtered demand, 0xFFFF = spark request follows actual torque	high
+ram	0e508	v_tq_req_spark	final spark-path torque request	high
+cal	700fe	c_ign_blend_in_hi	Intake cam upper breakpoint (216); 0xD41E is the intake cam position	high
+cal	70155	c_ign_eff_latch_delay	Passes below the threshold before the torque-retard latch sets (0 = at once)	high
+cal	704d2	c_ign_eff_latch_off	!= 0: the torque-retard latch never sets (0)	high
+cal	70588	c_ign_eff_margin	deadband before torque retard engages (983 = 3 %)	high
+cal	7058a	c_ign_eff_margin_aj	deadband with anti-jerk active (328 = 1 %)	high
+cal	7058c	c_ign_eff_margin_idle	deadband in idle closed loop (0)	high
+cal	70307	c_ign_postcut_passes	10 ms passes after fuel cut with cylinder efficiency forced to 1.0 (200)	high
+cal	7047d	c_ign_postcut_en	enable of that (1)	high
+cal	70491	c_ign_fixed_angle_en	!= 0: all cylinders run the fixed angle 0x701D2 (0)	high
+cal	70493	c_ign_trans_idle	transient retard also in idle (1)	high
+cal	70494	c_ign_trans_off_easytronic	!= 0: no transient retard in trans mode 2 while FD2E.13; not this manual car	high
+cal	701c8	c_ign_tmp_red_decay	Decay step per pass of the temporary reduction of the latest angle (1); not a start timer	high
+cal	701c9	c_ign_tmp_red_lockout	lockout passes after a temporary reduction (0)	high
+cal	701ca	c_ign_tmp_red_hold	Duration passes of the temporary reduction (0)	high
+cal	701cc	c_ign_angle_init	initial per-cylinder angle (90 = 10 deg)	high
+cal	701d2	c_ign_angle_fixed	angle of the fixed-angle mode (63 = TDC)	high
+cal	701d5	c_ign_trans_decay_neg	decay /256 per segment of D372 when negative (205)	high
+cal	705c8	c_ignpath_blend	weight of E588 vs E592 in E58E (65535 = E588)	high
+cal	705e0	c_ign_trans_recover	recovery of D36E per segment when the function is inactive (273); not the normal in-gear decay	high
+cal	73183	m_ign_base_cam_w	weight (v-128)/64 of the 5th base map vs intake x exhaust cam position	high
+cal	731b4	m_ign_cam_corr_w	weight of the 5th optimum map vs cam positions	high
+cal	76524	m_ign_base_lam_corr	base angle correction vs lambda 0xE74E (+5 counts rich, 0 from 1.0); 63 = 0	high
+cal	76bd4	m_ign_lam_corr	optimum angle correction vs lambda, same data	high
+cal	76c7c	m_ign_temp_corr_opt	raw correction coolant x IAT to optimum angle, v-128	high
+cal	7658c	m_ign_temp_corr_base	raw correction coolant x IAT to base angle, v-128	high
+map	91aac	m_ign_trans_retard	u8(rpm/32, u16 load step + 0x8000): 128 = none; retard counts = f(IAT)*(128-v)/256	high
+cal	76dac	m_ign_trans_retard_data	data of 91aac	high
+map	91ab8	m_ign_trans_decay	decay /256 per segment of D372 vs rpm (243 everywhere)	high
+cal	76dbc	m_ign_trans_decay_data	data of 91ab8	high
+map	91ac0	m_ign_trans_iat	u8 weight /256 of the transient retard vs raw IAT: -20 C 115, 20 C 128, 40 C 230, 100 C 255	high
+cal	74e19	m_ign_trans_iat_data	data of 91ac0	high
+map	91ac8	m_ign_retard_from_eff_a	u8 retard counts vs required efficiency (inverse of 7e4ac)	high
+cal	76804	m_ign_retard_from_eff_a_data	data of 91ac8	high
+map	91ad0	m_ign_retard_from_eff_b	identical second curve	high
+cal	767f4	m_ign_retard_from_eff_b_data	data of 91ad0	high
+cal	7ca7c	m_tq_lam_opt_cool	coolant correction of it, all 0x8000 = 0	high
+cal	78a98	m_tq_lam_eff	torque efficiency vs (lambda - optimum), peak 32735, axis 0x74A9C	high

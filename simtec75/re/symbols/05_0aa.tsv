@@ -1,0 +1,56 @@
+kind	addr	name	comment	confidence
+func	0ab814	evap_ctrl_init	canister purge control init: state 0xD01E/0xD020/0xD022/0xD036 = 0, heals fault 0x32 (P0443 purge valve).	high
+func	0ab832	evap_ctrl_reset_w	wrapper: evap_ctrl_reset	high
+func	0ab838	evap_ctrl_task	EVAP canister purge control: evap_ctrl_cond_task, state machine 0ab854, then if enabled (0xFD26.7) 0aba92/0abc5e, else evap_ctrl_reset	high
+func	0acf66	thr_tps_task	0xD0C6 = TPS1 raw (ADC ch5 0xF9C0), 0xD0C8 = TPS2 raw (ch6 0xF9BE); adaptation learn when 0xFD6A.7; scale/select/setpoint (DPID 14, OBD 11)	high
+func	0ad0fc	thr_tps_scale	0xD0C2 = (TPS1 - stop 0xE494)*cal 0x707EE>>10, 0xD0C4 = (stop 0xE496 - TPS2)*...; clamp 0..cal 0x707EA	high
+func	0ad152	thr_tps_select	actual angle 0xD0BC = mean(0xD0C2,0xD0C4), or the healthy sensor (0xFDA4.12/.13), or full scale (0xFD6A.8)	high
+func	0ad206	diag_service_dispatch	look up SID 0xF436 in table 0x919DA (26 x {far fn, sid, flag, mask_phys, mask_func}); functional (0xFD02.4) only flag 0xAA ($1A,$A9); NRC 0x11/0x33 in 0xF435	high
+func	0ad278	diag_service_mask_check	table mask byte (+5+addressing 0xF434) & state 0xF433: 0 -> NRC 0x11 kept, no match -> 0x33	high
+func	0ad2c8	diag_task	task 0x73 (10 ms): request processing, response 0x7F/positive (SID|0x40) framing, 0x78 pending, sends via ISO-TP (0xD120 code 0x19), queued response 0xD0CA	high
+func	0ad4ba	diag_init	clear 0xFD02/0xFD04/0xFD00, 0xF426 = 0xFF, addressing 0xF434 = 1, state 0xF433 = 1 (|2 if boot 0x3FBE==0xFF, |4 if 0x3D00==0xFF), S3 timeout 0xF42E = 0x1FB (5.07 s)	high
+func	0ad5cc	diag_rx_indication	ISO-TP rx complete: 0xF428 = length (<=255), SID 0xF436 = first byte, 0xF422 = &data[1], tx ptr 0xF424	high
+func	0ad60e	diag_send_response	hand response 0xF424/0xF428 to ISO-TP (0xD120 code 0x19); suppressed when 0xFD02.6	high
+func	0ad678	diag_dpid_ring_init	DPID frame ring indices 0xD0D0 = 0xD0D1 = 4 (empty)	high
+func	0ad684	diag_task_10ms	task 0x72 (10 ms): queues task 0x74 (0d90fc) and 0x75 (DPID builder 0b8d00), and 0x4B (diag_dpid_tx) when the ring is idle	high
+func	0ad75c	diag_dpid_tx	task 0x4B: send next 8-byte frame of ring 0xD0D3[4][8] as CAN object 0x14 (id 0x5E8, len from 0x933B7) via can_api_request	high
+func	0ad9e6	diag_security_init	0xF433 = 1 (|2 if boot 0x3FBE == 0xFF, |4 if 0x3D00 == 0xFF or 0xC8A1 == 0), 0xF454 = 1/2	high
+func	0ade48	diag_send_60	send single-byte positive response 0x60	high
+func	0affe6	tq_load_sum	0xE4BC = A/C 0xE5F6 + fan 0xE632 + alternator 0xE614 load torque (saturated); added to the loss torque by tq_loss_calc	high
+func	0b0066	can_tx_sched_task	task 0x5E (10 ms): when CAN up, run can_tx_sched over the 7 periodic messages	high
+func	0b008e	can_tx_sched	per-message countdown 0xC759[7]; at 0 reload period from msg table 0x93274+16*idx, call builder from 0x90BDE, transmit (code 0x18); <=3 frames per pass	high
+func	0b05b0	can_tx_110	builder id 0x110 (10 ms, 7 B): b0 status, b1-2 rpm*4, b3 pedal max(0xCB36,cruise 0xC7C8), b4 pedal rate, b5 throttle % 0xD0BC*256/cal 0x707F8, b6 0xCB36	high
+func	0b066e	can_tx_120	builder id 0x120 (10 ms, 7 B): b0 status, 12-bit actual torque 0xCFF2, 12-bit target 0xE4EA ((x+0x1900)>>3), b4 |loss 0xE646|>>5, 12-bit max torque 0xE4D4	high
+func	0b0760	can_tx_300	builder id 0x300 (100 ms, 8 B) = 0xC761..0xC768	high
+func	0b07a2	can_tx_1a0	builder id 0x1A0 (50 ms, 4 B): b0 0, b1-2 idle target 0xE16A*4, b3 0xE190>>3	high
+func	0b07de	can_tx_410	builder id 0x410 (100 ms, 7 B): status, speed km/h*128, distance pulse accumulators 0xD162/0xD164	high
+func	0b0876	can_tx_510	builder id 0x510 (500 ms) = 0xC769..0xC770	high
+func	0b08bc	can_tx_301	builder id 0x301 (100 ms, 8 B) = 0xC771..0xC778	high
+func	0b1b80	imm_tx_480	task 0x55: CAN id 0x480 (object 17) = counter 0xCCEC(2) 0xCC9E 0xCC9D + 4-byte challenge 0xCCBD..0xCCC0	high
+func	0b1c30	imm_tx_490	task 0x56: secret export on CAN 0x490 (object 18) after a 0x488 $3B 6C with the right code: 10 30 3B 6C <code: 0xCCF0 hi/lo, 0xCCEE hi/lo>, 21..26 = counter, 0xCC81[12], 0xCC8D[12] + 0xCCBC/0xCCBB, 0xCCAD[16] (same layout as a 0x488 $3B 61/63 request)	high
+func	0b1dfe	imm_secret_clear	immobiliser reset ($AE CPID 0x6E after a good code): code 0xCCEE/0xCCF0 = 0xFFFF, 0xCCF2 |= 2; start response then ignored until a 0x488 $3B 63 learn	high
+func	0ad7de	diag_svc_04	$04 clear DTCs (len 1) -> 0cb6ce	high
+func	0ad7fe	diag_svc_10	$10 InitiateDiagnosticOperation, only sub 02: 0xFD2A.1, S3 timer	high
+func	0ad830	diag_svc_1a	$1A: DID table 0x912D8 (len 2), 1A 3F xx (0b7f98), 1A 3A pid16 -> PID switch 0cc570 (4-byte reply)	high
+func	0ada2c	diag_svc_27	$27 security access: levels/seed/key constants in boot block 0x0049C/0x0049E/0x004A0, 27 A9 / 27 AA variants, attempts 0xF3BB, lockout 0xF3BA (NRC 37/35/22/12)	high
+func	0addb6	diag_svc_28	$28 disable normal communication (0xFD02.15, stops lost-comm monitor 0xFD36.13)	high
+func	0addf4	diag_svc_34	$34 request download: always NRC 0x22 (application)	high
+func	0addfe	diag_svc_36	$36 transfer data: always NRC 0x22	high
+func	0ade08	diag_svc_3e	$3E tester present (no reply on 0x101), refresh S3 timer	high
+func	0ade78	diag_svc_a2	$A2 report programmed state: reply E2 00	high
+func	0ade9e	diag_svc_ae	$AE device control: CPID table 0x91796 (10-byte {cpid, mask, bit, ?, len, cond, far fn}), handlers 0x0B908A..0x0B9A6C	high
+func	0b149e	can_rx_488	CAN 0x488 rx from the immobiliser side. Single frame 07 66 b2 b3 r0..r3 = start response (r == cipher result 0xCCC5..8 -> 0xCCA3 = 0xA5 release). With engine stopped (0xFDBE.0), $3B frames 10 30 3B <type> c0..c3 + 21..26: 0x61 verify (code + whole block compared), 0x63 learn (accepted only if 0xCCF2&3 or boot 0x3D00 == 0xFF; then imm_load_secret_block), single frame 0x6C export (code check -> imm_tx_490). Responses on 0x490. See notes/16	high
+ram	0d0c6	v_tps1_raw	TPS1 ADC raw 0..1023 (DPID 14 b1 >>2, OBD 11)	high
+ram	0d0c8	v_tps2_raw	TPS2 ADC raw 0..1023	high
+ram	0d0bc	v_thr_angle	actual throttle angle (scaled 0..cal 0x707EA)	high
+ram	0d0be	v_thr_setpoint	throttle setpoint (OBD 4C = 255*x/cal 0x707F8)	high
+ram	0f433	v_diag_sec_state	bit0 default, bit1 security level 1, bit2 level 2	high
+ram	0f435	v_diag_nrc	negative response code of current request (0 = ok)	high
+ram	0f436	v_diag_sid	current service id	high
+ram	0f428	v_diag_len	request/response length incl. SID	high
+ram	0f422	v_diag_req_ptr	pointer to request byte after SID	high
+ram	0c8b8	v_dpid_periodic	16 periodic DPIDs (fast from 0 up, count 0xC8C8; slow from 15 down, 0xC8C9)	high
+ram	0c8cb	v_dpid_oneshot	one-shot DPID list (count 0xC8CA)	high
+ram	0d0d3	v_dpid_ring	4 x 8-byte DPID frame ring (write 0xD0D1, read 0xD0D0)	high
+ram	0d0d2	v_dpid_flags	bit7 fast list active, bit6 slow active, bit5 one-shot pending	high
+ram	0d124	v_can_tx_buf	CAN tx data bytes for can_api_request block 0xD120	high

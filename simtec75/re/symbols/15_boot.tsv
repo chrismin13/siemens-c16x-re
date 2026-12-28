@@ -1,0 +1,109 @@
+kind	addr	name	comment	confidence
+# Boot / flash kernel (segment 8, CPU 0x80000-0x8FFFF) of the Z18/O7581 forum dump (proj_z18).
+# The boot-loader data tables (0x2F8, 0x310, 0x338, 0x3B8, 0x3F8, 0x422, 0x49C, 0x4A4) are in BOOT flash; Ghidra resolves the
+# accesses through DPP0 to 0x7xxxx, hence the "cal 07xxxx" rows/comments below. Cal 0x70310 itself holds calibration data.
+# Area 15. See notes/15_boot.md. Flat image: RAM 0x00Cxxx/0x00Fxxx, cal via DPP0 = image 0x70000+off16, program 0x90000+.
+func	088050	sys_reset_init	Reset handler: DPP0=1c/DPP2=24, SYSCON/ADDRSEL/BUSCON ext-bus, stack+watchdog; if RAM[0]=A55A&RAM[2]=C956 -> bootstrap FUN_008004; else register+RAM tests (0xF220-0xFDFE, 0xE000-0xE7FE, 0xC000-0xD7FE), then JMPS bl_start_select (0x88272)	high
+func	080000	sys_reset_vec_thunk	Reset vector (CPU 0x80000) JMPS thunk to sys_reset_init	high
+func	088000	bl_start_select	Start decision after the RAM test: r8=0; nvm_program_valid!=1 -> 0x2000; nvm_cal_valid!=1 -> 0x4000; nvm_cfg_validate(0xFA00,0xFC00)!=0x20 -> 0x8000. All OK -> lib_far_jump_r5r4([0x90410]) = run application. Else set fd14.0x400 (reprogramming) and fd14.0x800 (arm $27 delay) and enter bl_main_loop forever. So an erased/half-written/unverified program or cal leaves the ECU in the CAN boot loader	high
+func	088368	nvm_flash_program_block	Program flash block: signature(f3b6..)-gated; src f3a2/f3a4, len f3a8; odd-address fixup; calls nvm_flash_exec_from_ram	high
+func	088478	nvm_flash_erase_block	Erase flash sector: validates target vs allowed-range table (boot 0x2f8/0x2fa/0x2fc/0x2fe), ADC reset for cal; passes the erase routine at boot 0x892CE (0x16A bytes, JEDEC AA/55/80/AA/55/30 at 0x10AAAA/0x105554) to nvm_flash_exec_from_ram	high
+func	08857e	nvm_flash_exec_from_ram	Copy the caller's flash routine (r12:r13, length r14) into RAM 0xC000 and the command word at boot 0x8943C into 0xC16E, run FUN_00c000 (erase/program executes from RAM); then wipe RAM copy	high
+func	08863e	nvm_flash_blankcheck	Read f3a8 bytes from f3a2/f3a4; return first byte != param (blank/erase verify)	high
+func	08866e	nvm_program_region	Program a region: nvm_flash_range_check then program_block; accumulates byte count c196; sets fd16.100 on range fail	high
+func	0886c6	nvm_erase_at	Set f3a2/f3a4 then nvm_flash_erase_block	high
+func	0886d8	nvm_finalize_nop	Empty finalize hook	med
+func	0886da	nvm_checksum_statemachine	CRC-16 verify state machine over program record (0x90010: n ranges @0x90014) and cal record (0x73ee0: n ranges @0x73ee4), 0x28/0x0A bytes per pass; sets f3b0 status bits	high
+func	088932	lib_crc16_a001	Reflected CRC-16, poly 0xA001, over param3 bytes from far ptr into RAM[param4] (matches tools/simtec_cks)	high
+func	08896c	nvm_cfg_validate	Vote 3 copies each of the boot ID block 0x3FE8 (8 B), program ID 0x90068 (12 B, ptr 0x90444) and cal ID 0x70010 (16 B, ptr 0x90468) into 0xC000/0xC010/0xC020, compare copies; returns 0x20 if all OK, else error bits 1/2/4/8/0x10	high
+func	088a28	nvm_vote_copy	Redundant NVM read, up to 4 attempts / consensus, copy param4 bytes to RAM dst	high
+func	088a98	nvm_compare_copies	Compare two copies 0x10 bytes apart under a bitmask	high
+func	088ac8	nvm_program_valid	Program present/valid: 0x90000==0x4890 && 0x90002==0x4224 -> 0x4801; blank(FFFF)->0xff02	high
+func	088af8	nvm_cal_valid	Calibration end-marker valid: 0x7eff0==0x2442 && 0x7eff2==0x9048 -> 1; blank -> 2	high
+func	088b28	diag_svc_erase	Erase service: gated fd14.400 & f454==2; sets sig S/e,AC,CA,35; param bit1=program / bit0=cal; validates marker then program_region(erase)	high
+func	088c3a	diag_svc_request_download	RequestDownload setup: range-check f44c/f44e/f450/f452; set f3bd=2(program)/1(cal)	high
+func	088c8e	diag_svc_transfer_data	TransferData(write) loop: program_region over f44c/f44e (addr) and f450/f452 (remaining); 0x53('S') write mode	high
+func	088d8a	diag_svc_transfer_exit	TransferData exit / finalize; clears f3bd	high
+func	088dda	diag_build_status	Build validity status c194 and WRITE THE PRESENCE MARKERS: cal marker 0x7EFF0=2442 9048 only if marker blank, cal CRC OK (f3b0&9==9) and ID blocks OK (0x20); program marker 0x90000=4890 4224 only if blank, program CRC OK (f3b0&0x120) and no ID errors. Called by $36 mode 5 (verify); bit 0x80 = both markers + ID blocks OK	high
+func	088f7e	nvm_flash_range_check	WRITE-PROTECT: check target vs region table (boot 0x310/0x312/0x314/0x316, code 0x318, link 0x319); clamp allowed length, set c199 region code; excludes boot & protected sectors	high
+func	0890d2	diag_session_reset_vars	Reset session vars: f454=1, f3bc=1, f3bd=0, c199=0	high
+func	0890e6	nvm_erase_sector_table	Erase sectors listed in cal table 0x338 (6-byte entries: addr16,hi16,code,region) matching region param	high
+func	089140	stub_ret1_a	Stub returns 1 (variant/security hook, disabled in this build)	med
+func	089144	stub_ret1_b	Stub returns 1 (variant/security hook, disabled in this build)	med
+func	089150	stub_ret1_c	Stub returns 1 (variant/security hook, disabled in this build)	med
+func	089154	stub_ret1_d	Stub returns 1 (variant/security hook, disabled in this build)	med
+func	08943e	bl_sec_delay_arm	$27 power-up delay arm (not a watchdog): f3ba=1 (locked), f454=1, c17e=11 ticks. Called by bl_main_loop when fd14.0x800 (set by bl_start_select on the stay-in-boot path)	high
+func	089450	bl_sec_delay_tick	$27 delay countdown, 1 tick per 200x5 bl_main_loop periods (~1 s): f3ba 1->2 reloads c17e=11, at 0 sets f3ba=4 (diag_svc_27_boot accepts $27 only when f3ba&4). Also the lockout after two wrong keys	high
+func	08947c	bl_main_loop	Bootloader main loop: enable reprogramming (fd14|=0x400), T1/ADC init, voltage brownout monitor (c19e<0xd0 -> software_reset), watchdog, periodic tasks, CAN rx (CC7IC), checksum SM	high
+func	089630	bl_timer1_init	Timer T1 init (T01CON)	high
+func	089644	can_rx_isr	On-chip CAN (C1) receive/status handler: drain C1IR, update message objects, dispatch to can_msg_dispatch	high
+func	0896b2	can_init_mailboxes	Set up CAN message objects at 0xEF10.. with IDs/config from boot 0x3b8; enable XP0IC/CC7IC	high
+func	0898b0	can_msg_dispatch	Service a CAN mailbox: RX (0x0a/0x0b) / TX, copy data, route to tp_handler	high
+func	089a1c	tp_handler	ISO-TP/GMLAN transport state machine (f3fa): single/first/consecutive frames, flow control (block size f406, STmin f405/f404), reassembly into 0xC200 buffer	high
+func	08a116	can_tx_dispatch	TX frame-type dispatch (0x16 SF->tp, 0x0e/0x0f/0x10 mailbox tx) -> can_tx_complete	med
+func	08a1c2	can_tx_complete	TX completion codes 0x12/0x13/0x14 handler	med
+func	08a21e	bl_timeout_tick	Decrement two timeout counters at 0xC6C	med
+func	08a256	sys_software_reset	Software reset wrapper	high
+func	08a26a	lib_memcpy_dpp	Byte copy within DPP window (len param3)	high
+func	08a27e	tp_send_flowcontrol	Send ISO-TP flow-control / init frame (f3ef=0x30)	high
+func	08a2ee	tp_send_consecutive	Send ISO-TP consecutive frame (0x20|seq), fill from f40c buffer	high
+func	08a3be	tp_reset_thunk	Thunk to tp_reset	med
+func	08a3c4	tp_reset	Reset transport state: f3fa=0, buffers to 0xC200, block 0x1000	high
+func	08a438	can_mailbox_next	Find-first-set pending mailbox (LZCOUNT), clear its bit via mask table boot 0x3f8	high
+func	08a460	can_decode_id	Decode CAN arbitration id (11-bit, or 29-bit extended when flag&4)	high
+func	08a4ac	lib_memset_dpp	Fill param3 bytes with param2	high
+func	08a4ca	diag_sessions_reset_all	Reset all diag/session state (calls a944/ac2e/acd0/ac56/aff6)	high
+func	08a4e0	diag_service_lookup	Look up service id f436 in permission table (boot 0x422, 6-byte entries); call diag_service_check	high
+func	08a53a	diag_service_check	Check service permission mask (f433) for the matched table entry; set f435 (0=ok, 0x22=conditions-not-correct)	high
+func	08a566	diag_response_build	Diagnostic request/response dispatcher: build positive reply or 0x7F negative response	high
+func	08a6d2	diag_session_init	Init diag session state (fd02/fd04, f426), permission flags	high
+func	08a71a	diag_session_reset	diag_session_init + diag_sessions_reset_all	high
+func	08a7b8	diag_nop	Empty hook	low
+func	08a7c0	diag_read_setup	Set up a ReadMemoryByAddress-style block transfer (f428 len, f422/f424 ptrs)	med
+func	08a802	diag_block_xfer	Block transfer step for diag read/response	med
+func	08a856	diag_block_rewind	Rewind block transfer pointers	med
+func	08a944	diag_cfg_session_flags	From cal flags (0x3fbe, 0x3d00) set f454 (1 or 2 = reprogramming allowed) and permission mask f433	high
+func	08ac2e	diag_clr_flag_fd02_15	Clear fd02 bit 15	low
+func	08ac56	diag_clr_reprog_a	Clear fd14.100 and f390-392	med
+func	08acd0	diag_clr_reprog_b	Clear fd14.200 and f44c/f44e	med
+func	08aff6	diag_clr_download	Clear fd02 bit13, f445, call diag_session_reset_vars	med
+func	08b1fc	cal_variant_check	Compare cal string 0x3fe8 vs 0xC30C (looks for 'MT' = Z18XER broadcast), CRC range, compare c300/c312, run RAM routine FUN_00c314	med
+func	08b2e0	lib_far_jump_r5r4	push r5; push r4; rets = far jump to r5:r4. bl_start_select uses it to start the application at [0x90410] (prog_entry_table[0] = sys_main). Not an empty hook	high
+func	08b2e6	lib_far_read32_r5r4	r10 = [r5:r4], r11 = [r5:r4+2] (far 32-bit read). Not an empty hook	high
+func	08b304	sys_trap_reset	Hardware trap/NMI handler: save TFR, force watchdog timeout, software reset	high
+# --- key RAM flags (physical 0x00xxxx) ---
+ram	00f3b6	v_flash_sig0	Flash command signature byte0 (0x53 'S' program / 0x65 'e' erase)	high
+ram	00f454	v_reprog_state	Session/reprogramming state (2 = reprogramming allowed; required by flash services)	high
+ram	00fd14	v_bl_flags	Bootloader flags: bit 0x400 reprogramming enabled, 0x800 keep-alive, 0x100/0x200 download state	high
+ram	00f3a2	v_flash_addr_lo	Flash op address low 16	high
+ram	00f3a4	v_flash_addr_hi	Flash op address high (segment)	high
+ram	00f3a8	v_flash_len	Flash op byte count	high
+ram	00c199	v_region_code	Region code from range-check (2=cal,4=program,0x20=ok-generic)	high
+ram	00f44c	v_xfer_addr_lo	TransferData current address low	high
+ram	00f44e	v_xfer_addr_hi	TransferData current address high	high
+ram	00f450	v_xfer_remain_lo	TransferData bytes remaining low	high
+ram	00f3fa	v_tp_state	ISO-TP transport state	high
+ram	00c19e	v_prog_voltage	Averaged ADC programming voltage (brownout if < 0xd0)	high
+ram	00c194	v_prog_status	Program/cal validity status bitmask (diag_build_status)	med
+func	08a984	diag_svc_27_boot	Boot-loader $27 SecurityAccess: same level table 0x49c/0x4a0/0x4a2 as the app (GM variant 0x0A); power-up delay gate f3ba.2 -> NRC 0x37	high
+func	08ac66	diag_svc_34_boot	Boot $34 RequestDownload wrapper (perm 0x04 = sec level 1 / id 0x01): req len 5, byte0=0x00 fmt else NRC 0x12, 24-bit size -> f390/f391/f392; sets fd14.8	high
+func	08acdc	diag_svc_36_boot	Boot $36 TransferData wrapper: byte0=0x80 -> setup/erase (24-bit addr -> f44c/d/e, mode b4: 1 program/2 cal/5 verify, erase+request_download); else data frame (+4 header, len-5 payload) -> transfer_data; NRC 0x78 pending	high
+# --- key tables (flat image addresses) ---
+boot	00049c	t_sec_level_table	Security level table: ids @0x49c (fd,01), seed/key lens @0x49e (04,02), far ptrs @0x4a0/0x4a2 to [seed][key]; level1 (id 01, 2B) = the 27 01 / variant-0x0A level $34 needs	high
+prog	090010	t_prog_checksum_record	Program CRC-16 record: <crc16> <n> then n x <start32,end32>	high
+cal	073ee0	t_cal_checksum_record	Calibration CRC-16 record (cal file 0x3ee0): <crc16> <n> then n x <start32,end32>	high
+cal	070310	t_flash_range_table	Allowed-write region table (boot flash 0x310; Ghidra DPP0 view): entries start/end + region code + link	high
+cal	070338	t_erase_sector_table	Erase sector table (boot flash 0x338; Ghidra DPP0 view): 6-byte entries addr16,hi16,code,region	high
+cal	0703b8	t_can_id_table	CAN message-object id/config table (boot flash 0x3b8; Ghidra DPP0 view)	med
+cal	080422	t_diag_service_table	Boot-block diagnostic service table at 0x422 (count 13 @ 0x470), 6-byte entries <handler far ptr:4><svc><perm>: 1A 20 28 27 34(perm04) 36 3B 3E A2 A5 31 3D AE	med
+# Boot service handlers not named before 2026-12-18 (table at boot 0x422; disassembled in proj_z18, our boot block is the same code)
+func	08a86a	diag_svc_1a_boot	Boot $1A ReadDataByIdentifier: len 2, DID looked up in the 6-byte table at boot 0x472 {did,len,ptr32}: 1C SW-team string, 1D, 92 "SIEM 0100", B0 0x11 (diag address), C2 (0x3FDA, 12 B), CC; unknown DID -> NRC 31	high
+func	08a92c	diag_svc_20_boot	Boot $20 ReturnToNormal: if fd02.13 (download enabled) -> software reset, no reply; else NRC 22	high
+func	08ac32	diag_svc_28_boot	Boot $28 DisableNormalComm: len 1 -> sets fd02.15, reloads the session timer c17c, positive 68	high
+func	08aea4	diag_svc_3b_boot	Boot $3B WriteDataByIdentifier: DID table at boot 0x4A4 {did,len,addr32}: 1E->0x9004C, FB->0x90110, 98->0x9012B, 99->0x90135, 1F->0x3D22 (boot sector!); programs flash via nvm_program_region	high
+func	08af7a	diag_svc_3e_boot	Boot $3E TesterPresent: len 1 -> reload c17c = f42e (0x1FB = 5.07 s), positive 7E; functional (0x101) request gets no reply	high
+func	08afac	diag_svc_a2_boot	Boot $A2 ReportProgrammedState: E2 00 = program and calibration valid, E2 01 = program invalid, E2 02 = calibration invalid	high
+func	08b002	diag_svc_a5_boot	Boot $A5 ProgrammingMode: len 2, needs fd02.15 ($28) else NRC 22; 01/02 -> f445, positive E5; 03 needs f445 1/2 -> sets fd02.13 (download enabled), reloads c17c, no reply (fd02.6)	high
+func	08b06a	diag_svc_3d_boot	Boot $3D WriteMemoryByAddress: 3D a2 a1 a0 len data, RAM only 0xC300..0xC705 (else NRC 22, length mismatch NRC 79); used to load a RAM routine for $31 FA	med
+func	08b126	diag_svc_31_boot	Boot $31 StartRoutine FA (also vector 0x210): with reprogramming active runs cal_variant_check (RAM routine from $3D), else far-jumps via [0x8434]; NRC 12/22/40/78 paths	med
+func	08b1d4	diag_svc_ae_boot	Boot $AE: only "AE A1" (len 3) -> f449 = 0xAA; else NRC 12	med

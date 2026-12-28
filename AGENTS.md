@@ -1,0 +1,17 @@
+# AGENTS.md — siemens-c16x-re
+
+Shared reverse-engineering monorepo for **Siemens VDO C166/C167** engine ECUs (**Opel Simtec 75** and **Ford SIM29**).
+
+## Hard Rules
+
+- **Zero PII ever:** Never commit vehicle VINs, Car Pass / immobiliser codes, per-ECU `$27` seed/key pairs, personal vehicle logs, or personal ECU backups here. Keep personal/car-specific notes in the private vehicle repo (`../EHUConnect`).
+- **No duplication:** Put shared C166/C167 Ghidra scripts in `common/ghidra_scripts/` (symlinked into `<ecu>/re/ghidra_scripts`) and cross-ECU tooling/notes in `common/` or `compare/`.
+- **Evidence in TSVs, not only prose:** Put RE findings in `<ecu>/re/symbols/*.tsv` (one row per address: `kind addr name comment confidence`) and prove claims against disassembly. Rename wrong names rather than excusing them in comments.
+- **No agent auto-memory:** Put lasting RE facts and workflow notes in this repo, never in an agent's private memory directory.
+
+## Key Starting Points
+
+- **Simtec 75 (complete):** `simtec75/re/SUMMARY.md` · `simtec75/re/README.md` · `simtec75/mappack/`
+- **Ford SIM29 (in progress):** `sim29/README.md` · `sim29/dumps/README.md`
+- **Shared Siemens C16x platform:** `common/platform/README.md`
+- **Cross-ECU comparison:** `compare/README.md` · `python3 compare/scripts/match_functions.py`

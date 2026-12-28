@@ -1,0 +1,80 @@
+# kind addr name comment confidence file: rows that are not proven yet (2026-12-24)
+cal	70830	c_did_42	Cooling fan set-up word, also readable as diagnostic item 0x42. Bits 0 and 1: 0 fan control off, 1 only without A/C, 2 on, 3 on with an extra pulsed output for a variable-speed fan; bits 2 and 3: sets option FD76.1 when 1; bit 5: the A/C request comes by CAN (0xC78C) instead of from a switch input; bits 12 and 13: number of fan stages without A/C, bits 14 and 15: with A/C (0 = 4). Stock 0xA5AE: fan on, 2 stages in both cases. The other bits are not used in 0d3f38; unknown: what option FD76.1 is for, no reader was found; it is off in stock	med	35_watchdog_level2.tsv
+func	0941e8	io_kl15_init	init KL15 sense debounce: clear fd8c.0 / fd8a.15, CD3C=1, CD3D=8, F71C=0	med	02_sys.tsv
+func	0941fe	io_ubatt_eval	10 ms (from 097fb8): v_ubatt = F71A*242/1024 (0.1 V/bit, ch14 avg) -> fd8a.12 (U>c_70417), fd8a.13 (U>=c_ubatt_flag13_v 8.8 V), fd8a.14 (U>=c_ubatt_ok_hi 9.8 V), fd8a.11 KL15 on (cleared when ISR flag fd8c.0 KL15 off); thresholds 1.0/1.5 V when ce0c.0	med	02_sys.tsv
+func	09428a	io_kl15_wait_boot	boot: wait until ADC ch14 (0xF9AE) >= 0xF8 (~5.9 V KL15 on) or 0x6DDD T1 ticks (150 ms), servicing the watchdog in the loop	med	02_sys.tsv
+func	0943e2	io_adc_lin_tab_init	sets far ptr F69A/F69C = cal 0x7174A (table used by the 1 ms CC26 ISR to linearise ADC ch12 0xF9B2 before segment averaging)	med	02_sys.tsv
+func	094404	io_odrvA_init	SPI smart low-side driver chip A init: clear diag words F910..F928, config nibbles from program const 0x9371A..0x93721 into CD CF..CD D6, expected readback patterns F92A/F92C/F92E, first frame via io_odrvA_frame, wait <=187 T1 ticks for SPI done (fdea.13 / fd92.13)	med	02_sys.tsv
+func	09466c	io_odrvA_frame	chip A SPI frame builder/decoder: decodes previous response (2-bit status per channel, bit-interleaved 0x5555/0xAAAA) via io_odrvA_diag_decode, builds next command bytes CD9D.. from output word v_odrvA_out (0xFDCA nibble cmds 0x2x..0x5x, 0x90, cfg 0xBx..0xFx) and toggle requests FDCE, then triggers CC20 int (CC20IC.IR) = SPI dispatcher ISR 0xA1722	med	02_sys.tsv
+func	094db4	io_odrvA_diag_decode	decode 2-bit/channel status of chip A: F918 |= code 00, F914 |= code 01, F91C |= code 10 (latched, only for channels switched on in both last frames FDEC&F926), F920 = any fault	med	02_sys.tsv
+func	094e96	io_odrvA_cfg_check1	smart-driver A SPI readback check 1: interleaves 3 bytes, XORs with expected 0xF92A/0xF92C into mismatch mask 0xF910	med	34_sys_io_dpid.tsv
+func	094f2a	io_odrvA_cfg_check2	smart-driver A SPI readback check 2: packs 2 bytes, XORs with expected 0xF92E into mismatch mask 0xF912	med	34_sys_io_dpid.tsv
+func	094ff2	io_odrvB_init	clone of io_odrvA_init for SPI driver chip B (out word 0xFDD0, toggle 0xFDD4, diag F962..F982, cfg const 0x93712..0x93719, busy fdea.12)	med	02_sys.tsv
+func	09525a	io_odrvB_frame	clone of io_odrvA_frame for chip B (RAM CDAC.., F964.., triggers CC20 SPI ISR)	med	02_sys.tsv
+func	0959a2	io_odrvB_diag_decode	clone of io_odrvA_diag_decode for chip B (F968/F96C/F970, any fault F972?)	med	02_sys.tsv
+func	095a84	io_odrvB_cfg_check1	smart-driver B SPI readback check 1 (clone of 094e96, expected 0xF97E/0xF980)	med	34_sys_io_dpid.tsv
+func	095b18	io_odrvB_cfg_check2	smart-driver B SPI readback check 2 (clone of 094f2a, expected 0xF982)	med	34_sys_io_dpid.tsv
+func	095be0	io_cc10_capture_init	P2.10 input, CC10 capture on falling edge (T0), CC10IC=0x4F; ISR 0x9FFF0. Input purpose unknown (speed or cam pulse?)	med	02_sys.tsv
+func	096252	io_dig_inputs_sample	10 ms (task 0x22 via 0d5040): two-sample glitch filter of port pins P2.10/11, P3.3/11 (P3.3 inverted = clutch S41), P4.4, P6.6/7, P8.3 into FDE2/FDE4/FDE6/FDE8; ADC 0xF99C / 0xF99A as digital inputs with hysteresis 0x1A9/0xEB -> fd84.15, fd86.0/.1/.2	med	02_sys.tsv
+func	0963b8	io_port_init	safe port state: output words FDCA/FDCE/FDD0/FDD4/FDD8=0xFF, P2/P3/P4/P6/P7/P8 directions+levels, open-drain regs, external latch 0xA000 = 0xFF8 (all SPI CS high)	med	02_sys.tsv
+func	096494	io_spi_init	SPI arbitration init: v_spi_dev_mask F90A=0xF000, F90C=0x0FFF, SSCRIC=0x69 SSCEIC=0x68, T6IC=0x6A	med	02_sys.tsv
+func	0964b4	io_spi_stop	SSC off, SSC/CC20 ints off, all SPI chip selects high (latch bits 3..6), P3.8/9/13 idle levels, fdea=0, fd92.12 clear	med	02_sys.tsv
+func	097c86	io_pwm_init	PWM init: PWM ch0/ch2 period 0x752 at fcpu/64 (5 ms, 200 Hz), ch3, PWMCON0=0xD5D; soft-PWM compares on T8: CC29 period 0x249F (50 ms), CC16 0x753 (10 ms), CC17 0x493E (100 ms, only if fd76.9); P7/P8 outputs, latch bits 0x1500 (stage enables), event bit fdf6.15	med	02_sys.tsv
+func	097e76	io_pwm_stop	PWM/soft-PWM outputs off (PWM ints, CC16/CC17/CC29, P7 high, latch bits 0x500, fdf6.15 clear)	med	02_sys.tsv
+func	097f20	io_odrv_cyclic	10 ms (via task 0x22): 09b0ee, FDCA bit8 from P6.7, refresh SPI driver chips A and B (09466c, 09525a), per-channel fault latch for 4 channels (mask table 0x93164) -> CD27/CD28/CD29, chip-A faults F920 bits 8/10/12/14 -> CD50	med	02_sys.tsv
+func	09b05a	io_cc23_stop	CC23IC = 0, CC23 mode 0, P8.7 high (shutdown)	med	03_099.tsv
+func	09c5f0	io_cc30_swint_init	CC30 mode off, CC30IC = 0x46 (software-triggered interrupt, ILVL 1; ISR 0xA2620)	med	03_099.tsv
+func	09c604	io_cc30_swint_stop	CC30IC = 0, CC30 mode off	med	03_099.tsv
+func	0a1722	io_spi_isr_cc20	ISR CC20 (software): SPI job dispatcher (PRIOR of request mask, table 0x936CA); SSC rx 0xA18DC, err 0xA1A28, tx 0xA1AC2 share the bank	med	03_099.tsv
+func	0a2270	io_isr_cc17	ISR CC17 soft PWM on P8.1 (T8): period F726, on time F728	med	03_099.tsv
+func	0ad2a4	diag_svc_3d_boot	$3D write memory: far call through boot vector [0x00214]	med	05_0aa.tsv
+func	0ad2b6	diag_svc_31_boot	$31 routine: far call through boot vector [0x00210]	med	05_0aa.tsv
+func	0ad516	diag_rx_phys_7e0	CAN 0x7E0 rx: physical request (0xFD02.4 = 0) -> diag_rx_indication	med	05_0aa.tsv
+func	0ad51e	diag_rx_func_101	CAN 0x101 rx (GMLAN all nodes, ext addr): tester present 3E refreshes S3 timer, else diag_rx_indication	med	05_0aa.tsv
+func	0ad5ae	diag_rx_obd_7df	CAN 0x7DF rx: treated as physical -> diag_rx_indication	med	05_0aa.tsv
+func	0ad5b8	diag_rx_func	functional rx (0xFD02.4 = 1) -> diag_rx_indication	med	05_0aa.tsv
+func	0ad5c0	diag_tx_confirm_7e8	CAN 0x7E8 tx confirmation wrapper calling diag_buf_reset (0ad664)	med	34_sys_io_dpid.tsv
+func	0ad5c6	diag_tx_confirm_b	alternate tx confirmation wrapper calling diag_buf_reset (0ad664)	med	34_sys_io_dpid.tsv
+func	0ad664	diag_buf_reset	0xF422/0xF424 = rx buffer start + 1	med	05_0aa.tsv
+func	0ad71e	diag_dpid_tx_confirm	CAN 0x5E8 tx confirmation -> diag_dpid_tx (next frame)	med	05_0aa.tsv
+func	0ad724	diag_dpid_tx_confirm_b	alternate DPID tx confirmation wrapper calling diag_dpid_tx (0ad75c)	med	34_sys_io_dpid.tsv
+func	0ad72a	diag_dpid_tx_timer_cb	soft-timer 0x16 callback: queue task 0x4B (diag_dpid_tx) on queue 3	med	05_0aa.tsv
+func	0ade3e	diag_return_to_normal	$20: send positive 0x60, then 0d8fb2	med	05_0aa.tsv
+func	0ae094	diag_devctl_abort_e3	stop all device controls (0b908a), queue GMLAN negative response 7F AE E3 00 03 (len 5) in 0xD0CA..0xD0CF	med	01_lib.tsv
+func	0b20e6	diag_send_resp_3b_ae	builds GMLAN response from lowest set bit of R12 via table 0x90C22: 7B xx / 7F 3B nrc / 7F AE nrc in 0xD120.., sends with can_api_request	med	06_0b2.tsv
+func	0b7766	diag_dtc_status_bitmap	$1A 3F 02 helper: clears 16 bytes at R12 and sets one bit per stored fault id (bit position table 0x91248); returns 16	med	07_0b7.tsv
+func	0b7bf4	diag_svc_12	gap function: $12 read fault info (sub 01 = count + list, 02, FE); reply built at 0xF424 from fault table 0xD1FA	med	07_0b7.tsv
+func	0b7f98	diag_svc_1a_3f	$1A 3F: sub 02 -> diag_dtc_status_bitmap(0b7766), else 0	med	07_0b7.tsv
+func	0b7faa	diag_svc_3b	gap function: $3B write DID, table 0x914EE (18-byte entries {did, ?, len, type, ?, ?, far fn, far data}); NRC 0x12/0x22/0x31/0x78 in 0xF435	med	07_0b7.tsv
+func	0b84a6	diag_3b_did26_vmax	gap function: $3B DID 0x26 vehicle max speed -> 0xC8B7 (>= cal 0x70443 = 170 km/h else NRC 0x31), FD48.8, recompute 0b852e	med	07_0b7.tsv
+func	0b8594	diag_3b_did24_tyre	gap function: $3B DID 0x24 tyre rolling circumference, 155..225 (cm) -> 0xC8B3, FD16.1 (NVM save), FD48.7, then 0b8628	med	07_0b7.tsv
+func	0b8730	diag_3b_reject	gap function: $3B DIDs 0x98/0x99: NRC 0x22 (not writable here)	med	07_0b7.tsv
+func	0b873a	diag_svc_a5	gap function: $A5 programming mode (01/02 request, 03 enable): checks 0xF3BE, FD02.2/.3, 09a2be, jumps to boot (far ptr at 0x00200) via 0bfff8	med	07_0b7.tsv
+func	0b8812	diag_dpid_sched_reset	DPID scheduler reset: 0xC8C8/0xC8C9, 0xC8E4..0xC8E7, flags 0xC8C6 &= 0x1F	med	07_0b7.tsv
+func	0b9160	diag_ae_cpid14	Tester $AE 14: oxygen sensor heater fully on or off, 01 front, 02 rear. Engine stopped only, otherwise NRC E3 and all tests end. Taking one also switches the other off. Stores nothing. When the test ends nothing gives the heaters back to the normal control: FD48.14 (stop bit for 0c407a and 0c441c) is cleared only by a new call of 0b9aba, not by 0b908a; inferred: the heaters then keep their last duty until an engine-stop hook or an ECU restart	med	43_diag_obd.tsv
+func	0b92b0	diag_ae_cyl_outputs	Tester $AE injector controls. CPID 12 (masks 1/2/4/8) holds chosen injectors open or shut (C900, FD86.5); needs factory test mode, so refused on this car. CPID A0 is the injector click test: each chosen injector opens 20 ms every 100 ms with the engine stopped (0db4aa) and sprays petrol if there is fuel pressure. NRC 22 while the other one runs. A0 ends by AE 00, 5 s without the tester or the engine turning. Stores nothing; inferred: the mask bits follow the firing order, 1 = cyl 1, 2 = cyl 3, 4 = cyl 4, 8 = cyl 2	med	43_diag_obd.tsv
+func	0b966c	diag_ae_idle_min_a	gap function: $AE CPID 0x31: 0xE774 = idle-target floor (rpm/4 units via coolant row table 0x7D014), NVM save FD16.1; used by idle_target_rpm when 0xFDC4.6 clear (CAE1 = 0x80)	med	07_0b7.tsv
+func	0b96d8	diag_ae_idle_min_b	gap function: $AE CPID 0x32: 0xE772 = second idle-target floor (tables 0x7CFFC/0x7D008), used when 0xFDC4.6 set	med	07_0b7.tsv
+func	0b9a3c	diag_ae_cpida1	Tester $AE A1: switches on the calibration link over CAN (F449 = 0xAA, CC41 = 0x10). Stored (+0x4C4): it stays on for the next 16 ignition cycles, one off per save (0ddeee). Needs security level 2 (F433.2) or a blank boot byte 0x03D00, otherwise NRC 31. Any engine state; inferred: that the link is CCP comes from the message handler around 0a93b8, not read in full	med	43_diag_obd.tsv
+func	0b9aba	diag_ae_o2_heater_apply	CORRECTS diag_devctl_engine_check: puts the oxygen sensor heater test ($AE 14) into effect: FD48.14 stops the normal control and the outputs F72A (front) and F72C (rear) get full duty 0x48F4 or 0, engine stopped only, else E3 and stop all. It is meant to repeat from soft timer 0xF664 (pointer 0x92EC4), but nothing starts that timer; the code writes 2 to 0xF6AA instead, the air meter's highest reading (0a1b1a); inferred: a GM slip, so the check runs only once per request	med	43_diag_obd.tsv
+func	0d54ba	io_p8_2_rpm_switch	drives P8.2 low (0xFDE8.2=1) when running (0xFD8A.11) and rpm/32 >= c_io_p8_2_rpm (0x7024E = 0, so always active when KL15 on); physical P8.2 load not yet verified	med	34_sys_io_dpid.tsv
+func	0d8fb2	diag_svc_20_exec	$20 ReturnToNormal worker (from diag_return_to_normal): NRC 0x12 unless length 1; clears session/security, comm enable, DTC-readout reset 0d90ea, 0b8812, stop all device controls, diag_init	med	12_0d6.tsv
+func	0d8fea	diag_svc_a9_read_dtc	GAP fn (handler table 0x91A4A): GMLAN $A9 ReadDTCByStatus request handler (per 05_0aa)	med	12_0d6.tsv
+func	0d90ea	diag_a9_reset	DTC-readout state reset: 0xC894 = 0, 0xCBFA = 0, FD7E.8/.10 clear, 0xCC00 = 0	med	12_0d6.tsv
+func	0d9716	diag_a9_push_end	pushes an all-zero 0x8F frame (end of DTC list) into the DPID ring 0xD0D1 (4 slots)	med	12_0d6.tsv
+func	0da386	diag_mem_range_check	$23 address window check: walks table 0x9148E (10-byte rows: start/end 24-bit, security mask +8, 0xFF end) for address 0xE746 and length 0xE744; FD80.6 = allowed; NRC 0x31 out of range, 0x33 security	med	12_0d6.tsv
+func	0df9d2	diag_sec_boot_lock	at boot (sys_main): security-access state 0xF3BA = 1, 0xF454 = 1, delay 0xC17E = 11 (s)	med	13_0dc.tsv
+func	0df9e4	diag_sec_boot_delay	task 0x4C (1 s): 0xF3BA 1 -> 2 and restart 11 s count; when 0xC17E reaches 0 -> 0xF3BA = 4 (security access allowed after power-up delay)	med	13_0dc.tsv
+map	92048	m_fuel_lvl_tank_wired	Tank table for a fuel level sender wired straight to the engine ECU (input D33C = ADC*128). Dormant here: the level comes by CAN (7048B = 1) and table 71AA0 is used. Data 0x7C84C (also descriptor 912D0), 0b7a94, 0cc570; inferred: values are X/655.36 litres (59 to 0 L)	med	40_air_throttle_sensors.tsv
+map	92050	m_fuel_lvl_tank_can	Tank table: turns the fuel level byte from CAN (C78D, a higher number = emptier, 102 to 189) into the petrol level D33E. Used on this car (7048B = 1). Its first value counts as "full" for the scan-tool fuel percentage (0cc570), which is where the odd name comes from. Data 0x71AA0, 0b7a94; inferred: values are X/655.36 litres (52/30/10/5/3/0 L; the Astra-H tank holds 52)	med	40_air_throttle_sensors.tsv
+ram	0cedb	v_adc_dead_cnt	CC26 ISR: decremented each ms the ADC ch14 result was not refreshed; reaching 0xC8 (56 ms) forces a watchdog reset	med	02_sys.tsv
+ram	0d1f2	v_blink_dtc	DTC being flashed	med	06_0b2.tsv
+ram	0e616	v_ubat_f_tq	slowly filtered battery voltage x256 for tq_alt_load	med	11_tq.tsv
+ram	0e73a	v_segs_since_start	segment counter since run-up (after-start enrichment / spark ramp axes)	med	12_0d6.tsv
+ram	0f9ae	v_adc_kl15	ADC ch14 = KL15/supply sense (also used as ADC liveness check: ISR expects channel nibble 0xE and flips it)	med	02_sys.tsv
+ram	0f9cc	v_adc_inj_req	injected-conversion request bits (bit n -> channel table 0x935B0[n], result 0xF9A2+2n)	med	02_sys.tsv
+ram	0f9ce	v_adc_inj_dst	destination pointer of the running injected conversion	med	02_sys.tsv
+ram	0fd4a	v_diag_ign_flags	Tester requests and spark flags. Bit 0 idle speed set by tester, 1 $AE 21/20 (never read), 2 cam oil valve test, 3 cam targets by tester, 4 thermostat heater by tester, 5 Car Pass check waiting for a memory write, 6 oil life reset asked for, 7-12 spark correction ramps when the INTAKE FLAPS move (not the cams as the older text said), 13 short spark retard on load changes active, 14 only on cars with transmission type 2 (0bab48), 15 spark efficiency limit; unknown: what bit 14 stands for on those cars	med	43_diag_obd.tsv
+ram	0fd8a	v_pwr_flags	bit11 KL15 on, bit12 U>c_70417, bit13 U>=8.8 V, bit14 U>=9.8 V, bit15 KL15 low glitch (ISR); bit8 paired coil mode (wasted spark), bits0-7 coil state	med	02_sys.tsv
+ram	0fde8	v_out_cmd_flags	output command bits: bit 14 = fuel pump on (also DPID 04 byte 1 bit 2)	med	18_loads.tsv
+ram	0fdea	v_spi_req	SPI device request/busy bits (PRIOR picks highest; dispatch table 0x936CA in CC20 ISR); bit13 chip A busy, bit12 chip B busy, bit5	med	02_sys.tsv

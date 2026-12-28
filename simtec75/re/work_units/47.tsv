@@ -1,0 +1,44 @@
+c_flt_count_stable	s	X*0.1	100 ms task 0x49 (0b76d4)
+ax_evap_ctrl_conditions_70a08	°C	X*0.75-48	0xCB4F, 0ac4a6 and 0ac614
+ax_evap_ctrl_ramp_70a0f	rpm	X*32	0xCADA, 0abcd2, 0ac1fc, 0ac452
+ax_evap_ctrl_ramp_70a18	mg/stroke	X*3125/576	0xD6DF, 0abce2, 0ac20c, 0ac462
+ax_evap_ctrl_conditions_70a21	rpm	X*32	0xCADA, 0ac5aa
+ax_evap_start_delay_calc_70a28	°C	X*0.75-48	0xCB57, 0ac2c4
+ax_evap_valve_model_70a2d	°C	X*0.75-48	0xCB4F, 0ac778
+ax_cat_fc_o2_purge_enrich_70a8e		X/64	0xF5CC, read as offset 0x16C from the lambda data block 0xF460, 0c3a68
+ax_lam_o2h_rear_ctrl_task_70a9c	rpm	X*32	0xCADA, 0c412a
+ax_lam_o2h_rear_ctrl_task_70aa3	mg/stroke	X*3125/576	0xD6DF, 0c413a
+ax_lam_o2h_front_start_70aaa	°C	X*0.75-48	see symbols/47
+ax_lam_o2h_front_start_70ab1	°C	X*0.75-48	0xCB55, 0c433e
+ax_lam_o2h_front_start_70ab8	°C	X*0.75-48	0xCB4F, 0c434e
+ax_lam_o2h_front_ctrl_task_70abf	rpm	X*32	0xCADA, 0c44ae, 0c456c
+ax_lam_o2h_front_ctrl_task_70ac6	mg/stroke	X*3125/576	0xD6DF, 0c44be, 0c457c
+ax_lam_o2_up_switch_count_70acd	rpm	X*32	0xCADA, 0d8efc
+ax_lam_o2_up_switch_count_7105e	mg/stroke	X/47.18592	0xD6DE, 0d8f0c
+ax_lam_heater_delay_start_70ad6	°C	X*0.75-48	0xCB57, 0d8b42
+ax_lam_cat_mon_sm_70b41	rpm	X*32	0xCADA, 0c9b24
+ax_lam_cat_mon_sm_70b48	rpm	X*32	0xCADA, 0c9cea
+ax_lam_cat_mon_sm_70b4f	mg/stroke	X*3125/576	0xD6DF, 0c9cfa
+ax_lam_mon_reset_70b56		X/64	see symbols/47
+ax_lam_trim_inhibit_dec_70b5b	°C	X-40	0xCB1A, 0ca09e
+ax_lam_trim_inhibit_inc_70b60	°C	X*0.75-48	0xCB57, 0ca03e
+ax_lam_cat_osc_diag_70b65	rpm	X*32	0xCADA, 0ca472
+ax_lam_cat_osc_diag_71120	mg/stroke	X/47.18592	0xD6DE, 0ca482
+ax_cat_amb_temp_ofs_calc_70bac	°C	X*0.75-48	0xCB44, 0ced3c
+ax_evap_valve_model_70cff	V	X*26/255	0xCD3A, 0ac854; the scale follows from OBD PID 42, 0cd8e0, which sends X*26000/255 mV
+ax_evap_flow_transport_model_70d08	rpm	X*32	0xCADA, 0ac88c
+ax_evap_valve_model_70fdc	kPa	X/120.6	0xD706, 0ac75a
+ax_cat_fc_o2_purge_enrich_7102a	kg/h	X/32	0xD6E4, 0c3b0c
+ax_cat_fc_o2_purge_enrich_7103e	g	X/72	0xF4C6, read as offset 0x66 from the lambda data block 0xF460 at 0c3a4a; each pass adds air flow 0xD6E4 * 0x198 / 65536 at 0c3a1a
+ax_lam_o2_switch_diag_7112e	kg/h	X/32	0xD6E4, 0ca12e and 0ca1e8
+ax_evap_ctrl_transition_712ba	kg/h	X/32	0xD6E8, 0abb06, 0abbb0, 0abc86, 0abd0e, 0abe22, 0ac9a2
+ax_evap_ctrl_ramp_712c8	kg/h	X/32	0xD032, 0abfb0
+ax_evap_ctrl_ramp_712d6		X/8192	0xD02A, 0abe04
+ax_evap_valve_model_712e4	kPa	(X-32768)/120.6	0xD060, 0ac7bc and 0ac7f4
+ax_evap_valve_model_71306	kg/h	X/8192	0xD07A, 0ac7a2
+ax_ezt_creep_on_delay_temp	°C	X-40	0xCBB0, 0d2f4a
+ax_ezt_creep_temp	°C	X-40	0xCBB0, 0d2cde
+ax_ezt_creep_flag_delay_temp	°C	X-40	0xCBB0, 0d30c0
+ax_ezt_shift_temp	°C	X-40	0xCBB0, 0d2dac
+ax_ezt_creep_rampdn_temp	°C	X-40	0xC77D, 0d3022
+ax_ezt_creep_rampup_temp	°C	X-40	0xC77D, 0d2f92

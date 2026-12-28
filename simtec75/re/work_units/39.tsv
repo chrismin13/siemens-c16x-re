@@ -1,0 +1,144 @@
+c_cam_ex_act_test_pos	°CA	X*0.375	cam angle 0.375 deg/LSB, 0beaf2
+c_cam_in_act_test_pos	°CA	X*0.375	cam angle 0.375 deg/LSB, 0beaf2
+c_cam_unstick_step3	factor	X/128	(pulse map x byte) >> 7, 0c0ec2
+c_cat_osc_dly_scale_k	factor	X/256	share of the commanded delay, 0ca42e
+c_knk_noise_max	mV	X*5000/256	high byte of 0xD686, 10 bit ADC << 6 at 5 V, 0bfe4a
+c_knk_noise_min	mV	X*5000/256	high byte of 0xD686, 10 bit ADC << 6 at 5 V, 0bfe4a
+c_knk_nf_thr_floor	mV	X*5000/256	high byte of 0xD686, 0c1de4 @0c2868
+c_knk_thr_max	mV	X*5000/256	compared with the high byte of 0xF95A, 0c1de4 @0c2916
+c_knk_diff_thr	mV	X*5000/1024	difference >> 6 = ADC counts, 0bfd3c
+c_knk_sum_thr	mV	X*5000/1024	sum of ADC counts over 150 firings, 0bfd3c
+c_knk_load_hyst	mg/stroke	X*3125/576	high byte of 0xD6DE, 0c1de4
+c_knk_diag_min_load	mg/stroke	X/47.18592	0xD6DE, 0bfce0
+m_knk_glob_load_min	mg/stroke	X*3125/576	0xD6DF, 0c1de4 @0c2724
+m_knk_adapt_load_min	mg/stroke	X*3125/576	0xD6DF, 0c1de4 @0c24fc
+m_knk_en_load_thr	mg/stroke	X*3125/576	0xCA6E, 0c1de4 @0c1e5a
+m_knk_thr_mul_ret	factor	X/32	(base-32) x m x 8 >> 8, 0c1de4 @0c28e2
+m_knk_thr_mul_noise	factor	X/32	(base-32) x m x 8 >> 8, 0c1de4 @0c28b4
+m_knk_thr_base_s0	factor	X/32	noise average x (map/32), 0c1de4 @0c28f4
+m_knk_thr_base_s1	factor	X/32	noise average x (map/32), 0c1de4 @0c28f4
+m_knk_thr_base_s2	factor	X/32	noise average x (map/32), 0c1de4 @0c28f4
+m_knk_thr_base_s3	factor	X/32	noise average x (map/32), 0c1de4 @0c28f4
+m_knk_rpm_grad_thr	rpm/s	X*32	0xCADB, 32 rpm/s per count, 0c1de4 @0c27ba
+m_knk_tq_grad_thr	Nm	X*8	0xD370 >> 8, 1/32 Nm, change over 30 ms (0bac5c), 0c293a
+c_o2h_front_duty_ofs	%	X*100/256	signed duty offset, 0c441c
+c_o2h_rear_duty_ofs	%	X*100/256	signed duty offset, 0c407a
+c_o2h_rear_pi_max	factor	X/32768	32768 = 1.0, 0c407a
+c_o2h_rear_pi_min	factor	X/32768	32768 = 1.0, 0c407a
+m_o2h_rear_pi_step	factor	(X-32768)/32768	32768 = no step, 0c407a
+m_o2h_front_init_idx	°C	X*0.75-48	start temperature on the v_ect scale, 0c4336
+m_lam_heater_delay	s	X/10	100 ms task 0x28, 0d8dc8
+c_cat_p0420_thr	factor	X/64	64 x measured / limit catalyst, 0c9af0
+m_cat_mon_ref_a	mV	X*5000/1024	O2 ADC 5 V/1024, 0c9af0
+m_cat_mon_ref_b	mV	X*5000/1024	O2 ADC 5 V/1024, 0c9af0
+m_cat_mon_load_max	mg/stroke	X/47.18592	0xD6DE, 0c9af0
+m_cat_mon_load_min	mg/stroke	X/47.18592	0xD6DE, 0c9af0
+c_cat_osc_thr1	factor	X/64	64 x measured / reference, 0ca42e
+c_cat_osc_thr2	factor	X/64	64 x measured / reference, 0ca42e
+c_cat_osc_diff_hi	factor	X/64	signed ratio difference, 0ca42e
+c_cat_osc_diff_lo	factor	X/64	signed ratio difference, 0ca42e
+c_o2_sw_thr1	factor	X/64	64 x measured / reference, 0ca0c8
+c_o2_sw_thr2	factor	X/64	64 x measured / reference, 0ca0c8
+c_o2_sw_diff_hi	factor	X/64	signed ratio difference, 0ca0c8
+c_o2_sw_diff_lo	factor	X/64	signed ratio difference, 0ca0c8
+m_o2_sw_ref_rich_lean	ms	X*10	10 ms passes, 0ca0c8
+m_o2_sw_ref_lean_rich	ms	X*10	10 ms passes, 0ca0c8
+m_cat_osc_lean_ref	ms	X*10	10 ms passes, 0ca42e
+m_cat_osc_rich_ref	ms	X*10	10 ms passes, 0ca42e
+c_o2_dn_ri_ripple_k	mV	X*5000/65536	ADC << 6 per 10 ms sample, 0d7cd6
+c_o2_up_ri_ripple_k	mV	X*5000/65536	ADC << 6 per 10 ms sample, 0d8298
+m_o2_dn_ri_ripple_mul	factor	X/16	(x << 4) >> 8, 0d7cd6 @0d7ee6
+m_o2_up_ri_ripple_mul	factor	X/16	(x << 4) >> 8, 0d8298
+m_o2_dn_ri_slope_mul	factor	X/4	(x << 6) >> 8, 0d7cd6
+m_o2_up_ri_slope_mul	factor	X/4	(x << 6) >> 8, 0d8298
+c_o2_dn_ri_slope_hi_k	V/s	X*0.0076294	signed; 5/65536 V per 10 ms at 1 V swing, 0d7cd6
+c_o2_dn_ri_slope_lo_k	V/s	X*0.0076294	signed; 5/65536 V per 10 ms at 1 V swing, 0d7cd6
+c_o2_up_ri_slope_hi_k	V/s	X*0.0076294	signed; 5/65536 V per 10 ms at 1 V swing, 0d8298
+c_o2_up_ri_slope_lo_k	V/s	X*0.0076294	signed; 5/65536 V per 10 ms at 1 V swing, 0d8298
+c_lam_steady_decay_div	count	X	step off the throttle-movement sum, 0d76f2
+c_lam_steady_thr_move_set	count	X	throttle-movement sum, 0d76f2
+c_lam_steady_thr_move_clr	count	X	throttle-movement sum, 0d76f2
+c_lam_mon_thr_jitter_dec	count	X	throttle-movement sum, 0c9966
+c_lam_mon_jitter_exit	count	X	throttle-movement sum, 0c9966
+c_lam_mon_jitter_enter	count	X	throttle-movement sum, 0c9966
+c_lam_fl_load_hyst	mg/stroke	X*3125/576	0xD6DF, 0da620
+m_lam_fl_load_thr	mg/stroke	X*3125/576	0xD6DF, 0da620
+c_lam_trim_mon_load_min	mg/stroke	X*3125/576	0xD6DF, 0c9eb0
+c_misf_lowload_load_hi	mg/stroke	X*3125/576	high byte of 0xE3A0, 0c6b3a
+c_lam_mon_load_diff_max	mg/stroke	X/47.18592	0xD6DE, 0c9966
+c_lam_steady_load_band	mg/stroke	X/47.18592	0xD6DE, 0d76f2
+c_evap_steady_load_diff	mg/stroke	X/47.18592	0xD6DE, 0aca7c
+c_lam_dly_adapt_p_load_hi	mg/stroke	X/47.18592	0xD6DE, 0d761a
+c_lam_dly_adapt_p_load_lo	mg/stroke	X/47.18592	0xD6DE, 0d761a
+c_lam_ltft_add_load	mg/stroke	X/47.18592	0xD6DE, 0c2b8a
+c_lam_ltft_mul_load_hi	mg/stroke	X/47.18592	0xD6DE, 0c2b8a
+c_lam_ltft_mul_load_lo	mg/stroke	X/47.18592	0xD6DE, 0c2b8a
+c_lam_ltft_en_load_max	mg/stroke	X/47.18592	0xD6DE, 0c2b8a
+m_lam_dly_adapt_i_load_hi	mg/stroke	X/47.18592	0xD6DE, 0d761a
+m_lam_dly_adapt_i_load_lo	mg/stroke	X/47.18592	0xD6DE, 0d761a
+m_misf_load_delta_thr	mg/stroke	X/47.18592	0xD6E2, 0caebe
+m_misf_min_load_baro_a	mg/stroke	X/47.18592	added to a 0xD6DE limit, 0caebe
+m_misf_min_load_baro_m	mg/stroke	X/47.18592	added to a 0xD6DE limit, 0caebe
+m_misf_min_load_a	mg/stroke	X/47.18592	0xD6DE, 0caebe
+m_misf_min_load_m	mg/stroke	X/47.18592	0xD6DE, 0caebe
+c_lam_mon_air_sum_min	g	X*0.013909	0xD6E4 x 0x199 >> 16 per 10 ms, 0c9966
+c_lam_dly_adapt_enter_cnt	g	X*0.027791	0xD6E4 x 0x7FF >> 16 per 100 ms, 0d78ba
+c_lam_dly_adapt_exit_cnt	g	X*0.027791	0xD6E4 x 0x7FF >> 16 per 100 ms, 0d78ba
+c_lam_steady_hold_air	g	X*0.027791	0xD6E4 x 0x7FF >> 16 per 100 ms, 0d76f2
+c_evap_steady_air_sum	g	X/36	0xD6E4 x 0x800 >> 16 per 100 ms, 0aca7c
+c_o2_dn_fc_air_min	g	X*0.013943	0xD6E4 x 0x198 >> 16 per 10 ms, 0c386a
+c_o2_up_fc_air_min	g	X*0.013943	0xD6E4 x 0x198 >> 16 per 10 ms, 0c35e6
+c_cat_purge_air_max	g	X*0.013943	0xD6E4 x 0x198 >> 16 per 10 ms, 0c39ac
+c_cat_purge_fc_air_min	g	X*0.013943	0xD6E4 x 0x198 >> 16 per 10 ms, 0c39ac
+m_cat_purge_enrich_air	g	X*0.013943	same sum as 0x7060C, 0c39ac
+m_cat_purge_tgt_air	%	X*100/2048	0xF4C2 << 4 added to 32768 = 1.0, 0d5f32 @0d617c
+c_cat_purge_step_dn	%	X*100/2048	per 10 ms; 0xF4C2 << 4 added to 32768 = 1.0, 0d5f32
+c_cat_purge_step_up	%	X*100/2048	per 10 ms; 0xF4C2 << 4 added to 32768 = 1.0, 0d5f32
+c_lam_dly_adapt_i_max	ms	X/51.2	1/512 of a 10 ms pass, 0d78ba
+c_lam_dly_adapt_i_min	ms	X/51.2	signed; 1/512 of a 10 ms pass, 0d78ba
+m_lam_dly_adapt_i_step	ms	(X-32768)/51.2	per 100 ms, 1/512 of a 10 ms pass, 0d761a
+m_lam_dly_adapt_p_ofs	ms	(X-32768)/51.2	1/512 of a 10 ms pass, 0d761a
+m_lam_dly_adapt_i_air_wt	factor	X/256	0d761a
+m_lam_rear_p_weight	factor	X/256	weight, 0d7890/0d78ba
+m_lam_trim_inh_dec	count	X	steps of counter 0xCAF8, 0ca096
+m_lam_trim_inh_inc	count	X	steps of counter 0xCAF8, 0ca036
+c_misf_low_fuel_hold	s	X	1 s timer 0xF678, 0c6b3a
+c_misf_recov_fc_tmr	s	X/10	100 ms timer 0xF644, 0c722e
+m_misf_cat_gate	count	X	compared with a fixed 50, 0c6b3a
+m_misf_thr_delta_inh	°	X*64/137.1	0xC1F5, 0cac50
+m_misf_d2_gain_a	factor	X/64	x 8 >> 8 >> 1, 0cb126
+m_misf_d2_gain_m	factor	X/64	x 8 >> 8 >> 1, 0cb126
+m_rough_road_thr	%	X*100/65536	speed change / speed, 0cb38c
+c_misf_rb_tmr_dec	segments	X	taken off 0xCF90 per firing, 0a9e84
+m_misf_rb_hold_tmr	segments	X	0xCF90 countdown when 0x7015F is 1, 0a9e84
+c_misf_rb_out_k	factor	X/256	PT1 per firing, 0a9e84
+c_misf_rb_neg_gain	factor	X/256	0a9e84
+c_misf_rb_pos_gain	factor	X/256	0a9e84
+c_misf_rb_cyl_k	factor	X/256	PT1 per firing, 0a9e84
+c_misf_wb_thr	factor	X/256	0xC803, 0b5dbc
+c_misf_wb_ratelim_dn	factor	X/65536	per 10 ms, 0b5dbc
+m_misf_wb_heat_w	factor	X/256	0b5dbc
+m_misf_wb_ect_w	factor	X/256	0b5dbc
+m_evap_flow_lim	kg/h	(X-32768)/4096	petrol vapour; 0xD056 = half of two 1/8192 kg/h values, 0ac172/0abc5e
+m_evap_ratio_lim	%	X*100/65536	corrects X/32768: 0xD07C = ratio x flow >> 8 in 1/8192 kg/h, 0ac728/0c577a
+m_evap_ratio_s2_tgt	%	X*100/65536	corrects X/32768: 0xD07C = ratio x flow >> 8 in 1/8192 kg/h, 0ac728/0c577a
+m_evap_ratio_rate_dn	%/100ms	X*100/65536	0xD026 per 100 ms, 0abc5e
+m_evap_ratio_rate_up	%/100ms	X*100/65536	0xD026 per 100 ms, 0abc5e
+m_evap_ratio_rate_can	factor	X/32768	mul >> 15, 0abc5e @0abe3a
+m_evap_can_load_k	factor	X/65536	share per 100 ms, 0ac172
+m_evap_can_load_k_s3	factor	X/65536	share per 100 ms, 0ac172
+c_evap_can_load_max	ratio	X/8192	kg petrol vapour per kg purge air, 0ac172/0b2d0e
+c_evap_can_load_low_thr	ratio	X/8192	kg petrol vapour per kg purge air, 0ac34a
+c_evap_can_load_init	ratio	X/8192	kg petrol vapour per kg purge air, 0ac250
+c_cat_mon_evap_max	ratio	X/8192	kg petrol vapour per kg purge air, 0c9af0
+c_trim_mon_evap_max	ratio	X/8192	kg petrol vapour per kg purge air, 0c9eb0
+c_evap_can_load_div	ratio	X/256	air-to-fuel ratio, 14.57, 0ac172
+c_evap_flow_to_fuel_k	µs	X*0.08192	injector time per mg of vapour, 5.333 us ticks, 0b2d0e
+c_evap_trans_dly_ofs	s	X/10	100 ms task 0x12, 0aba92
+m_evap_trans_tau_air	ms	X/5.12	dead time, 512 = one 100 ms pass, 0ac076
+m_evap_trans_alpha_rpm	factor	X/65536	PT1 per 10 ms, 0ac880
+m_evap_valve_max_flow	kg/h	X/8192	0xD072, 0ac728
+m_evap_flow_rate_dn	kg/h	X/8192	petrol vapour, per 10 ms, 0b2e60
+m_evap_flow_rate_up	kg/h	X/8192	petrol vapour, per 10 ms, 0b2e60
+m_exh_temp_cylcut_w	factor	X/192	share of coolant temperature, 0ce92a
+m_cat_dew_ign_fac	factor	X/16	relative heat weight, 16 = lowest cell, 0ce92a

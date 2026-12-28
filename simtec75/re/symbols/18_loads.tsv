@@ -1,0 +1,24 @@
+kind	addr	name	comment	confidence
+ram	0cbd2	v_pump_off_req	fuel pump off-request mask (only bit 0 is used); 0 = pump on	high
+ram	0f674	v_pump_prime_tmr	1 s soft timer 5: key-on prime, set to 3 by sys_app_init, cleared by the first crank tooth	high
+ram	0f63a	v_pump_crank_tmr	100 ms soft timer 11: set to 2 on crank pulses without sync, pump off when it runs out	high
+ram	0e6da	v_afterrun_s	after-run time in s, set with the ignition on: max(map 0x925B4(coolant), 0xD1D6/10, 0xD1D8/10)	high
+ram	0f628	v_afterrun_tmr	100 ms soft timer 2: after-run, 0xE6DA x 10; callback sys_powerdown_reset	high
+cal	705f6	c_tq_fan_rate	160 per 100 ms: rate limit of the fan load torque	high
+map	92554	m_tq_fan_load	fan load torque vs fan stage 0..4: 0, -124, -278, -278, -278 (offset 0x8000)	high
+map	925b4	m_afterrun_time	after-run seconds vs coolant: below 0 C 60, below 9.75 C 30, else 10	high
+ram	0e4bc	v_tq_load_sum	A/C + fan + alternator load torque (1/32 Nm, negative = drag)	high
+ram	0cbc1	v_fan_stage_max	number of normal fan stages (2 on SA58300A; stages above it are after-run patterns)	high
+ram	0c806	v_fan_out_bits	bits 0-3 relay outputs, bit (stage+3) = stage; DPID 03 byte 1	high
+ram	0c809	v_fan_req_ac	fan stage wanted for A/C pressure	high
+ram	0c80a	v_fan_req_ect	fan stage wanted for coolant temperature	high
+ram	0c80b	v_fan_req_thst	fan stage wanted for coolant above the thermostat target	high
+ram	0c80d	v_fan_req_ect_old	last 0xC80A, for the hysteresis map	high
+ram	0c80e	v_fan_req_ac_old	last 0xC809, for the hysteresis map	high
+ram	0cb5f	v_ect_diff	coolant at engine outlet minus radiator outlet (signed, 0.75 K/bit)	high
+cal	70309	c_fan_step_time	1 s between fan stage steps	high
+map	90e2c	m_fan_ect_on	fan stage vs coolant, rising: 110.1 C 1, 111.9 C 2 (3 and 4 capped by 0xCBC1)	high
+map	90e3c	m_fan_ect_off	same, falling: below 110.4 C 1, below 108.6 C 0	high
+map	90e34	m_fan_ac_on	fan stage vs A/C REFRIGERANT PRESSURE (not a temperature), rising: 65 1, 105 2; roughly 11 and 17 bar (estimate: 6 per bar from the pressure at rest)	high
+map	90e44	m_fan_ac_off	same, falling: below 90 1, below 50 0	high
+map	90e4c	m_fan_afterrun	fan after-run (100 ms) vs coolant and oil temperature: 0 or 1200 (120 s)	high

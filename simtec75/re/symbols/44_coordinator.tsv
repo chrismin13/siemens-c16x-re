@@ -1,0 +1,14 @@
+# Clarity wave: signals that pick map rows/columns and had no name yet, 2026-12-24
+kind	addr	name	comment	confidence
+ram	0c811	v_fan_thsterr_h	Thermostat target minus coolant, signed, 0.75 K per count, with 1.5 K hysteresis; picks the row of the fan map 0x90E64 (0b623a)	high
+ram	0c810	v_fan_ectdiff_h	Engine coolant minus radiator-outlet coolant, signed, 0.75 K per count, with 1.5 K hysteresis; picks the row of the fan map 0x90E58 (0b623a)	high
+ram	0d1ca	v_ect_rate_f	How fast the coolant temperature changes, filtered, signed: 1 count = 0.75/256 K/s, + = rising; column of the thermostat maps (0b559c @0b5610)	high
+ram	0d33c	v_fuel_lvl_adc_q7	Fuel level sender wired to the engine ECU, ADC x 128. Unused on this car, the level comes over CAN (0b7a94)	high
+cal	7010c	c_cam_ex_park_learn_tol	[bytes] How far the cams may move from their first reading while the ECU learns their parked position (first byte exhaust, second byte intake); if one moves more, the waiting time starts again. Not limited (255) once a cam tracking fault is being counted. Stock 27 = 10.1 deg for both. Read through the cam blocks 0x91BBC and 0x91BB4 in cam_ctrl_mode (0bcb90 @0bcc94)	high
+cal	7017c	c_cam_unstick_steps	[bytes] First two steps of the pulse that shakes loose a cam adjuster stuck in its parked position: 0.5 times on the first attempt and 1.0 times on the second; the third (1.5) is at 0x7017E. Multiplies the pulse length from the rpm map; attempts are limited by 0x70139. 0x7017F is a different setting (0c0ec2 @0c1142 intake, @0c1224 exhaust)	high
+cal	70214	c_obd_pid40_mask_b2_unused	Two spare bytes in the list of supported scan-tool values (mode 01, PID 40). The ECU always answers 0 here and never reads them (0cc570). 0ad2a4 reads address 0x00214, not this one [unused]	high
+cal	7021c	c_obd_pid20_mask_b2_unused	Spare byte in the list of supported scan-tool values (mode 01, PID 20). The ECU always answers 0 here and never reads it (0cc570 @0cdc8e) [unused]	high
+cal	73a00	c_mon_pad_73a00	Two filler bytes (0) at the start of the safety monitor's settings; they only count in the checksum at 0x73EDC [unused]	high
+cal	73ade	c_mon_pad_73ade	Two filler bytes (0) at the end of the safety monitor's first block; they only count in the checksum at 0x73EDC [unused]	high
+cal	74000	c_page1d_pad_74000	Three filler bytes (0) at the start of the second calibration page (0x74000) [unused]	high
+cal	7e9bc	c_mon_pad_7e9bc	Two filler bytes (0) at the end of the safety monitor's second block [unused]	high

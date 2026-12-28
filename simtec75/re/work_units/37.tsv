@@ -1,0 +1,37 @@
+c_coil_fault_fuel_cut_cnt	count	X	0b9c22: compared with counter 0xC90B
+c_coil_fault_retry_cycles	cycles	X	0b9c22: counter 0xC90F, +1 per spark event of that cylinder
+c_coil_fault_retry_max	count	X	0b9c22: compared with retry counter 0xC907
+c_coil_diag_ect_min	°C	X*0.75-48	0b9c62: compared with v_ect 0xCB55
+c_coil_fault_no_cut	flag	X	0b9c22: tested for zero
+m_coil_burn_min	ms	X*5.333/1000	T3 ticks of 5.333 us, 09fe52/09fcf8, 0b9d88
+m_coil_burn_max	ms	X*5.333/1000	T3 ticks of 5.333 us, 09fe52/09fcf8, 0b9da2
+c_misf_cut_off_at_wot	flag	X	0baece: tested for zero
+c_fc_steps_alt_easytronic	flag	X	0bb0dc: tested for zero
+c_fc_steps_alt_auto	flag	X	0bb0dc: tested for zero
+c_start_refuel_hyst	count	X	0aacec: steps of the scaled fuel level 0xCB65
+c_start_adapt_baro_ref	kPa	X/120.6	0aacec: v_air_p_amb 0xD706 / X, same scale as 0xD706
+c_start_adapt_dn_first	factor	X/128	0aacec: signed step added to factor 128 = 1.0
+c_start_adapt_dn_mid	factor	X/128	0aacec: signed step added to factor 128 = 1.0
+c_start_adapt_dn_last	factor	X/128	0aacec: signed step added to factor 128 = 1.0
+c_fuel_lvl_div	count	X	0cf88c/0cf91a: divisor in lib 0a4528
+c_fuel_base_k	factor	X/32768	0aac5e: lib mul/32768
+m_warmup_enrich	%	X*0.78125	0d655a: 4096 + X*CBE4/8, at full weight CBE4 = 255
+m_fuel_tc_fast_ect_dn	factor	X/2	0d4786, notes/27: total = step * X * load/256, load 128 = 1.0
+m_fuel_tc_slow_ect_dn	factor	X/2	0d4786, notes/27: total = step * X * load/256, load 128 = 1.0
+m_fuel_tc_fast_ect_up	factor	X/2	0d4786, notes/27: total = step * X * load/256, load 128 = 1.0
+m_fuel_tc_slow_ect_up	factor	X/2	0d4786, notes/27: total = step * X * load/256, load 128 = 1.0
+m_inj_angle_run	°CA	X*6	09df7a: tooth compare, 60-2 wheel, from a cylinder-fixed reference
+m_inj_angle_start	°CA	X*6	09df7a/09f0d0: tooth compare, from a cylinder-fixed reference
+m_inj_angle_cam_corr	°CA	(X-60)*6	0d688e: minus 60, 6° teeth
+m_inj_angle_ect_corr_a	°CA	(X-30)*6	0d688e: minus 30, 6° teeth
+m_inj_angle_extra	°CA	(X-30)*6	0d688e: minus 30, 6° teeth
+m_inj_angle_ect_corr_b	°CA	(X-30)*6	0d688e: minus 30, 6° teeth
+c_inj_angle_ofs	°CA	(32768-X)*0.375	0d688e: (0x8000-X)/16 teeth of 6°
+c_inj_angle_fixed	°CA	X*6	0d688e: start tooth, 6° teeth, from a cylinder-fixed reference
+c_ign_ofs_all	°CA	X*0.375	final angle sum 0dbc5e/0dc0f0, 0.375°/count, signed s8
+c_ign_ofs_cyl1	°CA	X*0.375	final angle sum 0dbc5e/0dc0f0, 0.375°/count, signed s8
+c_ign_ofs_cyl3	°CA	X*0.375	final angle sum 0dbc5e/0dc0f0, 0.375°/count, signed s8
+c_ign_ofs_cyl4	°CA	X*0.375	final angle sum 0dbc5e/0dc0f0, 0.375°/count, signed s8
+c_ign_ofs_cyl2	°CA	X*0.375	final angle sum 0dbc5e/0dc0f0, 0.375°/count, signed s8
+m_ign_cyl_ofs_rpm	°CA	X*0.375	final angle sum 0dbc5e/0dc0f0, 0.375°/count, signed s8
+m_ign_ofs_rpm	°CA	X*0.375	final angle sum 0dbc5e/0dc0f0, 0.375°/count, signed s8

@@ -1,0 +1,97 @@
+# kind addr name comment confidence file: rows that are not proven yet (2026-12-24)
+func	09b138	imm_crypto_start	copies 4 constant bytes 0x93457.. to 0xCCC1.., state 0xE002 = 1, queues task 0x53 (Q3)	med	03_099.tsv
+func	0b1344	imm_rx_0x380_eval	called from CAN 0x380 rx when byte 1 bits 6+7 set (immobiliser request): new challenge, imm_crypto_start, sends 0x480; same as imm_start_check	med	05_0aa.tsv
+func	0b1b1a	imm_queue_tx_480	queue task 0x55 (imm_tx_480) when CAN up; 0xF60E = 10	med	05_0aa.tsv
+func	0b1bec	imm_queue_tx_490	queue task 0x56 (imm_tx_490) when CAN up	med	05_0aa.tsv
+func	0b1e20	imm_diag_clear_immo_dtcs	$AE CPID 0x7F target: if 0xCCF2 bit0 and boot 0x003D22 == 0xA8A8 (extp #0): CC9F=0xCC, CC80=0xFF, clr FD34.10 (immobiliser off), clears DTC ids 0x4A,0x4C-0x4F (P1611,P1613-P1616); else NRC 0x31	med	06_0b2.tsv
+func	0b1e7c	imm_diag_enable_learn	$AE CPID 0x6F target: if boot 0x003D22 == 0xA8A8 (extp #0; not cal): CC9F=0x32, CC80=0xFF, set FD34.10 (immobiliser on); else NRC 0x31	med	06_0b2.tsv
+func	0b1ed6	imm_load_secret_block	copies a 46-byte block (code 0xCCF0/0xCCEE big-endian, counter 0xCCEC, 0xCC81[12], 0xCC8D[12], 0xCCAD[16], arrays byte-reversed) from the 0x488 $3B 63 buffer 0xC27F or the $3B DID 0x63 request; clears 0xCCF2 bits 0/1, response bit 6	med	06_0b2.tsv
+func	0b2190	nvm_adapt_block_rewrite	immediate rewrite of the adaptive flash block (nvm_blk_write on 0x92DCE; NRC 0x78 pending while it runs), used by imm_diag_write_check to persist a failed code attempt; sets adaptive base 0xE76E/0xE770 (default 0x4010); timer 0x12 callback	med	06_0b2.tsv
+func	0b841e	nvm_vin_read	0xC8A2[17] = VIN from NVM record +0xA6 (0xFF when no record); FD48.6 = VIN programmed	med	07_0b7.tsv
+func	0b848a	nvm_vin_write	writes 0xC8A2[17] to NVM record +0xA6	med	07_0b7.tsv
+func	0b84d2	nvm_vmax_read	0xC8B7 = max speed from NVM record +0x114 (checked by complement +0x115), FD48.8; then 0b852e	med	07_0b7.tsv
+func	0b8558	nvm_vmax_write	writes 0xC8B7 + complement to NVM record +0x114/+0x115	med	07_0b7.tsv
+func	0b85cc	nvm_tyre_read	0xC8B3 = tyre circumference from NVM record +0xD2 (complement +0xD3), FD48.7; then 0b8628	med	07_0b7.tsv
+func	0b866c	nvm_tyre_write	writes 0xC8B3 + complement to NVM record +0xD2/+0xD3	med	07_0b7.tsv
+func	0dcfb4	nvm_load_imm	restore immobiliser block (adaptive +0x00..+0x9D): every byte stored 3x as (v, v+1, v+2) and majority-voted; secret 0xCCAD[16], 0xCC81[12], 0xCC8D[12], 0xCCEC, 32-bit 0xCCEE/0xCCF8/0xCCFC, state 0xCC9F/0xCC80/0xCCA0; uses newest slot even on id mismatch; any vote failure -> imm data reset + clear imm DTCs; burns one start bit (0de8c0) per start	med	13_0dc.tsv
+func	0dd4cc	nvm_load_counters	restore triple-stored counters (+0xB8 word 0xD1F6, +0xBE 32-bit 0xE6A6/0xE6A8, majority vote) and +0xCA 0xE6AA; uses newest slot even on id mismatch; 0 if no slot	med	13_0dc.tsv
+func	0dd5d8	nvm_load_pump_prime_cnt	0xCBD5 (lifetime count of extra prime seconds) = adaptive +0x116, even on id mismatch; used by fuel_pump_prime_end_cb	med	13_0dc.tsv
+func	0dd60a	nvm_load_clutch_learned	restores v_start_gear_flags.1 from adaptive +0x234==0xAA unless 0xE776.4	med	34_sys_io_dpid.tsv
+func	0dd630	nvm_load_cc44	restores 0xCC44/0xCB4A from adaptive +0x4B0/+0x4B1 unless 0xE776.14	med	34_sys_io_dpid.tsv
+func	0dd670	nvm_load_lam_ltft	long-term fuel trims (learner 0c2b8a lam_ltft_adapt): additive 0xF47A, 0xF470..0xF478, plus 0xF4AA, 0xF5CC, 0xCAF8 from adaptive +0x212..+0x221 unless 0xE776.2; 0xF47A kept only within cal 0x7095C..0x7095A (-95..93), 0xF470..0xF478 within 0x70960..0x7095E (-7864..7864), else 0	med	13_0dc.tsv
+func	0dd85a	nvm_load_knock_adapt	240-byte per-cylinder table 0xC96A (4 cyl x 60 cells, rpm x load) + global 0xCA75 from adaptive +0x118/+0x208; bytes > 0x80 -> 0x80 (neutral); 0xE776.0 -> all 0x80	med	13_0dc.tsv
+func	0dd8da	nvm_load_thr_stops	throttle learned stops 0xE48E/0xE490/0xE48A/0xE48C from adaptive +0x22A..+0x230; marker +0x232 != 0xAA -> 0xFD6A.4 clear (not learned); 0xE776.7 -> defaults cal 0x703FC/0x703FD/0x70406/0x70407 x4 and 0xFD6A.4 set	med	13_0dc.tsv
+func	0dd982	nvm_load_fault_mem	fault memory: count v_flt_count (<= 10) + 32-byte records to v_flt_tab 0xD1FA from adaptive +0x236/+0x238, v_flt_id_flags[1..0x76] from +0x379, 0xCBCF, 0xCC0E, 0xCC40 (0xAA -> 0xFD46.12); 0xE776.14 or count > 10 -> empty memory, all ids flag 4	med	13_0dc.tsv
+func	0ddade	nvm_load_fault_frames	fault memory part 2: v_flt_not_complete[8] (+0x3F8), freeze frames 0xE1FA/0xE212/0xE22A (+0x40C/+0x424/+0x43C, 6 bytes per id class 0..3) and 0xE242 (+0x454, class 4/5), v_flt_id_state per stored fault (+0x47B), 0xFD60.2/3/4 (+0x47A), 0xE1E0[26] (+0x460), 0xCAF0 (+0x485); 0xE776.14 -> 0c9024 (all not-complete bits set)	med	13_0dc.tsv
+func	0ddd46	nvm_load_idle_floor	idle target floors 0xE774/0xE772 (adaptive +0x4AA/+0x4AC, max-selected in idle_target_rpm); 0xE776.8 or > 0x5D0 -> recompute from calibration (0df97a); 0xE77A = 0	med	13_0dc.tsv
+func	0ddda2	nvm_load_cam_ref	restores crank-cam ref 0xCD40/0xCD41 from adaptive +0x4AE/+0x4AF unless 0xE776.5	med	34_sys_io_dpid.tsv
+func	0ddec4	nvm_load_cb44_temp	restores stored temp byte 0xCB44 (DPID 11 b5) from adaptive +0x4C0 unless 0xE776.11	med	34_sys_io_dpid.tsv
+func	0ddeee	nvm_load_ccp_resume	restores CCP DAQ resume 0xC1A5/0xCC41 from adaptive +0x4C2..+0x4C4 unless 0xE776.12	med	34_sys_io_dpid.tsv
+func	0de322	nvm_load_tq_mon_cnt	0xE52E (tq_mon_prelimit counter) from adaptive +0x54E unless 0xE778.4 (then tq_mon_prelimit_cnt_clear)	med	13_0dc.tsv
+func	0de348	nvm_load_d384_grp	restores idle torque adapt cells 0xD384..0xD390 from adaptive +0x540..+0x54C unless 0xE776.3	med	34_sys_io_dpid.tsv
+func	0de452	nvm_load_start_adapt	start adaptation 0xC1DE/0xC1DF/0xC1E0 + 0xCB66 from adaptive +0x550..+0x553; marker +0x554 == 0xAA -> 0xFD6A.3; 0xE778.11 -> fuel_start_adapt_load (cal defaults), 0xFD6A.3 clear	med	13_0dc.tsv
+func	0de4d6	nvm_load_thst_flags	id-independent: restores thermostat fault 0x33 latches 0xFD80.15/.14 from +0x556/+0x557	med	34_sys_io_dpid.tsv
+func	0de52c	nvm_load_brake_ref	restores 0xD110 (brake decel ref) from +0x558 only on valid same-id block	med	34_sys_io_dpid.tsv
+func	0de556	nvm_store_imm	write immobiliser block +0x00..+0x9D, every value 3x as (v, v+1, v+2)	med	13_0dc.tsv
+func	0de82e	nvm_store_imm_state	write 0xCC9F/0xCCA0/0xCC80 (+0x8D/+0x8E/+0x8C), 0xCCF2 (+0x90), 0xCCF8 (+0x92), 0xCCFC (+0x96)	med	13_0dc.tsv
+func	0de8c0	nvm_imm_start_bit	burn 0xCC99 zero bits into the 14-word bit counter at block data +0x7D4 (slot +0x7E4, outside the CRC); called at every start from nvm_load_imm with interrupts off	med	13_0dc.tsv
+func	0de91c	nvm_store_imm_cca3	stores imm byte 0xCCA3 (+1,+2,~v) to +0x9A..+0x9D	med	34_sys_io_dpid.tsv
+func	0de95a	nvm_store_counters	write 0xD1F6 x3 (+0xB8) and 32-bit 0xE6A6 x3 (+0xBE), 0xE6AA (+0xCA)	med	13_0dc.tsv
+func	0dea4a	nvm_store_pump_prime_cnt	write 0xCBD5 (extra prime seconds) to adaptive +0x116	med	13_0dc.tsv
+func	0dea64	nvm_store_clutch_learned	stores v_start_gear_flags.1 marker 0xAA/0x55 to +0x234	med	34_sys_io_dpid.tsv
+func	0dea92	nvm_store_cc44	packs 0xFD88.0..3 into 0xCC44 and stores 0xCC44/0xCB4A to +0x4B0/+0x4B1	med	34_sys_io_dpid.tsv
+func	0deaf4	nvm_store_lam_ltft	write long-term fuel trims 0xF47A, 0xF470..0xF478, 0xF4AA, 0xF5CC, 0xCAF8 to +0x212..+0x221	med	13_0dc.tsv
+func	0debce	nvm_store_knock_adapt	each 0xC96A cell += cal 0x701BF (3) clamped to 0x80 (decay towards neutral at every save), write 240 bytes to +0x118	med	13_0dc.tsv
+func	0dec8e	nvm_store_thr_stops	write throttle stops 0xE48E/0xE490/0xE48A/0xE48C to +0x22A..+0x230 and marker 0xAA (0xFD6A.4) / 0x55 to +0x232	med	13_0dc.tsv
+func	0ded1c	nvm_store_fault_mem	write stored faults whose DTC is non-volatile (flag bit0 in 0x90E90 table) to +0x238 (32 bytes each), count +0x236, v_flt_id_flags +0x378, 0xD1F4, 0xE750, 0xCBCF, 0xCC0E, 0xCC40 (0xAA/0x55 from 0xFD46.12)	med	13_0dc.tsv
+func	0dee54	nvm_store_fault_frames	write v_flt_not_complete, freeze frames 0xE1FA..0xE242 per stored fault class, 0xE1E0[26], 0xE24E, 0xCAF0	med	13_0dc.tsv
+func	0df18c	nvm_store_idle_floor	write 0xE774/0xE772 to +0x4AA/+0x4AC	med	13_0dc.tsv
+func	0df1be	nvm_store_cam_ref	stores 0xCC42/43 (or 0xCD40/41) to +0x4AE/+0x4AF	med	34_sys_io_dpid.tsv
+func	0df278	nvm_store_cb44_temp	stores stored temp byte 0xCB44 to +0x4C0	med	34_sys_io_dpid.tsv
+func	0df292	nvm_store_ccp_resume	stores CCP DAQ resume +0x4C2..+0x4C4 (decrements 0xCC41)	med	34_sys_io_dpid.tsv
+func	0df62c	nvm_store_tq_mon_cnt	write 0xE52E to +0x54E	med	13_0dc.tsv
+func	0df646	nvm_store_d384_grp	stores idle torque adapt cells 0xD384..0xD390 to +0x540..+0x54C	med	34_sys_io_dpid.tsv
+func	0df6f0	nvm_store_start_adapt	write marker (0xFD6A.3 ? 0xAA : 0x55) to +0x554, 0xC1DE..0xC1E0, 0xCB66 to +0x550..+0x553	med	13_0dc.tsv
+func	0df77e	nvm_store_thst_flags	stores thermostat fault 0x33 latches 0xFD80.15/.14 to +0x556/+0x557	med	34_sys_io_dpid.tsv
+func	0e0000	nvm_crc16_far	CRC-16/ARC (table 0x93722) over flash bytes R12..R14 in page R13, start 0x000F (as decoded); used for adaptive slot CRC at +0x7E2	med	13_0dc.tsv
+func	0e059c	nvm_slot_first_flag0	return index of first of R13 slot-status bytes at R12 that has bit0 (erased) set	med	13_0dc.tsv
+func	0e05bc	nvm_is_erased	return 0 if R14 bytes at R13:R12 (page) are all 0xFFFF, else remaining count	med	13_0dc.tsv
+func	0e05e0	nvm_slot_count_flag0	return count of leading slot-status bytes at R12 with bit0 (erased) set (4 = sector empty)	med	13_0dc.tsv
+func	0e0600	nvm_sector_scan	check 4 x 2 KB slots of a sector: status byte per slot (bit0 erased, bit1 CRC ok, bit2 CRC bad + +0xE blank, bit3 counter = ~complement, bit4/5 counter continues previous, bit7 header blank); tracks max counter 0xF67E, newest valid slot 0xF682/0xF68E; sector-state word +0x7D6 0x383C / 0x7C3E -> 0xFD84.11	med	13_0dc.tsv
+func	0e08fa	nvm_scan_both	read last slot counters (0x7800, 0x7FDC) as ring predecessor, scan sector 0x4000 (status 0xCD06) and 0x6000 (0xCD0A); if no valid slot take first slot with bit1	med	13_0dc.tsv
+func	0e09d0	nvm_sector_mark_erased	after erase: for R15 slots of sector R14:R13 set status bit0 in R12[] if the 2 KB slot reads blank	med	13_0dc.tsv
+func	0e0a30	imm_cipher_rounds_a	immobiliser cipher: 17 rounds of the byte-wise nonlinear shift register 0xCCE6..0xCCE9 with S-box table 0x904F2 and key stream 0xCCC9[0x1D] (key from secret 0xCCB1/0xCCC1); variant with v_sys_flags.5 feedback (from 09b190)	med	13_0dc.tsv
+func	0e0b2a	imm_cipher_rounds_b	immobiliser cipher: as imm_cipher_rounds_a but two steps per round (PSW.USR0 loop), from 09b190	med	13_0dc.tsv
+func	0e0c22	imm_challenge_gen	immobiliser random challenge: two 32-bit LCGs 0xCCF8/0xCCFC with multipliers cal 0x705F2+2*(n&3)/0x705F4+.. and increment 0xCC99 (start counter) -> challenge bytes 0xCCBD..0xCCC0, 0xCCAC = 2	med	13_0dc.tsv
+prog	9004e	prog_id_strings	"O758301C" + "O7583065779356 56" + "111O752083001" x3 (program/compatibility ids); seed ptr 0x90440 -> 0x90052	med	02_sys.tsv
+prog	0904ea	prog_unref_data_904ea	Only the first 8 bytes (0x904EA to 0x904F1) have no known reader. The rest of the old block is known: 0x904F2 table of the immobiliser calculation (0e0a30), 0x905F2 multipliers for its random numbers (0e0c22), 0x905FE and 0x90602 CCP data, 0x90626 and 0x90644 CCP address windows; unknown: what the 8 bytes are; a read breakpoint on the bench ECU would settle it	low	35_watchdog_level2.tsv
+prog	904f2	prog_imm_cipher_sbox	immobiliser cipher lookup table (part of the 0x904EA..0x9067F high-entropy area)	med	13_0dc.tsv
+prog	908d2	prog_jt_can_drv	near code pointer jump table, 35 entries 0x908D2-0x90917 (offsets into segment 9: 0x98D42..0x99782), switch table of can_drv_process	med	02_sys.tsv
+prog	90bde	prog_jt_0b008e	7 far code pointers 0xB05B0,0xB066E,0xB0760,0xB07A2,0xB07DE,0xB0876,0xB08BC (state handlers used by 0b008e)	med	02_sys.tsv
+prog	92dcc	prog_adapt_block_len	word 0x055A at 0x92DCC (DPP2 0xADCC): adaptive flash block data length; 0e0022 adds 0x10 (header). 0x92DC8..0x92DCB = FF padding	med	02_sys.tsv
+prog	92dce	prog_adapt_block_id	'O7A8001C00' (10 bytes): adaptive flash block identifier, passed as far ptr (0x2DCE, page 0x24) to 0e0022 by sys_powerdown_reset / nvm_adapt_block_rewrite	med	02_sys.tsv
+prog	935b0	prog_adc_inj_chan	ADC channel-injection command table (indexed by request bit of 0xF9CC)	med	02_sys.tsv
+prog	935ba	prog_ign_coil_states	coil state handler tables (10 entries per coil: 0x935BA coil 0, 0x935CE coil 1, ...)	med	03_099.tsv
+prog	9365a	prog_inj_states	injector state handler table (index = state byte, 0x9F8E4.. for injector 0)	med	03_099.tsv
+prog	936b2	prog_inj_kick_jt	CC31 kick handlers per cylinder (4) + pairing bytes	med	03_099.tsv
+prog	936ca	prog_spi_dispatch	jump table of the CC20 SPI dispatcher ISR (by PRIOR of v_spi_req & mask)	med	02_sys.tsv
+prog	9370c	prog_crk_cfg	crank config bytes: 0xF0, 0x02, 0xFF, 0x08 (teeth before gap accepted + 1), word 0x93710 = 0 (F752)	med	03_099.tsv
+prog	093712	prog_odrvB_cfg	8 set-up digits for output driver chip B, sent once at start over SPI and compared with what the chip reports back (094ff2); unknown: what each digit selects; the data sheet of the driver chip would settle it	med	35_watchdog_level2.tsv
+prog	09371a	prog_odrvA_cfg	8 set-up digits for output driver chip A, sent once at start over SPI and compared with what the chip reports back (094404); unknown: what each digit selects; the data sheet of the driver chip would settle it	med	35_watchdog_level2.tsv
+ram	0c17e	v_sec_boot_delay	security-access power-up delay, seconds (11)	med	13_0dc.tsv
+ram	0c199	v_flash_svc_key	0x28 before every boot-block flash service call	med	13_0dc.tsv
+ram	0c8a2	v_vin	17-byte VIN from NVM record +0xA6	med	07_0b7.tsv
+ram	0cc99	v_imm_start_cnt	starts since the last block write (zero bits at slot +0x7E4, max 201); salt for imm_challenge_gen	med	13_0dc.tsv
+ram	0cc9a	v_imm_start_cnt_ok	0x55 = start bit counter valid	med	13_0dc.tsv
+ram	0ccbd	v_imm_challenge	4 challenge bytes 0xCCBD..0xCCC0 from imm_challenge_gen	med	13_0dc.tsv
+ram	0cce6	v_imm_cipher_state	4-byte cipher shift register 0xCCE6..0xCCE9, key index 0xCCEA (0..0x1C)	med	13_0dc.tsv
+ram	0ccf8	v_imm_lcg1	32-bit LCG state 1 (NV +0x92)	med	13_0dc.tsv
+ram	0ccfc	v_imm_lcg2	32-bit LCG state 2 (NV +0x96)	med	13_0dc.tsv
+ram	0cd06	v_nvm_slot_stat_a	4 slot status bytes of sector 0x4000 (bit0 erased, bit1 CRC ok, ...)	med	13_0dc.tsv
+ram	0cd0a	v_nvm_slot_stat_b	4 slot status bytes of sector 0x6000	med	13_0dc.tsv
+ram	0e7fc	v_reset_reason	written 0x10 (and complement in 0xE7FE) before a forced watchdog reset when the ADC stops converting (CC26 ISR)	med	02_sys.tsv
+ram	0f3b0	v_crc_status	CRC job flags: bits0-4 calibration (bit3 done, bit0 ok), bits5-9 program (bit8 done, bit5 ok), bits11-14 boot block (bit13 done, bit10 ok); bit12 restart	med	03_099.tsv
+ram	0f3b6	v_flash_unlock_keys	4 unlock bytes 0xF3B6..0xF3B9 checked by the boot flash service: 0x53/0x65, 0x96/0xAC, 0xCA, 0x35; cleared after use	med	13_0dc.tsv
+ram	0f682	v_nvm_valid_counter	32-bit counter (with 0xF684) of the newest CRC-valid slot	med	13_0dc.tsv
+ram	0f686	v_nvm_prev_counter	32-bit counter of the ring predecessor slot (last slot 0x7800), also scratch	med	13_0dc.tsv
+ram	0f68a	v_nvm_prev_counter_cpl	complement counter of the ring predecessor (0x7FDC)	med	13_0dc.tsv

@@ -1,0 +1,12 @@
+kind	addr	name	comment	confidence
+ram	0cb35	v_pedal_pos	accelerator pedal 0..255 = 0..100%	high
+ram	0e15a	v_rpm	engine speed	high
+ram	0cbc6	v_vehicle_speed	vehicle speed km/h	high
+ram	0e692	v_rpm_per_speed	rpm*256/speed	high
+ram	0e690	v_rpm_per_speed_f	filtered rpm/speed ratio	high
+ram	0cbc5	v_gear	calculated gear (0 = not engaged)	high
+ram	0e740	v_fuelcut_rpm	fuel-cut rpm threshold = idle target + table(coolant, gear)	high
+ram	0e16a	v_idle_target	idle target rpm	high
+ram	0cbba	v_trans_mode	transmission mode byte (0 manual)	high
+ram	0cc01	v_eng_state	engine state (2 idle 3 part 4 overrun 5 fuel cut)	high
+ram	0fdbe	v_eng_flags	engine state flags (bit2 idle state)	high

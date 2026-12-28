@@ -1,0 +1,87 @@
+c_wdm_qa_tq_step	count	X	0c7858: added to 0xCAB5
+c_wdm_qa_cut_step	count	X	0c78d2: added to 0xCAB6
+c_wdm_qa_tq_limit	count	X	0c7858: compared with 0xCAB5
+c_wdm_qa_cut_limit	count	X	0c78d2: compared with 0xCAB6
+c_wdm_qa_limp_rpm	rpm	X*32	0c78d2: compared with 0xCAA5 (rpm/32)
+c_wdm_qa_perm_hold	passes	X	0c7516: compared with 0xCAAA, one pass per question
+c_wdm_qa_warm_segs	segments	X	0c76ba, copy of 0a75f0
+c_wdm_qa_perm_b0	factor	X/16384	0c7516, copy of 0a8634
+c_wdm_qa_perm_b1	factor	X/16384	0c7516, copy of 0a8634
+c_wdm_qa_perm_a1	factor	X/16384	0c7516, copy of 0a8634
+c_wdm_answer_tab	code	X	09a3da: compared with 0xE7C4
+t_wdm_qa_tq_deb0	count	X	0c738a -> 0xCAB5, same scale as 0xC1FD
+t_wdm_qa_cut_deb0	count	X	0c738a -> 0xCAB6, same scale as 0xC1C9
+t_wdm_qa_cruise	%	X*100/128	0c738a -> 0xCA9F, same scale as 0xC7CC
+t_wdm_qa_spark	°	(X-63)*0.375	0c738a -> 0xCAA0, same scale as 0xCABD to 0xCAC0
+t_wdm_qa_ign_corr	°	X*0.375	0c738a -> 0xCAA4, same scale as 0xCAC1
+t_wdm_qa_rpm	rpm	X*32	0c738a -> 0xCAA5, same scale as 0xC1E6
+t_wdm_qa_inj_mask	mask	X	0c738a -> 0xCAA6, same scale as 0xFDDE bits 0 to 3
+t_wdm_qa_pedal	%	X*100/255	0c738a -> 0xCAA7, same scale as 0xCABB
+t_wdm_qa_hold0	passes	X	0c738a -> 0xCAAA, same scale as 0xCB9E
+t_wdm_qa_perm0	Nm	X*2	0c738a -> 0xE133, same scale as 0xE5F1
+t_wdm_qa_segs_a	segments	X	0c738a -> 0xE12A, same scale as 0xE73A
+t_wdm_qa_segs_b	segments	X/10	0c738a -> 0xE12C, same scale as 0xE138
+t_wdm_qa_cut_mask_a	mask	X	0c738a -> 0xE118, same scale as the injection cut masks 0xCD26 and 0xF6C2 (which array is which does not matter: they are only ever combined)
+t_wdm_qa_cut_mask_b	mask	X	0c738a -> 0xE11A, same scale as the injection cut masks 0xCD26 and 0xF6C2 (which array is which does not matter: they are only ever combined)
+t_wdm_qa_flags	mask	X	0c738a -> 0xE12E, same scale as 0xFD5C.6, 0xFD5C.5 and the fault bits read by 0a5040
+t_wdm_qa_status0	mask	X	0c738a -> 0xE130, same scale as 0xFD94.3/.4, 0xFD20.11 to .14, 0xFD28.15 and 0xFD22.6
+t_wdm_qa_idle_tq	Nm	X/32	0c738a -> 0xE124, same scale as 0xE532
+t_wdm_qa_loss_tq	Nm	X/32	0c738a -> 0xE11E, same scale as 0xE5BE
+t_wdm_qa_max_tq	Nm	X/32	0c738a -> 0xE122, same scale as 0xE5D0
+t_wdm_qa_min_tq	Nm	X/32	0c738a -> 0xE120, same scale as 0xE5D6
+t_wdm_qa_ext_tq	Nm	X/32	0c738a -> 0xE126, same scale as 0xE134
+t_wdm_qa_floor_tq	Nm	X/32	0c738a -> 0xE128, same scale as 0xE136
+m_wdm_qa_tq_tol	Nm	X*2	0c7858: compared with permitted torque high byte, 64 main units
+m_wdm_qa_perm_demand	%	X*100/255	0c7516, copy of 0a8634 with map 0x90A52
+m_wdm_qa_act_tq	Nm	X*2	0c76ba: monitor unit = 64 main units
+m_wdm_qa_ign_opt	°	(X-63)*0.375	0c76ba, copy of 0a755e
+m_wdm_qa_ign_eff_hi	factor	X/128	0c76ba, copy of 0a755e
+m_wdm_qa_ign_eff_lo	factor	X/128	0c76ba, copy of 0a755e
+m_wdm_qa_ign_blend	factor	X/256	0c76ba: 0..255 weight
+c_ols_can_reset_en	flag	X	0cba82
+c_coil_dwell_ofs	ms	X*16/3000	0d5062: added to 0xF6EC, T1 5.333 us
+c_coil_multispark_pause	µs	X*16/3	09ff36: added to T1, 5.333 us
+c_did_42	mask	X	0d3f38: bit fields
+c_mon_rev_ofs	segments	X	0a7398: x10 added to 0xE138, which counts 10 per segment
+c_mon_ped2_tol	V	X*5/255	0a4f88: 8-bit reading of the 5 V range
+c_mon_d396_max	Nm	X/32	0a82d2: main torque units
+c_mon_d396_min	Nm	X/32	0a82d2: main torque units
+c_mon_ign_raw_max	°	X*0.375	0a7438: limits 0xCAC2, spark counts
+m_mon_tq_tol	Nm	X*2	0a58c2: monitor unit = 64 main units
+m_mon_idle_p_allow	Nm	X*2	0a78ca: monitor unit = 64 main units
+m_cam_pwm_temp_scale	factor	X/128	0c0924: lib_mul_u8_shr7
+m_ign_flap_b_corr_opt	°CA	(X-128)*0.375	0ba200: value - 128 in spark counts
+m_ign_flap_ab_corr_opt	°CA	(X-128)*0.375	0ba200: value - 128 in spark counts
+m_ign_eff_blend_load_b	factor	X/256	0bac98/0dc484: weight
+c_mon_idle_i_ramp_add	Nm	X	0a78ca: <<5 into 1/32 Nm
+c_mon_idle_i_max_idle	Nm	X	0a78ca: <<5 into 1/32 Nm
+c_mon_idle_p_ramp_add	Nm	X	0a78ca: <<5 into 1/32 Nm
+c_mon_idle_p_ramp_margin	Nm	X	0a78ca: <<5 into 1/32 Nm
+c_mon_idle_p_offidle_max	Nm	X	0a78ca: <<5 into 1/32 Nm
+c_mon_idle_i_offidle_max	Nm	X	0a78ca: <<5 into 1/32 Nm
+c_mon_loss_diff_tol	Nm	X*2	0a7ed8: <<6 into 1/32 Nm
+c_mon_low_rpm_floor_add	Nm	X*2	0a6d9c: <<6 into 1/32 Nm
+c_mon_perm_decay_b	factor	X/16384	0a8634: 2-tap filter weight, s16
+c_mon_ezt_shift_tq_max	Nm	X/32	0a82d2: main torque units
+c_mon_idle_i_offidle_max2	Nm	X/32	0a7dde: main torque units
+c_mon_min_tq_margin	Nm	X/32	0a82d2: main torque units
+c_mon_loss_e4ec_min	Nm	X/32	0a80b8: main torque units
+c_mon_idle_ovr_err_min	rpm	X*32	0a6fd6: s8, 0xE176>>5
+c_mon_loss_ac_adapt_min	Nm	X*2	0a8092: s8, <<6 into 1/32 Nm
+c_mon_loss_idle_adapt_min	Nm	X*2	0a80f4: s8, <<6 into 1/32 Nm
+m_air_port_w_ect	factor	X/256	0c5d28 via 0a4970: product >> 8
+m_air_port_w_iat	factor	X/256	0c5d28 via 0a4970: product >> 8
+m_knk_ect_scale	factor	X/256	0c223c via 0a4884: product >> 8
+m_cru_i_init_at	%	X*100/128	u8<<8 into 0..0x7FFF demand (as m_cru_i_init_ez, notes/36)
+m_cru_i_init_man	%	X*100/128	u8<<8 into 0..0x7FFF demand (as m_cru_i_init_ez, notes/36)
+m_cam_ex_track_err_int_lim	°CA·s	X*0.001536	0beaf2: 19531 = 30 °CA·s (notes/30)
+m_cam_in_track_err_int_lim	°CA·s	X*0.001536	0beaf2: 19531 = 30 °CA·s (notes/30)
+m_idle_err_gain	factor	X/65536	first-order filter weight, 65535 = no filter
+m_mon_loss_coolant	Nm	X*2	0a7ed8: monitor unit = 64 main units
+m_mon_loss_bound	Nm	X*2	0a7ed8: monitor unit = 64 main units
+m_mon_tq_max_curve	Nm	X*2	monitor unit = 64 main units (notes/37)
+m_mon_tq_from_load	Nm	X*2	0a755e: monitor unit = 64 main units
+m_mon_tq_floor	Nm	X/32	main torque units (notes/37)
+m_mon_min_comb_tq	Nm	X/32	main torque units (notes/37)
+m_mon_load_model	mg/stroke	X*3125/576	0a51e8: compared with 0xD6DF
+m_mon_load_tol	mg/stroke	X*3125/576	0a51e8: subtracted, scale of 0xD6DF

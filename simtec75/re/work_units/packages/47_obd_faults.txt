@@ -1,0 +1,111 @@
+# kind addr name comment confidence file: rows that are not proven yet (2026-12-24)
+cal	702f9	c_flt_count_stable	How long the number of stored faults must stay the same before the steady copy 0xC81B takes it over (1 x 0.1 s; task 0x49, 0b76d4). The older text said 10, but the stock byte is 1; unknown: what 0xC81B is for, no instruction reads it by its address. A read through a pointer would settle it	med	43_diag_obd.tsv
+cal	70a08	ax_evap_ctrl_conditions_70a08	axis 6 u8 read by evap_ctrl_conditions(0ac448); role from disasm, exact scale/unit not fully verified	med	33_obd_diag_evap.tsv
+cal	70a0f	ax_evap_ctrl_ramp_70a0f	axis 8 u8 read by evap_ctrl_ramp(0abc5e),evap_canister_load_est(0ac172),evap_ctrl_conditions(0ac448); role from disasm, exact scale/unit not fully verified	med	33_obd_diag_evap.tsv
+cal	70a18	ax_evap_ctrl_ramp_70a18	axis 8 u8 read by evap_ctrl_ramp(0abc5e),evap_canister_load_est(0ac172),evap_ctrl_conditions(0ac448); role from disasm, exact scale/unit not fully verified	med	33_obd_diag_evap.tsv
+cal	70a21	ax_evap_ctrl_conditions_70a21	axis 6 u8 read by evap_ctrl_conditions(0ac448); role from disasm, exact scale/unit not fully verified	med	33_obd_diag_evap.tsv
+cal	70a28	ax_evap_start_delay_calc_70a28	axis 4 u8 read by evap_start_delay_calc(0ac2bc); role from disasm, exact scale/unit not fully verified	med	33_obd_diag_evap.tsv
+cal	70a2d	ax_evap_valve_model_70a2d	axis 6 u8 read by evap_valve_model(0ac728); role from disasm, exact scale/unit not fully verified	med	33_obd_diag_evap.tsv
+cal	70a8e	ax_cat_fc_o2_purge_enrich_70a8e	axis 6 u8 read by cat_fc_o2_purge_enrich(0c39ac); role from disasm, exact scale/unit not fully verified	med	33_obd_diag_evap.tsv
+cal	70a9c	ax_lam_o2h_rear_ctrl_task_70a9c	axis 6 u8 read by lam_o2h_rear_ctrl_task(0c407a); role from disasm, exact scale/unit not fully verified	med	33_obd_diag_evap.tsv
+cal	70aa3	ax_lam_o2h_rear_ctrl_task_70aa3	axis 6 u8 read by lam_o2h_rear_ctrl_task(0c407a); role from disasm, exact scale/unit not fully verified	med	33_obd_diag_evap.tsv
+cal	70aaa	ax_lam_o2h_front_start_70aaa	axis 6 u8 read by lam_o2h_front_start(0c4336); role from disasm, exact scale/unit not fully verified	med	33_obd_diag_evap.tsv
+cal	70ab1	ax_lam_o2h_front_start_70ab1	axis 6 u8 read by lam_o2h_front_start(0c4336); role from disasm, exact scale/unit not fully verified	med	33_obd_diag_evap.tsv
+cal	70ab8	ax_lam_o2h_front_start_70ab8	axis 6 u8 read by lam_o2h_front_start(0c4336); role from disasm, exact scale/unit not fully verified	med	33_obd_diag_evap.tsv
+cal	70abf	ax_lam_o2h_front_ctrl_task_70abf	axis 6 u8 read by lam_o2h_front_ctrl_task(0c441c); role from disasm, exact scale/unit not fully verified	med	33_obd_diag_evap.tsv
+cal	70ac6	ax_lam_o2h_front_ctrl_task_70ac6	axis 6 u8 read by lam_o2h_front_ctrl_task(0c441c); role from disasm, exact scale/unit not fully verified	med	33_obd_diag_evap.tsv
+cal	70acd	ax_lam_o2_up_switch_count_70acd	axis 8 u8 read by lam_o2_up_switch_count(0d8e72); role from disasm, exact scale/unit not fully verified	med	33_obd_diag_evap.tsv
+cal	70ad6	ax_lam_heater_delay_start_70ad6	axis 8 u8 read by lam_heater_delay_start(0d8b38); role from disasm, exact scale/unit not fully verified	med	33_obd_diag_evap.tsv
+cal	70b41	ax_lam_cat_mon_sm_70b41	axis 6 u8 read by lam_cat_mon_sm(0c9af0); role from disasm, exact scale/unit not fully verified	med	33_obd_diag_evap.tsv
+cal	70b48	ax_lam_cat_mon_sm_70b48	axis 6 u8 read by lam_cat_mon_sm(0c9af0); role from disasm, exact scale/unit not fully verified	med	33_obd_diag_evap.tsv
+cal	70b4f	ax_lam_cat_mon_sm_70b4f	axis 6 u8 read by lam_cat_mon_sm(0c9af0); role from disasm, exact scale/unit not fully verified	med	33_obd_diag_evap.tsv
+cal	70b56	ax_lam_mon_reset_70b56	axis 4 u8 read by lam_mon_reset(0c98f2),lam_mon_steady_check(0c9966); role from disasm, exact scale/unit not fully verified	med	33_obd_diag_evap.tsv
+cal	70b5b	ax_lam_trim_inhibit_dec_70b5b	axis 4 u8 read by lam_trim_inhibit_dec(0ca096); role from disasm, exact scale/unit not fully verified	med	33_obd_diag_evap.tsv
+cal	70b60	ax_lam_trim_inhibit_inc_70b60	axis 4 u8 read by lam_trim_inhibit_inc(0ca036); role from disasm, exact scale/unit not fully verified	med	33_obd_diag_evap.tsv
+cal	70b65	ax_lam_cat_osc_diag_70b65	axis 6 u8 read by lam_cat_osc_diag(0ca42e); role from disasm, exact scale/unit not fully verified	med	33_obd_diag_evap.tsv
+cal	70bac	ax_cat_amb_temp_ofs_calc_70bac	axis 8 u8 read by cat_amb_temp_ofs_calc(0ced34); role from disasm, exact scale/unit not fully verified	med	33_obd_diag_evap.tsv
+cal	70cff	ax_evap_valve_model_70cff	axis 8 u8 read by evap_valve_model(0ac728); role from disasm, exact scale/unit not fully verified	med	33_obd_diag_evap.tsv
+cal	70d08	ax_evap_flow_transport_model_70d08	axis 6 u8 read by evap_flow_transport_model(0ac880); role from disasm, exact scale/unit not fully verified	med	33_obd_diag_evap.tsv
+cal	70fdc	ax_evap_valve_model_70fdc	axis 6 u16 read by evap_valve_model(0ac728); role from disasm, exact scale/unit not fully verified	med	33_obd_diag_evap.tsv
+cal	7102a	ax_cat_fc_o2_purge_enrich_7102a	axis 9 u16 read by cat_fc_o2_purge_enrich(0c39ac); role from disasm, exact scale/unit not fully verified	med	33_obd_diag_evap.tsv
+cal	7103e	ax_cat_fc_o2_purge_enrich_7103e	axis 6 u16 read by cat_fc_o2_purge_enrich(0c39ac); role from disasm, exact scale/unit not fully verified	med	33_obd_diag_evap.tsv
+cal	7104c	ax_lam_o2h_rear_ctrl_task_7104c	axis 8 u16 read by lam_o2h_rear_ctrl_task(0c407a); role from disasm, exact scale/unit not fully verified	med	33_obd_diag_evap.tsv
+cal	7105e	ax_lam_o2_up_switch_count_7105e	axis 8 u16 read by lam_o2_up_switch_count(0d8e72); role from disasm, exact scale/unit not fully verified	med	33_obd_diag_evap.tsv
+cal	71120	ax_lam_cat_osc_diag_71120	axis 6 u16 read by lam_cat_osc_diag(0ca42e); role from disasm, exact scale/unit not fully verified	med	33_obd_diag_evap.tsv
+cal	7112e	ax_lam_o2_switch_diag_7112e	axis 6 u16 read by lam_o2_switch_diag(0ca0c8); role from disasm, exact scale/unit not fully verified	med	33_obd_diag_evap.tsv
+cal	712ba	ax_evap_ctrl_transition_712ba	axis 6 u16 read by evap_ctrl_transition(0aba92),evap_ctrl_ramp(0abc5e),evap_flow_filter(0ac076),evap_flow_transport_model(0ac880),evap_purg; role from disasm, exact scale/unit not fully verified	med	33_obd_diag_evap.tsv
+cal	712c8	ax_evap_ctrl_ramp_712c8	axis 6 u16 read by evap_ctrl_ramp(0abc5e); role from disasm, exact scale/unit not fully verified	med	33_obd_diag_evap.tsv
+cal	712d6	ax_evap_ctrl_ramp_712d6	axis 6 u16 read by evap_ctrl_ramp(0abc5e); role from disasm, exact scale/unit not fully verified	med	33_obd_diag_evap.tsv
+cal	712e4	ax_evap_valve_model_712e4	axis 16 u16 read by evap_valve_model(0ac728); role from disasm, exact scale/unit not fully verified	med	33_obd_diag_evap.tsv
+cal	71306	ax_evap_valve_model_71306	axis 12 u16 read by evap_valve_model(0ac728); role from disasm, exact scale/unit not fully verified	med	33_obd_diag_evap.tsv
+cal	74365	ax_ezt_creep_on_delay_temp	u8[8] temp axis [0,20,30,40,60,100,140,180] for 0x777AA (0d2c24)	med	30_dormant_features.tsv
+cal	74377	ax_ezt_creep_temp	u8[8] temp axis [10,25,40,55,70,85,100,140] (raw, oil/trans temp C=raw-40 inferred) for 0x7AB50 (0d2c24)	med	30_dormant_features.tsv
+cal	74380	ax_ezt_creep_flag_delay_temp	u8[8] temp axis [0,20,30,40,60,100,140,180] for 0x777BA (0d2c24)	med	30_dormant_features.tsv
+cal	74389	ax_ezt_creep_rampdn_temp	u8[8] temp axis [0,20,30,40,60,100,140,180] for 0x77B96 (0d2c24)	med	30_dormant_features.tsv
+cal	74392	ax_ezt_creep_rampup_temp	u8[8] temp axis [0,20,30,40,60,100,140,180] for 0x77B9E (0d2c24)	med	30_dormant_features.tsv
+cal	7439b	ax_ezt_shift_temp	u8[4] temp axis [0,40,60,160] (raw) for shift pulse tables 0x777B2/B6/C2/C6/77B92/BA6/7DC72/7DC7A (0d2c24)	med	30_dormant_features.tsv
+func	0ab7c6	evap_idle_tq_reserve	idle torque reserve while purging: 0xD01C = PT1(cal 0x70132) of curve(canister load 0xD02A) - 0x8000 while idle and purge state 0xD01E == 4; disabled by cal 0x704CA = 0	med	05_0aa.tsv
+func	0ab854	evap_ctrl_state_machine	purge state 0xD01E (0 off, 1 wait, 2 open loop, 3 canister-load probe, 4 closed loop, 5 pause, 6 ramp-out) from request bits 0xFD26.9-15, sub-state 0xD020	med	05_0aa.tsv
+func	0ae0c8	obd_svc_01	OBD mode 01 (PID switch 0cc570, freeze=0)	med	05_0aa.tsv
+func	0ae1aa	obd_svc_02	OBD mode 02 freeze frame	med	05_0aa.tsv
+func	0ae294	obd_svc_03	OBD mode 03	med	05_0aa.tsv
+func	0b2ed2	evap_purge_task	task 0x13 (10 ms): every 2nd call (FD3A.15 toggle) runs 0x0AC646 (purge valve PWM) and evap_purge_flow_calc	med	06_0b2.tsv
+func	0b2ee2	evap_purge_devctl	task 0x14 (100 ms): GMLAN $AE device control bits 12/15 -> purge override FD3A.14, 0xC7BA	med	06_0b2.tsv
+func	0b697a	obd_blink_task	task 0x35: flash codes on lamp output FDD0/FDD2.9 when engine stopped, brake pressed and pedal 0xCB36 >= 0xC0	med	06_0b2.tsv
+func	0b69ce	obd_blink_timers_dec	decrements 0xC812 / 0xC819	med	06_0b2.tsv
+func	0b69e4	obd_blink_step	blink sequencer: digits of DTC 0xD1F2 (masks 0x90E70, first digit table 0x90E80), one entry after another	med	06_0b2.tsv
+func	0b6ae2	obd_blink_start	starts blink output at the first stored fault	med	06_0b2.tsv
+func	0b6b2c	obd_fault_id_flags_init	per id 1..0x76: 0xC81D[id] bits 0x21 = id enabled (any symptom flag bit0)	med	06_0b2.tsv
+func	0b7364	obd_fault_aging	per warm-up cycle (FDC6.10): MIL bit, decrements entry +9 of passed faults, deletes entry (callback 0x0C9268) at 0 (start value cal 0x2CC/0x2CD = 40)	med	06_0b2.tsv
+func	0b74d2	obd_fault_delay_dec	task 0x4D (100 ms): decrements entry +0x0A confirm delay of every entry	med	06_0b2.tsv
+func	0b76d4	obd_fault_count_stable	task 0x49 (100 ms): 0xC81B = fault count once stable for cal 0x2F9 (10) ticks (named by 06)	med	07_0b7.tsv
+func	0b7700	obd_dtc_clear_by_cal	task 0x8B (100 ms): cal 0x70472 != 0 clears all DTCs once (FD46.14 latch); 0x70472 = 0 here, so unused	med	07_0b7.tsv
+func	0b7720	obd_fault_mil_cond	slot should request the MIL (symptom flags & 0x22 == 2, or 0x22 and drive-cycle count reached) (named by 06)	med	07_0b7.tsv
+func	0b77d6	obd_mil_status_summary	OR over stored faults: bit2 = a fault with id flag 8, bit0 = active fault requesting MIL, bit1 = MIL + cal record flag 4; read by PID switch 0cc570 and devctl session check 0d54d4	med	07_0b7.tsv
+func	0b7850	obd_fault_alloc_slot	allocate fault memory entry (named by 06)	med	07_0b7.tsv
+func	0cb70a	obd_scale_load_unused	gap function (unreferenced): scales word load by cal 0x70200<<8 (duplicate of 0cdd4e)	med	10_0c9.tsv
+func	0cb716	obd_scale_temp_unused	gap function (unreferenced): converts internal temp to OBD (T+40) degC = x*96/128-8 (duplicate of 0cdd1a)	med	10_0c9.tsv
+func	0cb72e	obd_scale_trim_unused	gap function (unreferenced): converts s16 trim to u8 centered at 0x80 (duplicate of 0cdcea)	med	10_0c9.tsv
+func	0cb73a	obd_scale_u16_u8_unused	gap function (unreferenced): mul_u16_shr16(x, 0x4000) clamped to 0xFF	med	10_0c9.tsv
+func	0d104e	obd_tq_prelimit_fault	fault 0x44 symptom 4 when the pre-limitation 0xFD6E.2 lasts cal 0x7073E (15000) passes (counter 0xE530); 0xFDA6.4. Never fires while 0d0ef2 is disabled	med	11_tq.tsv
+func	0d5170	obd_config_fault_46	fault 0x46 (config/coding missing: cal 0x73D00, 0xFD48.6, 0xFD74.6/0xFD48.7), else clears it	med	11_tq.tsv
+func	0d6b4a	obd_m06_supported_00	GAP fn (OBD mode $06 table 0x90B2A, key 0x01): 5-byte supported-MID bitmap from cal 0x22D&0xC0, 0x235&1; returns length 5	med	12_0d6.tsv
+func	0d750c	obd_m09_supported_zero	GAP fn (OBD mode $09 table 0x90B8A): 5 zero bytes (supported bitmap of an empty range)	med	12_0d6.tsv
+func	0d752c	obd_m09_supported_00	GAP fn (mode $09 InfoType 00): supported bitmap = cal 0x23F & 0x54 (02,04,06); length 0xF428=6	med	12_0d6.tsv
+func	0d75c8	obd_m09_cvn	GAP fn (mode $09 InfoType 06): 2 CVNs (program CRC 0x90010/11, cal checksum 0x73EE0/1), length 11	med	12_0d6.tsv
+func	0da688	obd_heal_33	heal fault 0x33 (P0075), FDA4.3	med	12_0d6.tsv
+func	0da696	obd_heal_36_38	heal faults 0x36-0x38 (P2008/P2010/P2015), FDA4.6-8, FD82.2	med	12_0d6.tsv
+func	0da6be	obd_heal_2b	heal fault 0x2B (P0230 fuel pump), FDA2.11	med	12_0d6.tsv
+func	0da6cc	obd_fuel_pump_diag	P0230 (0x2B) fuel pump relay output stage: symptom from driver status FD90.4/.5, hold-off 0xCC11, FD90.3 = ubatt >= 0x6D	med	12_0d6.tsv
+func	0da74a	obd_injector_diag	P0201-P0204 (0x1A-0x1D) injector output stages from smart-driver diag bits v_odrvA_diag00/01/10 (bits 8..11), unless FD4C.1 / 0xCB05.0	med	12_0d6.tsv
+func	0db28c	obd_mil_diag	task 0x3C: P0650 MIL output (0x35): CAN cluster status FD32.11 counter 0xCC15 (15) or fault 0x55 -> symptom 4; passed when no CAN (FD36.13 clear)	med	12_0d6.tsv
+func	0db2d2	obd_outdiag_tmr_cb	100 ms soft timer 13 callback: queue tasks 0x3B, 0x3C in Q3, re-arm 0xF63E = 2	med	12_0d6.tsv
+func	0db586	obd_immo_tmr_cb	100 ms soft timer 12 callback: queue task 0x54 (obd_immo_diag), re-arm 0xF63C = 2	med	12_0d6.tsv
+func	0db5be	obd_immo_diag	task 0x54: immobiliser faults P1610-P1616 (0x49-0x4F) from 0xCC9B/0xCC9C/0xCC9E, CAN flag FD36.0, 0xCCF2; counter FD34	med	12_0d6.tsv
+func	0db732	obd_battery_tmr_cb	100 ms soft timer 9 callback: queue task 0x3A, re-arm 0xF636 = 2	med	12_0d6.tsv
+func	0db76a	obd_p0704_clear_cb	GAP fn (fault path table 0x90EE0 entry for id 0x0A): resets clutch-switch counter 0xCC0E when P0704 active or at the limit (DTC clear/aging hook)	med	12_0d6.tsv
+func	0dbaf4	obd_p0606_check	10 ms direct call: obd_fault_report(0x5D P0606) when bit 2 of RAM 0xF1DE (CPU/watchdog-module error)	med	12_0d6.tsv
+func	0dbbac	obd_rom_ram_diag	(from obd_outdiag_task) P0601 (0x48): CRC/RAM error 0xE750.11 with counter 0xCC18 (+2 per error, -1 per pass, limit 10), clears 0xCDC8/0xCDFD; obd_fault_report_rom; FDA6.8	med	12_0d6.tsv
+prog	90680	t_ccp_crc16	CRC-16 table for BUILD_CHKSUM	med	04_0a5.tsv
+prog	90b2a	t_obd_m06_handlers	OBD mode $06 handler table: (handler far ptr, key16) rows, keys 01,02,20,21,40,41,42,60,80,A0-A5,FF10	med	12_0d6.tsv
+prog	90b8a	t_obd_m09_handlers	OBD mode $09 handler table (InfoType 00/02/04/06 -> 0d750c/0d752c/0d7558/0d7586/0d75c8)	med	12_0d6.tsv
+prog	912d8	t_did_table	identification DID table, 12-byte entries {u8 DID, u8 len, u16 flags, far ptr (off, page), far fn ptr}; DID 0xFF ends it at 9147C; cal entries point into the header	med	14_cal.tsv
+prog	91e08	t_vvt_sp_ptrs	far-pointer table: 20 modes x (map -> 0xE0BE, map -> 0xE0C0), indexed by 0xCA87 in FUN_0c5e78	med	14_cal.tsv
+ram	0c7ba	v_purge_devctl_duty	purge valve device-control override value	med	06_0b2.tsv
+ram	0c81b	v_flt_count_stable	debounced fault count	med	06_0b2.tsv
+ram	0c81d	v_flt_id_flags	One status byte per fault number: 0x24 is set when a fault is confirmed (0b6b68, 0b6f98) and when faults are cleared (0b75cc), and removed when its test passes; 0x25 is merged into the status that diagnostics report; inferred: 0x01 / 0x04 / 0x20 = test supported / not passed since clearing / not passed since switch-on, as in the GMLAN status byte, which the code does not name	med	38_idle_drivetrain.tsv
+ram	0c895	v_flt_count_stable_tmr	stability timer for 0xC81B	med	07_0b7.tsv
+ram	0c896	v_flt_count_prev	last fault count seen by obd_fault_count_stable	med	07_0b7.tsv
+ram	0ca96	v_misf_cat_cnt_u8	u8 200-rev raw misfire count mirror (0c6b3a/0c6a56)	med	29_misfire_knock.tsv
+ram	0ca97	v_misf_cat_fail_cnt	u8 count of failed 200-rev cat-damage windows (0c6b3a)	med	29_misfire_knock.tsv
+ram	0ca9a	v_misf_confirm_cnt	low-load cat-misfire confirmation counter 0..3 (0c71e2)	med	09_0c4.tsv
+ram	0ca9c	v_misf_emiss2_win_cnt	u8 count of completed 1000-rev windows after first window (0c6b3a)	med	29_misfire_knock.tsv
+ram	0e104	v_misf_lim_hold_cnt	misfire report hold counter during rev-limit/flag 0xFD5E.15 (0c6b3a; 0 in SA58300A since 0x70724=0)	med	29_misfire_knock.tsv
+ram	0e1d0	v_flt_not_complete	bitmap per fault id: test not complete since clear	med	01_lib.tsv
+ram	0e24e	v_flt_id_state	per fault id 2 bytes: +0 flags (0x20 test complete), +1 completion debounce counter	med	01_lib.tsv
+ram	0e45a	v_cat_temp	modeled catalyst temperature (likely 1/16 C/bit), PT1-filtered from 0xE458 + exotherm 0x920F6 by 0ce92a; drives cat-hot FC inhibit FD7A.10	med	26_temps_losses.tsv
+ram	0e61c	v_cat_heat_reserve	catalyst heating torque reserve (air)	med	11_tq.tsv
+ram	0e61e	v_cat_heat_retard	catalyst heating spark-retard torque	med	11_tq.tsv
+ram	0e620	v_cat_heat_target	catalyst-heating retard target = min(0xE61C, 0xD002)	med	17_emissions.tsv
+ram	0e6aa	v_mil_distance_km	distance driven with the MIL on, km (NVM +0xCA)	med	17_emissions.tsv
+ram	0fd9e	v_flt_present_bits	bitmap per fault id (8 words): entry stored	med	01_lib.tsv

@@ -1,0 +1,102 @@
+# kind addr name comment confidence file: rows that are not proven yet (2026-12-24)
+cal	7020c	c_revlim_vmax_vss_ezt_d	Dormant here: only an ECU coded for the Easytronic gearbox uses it, and this car is coded manual (0xCBBA = 0). With a speed sensor fault and the gearbox status bit 0xFD30.5 set, the engine is capped at the top speed times this many rpm per km/h. Stock 24 (0c885c); unknown: what the gearbox reports with 0xFD30.5 (CAN 0x382); a recording from an Easytronic car would settle it	med	36_torque.tsv
+cal	7194a	m_fc_cyl_masks	fuel-cut cylinder masks, 8-segment patterns [0,0x10,0x69,0x6E,0x40,0x89,0x91,0xFE,0xFF] (notes/12)	med	20_notes_harvest.tsv
+cal	7195a	m_fc_reentry_steps_auto	fuel-cut re-entry step table, automatic (notes/12)	med	20_notes_harvest.tsv
+cal	71972	m_fc_reentry_steps	fuel-cut re-entry staging, u16 per (mode, step): cylinder-cut pattern + segment count (0x71976/0x7197C = mode 2 steps 0/1; all zero in the seven O7583 files except WA). Reader fuel_cut_pattern	med	19_custom_build.tsv
+cal	7309d	m_fc_exit_rpm32_ac_easy_data	Easytronic variant of 0x77073	med	12_0d6.tsv
+cal	730c7	m_fc_exit_rpm32_ac_auto_data	automatic variant of 0x77073	med	12_0d6.tsv
+cal	7311f	m_fc_exit_rpm32_easy_data	Easytronic variant of 0x770F5	med	12_0d6.tsv
+cal	73149	m_fc_exit_rpm32_auto_data	automatic variant of 0x770F5	med	12_0d6.tsv
+cal	777b2	m_ezt_shift11_delay_data	Dormant here: only an ECU coded for the Easytronic gearbox uses it, and this car is coded manual (0xCBBA = 0). When the gearbox reports state 0x0B (0xC780), the engine gives a short torque pulse (0xE624). This is the wait before the pulse starts, X*10 ms, by temperature (0xCBB0: gearbox temperature from CAN, else oil). Stock 1000, 550, 350, 100 ms (0d2c24); unknown: which gearbox action state 0x0B stands for; a CAN recording (0x382) from an Easytronic car would settle it	med	36_torque.tsv
+cal	777b6	m_ezt_shift8_delay_data	Dormant here: only an ECU coded for the Easytronic gearbox uses it, and this car is coded manual (0xCBBA = 0). When the gearbox reports state 0x08 (0xC780), the engine gives a short torque pulse (0xE624). This is the wait before the pulse starts, X*10 ms, by temperature (0xCBB0: gearbox temperature from CAN, else oil). Stock 1200, 900, 300, 100 ms (0d2c24); unknown: which gearbox action state 0x08 stands for; a CAN recording (0x382) from an Easytronic car would settle it	med	36_torque.tsv
+cal	777c2	m_ezt_shift11_hold_data	Dormant here: only an ECU coded for the Easytronic gearbox uses it, and this car is coded manual (0xCBBA = 0). When the gearbox reports state 0x0B (0xC780), the engine gives a short torque pulse (0xE624). This is the time the pulse is held, X*10 ms, by temperature (0xCBB0: gearbox temperature from CAN, else oil). Stock 290 ms (0d2c24); unknown: which gearbox action state 0x0B stands for; a CAN recording (0x382) from an Easytronic car would settle it	med	36_torque.tsv
+cal	777c6	m_ezt_shift8_hold_data	Dormant here: only an ECU coded for the Easytronic gearbox uses it, and this car is coded manual (0xCBBA = 0). When the gearbox reports state 0x08 (0xC780), the engine gives a short torque pulse (0xE624). This is the time the pulse is held, X*10 ms, by temperature (0xCBB0: gearbox temperature from CAN, else oil). Stock 490 ms (0d2c24); unknown: which gearbox action state 0x08 stands for; a CAN recording (0x382) from an Easytronic car would settle it	med	36_torque.tsv
+cal	77b92	m_ezt_shift11_ramp_data	Dormant here: only an ECU coded for the Easytronic gearbox uses it, and this car is coded manual (0xCBBA = 0). When the gearbox reports state 0x0B (0xC780), the engine gives a short torque pulse (0xE624). This is the time the pulse takes to build up and to fade, X*10 ms, by temperature (0xCBB0: gearbox temperature from CAN, else oil). Stock 0 = at once (WA 100 ms) (0d2c24); unknown: which gearbox action state 0x0B stands for; a CAN recording (0x382) from an Easytronic car would settle it	med	36_torque.tsv
+cal	77ba6	m_ezt_shift8_ramp_data	Dormant here: only an ECU coded for the Easytronic gearbox uses it, and this car is coded manual (0xCBBA = 0). When the gearbox reports state 0x08 (0xC780), the engine gives a short torque pulse (0xE624). This is the time the pulse takes to build up and to fade, X*10 ms, by temperature (0xCBB0: gearbox temperature from CAN, else oil). Stock 350 ms (0d2c24); unknown: which gearbox action state 0x08 stands for; a CAN recording (0x382) from an Easytronic car would settle it	med	36_torque.tsv
+cal	7dc72	m_ezt_shift11_tq_data	Dormant here: only an ECU coded for the Easytronic gearbox uses it, and this car is coded manual (0xCBBA = 0). When the gearbox reports state 0x0B (0xC780), the engine gives a short torque pulse (0xE624). This is the size of the pulse, (X-32768)/32 Nm, by temperature (0xCBB0: gearbox temperature from CAN, else oil). Stock 22, 20, 20, 20 Nm (0d2c24); unknown: which gearbox action state 0x0B stands for; a CAN recording (0x382) from an Easytronic car would settle it	med	36_torque.tsv
+cal	7dc7a	m_ezt_shift8_tq_data	Dormant here: only an ECU coded for the Easytronic gearbox uses it, and this car is coded manual (0xCBBA = 0). When the gearbox reports state 0x08 (0xC780), the engine gives a short torque pulse (0xE624). This is the size of the pulse, (X-32768)/32 Nm, by temperature (0xCBB0: gearbox temperature from CAN, else oil). Stock 15.5, 13.9, 12, 12 Nm (0d2c24); unknown: which gearbox action state 0x08 stands for; a CAN recording (0x382) from an Easytronic car would settle it	med	36_torque.tsv
+func	0aab0a	tq_ign_eff_init	ignition efficiencies 0xCFD6/0xCFD8/0xCFDA = 1.0 (0x8000), optimum offset 0xCFDC = 0x400	med	05_0aa.tsv
+func	0ab526	tq_actual_calc	0xCFF8 = 0xE55C * eff 0xE764*0xE670*0xCFD8 (when 0xFD6C.1); 0xCFF2 = v_tq_act_eff = 0xCFF0 + loss 0xE646; 0xCFF4 = 0xCFF2 - 0xCADB*cal 0x701B0 (DPID 16 PID 2025/2026, CAN 0x120)	med	05_0aa.tsv
+func	0d0c6c	tq_coord_init	init: 0xE4FA/FC/FE=0x400, 0xE500/0xE502=0x7FFF (unused max limits), 0xE504/0xE4F6/0xE4F8=0x8000, sets 0xFD6C bits 1,2,5,9,13	med	11_tq.tsv
+func	0d0ce4	tq_cyl_cut_apply	0xCB79 = cylinders to cut 0xCBB6; sets 0xFD6C.11/12, 0xF62C = cal 0x702EE; calls 0bb0dc (cut pattern)	med	11_tq.tsv
+func	0d0ec4	tq_mon_prelimit_cnt_clear	0xE52E = 0 (limitation event counter), called from obd_dtc_clear	med	11_tq.tsv
+func	0d0eca	tq_mon_prelimit_reset	reset of 0d0ef2: clears 0xFD6E bits 2..6, 0xE51C/0xE51E/0xE526 = cal 0x709D4, 0xE52C = cal 0x709CA	med	11_tq.tsv
+func	0d0ef2	tq_mon_prelimit	functional pre-limiter that keeps the torque below the level-2 permitted torque 0xE5F0 (+ margin split map 0x7E164 rpm x permitted: 5760 at 700 rpm, 3840 above 1500 rpm): 0xFD6E.3 when actual 0xE564 exceeds it, 0xFD6E.2/.4 limitation active -> limits 0xE51C (fast)/0xE51E (slow); DISABLED in this cal (cal 0x704D5/0x704D6/0x704D7 = 1)	med	11_tq.tsv
+func	0d1210	tq_min_ign_calc	0xE550 = max(0xE54E*eff 0xE768, 0xE4D8) + cal 0x709C2	med	11_tq.tsv
+func	0d1274	tq_near_min_flag	0xFD6E.14 set when actual base torque 0xE55C <= 0xE554, cleared above +cal 0x709C6	med	11_tq.tsv
+func	0d1298	tq_eff_init	0xE56E = 0x8000 (1.0)	med	11_tq.tsv
+func	0d1512	tq_damp_reset	reset: 0xE58E/0xE594/0xE5A4..0xE5AA = 0, 0xCB8D = 0x7F, 0xCB8E = 0 (called from 0dfd7c)	med	11_tq.tsv
+func	0d211c	tq_standstill_addon	standstill part-load torque add-on 0xE5B6/0xE596 = (map 0x922B8(rpm, 0xE588)-0x8000) * (1-0xE4C4) * cal 0x701AA/128 (manual) * map 0x922C4/256; +460..+690 below 2500 rpm when standing; feeds the torque reserve 0ab596	med	11_tq.tsv
+func	0d21b2	tq_gear_limit_init	0xE5EA = 0x7FFF	med	11_tq.tsv
+func	0d21bc	tq_gear_limit	max torque per gear 0xE5EA = step map 0x9249C(rpm, gear) - 0x8000 - loss (all 65535 = no limit in this cal; Easytronic map 0x924A8); off when cal 0x704DE	med	11_tq.tsv
+func	0d28a4	tq_antijerk_disable	sets 0xFD70.15 (expiry pending, 100 ms timer callback 0x92E48)	med	11_tq.tsv
+func	0d28a8	tq_alt_load	alternator load torque 0xE614 = map 0x92508(0xE616) - 0x8000; 0xE616 = battery voltage x256, PT1 about 3.3 s (cal 0x7054C/0x7054E, 10 ms). Zero at >= 13.49 V, <= 11.85 V and in the first 3 s of running (cal 0x706F6)	med	11_tq.tsv
+func	0d2918	tq_esp_init_a	ESP/TCS intervention reset: 0xCBA5=0, 0xE618/0xE61A = 0x7FFF	med	11_tq.tsv
+func	0d292a	tq_esp_init_b	identical copy of 0d2918	med	11_tq.tsv
+func	0d3136	tq_tcu_init_a	TCU intervention reset: 0xE634/0xE636 = 0x7FFF, 0xE638/0xE63A = 0	med	11_tq.tsv
+func	0d3162	tq_tcu_init_b	identical copy of 0d3136	med	11_tq.tsv
+func	0d37b4	tq_msr_init_a	MSR reset: 0xCBB5=0, 0xE65A/0xE65C = 0	med	11_tq.tsv
+func	0d37ce	tq_msr_init_b	identical copy of 0d37b4	med	11_tq.tsv
+func	0d3a00	tq_eff_init_b	0xE66E/0xE668/0xE666 = 0x8000	med	11_tq.tsv
+func	0d3a12	tq_cyl_cut_init	0xE670 = 0, 0xCBB6 = 0, 0xFD74.5 clear, 0d0ce4	med	11_tq.tsv
+func	0d3a22	tq_cyl_cut_request	cylinder cut-off as torque intervention: efficiency 0xE666 = 0xE578/0xE66C when allowed (0xFD74.4 decides), cylinders to cut 0xCBB6 = step map 0x92594(0xE666); rev-limiter cut (0xFD5E.6) -> 0xE668 = 0; 0xE66E lambda efficiency (0x8000 or 0xE4F6)	med	11_tq.tsv
+ram	0c8b6	v_vmax_kmh	vehicle max speed km/h (cruise set-speed limit)	med	07_0b7.tsv
+ram	0c8b7	v_vmax_nvm	max speed from NVM/DID 0x26	med	07_0b7.tsv
+ram	0cada	v_rpm32	rpm/32 byte	med	07_0b7.tsv
+ram	0cadb	v_rpm_grad	rpm gradient per segment, ~32 rpm/s per unit (+ = rising), clamp +-127 (0c7c20)	med	07_0b7.tsv
+ram	0cc0a	v_fc_reinhibit_cnt	fuel-cut re-entry inhibit after a flare ended (cal 0x2F6 = 0, 10 ms countdown 0da2ac)	med	12_0d6.tsv
+ram	0cfd6	v_tq_ign_eff	ignition efficiency (0x8000 = 1.0) of spark 0xE4FA	med	05_0aa.tsv
+ram	0cfd8	v_tq_lam_eff	torque efficiency of the current lambda (about 0.99 at 1.0)	med	23_spark_path.tsv
+ram	0cfdc	v_tq_lam_opt	optimum lambda word (870)	med	23_spark_path.tsv
+ram	0cff0	v_tq_act_ind	actual indicated torque with efficiencies	med	05_0aa.tsv
+ram	0cff2	v_tq_act_eff	actual effective torque = indicated actual * ignition eff + loss (signed, same units as 0xE4EA); DPID 16 / CAN 0x120	med	05_0aa.tsv
+ram	0cffc	v_tq_air_req_reserve	air-path request incl. torque reserve (0ab596): e58e + max(idle 0xD3E0, standstill 0xE596, A/C 0xE5F4, cat 0xE61C, ...)	med	11_tq.tsv
+ram	0d370	v_tq_req_spark_grad	spark-path request gradient (3 passes)	med	07_0b7.tsv
+ram	0e4d2	v_tq_max_eff	max(0xE4CE, 0xE4D0*eff 0xE56E) (no reader)	med	11_tq.tsv
+ram	0e4d4	v_tq_max_b	0xE4D0*cal 0x7080A + loss; caps 0xE4EA	med	11_tq.tsv
+ram	0e4d8	v_tq_min_comb	minimum combustion torque map 0x9227C(rpm, coolant) (positive, 160..605)	med	11_tq.tsv
+ram	0e4e4	v_tq_min_comb_brake	loss 0xE648 + 0xE4D8	med	11_tq.tsv
+ram	0e4e8	v_tq_floor_neutral	max(0xE4D6-loss, 0) when not engaged (0xFD40.13 clear), else 0; min request in the coordinator	med	11_tq.tsv
+ram	0e4ea	v_tq_target_capped	min(0xE4E6, 0xE4D4)	med	11_tq.tsv
+ram	0e4f4	v_tq_min_prestart	Lowest torque used in place of the normal one (0xE4E2) while the engine has not fired yet (FD6C.0 clear; 0d0a98). No instruction writes it directly; inferred: it therefore stays 0 from the RAM clear, an indirect write was not ruled out	med	38_idle_drivetrain.tsv
+ram	0e500	v_tq_lim_unused_a	static max torque limit, 0x7FFF from tq_coord_init, no other writer	med	11_tq.tsv
+ram	0e502	v_tq_lim_unused_b	static max torque limit, 0x7FFF from tq_coord_init, no other writer	med	11_tq.tsv
+ram	0e50c	v_tq_air_req_ind	max(min torque 0xE54E, 0xE518/2/eff)	med	11_tq.tsv
+ram	0e510	v_tq_spark_req_res	0xE514 (or 0xE588 when 0xFD24.13)	med	11_tq.tsv
+ram	0e514	v_tq_spark_reserve_red	0xE588 * actual 0xE55E / reserve request 0xCFFC	med	11_tq.tsv
+ram	0e518	v_tq_air_req	0xE576 + idle air part 0xD3B4	med	11_tq.tsv
+ram	0e51c	v_tq_prelimit_fast	pre-limiter torque limit, fast path (0x7FFF: disabled)	med	11_tq.tsv
+ram	0e51e	v_tq_prelimit_slow	pre-limiter torque limit, slow path (0x7FFF: disabled)	med	11_tq.tsv
+ram	0e54e	v_tq_min_ind	minimum indicated torque (drag map + A/C, fuel cut add)	med	11_tq.tsv
+ram	0e550	v_tq_min_ign	min achievable torque, ignition path (0d1210)	med	11_tq.tsv
+ram	0e552	v_tq_min_air	min achievable torque, air path (0d123e)	med	11_tq.tsv
+ram	0e558	v_tq_min_fc_add	fuel-cut add-on map 0x7E14C(rpm) - 0x8000 (+128 below 2000 rpm)	med	11_tq.tsv
+ram	0e55c	v_tq_act_base	actual indicated torque at optimum spark from air charge 0xD6DE	med	11_tq.tsv
+ram	0e55e	v_tq_act	actual torque incl. efficiencies	med	11_tq.tsv
+ram	0e564	v_tq_act_ign	actual torque 0xE566 * ignition efficiency 0xCFD6 (pre-limiter input)	med	11_tq.tsv
+ram	0e56e	v_tq_eff_prod	efficiency product used for max torque	med	11_tq.tsv
+ram	0e570	v_tq_eff_air	efficiency used to convert the air request	med	11_tq.tsv
+ram	0e576	v_tq_req_air	coordinated air-path torque request	med	11_tq.tsv
+ram	0e578	v_tq_req_fast	coordinated ignition-path torque request	med	11_tq.tsv
+ram	0e58c	v_tq_damp_lag	max(target - damped, 0) (no reader)	med	11_tq.tsv
+ram	0e58e	v_tq_ind_req_b	max(0xE592 + (0xE588-0xE592)*cal 0x705C8/65536, 0) (= 0xE588 with this cal); torque reserve input	med	11_tq.tsv
+ram	0e592	v_tq_target_ind	max(target - loss, 0)	med	11_tq.tsv
+ram	0e596	v_tq_standstill_addon	standstill torque add-on (reserve input)	med	11_tq.tsv
+ram	0e5b6	v_tq_standstill_addon_raw	standstill add-on before copy to 0xE596	med	11_tq.tsv
+ram	0e5ea	v_tq_gear_limit	max torque per gear	med	11_tq.tsv
+ram	0e5fa	v_antijerk_tq	anti-jerk torque correction (ignition path)	med	11_tq.tsv
+ram	0e5fc	v_antijerk_osc	driveline oscillation signal	med	11_tq.tsv
+ram	0e602	v_antijerk_model_rpm	driveline model speed (hi word of 0xE600/0xE602 integrator)	med	11_tq.tsv
+ram	0e614	v_tq_alt_load	alternator load torque (1/32 Nm, negative = drag) from the battery voltage	med	11_tq.tsv
+ram	0e622	v_easytronic_creep_tq	Easytronic idle/creep torque (0 on manual)	med	11_tq.tsv
+ram	0e64a	v_tq_loss_coolant	loss correction map 0x9256C(coolant, oil temperature)	med	11_tq.tsv
+ram	0e64c	v_tq_loss_start	cold-start friction add-on (decays, 0d376c)	med	11_tq.tsv
+ram	0e64e	v_tq_loss_raw	friction + pumping + corrections	med	11_tq.tsv
+ram	0e650	v_tq_loss_pump	friction+pumping map 0x7DF8A(rpm, 0xD700-0xD702) - 0x8000 (-450..-1270)	med	11_tq.tsv
+ram	0e654	v_tq_loss_sum	0xE64E + 0xE4BC + 0xE4EC	med	11_tq.tsv
+ram	0e656	v_tq_loss_floor	lower bound for the loss torque, map 0x92588(rpm, coolant) - 0x8000	med	11_tq.tsv
+ram	0e670	v_tq_cyl_eff	fraction of injections that happened over the last 8 events (0x8000 = all; tq_cyl_cut_eff from v_inj_evt_flags); used by the actual torque model and (except during and 200 passes after a fuel cut) by the spark path (2026-12-19, notes/19_inj_ign_outputs.md)	med	03_099.tsv
+ram	0e73e	v_fc_cold_hold	segments to hold the cold-start fuel-cut offset 0xCC07 = cal 0x265 (cal 0x6DA = 2250), counted down per segment outside fuel cut	med	12_0d6.tsv
+ram	0fd6c	v_tq_ctrl_flags	bit0 run-up latch (rpm reached 0xCB4D*32 since start; anti-stall floor active, 4-pass divider), bit1 torque path enabled (gates 0d0d0a/0bac98/0ab596), bits 11/12 cylinder cut, rest set by tq_coord_init	med	11_tq.tsv
+ram	0fd70	v_tq_flags	bit0 load-change damping active, bit1 ignition path follows filtered request, bit2 L2 loss-torque fault, bit3 L2 loss check armed, bit4 L2 max-torque fault, bit5 L2 min-torque fault (bits 2-5 owned by the 0a7e68-0a85xx monitor), bit6/7 cruise dominates, bit8 0xFD9A.0, bit9 A/C on, bit10 anti-jerk active, bit11 anti-jerk just enabled, bit12 anti-jerk allowed, bit13 anti-jerk inhibited, bit14 auto shift, bit15 anti-jerk off	med	11_tq.tsv
+ram	0fd72	v_tq_interv_flags	bits 0..4 ESP/ASR, 8..13 TCU, 15 loss floor active	med	11_tq.tsv

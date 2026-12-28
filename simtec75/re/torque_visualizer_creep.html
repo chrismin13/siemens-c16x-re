@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Simtec 75 (Z16XER) Torque-Path Simulator &amp; Drive Visualizer</title>
+<style>
+  :root {
+    --panel: var(--card, #171c26);
+    --panel2: var(--secondary, #1e2533);
+    --bdr: var(--border, #2a3346);
+    --txt: var(--foreground, #e6ecf5);
+    --mut: var(--muted-foreground, #93a1b8);
+    --acc: var(--primary, #4ea1ff);
+    --grn: var(--success, #3ddc97);
+    --amb: var(--warning, #ffb84d);
+    --redc: var(--destructive, #ff5c6c);
+    --purp: var(--chart-4, #b388ff);
+    --cyn: var(--chart-2, #38d9e9);
+    --rad: var(--radius, 8px);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans, system-ui, -apple-system, Segoe UI, Roboto, sans-serif);
+         color: var(--txt); font-size: 13px; line-height: 1.4; }
+  .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+            gap: 8px; margin-bottom: 12px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tab { background: var(--panel2); color: var(--mut); border: 1px solid var(--bdr);
+         padding: 6px 12px; border-radius: var(--rad); cursor: pointer; font-weight: 500; font-size: 12px; }
+  .tab.active { background: var(--acc); color: var(--primary-foreground, #08101c); border-color: var(--acc); }
+  .view { display: none; }
+  .view.active { display: block; }
+  .grid { display: grid; grid-template-columns: 260px 1fr; gap: 12px; align-items: start; }
+  @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--bdr); border-radius: var(--rad); padding: 14px; }
+  .card h2 { margin: 0 0 8px; font-size: 13px; color: var(--txt); }
+  .ctrl { margin-bottom: 9px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 11px; color: var(--mut); margin-bottom: 2px; }
+  .ctrl label span { color: var(--txt); font-family: var(--font-mono, ui-monospace, monospace); }
+  input[type=range] { width: 100%; accent-color: var(--acc); }
+  .btnrow { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+  .btn { background: var(--panel2); color: var(--txt); border: 1px solid var(--bdr);
+         padding: 4px 8px; border-radius: 5px; cursor: pointer; font-size: 11px; }
+  .btn:hover { border-color: var(--acc); }
+  .btn.active { background: var(--acc); color: var(--primary-foreground, #08101c); border-color: var(--acc); }
+  .badge { display: inline-block; padding: 4px 8px; border-radius: 5px; font-size: 11px; font-weight: 600; }
+  .badge.ok { background: rgba(61,220,151,0.16); color: var(--grn); border: 1px solid rgba(61,220,151,0.4); }
+  .badge.warn { background: rgba(255,184,77,0.16); color: var(--amb); border: 1px solid rgba(255,184,77,0.4); }
+  .badge.bad { background: rgba(255,92,108,0.16); color: var(--redc); border: 1px solid rgba(255,92,108,0.4); }
+  canvas { width: 100%; display: block; background: #0c0f15; border-radius: 6px; border: 1px solid var(--bdr); }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 4px; font-size: 11px; color: var(--mut); }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .dot { width: 11px; height: 3px; display: inline-block; border-radius: 2px; }
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; margin-top: 8px; }
+  .metric { background: var(--panel2); border: 1px solid var(--bdr); border-radius: 6px; padding: 6px 8px; }
+  .metric .k { font-size: 10px; color: var(--mut); }
+  .metric .v { font-size: 13px; font-weight: 600; font-family: var(--font-mono, ui-monospace, monospace); margin-top: 2px; }
+  .events { max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+  .ev { text-align: left; background: var(--panel2); border: 1px solid var(--bdr); color: var(--txt);
+        padding: 5px 7px; border-radius: 5px; cursor: pointer; font-size: 11px; display: flex; justify-content: space-between; gap: 6px; }
+  .ev:hover { border-color: var(--acc); }
+  .ev .t { color: var(--mut); font-family: var(--font-mono, ui-monospace, monospace); }
+  .ev.liftoff { border-left: 3px solid var(--redc); }
+  .ev.roll { border-left: 3px solid var(--amb); }
+  .ev.standstill { border-left: 3px solid var(--grn); }
+  .ev.blip { border-left: 3px solid var(--purp); }
+  .ev.dip { border-left: 3px solid var(--redc); }
+  .ev.coast { border-left: 3px solid var(--cyn); }
+  .note { font-size: 11px; color: var(--mut); margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="tabs">
+    <button class="tab active" data-tab="pedal">1. Pedal Maps &amp; L2 Monitor</button>
+    <button class="tab" data-tab="damp">2. Damping Simulator (10 ms)</button>
+    <button class="tab" data-tab="trace">3. Real Drive Trace &amp; What-If</button>
+  </div>
+</div>
+<main>
+  <!-- TAB 1: PEDAL MAPS -->
+  <section id="view-pedal" class="view active">
+    <div class="grid">
+      <div class="card">
+        <h2>RPM &amp; Custom Curve</h2>
+        <div class="ctrl">
+          <label>Engine Speed (RPM) <span id="lbl-rpm">1000 rpm</span></label>
+          <input id="sl-rpm" type="range" min="400" max="6000" step="50" value="1000" />
+        </div>
+        <div class="btnrow" id="rpm-presets">
+          <button class="btn" data-rpm="600">600</button>
+          <button class="btn" data-rpm="800">800</button>
+          <button class="btn active" data-rpm="1000">1000</button>
+          <button class="btn" data-rpm="1200">1200</button>
+          <button class="btn" data-rpm="2000">2000</button>
+          <button class="btn" data-rpm="3200">3200</button>
+          <button class="btn" data-rpm="4800">4800</button>
+        </div>
+        <hr style="border:0;border-top:1px solid var(--border);margin:12px 0;">
+        <h2>Custom Unified Pedal Map</h2>
+        <div class="ctrl">
+          <label>Low-RPM floor @ 600 rpm <span id="lbl-floor">28%</span></label>
+          <input id="sl-floor" type="range" min="0" max="50" step="1" value="28" />
+        </div>
+        <div class="ctrl">
+          <label>Curve exponent (1=linear) <span id="lbl-gamma">0.95</span></label>
+          <input id="sl-gamma" type="range" min="0.50" max="1.60" step="0.05" value="0.95" />
+        </div>
+        <div class="ctrl">
+          <label>Reach 100% torque at pedal % <span id="lbl-full">75%</span></label>
+          <input id="sl-full" type="range" min="35" max="100" step="5" value="75" />
+        </div>
+        <div class="ctrl">
+          <label>High-RPM taper (4800+ rpm) <span id="lbl-taper">30%</span></label>
+          <input id="sl-taper" type="range" min="0" max="45" step="1" value="30" />
+        </div>
+        <div class="btnrow">
+          <button class="btn" id="preset-gm2010">Preset: GM 2010 feel</button>
+          <button class="btn" id="preset-cable">Preset: Japanese linear</button>
+        </div>
+        <div id="l2-badge" class="badge ok">Checking Level-2 monitor...</div>
+        <div class="note" id="l2-detail"></div>
+      </div>
+      <div class="card">
+        <h2>Driver Demand % vs. Accelerator Pedal % (at selected RPM)</h2>
+        <canvas id="cv-pedal" width="960" height="440"></canvas>
+        <div class="legend">
+          <span><i class="dot" style="background:#ffb84d"></i>SA58300A Standstill (0xAD00, &lt;3 km/h)</span>
+          <span><i class="dot" style="background:#4ea1ff"></i>SA58300A Moving (0xB300, &gt;7 km/h)</span>
+          <span><i class="dot" style="background:#b388ff"></i>SA58300A Sport Moving (0xC200)</span>
+          <span><i class="dot" style="background:#38d9e9"></i>VA58301A GM 2010 Moving (low-rpm floor)</span>
+          <span><i class="dot" style="background:#3ddc97;height:4px"></i>Custom Unified Curve</span>
+          <span><i class="dot" style="background:#ff5c6c"></i>Level-2 Monitor Ceiling (0x7E75C)</span>
+        </div>
+        <div class="metrics" id="pedal-metrics"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: DAMPING SIMULATOR -->
+  <section id="view-damp" class="view">
+    <div class="grid">
+      <div class="card">
+        <h2>Maneuver &amp; Operating Point</h2>
+        <div class="btnrow" id="maneuver-btns">
+          <button class="btn active" data-m="gentle">Gentle 12% press</button>
+          <button class="btn" data-m="jab">Jab then settle</button>
+          <button class="btn" data-m="liftoff">Hard lift-off (earthquake)</button>
+          <button class="btn" data-m="blip">Downshift blip</button>
+          <button class="btn" data-m="slowroll">Slow roll 10% @ 900rpm</button>
+        </div>
+        <div class="ctrl">
+          <label>Gear <span id="lbl-gear">2nd</span></label>
+          <input id="sl-gear" type="range" min="0" max="5" step="1" value="2" />
+        </div>
+        <div class="ctrl">
+          <label>RPM <span id="lbl-drpm">1600 rpm</span></label>
+          <input id="sl-drpm" type="range" min="800" max="4000" step="100" value="1600" />
+        </div>
+        <hr style="border:0;border-top:1px solid var(--border);margin:12px 0;">
+        <h2>Custom Uniform Damping (10 ms passes)</h2>
+        <div class="ctrl">
+          <label>Tip-in Zone 2 (lash) passes <span id="lbl-iz2">8 (80 ms)</span></label>
+          <input id="sl-iz2" type="range" min="0" max="30" step="1" value="8" />
+        </div>
+        <div class="ctrl">
+          <label>Tip-in Zone 3 (main) passes <span id="lbl-iz3">20 (200 ms)</span></label>
+          <input id="sl-iz3" type="range" min="0" max="120" step="2" value="20" />
+        </div>
+        <div class="ctrl">
+          <label>Tip-out Zone 3 (lift-off) passes <span id="lbl-oz3">15 (150 ms)</span></label>
+          <input id="sl-oz3" type="range" min="0" max="60" step="1" value="15" />
+        </div>
+        <div class="ctrl">
+          <label>Tip-out Zone 2 (lash) passes <span id="lbl-oz2">10 (100 ms)</span></label>
+          <input id="sl-oz2" type="range" min="0" max="35" step="1" value="10" />
+        </div>
+        <div class="ctrl">
+          <label>Tip-out Zone 1 (overrun) passes <span id="lbl-oz1">20 (200 ms)</span></label>
+          <input id="sl-oz1" type="range" min="0" max="100" step="5" value="20" />
+        </div>
+        <div class="ctrl">
+          <label>Flatten gap/rate/pedal nonlinearities <span id="lbl-flat">100%</span></label>
+          <input id="sl-flat" type="range" min="0" max="100" step="10" value="100" />
+        </div>
+        <div id="damp-l2-badge" class="badge ok">Tip-out vs L2 Monitor: OK</div>
+      </div>
+      <div class="card">
+        <h2>Exact 10 ms Load-Change Damping Response (FUN_0d1538)</h2>
+        <canvas id="cv-damp" width="960" height="440"></canvas>
+        <div class="legend">
+          <span><i class="dot" style="background:#93a1b8"></i>Pedal Input %</span>
+          <span><i class="dot" style="background:#ffffff"></i>Raw Torque Target (0xE4E6)</span>
+          <span><i class="dot" style="background:#4ea1ff"></i>Stock Normal Damped (0xE58A)</span>
+          <span><i class="dot" style="background:#b388ff"></i>Stock Sport Damped</span>
+          <span><i class="dot" style="background:#3ddc97;height:4px"></i>Custom Uniform Tune</span>
+        </div>
+        <div class="metrics" id="damp-metrics"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: REAL DRIVE TRACE -->
+  <section id="view-trace" class="view">
+    <div class="grid">
+      <div class="card">
+        <h2>Auto-Detected Maneuvers (<span id="ev-count">0</span>)</h2>
+        <div class="btnrow">
+          <button class="btn" id="btn-full-trace">Full Trace</button>
+          <button class="btn" id="btn-zoom-in">Zoom In</button>
+          <button class="btn" id="btn-zoom-out">Zoom Out</button>
+        </div>
+        <div class="ctrl">
+          <label>Window Start <span id="lbl-t0">0.0 s</span></label>
+          <input id="sl-t0" type="range" min="0" max="100" step="0.5" value="0" />
+        </div>
+        <div class="ctrl">
+          <label>Window Width <span id="lbl-tw">30 s</span></label>
+          <input id="sl-tw" type="range" min="5" max="300" step="5" value="30" />
+        </div>
+        <div class="events" id="ev-list"></div>
+        <div class="note" id="trace-info"></div>
+      </div>
+      <div class="card">
+        <h2>Real Car Telemetry &amp; Custom-Tune What-If Overlay</h2>
+        <canvas id="cv-tr1" width="960" height="200"></canvas>
+        <div class="legend">
+          <span><i class="dot" style="background:#ffb84d"></i>Pedal % (0xCB35)</span>
+          <span><i class="dot" style="background:#4ea1ff"></i>Driver Demand % (0xE4BE)</span>
+          <span><i class="dot" style="background:#38d9e9"></i>Standstill→Moving Blend % (0xE4C4)</span>
+        </div>
+        <canvas id="cv-tr2" width="960" height="220" style="margin-top:8px;"></canvas>
+        <div class="legend">
+          <span><i class="dot" style="background:#ffffff"></i>Logged Tq Target (0xE4E6)</span>
+          <span><i class="dot" style="background:#4ea1ff"></i>Logged Tq Damped (0xE58A)</span>
+          <span><i class="dot" style="background:#ff5c6c"></i>Logged Tq Actual (0xCFF2)</span>
+          <span><i class="dot" style="background:#3ddc97;height:4px"></i>What-If Custom Tune Damped</span>
+        </div>
+        <canvas id="cv-tr3" width="960" height="190" style="margin-top:8px;"></canvas>
+        <div class="legend">
+          <span><i class="dot" style="background:#38d9e9"></i>RPM (0xE15A)</span>
+          <span><i class="dot" style="background:#93a1b8"></i>Idle Target (0xE16A)</span>
+          <span><i class="dot" style="background:#b388ff"></i>Idle I-Term ×5 (0xD3B8)</span>
+          <span><i class="dot" style="background:#ff5c6c"></i>Clutch Pressed</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const DATA = {"maps": {"sa_stand": {"rpm": [0, 400, 600, 800, 1000, 1200, 1600, 2000, 2400, 2800, 3200, 3800, 4400, 5000, 6000, 6800], "ped_pct": [0.0, 0.39, 2.35, 5.1, 7.45, 10.2, 12.55, 14.9, 20.0, 30.2, 40.0, 50.2, 60.39, 70.2, 80.39, 100.0], "ped_raw": [0, 1, 6, 13, 19, 26, 32, 38, 51, 77, 102, 128, 154, 179, 205, 255], "z": [[0.0, 70.0, 80.0, 87.12, 95.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0], [0.0, 60.34, 67.97, 77.8, 86.27, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0], [0.0, 44.41, 56.1, 67.8, 76.95, 85.76, 93.9, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0], [0.0, 21.02, 38.47, 50.34, 62.03, 71.69, 77.63, 83.25, 90.42, 95.43, 99.35, 100.0, 100.0, 100.0, 100.0, 100.0], [0.0, 7.7, 19.49, 34.41, 45.42, 56.61, 65.59, 72.67, 82.7, 91.18, 96.73, 100.0, 100.0, 100.0, 100.0, 100.0], [0.0, 1.86, 8.81, 18.67, 29.0, 39.08, 50.5, 58.92, 70.67, 83.99, 95.1, 100.0, 100.0, 100.0, 100.0, 100.0], [0.0, 0.0, 2.74, 6.5, 11.25, 19.08, 28.81, 37.92, 53.75, 72.88, 92.81, 100.0, 100.0, 100.0, 100.0, 100.0], [0.0, 0.0, 0.0, 1.86, 5.08, 9.49, 14.5, 22.5, 38.33, 61.77, 91.19, 100.0, 100.0, 100.0, 100.0, 100.0], [0.0, 0.0, 0.0, 0.0, 2.32, 5.05, 8.47, 13.89, 26.8, 50.65, 88.9, 100.0, 100.0, 100.0, 100.0, 100.0], [0.0, 0.0, 0.0, 0.0, 0.0, 2.11, 4.63, 8.42, 17.97, 41.5, 84.81, 100.0, 100.0, 100.0, 100.0, 100.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 2.32, 5.47, 10.5, 34.64, 81.06, 100.0, 100.0, 100.0, 100.0, 100.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.27, 4.43, 26.8, 76.65, 97.92, 100.0, 100.0, 100.0, 100.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.02, 19.28, 72.23, 94.42, 100.0, 100.0, 100.0, 100.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 13.73, 67.9, 91.17, 100.0, 100.0, 100.0, 100.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 8.5, 62.15, 85.17, 100.0, 100.0, 100.0, 100.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 4.9, 56.82, 80.75, 98.34, 99.43, 100.0, 100.0]]}, "sa_move": {"rpm": [0, 400, 600, 800, 1000, 1200, 1600, 2000, 2400, 2800, 3200, 3800, 4400, 5000, 6000, 6800], "ped_pct": [0.0, 0.39, 2.35, 5.1, 7.45, 10.2, 12.55, 14.9, 20.0, 30.2, 40.0, 50.2, 60.39, 70.2, 80.39, 100.0], "ped_raw": [0, 1, 6, 13, 19, 26, 32, 38, 51, 77, 102, 128, 154, 179, 205, 255], "z": [[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 2.48, 12.83, 26.33, 36.33, 46.83, 55.25, 61.5, 76.92, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0], [0.0, 2.43, 10.5, 20.5, 28.5, 36.08, 43.33, 50.0, 64.92, 90.59, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0], [0.0, 2.48, 6.37, 12.92, 18.23, 24.17, 30.08, 35.75, 48.8, 75.0, 98.7, 100.0, 100.0, 100.0, 100.0, 100.0], [0.0, 2.44, 6.25, 12.77, 17.78, 23.75, 29.6, 35.27, 47.84, 73.83, 97.08, 100.0, 100.0, 100.0, 100.0, 100.0], [0.0, 2.39, 6.13, 12.53, 17.43, 23.42, 29.08, 34.73, 46.91, 72.67, 95.83, 100.0, 100.0, 100.0, 100.0, 100.0], [0.0, 2.35, 5.91, 11.98, 16.64, 22.52, 27.77, 33.33, 44.92, 70.38, 93.01, 100.0, 100.0, 100.0, 100.0, 100.0], [0.0, 2.1, 5.59, 11.22, 15.57, 21.17, 25.92, 31.5, 42.75, 67.67, 89.83, 98.34, 100.0, 100.0, 100.0, 100.0], [0.0, 1.84, 5.0, 10.08, 14.21, 19.21, 23.33, 28.58, 40.08, 64.25, 85.67, 95.83, 99.08, 100.0, 100.0, 100.0], [0.0, 1.47, 4.22, 8.82, 12.33, 16.67, 20.33, 25.25, 37.08, 60.42, 81.33, 93.25, 96.75, 100.0, 100.0, 100.0], [0.0, 1.18, 3.4, 7.53, 10.51, 14.15, 17.54, 21.83, 32.83, 56.25, 76.83, 89.5, 94.5, 100.0, 100.0, 100.0], [0.0, 0.92, 2.65, 5.88, 8.55, 11.81, 14.79, 18.08, 26.96, 50.67, 71.33, 84.67, 90.75, 97.83, 100.0, 100.0], [0.0, 0.79, 2.26, 5.02, 7.4, 10.3, 12.67, 15.04, 22.5, 45.17, 66.42, 80.0, 87.5, 94.42, 100.0, 100.0], [0.0, 0.72, 2.08, 4.61, 6.38, 8.74, 10.71, 12.88, 19.43, 40.92, 61.83, 76.17, 84.33, 91.42, 100.0, 100.0], [0.0, 0.59, 1.7, 3.6, 5.22, 7.0, 8.67, 10.37, 16.33, 35.08, 55.42, 70.17, 79.92, 87.67, 100.0, 100.0], [0.0, 0.45, 1.3, 2.59, 3.7, 4.95, 6.45, 8.1, 13.39, 30.5, 50.08, 65.5, 76.42, 85.33, 98.17, 100.0]]}, "sa_sport": {"rpm": [0, 400, 600, 800, 1000, 1200, 1600, 2000, 2400, 2800, 3200, 3800, 4400, 5000, 6000, 6800], "ped_pct": [0.0, 0.39, 2.35, 5.1, 7.45, 10.2, 12.55, 14.9, 20.0, 30.2, 40.0, 45.1, 50.2, 60.39, 80.39, 100.0], "ped_raw": [0, 1, 6, 13, 19, 26, 32, 38, 51, 77, 102, 115, 128, 154, 205, 255], "z": [[0.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0], [0.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0], [0.0, 27.05, 48.69, 80.08, 98.81, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0], [0.0, 1.85, 11.2, 25.06, 33.73, 49.83, 63.78, 81.15, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0], [0.0, 1.85, 11.2, 25.06, 33.73, 43.0, 53.29, 61.99, 90.26, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0], [0.0, 1.85, 11.2, 25.06, 33.73, 43.0, 53.29, 61.99, 85.99, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0], [0.0, 1.85, 11.2, 25.06, 33.73, 43.0, 53.29, 61.99, 82.01, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0], [0.0, 1.85, 10.64, 23.8, 32.04, 40.84, 50.63, 58.9, 78.59, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0], [0.0, 1.55, 8.89, 19.08, 26.85, 35.57, 43.4, 51.23, 73.12, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0], [0.0, 1.23, 7.09, 15.7, 21.23, 28.0, 35.21, 42.42, 62.91, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0], [0.0, 0.99, 5.71, 12.65, 17.65, 23.77, 29.47, 35.17, 53.26, 97.39, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0], [0.0, 0.78, 4.46, 9.88, 14.37, 19.83, 24.85, 29.86, 45.29, 89.27, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0], [0.0, 0.66, 3.8, 8.43, 12.43, 17.3, 21.28, 25.26, 38.03, 82.69, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0], [0.0, 0.61, 3.49, 7.74, 10.71, 14.35, 17.99, 21.63, 32.02, 74.71, 95.58, 100.0, 100.0, 100.0, 100.0, 100.0], [0.0, 0.5, 2.85, 6.32, 8.22, 10.56, 14.0, 17.44, 26.7, 66.17, 90.33, 96.67, 100.0, 100.0, 100.0, 100.0], [0.0, 0.37, 2.18, 4.35, 5.75, 7.47, 10.08, 12.69, 22.5, 58.88, 83.17, 90.25, 96.83, 100.0, 100.0, 100.0]]}, "va_move": {"rpm": [0, 400, 600, 800, 1000, 1200, 1600, 2000, 2400, 2800, 3200, 3800, 4400, 5000, 6000, 6800], "ped_pct": [0.0, 0.39, 2.35, 5.1, 7.45, 10.2, 12.55, 14.9, 20.0, 30.2, 40.0, 50.2, 60.39, 70.2, 80.39, 100.0], "ped_raw": [0, 1, 6, 13, 19, 26, 32, 38, 51, 77, 102, 128, 154, 179, 205, 255], "z": [[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 55.17, 57.25, 60.33, 62.83, 66.25, 69.33, 71.83, 78.83, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0], [0.0, 33.58, 35.04, 37.75, 40.54, 44.0, 47.92, 52.17, 64.92, 90.59, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0], [0.0, 13.17, 14.42, 17.08, 20.83, 26.92, 32.17, 39.17, 52.42, 77.67, 98.7, 100.0, 100.0, 100.0, 100.0, 100.0], [0.0, 7.33, 9.54, 13.37, 17.78, 23.75, 29.6, 35.83, 48.25, 73.83, 97.08, 100.0, 100.0, 100.0, 100.0, 100.0], [0.0, 2.39, 6.13, 12.53, 17.43, 23.42, 29.08, 34.73, 46.91, 72.67, 95.83, 100.0, 100.0, 100.0, 100.0, 100.0], [0.0, 2.35, 5.91, 11.98, 16.64, 22.52, 27.77, 33.33, 44.92, 70.38, 93.01, 100.0, 100.0, 100.0, 100.0, 100.0], [0.0, 2.1, 5.59, 11.22, 15.57, 21.17, 25.92, 31.5, 42.75, 67.67, 89.83, 98.34, 100.0, 100.0, 100.0, 100.0], [0.0, 1.84, 5.0, 10.08, 14.21, 19.21, 23.33, 28.58, 40.08, 64.25, 85.67, 95.83, 99.08, 100.0, 100.0, 100.0], [0.0, 1.47, 4.22, 8.82, 12.33, 16.67, 20.33, 25.25, 37.08, 60.42, 81.33, 93.25, 96.75, 100.0, 100.0, 100.0], [0.0, 1.18, 3.4, 7.53, 10.51, 14.15, 17.54, 21.83, 32.83, 56.25, 76.83, 89.5, 94.5, 100.0, 100.0, 100.0], [0.0, 0.92, 2.65, 5.88, 8.55, 11.81, 14.79, 18.08, 26.96, 50.67, 71.33, 84.67, 90.75, 97.83, 100.0, 100.0], [0.0, 0.79, 2.26, 5.02, 7.4, 10.3, 12.67, 15.04, 22.5, 45.17, 66.42, 80.0, 87.5, 94.42, 100.0, 100.0], [0.0, 0.72, 2.08, 4.61, 6.38, 8.74, 10.71, 12.88, 19.43, 40.92, 61.83, 76.17, 84.33, 91.42, 100.0, 100.0], [0.0, 0.59, 1.7, 3.6, 5.22, 7.0, 8.67, 10.37, 16.33, 35.08, 55.42, 70.17, 79.92, 87.67, 100.0, 100.0], [0.0, 0.45, 1.3, 2.59, 3.7, 4.95, 6.45, 8.1, 13.39, 30.5, 50.08, 65.5, 76.42, 85.33, 98.17, 100.0]]}, "l2_man": {"rpm": [96, 576, 800, 1152, 2048, 3200, 4768, 6784], "ped_raw": [0, 6, 10, 39, 51, 78, 114, 254], "ped_pct": [0.0, 2.35, 3.92, 15.29, 20.0, 30.59, 44.71, 99.61], "z": [[0.0, 157.81, 102.34, 103.91, 103.12, 103.12, 102.34, 102.34], [0.0, 148.44, 108.59, 108.59, 103.12, 103.12, 102.34, 102.34], [0.0, 60.16, 50.78, 105.47, 109.38, 106.25, 102.34, 102.34], [0.0, 25.0, 25.78, 71.09, 96.09, 106.25, 102.34, 102.34], [0.0, 14.84, 21.88, 63.28, 82.81, 104.69, 102.34, 102.34], [0.0, 9.38, 11.72, 39.06, 58.59, 105.47, 106.25, 103.12], [0.0, 6.25, 8.59, 26.56, 35.94, 86.72, 107.81, 104.69], [0.0, 5.47, 6.25, 15.62, 26.56, 64.06, 100.0, 107.81]]}}, "damp": {"z_in_lo": {"rpm": [704, 992, 1504, 2016, 2496, 3008, 4992, 6016], "v": [-192, -192, -192, -192, -192, -192, -710, -800]}, "z_in_hi": {"rpm": [704, 992, 1504, 2016, 2496, 3008, 4992, 6016], "v": [768, 702, 544, 416, 288, 256, 256, 256]}, "z_out_lo": {"rpm": [704, 992, 1504, 2016, 2496, 3008, 4992, 6016], "v": [-1120, -1120, -1120, -1120, -1135, -1151, -1190, -1280]}, "z_out_hi": {"rpm": [704, 992, 1504, 2016, 2496, 3008, 4992, 6016], "v": [640, 640, 512, 320, 320, 320, 320, 320]}, "rate_fac": {"x": [-1280, -640, -320, -160, -64, 0, 0, 64, 160, 320, 640, 1280], "v": [255, 255, 255, 192, 144, 121, 121, 144, 192, 255, 255, 255]}, "gap_fac": {"x": [-1280, -960, -320, -160, -64, 0, 0, 64, 160, 320, 640, 1280], "v": [156, 87, 87, 47, 27, 26, 15, 15, 34, 64, 128, 255]}, "ped_fac1": {"x": [0, 36, 77, 154], "y": [25, 63, 94, 125], "z": [[230, 230, 230, 230], [192, 192, 192, 192], [115, 125, 145, 145], [46, 46, 46, 46]]}, "ped_fac2": {"x": [0, 36, 77, 154], "y": [25, 63, 94, 125], "z": [[230, 230, 230, 230], [192, 192, 192, 192], [115, 125, 145, 145], [46, 46, 46, 46]]}, "ped_fac3": {"x": [0, 36, 77, 154], "y": [25, 63, 94, 125], "z": [[230, 230, 230, 230], [192, 192, 192, 192], [115, 125, 145, 145], [46, 46, 46, 46]]}, "tipin_z1": {"x": [25, 31, 38, 47, 63, 75, 94, 125], "y": [0, 0, 0, 1, 2, 3, 4, 5], "z": [[1, 1, 1, 5, 10, 10, 10, 10], [1, 1, 1, 5, 10, 10, 10, 10], [1, 1, 1, 5, 10, 10, 10, 10], [1, 1, 1, 5, 10, 10, 10, 10], [1, 1, 1, 5, 10, 10, 10, 10], [1, 1, 1, 5, 10, 10, 10, 10], [1, 1, 1, 5, 10, 10, 10, 10], [1, 1, 1, 5, 10, 10, 10, 10]]}, "tipin_z2": {"x": [25, 31, 38, 47, 63, 75, 94, 125], "y": [0, 0, 0, 1, 2, 3, 4, 5], "z": [[1, 1, 1, 20, 18, 18, 18, 18], [1, 1, 1, 20, 18, 18, 18, 18], [1, 1, 1, 25, 18, 18, 18, 18], [1, 1, 1, 23, 18, 18, 18, 18], [1, 1, 1, 22, 18, 18, 18, 18], [1, 1, 1, 20, 18, 18, 18, 18], [1, 1, 1, 10, 18, 18, 18, 18], [1, 1, 1, 10, 18, 18, 18, 18]]}, "tipin_z3": {"x": [25, 31, 38, 47, 63, 75, 94, 125], "y": [0, 0, 0, 1, 2, 3, 4, 5], "z": [[1, 1, 1, 100, 90, 90, 82, 82], [1, 1, 1, 100, 90, 90, 82, 82], [1, 1, 1, 100, 90, 90, 82, 82], [1, 1, 1, 100, 90, 90, 82, 82], [1, 1, 1, 100, 90, 90, 90, 90], [1, 1, 1, 110, 110, 110, 110, 100], [1, 1, 1, 120, 120, 120, 110, 100], [1, 1, 1, 120, 120, 120, 110, 110]]}, "sport_z1": {"x": [25, 31, 38, 47, 63, 75, 94, 125], "y": [0, 0, 0, 1, 2, 3, 4, 5], "z": [[1, 1, 1, 0, 0, 0, 0, 0], [1, 1, 1, 0, 0, 0, 0, 0], [1, 1, 1, 0, 0, 0, 0, 0], [1, 1, 1, 0, 0, 0, 0, 0], [1, 1, 1, 0, 0, 0, 0, 0], [1, 1, 1, 0, 0, 0, 0, 0], [1, 1, 1, 0, 0, 0, 0, 0], [1, 1, 1, 0, 0, 0, 0, 0]]}, "sport_z2": {"x": [25, 31, 38, 47, 63, 75, 94, 125], "y": [0, 0, 0, 1, 2, 3, 4, 5], "z": [[1, 1, 1, 10, 10, 10, 10, 10], [1, 1, 1, 10, 10, 10, 10, 10], [1, 1, 1, 10, 10, 10, 10, 10], [1, 1, 1, 10, 10, 10, 10, 10], [1, 1, 1, 10, 10, 10, 10, 10], [1, 1, 1, 10, 10, 10, 10, 10], [1, 1, 1, 10, 10, 10, 10, 10], [1, 1, 1, 10, 10, 10, 10, 10]]}, "sport_z3": {"x": [25, 31, 38, 47, 63, 75, 94, 125], "y": [0, 0, 0, 1, 2, 3, 4, 5], "z": [[1, 1, 1, 70, 60, 60, 52, 52], [1, 1, 1, 70, 60, 60, 52, 52], [1, 1, 1, 70, 60, 60, 52, 52], [1, 1, 1, 70, 60, 60, 52, 52], [1, 1, 1, 70, 60, 60, 60, 60], [1, 1, 1, 80, 80, 80, 80, 70], [1, 1, 1, 90, 90, 90, 80, 70], [1, 1, 1, 90, 90, 90, 80, 80]]}, "tipout_z1": {"x": [25, 31, 38, 47, 63, 75, 94, 125], "y": [0, 0, 0, 1, 2, 3, 4, 5], "z": [[5, 5, 5, 100, 50, 50, 50, 50], [5, 5, 5, 100, 50, 50, 50, 50], [5, 5, 5, 100, 50, 50, 50, 50], [5, 5, 5, 100, 50, 50, 50, 50], [5, 5, 5, 75, 50, 50, 50, 50], [5, 5, 5, 50, 50, 50, 50, 50], [5, 5, 5, 50, 50, 50, 50, 50], [5, 5, 5, 50, 50, 50, 50, 50]]}, "tipout_z2": {"x": [25, 31, 38, 47, 63, 75, 94, 125], "y": [0, 0, 0, 1, 2, 3, 4, 5], "z": [[0, 0, 0, 30, 27, 25, 25, 25], [0, 0, 0, 30, 27, 25, 25, 25], [0, 0, 0, 30, 27, 25, 25, 25], [0, 0, 0, 30, 27, 25, 25, 25], [0, 0, 0, 30, 27, 25, 25, 25], [0, 0, 0, 30, 27, 24, 25, 25], [0, 0, 0, 20, 23, 23, 23, 23], [0, 0, 0, 15, 23, 20, 20, 20]]}, "tipout_z3": {"x": [25, 31, 38, 47, 63, 75, 94, 125], "y": [0, 0, 0, 1, 2, 3, 4, 5], "z": [[0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0]]}, "cal_808": 320, "cal_3e0": 243}, "trace": [{"ped_demand_pct": 0.0, "standstill_blend_pct": 0.0, "sport_blend_pct": 0.0, "tq_max": 3819, "tq_min": 9, "antistall_k_f": 65498, "tq_target": 9, "tq_ind_req": 799, "tq_damped": 10, "tq_damp_gap": 0, "idle_p": -40, "idle_d": -69, "idle_i": 16, "idle_pd": -58, "idle_preload": 0, "idle_reserve": 193, "rpm": 790, "idle_target": 780, "idle_err_raw": -10, "idle_err": -10, "rpm_idle_ratio": 1.013, "idle_ovr_err_f": -11, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 0, "speed_kmh": 0, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1184, "fc_exit_rpm": 1184, "thr_angle": 511, "thr_setpoint": 504, "tq_act_eff": -26, "tq_air_req_res": 991, "flags_hex": {"fd3e": "1002", "fd40": "1B09", "fd4e": "34E4"}, "clutch": false, "engaged": false, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677164.4829, "dt": 0.0}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 0.0, "sport_blend_pct": 0.0, "tq_max": 3818, "tq_min": 3, "antistall_k_f": 65500, "tq_target": 3, "tq_ind_req": 795, "tq_damped": 7, "tq_damp_gap": 0, "idle_p": -40, "idle_d": -69, "idle_i": 9, "idle_pd": -58, "idle_preload": 0, "idle_reserve": 194, "rpm": 787, "idle_target": 780, "idle_err_raw": -7, "idle_err": -7, "rpm_idle_ratio": 1.009, "idle_ovr_err_f": -6, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 0, "speed_kmh": 0, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1184, "fc_exit_rpm": 1184, "thr_angle": 511, "thr_setpoint": 498, "tq_act_eff": -23, "tq_air_req_res": 988, "flags_hex": {"fd3e": "1002", "fd40": "1B09", "fd4e": "34E4"}, "clutch": false, "engaged": false, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677165.9544, "dt": 1.471}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 0.0, "sport_blend_pct": 0.0, "tq_max": 3817, "tq_min": 8, "antistall_k_f": 65525, "tq_target": 8, "tq_ind_req": 796, "tq_damped": 7, "tq_damp_gap": 0, "idle_p": -31, "idle_d": -54, "idle_i": 9, "idle_pd": -45, "idle_preload": 0, "idle_reserve": 194, "rpm": 786, "idle_target": 780, "idle_err_raw": -6, "idle_err": -6, "rpm_idle_ratio": 1.008, "idle_ovr_err_f": -5, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 0, "speed_kmh": 0, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1184, "fc_exit_rpm": 1184, "thr_angle": 511, "thr_setpoint": 501, "tq_act_eff": -52, "tq_air_req_res": 989, "flags_hex": {"fd3e": "1002", "fd40": "1B09", "fd4e": "24E4"}, "clutch": false, "engaged": false, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677167.4104, "dt": 2.927}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 0.0, "sport_blend_pct": 0.0, "tq_max": 3816, "tq_min": 10, "antistall_k_f": 65535, "tq_target": 10, "tq_ind_req": 802, "tq_damped": 11, "tq_damp_gap": 0, "idle_p": -8, "idle_d": -14, "idle_i": 13, "idle_pd": -12, "idle_preload": 0, "idle_reserve": 194, "rpm": 783, "idle_target": 780, "idle_err_raw": -3, "idle_err": -3, "rpm_idle_ratio": 1.004, "idle_ovr_err_f": -3, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 0, "speed_kmh": 0, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1184, "fc_exit_rpm": 1184, "thr_angle": 511, "thr_setpoint": 501, "tq_act_eff": -59, "tq_air_req_res": 993, "flags_hex": {"fd3e": "1002", "fd40": "1B09", "fd4e": "24E4"}, "clutch": false, "engaged": false, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677168.8187, "dt": 4.336}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 0.0, "sport_blend_pct": 0.0, "tq_max": 3815, "tq_min": 7, "antistall_k_f": 65508, "tq_target": 7, "tq_ind_req": 800, "tq_damped": 8, "tq_damp_gap": 0, "idle_p": -34, "idle_d": -58, "idle_i": 12, "idle_pd": -49, "idle_preload": 0, "idle_reserve": 194, "rpm": 786, "idle_target": 780, "idle_err_raw": -6, "idle_err": -6, "rpm_idle_ratio": 1.008, "idle_ovr_err_f": -5, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 0, "speed_kmh": 0, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1184, "fc_exit_rpm": 1184, "thr_angle": 504, "thr_setpoint": 501, "tq_act_eff": -53, "tq_air_req_res": 994, "flags_hex": {"fd3e": "1002", "fd40": "1B09", "fd4e": "24E4"}, "clutch": false, "engaged": false, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677170.3071, "dt": 5.824}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 0.0, "sport_blend_pct": 0.0, "tq_max": 3815, "tq_min": 10, "antistall_k_f": 65519, "tq_target": 10, "tq_ind_req": 806, "tq_damped": 13, "tq_damp_gap": -1, "idle_p": -29, "idle_d": -50, "idle_i": 13, "idle_pd": -42, "idle_preload": 0, "idle_reserve": 194, "rpm": 777, "idle_target": 780, "idle_err_raw": 3, "idle_err": 3, "rpm_idle_ratio": 0.996, "idle_ovr_err_f": 0, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 0, "speed_kmh": 0, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1184, "fc_exit_rpm": 1184, "thr_angle": 504, "thr_setpoint": 498, "tq_act_eff": -38, "tq_air_req_res": 1002, "flags_hex": {"fd3e": "1002", "fd40": "1B09", "fd4e": "34E4"}, "clutch": false, "engaged": false, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677171.8102, "dt": 7.327}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 0.0, "sport_blend_pct": 0.0, "tq_max": 3813, "tq_min": 14, "antistall_k_f": 65532, "tq_target": 14, "tq_ind_req": 809, "tq_damped": 16, "tq_damp_gap": 0, "idle_p": -35, "idle_d": -61, "idle_i": 17, "idle_pd": -51, "idle_preload": 0, "idle_reserve": 194, "rpm": 789, "idle_target": 780, "idle_err_raw": -9, "idle_err": -9, "rpm_idle_ratio": 1.012, "idle_ovr_err_f": -8, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 0, "speed_kmh": 0, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1184, "fc_exit_rpm": 1184, "thr_angle": 511, "thr_setpoint": 507, "tq_act_eff": -10, "tq_air_req_res": 1004, "flags_hex": {"fd3e": "1002", "fd40": "1B09", "fd4e": "24E4"}, "clutch": false, "engaged": false, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677173.294, "dt": 8.811}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 0.0, "sport_blend_pct": 0.0, "tq_max": 3812, "tq_min": 18, "antistall_k_f": 65529, "tq_target": 17, "tq_ind_req": 813, "tq_damped": 19, "tq_damp_gap": 0, "idle_p": -31, "idle_d": -54, "idle_i": 19, "idle_pd": -45, "idle_preload": 0, "idle_reserve": 194, "rpm": 786, "idle_target": 780, "idle_err_raw": -6, "idle_err": -6, "rpm_idle_ratio": 1.008, "idle_ovr_err_f": -5, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 0, "speed_kmh": 0, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1184, "fc_exit_rpm": 1184, "thr_angle": 511, "thr_setpoint": 501, "tq_act_eff": -69, "tq_air_req_res": 997, "flags_hex": {"fd3e": "1002", "fd40": "1B09", "fd4e": "34E4"}, "clutch": false, "engaged": false, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677174.7222, "dt": 10.239}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 0.0, "sport_blend_pct": 0.0, "tq_max": 3811, "tq_min": 10, "antistall_k_f": 65499, "tq_target": 8, "tq_ind_req": 804, "tq_damped": 8, "tq_damp_gap": 0, "idle_p": -27, "idle_d": -46, "idle_i": 13, "idle_pd": -39, "idle_preload": 0, "idle_reserve": 194, "rpm": 788, "idle_target": 780, "idle_err_raw": -8, "idle_err": -8, "rpm_idle_ratio": 1.01, "idle_ovr_err_f": -9, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 0, "speed_kmh": 0, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1184, "fc_exit_rpm": 1184, "thr_angle": 504, "thr_setpoint": 498, "tq_act_eff": -7, "tq_air_req_res": 1002, "flags_hex": {"fd3e": "1002", "fd40": "1B09", "fd4e": "24E4"}, "clutch": false, "engaged": false, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677176.1623, "dt": 11.679}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 0.0, "sport_blend_pct": 0.0, "tq_max": 3810, "tq_min": 9, "antistall_k_f": 65523, "tq_target": 9, "tq_ind_req": 807, "tq_damped": 10, "tq_damp_gap": 0, "idle_p": -31, "idle_d": -54, "idle_i": 11, "idle_pd": -45, "idle_preload": 0, "idle_reserve": 194, "rpm": 786, "idle_target": 780, "idle_err_raw": -8, "idle_err": -8, "rpm_idle_ratio": 1.01, "idle_ovr_err_f": -7, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 0, "speed_kmh": 0, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1184, "fc_exit_rpm": 1184, "thr_angle": 504, "thr_setpoint": 496, "tq_act_eff": -5, "tq_air_req_res": 1001, "flags_hex": {"fd3e": "1002", "fd40": "1B09", "fd4e": "24E4"}, "clutch": false, "engaged": false, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677177.587, "dt": 13.104}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 0.0, "sport_blend_pct": 0.0, "tq_max": 3820, "tq_min": 11, "antistall_k_f": 65528, "tq_target": 11, "tq_ind_req": 813, "tq_damped": 15, "tq_damp_gap": 0, "idle_p": -9, "idle_d": -16, "idle_i": 13, "idle_pd": -14, "idle_preload": 0, "idle_reserve": 194, "rpm": 773, "idle_target": 780, "idle_err_raw": 3, "idle_err": 3, "rpm_idle_ratio": 0.996, "idle_ovr_err_f": 0, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 0, "speed_kmh": 0, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1184, "fc_exit_rpm": 1184, "thr_angle": 511, "thr_setpoint": 504, "tq_act_eff": 37, "tq_air_req_res": 1022, "flags_hex": {"fd3e": "1002", "fd40": "1B89", "fd4e": "24E4"}, "clutch": true, "engaged": false, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677178.995, "dt": 14.512}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 0.0, "sport_blend_pct": 0.0, "tq_max": 3808, "tq_min": 38, "antistall_k_f": 58, "tq_target": 40, "tq_ind_req": 842, "tq_damped": 45, "tq_damp_gap": 0, "idle_p": 45, "idle_d": 78, "idle_i": 35, "idle_pd": 65, "idle_preload": 0, "idle_reserve": 195, "rpm": 757, "idle_target": 780, "idle_err_raw": 23, "idle_err": 23, "rpm_idle_ratio": 0.97, "idle_ovr_err_f": 0, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 0, "speed_kmh": 0, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1184, "fc_exit_rpm": 1184, "thr_angle": 525, "thr_setpoint": 545, "tq_act_eff": 387, "tq_air_req_res": 1197, "flags_hex": {"fd3e": "1002", "fd40": "0889", "fd4e": "34E4"}, "clutch": true, "engaged": false, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677180.498, "dt": 16.015}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 0.0, "sport_blend_pct": 0.0, "tq_max": 3742, "tq_min": 534, "antistall_k_f": 386, "tq_target": 518, "tq_ind_req": 1296, "tq_damped": 653, "tq_damp_gap": 0, "idle_p": -203, "idle_d": -348, "idle_i": 452, "idle_pd": -290, "idle_preload": 0, "idle_reserve": 277, "rpm": 820, "idle_target": 780, "idle_err_raw": -40, "idle_err": -40, "rpm_idle_ratio": 1.051, "idle_ovr_err_f": -41, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 0, "speed_kmh": 0, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1184, "fc_exit_rpm": 1184, "thr_angle": 637, "thr_setpoint": 625, "tq_act_eff": 156, "tq_air_req_res": 1348, "flags_hex": {"fd3e": "1002", "fd40": "0889", "fd4e": "34E4"}, "clutch": true, "engaged": false, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677181.9857, "dt": 17.503}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 0.0, "sport_blend_pct": 0.0, "tq_max": 3816, "tq_min": 358, "antistall_k_f": 1, "tq_target": 358, "tq_ind_req": 1157, "tq_damped": 389, "tq_damp_gap": 0, "idle_p": 534, "idle_d": 915, "idle_i": 395, "idle_pd": 763, "idle_preload": 0, "idle_reserve": 250, "rpm": 665, "idle_target": 780, "idle_err_raw": 115, "idle_err": 115, "rpm_idle_ratio": 0.853, "idle_ovr_err_f": 0, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 0, "speed_kmh": 1, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1184, "fc_exit_rpm": 1184, "thr_angle": 735, "thr_setpoint": 677, "tq_act_eff": 1236, "tq_air_req_res": 1748, "flags_hex": {"fd3e": "1002", "fd40": "0889", "fd4e": "24E4"}, "clutch": true, "engaged": false, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677183.4097, "dt": 18.927}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 0.0, "sport_blend_pct": 0.0, "tq_max": 3786, "tq_min": 748, "antistall_k_f": 279, "tq_target": 746, "tq_ind_req": 1543, "tq_damped": 756, "tq_damp_gap": 2, "idle_p": 132, "idle_d": 226, "idle_i": 738, "idle_pd": 189, "idle_preload": 0, "idle_reserve": 289, "rpm": 524, "idle_target": 780, "idle_err_raw": 256, "idle_err": 256, "rpm_idle_ratio": 0.672, "idle_ovr_err_f": 0, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 0, "speed_kmh": 4, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1184, "fc_exit_rpm": 1184, "thr_angle": 1114, "thr_setpoint": 938, "tq_act_eff": 1845, "tq_air_req_res": 2293, "flags_hex": {"fd3e": "1002", "fd40": "0889", "fd4e": "34E4"}, "clutch": true, "engaged": false, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677184.8459, "dt": 20.363}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 0.0, "sport_blend_pct": 0.0, "tq_max": 3758, "tq_min": 1180, "antistall_k_f": 522, "tq_target": 1180, "tq_ind_req": 1933, "tq_damped": 1142, "tq_damp_gap": -3, "idle_p": -86, "idle_d": -147, "idle_i": 1171, "idle_pd": -123, "idle_preload": 0, "idle_reserve": 247, "rpm": 913, "idle_target": 780, "idle_err_raw": -133, "idle_err": -133, "rpm_idle_ratio": 1.171, "idle_ovr_err_f": -132, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 8, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 861, "thr_setpoint": 840, "tq_act_eff": 732, "tq_air_req_res": 1890, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "24E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677186.3376, "dt": 21.855}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 22.0, "sport_blend_pct": 0.0, "tq_max": 3880, "tq_min": 774, "antistall_k_f": 65149, "tq_target": 778, "tq_ind_req": 1543, "tq_damped": 766, "tq_damp_gap": -39, "idle_p": -89, "idle_d": -153, "idle_i": 871, "idle_pd": -128, "idle_preload": 0, "idle_reserve": 224, "rpm": 1110, "idle_target": 780, "idle_err_raw": -330, "idle_err": -330, "rpm_idle_ratio": 1.423, "idle_ovr_err_f": -331, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 10, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 833, "thr_setpoint": 802, "tq_act_eff": 331, "tq_air_req_res": 1451, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "34E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677187.7456, "dt": 23.263}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 60.1, "sport_blend_pct": 0.0, "tq_max": 3972, "tq_min": 116, "antistall_k_f": 64235, "tq_target": 125, "tq_ind_req": 1015, "tq_damped": 254, "tq_damp_gap": -206, "idle_p": -89, "idle_d": -153, "idle_i": 309, "idle_pd": -128, "idle_preload": 0, "idle_reserve": 210, "rpm": 1237, "idle_target": 780, "idle_err_raw": -457, "idle_err": -457, "rpm_idle_ratio": 1.586, "idle_ovr_err_f": -458, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 10, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 623, "thr_setpoint": 596, "tq_act_eff": -347, "tq_air_req_res": 773, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "24E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677189.2655, "dt": 24.783}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 97.6, "sport_blend_pct": 0.0, "tq_max": 3989, "tq_min": -288, "antistall_k_f": 63795, "tq_target": -288, "tq_ind_req": 512, "tq_damped": -274, "tq_damp_gap": -83, "idle_p": -89, "idle_d": -153, "idle_i": 0, "idle_pd": -128, "idle_preload": 0, "idle_reserve": 192, "rpm": 1090, "idle_target": 780, "idle_err_raw": -310, "idle_err": -310, "rpm_idle_ratio": 1.397, "idle_ovr_err_f": -309, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 8, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 539, "thr_setpoint": 531, "tq_act_eff": -375, "tq_air_req_res": 786, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "34E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677190.7537, "dt": 26.271}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3917, "tq_min": -124, "antistall_k_f": 64422, "tq_target": -124, "tq_ind_req": 649, "tq_damped": -151, "tq_damp_gap": 42, "idle_p": -89, "idle_d": -153, "idle_i": 0, "idle_pd": -128, "idle_preload": 0, "idle_reserve": 192, "rpm": 895, "idle_target": 780, "idle_err_raw": -115, "idle_err": -115, "rpm_idle_ratio": 1.147, "idle_ovr_err_f": -116, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 6, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 525, "thr_setpoint": 515, "tq_act_eff": -171, "tq_air_req_res": 923, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "24E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677192.1934, "dt": 27.71}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3842, "tq_min": -25, "antistall_k_f": 65109, "tq_target": -25, "tq_ind_req": 756, "tq_damped": -46, "tq_damp_gap": 38, "idle_p": 28, "idle_d": 48, "idle_i": 0, "idle_pd": 40, "idle_preload": 0, "idle_reserve": 193, "rpm": 773, "idle_target": 780, "idle_err_raw": 7, "idle_err": 7, "rpm_idle_ratio": 0.991, "idle_ovr_err_f": 0, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 6, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 539, "thr_setpoint": 526, "tq_act_eff": 127, "tq_air_req_res": 1003, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "24E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677193.6814, "dt": 29.198}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3840, "tq_min": 120, "antistall_k_f": 65534, "tq_target": 117, "tq_ind_req": 857, "tq_damped": 72, "tq_damp_gap": 44, "idle_p": 18, "idle_d": 31, "idle_i": 103, "idle_pd": 26, "idle_preload": 0, "idle_reserve": 207, "rpm": 763, "idle_target": 780, "idle_err_raw": 17, "idle_err": 17, "rpm_idle_ratio": 0.978, "idle_ovr_err_f": 0, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 6, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 553, "thr_setpoint": 542, "tq_act_eff": 45, "tq_air_req_res": 1089, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "24E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677195.1651, "dt": 30.682}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3840, "tq_min": 83, "antistall_k_f": 65518, "tq_target": 84, "tq_ind_req": 870, "tq_damped": 80, "tq_damp_gap": 0, "idle_p": -23, "idle_d": -39, "idle_i": 75, "idle_pd": -33, "idle_preload": 0, "idle_reserve": 197, "rpm": 787, "idle_target": 780, "idle_err_raw": -7, "idle_err": -7, "rpm_idle_ratio": 1.009, "idle_ovr_err_f": -7, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 6, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 518, "thr_setpoint": 515, "tq_act_eff": 18, "tq_air_req_res": 1009, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "24E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677196.6252, "dt": 32.142}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3840, "tq_min": 49, "antistall_k_f": 65516, "tq_target": 48, "tq_ind_req": 812, "tq_damped": 19, "tq_damp_gap": 35, "idle_p": 73, "idle_d": 126, "idle_i": 55, "idle_pd": 105, "idle_preload": 0, "idle_reserve": 196, "rpm": 760, "idle_target": 780, "idle_err_raw": 20, "idle_err": 20, "rpm_idle_ratio": 0.974, "idle_ovr_err_f": 0, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 6, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 567, "thr_setpoint": 555, "tq_act_eff": 242, "tq_air_req_res": 1103, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "34E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677198.1452, "dt": 33.662}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3840, "tq_min": 158, "antistall_k_f": 55, "tq_target": 156, "tq_ind_req": 914, "tq_damped": 128, "tq_damp_gap": 33, "idle_p": 21, "idle_d": 36, "idle_i": 159, "idle_pd": 30, "idle_preload": 0, "idle_reserve": 202, "rpm": 777, "idle_target": 780, "idle_err_raw": 3, "idle_err": 3, "rpm_idle_ratio": 0.996, "idle_ovr_err_f": 0, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 6, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 553, "thr_setpoint": 539, "tq_act_eff": 129, "tq_air_req_res": 1122, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "24E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677199.6136, "dt": 35.131}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3840, "tq_min": 151, "antistall_k_f": 65516, "tq_target": 152, "tq_ind_req": 920, "tq_damped": 132, "tq_damp_gap": 25, "idle_p": -22, "idle_d": -38, "idle_i": 151, "idle_pd": -32, "idle_preload": 0, "idle_reserve": 199, "rpm": 783, "idle_target": 780, "idle_err_raw": -3, "idle_err": -3, "rpm_idle_ratio": 1.004, "idle_ovr_err_f": -4, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 6, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 539, "thr_setpoint": 534, "tq_act_eff": 64, "tq_air_req_res": 1100, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "34E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677201.009, "dt": 36.526}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3840, "tq_min": 113, "antistall_k_f": 65520, "tq_target": 114, "tq_ind_req": 898, "tq_damped": 108, "tq_damp_gap": 0, "idle_p": -15, "idle_d": -26, "idle_i": 105, "idle_pd": -22, "idle_preload": 0, "idle_reserve": 197, "rpm": 782, "idle_target": 780, "idle_err_raw": -2, "idle_err": -2, "rpm_idle_ratio": 1.003, "idle_ovr_err_f": -1, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 6, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 511, "thr_setpoint": 520, "tq_act_eff": 78, "tq_air_req_res": 1070, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "24E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677202.4972, "dt": 38.014}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3843, "tq_min": 81, "antistall_k_f": 65527, "tq_target": 80, "tq_ind_req": 870, "tq_damped": 81, "tq_damp_gap": 3, "idle_p": -15, "idle_d": -26, "idle_i": 79, "idle_pd": -22, "idle_preload": 0, "idle_reserve": 197, "rpm": 776, "idle_target": 780, "idle_err_raw": 4, "idle_err": 4, "rpm_idle_ratio": 0.995, "idle_ovr_err_f": 0, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 6, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 525, "thr_setpoint": 517, "tq_act_eff": 135, "tq_air_req_res": 1060, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "24E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677204.0649, "dt": 39.582}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3843, "tq_min": 126, "antistall_k_f": 48, "tq_target": 124, "tq_ind_req": 890, "tq_damped": 103, "tq_damp_gap": 35, "idle_p": 41, "idle_d": 70, "idle_i": 133, "idle_pd": 59, "idle_preload": 0, "idle_reserve": 198, "rpm": 759, "idle_target": 780, "idle_err_raw": 21, "idle_err": 21, "rpm_idle_ratio": 0.973, "idle_ovr_err_f": 0, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 6, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 553, "thr_setpoint": 550, "tq_act_eff": 297, "tq_air_req_res": 1163, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "34E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677205.5529, "dt": 41.07}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3843, "tq_min": 214, "antistall_k_f": 52, "tq_target": 214, "tq_ind_req": 963, "tq_damped": 180, "tq_damp_gap": 29, "idle_p": -12, "idle_d": -21, "idle_i": 203, "idle_pd": -18, "idle_preload": 0, "idle_reserve": 202, "rpm": 791, "idle_target": 780, "idle_err_raw": -11, "idle_err": -11, "rpm_idle_ratio": 1.014, "idle_ovr_err_f": -11, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 6, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 553, "thr_setpoint": 536, "tq_act_eff": 102, "tq_air_req_res": 1128, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "34E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677206.9929, "dt": 42.51}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3856, "tq_min": 96, "antistall_k_f": 65478, "tq_target": 99, "tq_ind_req": 871, "tq_damped": 83, "tq_damp_gap": 3, "idle_p": -30, "idle_d": -51, "idle_i": 87, "idle_pd": -43, "idle_preload": 0, "idle_reserve": 196, "rpm": 819, "idle_target": 780, "idle_err_raw": -39, "idle_err": -39, "rpm_idle_ratio": 1.05, "idle_ovr_err_f": -38, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 6, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 511, "thr_setpoint": 501, "tq_act_eff": -91, "tq_air_req_res": 972, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "24E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677208.4452, "dt": 43.962}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3843, "tq_min": -8, "antistall_k_f": 65483, "tq_target": -8, "tq_ind_req": 780, "tq_damped": -15, "tq_damp_gap": 12, "idle_p": 4, "idle_d": 7, "idle_i": 0, "idle_pd": 6, "idle_preload": 0, "idle_reserve": 194, "rpm": 779, "idle_target": 780, "idle_err_raw": 1, "idle_err": 1, "rpm_idle_ratio": 0.999, "idle_ovr_err_f": 0, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 6, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 497, "thr_setpoint": 498, "tq_act_eff": 33, "tq_air_req_res": 977, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "34E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677209.9087, "dt": 45.426}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3854, "tq_min": 43, "antistall_k_f": 59, "tq_target": 42, "tq_ind_req": 818, "tq_damped": 26, "tq_damp_gap": 63, "idle_p": 583, "idle_d": 999, "idle_i": 78, "idle_pd": 833, "idle_preload": 0, "idle_reserve": 217, "rpm": 747, "idle_target": 780, "idle_err_raw": 33, "idle_err": 33, "rpm_idle_ratio": 0.958, "idle_ovr_err_f": 0, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 6, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 623, "thr_setpoint": 588, "tq_act_eff": 168, "tq_air_req_res": 1139, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "24E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677211.3766, "dt": 46.894}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3843, "tq_min": 174, "antistall_k_f": 103, "tq_target": 174, "tq_ind_req": 929, "tq_damped": 147, "tq_damp_gap": 12, "idle_p": -40, "idle_d": -69, "idle_i": 152, "idle_pd": -58, "idle_preload": 0, "idle_reserve": 202, "rpm": 801, "idle_target": 780, "idle_err_raw": -21, "idle_err": -21, "rpm_idle_ratio": 1.027, "idle_ovr_err_f": -22, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 6, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 518, "thr_setpoint": 523, "tq_act_eff": -101, "tq_air_req_res": 1005, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "34E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677212.849, "dt": 48.366}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3855, "tq_min": 20, "antistall_k_f": 65445, "tq_target": 19, "tq_ind_req": 780, "tq_damped": -12, "tq_damp_gap": -1, "idle_p": -48, "idle_d": -82, "idle_i": 0, "idle_pd": -69, "idle_preload": 0, "idle_reserve": 195, "rpm": 806, "idle_target": 780, "idle_err_raw": -26, "idle_err": -26, "rpm_idle_ratio": 1.033, "idle_ovr_err_f": -27, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 6, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 490, "thr_setpoint": 488, "tq_act_eff": 124, "tq_air_req_res": 966, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "34E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677214.3206, "dt": 49.838}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3849, "tq_min": 37, "antistall_k_f": 21, "tq_target": 37, "tq_ind_req": 839, "tq_damped": 36, "tq_damp_gap": 58, "idle_p": 574, "idle_d": 984, "idle_i": 83, "idle_pd": 820, "idle_preload": 0, "idle_reserve": 218, "rpm": 719, "idle_target": 780, "idle_err_raw": 61, "idle_err": 61, "rpm_idle_ratio": 0.922, "idle_ovr_err_f": 0, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 6, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 553, "thr_setpoint": 545, "tq_act_eff": 173, "tq_air_req_res": 1157, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "34E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677215.7604, "dt": 51.278}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3831, "tq_min": 221, "antistall_k_f": 133, "tq_target": 225, "tq_ind_req": 984, "tq_damped": 179, "tq_damp_gap": 32, "idle_p": -22, "idle_d": -38, "idle_i": 204, "idle_pd": -32, "idle_preload": 0, "idle_reserve": 213, "rpm": 782, "idle_target": 780, "idle_err_raw": -2, "idle_err": -2, "rpm_idle_ratio": 1.003, "idle_ovr_err_f": -1, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 6, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 553, "thr_setpoint": 547, "tq_act_eff": 127, "tq_air_req_res": 1178, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "34E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677217.2493, "dt": 52.766}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3845, "tq_min": 174, "antistall_k_f": 65522, "tq_target": 175, "tq_ind_req": 965, "tq_damped": 172, "tq_damp_gap": 2, "idle_p": 1, "idle_d": 2, "idle_i": 171, "idle_pd": 2, "idle_preload": 0, "idle_reserve": 204, "rpm": 773, "idle_target": 780, "idle_err_raw": 7, "idle_err": 7, "rpm_idle_ratio": 0.991, "idle_ovr_err_f": 0, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 6, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 560, "thr_setpoint": 558, "tq_act_eff": 305, "tq_air_req_res": 1169, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "34E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677218.7368, "dt": 54.254}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3857, "tq_min": 394, "antistall_k_f": 35, "tq_target": 394, "tq_ind_req": 1152, "tq_damped": 383, "tq_damp_gap": 34, "idle_p": -15, "idle_d": -26, "idle_i": 410, "idle_pd": -22, "idle_preload": 0, "idle_reserve": 224, "rpm": 785, "idle_target": 780, "idle_err_raw": -5, "idle_err": -5, "rpm_idle_ratio": 1.006, "idle_ovr_err_f": -6, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 6, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 609, "thr_setpoint": 599, "tq_act_eff": 276, "tq_air_req_res": 1327, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "34E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677222.4008, "dt": 57.918}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3859, "tq_min": 301, "antistall_k_f": 65467, "tq_target": 304, "tq_ind_req": 1049, "tq_damped": 277, "tq_damp_gap": 0, "idle_p": -71, "idle_d": -122, "idle_i": 279, "idle_pd": -102, "idle_preload": 0, "idle_reserve": 212, "rpm": 851, "idle_target": 780, "idle_err_raw": -71, "idle_err": -71, "rpm_idle_ratio": 1.091, "idle_ovr_err_f": -72, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 0, "speed_kmh": 7, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 497, "thr_setpoint": 496, "tq_act_eff": -224, "tq_air_req_res": 1044, "flags_hex": {"fd3e": "1002", "fd40": "0889", "fd4e": "34E4"}, "clutch": true, "engaged": false, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677223.84, "dt": 59.357}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3862, "tq_min": 37, "antistall_k_f": 65276, "tq_target": 36, "tq_ind_req": 810, "tq_damped": 22, "tq_damp_gap": 0, "idle_p": -81, "idle_d": -140, "idle_i": 49, "idle_pd": -117, "idle_preload": 0, "idle_reserve": 194, "rpm": 815, "idle_target": 780, "idle_err_raw": -35, "idle_err": -35, "rpm_idle_ratio": 1.045, "idle_ovr_err_f": -36, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 0, "speed_kmh": 6, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1184, "fc_exit_rpm": 1184, "thr_angle": 511, "thr_setpoint": 493, "tq_act_eff": -56, "tq_air_req_res": 988, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "24E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677225.328, "dt": 60.845}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3857, "tq_min": 5, "antistall_k_f": 65421, "tq_target": 4, "tq_ind_req": 790, "tq_damped": -2, "tq_damp_gap": 9, "idle_p": 35, "idle_d": 60, "idle_i": 8, "idle_pd": 50, "idle_preload": 0, "idle_reserve": 194, "rpm": 776, "idle_target": 780, "idle_err_raw": 4, "idle_err": 4, "rpm_idle_ratio": 0.995, "idle_ovr_err_f": 0, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 5, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 504, "thr_setpoint": 490, "tq_act_eff": 0, "tq_air_req_res": 984, "flags_hex": {"fd3e": "1002", "fd40": "0889", "fd4e": "24E4"}, "clutch": true, "engaged": false, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677226.736, "dt": 62.253}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3857, "tq_min": 23, "antistall_k_f": 14, "tq_target": 23, "tq_ind_req": 815, "tq_damped": 24, "tq_damp_gap": 0, "idle_p": -7, "idle_d": -12, "idle_i": 22, "idle_pd": -10, "idle_preload": 0, "idle_reserve": 195, "rpm": 772, "idle_target": 780, "idle_err_raw": 8, "idle_err": 8, "rpm_idle_ratio": 0.99, "idle_ovr_err_f": 0, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 0, "speed_kmh": 4, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1184, "fc_exit_rpm": 1184, "thr_angle": 483, "thr_setpoint": 488, "tq_act_eff": -12, "tq_air_req_res": 1017, "flags_hex": {"fd3e": "1002", "fd40": "0889", "fd4e": "24E4"}, "clutch": true, "engaged": false, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677228.2678, "dt": 63.785}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3857, "tq_min": 62, "antistall_k_f": 32, "tq_target": 60, "tq_ind_req": 924, "tq_damped": 137, "tq_damp_gap": 8, "idle_p": 1470, "idle_d": 2521, "idle_i": 124, "idle_pd": 2101, "idle_preload": 0, "idle_reserve": 236, "rpm": 627, "idle_target": 780, "idle_err_raw": 153, "idle_err": 153, "rpm_idle_ratio": 0.804, "idle_ovr_err_f": 0, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 0, "speed_kmh": 4, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1184, "fc_exit_rpm": 1184, "thr_angle": 539, "thr_setpoint": 534, "tq_act_eff": -70, "tq_air_req_res": 1293, "flags_hex": {"fd3e": "1002", "fd40": "0889", "fd4e": "34E4"}, "clutch": true, "engaged": false, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677229.744, "dt": 65.261}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3863, "tq_min": 265, "antistall_k_f": 92, "tq_target": 268, "tq_ind_req": 999, "tq_damped": 250, "tq_damp_gap": 0, "idle_p": 16, "idle_d": 27, "idle_i": 281, "idle_pd": 23, "idle_preload": 0, "idle_reserve": 242, "rpm": 775, "idle_target": 780, "idle_err_raw": 5, "idle_err": 5, "rpm_idle_ratio": 0.994, "idle_ovr_err_f": 0, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 0, "speed_kmh": 6, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1184, "fc_exit_rpm": 1184, "thr_angle": 567, "thr_setpoint": 574, "tq_act_eff": -44, "tq_air_req_res": 1185, "flags_hex": {"fd3e": "1002", "fd40": "0889", "fd4e": "24E4"}, "clutch": true, "engaged": false, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677231.1843, "dt": 66.701}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3874, "tq_min": 140, "antistall_k_f": 65375, "tq_target": 142, "tq_ind_req": 896, "tq_damped": 120, "tq_damp_gap": -1, "idle_p": -71, "idle_d": -122, "idle_i": 143, "idle_pd": -102, "idle_preload": 0, "idle_reserve": 194, "rpm": 877, "idle_target": 780, "idle_err_raw": -97, "idle_err": -97, "rpm_idle_ratio": 1.124, "idle_ovr_err_f": -96, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 6, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 511, "thr_setpoint": 504, "tq_act_eff": -165, "tq_air_req_res": 935, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "24E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677232.6558, "dt": 68.173}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3870, "tq_min": -29, "antistall_k_f": 65329, "tq_target": -29, "tq_ind_req": 846, "tq_damped": 55, "tq_damp_gap": 236, "idle_p": 0, "idle_d": 0, "idle_i": 0, "idle_pd": 0, "idle_preload": 0, "idle_reserve": 100, "rpm": 813, "idle_target": 780, "idle_err_raw": -33, "idle_err": -33, "rpm_idle_ratio": 1.042, "idle_ovr_err_f": -33, "ped_pos_raw": 8, "ped_pos_pct": 3.14, "gear": 1, "speed_kmh": 6, "eng_state": 3, "eng_state_name": "part", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 511, "thr_setpoint": 509, "tq_act_eff": 231, "tq_air_req_res": 1036, "flags_hex": {"fd3e": "0002", "fd40": "2809", "fd4e": "24E0"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": false, "above_idle_exit": false, "t": 1796677234.1118, "dt": 69.629}, {"ped_demand_pct": 13.94, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3868, "tq_min": -28, "antistall_k_f": 65387, "tq_target": 515, "tq_ind_req": 1220, "tq_damped": 441, "tq_damp_gap": 103, "idle_p": 0, "idle_d": 0, "idle_i": 0, "idle_pd": 0, "idle_preload": 0, "idle_reserve": 0, "rpm": 775, "idle_target": 780, "idle_err_raw": 5, "idle_err": 5, "rpm_idle_ratio": 0.994, "idle_ovr_err_f": 0, "ped_pos_raw": 18, "ped_pos_pct": 7.06, "gear": 1, "speed_kmh": 6, "eng_state": 3, "eng_state_name": "part", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 595, "thr_setpoint": 599, "tq_act_eff": 448, "tq_air_req_res": 1398, "flags_hex": {"fd3e": "0002", "fd40": "2809", "fd4e": "34E0"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": false, "above_idle_exit": false, "t": 1796677235.5526, "dt": 71.07}, {"ped_demand_pct": 19.86, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3870, "tq_min": -21, "antistall_k_f": 65425, "tq_target": 751, "tq_ind_req": 1462, "tq_damped": 706, "tq_damp_gap": 79, "idle_p": 0, "idle_d": 0, "idle_i": 0, "idle_pd": 0, "idle_preload": 0, "idle_reserve": 0, "rpm": 887, "idle_target": 780, "idle_err_raw": -107, "idle_err": -107, "rpm_idle_ratio": 1.137, "idle_ovr_err_f": -107, "ped_pos_raw": 23, "ped_pos_pct": 9.02, "gear": 1, "speed_kmh": 7, "eng_state": 3, "eng_state_name": "part", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 700, "thr_setpoint": 701, "tq_act_eff": 686, "tq_air_req_res": 1521, "flags_hex": {"fd3e": "0002", "fd40": "2809", "fd4e": "34E0"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": false, "above_idle_exit": false, "t": 1796677237.0396, "dt": 72.557}, {"ped_demand_pct": 21.11, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3951, "tq_min": -49, "antistall_k_f": 65277, "tq_target": 796, "tq_ind_req": 1516, "tq_damped": 781, "tq_damp_gap": 9, "idle_p": 0, "idle_d": 0, "idle_i": 0, "idle_pd": 0, "idle_preload": 0, "idle_reserve": 0, "rpm": 1128, "idle_target": 780, "idle_err_raw": -349, "idle_err": -349, "rpm_idle_ratio": 1.447, "idle_ovr_err_f": -349, "ped_pos_raw": 3, "ped_pos_pct": 1.18, "gear": 1, "speed_kmh": 9, "eng_state": 3, "eng_state_name": "part", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 707, "thr_setpoint": 667, "tq_act_eff": 286, "tq_air_req_res": 902, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "24E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677238.5637, "dt": 74.081}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 4024, "tq_min": -412, "antistall_k_f": 64415, "tq_target": -401, "tq_ind_req": 587, "tq_damped": -177, "tq_damp_gap": -220, "idle_p": -89, "idle_d": -153, "idle_i": 0, "idle_pd": -128, "idle_preload": 0, "idle_reserve": 192, "rpm": 1209, "idle_target": 780, "idle_err_raw": -421, "idle_err": -421, "rpm_idle_ratio": 1.54, "idle_ovr_err_f": -420, "ped_pos_raw": 11, "ped_pos_pct": 4.31, "gear": 1, "speed_kmh": 9, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 567, "thr_setpoint": 577, "tq_act_eff": -60, "tq_air_req_res": 944, "flags_hex": {"fd3e": "0002", "fd40": "2809", "fd4e": "34E0"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": false, "above_idle_exit": false, "t": 1796677240.0476, "dt": 75.565}, {"tq_ind_req": 1300, "tq_damped": 571, "tq_damp_gap": -107, "idle_p": -89, "idle_d": -153, "idle_i": 0, "idle_pd": -128, "idle_preload": 0, "idle_reserve": 31, "rpm": 1285, "idle_target": 780, "idle_err_raw": -505, "idle_err": -505, "rpm_idle_ratio": 1.647, "idle_ovr_err_f": -506, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 10, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 623, "thr_setpoint": 617, "tq_act_eff": -329, "tq_air_req_res": 772, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "24E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677241.5995, "dt": 77.117}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 4024, "tq_min": -392, "antistall_k_f": 63330, "tq_target": -389, "tq_ind_req": 470, "tq_damped": -301, "tq_damp_gap": -134, "idle_p": -89, "idle_d": -153, "idle_i": 0, "idle_pd": -128, "idle_preload": 0, "idle_reserve": 192, "rpm": 1177, "idle_target": 780, "idle_err_raw": -397, "idle_err": -397, "rpm_idle_ratio": 1.509, "idle_ovr_err_f": -397, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 9, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 553, "thr_setpoint": 517, "tq_act_eff": -403, "tq_air_req_res": 759, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "24E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677243.8072, "dt": 79.324}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3949, "tq_min": -125, "antistall_k_f": 64187, "tq_target": -132, "tq_ind_req": 700, "tq_damped": -91, "tq_damp_gap": 154, "idle_p": 0, "idle_d": 0, "idle_i": 0, "idle_pd": 0, "idle_preload": 0, "idle_reserve": 101, "rpm": 941, "idle_target": 780, "idle_err_raw": -161, "idle_err": -161, "rpm_idle_ratio": 1.206, "idle_ovr_err_f": -161, "ped_pos_raw": 22, "ped_pos_pct": 8.63, "gear": 1, "speed_kmh": 7, "eng_state": 3, "eng_state_name": "part", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 665, "thr_setpoint": 655, "tq_act_eff": 333, "tq_air_req_res": 1315, "flags_hex": {"fd3e": "0002", "fd40": "2809", "fd4e": "24E0"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": false, "above_idle_exit": false, "t": 1796677245.3441, "dt": 80.861}, {"ped_demand_pct": 19.57, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3957, "tq_min": -194, "antistall_k_f": 64515, "tq_target": 617, "tq_ind_req": 1341, "tq_damped": 588, "tq_damp_gap": 0, "idle_p": 0, "idle_d": 0, "idle_i": 0, "idle_pd": 0, "idle_preload": 0, "idle_reserve": 0, "rpm": 984, "idle_target": 780, "idle_err_raw": -204, "idle_err": -204, "rpm_idle_ratio": 1.262, "idle_ovr_err_f": -204, "ped_pos_raw": 5, "ped_pos_pct": 1.96, "gear": 1, "speed_kmh": 8, "eng_state": 3, "eng_state_name": "part", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 609, "thr_setpoint": 574, "tq_act_eff": 276, "tq_air_req_res": 829, "flags_hex": {"fd3e": "0002", "fd40": "2809", "fd4e": "34E0"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": false, "above_idle_exit": false, "t": 1796677246.8471, "dt": 82.364}, {"ped_demand_pct": 3.93, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3952, "tq_min": -178, "antistall_k_f": 64591, "tq_target": -16, "tq_ind_req": 774, "tq_damped": 6, "tq_damp_gap": -23, "idle_p": -89, "idle_d": -153, "idle_i": 0, "idle_pd": -128, "idle_preload": 0, "idle_reserve": 35, "rpm": 1141, "idle_target": 780, "idle_err_raw": -361, "idle_err": -361, "rpm_idle_ratio": 1.463, "idle_ovr_err_f": -362, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 8, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 518, "thr_setpoint": 515, "tq_act_eff": -342, "tq_air_req_res": 794, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "24E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677248.3033, "dt": 83.82}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3962, "tq_min": -158, "antistall_k_f": 64541, "tq_target": -158, "tq_ind_req": 611, "tq_damped": -177, "tq_damp_gap": 61, "idle_p": -89, "idle_d": -153, "idle_i": 0, "idle_pd": -128, "idle_preload": 0, "idle_reserve": 192, "rpm": 999, "idle_target": 780, "idle_err_raw": -219, "idle_err": -219, "rpm_idle_ratio": 1.281, "idle_ovr_err_f": -220, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 7, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 504, "thr_setpoint": 504, "tq_act_eff": -296, "tq_air_req_res": 850, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "34E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677249.7876, "dt": 85.305}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3943, "tq_min": -86, "antistall_k_f": 64886, "tq_target": -86, "tq_ind_req": 671, "tq_damped": -121, "tq_damp_gap": 33, "idle_p": -87, "idle_d": -150, "idle_i": 0, "idle_pd": -125, "idle_preload": 0, "idle_reserve": 192, "rpm": 850, "idle_target": 780, "idle_err_raw": -70, "idle_err": -70, "rpm_idle_ratio": 1.09, "idle_ovr_err_f": -71, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 6, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 497, "thr_setpoint": 485, "tq_act_eff": -149, "tq_air_req_res": 926, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "24E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677251.1948, "dt": 86.712}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3883, "tq_min": -40, "antistall_k_f": 65227, "tq_target": -40, "tq_ind_req": 733, "tq_damped": -62, "tq_damp_gap": 36, "idle_p": -53, "idle_d": -91, "idle_i": 0, "idle_pd": -76, "idle_preload": 0, "idle_reserve": 192, "rpm": 786, "idle_target": 780, "idle_err_raw": -6, "idle_err": -6, "rpm_idle_ratio": 1.008, "idle_ovr_err_f": -7, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 6, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 490, "thr_setpoint": 479, "tq_act_eff": -220, "tq_air_req_res": 924, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "34E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677252.623, "dt": 88.14}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3879, "tq_min": -14, "antistall_k_f": 65366, "tq_target": -20, "tq_ind_req": 728, "tq_damped": -61, "tq_damp_gap": 0, "idle_p": -89, "idle_d": -153, "idle_i": 0, "idle_pd": -128, "idle_preload": 0, "idle_reserve": 192, "rpm": 873, "idle_target": 780, "idle_err_raw": -93, "idle_err": -93, "rpm_idle_ratio": 1.119, "idle_ovr_err_f": -94, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 7, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 483, "thr_setpoint": 479, "tq_act_eff": -293, "tq_air_req_res": 867, "flags_hex": {"fd3e": "1002", "fd40": "3B89", "fd4e": "34E4"}, "clutch": true, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677254.1069, "dt": 89.624}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3954, "tq_min": -88, "antistall_k_f": 65098, "tq_target": -88, "tq_ind_req": 679, "tq_damped": -114, "tq_damp_gap": 30, "idle_p": -33, "idle_d": -57, "idle_i": -5, "idle_pd": -48, "idle_preload": 0, "idle_reserve": 192, "rpm": 813, "idle_target": 780, "idle_err_raw": -33, "idle_err": -33, "rpm_idle_ratio": 1.042, "idle_ovr_err_f": -34, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 0, "speed_kmh": 7, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1184, "fc_exit_rpm": 1184, "thr_angle": 504, "thr_setpoint": 501, "tq_act_eff": 193, "tq_air_req_res": 1042, "flags_hex": {"fd3e": "1002", "fd40": "1B89", "fd4e": "34E4"}, "clutch": true, "engaged": false, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677255.6153, "dt": 91.132}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3868, "tq_min": 127, "antistall_k_f": 65517, "tq_target": 123, "tq_ind_req": 944, "tq_damped": 164, "tq_damp_gap": 2, "idle_p": 132, "idle_d": 226, "idle_i": 150, "idle_pd": 189, "idle_preload": 0, "idle_reserve": 214, "rpm": 759, "idle_target": 780, "idle_err_raw": 21, "idle_err": 21, "rpm_idle_ratio": 0.973, "idle_ovr_err_f": 0, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 0, "speed_kmh": 9, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1184, "fc_exit_rpm": 1184, "thr_angle": 539, "thr_setpoint": 528, "tq_act_eff": 281, "tq_air_req_res": 1219, "flags_hex": {"fd3e": "1002", "fd40": "0889", "fd4e": "34E4"}, "clutch": true, "engaged": false, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677257.0867, "dt": 92.604}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3832, "tq_min": 224, "antistall_k_f": 127, "tq_target": 223, "tq_ind_req": 1050, "tq_damped": 238, "tq_damp_gap": 0, "idle_p": -33, "idle_d": -57, "idle_i": 216, "idle_pd": -48, "idle_preload": 0, "idle_reserve": 208, "rpm": 783, "idle_target": 780, "idle_err_raw": -3, "idle_err": -3, "rpm_idle_ratio": 1.004, "idle_ovr_err_f": -2, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 0, "speed_kmh": 9, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1184, "fc_exit_rpm": 1184, "thr_angle": 511, "thr_setpoint": 507, "tq_act_eff": -107, "tq_air_req_res": 1106, "flags_hex": {"fd3e": "1002", "fd40": "0889", "fd4e": "24E4"}, "clutch": true, "engaged": false, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677258.5268, "dt": 94.044}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3859, "tq_min": 66, "antistall_k_f": 65423, "tq_target": 68, "tq_ind_req": 846, "tq_damped": 49, "tq_damp_gap": -1, "idle_p": -96, "idle_d": -165, "idle_i": 79, "idle_pd": -138, "idle_preload": 0, "idle_reserve": 194, "rpm": 836, "idle_target": 780, "idle_err_raw": -56, "idle_err": -56, "rpm_idle_ratio": 1.072, "idle_ovr_err_f": -55, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 0, "speed_kmh": 8, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1184, "fc_exit_rpm": 1184, "thr_angle": 483, "thr_setpoint": 479, "tq_act_eff": -54, "tq_air_req_res": 1008, "flags_hex": {"fd3e": "1002", "fd40": "0889", "fd4e": "34E4"}, "clutch": true, "engaged": false, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677259.9678, "dt": 95.485}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3879, "tq_min": 26, "antistall_k_f": 65441, "tq_target": 23, "tq_ind_req": 819, "tq_damped": 26, "tq_damp_gap": 0, "idle_p": -39, "idle_d": -67, "idle_i": 31, "idle_pd": -56, "idle_preload": 0, "idle_reserve": 194, "rpm": 813, "idle_target": 780, "idle_err_raw": -33, "idle_err": -33, "rpm_idle_ratio": 1.042, "idle_ovr_err_f": -32, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 0, "speed_kmh": 8, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1184, "fc_exit_rpm": 1184, "thr_angle": 448, "thr_setpoint": 433, "tq_act_eff": -469, "tq_air_req_res": 876, "flags_hex": {"fd3e": "1002", "fd40": "0889", "fd4e": "34E4"}, "clutch": true, "engaged": false, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677261.3905, "dt": 96.908}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3953, "tq_min": -198, "antistall_k_f": 65294, "tq_target": -193, "tq_ind_req": 555, "tq_damped": -244, "tq_damp_gap": -2, "idle_p": -163, "idle_d": -279, "idle_i": -208, "idle_pd": -233, "idle_preload": 0, "idle_reserve": 192, "rpm": 822, "idle_target": 780, "idle_err_raw": -42, "idle_err": -42, "rpm_idle_ratio": 1.054, "idle_ovr_err_f": -43, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 0, "speed_kmh": 6, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1184, "fc_exit_rpm": 1184, "tq_act_eff": 421, "tq_air_req_res": 933, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "34E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677262.8946, "dt": 98.412}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3879, "tq_min": -75, "antistall_k_f": 186, "tq_target": -82, "tq_ind_req": 709, "tq_damped": -70, "tq_damp_gap": 75, "idle_p": 686, "idle_d": 1177, "idle_i": -82, "idle_pd": 981, "idle_preload": 0, "idle_reserve": 236, "rpm": 763, "idle_target": 780, "idle_err_raw": 17, "idle_err": 17, "rpm_idle_ratio": 0.978, "idle_ovr_err_f": 0, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 6, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 525, "thr_setpoint": 471, "tq_act_eff": -17, "tq_air_req_res": 940, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "34E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677265.1346, "dt": 100.652}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3879, "tq_min": -17, "antistall_k_f": 142, "tq_target": -18, "tq_ind_req": 741, "tq_damped": -45, "tq_damp_gap": 35, "idle_p": 24, "idle_d": 42, "idle_i": -10, "idle_pd": 35, "idle_preload": 0, "idle_reserve": 196, "rpm": 782, "idle_target": 780, "idle_err_raw": -2, "idle_err": -2, "rpm_idle_ratio": 1.003, "idle_ovr_err_f": -2, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 6, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 476, "thr_setpoint": 471, "tq_act_eff": 38, "tq_air_req_res": 973, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "24E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677266.5705, "dt": 102.088}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3879, "tq_min": 29, "antistall_k_f": 36, "tq_target": 28, "tq_ind_req": 794, "tq_damped": 3, "tq_damp_gap": 38, "idle_p": 31, "idle_d": 54, "idle_i": 37, "idle_pd": 45, "idle_preload": 0, "idle_reserve": 194, "rpm": 775, "idle_target": 780, "idle_err_raw": 5, "idle_err": 5, "rpm_idle_ratio": 0.994, "idle_ovr_err_f": 0, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 6, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 490, "thr_setpoint": 477, "tq_act_eff": -22, "tq_air_req_res": 1003, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "34E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677268.0163, "dt": 103.533}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3879, "tq_min": 28, "antistall_k_f": 65515, "tq_target": 29, "tq_ind_req": 807, "tq_damped": 16, "tq_damp_gap": 11, "idle_p": 24, "idle_d": 42, "idle_i": 27, "idle_pd": 35, "idle_preload": 0, "idle_reserve": 194, "rpm": 773, "idle_target": 780, "idle_err_raw": 7, "idle_err": 7, "rpm_idle_ratio": 0.991, "idle_ovr_err_f": 0, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 6, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 490, "thr_setpoint": 479, "tq_act_eff": 29, "tq_air_req_res": 1006, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "24E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677269.4864, "dt": 105.003}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3879, "tq_min": 62, "antistall_k_f": 15, "tq_target": 61, "tq_ind_req": 821, "tq_damped": 31, "tq_damp_gap": 34, "idle_p": 18, "idle_d": 31, "idle_i": 63, "idle_pd": 26, "idle_preload": 0, "idle_reserve": 195, "rpm": 776, "idle_target": 780, "idle_err_raw": 3, "idle_err": 3, "rpm_idle_ratio": 0.996, "idle_ovr_err_f": 0, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 6, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 490, "thr_setpoint": 479, "tq_act_eff": 78, "tq_air_req_res": 1030, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "34E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677270.9423, "dt": 106.459}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3879, "tq_min": 105, "antistall_k_f": 44, "tq_target": 105, "idle_p": -43, "idle_d": -74, "idle_i": 96, "idle_pd": -62, "idle_preload": 0, "idle_reserve": 195, "rpm": 790, "idle_target": 780, "idle_err_raw": -10, "idle_err": -10, "rpm_idle_ratio": 1.013, "idle_ovr_err_f": -11, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 0, "speed_kmh": 5, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1184, "fc_exit_rpm": 1184, "thr_angle": 490, "thr_setpoint": 490, "tq_act_eff": 185, "tq_air_req_res": 1104, "flags_hex": {"fd3e": "1002", "fd40": "0889", "fd4e": "24E4"}, "clutch": true, "engaged": false, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677272.3465, "dt": 107.864}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3863, "tq_min": 168, "antistall_k_f": 52, "tq_target": 165, "tq_ind_req": 1016, "tq_damped": 208, "tq_damp_gap": 0, "idle_p": 81, "idle_d": 139, "idle_i": 184, "idle_pd": 116, "idle_preload": 0, "idle_reserve": 207, "rpm": 749, "idle_target": 780, "idle_err_raw": 31, "idle_err": 31, "rpm_idle_ratio": 0.96, "idle_ovr_err_f": 0, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 0, "speed_kmh": 5, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1184, "fc_exit_rpm": 1184, "thr_angle": 623, "thr_setpoint": 659, "tq_act_eff": 655, "tq_air_req_res": 1421, "flags_hex": {"fd3e": "1002", "fd40": "0889", "fd4e": "34E4"}, "clutch": true, "engaged": false, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677274.4781, "dt": 109.995}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3835, "tq_min": 368, "antistall_k_f": 237, "tq_target": 375, "tq_ind_req": 1174, "tq_damped": 365, "tq_damp_gap": 20, "idle_p": 470, "idle_d": 806, "idle_i": 382, "idle_pd": 672, "idle_preload": 0, "idle_reserve": 242, "rpm": 775, "idle_target": 780, "idle_err_raw": 5, "idle_err": 5, "rpm_idle_ratio": 0.994, "idle_ovr_err_f": 0, "ped_pos_raw": 16, "ped_pos_pct": 6.27, "gear": 1, "speed_kmh": 5, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 651, "thr_setpoint": 645, "tq_act_eff": 674, "tq_air_req_res": 1602, "flags_hex": {"fd3e": "0002", "fd40": "2809", "fd4e": "34E0"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": false, "above_idle_exit": false, "t": 1796677275.9342, "dt": 111.451}, {"ped_demand_pct": 14.69, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3846, "tq_min": 281, "antistall_k_f": 114, "tq_target": 804, "tq_ind_req": 1596, "tq_damped": 806, "tq_damp_gap": 128, "idle_p": 0, "idle_d": 0, "idle_i": 187, "idle_pd": 0, "idle_preload": 0, "idle_reserve": 8, "rpm": 846, "idle_target": 780, "idle_err_raw": -66, "idle_err": -66, "rpm_idle_ratio": 1.085, "idle_ovr_err_f": -66, "ped_pos_raw": 27, "ped_pos_pct": 10.59, "gear": 1, "speed_kmh": 5, "eng_state": 3, "eng_state_name": "part", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 714, "thr_setpoint": 721, "tq_act_eff": 882, "tq_air_req_res": 1779, "flags_hex": {"fd3e": "0002", "fd40": "2809", "fd4e": "24E0"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": false, "above_idle_exit": false, "t": 1796677277.4061, "dt": 112.923}, {"ped_demand_pct": 23.83, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3924, "tq_min": -6, "antistall_k_f": 65501, "tq_target": 930, "tq_ind_req": 629, "tq_damped": -136, "tq_damp_gap": 2, "idle_p": -89, "idle_d": -153, "idle_i": 0, "idle_pd": -128, "idle_preload": 0, "idle_reserve": 142, "rpm": 957, "idle_target": 780, "idle_err_raw": -177, "idle_err": -177, "rpm_idle_ratio": 1.227, "idle_ovr_err_f": -178, "ped_pos_raw": 33, "ped_pos_pct": 12.94, "gear": 1, "speed_kmh": 7, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 735, "thr_setpoint": 729, "tq_act_eff": 444, "tq_air_req_res": 1624, "flags_hex": {"fd3e": "0002", "fd40": "2809", "fd4e": "34E0"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": false, "above_idle_exit": false, "t": 1796677278.8259, "dt": 114.343}, {"ped_demand_pct": 29.77, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3938, "tq_min": -76, "antistall_k_f": 65143, "tq_target": 1119, "tq_ind_req": 1760, "tq_damped": 997, "tq_damp_gap": 114, "idle_p": 0, "idle_d": 0, "idle_i": 0, "idle_pd": 0, "idle_preload": 0, "idle_reserve": 11, "rpm": 1015, "idle_target": 780, "idle_err_raw": -235, "idle_err": -235, "rpm_idle_ratio": 1.301, "idle_ovr_err_f": -235, "ped_pos_raw": 25, "ped_pos_pct": 9.8, "gear": 1, "speed_kmh": 8, "eng_state": 3, "eng_state_name": "part", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 763, "thr_setpoint": 773, "tq_act_eff": 548, "tq_air_req_res": 1171, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "24E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677280.3499, "dt": 115.867}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 4031, "tq_min": -262, "antistall_k_f": 64759, "tq_target": -240, "tq_ind_req": 588, "tq_damped": -171, "tq_damp_gap": -146, "idle_p": -89, "idle_d": -153, "idle_i": 0, "idle_pd": -128, "idle_preload": 0, "idle_reserve": 192, "rpm": 1065, "idle_target": 780, "idle_err_raw": -285, "idle_err": -285, "rpm_idle_ratio": 1.365, "idle_ovr_err_f": -284, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 8, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 511, "thr_setpoint": 517, "tq_act_eff": -222, "tq_air_req_res": 786, "flags_hex": {"fd3e": "1002", "fd40": "2809", "fd4e": "24E4"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677281.854, "dt": 117.371}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3959, "tq_min": -125, "antistall_k_f": 64628, "tq_target": -125, "tq_ind_req": 646, "tq_damped": -145, "tq_damp_gap": 53, "idle_p": -11, "idle_d": -20, "idle_i": 0, "idle_pd": -17, "idle_preload": 0, "idle_reserve": 192, "rpm": 864, "idle_target": 780, "idle_err_raw": -84, "idle_err": -84, "rpm_idle_ratio": 1.108, "idle_ovr_err_f": -84, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 0, "speed_kmh": 6, "eng_state": 3, "eng_state_name": "part", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 511, "thr_setpoint": 496, "tq_act_eff": 15, "tq_air_req_res": 945, "flags_hex": {"fd3e": "1002", "fd40": "0889", "fd4e": "24E4"}, "clutch": true, "engaged": false, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677283.3057, "dt": 118.823}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3879, "tq_min": -5, "antistall_k_f": 65184, "tq_target": -5, "tq_ind_req": 915, "tq_damped": 124, "tq_damp_gap": 16, "idle_p": 0, "idle_d": 0, "idle_i": 0, "idle_pd": 0, "idle_preload": 0, "idle_reserve": 146, "rpm": 805, "idle_target": 780, "idle_err_raw": -25, "idle_err": -25, "rpm_idle_ratio": 1.032, "idle_ovr_err_f": -25, "ped_pos_raw": 24, "ped_pos_pct": 9.41, "gear": 1, "speed_kmh": 5, "eng_state": 3, "eng_state_name": "part", "fc_exit_noac_rpm": 1184, "fc_exit_rpm": 1184, "thr_angle": 609, "thr_setpoint": 599, "tq_act_eff": 352, "tq_air_req_res": 1630, "flags_hex": {"fd3e": "0002", "fd40": "2889", "fd4e": "34E0"}, "clutch": true, "engaged": true, "flare": false, "idle_cl": false, "above_idle_exit": false, "t": 1796677284.7615, "dt": 120.279}, {"ped_demand_pct": 28.05, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3879, "tq_min": -28, "antistall_k_f": 65390, "tq_target": 1067, "tq_ind_req": 1710, "tq_damped": 957, "tq_damp_gap": 133, "idle_p": 0, "idle_d": 0, "idle_i": 0, "idle_pd": 0, "idle_preload": 0, "idle_reserve": 0, "rpm": 752, "idle_target": 780, "idle_err_raw": 28, "idle_err": 28, "rpm_idle_ratio": 0.964, "idle_ovr_err_f": 0, "ped_pos_raw": 28, "ped_pos_pct": 10.98, "gear": 1, "speed_kmh": 6, "eng_state": 3, "eng_state_name": "part", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 735, "thr_setpoint": 705, "tq_act_eff": 959, "tq_air_req_res": 1746, "flags_hex": {"fd3e": "0002", "fd40": "2809", "fd4e": "34E0"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": false, "above_idle_exit": false, "t": 1796677286.2217, "dt": 121.739}, {"ped_demand_pct": 27.83, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3954, "tq_min": -18, "antistall_k_f": 65439, "tq_target": 1087, "tq_ind_req": 1780, "tq_damped": 1046, "tq_damp_gap": 34, "idle_p": 0, "idle_d": 0, "idle_i": 0, "idle_pd": 0, "idle_preload": 0, "idle_reserve": 0, "rpm": 1063, "idle_target": 780, "idle_err_raw": -278, "idle_err": -278, "rpm_idle_ratio": 1.356, "idle_ovr_err_f": -278, "ped_pos_raw": 30, "ped_pos_pct": 11.76, "gear": 1, "speed_kmh": 8, "eng_state": 3, "eng_state_name": "part", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 875, "thr_setpoint": 862, "tq_act_eff": 992, "tq_air_req_res": 1616, "flags_hex": {"fd3e": "0002", "fd40": "2809", "fd4e": "24E0"}, "clutch": false, "engaged": true, "flare": false, "idle_cl": false, "above_idle_exit": false, "t": 1796677287.6255, "dt": 123.143}, {"ped_demand_pct": 23.25, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 4049, "tq_min": -98, "antistall_k_f": 65007, "tq_target": 869, "tq_ind_req": 1430, "tq_damped": 712, "tq_damp_gap": -1, "idle_p": 0, "idle_d": 0, "idle_i": 0, "idle_pd": 0, "idle_preload": 0, "idle_reserve": 0, "rpm": 1352, "idle_target": 780, "idle_err_raw": -572, "idle_err": -572, "rpm_idle_ratio": 1.733, "idle_ovr_err_f": -571, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 11, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 707, "thr_setpoint": 681, "tq_act_eff": -185, "tq_air_req_res": 903, "flags_hex": {"fd3e": "1002", "fd40": "2889", "fd4e": "24E4"}, "clutch": true, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677289.151, "dt": 124.668}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 4156, "tq_min": -546, "antistall_k_f": 63151, "tq_target": -552, "tq_ind_req": 576, "tq_damped": -181, "tq_damp_gap": -353, "idle_p": -89, "idle_d": -153, "idle_i": 0, "idle_pd": -128, "idle_preload": 0, "idle_reserve": 192, "rpm": 1248, "idle_target": 780, "idle_err_raw": -468, "idle_err": -468, "rpm_idle_ratio": 1.6, "idle_ovr_err_f": -469, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 1, "speed_kmh": 10, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1088, "fc_exit_rpm": 1088, "thr_angle": 581, "thr_setpoint": 580, "tq_act_eff": -190, "tq_air_req_res": 758, "flags_hex": {"fd3e": "1002", "fd40": "2889", "fd4e": "34E4"}, "clutch": true, "engaged": true, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677290.6695, "dt": 126.187}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3966, "tq_min": -96, "antistall_k_f": 64065, "tq_target": -97, "tq_ind_req": 722, "tq_damped": -67, "tq_damp_gap": 2, "idle_p": 24, "idle_d": 42, "idle_i": 8, "idle_pd": 35, "idle_preload": 0, "idle_reserve": 192, "rpm": 837, "idle_target": 780, "idle_err_raw": -57, "idle_err": -57, "rpm_idle_ratio": 1.073, "idle_ovr_err_f": -58, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 0, "speed_kmh": 8, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1184, "fc_exit_rpm": 1184, "thr_angle": 511, "thr_setpoint": 517, "tq_act_eff": -110, "tq_air_req_res": 959, "flags_hex": {"fd3e": "1002", "fd40": "0889", "fd4e": "34E4"}, "clutch": true, "engaged": false, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677292.1264, "dt": 127.643}, {"ped_demand_pct": 0.0, "standstill_blend_pct": 100.0, "sport_blend_pct": 0.0, "tq_max": 3889, "tq_min": -24, "antistall_k_f": 65163, "tq_target": -23, "tq_ind_req": 771, "tq_damped": -20, "tq_damp_gap": 0, "idle_p": 4, "idle_d": 7, "idle_i": -14, "idle_pd": 6, "idle_preload": 0, "idle_reserve": 194, "rpm": 781, "idle_target": 780, "idle_err_raw": -1, "idle_err": -1, "rpm_idle_ratio": 1.001, "idle_ovr_err_f": -2, "ped_pos_raw": 0, "ped_pos_pct": 0.0, "gear": 0, "speed_kmh": 7, "eng_state": 2, "eng_state_name": "idle", "fc_exit_noac_rpm": 1184, "fc_exit_rpm": 1184, "thr_angle": 511, "thr_setpoint": 504, "tq_act_eff": -72, "tq_air_req_res": 969, "flags_hex": {"fd3e": "1002", "fd40": "0889", "fd4e": "24E4"}, "clutch": true, "engaged": false, "flare": false, "idle_cl": true, "above_idle_exit": true, "t": 1796677293.6134, "dt": 129.131}], "events": [{"kind": "dip", "dt": 18.93, "label": "RPM dip 665 vs tgt 780 (1 km/h)"}, {"kind": "dip", "dt": 65.26, "label": "RPM dip 627 vs tgt 780 (4 km/h)"}, {"kind": "roll", "dt": 69.63, "label": "Slow roll 6 km/h 813rpm ped=3.1%"}, {"kind": "liftoff", "dt": 74.08, "label": "Lift-off 9%\u21921% (9 km/h G1)"}, {"kind": "roll", "dt": 80.86, "label": "Slow roll 7 km/h 941rpm ped=8.6%"}, {"kind": "roll", "dt": 111.45, "label": "Slow roll 5 km/h 775rpm ped=6.3%"}, {"kind": "liftoff", "dt": 117.37, "label": "Lift-off 10%\u21920% (8 km/h G1)"}, {"kind": "roll", "dt": 121.74, "label": "Slow roll 6 km/h 752rpm ped=11.0%"}, {"kind": "liftoff", "dt": 124.67, "label": "Lift-off 12%\u21920% (11 km/h G1)"}], "trace_name": "traces/2026-12-07_ecu/diag2_creep.jsonl"};
+
+// --- 1D & 2D linear interpolation matching Simtec 75 ---
+function interp1(xs, ys, x) {
+  if (x <= xs[0]) return ys[0];
+  const n = xs.length;
+  if (x >= xs[n - 1]) return ys[n - 1];
+  for (let i = 0; i < n - 1; i++) {
+    if (x <= xs[i + 1]) {
+      const f = (xs[i + 1] === xs[i]) ? 0 : (x - xs[i]) / (xs[i + 1] - xs[i]);
+      return ys[i] + f * (ys[i + 1] - ys[i]);
+    }
+  }
+  return ys[n - 1];
+}
+function interp2(xs, ys, z, x, y) {
+  const nx = xs.length, ny = ys.length;
+  let ix = 0, fx = 0;
+  if (x <= xs[0]) { ix = 0; fx = 0; }
+  else if (x >= xs[nx - 1]) { ix = nx - 2; fx = 1; }
+  else {
+    for (let i = 0; i < nx - 1; i++) {
+      if (x <= xs[i + 1]) { ix = i; fx = (xs[i+1]===xs[i]) ? 0 : (x - xs[i]) / (xs[i+1] - xs[i]); break; }
+    }
+  }
+  let iy = 0, fy = 0;
+  if (y <= ys[0]) { iy = 0; fy = 0; }
+  else if (y >= ys[ny - 1]) { iy = ny - 2; fy = 1; }
+  else {
+    for (let j = 0; j < ny - 1; j++) {
+      if (y <= ys[j + 1]) { iy = j; fy = (ys[j+1]===ys[j]) ? 0 : (y - ys[j]) / (ys[j+1] - ys[j]); break; }
+    }
+  }
+  const v00 = z[ix][iy], v01 = z[ix][iy + 1];
+  const v10 = z[ix + 1][iy], v11 = z[ix + 1][iy + 1];
+  const v0 = v00 + fy * (v01 - v00);
+  const v1 = v10 + fy * (v11 - v10);
+  return v0 + fx * (v1 - v0);
+}
+
+// --- Custom unified pedal curve ---
+function getCustomPedalParams() {
+  return {
+    floor600: +document.getElementById("sl-floor").value,
+    gamma: +document.getElementById("sl-gamma").value,
+    fullPed: +document.getElementById("sl-full").value,
+    taper: +document.getElementById("sl-taper").value / 100.0,
+  };
+}
+function customDemandPct(rpm, pedPct, p) {
+  if (pedPct <= 0.05) return 0;
+  const u = Math.min(1.0, pedPct / p.fullPed);
+  let base = 100.0 * Math.pow(u, p.gamma);
+  // High-rpm taper (keeps comfortably below L2 monitor map 0x7E75C above 2000 rpm)
+  if (rpm > 2000) {
+    const tf = Math.min(1.0, (rpm - 2000) / 3000.0);
+    base *= (1.0 - p.taper * tf * (1.0 - Math.pow(u, 2.0)));
+  }
+  // Low-rpm anti-bog floor (fades smoothly to 0 by 1150 rpm)
+  const floorScale = Math.max(0.0, Math.min(1.0, (1150 - rpm) / 550.0));
+  const floor = p.floor600 * floorScale;
+  return Math.min(100.0, Math.max(base, floor + (100 - floor) * Math.pow(u, Math.max(1.0, p.gamma))));
+}
+
+// --- Canvas plotting helper ---
+function setupCanvas(cv) {
+  const ctx = cv.getContext("2d");
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  return ctx;
+}
+function drawGrid(ctx, W, H, pad, xmin, xmax, ymin, ymax, xTicks, yTicks, xFmt, yFmt) {
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const X = v => pad.l + (v - xmin) / (xmax - xmin || 1) * pw;
+  const Y = v => pad.t + ph - (v - ymin) / (ymax - ymin || 1) * ph;
+  ctx.strokeStyle = "#1f2736"; ctx.lineWidth = 1.2;
+  ctx.fillStyle = "#b0bdd4"; ctx.font = "17px ui-monospace, monospace";
+  for (const xv of xTicks) {
+    const x = X(xv);
+    ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, H - pad.b); ctx.stroke();
+    ctx.textAlign = "center"; ctx.fillText(xFmt(xv), x, H - pad.b + 22);
+  }
+  for (const yv of yTicks) {
+    const y = Y(yv);
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    ctx.textAlign = "right"; ctx.fillText(yFmt(yv), pad.l - 8, y + 6);
+  }
+  ctx.strokeStyle = "#364156";
+  ctx.strokeRect(pad.l, pad.t, pw, ph);
+  return { X, Y };
+}
+function plotLine(ctx, pts, X, Y, color, lw = 2, dash = []) {
+  if (!pts.length) return;
+  ctx.save();
+  ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.setLineDash(dash);
+  ctx.beginPath();
+  pts.forEach(([x, y], i) => i === 0 ? ctx.moveTo(X(x), Y(y)) : ctx.lineTo(X(x), Y(y)));
+  ctx.stroke();
+  ctx.restore();
+}
+
+// --- TAB 1: PEDAL MAPS ---
+function renderPedal() {
+  const rpm = +document.getElementById("sl-rpm").value;
+  const p = getCustomPedalParams();
+  document.getElementById("lbl-rpm").textContent = rpm + " rpm";
+  document.getElementById("lbl-floor").textContent = p.floor600 + "%";
+  document.getElementById("lbl-gamma").textContent = p.gamma.toFixed(2);
+  document.getElementById("lbl-full").textContent = p.fullPed + "%";
+  document.getElementById("lbl-taper").textContent = Math.round(p.taper * 100) + "%";
+
+  const cv = document.getElementById("cv-pedal");
+  const ctx = setupCanvas(cv);
+  const pad = { l: 64, r: 18, t: 18, b: 36 };
+  const { X, Y } = drawGrid(ctx, cv.width, cv.height, pad, 0, 100, 0, 115,
+    [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100], [0, 20, 40, 60, 80, 100],
+    v => v + "%", v => v + "%");
+
+  const M = DATA.maps;
+  const xs = []; for (let i = 0; i <= 100; i++) xs.push(i);
+  const curve = m => xs.map(x => [x, interp2(m.rpm, m.ped_pct, m.z, rpm, x)]);
+
+  // Shaded L2 tolerance band (+18% above L2 ceiling)
+  const l2Pts = curve(M.l2_man);
+  ctx.save();
+  ctx.fillStyle = "rgba(255, 92, 108, 0.08)";
+  ctx.beginPath();
+  l2Pts.forEach(([x, y], i) => i === 0 ? ctx.moveTo(X(x), Y(Math.min(115, y))) : ctx.lineTo(X(x), Y(Math.min(115, y))));
+  ctx.lineTo(X(100), Y(115)); ctx.lineTo(X(0), Y(115)); ctx.closePath(); ctx.fill();
+  ctx.restore();
+
+  plotLine(ctx, curve(M.sa_stand), X, Y, "#ffb84d", 2.8);
+  plotLine(ctx, curve(M.sa_move),  X, Y, "#4ea1ff", 2.8);
+  plotLine(ctx, curve(M.sa_sport), X, Y, "#b388ff", 2.4, [7, 5]);
+  plotLine(ctx, curve(M.va_move),  X, Y, "#38d9e9", 2.8, [8, 4]);
+  plotLine(ctx, xs.map(x => [x, customDemandPct(rpm, x, p)]), X, Y, "#3ddc97", 4);
+  plotLine(ctx, l2Pts, X, Y, "#ff5c6c", 2.8, [6, 5]);
+
+  // Global Level-2 monitor margin check across 1200..5500 rpm, 2..100% pedal
+  let worstDiff = -999, worstWhere = "";
+  for (let r = 1200; r <= 5500; r += 200) {
+    for (let x = 2; x <= 100; x += 2) {
+      const cust = customDemandPct(r, x, p);
+      const l2 = interp2(M.l2_man.rpm, M.l2_man.ped_pct, M.l2_man.z, r, x);
+      const diff = cust - l2;
+      if (diff > worstDiff) { worstDiff = diff; worstWhere = `${r} rpm @ ${x}% pedal`; }
+    }
+  }
+  const badge = document.getElementById("l2-badge");
+  const det = document.getElementById("l2-detail");
+  if (worstDiff <= 0) {
+    badge.className = "badge ok";
+    badge.textContent = `SAFE vs L2 Monitor (max ${worstDiff.toFixed(1)}% below ceiling)`;
+  } else if (worstDiff <= 14) {
+    badge.className = "badge warn";
+    badge.textContent = `MARGINAL (+${worstDiff.toFixed(1)}% above L2, inside ~18% tol)`;
+  } else {
+    badge.className = "badge bad";
+    badge.textContent = `UNSAFE (+${worstDiff.toFixed(1)}% above L2 → 1504 rpm limp!)`;
+  }
+  det.textContent = `Tightest point (≥1200 rpm): ${worstWhere}. Staying ≤0% needs NO monitor map or 0x73EDC change.`;
+
+  // Key pedal points table
+  const mDiv = document.getElementById("pedal-metrics");
+  const samplePeds = [2, 5, 10, 20, 40];
+  mDiv.innerHTML = samplePeds.map(x => {
+    const s = interp2(M.sa_stand.rpm, M.sa_stand.ped_pct, M.sa_stand.z, rpm, x);
+    const mv = interp2(M.sa_move.rpm, M.sa_move.ped_pct, M.sa_move.z, rpm, x);
+    const gm = interp2(M.va_move.rpm, M.va_move.ped_pct, M.va_move.z, rpm, x);
+    const cu = customDemandPct(rpm, x, p);
+    return `<div class="metric"><div class="k">@ ${x}% pedal (${rpm} rpm)</div>
+      <div class="v" style="font-size:12px;">Stop ${s.toFixed(0)}% · Move ${mv.toFixed(0)}%<br/>GM10 ${gm.toFixed(0)}% · <span style="color:#3ddc97">Cust ${cu.toFixed(0)}%</span></div></div>`;
+  }).join("");
+}
+
+// --- TAB 2: EXACT 10 MS LOAD-CHANGE DAMPING SIMULATOR ---
+function simDamping(pedSeries, rpm, gear, mode, customCfg) {
+  const D = DATA.damp;
+  const r32 = rpm / 32.0;
+  const tqMin = -500, tqMax = 4500;
+  const zInLo = interp1(D.z_in_lo.rpm, D.z_in_lo.v, rpm);
+  const zInHi = interp1(D.z_in_hi.rpm, D.z_in_hi.v, rpm);
+  const zOutLo = interp1(D.z_out_lo.rpm, D.z_out_lo.v, rpm);
+  const zOutHi = interp1(D.z_out_hi.rpm, D.z_out_hi.v, rpm);
+  const c808 = D.cal_808 || 640;
+  const decay = (D.cal_3e0 || 220) / 256.0;
+  const p = getCustomPedalParams();
+
+  const tgtOut = [], dmpOut = [];
+  let damped = null, prevTgt = null, rateInt = 0;
+
+  for (let i = 0; i < pedSeries.length; i++) {
+    const ped = pedSeries[i];
+    let dem;
+    if (mode === "normal") dem = interp2(DATA.maps.sa_move.rpm, DATA.maps.sa_move.ped_pct, DATA.maps.sa_move.z, rpm, ped);
+    else if (mode === "sport") dem = interp2(DATA.maps.sa_sport.rpm, DATA.maps.sa_sport.ped_pct, DATA.maps.sa_sport.z, rpm, ped);
+    else dem = customDemandPct(rpm, ped, p);
+    const tgt = tqMin + (tqMax - tqMin) * (dem / 100.0);
+    if (damped === null) { damped = tgt; prevTgt = tgt; }
+
+    rateInt = rateInt * decay + (tgt - prevTgt);
+    prevTgt = tgt;
+    const gap = tgt - damped;
+    const pedRaw = ped * 2.55;
+
+    let step = gap;
+    if (gap > 0) {
+      // Tip-in: zone 1 (<zInLo), zone 2 (zInLo..zInHi), zone 3 (>zInHi)
+      let N, zoneW, pfac = 256;
+      if (damped < zInLo) {
+        zoneW = Math.max(zInLo - tqMin, c808);
+        N = mode === "sport" ? interp2(D.sport_z1.x, D.sport_z1.y, D.sport_z1.z, r32, gear)
+          : mode === "normal" ? interp2(D.tipin_z1.x, D.tipin_z1.y, D.tipin_z1.z, r32, gear)
+          : Math.round(customCfg.iz2 * 0.5);
+        pfac = interp2(D.ped_fac1.x, D.ped_fac1.y, D.ped_fac1.z, pedRaw, r32);
+      } else if (damped < zInHi) {
+        zoneW = Math.max(zInHi - zInLo, c808);
+        N = mode === "sport" ? interp2(D.sport_z2.x, D.sport_z2.y, D.sport_z2.z, r32, gear)
+          : mode === "normal" ? interp2(D.tipin_z2.x, D.tipin_z2.y, D.tipin_z2.z, r32, gear)
+          : customCfg.iz2;
+        pfac = interp2(D.ped_fac2.x, D.ped_fac2.y, D.ped_fac2.z, pedRaw, r32);
+      } else {
+        zoneW = Math.max(tqMax - zInHi, c808);
+        N = mode === "sport" ? interp2(D.sport_z3.x, D.sport_z3.y, D.sport_z3.z, r32, gear)
+          : mode === "normal" ? interp2(D.tipin_z3.x, D.tipin_z3.y, D.tipin_z3.z, r32, gear)
+          : customCfg.iz3;
+        pfac = interp2(D.ped_fac3.x, D.ped_fac3.y, D.ped_fac3.z, pedRaw, r32);
+      }
+      if (mode === "custom") {
+        pfac = pfac + (256 - pfac) * customCfg.flat;
+      }
+      N = N * (pfac / 256.0);
+      if (N > 0.5) {
+        let rawStep = Math.min(zoneW / N, gap);
+        let rf = interp1(D.rate_fac.x, D.rate_fac.v, rateInt);
+        let gf = interp1(D.gap_fac.x, D.gap_fac.v, gap);
+        if (mode === "custom") {
+          rf = rf + (255 - rf) * customCfg.flat;
+          gf = gf + (255 - gf) * customCfg.flat;
+        }
+        step = Math.max(1, rawStep * (rf / 255.0) * (gf / 255.0));
+        step = Math.min(step, gap);
+      }
+    } else if (gap < 0) {
+      // Tip-out: zone 3 (>zOutHi), zone 2 (zOutLo..zOutHi), zone 1 (<zOutLo)
+      const agap = -gap;
+      let N, zoneW;
+      if (damped > zOutHi) {
+        zoneW = Math.max(tqMax - zOutHi, c808);
+        N = mode === "custom" ? customCfg.oz3
+          : interp2(D.tipout_z3.x, D.tipout_z3.y, D.tipout_z3.z, r32, gear);
+        if (N <= 0.5) {
+          // Stock Z3 = 0: instant clamp to max(tgt, zOutHi)
+          damped = Math.max(tgt, zOutHi);
+          step = 0;
+        } else {
+          let rawStep = Math.min(zoneW / N, agap);
+          let gf = interp1(D.gap_fac.x, D.gap_fac.v, gap);
+          if (mode === "custom") gf = gf + (255 - gf) * customCfg.flat;
+          step = -Math.min(agap, Math.max(1, rawStep * (gf / 255.0)));
+        }
+      } else if (damped > zOutLo) {
+        zoneW = Math.max(zOutHi - zOutLo, c808);
+        N = mode === "custom" ? customCfg.oz2
+          : interp2(D.tipout_z2.x, D.tipout_z2.y, D.tipout_z2.z, r32, gear);
+        step = N <= 0.5 ? gap : -Math.min(agap, zoneW / N);
+      } else {
+        zoneW = Math.max(zOutLo - tqMin, c808);
+        N = mode === "custom" ? customCfg.oz1
+          : interp2(D.tipout_z1.x, D.tipout_z1.y, D.tipout_z1.z, r32, gear);
+        step = N <= 0.5 ? gap : -Math.min(agap, zoneW / N);
+      }
+    }
+    damped += step;
+    tgtOut.push(tgt);
+    dmpOut.push(damped);
+  }
+  return { tgt: tgtOut, dmp: dmpOut };
+}
+
+let activeManeuver = "gentle";
+function buildManeuver(name) {
+  const N = 220; // 2.2 seconds @ 10 ms
+  const arr = [];
+  for (let i = 0; i < N; i++) {
+    const t = i * 0.01;
+    if (name === "gentle") arr.push(t < 0.2 ? 0 : t < 0.55 ? 12 * (t - 0.2) / 0.35 : 12);
+    else if (name === "jab") arr.push(t < 0.2 ? 0 : t < 0.32 ? 45 : 12);
+    else if (name === "liftoff") arr.push(t < 0.35 ? 45 : 0);
+    else if (name === "blip") arr.push(t < 0.2 ? 0 : t < 0.42 ? 35 : 0);
+    else arr.push(t < 0.2 ? 0 : 10);
+  }
+  return arr;
+}
+function getCustomDampCfg() {
+  return {
+    iz2: +document.getElementById("sl-iz2").value,
+    iz3: +document.getElementById("sl-iz3").value,
+    oz3: +document.getElementById("sl-oz3").value,
+    oz2: +document.getElementById("sl-oz2").value,
+    oz1: +document.getElementById("sl-oz1").value,
+    flat: +document.getElementById("sl-flat").value / 100.0,
+  };
+}
+function renderDamp() {
+  const gear = +document.getElementById("sl-gear").value;
+  const rpm = activeManeuver === "slowroll" ? 900 : +document.getElementById("sl-drpm").value;
+  const cfg = getCustomDampCfg();
+  document.getElementById("lbl-gear").textContent = gear === 0 ? "Neutral (0)" : gear + (gear===1?"st":gear===2?"nd":gear===3?"rd":"th");
+  document.getElementById("lbl-drpm").textContent = rpm + " rpm";
+  document.getElementById("lbl-iz2").textContent = `${cfg.iz2} (${cfg.iz2*10} ms)`;
+  document.getElementById("lbl-iz3").textContent = `${cfg.iz3} (${cfg.iz3*10} ms)`;
+  document.getElementById("lbl-oz3").textContent = `${cfg.oz3} (${cfg.oz3*10} ms)`;
+  document.getElementById("lbl-oz2").textContent = `${cfg.oz2} (${cfg.oz2*10} ms)`;
+  document.getElementById("lbl-oz1").textContent = `${cfg.oz1} (${cfg.oz1*10} ms)`;
+  document.getElementById("lbl-flat").textContent = Math.round(cfg.flat * 100) + "%";
+
+  const ped = buildManeuver(activeManeuver);
+  const sNorm = simDamping(ped, rpm, gear, "normal", cfg);
+  const sSpt  = simDamping(ped, rpm, gear, "sport", cfg);
+  const sCust = simDamping(ped, rpm, gear, "custom", cfg);
+
+  const cv = document.getElementById("cv-damp");
+  const ctx = setupCanvas(cv);
+  const pad = { l: 68, r: 18, t: 18, b: 36 };
+  const T = (ped.length - 1) * 0.01;
+  const { X, Y } = drawGrid(ctx, cv.width, cv.height, pad, 0, T, -600, 4600,
+    [0, 0.5, 1.0, 1.5, 2.0], [-500, 0, 1000, 2000, 3000, 4000],
+    v => v.toFixed(1) + "s", v => v);
+
+  // Zero torque line
+  plotLine(ctx, [[0, 0], [T, 0]], X, Y, "#3b4760", 1, [3, 3]);
+  plotLine(ctx, ped.map((v, i) => [i * 0.01, -500 + v * 50]), X, Y, "#93a1b8", 1.5, [2, 3]);
+  plotLine(ctx, sNorm.tgt.map((v, i) => [i * 0.01, v]), X, Y, "#ffffff", 1.5, [4, 4]);
+  plotLine(ctx, sNorm.dmp.map((v, i) => [i * 0.01, v]), X, Y, "#4ea1ff", 2.2);
+  plotLine(ctx, sSpt.dmp.map((v, i) => [i * 0.01, v]), X, Y, "#b388ff", 1.8);
+  plotLine(ctx, sCust.dmp.map((v, i) => [i * 0.01, v]), X, Y, "#3ddc97", 3);
+
+  // Check tip-out settling time vs L2 monitor 1.0 s rule
+  const loPed = buildManeuver("liftoff");
+  const loCust = simDamping(loPed, 2000, 2, "custom", cfg);
+  let settleMs = 0;
+  for (let i = 35; i < loCust.dmp.length; i++) {
+    if (loCust.dmp[i] <= 300) { settleMs = (i - 35) * 10; break; }
+  }
+  const db = document.getElementById("damp-l2-badge");
+  if (settleMs <= 800) { db.className = "badge ok"; db.textContent = `Tip-out to near-0: ${settleMs} ms (SAFE ≤ 1000 ms L2 limit)`; }
+  else if (settleMs <= 1050) { db.className = "badge warn"; db.textContent = `Tip-out to near-0: ${settleMs} ms (CLOSE to 1000 ms L2 limit)`; }
+  else { db.className = "badge bad"; db.textContent = `Tip-out to near-0: ${settleMs} ms (RISKS L2 fault!)`; }
+
+  // Max 10ms negative shock in current maneuver
+  const maxDrop = arr => { let m = 0; for (let i=1;i<arr.length;i++) m = Math.max(m, arr[i-1]-arr[i]); return Math.round(m); };
+  document.getElementById("damp-metrics").innerHTML = `
+    <div class="metric"><div class="k">Stock Max 10ms Drop</div><div class="v" style="color:#ff5c6c">-${maxDrop(sNorm.dmp)}</div></div>
+    <div class="metric"><div class="k">Custom Max 10ms Drop</div><div class="v" style="color:#3ddc97">-${maxDrop(sCust.dmp)}</div></div>
+    <div class="metric"><div class="k">Stock @ +0.5s</div><div class="v">${Math.round(sNorm.dmp[70])}</div></div>
+    <div class="metric"><div class="k">Custom @ +0.5s</div><div class="v" style="color:#3ddc97">${Math.round(sCust.dmp[70])}</div></div>
+  `;
+}
+
+// --- TAB 3: REAL DRIVE TRACE ---
+function renderTrace() {
+  const rows = DATA.trace;
+  const info = document.getElementById("trace-info");
+  if (!rows.length) {
+    info.textContent = "No drive trace loaded yet — run `python3 -m tools.simtec_vis --trace traces/2026-12-07_ecu/diag1.jsonl` after parking.";
+    return;
+  }
+  const tMax = rows[rows.length - 1].dt;
+  const slT0 = document.getElementById("sl-t0");
+  slT0.max = Math.max(1, Math.floor(tMax));
+  const t0 = +slT0.value;
+  const tw = +document.getElementById("sl-tw").value;
+  const t1 = Math.min(tMax, t0 + tw);
+  document.getElementById("lbl-t0").textContent = t0.toFixed(1) + " s";
+  document.getElementById("lbl-tw").textContent = tw + " s";
+  info.textContent = `Loaded ${rows.length} samples (${tMax.toFixed(1)} s total) from ${DATA.trace_name}.`;
+
+  const sub = rows.filter(r => r.dt >= t0 && r.dt <= t1);
+  if (sub.length < 2) return;
+  const pad = { l: 68, r: 18, t: 16, b: 34 };
+  const xTicks = []; for (let i = 0; i <= 5; i++) xTicks.push(t0 + (t1 - t0) * i / 5);
+
+  // Plot 1: Pedal, Demand, Standstill blend
+  const cv1 = document.getElementById("cv-tr1"), c1 = setupCanvas(cv1);
+  const g1 = drawGrid(c1, cv1.width, cv1.height, pad, t0, t1, 0, 105, xTicks, [0, 25, 50, 75, 100], v => v.toFixed(1)+"s", v => v+"%");
+  plotLine(c1, sub.map(r => [r.dt, r.ped_pos_pct || 0]), g1.X, g1.Y, "#ffb84d", 2.2);
+  plotLine(c1, sub.map(r => [r.dt, r.ped_demand_pct || 0]), g1.X, g1.Y, "#4ea1ff", 2);
+  plotLine(c1, sub.map(r => [r.dt, r.standstill_blend_pct || 0]), g1.X, g1.Y, "#38d9e9", 1.5, [4, 4]);
+
+  // Plot 2: Torque target, damped, actual + What-If custom replay
+  const p = getCustomPedalParams();
+  const whatIf = sub.map(r => {
+    const tmin = r.tq_min ?? -400, tmax = r.tq_max ?? 4500;
+    const dem = customDemandPct(r.rpm || 800, r.ped_pos_pct || 0, p);
+    return [r.dt, tmin + (tmax - tmin) * (dem / 100.0)];
+  });
+  const cv2 = document.getElementById("cv-tr2"), c2 = setupCanvas(cv2);
+  let ymin2 = -1000, ymax2 = 4500;
+  sub.forEach(r => {
+    ymin2 = Math.min(ymin2, r.tq_target||0, r.tq_damped||0, r.tq_act_eff||0);
+    ymax2 = Math.max(ymax2, r.tq_target||0, r.tq_damped||0, r.tq_act_eff||0);
+  });
+  const g2 = drawGrid(c2, cv2.width, cv2.height, pad, t0, t1, ymin2 - 100, ymax2 + 200, xTicks, [0, 1000, 2000, 3000], v => v.toFixed(1)+"s", v => v);
+  plotLine(c2, [[t0, 0], [t1, 0]], g2.X, g2.Y, "#3b4760", 1, [3, 3]);
+  plotLine(c2, sub.map(r => [r.dt, r.tq_target ?? 0]), g2.X, g2.Y, "#ffffff", 1.6, [4, 3]);
+  plotLine(c2, sub.map(r => [r.dt, r.tq_damped ?? 0]), g2.X, g2.Y, "#4ea1ff", 2.2);
+  plotLine(c2, sub.map(r => [r.dt, r.tq_act_eff ?? 0]), g2.X, g2.Y, "#ff5c6c", 2);
+  plotLine(c2, whatIf, g2.X, g2.Y, "#3ddc97", 2.2);
+
+  // Plot 3: RPM, Idle target, Idle I-term, Clutch highlight
+  const cv3 = document.getElementById("cv-tr3"), c3 = setupCanvas(cv3);
+  let rmax = 2500; sub.forEach(r => rmax = Math.max(rmax, r.rpm || 0));
+  const g3 = drawGrid(c3, cv3.width, cv3.height, pad, t0, t1, 0, Math.ceil(rmax / 500) * 500, xTicks, [0, 800, 1500, 2500, 3500].filter(v => v <= rmax + 500), v => v.toFixed(1)+"s", v => v);
+  // Clutch highlight bands
+  c3.save(); c3.fillStyle = "rgba(255, 92, 108, 0.18)";
+  for (let i = 0; i < sub.length - 1; i++) {
+    if (sub[i].clutch) c3.fillRect(g3.X(sub[i].dt), pad.t, Math.max(2, g3.X(sub[i+1].dt) - g3.X(sub[i].dt)), cv3.height - pad.t - pad.b);
+  }
+  c3.restore();
+  plotLine(c3, sub.map(r => [r.dt, r.rpm || 0]), g3.X, g3.Y, "#38d9e9", 2.2);
+  plotLine(c3, sub.map(r => [r.dt, r.idle_target || 780]), g3.X, g3.Y, "#93a1b8", 1.4, [4, 4]);
+  plotLine(c3, sub.map(r => [r.dt, Math.max(0, 800 + (r.idle_i || 0) * 1.0)]), g3.X, g3.Y, "#b388ff", 1.6);
+}
+
+// --- Event wiring ---
+document.querySelectorAll(".tab").forEach(btn => btn.addEventListener("click", () => {
+  document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("view-" + btn.dataset.tab).classList.add("active");
+  renderPedal(); renderDamp(); renderTrace();
+}));
+["sl-rpm","sl-floor","sl-gamma","sl-full","sl-taper"].forEach(id =>
+  document.getElementById(id).addEventListener("input", () => { renderPedal(); renderDamp(); renderTrace(); }));
+document.querySelectorAll("#rpm-presets .btn").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("#rpm-presets .btn").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  document.getElementById("sl-rpm").value = b.dataset.rpm;
+  renderPedal();
+}));
+document.getElementById("preset-gm2010").addEventListener("click", () => {
+  document.getElementById("sl-floor").value = 34;
+  document.getElementById("sl-gamma").value = 0.85;
+  document.getElementById("sl-full").value = 55;
+  document.getElementById("sl-taper").value = 24;
+  renderPedal(); renderDamp(); renderTrace();
+});
+document.getElementById("preset-cable").addEventListener("click", () => {
+  document.getElementById("sl-floor").value = 18;
+  document.getElementById("sl-gamma").value = 1.15;
+  document.getElementById("sl-full").value = 90;
+  document.getElementById("sl-taper").value = 20;
+  renderPedal(); renderDamp(); renderTrace();
+});
+["sl-gear","sl-drpm","sl-iz2","sl-iz3","sl-oz3","sl-oz2","sl-oz1","sl-flat"].forEach(id =>
+  document.getElementById(id).addEventListener("input", renderDamp));
+document.querySelectorAll("#maneuver-btns .btn").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("#maneuver-btns .btn").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  activeManeuver = b.dataset.m;
+  renderDamp();
+}));
+["sl-t0","sl-tw"].forEach(id => document.getElementById(id).addEventListener("input", renderTrace));
+document.getElementById("btn-full-trace").addEventListener("click", () => {
+  if (!DATA.trace.length) return;
+  const tmax = Math.ceil(DATA.trace[DATA.trace.length-1].dt);
+  document.getElementById("sl-t0").value = 0;
+  document.getElementById("sl-tw").max = Math.max(300, tmax);
+  document.getElementById("sl-tw").value = tmax;
+  renderTrace();
+});
+document.getElementById("btn-zoom-in").addEventListener("click", () => {
+  const el = document.getElementById("sl-tw"); el.value = Math.max(5, Math.round(+el.value / 2)); renderTrace();
+});
+document.getElementById("btn-zoom-out").addEventListener("click", () => {
+  const el = document.getElementById("sl-tw"); el.value = Math.min(+el.max, Math.round(+el.value * 2)); renderTrace();
+});
+
+// Populate auto-detected events
+const evList = document.getElementById("ev-list");
+document.getElementById("ev-count").textContent = DATA.events.length;
+DATA.events.forEach(e => {
+  const btn = document.createElement("button");
+  btn.className = "ev " + e.kind;
+  btn.innerHTML = `<span>${e.label}</span><span class="t">${e.dt.toFixed(1)}s</span>`;
+  btn.addEventListener("click", () => {
+    document.getElementById("sl-t0").value = Math.max(0, e.dt - 8);
+    document.getElementById("sl-tw").value = 20;
+    renderTrace();
+  });
+  evList.appendChild(btn);
+});
+
+renderPedal(); renderDamp(); renderTrace();
+</script>
+</body>
+</html>

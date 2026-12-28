@@ -1,0 +1,3 @@
+c_maf_adc_lin	kg/h	X/32	PID 0x10 sends 0xD6D0 x 0xDE38/65536 in 0.01 g/s (0cd84a); table filled into 0xD6D0 (0a1b02, 0c46f6)
+c_road_accel_k	kg	X*10	power balance in 0af5b2, constant 646, with 0xD180 = 46.08 counts per m/s2 (0b3438)
+m_road_drag_coeff_data	N	X*10	drag power 0xD118 = X x speed x 32768/45901 in 3.891 W counts (0af5b2)

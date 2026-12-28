@@ -1,0 +1,476 @@
+kind	addr	name	comment	confidence
+func	0c34a8	lam_crank_diag_init	crank init: reload P0170 low-fuel delay 0xD6B6=cal 0x70722, heal O2/trim faults 0x69/6A/6D/6F/70/74	high
+func	0c3510	lam_o2_up_range_diag	task 0x26: front O2 range/mid-stuck monitor -> id 0x69 (P0130 sym 1/2/3/0), checks front heater state 0xD6C8==4	high
+func	0c35e6	lam_o2_up_fc_diag	Passes symptom 5 for id 0x6D (P0130 FC lean check, checks 0xD6C8==4)	high
+func	0c3652	lam_o2_up_swing_diag	task 0x07 (1 s): front O2 peak-to-peak amplitude/slow-response check -> id 0x6A (P0130 sym 4/0), checks 0xD6C8==4	high
+func	0c36f8	lam_fuel_trim_diag	task 0x26: P0170 monitor (id 0x74 sym 1=rich-exhaust/negative clamp 0xFDB6.2 [-25%, code 0x12] +0x6A<0x70882, sym 2=lean-exhaust/positive clamp 0xFDB6.3 [+25%, code 0x11] +0x6A>0x70884) gated on 0xFDB6.4+.15, ECT>0x70383 (84.8 C)	high
+func	0c378c	lam_o2_dn_range_diag	task 0x25: rear O2 range/mid-stuck monitor -> id 0x6F (P0136 sym 1/2/3/0), checks rear heater state 0xF56E==4	high
+func	0c386a	lam_o2_dn_fc_diag	task 0x25: rear O2 lean check during fuel cut -> id 0x70 (P0136 sym 4/0), checks rear heater state 0xF56E==4	high
+func	0c38fa	cat_eff_fault_rep	report catalyst efficiency fault id 0x76 (P0420 sym 1/0) from 0xFD62.0 -> 0xFDAC.6	high
+func	0c391c	lam_o2_up_inact_rep	report front O2 inactivity fault id 0x6C (P0134 sym 3/0) from 0xFD62.6 -> 0xFDAA.12	high
+func	0c393e	lam_o2_up_slow_rep	report front O2 slow-response fault id 0x6B (P0134 sym 4/0) from 0xFD62.8 -> 0xFDAA.11	high
+func	0c3960	lam_trim_plaus_rep	report fuel trim plausibility fault id 0x75 (P0169 sym 1/2/0, disabled in SA58300A) from 0xFD62.3/.4 -> 0xFDAC.5	high
+func	0c39ac	cat_fc_o2_purge_enrich	task 0x25: integrates air mass during fuel cut (+0x66) and computes post-FC catalyst O2 purge enrichment (+0x62 = 0xF4C2, added to lambda in 0d5f32 as u8<<4); disabled in SA58300A (0x71B5C and 0x735CE are all zero)	high
+func	0c407a	lam_o2h_rear_ctrl_task	Controls B1S2 REAR heater (state 0xF56E, duty 0xF570, PWM 0xF72C, resistance PI on 0xF52A vs 0x706BE=4096); monitored by P0036 (0ca8f0) and P0141 (0dace2)	high
+func	0c4336	lam_o2h_front_start	B1S1 FRONT heater start hook, init volt 0xCA7F -> state 0xD6C8=1, queues task 0x27	high
+func	0c43c4	lam_o2h_front_stop	B1S1 FRONT heater stop hook, clears 0xD6C8..0xD6CE and PWM 0xF72A	high
+func	0c441c	lam_o2h_front_ctrl_task	Task 0x27 (1 s) controls B1S1 FRONT heater (state 0xD6C8, V^2-comp duty 0xD6CA, PWM 0xF72A); monitored by P0030 (0ca774), P0135 (0da954), P0130 (0c3510/e6/652)	high
+func	0c98f2	lam_mon_reset	eng_state_machine hook: clears O2/cat monitor accumulators 0xF582..0xF5EA and sets 0xF5CE=max(0x71B38)	high
+func	0c9966	lam_mon_steady_check	task 0x26: rpm/load stability (0xE37A/0xE37C) and O2 amplitude vs 0x71B38 -> 0xFDBA.12 cat/O2 mon steady enable	high
+func	0c9af0	lam_cat_mon_sm	task 0x26: catalyst (P0420) & O2 switching monitor state machine (+0x177), cat temp 0xE45D 143..233 (~539..899 C), ECT>75 C, calls 0ca0c8/0ca42e/0c38fa	high
+func	0c9eb0	lam_trim_mon	task 0x26: monitors (STFT+LTFT)/2 vs 0x70928 (+9.0%) / 0x7092A (-10.0%) -> P0169 (0c3960, disabled by fault record 0x72756=00)	high
+func	0ca036	lam_trim_inhibit_inc	eng_state_machine: saturating add to trim-mon warm-up counter 0xCAF8 from step map 0x73112(start_ect)	high
+func	0ca096	lam_trim_inhibit_dec	KL15-off hook: saturating sub from trim-mon counter 0xCAF8 from step map 0x7310E(peak_oil_temp)	high
+func	0ca0c8	lam_o2_switch_diag	called by lam_cat_mon_sm: front O2 switching period monitor (+0x11E SM), calls lam_o2_up_slow_rep (P0134 id 0x6B)	high
+func	0ca42e	lam_cat_osc_diag	called by lam_cat_mon_sm: catalyst O2-storage/inactivity monitor vs 0x71D74/0x71DBC, calls lam_o2_up_inact_rep (P0134 id 0x6C)	high
+func	0ca774	lam_htr_front_mon	task 0x44 (1 s): B1S1 front heater resistance/warmup monitor (state 0xD6C8, +0x68.0, +0xEE, +0x10C) -> P0030 (id 0x72)	high
+func	0ca8f0	lam_htr_rear_mon	task 0x44 (1 s): B1S2 rear heater resistance/warmup monitor (state 0xF56E, +0x96.0, +0xC8, +0xE6) -> P0036 (id 0x73)	high
+func	0ced34	cat_amb_temp_ofs_calc	called by sys_slot_dispatch: computes ambient-temp offset 0xE46A for exhaust temp model from map 0x71E24(0xCB44) - 0x4000	high
+func	0d2ae2	cat_heat_torque_reserve	catalyst heating by spark retard, only while the cold-start mode 0xFDC4.0 is on: air reserve 0xE61C and retard torque 0xE61E (ramp cal 0x70804, decay cal 0x70806) = map 0x92510/0x92528 (rpm, torque) x 0x9251C/0x92534 (run time, start coolant; A/C off/on) x 0x92540 (ODOMETER 0xE6A6 >> 8)	high
+func	0d7c02	lam_o2_down_test_init_b	boot init for rear O2 circuit test state 0xF520..0xF546; 0xCD1A/B=cal 0x702E2/0, 0xF544=cal 0x706FA (verified)	high
+func	0d7cd6	lam_o2_down_circuit_test	rear O2 sensor circuit/load test SM (+0xC2, state 0xF520..0xF546, heater 0xF56E==4, writes 0xF52A used by rear heater PI 0c407a) (verified)	high
+func	0d81c4	lam_o2_up_test_init_b	boot init for front O2 circuit test state 0xF548..0xF56C; 0xCD1E/F=cal 0x702E3/1, 0xF56A=cal 0x706FC (verified)	high
+func	0d8298	lam_o2_up_circuit_test	front O2 sensor circuit/load test SM (+0xEA, state 0xF548..0xF56C, heater 0xD6C8==4, writes 0xF54E/0xF56C used by P0030 0ca774) (verified)	high
+func	0d877c	lam_o2_down_diag_init	init rear O2 diag state 0xF4F6..0xF51E, thresholds 0x70860/62/6C, 0xCBF7=0xCBF8=10 (verified)	high
+func	0d87f6	lam_o2_down_plaus_cond	set 0xF4F6.0 (rear O2 valid) when 0xF4F8 outside cal 0x70856..0x7085A or 0xE45C>0x707AA (verified)	high
+func	0d882a	lam_o2_down_signal	read rear O2 ADC 0xF9C4&0x3FF -> +0x98, 6-sample gradient/adaptive envelope, calls 0d87f6	high
+func	0d8ab6	lam_heater_diag_init	init front O2 diag state 0xF4C8..0xF4F5, thresholds 0x70870/72/88 (verified)	high
+func	0d8b38	lam_heater_delay_start	run-up init: clear 0xFD7E.6/.7, 0xCBF9=step map 0x73116(start_ect), 0xE734=cal 0x70742 (verified)	high
+func	0d8b66	lam_o2_up_signal	read front O2 ADC 0xF9C8&0x3FF -> +0x6A, 6-sample gradient/adaptive envelope	high
+func	0d8dc8	lam_ready_task	task 0x28 (100 ms): count down 0xE734->0xFD7E.7, 0xCBF9->0xFD7E.6, set front O2 ready bit 0xF4C8.0 from 0xF4CA/0xF550 vs 0x7083C..44/0x706C8/0x707B6 (verified)	high
+func	0d8e72	lam_o2_up_switch_count	upstream O2 lean/rich threshold comparator: ADC +0x6A > 0x70840 (123 = 601 mV) clears +0x68.2 (rich) and sets +0x68.3 (edge); ADC +0x6A < 0x7083A (61 = 298 mV) sets +0x68.2 (lean) and sets +0x68.3 (edge); debounce from map 0x73375 (all 0)	high
+func	0aba92	evap_ctrl_transition	purge state handover (save/restore 0xD02A/26/62, timeouts 0x7070C/0E, transport delay 0xC1E3)	high
+func	0abc5e	evap_ctrl_ramp	per-state purge ratio 0xD026 ramps (0x7D234/40/4C/58, 0x7D7D2), trim dev 0xD028, purge jump 0xD024 (cap 0x70922=5%)	high
+func	0ac076	evap_flow_filter	2nd-order filter of cyl air flow 0xD6E8 -> 0xD04E, PT1 (0x70600) -> 0xD032	high
+func	0ac172	evap_canister_load_est	canister load 0xD02A = PT1(0xD03E, max 0x70526=19661) using 0x78680/0x78700 maps	high
+func	0ac250	evap_ctrl_reset	reset evap controller state/flags/timers	high
+func	0ac2b6	evap_phase_clear	clear evap phase state	high
+func	0ac2bc	evap_start_delay_calc	purge start delay 0xD06A = step curve(start coolant 0xCB57), cal 0x7198C: 60 s below 20 C, 30 s above; compared with run time 0xE742 in evap_ctrl_enable	high
+func	0ac2de	evap_restart_req	request evap phase restart (set 0xFD28.0)	high
+func	0ac2e4	evap_ctrl_cond_task	evap condition/phase scheduler wrapper	high
+func	0ac2fe	evap_ctrl_enable	enable purge 0xFD26.7 after run_time > 0xD06A and ECT >= 0x70379 (147 = 62.25 C)	high
+func	0ac34a	evap_ctrl_phase	purge/pause phase SM 0xD05E (1200/4000/350 passes) to pause purge for LTFT learning	high
+func	0ac448	evap_ctrl_conditions	purge release conditions (NOT blocked at idle; 0xFD4C.1 is cyl/inj cut 0xCD26|0xC92F!), maps 0x71AAC/0x71CBC, dp=p_amb-p_man>=3 kPa (0x70948=362)	high
+func	0ac646	evap_valve_pwm	purge valve duty 0xD070 = 0xD06E + cal 0x70096/2, clamp cal 0x70098..0x7009A, $AE override 0xC7BA, P0443 default; PWM 0xF720 (DPID 15 byte 4 = duty >> 7)	high
+func	0ac6ea	evap_flow_clear	zero evap valve/transport flow model state	high
+func	0ac728	evap_valve_model	purge valve model: wanted flow 0xD07C = ratio x air flow, corrected by baro and IAT, map 0x78780 (flow, pressure drop) -> duty 0xD07E, reachable flow 0xD072, battery-voltage correction	high
+func	0ac880	evap_flow_transport_model	2nd-order transport model of purge flow from valve to cylinder -> 0xD074/0xD076/0xD078	high
+func	0aca7c	evap_steady_detect	steady rpm/load detector for canister-load probe -> 0xFD28.5	high
+func	0acb40	evap_trim_stable	sets 0xFD28.4 when |v_lam_cl_avg 0xF468 - 0xD09E| < 0x705EC (2560 = 3.91 %), then copies 0xF468 -> 0xD09E	high
+func	0b2d0e	evap_purge_flow_calc	compute purge vapour flow 0xD178/0xD17A by state 0xD01E/0xD020 and per-stroke ticks 0xD176 (subtracted in 0d5f32 0d6230) (verified)	high
+func	0b2e60	evap_purge_flow_ratelim	rate-limit purge flow with up/down maps 0x7C878/0x7C86C over air flow axis 0x712BA (verified)	high
+func	0ae302	obd_svc_06	SAE J1979 Mode $06 monitor test results: dispatches 16-entry MID table at 0x90B28 (00/01/02/20/21/40/41/42/60/80/A0..A5) (verified)	high
+func	0ae3cc	obd_svc_07	SAE J1979 Mode $07 pending DTCs: lists stored faults with (symptom_flags & 0x09)==0x09 and v_flt_id_flags & 0x04 (verified)	high
+func	0ae45e	obd_svc_08	SAE J1979 Mode $08 request control: 1-entry table at 0x90B8A (TID 0x00 -> 0x0D750C only, no actuator tests) (verified)	high
+func	0ae526	obd_svc_09	SAE J1979 Mode $09 vehicle info: dispatches 4-entry InfoType table at 0x90B92 (00/02/04/06 -> VIN/CALID/CVN) (verified)	high
+func	0b4d16	obd_o2_release_front	clears 0xFD40.0 after non-FC air mass 0xD6DC >= cal 0x70622 (27000); kept during FC while 0xD6DA < 0x70624 (1800) (verified)	high
+func	0b4d50	obd_o2_release_rear	clears 0xFD40.3 after non-FC air mass 0xD6DC >= cal 0x7061E (27000); kept during FC while 0xD6DA < 0x70620 (2880) (verified)	high
+func	0b5eae	obd_monitor_inhibit	recomputes fault-dependent monitor inhibit bits 0xFD44.0-6/.10/.11 and 0xFD42.15 on 0xFD44.7	high
+func	0b6924	obd_blink_init	blink-code output init: 0xC812=40, 0xC819=cal 0x70341 (0), 0xF608=25	high
+func	0b6b68	obd_fault_report_deb	debounced fault report (id, sym 1..8/0) via table 0x90E90 -> 40-byte cal record 0x72346..0x73066, slot table 0xD1FA (32 B x 10)	high
+func	0b6f98	obd_fault_report	immediate fault report (id, sym 1..8/0) via table 0x90E90 -> 40-byte cal record, MIL bit 0x80 via obd_fault_mil_cond / 0xE24E.3	high
+func	0b7248	obd_fault_report_rom	special immediate report for id 0x48 (P0601 ROM checksum) from 0xE750	high
+func	0c8e44	obd_drivecycle_start	called by eng_state_machine (0d997c) on engine run: sets drive-cycle flags 0xFD60.0/.1, increments 0xCAF0, snapshots readiness for ids 0x48/0x41/0x3E, updates MIL status bit 0x80 across stored faults	high
+func	0ce1d8	obd_starter_relay_diag	smart-driver A ch 1 diag -> P0615 (id 0x31), max count cal 0x70340 (0)	high
+func	0da954	obd_outputs_diag_a	P0135 (0x6E) checks FRONT heater 0xD6C8/0xD6CA (not B1S2); also P0443 purge (0x32), fans (0x2C/2E), swirl P2008/10/15 (0x36-38)	high
+func	0dace2	obd_outputs_diag_b	P0141 (0x71) checks REAR heater 0xF56E/0xF570 (not B1S1); also fan (0x2D), P0075 (0x33), A/C clutch P0645 (0x30)	high
+func	0db6f0	obd_battery_diag	task 0x3A: P0560 (0x15) ubatt < cal 0x70414 (91) sym 2, > cal 0x7040C (157) sym 1	high
+func	0db852	obd_fuel_level_diag	task 0x2E (100 ms): P0460 (0x12) CAN mode (0x7048B=1) or analog sensor plausibility	high
+func	0dba2c	obd_oil_pressure_diag	10 ms soft timer 24: P0520 (0x19) oil pressure switch vs rpm32>0x70296 (63) and delays 0x7074A/0x70734	high
+ram	0d6c8	v_o2h_front_state	B1S1 FRONT O2 heater state (0=off,1=ramp,2=dew,3=down,4=map,5=OV); read by P0030/P0130/P0135	high
+ram	0d6ca	v_o2h_front_duty	B1S1 FRONT O2 heater V^2-compensated duty (0..255); read by P0135	high
+ram	0f56e	v_o2h_rear_state	B1S2 REAR O2 heater state (0=off,1=dew,2=heatup,3=ramp,4=PI,5=OV); read by P0036/P0136/P0141	high
+ram	0f570	v_o2h_rear_duty	B1S2 REAR O2 heater duty (0..255); read by P0141	high
+ram	0f72a	v_o2h_front_pwm_out	B1S1 FRONT O2 heater PWM compare word (written by 0c441c)	high
+ram	0f72c	v_o2h_rear_pwm_out	B1S2 REAR O2 heater PWM compare word (written by 0c407a)	high
+ram	0f52a	v_o2_rear_res	rear O2 circuit-test resistance/impedance word used by rear heater PI (0c407a) vs 0x706BE=4096	high
+ram	0f56c	v_o2_front_res_diag	front O2 circuit-test diag word read by P0030 heater monitor (0ca774)	high
+ram	0f546	v_o2_rear_res_diag	rear O2 circuit-test diag word read by P0036 heater monitor (0ca8f0)	high
+ram	0f5d7	v_cat_mon_state	catalyst P0420 / O2 switching monitor SM state (0xF460+0x177; 0..4, 0xFF=done this DC)	high
+ram	0f5be	v_cat_eff_metric	catalyst efficiency index compared to cal 0x7011B (58 SA/VA, 48 XA/WA) -> P0420	high
+ram	0f5d6	v_cat_eff_metric_obj	object copy of catalyst efficiency metric (0xF460+0x176)	high
+ram	0f5e8	v_cat_mon_samples	catalyst monitor sample count (0xF460+0x188) vs cal 0x706E2 (80)	high
+ram	0f5c2	v_lam_trim_hi_cnt	lam_trim_mon lean/high-trim counter (0xF460+0x162) vs cal 0x7075E (16250)	high
+ram	0f5c4	v_lam_trim_lo_cnt	lam_trim_mon rich/low-trim counter (0xF460+0x164) vs cal 0x70760 (13000)	high
+ram	0caf8	v_lam_trim_inhibit_cnt	warm-up counter for lam_trim_mon (enabled when < 0x702CA=90)	high
+ram	0d6b6	v_lam_p0170_lowfuel_tmr	P0170 low-fuel suppression timer (init 0x70722=10)	high
+ram	0f492	v_lam_clamp_tmr	0xF460+0x32: STFT clamped timer (10 ms/LSB, sets 0xFDB6.4 at 0x701E5*10=2000 = 20 s)	high
+ram	0f494	v_lam_p0170_evap_tmr	0xF460+0x34: P0170 arming timer while 0xFDB6.4 & evap_state==1 & 0xD020==0 (10 s)	high
+ram	0d01e	v_evap_state	evap purge controller state (0=off, 1=idle/wait, 2=target, 3=load probe, 4=closed-loop, 5=ramp down, 6=abort)	high
+ram	0d020	v_evap_substate	evap purge sub-state (0=steady)	high
+ram	0d024	v_evap_purge_jump	purge-onset STFT feedforward jump (capped 0x70922=3277 = 5.0%), added on rising 0xFD26.0	high
+ram	0d026	v_evap_purge_ratio	commanded purge ratio (u16)	high
+ram	0d028	v_evap_trim_dev	STFT deviation vs start trim 0xD062 driving canister load estimate	high
+ram	0d02a	v_evap_can_load	estimated canister fuel load (max 0x70526=19661)	high
+ram	0d05e	v_evap_phase	purge/pause phase (1/2=purge, 3=pause for LTFT learning)	high
+ram	0d060	v_evap_dp_man	p_amb - p_man manifold vacuum for purge (120.6 LSB/kPa, min 362=3.0 kPa)	high
+ram	0d064	v_evap_flow_lim	purge mass flow limit from 0x71AAC(rpm, load) - 0x8000	high
+ram	0d066	v_evap_ratio_lim	purge max ratio from 0x71CBC(rpm, load)	high
+ram	0d070	v_evap_valve_duty	final purge valve duty (clamped 0x70098..0x7009A -> PWM 0xF720)	high
+ram	0d072	v_evap_purge_flow_reach	reachable purge air flow fed into manifold/throttle model (0c5480/0c566e/0c577a)	high
+ram	0d074	v_evap_flow_cyl	transport-delayed purge flow at cylinder	high
+ram	0d176	v_purge_per_stroke	purge vapour fuel subtracted directly from inj ticks in 0d5f32 0d6230	high
+ram	0d178	v_purge_flow	evap purge vapour flow (calc by 0b2d0e)	high
+ram	0d1fa	v_flt_tab	fault memory table: 10 x 32-byte slots (+0 id, +1 prio, +2 sym, +3 sym_code, +4 status, +5 dc_flag, +6 deb, +7 dc_cnt, +8 occ, +9 aging, +0B/+0C DTC LE, +0D/+0E odo?, +10..+1F 8xFF PIDs)	high
+ram	0c81a	v_flt_count	number of occupied fault slots in 0xD1FA (0..10)	high
+ram	0fd26	v_evap_flags	evap purge flags (b0=jump, b2=pause done, b7=enabled, b8=release ok, b9=STFT out of range, b10=cond block, b11=inhibit, b12=no probe, b13=probe)	high
+ram	0fd44	v_obd_mon_inhibit	OBD monitor enable/inhibit bitmap recomputed by 0b5eae (b0/b1=cat/O2, b2=trim_mon, b4/b5/b6/b10/b11, b7=dirty, b8/b9=htr)	high
+ram	0fd4c	v_cyl_cut_flags	NOTE: bit 1 is NOT idle; set by 0baece when 0xCD26!=0 or 0xC92F!=0 (cyl/inj cut)	high
+ram	0fdb6	v_lam_cl_flags	lambda CL flags (b0=CL, b2=rich-exhaust/-25% clamp [P0170-12], b3=lean-exhaust/+25% clamp [P0170-11], b4=clamped 20 s, b15=P0170 armed 10 s after b4 with evap_state==1)	high
+ram	0fdba	v_cat_purge_flags	cat/purge monitor flags (b0=FC purge, b4=rear O2 low, b12=steady, b13=zero-cross, b15=cat sample valid)	high
+ram	0fd62	v_mon_flags_1	monitor result flags (b0=P0420 fail, b2=steady, b3/b4=P0169 rich/lean, b6=O2 inact, b8=O2 slow)	high
+cal	72346	c_fault_records	85 x 40-byte fault records 72346-7308D; rec 0 = U0424 fid=0x5b step=1 lim=255 dc=0 sym=0000000000000000 ff=[000c,1913,190c,1905,2025,1916,0005,7302]	high
+cal	7236e	c_flt_rec_p0530_236e	40-byte fault record P0530 fid=0x14 step=1 lim=255 dc=0 sym=0100010000000000 ff=[000c,1144,190c,1913,190b,191b,0005,7302]	high
+cal	72396	c_flt_rec_p0571_2396	40-byte fault record P0571 fid=0x08 step=1 lim=1 dc=0 sym=0101010100000000 ff=[000c,000d,190c,1915,1916,191b,0005,7302]	high
+cal	723be	c_flt_rec_p0703_23be	40-byte fault record P0703 fid=0x09 step=1 lim=1 dc=0 sym=0101010100000000 ff=[000c,000d,190c,1915,1916,191b,0005,7302]	high
+cal	723e6	c_flt_rec_p0014_23e6	40-byte fault record P0014 fid=0x62,0x63,0x65 step=1 lim=4 dc=3 sym=0000000000113311 ff=[000c,2025,7207,7205,1916,000f,0005,7302]	high
+cal	7240e	c_flt_rec_p0011_240e	40-byte fault record P0011 fid=0x64,0x66 step=1 lim=4 dc=3 sym=0000000000330011 ff=[000c,2025,7206,7204,1916,000f,0005,7302]	high
+cal	72436	c_flt_rec_p0365_2436	40-byte fault record P0365 fid=0x03 step=2 lim=16 dc=3 sym=0000330000000000 ff=[000c,0010,190c,2024,e22a,7207,0005,7302]	high
+cal	7245e	c_flt_rec_p0340_245e	40-byte fault record P0340 fid=0x02 step=2 lim=16 dc=3 sym=0000190000000000 ff=[000c,0010,190c,2024,e22a,7206,0005,7302] PatB(+12:19->33)	high
+cal	72486	c_flt_rec_u0009_2486	40-byte fault record U0009 fid=0x52 step=1 lim=100 dc=0 sym=1100000000000000 ff=[000c,190a,190c,1905,1906,1916,0005,7302]	high
+cal	724ae	c_flt_rec_u0001_24ae	40-byte fault record U0001 fid=0x53 step=1 lim=50 dc=0 sym=0300000000000000 ff=[000c,190a,190c,1905,1906,1916,0005,7302]	high
+cal	724d6	c_flt_rec_u0101_24d6	40-byte fault record U0101 fid=0x54 step=1 lim=100 dc=0 sym=0100000000000000 ff=[000c,190a,190c,1905,1906,1916,0005,7302]	high
+cal	724fe	c_flt_rec_u0140_24fe	40-byte fault record U0140 fid=0x55 step=1 lim=100 dc=0 sym=0100000000000000 ff=[000c,190a,190c,1905,1906,1916,0005,7302]	high
+cal	72526	c_flt_rec_u0121_2526	40-byte fault record U0121 fid=0x56 step=1 lim=100 dc=0 sym=0100000000000000 ff=[000c,190a,190c,1905,1906,1916,0005,7302]	high
+cal	7254e	c_flt_rec_p0420_254e	40-byte fault record P0420 fid=0x76 step=1 lim=22 dc=0 sym=0900000000000000 ff=[000c,0010,190e,192c,192d,e21c,0005,7302] PatB(+10:09->00)	high
+cal	72576	c_flt_rec_p0704_2576	40-byte fault record P0704 fid=0x0a,0x0b(+1) step=1 lim=16 dc=0 sym=0100000000000000 ff=[000c,000d,1915,1905,1906,191b,0005,7302]	high
+cal	7259e	c_flt_rec_p0443_259e	40-byte fault record P0443 fid=0x32 step=1 lim=16 dc=0 sym=1919190000000000 ff=[000c,0010,190c,1905,1906,000d,1916,7302] PatB(+07:00->03,+10:19->33,+11:19->33,+12:19->33)	high
+cal	725c6	c_flt_rec_p0335_25c6	40-byte fault record P0335 fid=0x01 step=2 lim=14 dc=0 sym=001b1b1b11000000 ff=[000c,2024,190c,e229,e22a,e22b,0005,7302] PatB(+11:1b->13,+12:1b->13,+13:1b->13)	high
+cal	725ee	c_flt_rec_p0565_25ee	40-byte fault record P0565 fid=0x0c(+11),0x0d(+4),0x0e(+3),0x0f(+2),0x10(+1),0x11 step=1 lim=255 dc=0 sym=0000000000000000 ff=[000c,000d,0011,1915,2021,1916,0005,7302]	high
+cal	72616	c_flt_rec_p0000_2616	40-byte fault record P0000 fid=0x00 step=0 lim=0 dc=0 sym=0000000000000000 ff=[]	high
+cal	7263e	c_flt_rec_p0597_263e	40-byte fault record P0597 fid=0x68 step=1 lim=10 dc=3 sym=3333332300000000 ff=[000c,000d,0005,2001,2004,1916,191b,7302]	high
+cal	72666	c_flt_rec_p0601_2666	40-byte fault record P0601 fid=0x48 step=1 lim=1 dc=0 sym=1100000000000000 ff=[000c,e226,e227,e228,e127,e128,e129,e12a]	high
+cal	7268e	c_flt_rec_p0219_268e	40-byte fault record P0219 fid=0x5c step=1 lim=3 dc=0 sym=0100000000000000 ff=[000c,0010,190c,190d,0011,1920,0005,7302]	high
+cal	726b6	c_flt_rec_p0602_26b6	40-byte fault record P0602 fid=0x46 step=1 lim=1 dc=0 sym=0303030303030303 ff=[1905,190a,190c,1917,1907,191b,0005,7302]	high
+cal	726de	c_flt_rec_p0610_26de	40-byte fault record P0610 fid=0x47 step=1 lim=1 dc=0 sym=0300000000000000 ff=[1905,190a,190c,1917,1907,191b,0005,7302]	high
+cal	72706	c_flt_rec_p0315_2706	40-byte fault record P0315 fid=0x17 step=1 lim=16 dc=0 sym=001b001b00000000 ff=[000c,2024,190c,e229,e22a,e22b,0005,7302] PatB(+11:1b->11,+13:1b->11)	high
+cal	7272e	c_flt_rec_p2106_272e	40-byte fault record P2106 fid=0x43 step=1 lim=16 dc=0 sym=0000000000000000 ff=[000c,0010,190c,1912,f117,1916,0005,7302]	high
+cal	72756	c_flt_rec_p0169_2756	40-byte fault record P0169 fid=0x75 step=0 lim=16 dc=0 sym=0000000000000000 ff=[000c,0010,190c,000f,191b,1916,0005,7302]	high
+cal	7277e	c_flt_rec_p0460_277e	40-byte fault record P0460 fid=0x12 step=1 lim=120 dc=0 sym=0000000000000000 ff=[000c,000d,190d,1155,1918,1916,191b,7302]	high
+cal	727a6	c_flt_rec_p0621_27a6	40-byte fault record P0621 fid=0x18 step=1 lim=100 dc=0 sym=0101000000000000 ff=[000c,000f,190c,1916,000d,191b,0005,7302]	high
+cal	727ce	c_flt_rec_p0564_27ce	40-byte fault record P0564 fid=0x5a step=1 lim=22 dc=0 sym=0101010000000000 ff=[000c,000d,0011,1915,2021,1916,0005,7302]	high
+cal	727f6	c_flt_rec_p1326_27f6	40-byte fault record P1326 fid=0x22,0x23(+1),0x24(+2),0x25(+3) step=0 lim=254 dc=0 sym=0000000000000000 ff=[000c,0010,137b,137c,137d,137e,000e,000f]	high
+cal	7281e	c_flt_rec_p0351_281e	40-byte fault record P0351 fid=0x1e,0x1f(+1),0x20(+2),0x21(+3) step=1 lim=5 dc=0 sym=1b00000100000000 ff=[000c,0010,190d,000e,1916,1925,0005,7302] PatB(+10:1b->13)	high
+cal	72846	c_flt_rec_p1610_2846	40-byte fault record P1610 fid=0x49,0x4a(+1),0x4b(+2),0x4c(+3),0x4d(+4),0x4e(+5),0x4f(+6) step=1 lim=1 dc=0 sym=0701070000000000 ff=[000c,1907,1908,193e,193f,1916,0005,7302]	high
+cal	7286e	c_flt_rec_p0201_286e	40-byte fault record P0201 fid=0x1a,0x1b(+1),0x1c(+2),0x1d(+3) step=1 lim=16 dc=0 sym=1b1b1b0000000000 ff=[000c,0010,190c,1926,000f,1916,0005,7302] PatB(+10:1b->13,+11:1b->13,+12:1b->13)	high
+cal	72896	c_flt_rec_p0170_2896	40-byte fault record P0170 fid=0x74 step=1 lim=16 dc=0 sym=0909000000000000 ff=[000c,0010,190f,0006,201e,e223,0005,7302] PatB(+10:09->23,+11:09->23)	high
+cal	728be	c_flt_rec_p0141_28be	40-byte fault record P0141 fid=0x71 step=1 lim=16 dc=0 sym=0909090000000000 ff=[000c,0010,190f,190e,e21c,1916,0005,7302] PatB(+10:09->01,+11:09->01,+12:09->01)	high
+cal	728e6	c_flt_rec_p0036_28e6	40-byte fault record P0036 fid=0x73 step=1 lim=16 dc=0 sym=0000000900000000 ff=[000c,0010,0005,191b,000e,e21c,1916,7302] PatB(+13:09->00)	high
+cal	7290e	c_flt_rec_p0135_290e	40-byte fault record P0135 fid=0x6e step=1 lim=16 dc=0 sym=0909090000000000 ff=[000c,0010,190f,190e,e21c,1916,0005,7302] PatB(+10:09->01,+11:09->01,+12:09->01)	high
+cal	72936	c_flt_rec_p0030_2936	40-byte fault record P0030 fid=0x72 step=1 lim=16 dc=0 sym=0000000900000000 ff=[000c,0010,0005,191b,000e,e21c,1916,7302] PatB(+13:09->00)	high
+cal	7295e	c_flt_rec_p0100_295e	40-byte fault record P0100 fid=0x04 step=1 lim=200 dc=0 sym=0000000000000000 ff=[000c,0010,e126,190d,191c,000f,0005,7302] PatB(+07:00->03)	high
+cal	72986	c_flt_rec_p0105_2986	40-byte fault record P0105 fid=0x05 step=2 lim=255 dc=0 sym=1919001900000000 ff=[000c,0010,e126,000b,191e,000f,0005,7302] PatB(+10:19->33,+11:19->33,+13:19->33)	high
+cal	729ae	c_flt_rec_p0014_29ae	40-byte fault record P0014 fid=0x60 step=1 lim=10 dc=3 sym=0000000033000000 ff=[000c,2025,7207,7205,1916,000f,0005,7302]	high
+cal	729d6	c_flt_rec_p0011_29d6	40-byte fault record P0011 fid=0x61 step=1 lim=10 dc=3 sym=0000000033000000 ff=[000c,2025,7206,7204,1916,000f,0005,7302]	high
+cal	729fe	c_flt_rec_p0650_29fe	40-byte fault record P0650 fid=0x35 step=1 lim=16 dc=0 sym=0000000100000000 ff=[000c,1905,190c,1916,1906,1911,0005,7302] PatB(+13:01->00)	high
+cal	72a26	c_flt_rec_p0700_2a26	40-byte fault record P0700 fid=0x51 step=1 lim=16 dc=0 sym=0049000000000000 ff=[000c,1905,190c,1916,1906,1914,0005,7302] PatB(+11:49->03)	high
+cal	72a4e	c_flt_rec_p0301_2a4e	40-byte fault record P0301 fid=0x26,0x27(+2),0x28(+3),0x29(+1) step=1 lim=1 dc=0 sym=5919190000000000 ff=[000c,0010,0006,000e,1170,1339,0005,7302]	high
+cal	72a76	c_flt_rec_p2638_2a76	40-byte fault record P2638 fid=0x45 step=1 lim=1 dc=0 sym=0303000300000000 ff=[000c,2025,e127,e128,e129,e12a,0005,7302]	high
+cal	72a9e	c_flt_rec_p2101_2a9e	40-byte fault record P2101 fid=0x3f step=1 lim=16 dc=0 sym=1300001300000000 ff=[000c,1923,190c,0011,000f,1916,0005,7302]	high
+cal	72ac6	c_flt_rec_p2118_2ac6	40-byte fault record P2118 fid=0x40 step=1 lim=16 dc=0 sym=0000001300000000 ff=[000c,1923,190c,0011,000f,1916,0005,7302]	high
+cal	72aee	c_flt_rec_p2119_2aee	40-byte fault record P2119 fid=0x41 step=1 lim=16 dc=0 sym=1300000000000000 ff=[000c,12b9,12ba,1912,000f,1916,0005,7302]	high
+cal	72b16	c_flt_rec_p0325_2b16	40-byte fault record P0325 fid=0x16 step=1 lim=250 dc=3 sym=0000003300000000 ff=[000c,0010,000e,137c,1379,000f,0005,7302]	high
+cal	72b3e	c_flt_rec_p0606_2b3e	40-byte fault record P0606 fid=0x5d step=1 lim=1 dc=0 sym=1100000000000000 ff=[000c,0010,190c,1916,000d,191b,0005,7302]	high
+cal	72b66	c_flt_rec_p0520_2b66	40-byte fault record P0520 fid=0x19 step=0 lim=255 dc=0 sym=0000000000000000 ff=[000c,0010,190c,191b,0011,2025,0005,7302]	high
+cal	72b8e	c_flt_rec_p2008_2b8e	40-byte fault record P2008 fid=0x36,0x37(+8),0x38(+13) step=1 lim=16 dc=0 sym=0000000000000000 ff=[000c,0010,190d,0011,000f,1916,0005,7302]	high
+cal	72bb6	c_flt_rec_p2120_2bb6	40-byte fault record P2120 fid=0x39,0x3a,0x3b(+5) step=3 lim=90 dc=3 sym=a3a3008300000000 ff=[000c,1920,190c,12bd,12bc,1915,0005,7302]	high
+cal	72bde	c_flt_rec_p0068_2bde	40-byte fault record P0068 fid=0x42 step=1 lim=16 dc=0 sym=0300000000000000 ff=[000c,0010,190c,e126,2025,000f,0005,7302]	high
+cal	72c06	c_flt_rec_p0645_2c06	40-byte fault record P0645 fid=0x30 step=1 lim=16 dc=0 sym=0100010000000000 ff=[000c,1913,190c,1905,191b,1916,0005,7302]	high
+cal	72c2e	c_flt_rec_p0230_2c2e	40-byte fault record P0230 fid=0x2b step=1 lim=11 dc=0 sym=0000000101000000 ff=[000c,0010,190c,1907,1920,1916,0005,7302]	high
+cal	72c56	c_flt_rec_p0480_2c56	40-byte fault record P0480 fid=0x2c,0x2d(+1),0x2e(+2),0x2f(+3) step=1 lim=16 dc=0 sym=0300030000000000 ff=[000c,190b,190c,1905,191b,1916,0005,7302]	high
+cal	72c7e	c_flt_rec_p0685_2c7e	40-byte fault record P0685 fid=0x2a step=1 lim=16 dc=0 sym=0100010000000000 ff=[000c,0010,190c,000f,191b,1916,0005,7302]	high
+cal	72ca6	c_flt_rec_p0615_2ca6	40-byte fault record P0615 fid=0x31 step=1 lim=16 dc=0 sym=0101000000000000 ff=[000c,1905,190c,1916,1907,1914,0005,7302]	high
+cal	72cce	c_flt_rec_p0013_2cce	40-byte fault record P0013 fid=0x5e step=1 lim=16 dc=3 sym=3333330000000000 ff=[000c,7202,7207,7205,1916,7203,0005,7209]	high
+cal	72cf6	c_flt_rec_p0010_2cf6	40-byte fault record P0010 fid=0x5f step=1 lim=16 dc=3 sym=3333330000000000 ff=[000c,7200,7206,7204,1916,7201,0005,7208]	high
+cal	72d1e	c_flt_rec_p1650_2d1e	40-byte fault record P1650 fid=0x34 step=1 lim=16 dc=0 sym=0000000000000000 ff=[000c,1905,190c,1916,1906,1911,0005,7302]	high
+cal	72d46	c_flt_rec_p1700_2d46	40-byte fault record P1700 fid=0x50 step=1 lim=16 dc=0 sym=0000000300000000 ff=[000c,0010,190c,1914,2025,1916,0005,7302]	high
+cal	72d6e	c_flt_rec_p0115_2d6e	40-byte fault record P0115 fid=0x07 step=1 lim=8 dc=3 sym=1919001900000000 ff=[000c,0010,0005,000f,1919,191b,190d,7302] PatB(+10:19->33,+11:19->33,+13:19->33)	high
+cal	72d96	c_flt_rec_p2182_2d96	40-byte fault record P2182 fid=0x67 step=1 lim=8 dc=3 sym=2323002300000000 ff=[000c,0010,0005,000f,2001,191b,190d,7302]	high
+cal	72dbe	c_flt_rec_p0110_2dbe	40-byte fault record P0110 fid=0x06 step=1 lim=8 dc=0 sym=0101000000000000 ff=[000c,0010,0005,000f,191a,191b,190d,7302]	high
+cal	72de6	c_flt_rec_p0120_2de6	40-byte fault record P0120 fid=0x3c step=1 lim=35 dc=3 sym=b3b3009300000000 ff=[000c,12ba,e126,12b9,1921,0010,0005,7302]	high
+cal	72e0e	c_flt_rec_p0220_2e0e	40-byte fault record P0220 fid=0x3d step=1 lim=35 dc=3 sym=b3b3009300000000 ff=[000c,12ba,e126,12b9,1922,0010,0005,7302]	high
+cal	72e36	c_flt_rec_p2176_2e36	40-byte fault record P2176 fid=0x3e step=1 lim=2 dc=0 sym=1313131313131313 ff=[000c,12b9,12ba,f116,f117,1916,0005,7302]	high
+cal	72e5e	c_flt_rec_u0402_2e5e	40-byte fault record U0402 fid=0x57 step=1 lim=5 dc=0 sym=0101000000000000 ff=[000c,1929,190c,1914,1906,1916,0005,7302]	high
+cal	72e86	c_flt_rec_u0415_2e86	40-byte fault record U0415 fid=0x58 step=1 lim=5 dc=0 sym=0101000000000000 ff=[000c,192a,190c,1905,2025,1916,0005,7302]	high
+cal	72eae	c_flt_rec_p2639_2eae	40-byte fault record P2639 fid=0x44 step=1 lim=16 dc=0 sym=0000000000000000 ff=[000c,0010,190c,e12b,2025,2026,0005,7302]	high
+cal	72ed6	c_flt_rec_p0560_2ed6	40-byte fault record P0560 fid=0x15 step=1 lim=30 dc=0 sym=1919000000000000 ff=[000c,000f,190c,1916,1910,191b,0005,7302] PatB(+07:00->03,+10:19->33,+11:19->33)	high
+cal	72efe	c_flt_rec_p0075_2efe	40-byte fault record P0075 fid=0x33 step=1 lim=16 dc=0 sym=1100110000000000 ff=[000c,0010,190d,0011,000f,1916,0005,7302]	high
+cal	72f26	c_flt_rec_p0136_2f26	40-byte fault record P0136 fid=0x6f step=1 lim=16 dc=0 sym=0909090000000000 ff=[000c,0010,192c,192d,e21c,e21d,0005,7302] PatB(+10:09->01,+11:09->01,+12:09->01)	high
+cal	72f4e	c_flt_rec_p0136_2f4e	40-byte fault record P0136 fid=0x70 step=1 lim=16 dc=0 sym=0000000900000000 ff=[000c,0010,192c,192d,e21c,e21d,0005,7302] PatB(+13:09->00)	high
+cal	72f76	c_flt_rec_p0134_2f76	40-byte fault record P0134 fid=0x6c step=1 lim=16 dc=0 sym=0000090000000000 ff=[000c,0010,192c,192d,e21c,e21d,0005,7302] PatB(+12:09->00)	high
+cal	72f9e	c_flt_rec_p0130_2f9e	40-byte fault record P0130 fid=0x6a step=1 lim=16 dc=0 sym=0000000900000000 ff=[000c,0010,192c,192d,e21c,e21d,0005,7302] PatB(+13:09->00)	high
+cal	72fc6	c_flt_rec_p0134_2fc6	40-byte fault record P0134 fid=0x6b step=1 lim=16 dc=0 sym=0000000900000000 ff=[000c,0010,192c,192d,e21c,e21d,0005,7302] PatB(+13:09->00)	high
+cal	72fee	c_flt_rec_p0130_2fee	40-byte fault record P0130 fid=0x69 step=1 lim=16 dc=0 sym=0909090000000000 ff=[000c,0010,192c,192d,e21c,e21d,0005,7302] PatB(+07:00->03,+10:09->23,+11:09->23,+12:09->23)	high
+cal	73016	c_flt_rec_p0130_3016	40-byte fault record P0130 fid=0x6d step=1 lim=16 dc=0 sym=0000000009000000 ff=[000c,0010,192c,192d,e21c,e21d,0005,7302] PatB(+14:09->00)	high
+cal	7303e	c_flt_rec_p0500_303e	40-byte fault record P0500 fid=0x13 step=1 lim=13 dc=0 sym=0000000100000000 ff=[000c,0010,190c,1905,1906,000d,1916,7302]	high
+cal	73066	c_flt_rec_p0501_3066	40-byte fault record P0501 fid=0x59 step=1 lim=80 dc=0 sym=0101000000000000 ff=[000c,0010,190c,1905,1906,000d,1916,7302]	high
+cal	70096	c_evap_duty_ofs	evap valve duty offset (s16 >> 1 added in 0ac646), SA=0	high
+cal	70098	c_evap_duty_min	evap valve duty min clamp (0ac646), SA=819	high
+cal	7009a	c_evap_duty_max	evap valve duty max clamp (0ac646), SA=32670	high
+cal	700c4	c_evap_duty_diag_max	P0443 purge valve diag duty max (0da954), SA=29824	high
+cal	700c6	c_evap_duty_diag_min	P0443 purge valve diag duty min & fault default duty (0ac646/0da954), SA=2688	high
+cal	700c8	c_fuel_lvl_can_deb	P0460 CAN fuel level debounce count (0db852), SA=1124	high
+cal	7011b	c_cat_p0420_thr	P0420 catalyst efficiency fail threshold (0c9af0), SA/VA=58, XA/WA=48	high
+cal	701ec	c_o2_up_swing_f484_min	min 0xF484 count to enable front O2 swing diag (0c3652), SA=15	high
+cal	701ed	c_evap_s3_end_dly	evap state-3 end delay in 0xF484 ticks (0abc5e), SA=3	high
+cal	701f7	c_o2h_rear_slew	B1S2 rear heater duty slew step per 200 ms (0c407a disasm 0x1f7), SA=16	high
+cal	701f8	c_o2h_rear_ov_duty	B1S2 rear heater overvoltage duty (0c407a disasm 0x1f8), SA=5	high
+cal	701f9	c_o2h_rear_duty_s0	B1S2 rear heater heat-up step 0 duty (0c407a), SA=64	high
+cal	701fa	c_o2h_rear_duty_s1	B1S2 rear heater heat-up step 1 duty (0c407a), SA=169	high
+cal	701fb	c_o2h_rear_duty_s2	B1S2 rear heater heat-up step 2 duty (0c407a), SA=255	high
+cal	701fc	c_o2h_rear_duty_fc	B1S2 rear heater FC/idle duty (0c407a), SA=251	high
+cal	70201	c_lam_trim_mon_load_min	min load hi byte for rear-O2 trim offset in lam_trim_mon (0c9eb0), SA=46	high
+cal	70256	c_evap_probe_rpm32_min	min rpm/32 for evap canister-load probe (0ac448), SA=19 (608 rpm)	high
+cal	70257	c_evap_probe_rpm32_max	max rpm/32 for evap canister-load probe (0ac448), SA=197 (6304 rpm)	high
+cal	70293	c_lam_trim_mon_rpm32_min	min rpm/32 for rear-O2 trim offset in lam_trim_mon (0c9eb0), SA=39 (1248 rpm)	high
+cal	70296	c_oil_sw_rpm32_min	min rpm/32 for oil pressure switch diag P0520 (0dba2c), SA=63 (2016 rpm)	high
+cal	702bf	c_o2h_rear_diag_duty_max	P0141 rear heater diag duty max (0dace2), SA=253	high
+cal	702c0	c_o2h_rear_diag_duty_min	P0141 rear heater diag duty min (0dace2), SA=3	high
+cal	702c1	c_o2h_front_diag_duty_max	P0135 front heater diag duty max (0da954), SA=253	high
+cal	702c2	c_o2h_front_diag_duty_min	P0135 front heater diag duty min (0da954), SA=3	high
+cal	702c3	c_htr_rear_mon_tmr_max	P0036 rear heater monitor state timer max (0ca8f0), SA=255	high
+cal	702c4	c_htr_front_mon_tmr_max	P0030 front heater monitor state timer max (0ca774), SA=255	high
+cal	702c5	c_htr_rear_mon_tmr_min	P0036 rear heater monitor state timer min (0ca8f0), SA=38	high
+cal	702c6	c_htr_front_mon_tmr_min	P0030 front heater monitor state timer min (0ca774), SA=38	high
+cal	702ca	c_lam_trim_inhibit_max	max 0xCAF8 warm-up count allowing lam_trim_mon (0c9eb0), SA=90	high
+cal	702e6	c_evap_trans_dly_ofs	evap transport delay 0xC1E3 offset after state handover (0aba92), SA=5	high
+cal	702f1	c_evap_steady_cnt_max	evap steady-detect sample count threshold (0aca7c), SA=2	high
+cal	702f3	c_oil_sw_start_dly	P0520 oil pressure diag startup delay (0dba2c), SA=9	high
+cal	702fd	c_swirl_diag_deb	P2015 swirl flap feedback mismatch debounce (0da954), SA=30	high
+cal	70300	c_o2_dn_lo_deb	P0136 rear O2 stuck-low debounce (0c378c), SA=50	high
+cal	70301	c_o2_dn_mid_deb	P0136 rear O2 mid-stuck debounce (0c378c), SA=200	high
+cal	70302	c_o2_up_mid_deb	P0130 front O2 mid-stuck debounce (0c3510), SA=200	high
+cal	7030c	c_fuel_lvl_plaus_deb	P0460 analog fuel level plausibility debounce (0db852), SA=100	high
+cal	7030d	c_fuel_lvl_deb	P0460 analog fuel level high/low debounce (0db852), SA=50	high
+cal	70317	c_o2h_rear_heatup_t1	B1S2 rear heater heat-up step 1 time (0c407a), SA=4	high
+cal	70318	c_o2h_rear_heatup_t2	B1S2 rear heater heat-up step 2 time (0c407a), SA=16	high
+cal	70319	c_o2h_rear_heatup_t3	B1S2 rear heater heat-up step 3 time (0c407a), SA=20	high
+cal	7031a	c_o2h_rear_heatup_tmax	B1S2 rear heater max heat-up time before ramp (0c407a), SA=120	high
+cal	7031b	c_o2h_front_dew_tmax	B1S1 front heater dew-point phase max time (0c441c), SA=20	high
+cal	7031c	c_o2h_front_dew_tmin	B1S1 front heater dew-point phase min time (0c441c), SA=4	high
+cal	7031d	c_o2h_front_hi_hold	B1S1 front heater high-volt clamp hold count (0c441c), SA=3	high
+cal	7031e	c_o2h_front_hi_deb	B1S1 front heater high-volt clamp debounce (0c441c), SA=2	high
+cal	7031f	c_o2h_rear_sat_tmr	B1S2 rear heater PI saturation reset count (0c407a), SA=200	high
+cal	7032d	c_obd_dc_start_dly	drive-cycle start delay before 0xFD60.5 set (0c8e44), SA=0	high
+cal	70340	c_starter_diag_cnt_max	P0615 starter relay diag repeat threshold (0ce1d8), SA=0	high
+cal	70341	c_obd_blink_init_cfg	blink-code init config byte -> 0xC819 (0b6924), SA=0	high
+cal	70378	c_cat_mon_ect_min	min coolant temp for P0420 cat monitor (0c9af0), SA=164 (75.0 C)	high
+cal	70379	c_evap_ect_min	min coolant temp for evap purge enable (0ac2fe), SA=147 (62.25 C)	high
+cal	70383	c_lam_p0170_cool_min	min coolant temp for P0170 fuel trim diag (0c36f8), SA=177 (84.75 C)	high
+cal	7039e	c_cat_mon_temp_hyst	cat monitor temp window hysteresis 0xE45D (0c9af0), SA=8 (32 C)	high
+cal	7039f	c_cat_mon_temp_max	cat monitor max scaled temp 0xE45D (0c9af0), SA=233 (~899 C)	high
+cal	703a0	c_cat_mon_temp_min	cat monitor min scaled temp 0xE45D (0c9af0), SA=143 (~539 C)	high
+cal	703b3	c_evap_iat_min_b2	min IAT for purge when 0xFD44/0xF460 bit check active (0ac448), SA=51 (-9.75 C)	high
+cal	703b4	c_obd_inhibit_iat_min	min IAT for OBD monitor inhibit bit 0xFD44.6 (0b5eae), SA=61 (-2.25 C)	high
+cal	7040a	c_o2h_rear_ov_thr	B1S2 rear heater overvoltage ubatt threshold (0c407a), SA=157	high
+cal	7040c	c_batt_diag_hi_thr	P0560 high battery voltage threshold (0db6f0), SA=157	high
+cal	7040f	c_outdiag_ubatt_max	output-stage diag max ubatt (0da954/0dace2), SA=147	high
+cal	70410	c_htr_rear_mon_ubatt_max	P0036 rear heater monitor max ubatt (0ca8f0), SA=147	high
+cal	70411	c_htr_front_mon_ubatt_max	P0030 front heater monitor max ubatt (0ca774), SA=147	high
+cal	70414	c_batt_diag_lo_thr	P0560 low battery voltage threshold (0db6f0), SA=91	high
+cal	70418	c_outdiag_ubatt_min	output-stage diag min ubatt (0da954/0dace2), SA=98	high
+cal	70419	c_htr_rear_mon_ubatt_min	P0036 rear heater monitor min ubatt (0ca8f0), SA/VA/XA=98, PatB SD/VD/VF=157 (>max=147 disables P0036)	high
+cal	7041a	c_htr_front_mon_ubatt_min	P0030 front heater monitor min ubatt (0ca774), SA/VA/XA=98, PatB SD/VD/VF=157 (>max=147 disables P0030)	high
+cal	70423	c_o2h_front_ov_thr	B1S1 front heater overvoltage ubatt threshold (0c441c), SA=157	high
+cal	70428	c_o2_sw_thr2	front O2 slow-response diag thr2 (0ca0c8), SA/VA=64, XA/WA=45	high
+cal	70429	c_o2_sw_thr1	front O2 slow-response diag thr1 (0ca0c8), SA/VA=64, XA/WA=45	high
+cal	70434	c_fuel_lvl_spd_min	min vehicle speed for fuel level plaus diag (0db852), SA=15 km/h	high
+cal	7043e	c_cat_mon_spd_max	max vehicle speed for P0420 cat monitor (0c9af0), SA=150 km/h	high
+cal	70448	c_cat_mon_spd_min	min vehicle speed for P0420 cat monitor (0c9af0), SA=0 km/h	high
+cal	70473	c_cat_mon_evap_inh_en	enable purge inhibition of cat monitor (0c9af0), SA=0 (disabled)	high
+cal	7048b	c_fuel_lvl_can_en	enable CAN fuel level mode in P0460 diag (0db852), SA=1	high
+cal	70528	c_evap_can_load_low_thr	canister load threshold for early purge phase end (0ac34a), SA=164	high
+cal	7052a	c_cat_mon_evap_max	max canister load for cat mon when 0x70473!=0 (0c9af0), SA=1638	high
+cal	7052c	c_trim_mon_evap_max	max canister load allowing lam_trim_mon in state 4 (0c9eb0), SA=1638	high
+cal	705a2	c_o2h_rear_pi_max	B1S2 rear heater PI integrator max (0c407a), SA=65535	high
+cal	705a4	c_o2h_rear_pi_min	B1S2 rear heater PI integrator min (0c407a), SA=0	high
+cal	705ca	c_htr_rear_mon_fail_cnt	P0036 rear heater fail sample threshold (0ca8f0), SA=45	high
+cal	705cc	c_htr_front_mon_fail_cnt	P0030 front heater fail sample threshold (0ca774), SA=45	high
+cal	705d2	c_fuel_lvl_f_hi	P0460 analog filtered level high bound (0db852), SA=26214	high
+cal	705d8	c_fuel_lvl_f_lo	P0460 analog filtered level low bound (0db852), SA=6554	high
+cal	705f8	c_evap_trans_pt1	evap transport model output PT1 coeff (0ac880), SA=19661	high
+cal	705fe	c_evap_steady_load_pt1	evap steady-detect load PT1 coeff (0aca7c), SA=3277	high
+cal	70600	c_evap_flow_pt1	evap flow filter PT1 coeff (0ac076), SA=19661	high
+cal	70606	c_evap_steady_load_diff	evap steady-detect max load diff (0aca7c), SA=2827	high
+cal	70614	c_evap_steady_air_sum	evap steady-detect air-mass sum threshold (0aca7c), SA=0	high
+cal	70618	c_o2_dn_fc_air_min	min FC air mass 0xF4C6 for P0136 FC diag (0c386a), SA=1080	high
+cal	7061a	c_o2_up_fc_air_min	min FC air mass 0xF4C6 for P0130 FC diag (0c35e6), SA=540	high
+cal	7061e	c_o2_rel_rear_air	non-FC air mass to release rear O2 FC diag (0b4d50), SA=27000	high
+cal	70620	c_o2_rel_rear_fc	max FC air mass to hold rear O2 FC release (0b4d50), SA=2880	high
+cal	70622	c_o2_rel_front_air	non-FC air mass to release front O2 FC diag (0b4d16), SA=27000	high
+cal	70624	c_o2_rel_front_fc	max FC air mass to hold front O2 FC release (0b4d16), SA=1800	high
+cal	7066c	c_evap_steady_rpm_pt1	evap steady-detect rpm PT1 coeff (0aca7c), SA=26214	high
+cal	70678	c_evap_steady_rpm_diff	evap steady-detect max rpm diff (0aca7c), SA=500	high
+cal	706bc	c_o2h_rear_res_ready	B1S2 rear heater resistance threshold to leave heat-up (0c407a), SA=32768	high
+cal	706be	c_o2h_rear_res_tgt	B1S2 REAR heater closed-loop resistance target = 4096 (0c407a, monitored by P0036)	high
+cal	706c0	c_htr_rear_mon_r_hi	P0036 rear heater resistance high bound (0ca8f0), SA=32000	high
+cal	706c2	c_htr_rear_mon_r_lo	P0036 rear heater resistance low bound (0ca8f0), SA=2304	high
+cal	706c4	c_htr_front_mon_r_hi	P0030 front heater resistance high bound (0ca774), SA=32000	high
+cal	706c6	c_htr_front_mon_r_lo	P0030 front heater resistance low bound (0ca774), SA=2304	high
+cal	706dc	c_cat_osc_cnt_min	min sample count for front O2 inact diag (0ca42e), SA=49, WA=69	high
+cal	706e0	c_o2_sw_cnt_min	min sample count for front O2 switch diag (0ca0c8), SA=49, WA=69	high
+cal	706e2	c_cat_mon_cnt_min	min sample count for P0420 cat monitor (0c9af0), SA=80, WA=90	high
+cal	706e4	c_evap_phase1_len	evap phase 1 purge duration (0ac34a), SA=1200	high
+cal	706e6	c_evap_phase2_len	evap phase 2 purge duration (0ac34a), SA=4000	high
+cal	7070c	c_evap_trans_s2_to	evap handover timeout state 2 (0aba92), SA=300	high
+cal	7070e	c_evap_trans_s1_to	evap handover timeout state 1 (0aba92), SA=150	high
+cal	70722	c_lam_p0170_lowfuel_dly	P0170 low-fuel suppression timer reload (0c34a8), SA=10	high
+cal	70734	c_oil_sw_stop_dly	P0520 oil pressure diag engine-stopped delay (0dba2c), SA=600	high
+cal	70740	c_evap_phase_early_min	min phase count for early canister-empty pause (0ac34a), SA=400	high
+cal	70746	c_o2_up_slow_tmr_max	front O2 swing diag slow timer max (0c3652), SA=300	high
+cal	7074a	c_oil_sw_rpm_dly	P0520 oil pressure diag above-rpm delay (0dba2c), SA=100	high
+cal	7075e	c_lam_trim_mon_hi_cnt	lam_trim_mon lean count threshold (0c9eb0), SA=16250 (162.5 s at 10 ms)	high
+cal	70760	c_lam_trim_mon_lo_cnt	lam_trim_mon rich count threshold (0c9eb0), SA=13000 (130.0 s at 10 ms)	high
+cal	70762	c_lam_trim_mon_decay_tmr	lam_trim_mon reset window timer (0c9eb0), SA=470	high
+cal	70780	c_htr_rear_mon_samples	P0036 rear heater sample limit (0ca8f0), SA=50	high
+cal	70782	c_htr_front_mon_samples	P0030 front heater sample limit (0ca774), SA=50	high
+cal	7078c	c_htr_rear_mon_exh_hi	P0036 rear heater exh temp max (0ca8f0), SA=12800	high
+cal	7078e	c_htr_front_mon_exh_hi	P0030 front heater exh temp max (0ca774), SA=12800	high
+cal	70790	c_o2h_front_exh_max	P0135 front heater open-ckt inhibit exh temp (0da954), SA=6400	high
+cal	70792	c_htr_rear_mon_exh_lo	P0036 rear heater exh temp min (0ca8f0), SA=9440	high
+cal	70794	c_htr_front_mon_exh_lo	P0030 front heater exh temp min (0ca774), SA=8800	high
+cal	707ac	c_o2h_rear_cat_max	P0141 rear heater open-ckt inhibit cat temp (0dace2), SA=36672	high
+cal	707ce	c_evap_phase3_len	evap phase 3 purge-pause duration for LTFT learn (0ac34a), SA=350	high
+cal	70818	c_fuel_lvl_hi_thr	P0460 analog fuel level high ADC threshold (0db852), SA=292	high
+cal	7081a	c_fuel_lvl_lo_thr	P0460 analog fuel level low ADC threshold (0db852), SA=51	high
+cal	7081c	c_swirl_adc_thr	P2015 swirl flap feedback ADC threshold (0da954), SA=20	high
+cal	70846	c_cat_mon_dv_min	cat monitor min rear O2 deviation (0c9af0), SA=61 (298 mV)	high
+cal	70848	c_cat_mon_vdiff_max	cat monitor max rear O2 mean jump (0c9af0), SA=33 (161 mV)	high
+cal	7084a	c_cat_mon_v_hi	cat monitor max rear O2 mean (0c9af0), SA=184 (898 mV)	high
+cal	7084c	c_cat_mon_v_lo	cat monitor min rear O2 mean (0c9af0), SA=2 (10 mV)	high
+cal	70852	c_o2_up_swing_min	front O2 swing min amplitude (0c3652), SA=79, WA=82	high
+cal	70854	c_o2_dn_mid_lo	rear O2 mid-stuck lower bound (0c378c), SA=80 (391 mV)	high
+cal	70858	c_o2_dn_mid_hi	rear O2 mid-stuck upper bound (0c378c), SA=96 (469 mV)	high
+cal	70866	c_o2_dn_hi_thr	rear O2 stuck-high threshold (0c378c), SA=410 (2.00 V)	high
+cal	70868	c_o2_dn_lo_thr	rear O2 stuck-low threshold (0c378c), SA=4 (20 mV)	high
+cal	7086a	c_o2_dn_fc_max	rear O2 max voltage during FC lean check (0c386a), SA=61 (298 mV)	high
+cal	70870	c_o2_up_init_max	front O2 initial envelope max (0d8ab6/0c3652), SA=41 (200 mV)	high
+cal	70872	c_o2_up_init_min	front O2 initial envelope min (0d8ab6/0c3652), SA=143 (698 mV)	high
+cal	7087e	c_o2_up_mid_lo	front O2 mid-stuck lower bound (0c3510), SA=80 (391 mV)	high
+cal	70880	c_o2_up_mid_hi	front O2 mid-stuck upper bound (0c3510), SA=96 (469 mV)	high
+cal	70882	c_o2_up_hi_thr	front O2 stuck-high / P0170 sym1 max voltage (0c3510/0c36f8), SA=410 (2.00 V)	high
+cal	70884	c_o2_up_lo_thr	front O2 stuck-low / P0170 sym2 min voltage (0c3510/0c36f8), SA=4 (20 mV)	high
+cal	70886	c_o2_up_fc_max	front O2 max voltage during FC lean check (0c35e6), SA=61 (298 mV)	high
+cal	7091c	c_evap_start_trim_min	min start STFT 0xD062 for canister-load probe (0ac448), SA=-6554 (-10%)	high
+cal	7091e	c_evap_dev_hi_dead	positive STFT dev deadband for canister load (0abc5e), SA=1966 (3.0%), WA=1311	high
+cal	70920	c_evap_dev_lo_dead	negative STFT dev deadband for canister load (0abc5e), SA=0	high
+cal	70922	c_evap_purge_jump_cap	max purge-onset STFT feedforward jump 0xD024 (0abc5e), SA=3277 (5.0%), WA=2621	high
+cal	70928	c_lam_trim_hi	lam_trim_mon (P0169, disabled) lean limit on (STFT+LTFT)/2 (0c9eb0), SA=5897 (+9.0% avg = +18% sum)	high
+cal	7092a	c_lam_trim_lo	lam_trim_mon (P0169, disabled) rich limit on (STFT+LTFT)/2 (0c9eb0), SA=-6554 (-10.0% avg = -20% sum)	high
+cal	70948	c_evap_dp_min	min p_amb-p_man vacuum to purge (0ac448), SA=362 (3.0 kPa)	high
+cal	7094a	c_evap_dp_min_s1	min p_amb-p_man vacuum in evap state 1 (0ac448), SA=482 (4.0 kPa)	high
+cal	7094c	c_evap_dp_min_probe	min p_amb-p_man vacuum for load probe (0ac448/0ac172), SA=482 (4.0 kPa)	high
+cal	70966	c_evap_stft_min	min STFT allowing evap purge (0ac448), SA=-13107 (-20.0%)	high
+cal	7198c	m_evap_start_delay	purge start delay vs start ECT (0ac2bc, 100 ms): 60 s <20 C, 30 s >=20 C	high
+cal	71b2c	m_evap_start_trim_max	max start STFT 0xD062 vs IAT for load probe (0ac448, +0x8000 bias)	high
+cal	71b38	m_lam_mon_o2_amp_max	O2 amplitude threshold for lam_mon_steady_check (0c9966)	high
+cal	71b40	m_o2h_rear_pi_step	B1S2 rear heater PI integral step vs res error (0c407a)	high
+cal	71d74	m_cat_osc_lean_ref	front O2 inactivity lean ref 6x6 u16 (0ca42e)	high
+cal	71dbc	m_cat_osc_rich_ref	front O2 inactivity rich ref 6x6 u16 (0ca42e)	high
+cal	71e24	m_cat_amb_temp_ofs	exhaust temp model ambient offset vs ambient temp (0ced34)	high
+cal	71ed2	m_evap_stft_max_iat	max STFT vs IAT allowing evap purge (0ac448, +0x8000 bias), all 13107 (+20%)	high
+cal	7310e	m_lam_trim_inh_dec	step decrement of 0xCAF8 vs peak oil temp (0ca096)	high
+cal	73112	m_lam_trim_inh_inc	step increment of 0xCAF8 vs start ECT (0ca036)	high
+cal	73116	m_lam_heater_delay	O2 heater ready delay 0xCBF9 vs start ECT (0d8b38)	high
+cal	733c9	m_o2h_front_init_idx	B1S1 front heater init temp index 6x6 u8 (0c4336)	high
+cal	738dd	m_o2h_front_init_volt	B1S1 front heater init voltage 6 u8 (0c4336)	high
+cal	78780	m_evap_valve_duty_map	evap valve duty 12x16 u16 (flow x dp, 0ac728)	high
+cal	78900	m_evap_valve_ubatt_corr	evap valve duty ubatt offset 8 u16 (-0x4000 bias, 0ac728)	high
+cal	7c86c	m_evap_flow_rate_dn	evap purge flow ramp-down rate vs air flow (0b2e60)	high
+cal	7c878	m_evap_flow_rate_up	evap purge flow ramp-up rate vs air flow (0b2e60)	high
+cal	7ca88	m_evap_valve_max_flow	evap valve sonic/max flow vs dp (0ac728)	high
+cal	7d228	m_evap_trans_alpha_rpm	evap transport model PT1 alpha vs rpm (0ac880)	high
+cal	7d234	m_evap_ratio_rate_dn	evap purge ratio ramp-down rate vs air flow (0abc5e)	high
+cal	7d240	m_evap_ratio_rate_can	evap state-3 ramp gain vs canister load (0abc5e)	high
+cal	7d24c	m_evap_ratio_rate_up	evap purge ratio ramp-up rate vs air flow (0abc5e)	high
+cal	7d2d8	m_evap_trans_tau_air	evap transport delay/tau vs air flow (0aba92/0ac076/0ac880)	high
+cal	7d2e4	m_evap_trans_tau_rpm	evap transport tau vs rpm (0ac880)	high
+cal	70135	c_o2_dn_ri_win_rate_rise	u8 SA=51 (51/256 per pass): rear O2 Ri outlier-band expansion rate when Ri>=prev_Ri (cooling), 0d7cd6 @0d807c	high
+cal	70136	c_o2_up_ri_win_rate_rise	u8 SA=51 (51/256 per pass): front O2 Ri outlier-band expansion rate when Ri>=prev_Ri (cooling), 0d8298 @0d862a	high
+cal	70137	c_o2_dn_ri_win_rate_fall	u8 SA=51 (51/256 per pass): rear O2 Ri outlier-band expansion rate when Ri<prev_Ri (heating), 0d7cd6 @0d8082	high
+cal	70138	c_o2_up_ri_win_rate_fall	u8 SA=51 (51/256 per pass): front O2 Ri outlier-band expansion rate when Ri<prev_Ri (heating), 0d8298 @0d8630	high
+cal	70157	c_o2h_front_ramp_dn	u8 SA=1 (1 LSB/s ubatt): B1S1 front heater state-3 effective-voltage ramp-down step, 0c441c @0c4554	high
+cal	70180	c_o2_dn_ri_slope_pk_k	u8 SA=178 (178/256=0.695): factor on rear O2 peak neg gradient +0xA8 flooring min slope +0xD4, 0d7cd6 @0d7e54	high
+cal	70181	c_o2_up_ri_slope_pk_k	u8 SA=178 (178/256=0.695): factor on front O2 peak neg gradient +0x7E flooring min slope +0xFA, 0d8298 @0d8402	high
+cal	70183	c_o2_dn_ri_band_lo_pct	u8 SA=56 ((255-56)/256=0.777, -22.3%): rear O2 Ri outlier filter lower resistance band, 0d7cd6 @0d800a	high
+cal	70184	c_o2_up_ri_band_lo_pct	u8 SA=56 ((255-56)/256=0.777, -22.3%): front O2 Ri outlier filter lower resistance band, 0d8298 @0d85b8	high
+cal	70185	c_o2_dn_ri_band_hi_pct	u8 SA=38 (((38+255)>>1)/128=1.141, +14.1%): rear O2 Ri outlier filter upper resistance band, 0d7cd6 @0d8038	high
+cal	70186	c_o2_up_ri_band_hi_pct	u8 SA=38 (((38+255)>>1)/128=1.141, +14.1%): front O2 Ri outlier filter upper resistance band, 0d8298 @0d85e6	high
+cal	7018f	c_o2_dn_ri_amp_k	u8 SA=160 (160/128=1.250): multiplier on rear O2 envelope amplitude (+0xA0-+0xA2) for slope bounds, 0d7cd6 @0d7e10	high
+cal	70190	c_o2_up_ri_amp_k	u8 SA=160 (160/128=1.250): multiplier on front O2 envelope amplitude (+0x72-+0x74) for slope bounds, 0d8298 @0d83be	high
+cal	701da	c_o2h_front_ramp_up	u8 SA=5 (5 LSB/s ubatt): B1S1 front heater state-1 warmup effective-voltage ramp-up step, 0c441c @0c450e	high
+cal	702e0	c_o2_dn_ri_settle_ms	u8 SA=20 (20 ms): rear O2 post-pulse ADC freeze/recovery time loaded into 0xCD1B (0d7c02/0d7cd6 @0d7f5c), 1 ms ISR 0a1ce2	high
+cal	702e1	c_o2_up_ri_settle_ms	u8 SA=20 (20 ms): front O2 post-pulse ADC freeze/recovery time loaded into 0xCD1F (0d81c4/0d8298 @0d850a), 1 ms ISR 0a1ac8	high
+cal	702e2	c_o2_dn_ri_pulse_ms	u8 SA=4 (4 ms): rear O2 Ri test-load pulse width loaded into 0xCD1A (0d7c02/0d7cd6 @0d7f54), 1 ms ISR 0a1ca8	high
+cal	702e3	c_o2_up_ri_pulse_ms	u8 SA=4 (4 ms): front O2 Ri test-load pulse width loaded into 0xCD1E (0d81c4/0d8298 @0d8502), 1 ms ISR 0a1ac8	high
+cal	703d2	c_lam_mon_thr_jitter_dec	u8 SA=0: decay step subtracted from throttle-delta integrator +0x174 every 0x703D5 passes, 0c9966 @0c9a76	high
+cal	703d5	c_lam_mon_thr_jitter_div	u8 SA=0: pass divider before subtracting 0x703D2 from throttle-delta integrator +0x174, 0c9966 @0c9a68	high
+cal	703e7	c_o2h_front_slew	u8 SA=2 (2 LSB/s ubatt): B1S1 front heater state-4 map-tracking max effective-voltage slew step, 0c441c @0c459e/b2/c4	high
+cal	703e8	c_o2h_front_v_clamp	u8 SA=132 (~14.1 V): B1S1 front heater high-voltage clamp ceiling held for 0x7031D=3 s, 0c441c @0c45f6/0c4602/0c463c	high
+cal	703e9	c_o2h_front_v_max	u8 SA=147 (~15.8 V): B1S1 front heater state-1 max warmup effective voltage (min with v_ubatt), 0c441c @0c451a/24	high
+cal	703ea	c_o2h_front_v_ov	u8 SA=46 (~4.9 V): B1S1 front heater state-5 overvoltage fallback effective voltage, 0c441c @0c44fc	high
+cal	703eb	c_o2h_front_v_hi_thr	u8 SA=147 (~15.8 V): B1S1 front heater threshold triggering high-voltage clamp debounce 0x7031E, 0c441c @0c4618	high
+cal	703ec	c_o2h_front_v_dew	u8 SA=78 (~8.4 V): B1S1 front heater state-2 dew-point protection effective voltage, 0c441c @0c4542	high
+cal	7049e	c_o2_dn_ri_filt_bypass	u8 SA=0: rear O2 Ri outlier-filter bypass flag (0=filter enabled, !=0=accept raw +0xCC directly), 0d7cd6 @0d7fda	high
+cal	7049f	c_o2_up_ri_filt_bypass	u8 SA=0: front O2 Ri outlier-filter bypass flag (0=filter enabled, !=0=accept raw +0xF2 directly), 0d8298 @0d8588	high
+cal	7052e	c_evap_can_load_init	u16 SA=6554 (33.3% of max 19661): initial canister fuel load loaded into 0xD02A/0xD03E on evap_ctrl_reset, 0ac250 @0ac26c	high
+cal	70550	c_o2_dn_ri_cyc_min	u16 SA=4: min switch-period word +0x70 to use rear slope/ripple maps 0x75D10/18 vs defaults (4/16), 0d7cd6 @0d7dba	high
+cal	70552	c_o2_up_ri_cyc_min	u16 SA=3: min switch-period word +0x70 to use front slope/ripple maps 0x75D20/28 vs defaults (4/16), 0d8298 @0d8368	high
+cal	705fa	c_lam_mon_load_pt1	u16 SA=524 (0.0080): PT1 coeff filtering v_air_charge_pred into 0xE37C for steady check, 0c9966 @0c99ec	high
+cal	70608	c_lam_mon_load_diff_max	u16 SA=1887: max |v_air_charge_pred - 0xE37C| to hold 0xFD62.2 steady flag, 0c9966 @0c9a24	high
+cal	7060e	c_lam_mon_air_sum_min	u16 SA=720: min steady integrated air mass +0x170 before enabling 0xFDBA.12, 0c9966 @0c9a44	high
+cal	70626	c_htr_rear_mon_air_max	u16 SA=12800: max v_air_flow_ref (0xD6E4) enabling P0036 rear heater monitor, 0ca8f0 @0ca9c8	high
+cal	70628	c_htr_front_mon_air_max	u16 SA=12800: max v_air_flow_ref (0xD6E4) enabling P0030 front heater monitor, 0ca774 @0ca850	high
+cal	7062a	c_htr_rear_mon_air_min	u16 SA=960: min v_air_flow_ref (0xD6E4) enabling P0036 rear heater monitor, 0ca8f0 @0ca9c0	high
+cal	7062c	c_htr_front_mon_air_min	u16 SA=960: min v_air_flow_ref (0xD6E4) enabling P0030 front heater monitor, 0ca774 @0ca848	high
+cal	7062e	c_o2_dn_ri_air_max	u16 SA=12800: max v_air_flow_ref (0xD6E4) enabling rear O2 Ri test, 0d7cd6 @0d7d16	high
+cal	70630	c_o2_up_ri_air_max	u16 SA=16000: max v_air_flow_ref (0xD6E4) enabling front O2 Ri test, 0d8298 @0d82de	high
+cal	70668	c_lam_mon_rpm_pt1	u16 SA=524 (0.0080): PT1 coeff filtering v_rpm into 0xE37A for steady check, 0c9966 @0c99d8	high
+cal	7067a	c_lam_mon_rpm_diff_max	u16 SA=60 (60 rpm): max |v_rpm - 0xE37A| to set 0xFD62.2 steady flag, 0c9966 @0c9a04	high
+cal	706ba	c_o2_dn_mid_ri_min	u16 SA=60000: min rear O2 Ri (+0xCA=0xF52A) confirming open/cold sensor for P0136 sym 3 mid-stuck, 0c378c @0c3812	high
+cal	706c8	c_o2_up_rdy_ri_max	u16 SA=0: front O2 Ri (+0xF0=0xF550) readiness threshold (unsigned <0 always false = Ri gate disabled), 0d8dc8 @0d8e64	high
+cal	706de	c_lam_mon_amp_upd_cnt	u16 SA=12: min +0x122 sample count to refresh +0x16E O2 amplitude limit from 0x71B38, 0c9966 @0c9982	high
+cal	706fa	c_o2_dn_ri_cooldown	u16 SA=100 (1.00 s at 10 ms): rear O2 Ri test cooldown reloaded into +0xE4 (0d7c02 @0d7c1a, 0d7cd6 @0d7f40/0d8186)	high
+cal	706fc	c_o2_up_ri_cooldown	u16 SA=100 (1.00 s at 10 ms): front O2 Ri test cooldown reloaded into +0x10A (0d81c4 @0d81dc, 0d8298 @0d84ee/0d8734)	high
+cal	7071c	c_o2_dn_fc_settle_tmr	u16 SA=200 (2.00 s at 10 ms): post-FC settling timer loaded into +0xAC gating rear O2 envelope +0x96.2, 0d882a @0d8a90	high
+cal	70742	c_o2_ready_tmr_init	u16 SA=600 (60.0 s at 100 ms): startup timeout in 0xE734 forcing 0xFD7E.7=1, 0d8b38 @0d8b5c / 0d8dc8 @0d8dd0	high
+cal	7077e	c_evap_s6_abort_cnt	u16 SA=40: state-6 abort pass limit on 0xD03C while setting 0xFD26.5 and ramping 0xD026 down, 0abc5e @0ac026	high
+cal	707a8	c_o2_dn_mid_cattemp_min	u16 SA=40512 (600.0 C on v_cat_temp_scaled 0xE45C): cat temp override for P0136 mid-stuck when P0141 active, 0c378c @0c3824	high
+cal	707aa	c_o2_dn_fc_cattemp_min	u16 SA=50752 (760.0 C on v_cat_temp_scaled 0xE45C): cat temp override for P0136 FC diag (0c386a @0c38a8) & rear O2 valid (0d87f6 @0d8812)	high
+cal	707b2	c_o2_dn_ri_cattemp_min	u16 SA=6400 (~67.0 C on v_cat_temp_scaled 0xE45C): min cat temp for rear Ri test when P0141 (0xFDAC.1) active, 0d7cd6 @0d7d3a	high
+cal	707b4	c_o2_up_ri_exhtemp_min	u16 SA=6400 (400.0 C on v_exh_temp 0xE458): min exh temp for front Ri test when P0135 (0xFDAA.14) active, 0d8298 @0d82ee	high
+cal	707b6	c_o2_up_diag_exhtemp_min	u16 SA=10400 (650.0 C on v_exh_temp 0xE458): min exh temp for front O2 ready/range/FC/swing when P0135 active, 0c3510/e6/652/0d8dc8	high
+cal	707dc	c_lam_mon_jitter_exit	u16 SA=0: throttle-jitter (+0x174 from 0xC1F5) exit threshold (0x707DE>=0x707DC disables gate), 0c9966 @0c9a86/0c9aa0	high
+cal	707de	c_lam_mon_jitter_enter	u16 SA=0: throttle-jitter (+0x174 from 0xC1F5) enter threshold (0>=0 forces 0xFDBA.12=1), 0c9966 @0c9a82/0c9a94	high
+cal	70804	c_cat_heat_retard_ramp_up	u16 SA=16 (0.50 Nm/pass, WA=64=2.00 Nm/pass): spark-retard torque 0xE61E ramp-up step in cat_heat_torque_reserve, 0d2ae2 @0d2baa	high
+cal	70806	c_cat_heat_retard_ramp_dn	u16 SA=16 (0.50 Nm/pass): reserve 0xE61C & retard 0xE61E ramp-down decay step when 0xFDC4.0 clears, 0d2ae2 @0d2be8	high
+cal	7083c	c_o2_up_rdy_v_lo_flt	u16 SA=21 (103 mV): front O2 ready low-voltage threshold on fault/retry path (exh>650 C), 0d8dc8 @0d8e32	high
+cal	7083e	c_o2_up_rdy_v_lo	u16 SA=41 (200 mV, WA=52=254 mV): front O2 ready low-voltage threshold (normal path), 0d8dc8 @0d8e52	high
+cal	70842	c_o2_up_rdy_v_hi_flt	u16 SA=154 (752 mV): front O2 ready high-voltage threshold on fault/retry path (exh>650 C), 0d8dc8 @0d8e2a	high
+cal	70844	c_o2_up_rdy_v_hi	u16 SA=164 (801 mV, WA=143=698 mV): front O2 ready high-voltage threshold (normal path), 0d8dc8 @0d8e5a	high
+cal	70856	c_o2_dn_valid_v_lo	u16 SA=52 (254 mV): rear O2 low-voltage threshold setting valid bit 0xF4F6.0, 0d87f6 @0d8802	high
+cal	7085a	c_o2_dn_valid_v_hi	u16 SA=143 (698 mV): rear O2 high-voltage threshold setting valid bit 0xF4F6.0, 0d87f6 @0d8808	high
+cal	7085c	c_o2_dn_env_pt1_fast	u16 SA=1311 (0.0200): rear O2 adaptive envelope PT1 fast-attack coeff outside band, 0d882a @0d896e/0d899a	high
+cal	7085e	c_o2_dn_env_pt1_slow	u16 SA=131 (0.0020): rear O2 adaptive envelope PT1 slow-decay coeff inside band, 0d882a @0d8974/0d89b6	high
+cal	70860	c_o2_dn_init_min	u16 SA=20 (98 mV): rear O2 adaptive envelope initial low voltage (0xF4FC, <<6 in 0xF500), 0d877c @0d8784	high
+cal	70862	c_o2_dn_init_max	u16 SA=164 (801 mV): rear O2 adaptive envelope initial high voltage (0xF4FE, <<6 in 0xF502), 0d877c @0d878e	high
+cal	7086e	c_o2_sw_mono_hyst	u16 SA=41 (200 mV): allowed noise reversal while timing front O2 switch edge in lam_o2_switch_diag, 0ca0c8 @0ca19a/0ca24c	high
+cal	70874	c_o2_dn_ri_v_lo_tol	u16 SA=2621 (200 mV = 41.0 ADC<<6): lower V margin below lean envelope +0xA2 for rear Ri quiet window, 0d7cd6 @0d7e94	high
+cal	70876	c_o2_up_ri_v_lo_tol	u16 SA=1966 (150 mV = 30.7 ADC<<6): lower V margin below lean envelope +0x74 for front Ri quiet window, 0d8298 @0d8442	high
+cal	70878	c_o2_dn_ri_v_hi_tol	u16 SA=2621 (200 mV = 41.0 ADC<<6): upper V margin above lean envelope +0xA2 for rear Ri quiet window, 0d7cd6 @0d7e80	high
+cal	7087a	c_o2_up_ri_v_hi_tol	u16 SA=1966 (150 mV = 30.7 ADC<<6): upper V margin above lean envelope +0x74 for front Ri quiet window, 0d8298 @0d842e	high
+cal	70dcb	ax_o2_ri_period	axis 8 u8 [10,20,30,40,60,80,120,150]: O2 period axis (+0xC6/+0x6E) for Ri slope/ripple maps 0x75D10..28, 0d7cd6 @0d7dc2 / 0d8298	high
+cal	713d2	ax_o2_dn_ri_temp_filt	axis 8 u16 [80,220,1230,3610,33910,65535..]: rear O2 Ri axis for ceramic-temp map 0x7E45C, 0d7cd6 @0d7fe2	high
+cal	713e4	ax_o2_up_ri_temp_filt	axis 8 u16 [40,80,220,1230,3610,33910,65535..]: front O2 Ri axis for ceramic-temp map 0x7E46C, 0d8298	high
+cal	75d10	m_o2_dn_ri_ripple_mul	map1d 8 u8 [192,96,64,48,32,24,16,14] (A @70dcb): rear O2 Ri ripple-limit multiplier -> +0xC4, 0d7cd6 @0d7de2	high
+cal	75d18	m_o2_dn_ri_slope_mul	map1d 8 u8 [136,64,40,28,16,10,4,3] (A @70dcb): rear O2 Ri lower-slope multiplier -> +0xC5, 0d7cd6 @0d7dd2	high
+cal	75d20	m_o2_up_ri_ripple_mul	map1d 8 u8 [192,96,64,48,32,24,16,14] (A @70dcb): front O2 Ri ripple-limit multiplier -> +0xEC, 0d8298	high
+cal	75d28	m_o2_up_ri_slope_mul	map1d 8 u8 [136,64,40,28,16,10,4,3] (A @70dcb): front O2 Ri lower-slope multiplier -> +0xED, 0d8298	high
+cal	7e45c	m_o2_dn_ri_to_temp16	map1d 8 u16 [12176..4752 = 761..297 C in 1/16 C] (A @713d2): rear O2 Ri -> ceramic temp for outlier filter, 0d7cd6 @0d7ff2	high
+cal	7e46c	m_o2_up_ri_to_temp16	map1d 8 u16 [14400..4752 = 900..297 C in 1/16 C] (A @713e4): front O2 Ri -> ceramic temp for outlier filter, 0d8298	high
+map	927b6	m_o2_dn_ri_to_htr_diag	desc (data 0x7D1E8, x 0x713B0, 16 u16): rear O2 Ri (+0xCA) -> +0xE6 (0xF546) checked vs 2304..32000 by P0036 (0ca8f0), 0d7cd6 @0d8162	high
+cal	7d1e8	m_o2_dn_ri_to_htr_diag_data	16 u16 [4915..2048] data for desc 0x927B6 (falls below P0036 floor 2304 when Ri > ~52 kOhm), 0d7cd6 @0d8162	high
+cal	713b0	ax_o2_dn_ri_to_htr_diag	axis 16 u16 [0,80,220,1230,3610,5000..65000]: rear O2 Ri axis for desc 0x927B6, 0d7cd6 @0d8162	high
+map	927be	m_o2_up_ri_to_htr_diag	desc (data 0x7D208, x 0x713F6, 16 u16): front O2 Ri (+0xF0) -> +0x10C (0xF56C) checked vs 2304..32000 by P0030 (0ca774), 0d8298 @0d8710	high
+cal	7d208	m_o2_up_ri_to_htr_diag_data	16 u16 [4915..2048] data for desc 0x927BE (falls below P0030 floor 2304 when Ri > ~52 kOhm), 0d8298 @0d8710	high
+cal	713f6	ax_o2_up_ri_to_htr_diag	axis 16 u16 [0,80,220,1230,3610,5000..65000]: front O2 Ri axis for desc 0x927BE, 0d8298 @0d8710	high
