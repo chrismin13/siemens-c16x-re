@@ -10,12 +10,15 @@ Reverse-engineering monorepo for **Siemens VDO Infineon C166/C167** automotive e
 | Path | Purpose |
 |---|---|
 | [`common/ghidra_scripts/`](common/ghidra_scripts/) | Shared headless Ghidra Java scripts for C166/C167 analysis (`ApplySymbols`, `DumpAll`, `Inventory`, `Dec`, `Dis`, `Callers`, `RefsTo`, `Grep`, `Stats`) |
+| [`common/opcom.py`](common/opcom.py) | Symlink to [`../opcom-linux`](../opcom-linux/) standalone Linux OP-COM USB V2 transport (`pip install -e ../opcom-linux` also supported) |
 | [`common/platform/README.md`](common/platform/README.md) | Shared Siemens VDO C16x hardware, bootloader marker, CRC-16, and driver-ASIC notes |
 | [`simtec75/re/`](simtec75/re/README.md) | Complete Simtec 75 reverse-engineering workspace (`SUMMARY.md`, `notes/`, `symbols/`, `decomp/`, `cal_map.tsv`, `functions.tsv`) |
 | [`simtec75/sps/`](simtec75/sps/) | Stock factory GM GlobalTIS Simtec 75 binaries (`O758301C.BIN`, `O758101C.BIN`, 10 `.dr` calibrations) |
 | [`simtec75/forum_z18_o7581/`](simtec75/forum_z18_o7581/README.md) | Public NefMoto full 512 KB Z18XER (`O7581`) dump supplying the 64 KB boot / flash kernel |
 | [`simtec75/mappack/`](simtec75/mappack/) | Generated Simtec 75 `O7583` map pack (`simtec75_O7583.json`, `simtec75_O7583.xdf`) |
-| [`simtec75/tools/`](simtec75/tools/) | Standalone Simtec 75 Python tools: `simtec_cks.py` (CRC-16 + Level-2 sum), `simtec_seedkey.py` (`$27` variant `0x0A`), `simtec_maps.py`, `simtec_immo.py`, `dpid_decode.py`, `sps_utl.py` |
+| [`simtec75/custom/`](simtec75/custom/README.md) | Road-tested `Z16XER` (`SA58300A`) driveability calibrations (`v1`–`v10` for 96 °C thermostat + **`v10_stock_tstat`** for factory 105 °C thermostat), deterministic builder (`build.py`), diffs, and charts |
+| [`simtec75/tools/`](simtec75/tools/) | Complete Simtec 75 reading, logging, and flashing toolchain: `simtec_flash` (OBD flasher + bootloader simulator), `ecu_log.py`, `simtec_cks.py`, `simtec_seedkey.py`, `simtec_maps.py`, `simtec_immo.py`, `dpid_decode.py`, `sps_utl.py`, `simtec_vis.py`, `keep_awake.py` |
+| [`simtec75/docs/`](simtec75/docs/FLASHING.md) | Simtec 75 reading/logging/flashing guide ([`FLASHING.md`](simtec75/docs/FLASHING.md)) and bench wiring/BSL guide ([`BENCH.md`](simtec75/docs/BENCH.md)) |
 | [`sim29/`](sim29/README.md) | Ford 1.6 Ti-VCT SIM29 factory dumps (`dumps/`, `.PHF` decoder) and RE workspace (`re/`) |
 | [`compare/`](compare/README.md) | Cross-ECU code & calibration comparisons (`Simtec 75` vs `SIM29`) |
 

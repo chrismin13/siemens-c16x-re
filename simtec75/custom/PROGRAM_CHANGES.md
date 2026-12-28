@@ -1,0 +1,59 @@
+# Program-change ideas (living document)
+
+> **Track rule:** Calibration-only files (`SA58300A_custom_v*.dr`) always run standalone on the stock `O758301C` program. Any custom program build (`p2`, future `p3`) keeps its **own independent companion calibration file** (with feature switch bytes in unused space `0x77CB0…`, blank = stock behavior), so either track can be flashed and rolled back independently.
+>
+> **Current state (2026-12-26):** Calibration-only **`v8`** is on the car (53-minute check drive `2026-12-26_0102_v8` reviewed), and **`v9`** (`b575e799`) is built and simulated as the next calibration-only flash. **`p2`** is still built and simulated on top of `v5` (see [../program/README.md](../program/README.md)), **never flashed**. Once `v9` is driven and refined, we will rebase the custom program on the settled calibration and add whichever ideas below still matter on the car.
+
+Things calibration (`SA58300A.dr`) cannot do cleanly because the logic lives in code (`O758301C.BIN`).
+
+---
+
+## 1. Already built & simulated in `p2` (unflashed; to rebase on `v9`+)
+
+| # | Feature | Complaint / Goal | Where | Status & notes |
+|---|---|---|---|---|
+| 1 | **Idle control under a light pedal (`idle_support`)** | E5, E6, E9, light-touch rev drop | `0ce7da`, `0ce782` (adds via `E4D6`, never idle P/D!) | **Built in `p2`.** Keeps idle support alive when touching 1–5% pedal without tripping Level 2 (L2 faults on idle P/D while idle CL is off, but allows `E4D6` up to 50 Nm over estimate). |
+| 2 | **Air lead (`al_up`)** | E1, E4, intake-fill lag & `v8` light-from-cut pause | `0x77CB0`… | **Built in `p2`.** Opens throttle slightly further briefly on rising air demand so torque follows in ~130 ms instead of ~250 ms; zero effect in steady cruise or idle. `v8`'s drive confirmed the ~500 ms two-stage plateau on light tip-ins out of fuel cut is physical intake-manifold vacuum fill—this is the exact fix for it. |
+| 3 | **One-touch starter with clutch-in check (`clutch_start`)** | M4 (safe one-touch start) | `0ce35e`, `0ce4ae`, `0ce43a` | **Built in `p2`.** One-touch cranking stays stock in calibration-only `v8`/`v9` because stock program has no clutch check; here, flicking the key cranks only with clutch pressed, with a 3 s key-hold manual override and automatic immediate key-hold bypass if `P0704` is stored. |
+| 4 | **Cruise: hold to jump in 10 km/h steps (`cruise_snap`)** | Cruise usability | `0b4bac`, `0b44de`, `0b4520` | **Built in `p2`.** Clicks stay 2 km/h; holding jumps to the next multiple of 10 km/h once per second (cal-only `v8`/`v9` use 10 km/h per click as a stopgap). Works in true ECU/GPS speed (scaled from stored `v_tyre_circ_cm` `0xC8B3`), not the cluster needle's +4–5 km/h over-read. |
+| 5 | **Overheat chime & flashing lamp (`heat_and_log`)** | T2 (early overheat warning) | `0b0080`, `0b0798`, `0b087e` | **Built in `p2`.** Chimes via CIM (`0x279`) and flashes engine lamp at 109.5 °C. *(Note: the cluster's red coolant lamp was already lowered to 107/104 °C via IPC config on 2026-12-24 — see [APPLIED_MODIFICATIONS.md §11](../../../docs/APPLIED_MODIFICATIONS.md).)* |
+| 6 | **Torque before radiator fan (`fan_lead`)** | E19 (fan-start idle dip) | `0b65a8`, `0b6744`, `0b674e` | **Built in `p2`.** Delays rising fan relay by 0.3 s after ECU adds fan torque (small gain: dip 66 → 55 rpm; combine with `v8`/`v9`'s fast `XA` alternator filter). |
+| 7 | **Fuel pump prime on every ignition-on** | M3 | `0dfc92` | **Built in `p2`.** Runs 3 s prime even when ECU stayed awake in after-run (note: masks check-valve pressure bleed rather than fixing it). |
+| 8 | **Fast 100 Hz RAM logging (`0x7F0` / `0x7F1`)** | Diagnostics | `0b0080`… | **Built in `p2`.** Broadcasts 8 even-aligned RAM words every 10 ms without polling (check bus IDs before enabling). |
+
+---
+
+## 2. New ideas from the `v7`–`v9` research rounds (evaluate after `v9` drive)
+
+| # | Idea | Why calibration alone hits a wall | Where | Priority |
+|---|---|---|---|---|
+| 9 | **Prevent idle-`I` stacking on first pedal touch** | In `1725_v2` (18:08:45), creeping at 760 rpm wound idle integrator `I` (`D3B8`) up to `+13.5 Nm`; touching just `3.5%` pedal added pedal demand *on top* of `I`, jumping `req` from `+13.8` to `+34.0 Nm` in 0.15 s. In code, taking `max(idle_floor, pedal_req)` or smoothly fading `I` out instead of stacking eliminates that sudden "first step" surge. | `0d0a98`, `0d0bde` | **High** (re-check on `v9`) |
+| 10 | **S-curve / jerk-limited shaping across zero torque** | Calibration `0d1538` only provides piecewise-linear ramp rates across `Z1/Z2/Z3` (`v8`/`v9` narrow `Z2` to `−5..+5 Nm`), leaving a sharp slope corner when entering/leaving `Z2` and when starting a very light press. A true smooth S-curve (jerk cap) across `−8..+8 Nm` would make crossing zero torque virtually invisible even on very light throttle. | `0d1538` | **High** (re-check after `p2` air lead) |
+| 11 | **Smooth pedal fuel-cut exit via brief spark hand-over** | Coast-down return-to-idle stutter is already solved in `v9` by reverting `m_fc_reentry_steps` to stock 1-step `7/8`. On pedal exit from fuel cut (`mode 3`), skipping injections chops violently (`+1747 Nm/s` in C166 sim), while firing all 4 cylinders at once creates a step unless `Z1` slows it down. Briefly holding spark slightly retarded across the first ~100–150 ms of fuel restoration (blending smoothly into `E58A`) would erase any pedal-exit kick without adding lag. | `0d1ed4`, `0d0d0a`, `0bb0dc` | **Medium** (check `v9`'s crisper `Z1/Z2` + `0.60 s` delay first) |
+| 12 | **Finer pedal resolution in the first 5% of travel** | `0d0814` quantizes `v_pedal_pos` to 8-bit integers (`0.39%` steps), so `0 → 1 count` is a discrete jump. Reading 10-bit ADC (`0xE43E`) or sub-count interpolation across `0–5%` would allow continuous feathering right above engine braking. | `0cddb0`, `0d0814` | **Low–Medium** (`v8`/`v9` already lowered 1-count demand to `0.9–1.1%`) |
+
+---
+
+## 3. Open / needs data before deciding
+
+- **Wheel-speed-based driveline shake damping:** Standard ECU anti-jerk (`0d23ee`) only sees engine RPM and can only retard spark (never advance past base spark), which our C166 `DriveLoop` test confirmed barely affects low-speed 2nd-gear ringing (`0.55` vs `0.54 m/s²`). Measuring wheel-vs-engine speed twist directly from ABS CAN (`0x140`/`0x280`/`0x290`/`0x383`) is theoretically cleaner, **but** needs one short `--wheels` recording first to check frame rate and resolution (<0.1 km/h at ≥50 Hz).
+- **Anti-jerk while idle control is on (`0d2758`):** Hard-coded off whenever `FD4E.2` is set. Low priority because idle D (`0xD3B6`) already acts on spark and anti-jerk has the same retard-only authority limit.
+- **Clutch switch immediate gear-0 (`0x7048C`):** Needs care because the clutch switch trips near the top of pedal travel (resting a foot on the pedal would drop gear to 0 prematurely, see `v6` findings).
+
+---
+
+## 4. Rejected / Do not build
+
+- **Anything that adds extra A/C compressor cycles:** Rejected by owner (clutch wear + already marginal cooling).
+- **Separate persistent fuel trims for LPG:** Requires modifying adaptation flash layout (`nvm_store_all`, `0df7d4`) next to immobilizer & odometer data; petrol barely runs warm enough to learn anyway. Fix the intake air leak first, and only revisit if warm petrol vs LPG STFT gap exceeds ~5% afterwards.
+- **Reducing VVT exhaust EGR (`0x7560D`) or warm transient spark retard (`0x76DAC`):** Owner confirmed light metallic clicking (knock) on 95 RON under low/mid-RPM load that disappears on 98 RON, and wants the car 100% safe on 95 RON. Our simulator has no combustion-knock model, so both stay stock.
+- **Reading the pedal map at 10 ms instead of 20 ms (`0ce720`):** Saves at most 10 ms against ~150–250 ms of intake fill lag; not worth touching.
+- **Patching the anti-stall upward-crossing "tooth" (`0d0a98` at `0.85×` / `663 rpm`):** Harmless `+2–3 Nm` bump that rarely triggers (0/23 starts on `v8` dropped below `751 rpm`), and sits right next to Level-2 anti-stall mirror checks; not worth patching.
+
+---
+
+## Practical notes before flashing any program change
+
+- Flashing the 384 KB program sector is longer and higher-risk than calibration-only flashes; **always bench-test on the spare Simtec 75 ECU first** ([SIMTEC75_BENCH.md](../../../docs/SIMTEC75_BENCH.md)) and run the read-only `python3 -m tools.ecu_log program-room` check on the car beforehand.
+- Free flash space: 29.5 KB of unused `0xFF` at `0xE0C98–0xE7FFF`.
+- Update program CRC at `0x90010` (`tools.simtec_cks fix`), and **never** modify Level-2 monitor code/tables (`0xA3000–0xA88B3`, `0x9099C–0x90A5D`) or Level-3 Q/A ranges.

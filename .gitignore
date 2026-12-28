@@ -7,3 +7,7 @@ venv/
 .DS_Store
 *.swp
 *~
+
+# Per-car runtime backups & live traces (contain VINs — never commit)
+backups/
+traces/
