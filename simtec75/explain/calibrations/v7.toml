@@ -1,0 +1,52 @@
+name = "v7"
+sha256 = ["f2cecd12"]
+file = "SA58300A_custom_v7.dr"
+title = "Rolling starts and short stabs"
+status = "In the car since 24 December 2026"
+order = 7
+series = true
+based_on = "v6"
+
+wanted = "Fix the two things that were bad on v6: setting off while still rolling, and short stabs with the clutch pressed. And make a resting foot give light gas."
+changed = [
+  "The air reserve now also helps while you're rolling, up to about 11 km/h",
+  "Quick answer to the pedal while the ECU sees no gear. In gear it's as gentle as before",
+  "The lightest touch now holds the revs at idle or a bit above, not below it",
+  "Holding a light, steady foot makes the revs settle sooner",
+  "Rolling at idle in gear, the revs come down sooner when they're too high",
+]
+drove = """
+Better than v6, but not as smooth. Setting off is good now, also while rolling, and it came out as planned. Two things are bad: the revs wander when you hold your foot still in neutral, and the car shakes a bit in second.
+"""
+learned = """
+Re-checking the raw drive logs showed the wandering was not just the small fuel-trim ripple: the ECU's own torque request swung by 14 to 20 Nm with a still foot, because v6 and v7's steep low-rev pedal slope amplified every small wiggle in revs, and the slow anti-stall floor sank underneath it — which is also why the revs jumped up at a standstill and then dropped away. Petrol and LPG wandered the same, and the shaking in second wasn't the A/C either. Comparing every drive side by side showed steady-foot shake in low-speed traffic roughly doubled from v2 to v7, driven by that same steep low-rev pedal cliff, the removed near-target smoothing (gap factor 255), the air reserve switching in while slowing in second, and harsh exits out of fuel cut. With a light, still foot in gear, the steep low-rev pedal slope also made torque fade as the revs climbed.
+"""
+
+[[quote]]
+said = "This is a definite improvement compared to V6, but it's not as smooth."
+good = true
+source = "traces/drives/2026-12-24_1532_v7/transcript.md"
+
+[[quote]]
+said = "also rolling, beautiful, beautiful, beautiful"
+good = true
+source = "traces/drives/2026-12-24_1532_v7/transcript.md"
+
+[[quote]]
+said = "We are oscillating again."
+good = false
+source = "traces/drives/2026-12-24_1532_v7/transcript.md"
+
+[[quote]]
+said = "I am feeling, however, tons of oscillations."
+good = false
+source = "traces/drives/2026-12-24_1532_v7/transcript.md"
+
+[why]
+"setting_off/window" = { why = "At 3 to 8 km/h you had no reserve, so the pull came about a third of a second late.", catch = "Getting on and off the gas below 13 km/h can feel a bit sharper." }
+"setting_off/fade" = { why = "The reserve now also comes in while you slow down in second. Coming in fast, it gave a small push by itself. This is as slow as the spark needs to hide it." }
+"getting_on_gas/slack" = { why = "Only the \"no gear\" columns are quicker. With no gear in, there's no slack to hit, so a short stab can answer at once.", catch = "If your foot rests on the clutch pedal, the ECU loses the gear more often. Then a hard press can feel like it did on v4." }
+"getting_on_gas/build" = { why = "Same as the slack: quicker only while the ECU sees no gear." }
+"getting_on_gas/near_target" = { why = "The slow last bit held back the small corrections that keep the revs steady under a light foot.", catch = "Lifting off is slightly sharper." }
+"pedal_map/map" = { why = "Only the very first bit of the pedal changed. As soon as you touch the pedal, the ECU stops looking after idle, and the map asked for too little to take over. You wanted light gas there.", catch = "On LPG the lightest touch raises the revs by about 75." }
+"idle/memory_gain" = { why = "It was much slower at bringing the revs down than at bringing them up. Now it's twice as quick at that." }

@@ -1,0 +1,13 @@
+name = "SD"
+sha256 = ["e21cb863"]
+title = "Z16XER 2008, other warning light rules"
+status = "Never in the car"
+order = 100
+near = "stock"
+
+cars = "Astra from 2007 and 2008"
+different = [
+  "Other faults turn the warning lamp on, and the slow misfire count practically never does",
+  "Pedal, idle, fuel and spark are exactly the same as Factory",
+]
+use = "Nothing to learn from it about how the car drives."

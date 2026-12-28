@@ -1,0 +1,20 @@
+name = "v10"
+sha256 = ["64efbe02"]
+file = "SA58300A_custom_v10.dr"
+title = "Calm 1st-gear traffic crawl and steadier idle crawl"
+status = "On the car since 26 December 2026 (18:13); initial drives logged (no bumper-to-bumper traffic yet)"
+order = 10
+series = true
+based_on = "v9"
+
+wanted = "Keep everything that worked on v9 — clean shifts, smooth coast-down return to idle, linear driving pedal above 9 km/h, smooth cruise control, and fixed ESP cylinder-cut patterns — while taking the jumpiness out of bumper-to-bumper 1st-gear traffic crawl below 7 km/h and calming in-gear idle-crawl torque swings."
+changed = [
+  "Softened the very bottom (0.4 to 7.5% pedal at 400 to 1000 rpm) of both standing-still pedal maps so they sit close to the driving map during slow 1st-gear traffic crawl, then blend smoothly back into v9's full launch power by 10 to 15% pedal",
+  "Restored the positive (adding) half of the in-gear idle memory gain back to stock while keeping v7-v9's faster subtracting half, cutting 2nd-gear idle-crawl torque swing by roughly a third without losing uphill hold",
+]
+drove = "Initial 24 minutes across two short LPG drives (no bumper-to-bumper traffic yet). Upshifts stayed crisp (+2 rpm flare, 141 ms hang), 2nd-gear uphill idle crawl climbed smoothly with zero oscillation (\"A little bit of a bump at the second, but then nice and smooth. This is, this is wonderful\"), and getting back on the gas in 2nd felt clean. Before refilling LPG, 3rd-gear uphill lift-offs felt slightly less smooth than flat-road v9 while LPG STFT was swinging -16% to +15.8% re-adapting LTFT back up from the prior petrol drive; after refilling and settling, STFT calmed back down."
+learned = "Restoring the positive half of in-gear idle memory gain visibly smoothed 2nd-gear uphill idle crawl on the road. One early standstill pull-away with only 3.5-3.9% pedal at 65 C coolant dipped to 636 rpm before idle rescue caught it — the expected trade-off of softening 0.4-5.1% for calm traffic crawl, while normal 10-25% launches stayed clean (897-1064 rpm min)."
+
+[why]
+"pedal_map/map" = { why = "On v9's drive, 60% of slow 1st-gear traffic crawl (<7.5 km/h) sat between 0.4% and 5.5% pedal, where the standing-still map was 2.5x steeper than the driving map (+20 to +37 Nm at 3-5% pedal). Softening that bottom corner cuts the crawl jump by about a third and actually tightens parked rev holding, while keeping full launch strength from 10% pedal up.", catch = "Very light-foot 8% launches dip about 75 rpm lower than v9 (still ~900 rpm, well above 780 rpm idle, with zero rolling-start loss)." }
+"idle/memory_gain" = { why = "The positive (adding) side had been raised 20-52% back in v2; firmware simulation showed that extra gain drove in-gear idle-crawl torque swings without helping uphill dips. Restoring the adding half to stock while keeping the 2x faster subtracting half calms 2nd-gear idle-crawl torque swing by 28-37% and rpm swing by 44%." }

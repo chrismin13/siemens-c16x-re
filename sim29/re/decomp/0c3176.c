@@ -1,0 +1,67 @@
+// FUN_0c3176 @ 0c3176  (72 bytes)
+
+void FUN_0c3176(void)
+
+{
+  byte bVar1;
+  undefined1 uVar2;
+  ushort uVar3;
+  byte bVar4;
+  
+  uVar3 = DAT_00fd30;
+  if (((uVar3 & 0x100) == 0) && (uVar3 = DAT_00fd30, (uVar3 & 0x200) == 0)) {
+    uVar3 = DAT_00fd30;
+    if ((uVar3 & 0x400) == 0) {
+      uVar3 = DAT_00fd48;
+      if ((uVar3 & 0x80) == 0) {
+        uVar2 = DAT_00e310;
+        bVar4 = FUN_09836c(0x726c,uVar2);
+        bVar1 = DAT_00e30e;
+        if (bVar4 < bVar1) {
+          uVar3 = DAT_00fd48;
+          DAT_00fd48 = uVar3 | 0x80;
+        }
+      }
+    }
+    else {
+      uVar3 = DAT_00fd48;
+      if ((uVar3 & 0x100) == 0) {
+        uVar2 = DAT_00e310;
+        bVar4 = FUN_09836c(0x7274,uVar2);
+        bVar1 = DAT_00e30e;
+        if (bVar4 < bVar1) {
+          uVar3 = DAT_00fd48;
+          DAT_00fd48 = uVar3 | 0x100;
+        }
+      }
+    }
+  }
+  return;
+}
+
+
+/* ---- disassembly ----
+0c3176  mov [-r0],r6
+0c3178  jb 0xfd30.0x8,0x0c31ba
+0c317c  jb 0xfd30.0x9,0x0c31ba
+0c3180  jnb 0xfd30.0xa,0x0c31a0
+0c3184  jb 0xfd48.0x8,0x0c31ba
+0c3188  mov r12,#0x7274
+0c318c  movbz r13,0xe310
+0c3190  calls 0x09836c
+0c3194  movb RL6,RL4
+0c3196  cmpb RL6,0xe30e
+0c319a  jmpr cc_NC,0x0c31ba
+0c319c  bset 0xfd48.0x8
+0c319e  jmpr cc_UC,0x0c31ba
+0c31a0  LAB_0c31a0: jb 0xfd48.0x7,0x0c31ba
+0c31a4  mov r12,#0x726c
+0c31a8  movbz r13,0xe310
+0c31ac  calls 0x09836c
+0c31b0  movb RL6,RL4
+0c31b2  cmpb RL6,0xe30e
+0c31b6  jmpr cc_NC,0x0c31ba
+0c31b8  bset 0xfd48.0x7
+0c31ba  LAB_0c31ba: mov r6,[r0+]
+0c31bc  rets
+*/

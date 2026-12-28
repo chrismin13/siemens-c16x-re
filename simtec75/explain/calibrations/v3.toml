@@ -1,0 +1,18 @@
+name = "v3 (later file)"
+sha256 = ["cae60f52"]
+file = "SA58300A_custom_v3.dr"
+title = "v3 with two small fixes"
+status = "Never in the car. The car got the build before this one"
+order = 3.5
+series = false
+based_on = "v3a"
+
+wanted = "Two small corrections after a review."
+changed = [
+  "A shorter drop to idle, so the revs hang less",
+  "Fuel comes back at the same revs in every gear with the A/C on",
+]
+
+[why]
+"lifting_off/to_idle" = { why = "So the revs hang less after a blip." }
+"fuel_cut/back" = { why = "One row with the A/C on was still different between gears." }

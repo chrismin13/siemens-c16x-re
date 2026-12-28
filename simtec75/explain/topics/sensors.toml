@@ -1,0 +1,47 @@
+title = "Sensors"
+short = "Turns voltages into temperatures, pressures and levels."
+text = """
+A sensor only gives a voltage. The ECU has a table for each one that says what the voltage means. The picture shows the one for the coolant.
+
+It also checks if the number makes sense. If a sensor breaks, the ECU carries on with an estimate.
+"""
+
+[scene]
+kind = "chart"
+title = "Coolant sensor"
+items = ["m_ect_ntc"]
+col = ["Sensor voltage", "V", "X*5/1023"]
+at = 1.1
+
+[[picture]]
+file = "coolant_sensor.webp"
+name = "Coolant sensor"
+
+[[picture]]
+file = "crank_sensor.webp"
+name = "Crankshaft sensor"
+
+[[setting]]
+id = "coolant"
+title = "Coolant sensor"
+items = ["m_ect_ntc"]
+say = "This voltage means this temperature."
+text = """
+The sensor is a small resistor. The hotter it gets, the more current it lets through, and the lower the voltage.
+"""
+affects = "This describes the sensor. You'd only change it for a different one."
+sure = "solid"
+at = 1.1
+col = ["Sensor voltage", "V", "X*5/1023"]
+
+[[setting]]
+id = "battery"
+title = "Normal battery voltage"
+items = ["c_ubatt_win_lo", "c_ubatt_win_hi"]
+labels = ["From", "To"]
+say = "Between these two, the ECU trusts what it sees."
+text = """
+Outside of them it pauses some of its checks, so a weak battery doesn't set a list of false faults.
+"""
+affects = "Which faults it stores when the battery is weak."
+sure = "code"

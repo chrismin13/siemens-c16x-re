@@ -1,0 +1,117 @@
+// FUN_0dbf20 @ 0dbf20  (166 bytes)
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+void FUN_0dbf20(void)
+
+{
+  char cVar1;
+  ushort uVar2;
+  undefined2 uVar3;
+  undefined4 uVar4;
+  
+  uVar3 = DAT_00e4f2;
+  uVar3 = FUN_098c20(0x851e,uVar3);
+  DAT_00d478 = uVar3;
+  cVar1 = DAT_00e38e;
+  if (cVar1 == '\x01') {
+    DAT_00e3a0 = 5;
+  }
+  else {
+    cVar1 = DAT_00e38e;
+    if (cVar1 == '\x04') {
+      DAT_00e3a0 = 7;
+    }
+    else {
+      DAT_00e3a0 = 2;
+    }
+  }
+  cVar1 = DAT_00e3a0;
+  if (cVar1 == '\x02') {
+    uVar2 = DAT_00fd8a;
+    DAT_00fd8a = uVar2 | 0x4000;
+  }
+  else if (cVar1 == '\x05') {
+    uVar2 = DAT_00fd8a;
+    DAT_00fd8a = uVar2 | 0x8000;
+  }
+  else if (cVar1 == '\a') {
+    uVar2 = DAT_00fd8c;
+    DAT_00fd8c = uVar2 | 1;
+  }
+  uVar4 = FUN_098e44((short)&UNK_00c531,0x861,4);
+  uVar3 = DAT_00d478;
+  uVar3 = FUN_09888e((short)uVar4,(short)((uint)uVar4 >> 0x10),uVar3);
+  DAT_00e4fa = uVar3;
+  DAT_00f427 = DAT_001d3f;
+  DAT_00f73c = 0xffff;
+  DAT_00f73e = 0xffff;
+  DAT_00d47a = _DAT_001f16;
+  uVar2 = DAT_00fd8a;
+  if ((uVar2 & 0x4000) != 0) {
+    DAT_00e4fc = _DAT_0021fe;
+  }
+  uVar2 = DAT_00fd8a;
+  if (((uVar2 & 0x8000) != 0) || (uVar2 = DAT_00fd8c, (uVar2 & 1) != 0)) {
+    DAT_00e4fe = _DAT_0021fe;
+  }
+  return;
+}
+
+
+/* ---- disassembly ----
+0dbf20  mov r12,#0x851e
+0dbf24  mov r13,0xe4f2
+0dbf28  calls 0x098c20
+0dbf2c  mov 0xd478,r4
+0dbf30  movb RL4,0xe38e
+0dbf34  cmpb RL4,#0x1
+0dbf36  jmpr cc_NE,0x0dbf40
+0dbf38  movb RL5,#0x5
+0dbf3a  movb 0xe3a0,RL5
+0dbf3e  jmpr cc_UC,0x0dbf56
+0dbf40  LAB_0dbf40: movb RL4,0xe38e
+0dbf44  cmpb RL4,#0x4
+0dbf46  jmpr cc_NE,0x0dbf50
+0dbf48  movb RL5,#0x7
+0dbf4a  movb 0xe3a0,RL5
+0dbf4e  jmpr cc_UC,0x0dbf56
+0dbf50  LAB_0dbf50: movb RL4,#0x2
+0dbf52  movb 0xe3a0,RL4
+0dbf56  LAB_0dbf56: movb RL4,0xe3a0
+0dbf5a  cmpb RL4,#0x2
+0dbf5c  jmpr cc_EQ,0x0dbf70
+0dbf5e  cmpb RL4,#0x5
+0dbf60  jmpr cc_EQ,0x0dbf68
+0dbf62  cmpb RL4,#0x7
+0dbf64  jmpr cc_EQ,0x0dbf6c
+0dbf66  jmpr cc_UC,0x0dbf72
+0dbf68  LAB_0dbf68: bset 0xfd8a.0xf
+0dbf6a  jmpr cc_UC,0x0dbf72
+0dbf6c  LAB_0dbf6c: bset 0xfd8c.0x0
+0dbf6e  jmpr cc_UC,0x0dbf72
+0dbf70  LAB_0dbf70: bset 0xfd8a.0xe
+0dbf72  LAB_0dbf72: mov r12,#0xc531
+0dbf76  mov r13,#0x861
+0dbf7a  mov r14,#0x4
+0dbf7c  calls 0x098e44
+0dbf80  mov r12,r4
+0dbf82  mov r13,r5
+0dbf84  mov r14,0xd478
+0dbf88  calls 0x09888e
+0dbf8c  mov 0xe4fa,r4
+0dbf90  movb RL4,0x1d3f
+0dbf94  movb 0xf427,RL4
+0dbf98  mov 0xf73c,0xff1e
+0dbf9c  mov 0xf73e,0xff1e
+0dbfa0  mov r4,0x1f16
+0dbfa4  mov 0xd47a,r4
+0dbfa8  jnb 0xfd8a.0xe,0x0dbfb4
+0dbfac  mov r5,0x21fe
+0dbfb0  mov 0xe4fc,r5
+0dbfb4  LAB_0dbfb4: jb 0xfd8a.0xf,0x0dbfbc
+0dbfb8  jnb 0xfd8c.0x0,0x0dbfc4
+0dbfbc  LAB_0dbfbc: mov r4,0x21fe
+0dbfc0  mov 0xe4fe,r4
+0dbfc4  LAB_0dbfc4: rets
+*/

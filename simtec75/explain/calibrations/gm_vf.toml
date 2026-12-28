@@ -1,0 +1,12 @@
+name = "VF"
+sha256 = ["adeaae11"]
+title = "Z16XER 2010, VD without catalyst warm-up"
+status = "Never in the car"
+order = 103
+near = "gm_vd"
+
+cars = "Astra and Zafira from 2007 to 2012"
+different = [
+  "The special warm-up of the catalyst after a cold start is switched off",
+]
+use = "Shows how GM switched that warm-up off. Probably for countries with looser exhaust rules, but that's a guess."

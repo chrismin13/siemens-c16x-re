@@ -1,0 +1,69 @@
+title = "Fuel correction"
+short = "Watches the exhaust and corrects the fuel."
+text = """
+A sensor in the exhaust sees whether there's too much or too little fuel. The ECU corrects it all the time, and remembers what it usually has to add or remove.
+
+If something is off for good, such as an air leak or low fuel pressure, you see it in what it remembers.
+"""
+
+[scene]
+kind = "mixture"
+mem_add = "c_lam_ltft_mul_max"
+mem_less = "c_lam_ltft_mul_min"
+now_add = "m_lam_pi_rich_lim"
+now_less = "m_lam_pi_lean_lim"
+
+[[picture]]
+file = "o2.webp"
+name = "Front exhaust sensor, in the manifold"
+
+[[setting]]
+id = "memory_limit"
+title = "How much it may remember"
+items = ["c_lam_ltft_mul_max", "c_lam_ltft_mul_min"]
+labels = ["Most it may add", "Most it may remove"]
+say = "How far the remembered correction may go."
+text = """
+If it's at the limit, the ECU can't correct any further. Then something is wrong with the engine, not with this setting.
+"""
+higher = "a bigger fault stays hidden for longer"
+lower = "the fault shows up sooner"
+affects = "When a fault shows up. An air leak, a tired fuel pump or a dirty air sensor all fill up the memory."
+sure = "solid"
+
+[[setting]]
+id = "quick_limit"
+title = "How much it may correct right now"
+items = ["m_lam_pi_rich_lim", "m_lam_pi_lean_lim"]
+labels = ["Most it may add", "Most it may remove"]
+say = "How far the quick correction may go."
+text = """
+It comes on top of what the ECU remembers.
+"""
+affects = "How well it copes with sudden changes."
+sure = "code"
+at = 84
+
+[[setting]]
+id = "learn_when"
+title = "When it learns"
+items = ["c_lam_ltft_cool_min", "c_lam_ltft_mul_rpm_lo", "c_lam_ltft_mul_rpm_hi"]
+labels = ["Coolant at least", "Revs from", "Revs up to"]
+say = "It only remembers things from a warm engine, between these revs."
+text = """
+A cold engine would teach it nonsense.
+"""
+affects = "How long you have to drive before the correction settles after a repair or a reset."
+sure = "solid"
+
+[[setting]]
+id = "sensor_heating"
+title = "Waiting for a dry exhaust"
+items = ["c_o2h_front_dew_tmin", "c_o2h_front_dew_tmax"]
+labels = ["At least", "At most"]
+say = "After a start it waits this long before heating the sensor fully."
+text = """
+The sensor only works hot, so it has its own heater. But a cold exhaust has water in it, and a drop of water can crack a hot sensor.
+"""
+affects = "How soon after a start the fuel correction can begin."
+sure = "code"

@@ -1,0 +1,354 @@
+# Puts every value that has no explanation of its own into a place where you can find it by looking, not by searching.
+#
+# [parts]     topic = [["plain title", "program function", ...], ...]   the values those functions read, in this order
+# [prefix]    first part of a function name -> topic, for functions not listed above ("Everything else" at the end)
+# [other_cars] what goes to "Not used on this car" instead
+#
+# Function names are the ones in re/symbols; `explain-check` finds names that don't exist.
+
+[other_cars]
+topic = "other_cars"
+name = '_ezt|_easy|_auto(_|$)|_tcu(_|$)|unused|spare|_pad_|_unid_'
+note = '(?i)only an ECU coded for|gearbox only|Easytronic only|only for a gearbox computer|on cars without A/C|directly wired speed sensor|turning a directly|wired straight to the engine ECU|automatic gearbox: how much'
+parts = [["Easytronic and automatic gearbox", "_ezt|_easy|_auto(_|$)|_tcu(_|$)|gearbox"], ["Nothing reads these", "unused|spare|_pad_|_unid_|[Nn]ot used"]]
+rest = "Parts this car doesn't have, or that are switched off"
+
+[prefix]
+ac = "ac"
+air = "air"
+cam = "cams"
+can = "inside"
+cat = "exhaust"
+cool = "cooling"
+crk = "sensors"
+cru = "cruise"
+diag = "fault_finding"
+drv = "gears_clutch"
+eng = "starter"
+evap = "exhaust"
+fuel = "fuel"
+idle = "idle"
+ign = "spark"
+imm = "inside"
+io = "sensors"
+knk = "knock"
+lam = "mixture"
+misf = "fault_finding"
+mon = "safety_check"
+nvm = "inside"
+obd = "fault_finding"
+sens = "sensors"
+sys = "inside"
+thr = "air"
+tq = "limits"
+
+[parts]
+pedal_sensor = [
+  ["Reading the two pedal sensors", "sens_pedal_init", "sens_pedal_select", "sens_pedal_task_10ms", "sens_pedal_diag"],
+  ["Brake and gas at the same time", "sens_pedal_bos"],
+]
+pedal_map = [["Turning pedal and revs into a request", "tq_pedal_demand"]]
+getting_on_gas = [
+  ["The ramps, pressing and lifting", "tq_loadchange_damping"],
+  ["Shake control, the details", "tq_antijerk", "tq_antijerk_enable"],
+  ["Spark helping the ramp", "tq_ign_path_filter"],
+]
+lifting_off = [
+  ["When the pull counts as \"all the way down\"", "tq_drag_reached", "tq_min_ign_calc", "tq_min_air_calc", "tq_near_min_flag"],
+  ["Revs jumping up with the clutch pressed", "drv_flare_detect"],
+]
+setting_off = [["Air kept ready", "tq_standstill_addon", "tq_air_req_reserve"]]
+idle = [
+  ["Which revs it aims for", "idle_target_rpm", "idle_runup_init", "idle_vbatt_floor_1s", "idle_overshoot_state"],
+  ["When idle control may work", "idle_cl_enable", "idle_err_and_fc_rpm", "tq_idle_exit_check"],
+  ["The quick correction", "idle_pd_ctrl"],
+  ["The slow correction", "idle_i_ctrl", "idle_i_preload"],
+  ["What it learns about your engine", "idle_tq_adapt", "idle_adapt_enable", "idle_reserve_adapt", "idle_adapt_rpm_scale"],
+  ["Air kept ready at idle", "idle_tq_reserve", "idle_load_timers"],
+]
+anti_stall = [["The help itself", "tq_antistall_floor"]]
+cruise = [
+  ["Holding the speed", "cru_speed_controller", "cru_speed_filter_init", "cru_load_learned"],
+  ["Moving the set speed", "cru_setpoint_ramp", "cru_state_machine", "cru_command_apply"],
+  ["The buttons", "cru_switch_decode"],
+  ["When it switches off", "cru_cancel_conditions", "cru_deviation_cancel", "cru_devctl_inhibit_start"],
+  ["Fuel cut with cruise control on", "cru_fuelcut_gate"],
+]
+limits = [
+  ["Rev limits, one for each reason", "tq_revlim_arbiter", "drv_vmax_select"],
+  ["How the rev limiter holds back", "tq_revlim_ctrl", "tq_revlim_init"],
+  ["Skipping single injections", "tq_cyl_cut_request", "tq_cyl_cut_apply"],
+  ["Sharing the job between air and spark", "tq_to_air_and_spark", "tq_actual_model", "tq_actual_calc"],
+  ["Requests from the ESP", "tq_esp_asr_intervention", "tq_esp_msr_intervention"],
+  ["Friction, pumping and other losses", "tq_loss_model", "tq_loss_cam_calc", "tq_loss_coolant", "tq_loss_start_decay", "tq_loss_start_temp", "tq_alt_load", "tq_fan_load"],
+  ["Most pull, and per gear", "tq_max_calc", "tq_gear_limit"],
+  ["First limiter before the safety check", "tq_mon_prelimit", "tq_mon_prelimit_reset"],
+]
+air = [
+  ["How well the cylinders fill, by cams and intake flaps", "air_ve_vvt_vis_interp", "air_ve_and_sensor_mgr", "air_ve_egr_resid_corr"],
+  ["From the air you need to the throttle angle", "air_charge_to_throttle", "air_outflow_psi_lookup", "air_pratio_high_hyst", "thr_setpoint_limit", "thr_setpoint_task", "thr_setpoint_select"],
+  ["The intake filling up", "air_manifold_pres_step", "air_model_seg_task", "air_model_10ms_gains", "air_model_flags_10ms", "air_model_init"],
+  ["Correcting itself with the pressure sensor", "air_path_pi_ctrl", "air_path_adapt_1s", "air_pi_filter_10ms"],
+  ["Working out the outside air pressure", "air_baro_adapt", "air_baro_density_1s", "air_baro_pi_ctrl", "air_baro_keyon_seed", "air_upstream_pres_calc"],
+  ["Hot or cold air", "air_charge_temp_corr"],
+  ["Flaps in the intake", "air_runner_switch", "air_intake_switch", "air_pulsation_detect"],
+  ["Learning where the throttle is closed", "thr_adapt_learn", "thr_adapt_init"],
+  ["Throttle while starting", "thr_start_setpoint_calc", "thr_setpoint_start_ramp"],
+  ["Checking the throttle", "thr_tps_diag_task", "thr_diag_init", "thr_diag_pos_10ms", "thr_limp_level", "thr_dyn_detect", "air_p0068_mon", "air_maf_range_diag"],
+]
+cams = [
+  ["Where the cams should be", "cam_target_schedule", "cam_target_calc", "cam_tgt_default_a", "cam_park_target", "cam_fullload_mode_chk"],
+  ["Changes for cold, slowing down and heating the catalyst", "cam_target_offsets_rates", "cam_catheat_ofs_init", "cam_cold_blend_upd"],
+  ["Moving them there", "cam_pos_ctrl", "cam_rpm_oil_maps", "cam_vel_calc"],
+  ["Driving the oil valves", "cam_pwm_output", "cam_pwm_init", "cam_pwm_tables_upd"],
+  ["When the cams may move", "cam_ctrl_state"],
+  ["Learning the resting position", "cam_ctrl_mode", "cam_adapt", "cam_hold_adapt_learn", "cam_drift_meas"],
+  ["Rinsing the valves with cold oil", "cam_flush_enable", "cam_flush_wave_step"],
+  ["Checking the cams", "cam_ctrl_track_diag", "cam_diag_enable_cond", "cam_park_pos_diag", "cam_sol_stage_diag", "cam_ex_monitor", "cam_in_monitor", "cam_edge_jitter_det", "cam_diag_temp_limits"],
+]
+fuel = [
+  ["How much to inject", "fuel_inj_quantity_calc", "fuel_base_quantity", "sys_cal_copy_f6b8"],
+  ["When to inject", "fuel_inj_angle_calc"],
+  ["Starting", "fuel_start_prime_calc", "fuel_start_factor_select", "eng_crank_init"],
+  ["Learning how the engine starts", "fuel_start_adapt", "fuel_start_adapt_load", "fuel_start_adapt_init", "fuel_start_adapt_lowbatt"],
+  ["Just after starting and warming up", "fuel_after_start_enrich", "misf_warmup_blend", "misf_rough_blend_model"],
+  ["Extra fuel when you press the pedal", "fuel_transient_comp", "fuel_tc_thresh_init", "fuel_tc_thresh_adapt_calc"],
+  ["Extra fuel when the exhaust is too hot", "fuel_comp_protect_enrich"],
+  ["Extra fuel at full pedal", "eng_pedal_state_flags"],
+  ["Counting how much you use", "fuel_cons_integrate"],
+]
+fuel_cut = [
+  ["When fuel goes off and comes back", "eng_state_machine"],
+  ["Which injections are skipped", "fuel_cut_pattern", "fuel_cyl_disable_mask"],
+  ["Cleaning the catalyst afterwards", "cat_fc_o2_purge_enrich"],
+]
+mixture = [
+  ["The quick correction", "lam_cl_pi_regulator", "lam_cl_ctrl_step", "lam_ctrl_enable", "lam_ready_task", "lam_warm_ready_flags"],
+  ["What it remembers", "lam_ltft_adapt"],
+  ["Fine tuning with the rear sensor", "lam_adapt_mult_calc", "lam_adapt_mult_learn", "lam_adapt_steady_detect"],
+  ["When it stops correcting", "lam_fullload_open_loop", "lam_enrich_hold"],
+  ["Reading the two sensors", "lam_o2_up_signal", "lam_o2_down_signal"],
+  ["Heating the front sensor", "lam_o2h_front_ctrl_task", "lam_o2h_front_start", "lam_heater_delay_start"],
+  ["Heating the rear sensor", "lam_o2h_rear_ctrl_task"],
+  ["Checking the front sensor", "lam_o2_up_circuit_test", "lam_o2_up_range_diag", "lam_o2_up_swing_diag", "lam_o2_up_fc_diag", "lam_o2_up_test_init_b", "lam_o2_switch_diag", "lam_htr_front_mon", "lam_o2_up_switch_count"],
+  ["Checking the rear sensor", "lam_o2_down_circuit_test", "lam_o2_dn_range_diag", "lam_o2_dn_fc_diag", "lam_o2_down_diag_init", "lam_o2_down_test_init_b", "lam_htr_rear_mon", "lam_o2_down_plaus_cond"],
+  ["Checking that the correction isn't too big", "lam_trim_mon", "lam_fuel_trim_diag"],
+]
+spark = [
+  ["Normal timing", "ign_base_angle", "ign_basic_adv", "ign_cyl_angle_final", "ign_cyl_angle_init", "ign_cyl_angle_final_lo", "ign_start_adv"],
+  ["Best timing", "ign_spark_map_blend"],
+  ["How much pull a late spark leaves", "ign_tq_to_eff", "ign_task_spark_eff"],
+  ["Hot or cold", "ign_temp_corr_weight", "ign_coolant_ofs", "ign_temp_corr_base"],
+  ["Later spark when you press the pedal", "ign_trans_retard"],
+  ["Changes for the intake flaps", "ign_intake_flap_corr"],
+  ["Charging the coils", "sys_battery_voltage_task", "sys_ubatt_coil_init"],
+  ["Checking the coils", "ign_coil_diag"],
+]
+knock = [
+  ["Listening and backing off", "knk_ctrl_task", "knk_ctrl_init", "knk_adapt_enable", "knk_tq_grad_trans_chk"],
+  ["Limit when the exhaust is hot", "ign_knock_limit_f", "ign_knock_retard_eff"],
+  ["Checking the sensor", "knk_sensor_diff_check", "knk_noise_range_check", "knk_diag_dispatch"],
+]
+exhaust = [
+  ["Heating the catalyst", "cat_heat_torque_reserve"],
+  ["Estimating how hot the exhaust is", "cat_temp_model_task", "cat_temp_init", "cat_amb_temp_ofs_calc"],
+  ["Checking the catalyst", "lam_cat_mon_sm", "lam_cat_osc_diag", "lam_mon_steady_check"],
+  ["Tank fumes: when", "evap_ctrl_conditions", "evap_steady_detect", "evap_ctrl_phase", "evap_ctrl_transition"],
+  ["Tank fumes: how much", "evap_ctrl_ramp", "evap_canister_load_est", "evap_flow_transport_model", "evap_purge_flow_ratelim", "evap_idle_tq_reserve"],
+  ["Tank fumes: the valve", "evap_valve_model", "evap_valve_pwm"],
+]
+cooling = [
+  ["The radiator fan", "cool_fan_ctrl", "cool_fan_output", "sys_config_cal_830"],
+  ["Which temperature it aims for", "cool_thst_mode_bounds"],
+  ["Heating the thermostat", "cool_thst_ctrl", "cool_thst_init"],
+  ["Checking the thermostat", "cool_temp_rat_check", "cool_temp_rat_start", "cool_thst_diag"],
+  ["Estimating the oil temperature", "cool_oil_temp_task_1s", "cool_oil_temp_init"],
+]
+ac = [
+  ["When the compressor may run", "ac_compressor_ctrl", "ac_load_cutout_check", "ac_restart_delay", "ac_vacuum_check", "ac_relay_set"],
+  ["Getting ready to switch on", "ac_switch_on_reserve"],
+  ["How much pull it takes", "ac_torque_load"],
+  ["Pressure in the A/C", "ac_pressure_sensor"],
+]
+starter = [
+  ["The starter relay", "sys_starter_ctrl_task", "sys_starter_kl15_on", "sys_starter_boot_init", "obd_starter_relay_diag"],
+  ["Fuel pump before the start", "fuel_pump_prime_end_cb"],
+]
+gears_clutch = [
+  ["Speed and gear", "drv_speed_gear_calc", "drv_speed_scaling", "drv_speed_filter"],
+  ["Is a gear in?", "drv_engaged_detect", "drv_clutch_soft_detect"],
+  ["The brake pedal switches", "drv_brake_switch_pair", "drv_brake_switch_plaus", "drv_brake_plaus_reset", "drv_brake_decel_eval"],
+  ["Estimating the brake booster's vacuum", "drv_brake_booster_model", "drv_brake_booster_prep"],
+  ["Checking the speed sensor", "drv_speed_sensor_check"],
+]
+oil_service = [["The counters", "sys_ols_task_1s"]]
+sensors = [
+  ["Coolant temperature", "sens_ect_task", "sens_temp_boot_init", "sens_ect_substitute_model", "sens_ect_adc_filter"],
+  ["Tables: from voltage to temperature", "sens_temp_tables_task"],
+  ["Intake and outside air temperature", "sens_iat_task", "sens_amb_temp_task_1s"],
+  ["Pressure in the intake", "sens_map_diag_10ms", "sens_map_stab_seg_task", "sens_map_grad_filter", "sens_map_diag_init", "sens_map_init_sample"],
+  ["Oil level", "sens_oil_lvl_monitor", "sens_oil_lvl_init"],
+  ["Petrol level", "sens_fuel_level"],
+  ["Crankshaft sensor", "crk_sensor_monitor", "crk_highrpm_alternate"],
+  ["Battery voltage", "io_ubatt_eval"],
+  ["Switches: clutch, brake", "io_switch_inputs_debounce"],
+]
+fault_finding = [
+  ["The list of fault codes", "obd_fault_report", "obd_fault_report_deb"],
+  ["Misfires: measuring how evenly it turns", "misf_roughness_calc", "misf_wheel_adapt_enable", "misf_wheel_adapt_update", "misf_adapt_reset"],
+  ["Misfires: counting and deciding", "misf_eval_cycle", "misf_lowload_confirm", "misf_cat_damage_weight", "misf_cat_cut_recov_sm"],
+  ["Misfires: when it doesn't look", "misf_inhibit_check", "misf_inhibit_timer_10ms", "misf_rough_road_task"],
+  ["What a scan tool can read", "diag_pid_read", "diag_scale_load_obd", "diag_comm_enable"],
+  ["Checking wires and relays", "obd_outputs_diag_a", "obd_outputs_diag_b", "obd_battery_diag"],
+  ["Checking the petrol gauge", "obd_fuel_level_diag"],
+  ["Checking the oil pressure switch", "obd_oil_pressure_diag"],
+]
+safety_check = [
+  ["Reading everything a second time", "mon_prep", "mon_pedal_check", "mon_rpm_check", "mon_load_plaus_check", "mon_coolant_track"],
+  ["Pull it allows", "mon_perm_tq", "mon_perm_tq_init", "mon_max_tq_check", "mon_min_tq_check", "mon_loss_tq_check"],
+  ["Pull it thinks you have", "mon_tq_actual", "mon_ign_ref", "mon_tq_cmp_check"],
+  ["Watching idle control", "mon_idle_tq_check"],
+  ["Watching cruise control and the ESP", "mon_cruise_check", "mon_cruise_init", "mon_ext_tq_check", "mon_ext_tq_init"],
+  ["When something is wrong", "mon_limp_rpm_check"],
+  ["Test questions for the second chip, don't edit", "sys_wdm_qa_load_vec", "sys_wdm_qa_act_tq", "sys_wdm_qa_perm_tq", "sys_wdm_qa_tq_cmp", "sys_wdm_qa_cut_chk", "sys_wdm_answer_idx", "mon_ped2_compare"],
+]
+inside = [
+  ["The file's label", "-"],
+  ["Switching on and off", "sys_start_conditions", "sys_powerdown_reset", "sys_app_init"],
+  ["Messages from the car's other computers", "can_rx_380", "can_rx_381", "can_rx_wheel_speed", "can_tx_110", "can_tx_status_update", "can_flag_fd36_67"],
+]
+
+# One sentence about every group above. {item} puts in the number from the file that is shown.
+[about]
+"Reading the two pedal sensors" = "How it turns the two voltages into one pedal position, and what it does if one of them looks wrong."
+"Brake and gas at the same time" = "The fine print of taking the gas back: how fast, and when it lets go again."
+"Turning pedal and revs into a request" = "How it smooths the revs for the pedal map, and how it blends between Normal and Sport."
+"The ramps, pressing and lifting" = "Small limits around the ramps."
+"Shake control, the details" = "It compares the real revs with calm, imagined ones. The difference is the shaking, and it pushes against that."
+"Spark helping the ramp" = "When the air is too slow, the spark does part of the ramp."
+"When the pull counts as \"all the way down\"" = "Only then may the fuel go off."
+"Revs jumping up with the clutch pressed" = "How it notices that you pressed the clutch: the revs shoot up faster than the car could."
+"Air kept ready" = "When the reserve may come on, and how fast it builds up."
+"Which revs it aims for" = "Every reason for a higher idle. The highest one wins."
+"When idle control may work" = "It waits until the engine really runs and the pedal is up."
+"The quick correction" = "Reacts at once to what's wrong right now."
+"The slow correction" = "Keeps adding until nothing is wrong any more."
+"What it learns about your engine" = "When it's allowed to learn, and how fast."
+"Air kept ready at idle" = "How fast the reserve at idle builds up and goes away."
+"The help itself" = "What it does right after a start, and the least pull it allows."
+"Holding the speed" = "How hard it presses the gas when you're too slow, or lets go when you're too fast."
+"Moving the set speed" = "How gently it goes to a new speed. The faster you drive, the gentler."
+"The buttons" = "How long a press has to be to count."
+"When it switches off" = "Brake, clutch, wheels slipping, or the car getting too far from the set speed."
+"Fuel cut with cruise control on" = "Downhill it may turn the fuel off too, but not for every small bump."
+"Rev limits, one for each reason" = "Every fault or situation has its own limit. The lowest one counts."
+"How the rev limiter holds back" = "It looks ahead a little, so the revs don't shoot past."
+"Skipping single injections" = "The quickest way to lose pull: leave out some squirts."
+"Sharing the job between air and spark" = "Slow changes go through the air, quick ones through the spark."
+"Requests from the ESP" = "The ESP can ask for less pull when a wheel spins, or for more when engine braking makes them slide."
+"Friction, pumping and other losses" = "How quickly the ECU follows changes in what the engine loses."
+"Most pull, and per gear" = "The ECU could limit the pull in each gear."
+"First limiter before the safety check" = "It could trim the pull before the safety check complains."
+"How well the cylinders fill, by cams and intake flaps" = "The heart of the air sums. From the pressure in the intake and the cams, it works out how much air ends up in a cylinder."
+"From the air you need to the throttle angle" = "The gap past the throttle, worked out from the pressure in front of it and behind it."
+"The intake filling up" = "It keeps count of the air going in and out of the intake."
+"Correcting itself with the pressure sensor" = "The sums are never quite right. The sensor in the intake shows by how much."
+"Working out the outside air pressure" = "There's no sensor just for this. The ECU looks at the intake pressure before the start, and keeps correcting while you drive. On a mountain the air is thinner."
+"Hot or cold air" = "Hot air is thinner, so the same pressure holds less of it."
+"Flaps in the intake" = "They make the way to the cylinders longer or shorter. Longer pulls better at low revs, shorter at high revs."
+"Learning where the throttle is closed" = "It closes the throttle once and remembers where the stop is. It only does that with the engine off."
+"Throttle while starting" = "How far it opens for a start on a mountain, in the cold, or with your foot on the pedal."
+"Checking the throttle" = "It compares where the throttle should be with where it is, and how much air really comes in."
+"Where the cams should be" = "The same tables for a cold engine and for idle, and how it blends between them."
+"Changes for cold, slowing down and heating the catalyst" = "In these cases it moves the cams away from their usual place."
+"Moving them there" = "How strongly it pushes when a cam isn't where it should be."
+"Driving the oil valves" = "The valves get quick pulses. Longer pulses let more oil through."
+"When the cams may move" = "They wait for the right oil temperature and a normal battery voltage."
+"Learning the resting position" = "The chain stretches over the years. The ECU learns where the cams really rest."
+"Rinsing the valves with cold oil" = "It moves the oil valves back and forth a few times to wash dirt out."
+"Checking the cams" = "It stores a fault when a cam is too slow or stuck."
+"How much to inject" = "Air in, petrol out: the main sum, and small corrections for each cylinder."
+"When to inject" = "The best moment is before the intake valve opens, so the petrol can turn into vapour."
+"Starting" = "The fine print of the starting fuel."
+"Learning how the engine starts" = "It watches every start and could change the fuel for the next one. How much it changes is set to nothing here."
+"Just after starting and warming up" = "How the extra fuel fades away as the engine warms up."
+"Extra fuel when you press the pedal" = "How the petrol film on the walls grows and dries."
+"Extra fuel when the exhaust is too hot" = "When the cooling petrol may come on, and how fast."
+"Extra fuel at full pedal" = "The conditions around it: revs, speed and a short wait."
+"Counting how much you use" = "This is where the figure in your display comes from."
+"When fuel goes off and comes back" = "The fine print: what stops the fuel cut, and what brings the fuel back early."
+"Which injections are skipped" = "The patterns for leaving out squirts."
+"Cleaning the catalyst afterwards" = "After coasting, the catalyst is full of air. A bit of extra petrol puts that right."
+"What it remembers" = "Where and how fast it learns. Idle and driving have their own memory."
+"Fine tuning with the rear sensor" = "The second sensor sits behind the catalyst. It shows whether the front one is a little off."
+"When it stops correcting" = "At full pedal, or when a sensor is cold, it goes by its tables alone."
+"Reading the two sensors" = "How it smooths what the sensors say."
+"Heating the front sensor" = "How strongly it heats the sensor in the manifold."
+"Heating the rear sensor" = "How strongly it heats the sensor behind the catalyst."
+"Checking the front sensor" = "Is it too slow, stuck, or is a wire broken?"
+"Checking the rear sensor" = "The same questions for the second sensor."
+"Checking that the correction isn't too big" = "It stores a fault when it has to correct too much for too long."
+"Normal timing" = "How it blends the four tables by where the cams are."
+"Best timing" = "Small changes to the best moment."
+"How much pull a late spark leaves" = "The curve behind the picture above: the later the spark, the less pull is left."
+"Hot or cold" = "How much each temperature counts, by revs and air."
+"Later spark when you press the pedal" = "Press quickly, and the spark goes later for a moment. That keeps it from knocking while the air rushes in."
+"Changes for the intake flaps" = "The flaps change how the cylinders fill, so the best moment moves too."
+"Charging the coils" = "Several sparks in a row for a cold start, and what it does with a weak battery."
+"Checking the coils" = "If a coil stops working, the ECU notices that the spark was bad and stores a fault."
+"Listening and backing off" = "How loud is too loud. It learns the normal noise of your engine and compares."
+"Limit when the exhaust is hot" = "A late spark heats the exhaust. When it's hot already, the spark may go less late."
+"Checking the sensor" = "Is the microphone connected, and does it hear anything at all?"
+"Heating the catalyst" = "How fast it comes on and goes off. An older catalyst gets more heat, by the km on the clock."
+"Estimating how hot the exhaust is" = "There's no sensor for it. The ECU works it out from air, revs and spark."
+"Checking the catalyst" = "A good catalyst stores oxygen. The rear sensor shows if it still does."
+"Tank fumes: when" = "It waits for a warm engine and steady driving."
+"Tank fumes: how much" = "It first tries a little and watches the fuel correction. That tells it how full the filter is."
+"Tank fumes: the valve" = "How far to open the valve for the amount it wants."
+"The radiator fan" = "Small steps and waits, so the fan doesn't jump between speeds."
+"Which temperature it aims for" = "Knock, heat, thin air or the A/C can make it want a cooler engine."
+"Heating the thermostat" = "How strongly it heats the thermostat, and how fast."
+"Checking the thermostat" = "If the radiator gets hot almost as early as the engine, the thermostat is stuck open."
+"Estimating the oil temperature" = "There's no sensor for it. Burning fuel heats the oil, the coolant and the wind cool it."
+"When the compressor may run" = "A long list of reasons to wait: just started, too cold, too hot, or a sensor fault."
+"Getting ready to switch on" = "How much reserve and how long, for other moments than idle."
+"How much pull it takes" = "How the cost comes and goes when it switches."
+"Pressure in the A/C" = "How it reads the pressure sensor, and what it uses if the sensor is broken."
+"The starter relay" = "Short waits and a check of the relay."
+"Fuel pump before the start" = "Only for a brand-new ECU, to fill empty fuel pipes."
+"Speed and gear" = "How it checks and smooths the road speed."
+"Is a gear in?" = "It counts a gear only after the revs and the speed have matched for a moment."
+"The brake pedal switches" = "There are two of them, and they have to agree."
+"Estimating the brake booster's vacuum" = "There's no sensor for it. It counts every time you brake, and how much vacuum the engine has."
+"The counters" = "The fine print of the counters."
+"Coolant temperature" = "Is the sensor telling the truth? The engine has to warm up after a start, and not in one jump."
+"Tables: from voltage to temperature" = "One table for each sensor."
+"Intake and outside air temperature" = "What it believes after a start, when hot air is still trapped under the bonnet."
+"Pressure in the intake" = "It checks this sensor against the throttle."
+"Oil level" = "It only measures while you drive steadily, because oil sloshes."
+"Petrol level" = "It comes from the other computers in the car."
+"Crankshaft sensor" = "A toothed wheel tells the ECU where the engine is. It counts the teeth and notices when one is missing."
+"Battery voltage" = "When the voltage counts as good enough for the checks."
+"Switches: clutch, brake" = "How long a switch has to stay the same to count."
+"The list of fault codes" = "One line for every fault: does it switch on the engine light, and after how many drives?"
+"Misfires: measuring how evenly it turns" = "The toothed wheel is never perfect. The ECU learns its mistakes, so it doesn't take them for misfires."
+"Misfires: counting and deciding" = "It weighs each misfire by how dangerous it is for the catalyst."
+"Misfires: when it doesn't look" = "Bumpy roads and quick pedal moves feel like misfires, so it looks away."
+"What a scan tool can read" = "The answers a cheap plug-in reader gets."
+"Checking wires and relays" = "Is something connected at all? Is it burnt out?"
+"Checking the petrol gauge" = "If you drive far and the level never moves, the sensor may be stuck."
+"Checking the oil pressure switch" = "It has to be off with the engine stopped and on with the engine running."
+"Reading everything a second time" = "It doesn't trust the main program, so it reads the sensors by itself."
+"Pull it allows" = "Its own sums for what the pull may be, from your foot, idle and the losses."
+"Pull it thinks you have" = "Its own sums for the real pull, from air, spark and fuel."
+"Watching idle control" = "Idle control may add pull without your foot. This is how much of that is fine."
+"Watching cruise control and the ESP" = "They may ask for pull without your foot too. It checks that they're really on."
+"When something is wrong" = "How long it has to be wrong, and what happens then."
+"Test questions for the second chip, don't edit" = "A second chip keeps asking questions. If an answer is wrong, the ECU restarts or turns the injectors off. These are the answers."
+"The file's label" = "Which car, which program and which version."
+"Switching on and off" = "What it saves when you turn the key off."
+"Messages from the car's other computers" = "What it does when one of them stops talking."
+"Easytronic and automatic gearbox" = "For the versions of this car with another gearbox."
+"Nothing reads these" = "Empty space, or left over from another program."
+"Parts this car doesn't have, or that are switched off" = "The program can do it, but not on this car."
+"Everything else" = "What fits nowhere else."

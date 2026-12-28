@@ -1,0 +1,92 @@
+title = "Knock"
+short = "Listens for knock and fires later when it hears it."
+text = """
+Knock is fuel burning by itself instead of from the spark. It sounds like metal tapping and can break the engine.
+
+A microphone on the block listens for it. When the ECU hears it, it fires that cylinder later straight away, and then slowly goes back.
+"""
+
+[scene]
+kind = "knock"
+light = "m_knk_step_normal"
+heavy = "m_knk_step_heavy"
+recover = "m_knk_recover_fast"
+max = "m_knk_max_retard"
+rpm = 2000
+
+[[picture]]
+file = "knock.webp"
+name = "Knock sensor"
+
+[[setting]]
+id = "step"
+title = "How far it backs off each time"
+items = ["m_knk_step_normal", "m_knk_step_heavy"]
+labels = ["Light knock", "Heavy knock"]
+say = "Each knock makes it fire this much later."
+text = """
+Heavy knock gets a bigger step.
+"""
+higher = "safer, but you lose more pull"
+lower = "you lose less pull, but it may knock again"
+affects = "Full pedal at low revs, hot days and poor petrol."
+sure = "code"
+at = 2560
+
+[[setting]]
+id = "limit"
+title = "The most it may back off"
+items = ["m_knk_max_retard"]
+say = "It can't go further than this."
+text = """
+If it still knocks after that, the ECU can't do anything more.
+"""
+affects = "Engine protection. Not something to play with."
+sure = "solid"
+along = "row"
+pick = 277
+at = 2000
+
+[[setting]]
+id = "back"
+title = "How fast it goes back"
+items = ["m_knk_recover_fast"]
+say = "What it gives back every time that cylinder fires without knock."
+text = """
+The numbers look tiny, but at 2000 rpm a cylinder fires about 17 times a second.
+"""
+higher = "full pull comes back sooner"
+lower = "it stays careful for longer"
+affects = "How long the car feels weaker after a knock."
+sure = "code"
+at = 2112
+
+[[setting]]
+id = "listens_from"
+title = "From how much air it listens"
+items = ["m_knk_en_load_thr"]
+say = "With less air than this it can't knock, so it doesn't listen."
+text = """
+A cold engine is noisy, so there it starts listening later.
+"""
+higher = "it listens less often"
+lower = "it listens at lighter load too"
+affects = "Whether knock at half pedal is noticed."
+sure = "code"
+along = "row"
+pick = 90
+at = 1216
+
+[[setting]]
+id = "remembers"
+title = "How much it may remember"
+items = ["m_knk_adapt_clamp_rpm"]
+say = "If a cylinder knocks often, it learns to fire it later. This is the most it may learn."
+text = """
+The number is below zero because it's later.
+"""
+higher = "closer to zero: it may learn less"
+lower = "further below zero: it may learn more"
+affects = "How the car pulls after a tank of poor petrol. It learns back slowly."
+sure = "code"
+at = 2000

@@ -1,0 +1,72 @@
+// FUN_0d373e @ 0d373e  (104 bytes)
+
+void FUN_0d373e(void)
+
+{
+  char cVar1;
+  undefined1 uVar2;
+  ushort uVar3;
+  undefined2 uVar4;
+  
+  uVar3 = DAT_00f916;
+  DAT_00d282 = uVar3 & 0x3ff;
+  uVar4 = FUN_097dbc(0x7896,uVar3 & 0x3ff);
+  DAT_00e30f = (char)((ushort)uVar4 >> 8);
+  uVar3 = DAT_00fd72;
+  if (((uVar3 & 0x100) == 0) && (uVar3 = DAT_00fd72, (uVar3 & 0x200) == 0)) {
+    cVar1 = DAT_00e303;
+    if ((cVar1 == '\0') && (cVar1 = DAT_00e304, cVar1 == '\0')) {
+      uVar2 = DAT_00e30f;
+      DAT_00e30e = uVar2;
+      DAT_00d280 = uVar4;
+    }
+  }
+  else {
+    uVar2 = DAT_00e7c4;
+    DAT_00e30e = uVar2;
+    uVar4 = DAT_00d28e;
+    DAT_00d280 = uVar4;
+  }
+  uVar3 = DAT_00fd30;
+  if ((uVar3 & 0x100) != 0) {
+    uVar2 = DAT_00e30e;
+    DAT_00e310 = uVar2;
+  }
+  return;
+}
+
+
+/* ---- disassembly ----
+0d373e  mov [-r0],r9
+0d3740  mov r4,0xf916
+0d3744  and r4,#0x3ff
+0d3748  mov 0xd282,r4
+0d374c  mov r12,#0x7896
+0d3750  mov r13,r4
+0d3752  calls 0x097dbc
+0d3756  mov r9,r4
+0d3758  mov r4,r9
+0d375a  shr r4,#0x8
+0d375c  movb 0xe30f,RL4
+0d3760  jb 0xfd72.0x8,0x0d3768
+0d3764  jnb 0xfd72.0x9,0x0d377a
+0d3768  LAB_0d3768: movb RL4,0xe7c4
+0d376c  movb 0xe30e,RL4
+0d3770  mov r4,0xd28e
+0d3774  mov 0xd280,r4
+0d3778  jmpr cc_UC,0x0d3796
+0d377a  LAB_0d377a: movb RL4,0xe303
+0d377e  cmpb RL4,#0x0
+0d3780  jmpr cc_NE,0x0d3796
+0d3782  movb RL5,0xe304
+0d3786  cmpb RL5,#0x0
+0d3788  jmpr cc_NE,0x0d3796
+0d378a  movb RL3,0xe30f
+0d378e  movb 0xe30e,RL3
+0d3792  mov 0xd280,r9
+0d3796  LAB_0d3796: jnb 0xfd30.0x8,0x0d37a2
+0d379a  movb RL4,0xe30e
+0d379e  movb 0xe310,RL4
+0d37a2  LAB_0d37a2: mov r9,[r0+]
+0d37a4  rets
+*/

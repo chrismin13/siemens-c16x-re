@@ -1,0 +1,15 @@
+name = "XA"
+sha256 = ["479dc996"]
+title = "Z16XER 2011, VA for Euro 5"
+status = "Never in the car"
+order = 104
+near = "gm_va"
+
+cars = "Astra and Zafira from 2011 and 2012"
+different = [
+  "Less extra fuel right after a cold start",
+  "Warming up the catalyst already helps on a new car, and does less on an old one than Factory",
+  "It notices misfires sooner",
+  "The pedal is the same as VA",
+]
+use = "Shows what GM changed for stricter exhaust rules."

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>What's in the ECU</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/explain.css">
+</head>
+<body>
+<aside id="side" aria-label="Everything in the ECU"></aside>
+<div id="page">
+  <header id="bar"><nav id="crumbs" aria-label="Where you are"></nav><div id="lens"></div></header>
+  <div id="note" role="status"></div>
+  <main id="main"><p class="dim">Loading…</p></main>
+</div>
+<nav id="tabs" aria-label="Pages">
+  <a data-tab="" href="#/"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M5 16L17 6l12 10M8 14v14h18V14M14 28v-8h6v8"/></svg>Home</a>
+  <a data-tab="list" href="#/list"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M5 9h24M5 17h13M5 25h9"/><circle cx="23" cy="21" r="5"/><path d="M27 25l4 4"/></svg>Find</a>
+  <button data-tab="compare"><svg viewBox="0 0 34 34" aria-hidden="true"><path class="ca" d="M4 24c8 0 9-14 26-14"/><path class="cb" d="M4 27c12 0 14-9 26-9"/></svg>Compare</button>
+</nav>
+<dialog id="sheet" aria-label="Compare two versions"></dialog>
+<input type="file" id="pick" hidden>
+<script src="/calc.js"></script>
+<script src="/charts.js"></script>
+<script src="/scenes.js"></script>
+<script src="/scenes_drive.js"></script>
+<script src="/scenes_engine.js"></script>
+<script src="/scenes_around.js"></script>
+<script src="/explain.js"></script>
+</body>
+</html>

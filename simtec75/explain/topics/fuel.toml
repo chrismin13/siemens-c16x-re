@@ -1,0 +1,171 @@
+title = "Fuel"
+short = "Works out how long the injectors stay open."
+text = """
+The ECU knows how much air goes in and injects the right amount of petrol for it. When something is special, for example a cold engine or full pedal, it adds some.
+
+On LPG, the gas computer takes this injection time and turns it into its own. So what happens here also affects gas.
+"""
+
+[scene]
+kind = "fuel"
+prime = "m_start_prime_qty"
+crank = "m_start_fuel_base"
+rpm = 500
+at = 20
+
+[[picture]]
+file = "injector.webp"
+name = "Fuel rail with an injector"
+
+[[setting]]
+id = "start"
+title = "Fuel for starting"
+items = ["m_start_fuel_base"]
+say = "How long it injects while the starter turns."
+text = """
+A cold engine needs a lot more, because most of the petrol sticks to the cold walls instead of burning.
+"""
+higher = "more fuel while cranking"
+lower = "less fuel while cranking"
+affects = "How quickly it starts. Too much and it floods, too little and it keeps cranking."
+sure = "solid"
+along = "col"
+pick = 500
+at = 20
+
+[[setting]]
+id = "first_squirt"
+title = "The first squirt"
+items = ["m_start_prime_qty"]
+say = "One extra squirt to wet the intake walls."
+text = """
+It comes before the first real injection.
+"""
+higher = "a wetter start"
+lower = "a drier start"
+affects = "Cold starts."
+sure = "solid"
+at = 20
+
+[[setting]]
+id = "after_start"
+title = "Extra fuel right after starting"
+items = ["m_afterstart_decay"]
+say = "The extra fuel after a start fades away like this."
+text = """
+1.0 is all of it. At 1000 rpm there are about 2000 ignition strokes in a minute.
+"""
+higher = "the extra fuel stays longer"
+lower = "the extra fuel goes away sooner"
+affects = "The first minute after a start."
+sure = "code"
+along = "row"
+pick = 91
+row = ["Ignition strokes since the start", "", "X"]
+col = ["Coolant at the start", "°C", "X*0.75-48"]
+at = 400
+
+[[setting]]
+id = "full_pedal"
+title = "Extra fuel at full pedal"
+items = ["m_fuel_fullload_enrich"]
+say = "With the pedal on the floor it gets more petrol than it can burn."
+text = """
+That gives a bit more power and keeps the exhaust and the valves cooler.
+"""
+higher = "cooler exhaust, more fuel used"
+lower = "hotter exhaust, less fuel used"
+affects = "Only full pedal. It matters most at high revs."
+sure = "code"
+at = 4192
+
+[[setting]]
+id = "full_pedal_when"
+title = "When it counts as full pedal"
+items = ["m_thr_pedal_fl_enrich"]
+say = "Past this point it counts as full pedal."
+text = """
+Only then does the extra fuel come on.
+"""
+higher = "you have to press further"
+lower = "it comes on earlier"
+affects = "Fuel use when you drive hard."
+sure = "code"
+at = 3008
+
+[[setting]]
+id = "too_hot"
+title = "Extra fuel when the exhaust gets too hot"
+items = ["c_cpe_ramp_limit", "c_cpe_max"]
+labels = ["Exhaust temperature where it goes to the maximum", "Most it may add"]
+say = "Petrol cools a hot exhaust."
+text = """
+The ECU estimates how hot the exhaust is. If it gets too hot, it adds petrol to protect the catalyst and the valves.
+"""
+affects = "Long full-pedal pulls, such as on a motorway hill."
+sure = "code"
+
+[[setting]]
+id = "press"
+title = "Extra fuel when you press the pedal"
+items = ["m_fuel_tc_fast_ect_up", "m_fuel_tc_slow_ect_up"]
+labels = ["Part that goes away quickly", "Part that goes away slowly"]
+say = "Some petrol sticks to the walls, so it adds a bit when you press."
+text = """
+A cold engine needs much more than a warm one. The numbers are the ECU's own.
+
+LPG doesn't stick to the walls, so on gas this extra makes it a bit rich for a moment.
+"""
+higher = "richer for a moment when you press"
+lower = "leaner for a moment when you press"
+affects = "How cleanly it picks up, mostly when cold."
+sure = "code"
+along = "col"
+pick = 1216
+at = 20
+
+[[setting]]
+id = "dead_time"
+title = "The injector needs a moment to open"
+items = ["m_inj_deadtime"]
+say = "This time gets added to every squirt."
+text = """
+An injector is a small magnet valve. With a weak battery the magnet is weaker, so it opens later. The ECU makes up for it.
+"""
+higher = "a bit more petrol in every squirt"
+lower = "a bit less petrol in every squirt"
+affects = "Idle and light load, where the squirts are short."
+sure = "code"
+at = 13.7
+
+[[setting]]
+id = "warm_up"
+title = "Extra fuel while it warms up"
+items = ["m_warmup_enrich"]
+say = "A cold engine gets this much extra petrol at most."
+text = """
+The ECU multiplies it by how cold the engine still is, so usually only a small part of it is used. Once warm, it's gone.
+"""
+higher = "richer while cold"
+lower = "leaner while cold"
+affects = "The first minutes, and how much it uses on short trips."
+sure = "code"
+along = "col"
+pick = 1216
+at = 170
+
+[[setting]]
+id = "restart"
+title = "Starting again after a short stop"
+items = ["m_start_restart_factor"]
+say = "After a short stop it needs less petrol."
+text = """
+The petrol from the last run is still on the walls. The starting fuel gets multiplied by this. 1.0 is all of it.
+"""
+higher = "more petrol for a quick restart"
+lower = "less petrol for a quick restart"
+affects = "Restarting at the petrol station."
+sure = "code"
+along = "col"
+pick = 80
+at = 20

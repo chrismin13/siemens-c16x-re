@@ -1,0 +1,25 @@
+// FUN_0aff82 @ 0aff82  (22 bytes)
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+void FUN_0aff82(void)
+
+{
+  ushort uVar1;
+  
+  uVar1 = DAT_00d0d8;
+  DAT_00cb08 = (_DAT_001a5c >> 1) + (uVar1 >> 1) >> 4;
+  return;
+}
+
+
+/* ---- disassembly ----
+0aff82  mov r4,0x1a5c
+0aff86  shr r4,#0x1
+0aff88  mov r5,0xd0d8
+0aff8c  shr r5,#0x1
+0aff8e  add r4,r5
+0aff90  shr r4,#0x4
+0aff92  mov 0xcb08,r4
+0aff96  rets
+*/

@@ -1,0 +1,99 @@
+title = "Air"
+short = "Opens the throttle far enough to let in the air for the pull you asked for."
+text = """
+The ECU knows how much pull it wants. It works out how much air that takes, and then how far to open the throttle.
+
+The throttle itself is quick. But the intake behind it has to fill up first, like a bucket. No setting can change that, and it's why the engine feels lazy at low revs.
+"""
+
+[scene]
+kind = "air"
+item = "m_thr_angle_wot"
+rpm = 1000
+
+[[picture]]
+file = "throttle.webp"
+name = "Throttle"
+
+[[setting]]
+id = "throttle"
+title = "How far to open the throttle"
+items = ["m_air_area_to_thr"]
+say = "Turns the gap it needs into an angle."
+text = """
+The first bit of angle lets in very little air. After that it grows fast.
+"""
+affects = "This describes the throttle body itself. You'd only change it if you fitted a different one."
+sure = "solid"
+along = "row"
+pick = 1504
+row = ["Size of the gap (ECU's own number)", "", "X"]
+
+[[setting]]
+id = "widest"
+title = "Widest opening"
+items = ["m_thr_angle_wot"]
+say = "The most it opens at each engine speed."
+text = """
+At low revs it doesn't open fully, because past a certain point no more air gets in anyway.
+"""
+higher = "opens further, usually without more air at low revs"
+lower = "less air at full pedal"
+affects = "Only full or nearly full pedal."
+sure = "code"
+along = "row"
+pick = 600
+
+[[setting]]
+id = "most_air"
+title = "How well the engine fills"
+items = ["m_air_max_charge"]
+say = "The most air it expects at full pedal."
+text = """
+The numbers are the ECU's own, but the shape is what counts. Where the line is highest, the engine breathes best.
+"""
+affects = "The ECU compares the current air with this to know how close to full load it is."
+sure = "code"
+at = 3808
+
+[[setting]]
+id = "filling"
+title = "How long the intake takes to fill"
+items = ["m_air_vman_part_rise"]
+say = "The ECU's guess of how the intake fills."
+text = """
+With it the ECU can get the fuel right before the sensor has seen the air.
+"""
+affects = "Whether the engine runs too rich or too lean for a moment when you press."
+sure = "code"
+along = "row"
+pick = 2016
+
+[[setting]]
+id = "fastest"
+title = "How fast the throttle may move"
+items = ["c_thr_sp_rate"]
+say = "The most it may turn in a hundredth of a second."
+text = """
+From closed to fully open takes less than a tenth of a second. The slow part is the intake filling up, not this.
+"""
+higher = "the throttle may jump further at once"
+lower = "a slower throttle everywhere"
+affects = "Nothing you'd notice, unless it's made much slower."
+sure = "code"
+
+[[setting]]
+id = "starting"
+title = "Air while starting"
+items = ["m_crank_air_man"]
+say = "How far it opens for a start."
+text = """
+A cold engine is stiff and gets more air. The number is a share of all the engine could take.
+"""
+higher = "more air while cranking"
+lower = "less air while cranking"
+affects = "How the revs jump up when the engine starts."
+sure = "code"
+along = "col"
+pick = 300
+at = 20

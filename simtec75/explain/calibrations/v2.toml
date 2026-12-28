@@ -1,0 +1,52 @@
+name = "v2"
+sha256 = ["86143fca"]
+file = "SA58300A_custom_v2.dr"
+title = "The first one in the car"
+status = "In the car 18 to 21 December 2026"
+order = 2
+series = true
+based_on = "v1"
+
+wanted = "v1, with a pedal that gives the same share of the pull at any engine speed, and a Sport mode of its own."
+changed = [
+  "New pedal map, with more pull just off idle",
+  "Sport gets a shorter pedal and quicker ramps",
+  "Fuel cut waits a bit longer, the same in neutral and in gear",
+]
+drove = """
+Setting off while still crawling got much easier, second gear felt quicker and downshifts worked more often. But the car still jumped when getting on and off the gas, and it could rock back and forth at low speed.
+"""
+learned = "The stall help was now so quick that it helped the car to rock."
+
+[[quote]]
+said = "Honestly, I'm both impressed and underwhelmed."
+source = "docs/OWNER_COMPLAINTS.md"
+
+[[quote]]
+said = "second gear felt significantly snappier."
+good = true
+source = "docs/OWNER_COMPLAINTS.md"
+
+[[quote]]
+said = "Down shifts feel better."
+good = true
+source = "docs/OWNER_COMPLAINTS.md"
+
+[[quote]]
+said = "getting on the gas is also a bit jumpy, the car jostles back and forth when you get on the gas."
+good = false
+source = "docs/OWNER_COMPLAINTS.md"
+
+[why]
+"pedal_map/map" = { why = "The same pedal should give about the same share of the pull at any engine speed. Below 1600 rpm it asks for more when the revs drop, so the engine pushes back when the clutch bites.", catch = "It can feel eager at walking pace." }
+"fuel_cut/delay" = { why = "Long enough that a normal gear change doesn't cut the fuel. The same in neutral as in gear." }
+"fuel_cut/back" = { why = "Further above idle, so the engine doesn't come close to stalling when you press the clutch." }
+"getting_on_gas/build" = { why = "The same quick time in every gear. Sport a bit quicker." }
+"getting_on_gas/slack" = { why = "The same in every gear. Sport a bit quicker." }
+"getting_on_gas/leave_braking" = { why = "The same in every gear. Sport a bit quicker." }
+"idle/memory_limits" = { why = "Still far less than the factory, with a little more room than before." }
+"idle/reserve_cold" = { why = "Now it really cancels the extra reserve when cold, at every temperature." }
+"lifting_off/drop" = { why = "The same in neutral as in gear. Sport a bit quicker." }
+"lifting_off/slack" = { why = "The same in neutral as in gear. Sport a bit quicker." }
+"lifting_off/into_braking" = { why = "The same in neutral as in gear. Sport a bit quicker." }
+"idle/hot_oil" = { why = "Slightly lower than in v1." }

@@ -16,8 +16,10 @@ Reverse-engineering monorepo for **Siemens VDO Infineon C166/C167** automotive e
 | [`simtec75/sps/`](simtec75/sps/) | Stock factory GM GlobalTIS Simtec 75 binaries (`O758301C.BIN`, `O758101C.BIN`, 10 `.dr` calibrations) |
 | [`simtec75/forum_z18_o7581/`](simtec75/forum_z18_o7581/README.md) | Public NefMoto full 512 KB Z18XER (`O7581`) dump supplying the 64 KB boot / flash kernel |
 | [`simtec75/mappack/`](simtec75/mappack/) | Generated Simtec 75 `O7583` map pack (`simtec75_O7583.json`, `simtec75_O7583.xdf`) |
+| [`simtec75/explain/`](simtec75/explain/README.md) | Plain-language calibration explanations, diagrams, and per-version drive notes |
+| [`simtec75/program/`](simtec75/program/README.md) | Custom C166 program patches (`p2`, separate experimental track) and build script |
 | [`simtec75/custom/`](simtec75/custom/README.md) | Road-tested `Z16XER` (`SA58300A`) driveability calibrations (`v1`–`v10` for 96 °C thermostat + **`v10_stock_tstat`** for factory 105 °C thermostat), deterministic builder (`build.py`), diffs, and charts |
-| [`simtec75/tools/`](simtec75/tools/) | Complete Simtec 75 reading, logging, and flashing toolchain: `simtec_flash` (OBD flasher + bootloader simulator), `ecu_log.py`, `simtec_cks.py`, `simtec_seedkey.py`, `simtec_maps.py`, `simtec_immo.py`, `dpid_decode.py`, `sps_utl.py`, `simtec_vis.py`, `keep_awake.py` |
+| [`simtec75/tools/`](simtec75/tools/) | Complete Simtec 75 toolchain: `simtec_flash` (OBD flasher + bootloader simulator), `simtec_mappack` (JSON/XDF builder + browser viewer), `simtec_emu` (C166 CPU emulator & assembler), `ecu_log.py`, `simtec_cks.py`, `simtec_seedkey.py`, `simtec_maps.py`, `simtec_immo.py`, `dpid_decode.py`, `sps_utl.py`, `simtec_vis.py`, `keep_awake.py` |
 | [`simtec75/docs/`](simtec75/docs/FLASHING.md) | Simtec 75 reading/logging/flashing guide ([`FLASHING.md`](simtec75/docs/FLASHING.md)) and bench wiring/BSL guide ([`BENCH.md`](simtec75/docs/BENCH.md)) |
 | [`sim29/`](sim29/README.md) | Ford 1.6 Ti-VCT SIM29 factory dumps (`dumps/`, `.PHF` decoder) and RE workspace (`re/`) |
 | [`compare/`](compare/README.md) | Cross-ECU code & calibration comparisons (`Simtec 75` vs `SIM29`) |

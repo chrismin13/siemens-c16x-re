@@ -1,0 +1,54 @@
+name = "v6"
+sha256 = ["5fddeaf0"]
+file = "SA58300A_custom_v6.dr"
+title = "Against the hesitation when getting on the gas"
+status = "In the car for one day, 24 December 2026"
+order = 6
+series = true
+based_on = "v4"
+
+wanted = "Stop the car from pulling, hesitating and pulling again, and stop the revs from dropping when setting off in first."
+changed = [
+  "Built on v4, not on v5, so the swinging revs are gone",
+  "Crosses the slack about half as fast",
+  "After the slack the pull builds slower",
+  "More pull at a light pedal when the revs are low",
+  "Fuel comes back at once when you press the clutch",
+]
+drove = """
+Better than v5. Starting from standstill came out as planned, and the shift into second is good. Two things are still bad: setting off while rolling at 3 to 8 km/h, and short stabs of the pedal with the clutch pressed.
+"""
+learned = """
+At 3 to 8 km/h the car has no air reserve, so the pull arrives about a third of a second late. And a gentle ramp that helps in gear makes a quick blip feel dead. We couldn't prove from the recording that the hesitation got better.
+"""
+
+[[quote]]
+said = "Definitely better than V five."
+good = true
+source = "traces/drives/2026-12-24_0229_v6/transcript.md"
+
+[[quote]]
+said = "the shift into second is great. Really nice."
+good = true
+source = "traces/drives/2026-12-24_0229_v6/transcript.md"
+
+[[quote]]
+said = "There's no response. What's going on?"
+good = false
+source = "traces/drives/2026-12-24_0229_v6/transcript.md"
+
+[[quote]]
+said = "again at low speeds horrible"
+good = false
+source = "traces/drives/2026-12-24_0229_v6/transcript.md"
+
+[why]
+"getting_on_gas/slack" = { why = "The engine hit the other side of the slack too hard and the car swung. That's the hesitation you feel.", catch = "The car starts pulling a little later, roughly 0.05 to 0.1 s. Short stabs of the pedal do much less." }
+"getting_on_gas/build" = { why = "If the pull keeps rising gently after the slack, the car swings less. It's quicker at 800 rpm, so there's pull when the clutch bites.", catch = "Weaker blips below 1500 rpm." }
+"getting_on_gas/press_harder" = { why = "So downshift blips above 2000 rpm stay quick although the ramps are slower." , catch = "At 800 rpm a hard press still gets no shortcut." }
+"pedal_map/map" = { why = "When the clutch pulls the revs down, the engine now pushes back more. It's v4's map with more pull at a light pedal and low revs.", catch = "The revs jump up more on the first touch." }
+"fuel_cut/steps_end" = { why = "Kept from v5: v4 almost stalled when you pressed the clutch during fuel cut.", catch = "Hard braking in gear can trigger it too." }
+"starter/keep_turning" = { why = "Kept from v5: flick the key and let go.", catch = "It also cranks with the car in gear, and the car moves. Only flick it in neutral. Switching the ignition off stops it." }
+"starter/again" = { why = "Kept from v5: gives the engine time to stop turning, so the starter doesn't grind." }
+"cruise/tap" = { why = "Kept from v5: you asked for bigger steps." }
+"cruise/ahead" = { why = "Kept from v5: with 10 km/h per tap, the old limit would have blocked the third tap." }

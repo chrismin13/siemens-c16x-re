@@ -1,0 +1,144 @@
+title = "Lifting off"
+short = "How fast the pull goes away when you let go."
+text = """
+This is getting on the gas, but backwards. The pull drops, crosses the slack the other way, and then the engine starts braking the car.
+
+If it's too fast, you get a hard clunk. If it's too slow, the revs hang when you change gear.
+"""
+
+[scene]
+kind = "ramp"
+way = "out"
+gear = 2
+rpm = 2000
+parts = [
+  { name = "Dropping the pull", to = "lifting_off/drop" },
+  { name = "Across the slack", to = "lifting_off/slack" },
+  { name = "Into engine braking", to = "lifting_off/into_braking" },
+]
+
+[[setting]]
+id = "drop"
+title = "Part 1: dropping the pull"
+items = ["m_tipout_z3_man"]
+sport = ["m_damp_man_sport_tipout_z3"]
+say = "The time to go from full pull down to the slack."
+text = """
+Zero means it happens at once. A small lift takes only part of this time.
+"""
+higher = "the pull fades out"
+lower = "the pull drops away quickly"
+affects = "The jolt when you lift, and how long the revs hang on an upshift."
+sure = "solid"
+along = "row"
+pick = 2
+at = 2000
+
+[[setting]]
+id = "slack"
+title = "Part 2: across the slack"
+items = ["m_tipout_z2_man"]
+sport = ["m_damp_man_sport_tipout_z2"]
+say = "The time to cross the slack when lifting."
+text = """
+Going slowly here stops the parts from banging against each other.
+"""
+higher = "a softer clunk, or none"
+lower = "a harder clunk, but engine braking starts sooner"
+affects = "The clunk when you lift."
+sure = "solid"
+along = "row"
+pick = 2
+at = 2000
+
+[[setting]]
+id = "into_braking"
+title = "Part 3: into engine braking"
+items = ["m_tipout_z1_man"]
+sport = ["m_damp_man_sport_tipout_z1"]
+say = "The time from the slack to full engine braking."
+text = """
+In a low gear engine braking is strong, so you feel this one most there.
+"""
+higher = "engine braking comes in gently"
+lower = "engine braking grabs quickly"
+affects = "The nodding after you lift in a low gear."
+sure = "solid"
+along = "row"
+pick = 2
+at = 2000
+
+[[setting]]
+id = "where_slack"
+title = "Where the slack is, lifting"
+items = ["m_tq_zone_out_hi", "m_tq_zone_out_lo"]
+labels = ["Slack starts at", "Slack ends at"]
+say = "Between these two amounts of pull, the ECU assumes the parts are crossing the slack."
+text = """
+Above the top number it uses part 1 (dropping forward pull). Between them it uses part 2 (cushioning the gear-tooth slack across zero), and below the bottom number part 3 (rolling into engine braking).
+
+Keeping the top fence just above zero lets positive pull drop away immediately so upshifts don't flare, while focusing part 2 purely on the zero-crossing. If the bottom fence sits deeper than the engine's actual braking drag (around -15 to -25 Nm), part 3 is never reached at all.
+"""
+higher = "the limit moves up; raising the top fence softens city lift-offs slightly more, at the cost of a tiny bit more upshift rev flare"
+lower = "the limit moves down; lowering the top fence cuts upshift flare, but too close to zero lets part 1 hit the slack harder"
+affects = "Upshift rev hang vs. how softly the car transitions into engine braking."
+sure = "code"
+at = 1504
+
+[[setting]]
+id = "to_idle"
+title = "Lifting off into idle"
+items = ["m_tipout_idle"]
+say = "The time for lifting off straight into idle."
+text = """
+When the ECU goes to idle control as you lift, it uses this one ramp instead of three parts.
+"""
+higher = "a slower, softer drop to idle"
+lower = "a quicker drop to idle"
+affects = "Lifting off at low revs, and how long the revs hang."
+sure = "code"
+along = "row"
+pick = 2
+at = 1504
+
+[[setting]]
+id = "clutch_spark"
+title = "Clutch pressed: how fast the spark cuts the pull"
+items = ["c_ignpath_blend_dn_flare"]
+say = "How quickly a late spark cuts the pull when you press the clutch and revs try to flare."
+text = """
+Normally the ECU runs full optimal spark for whatever air is in the cylinders. When you press the clutch while the engine is still pulling, the air cannot drop fast enough, so the ECU blends spark down to follow the torque request instead. This sets that fade time (shown here in seconds; in the raw table it is stored as a step per 10 ms, where bigger = faster).
+"""
+higher = "the pull fades more softly, so revs can flare up between gears"
+lower = "the pull is cut sooner and the revs jump less"
+as_time = 0.01
+affects = "The rev flare and jolt when you press the clutch to change up."
+sure = "code"
+
+[[setting]]
+id = "idle_spark"
+title = "Going into idle: how fast the spark takes over"
+items = ["c_ignpath_blend_dn_idle"]
+say = "How quickly spark blends from following air to following the torque request when idle control takes over."
+text = """
+The same spark hand-over as above, but used when the engine drops into idle state at low revs (shown here in seconds; stored in the raw table as a step per 10 ms, where bigger = faster).
+"""
+higher = "a slower, softer hand-over into idle"
+lower = "idle control gets full spark authority sooner"
+as_time = 0.01
+affects = "The last bit of a lift-off at low revs."
+sure = "code"
+
+[[setting]]
+id = "spark_back_to_air"
+title = "Back on the gas: how fast spark stops holding torque back"
+items = ["c_ignpath_blend_up"]
+say = "How quickly spark blends back to normal full-air timing once idle, fuel cut, flare, or the standstill reserve ends."
+text = """
+Whenever spark had been holding torque down to the smoothed request (during idle, fuel cut, a clutch flare, or the standstill air reserve), this sets how long it takes to blend back to following air with no retard (shown in seconds; raw table is step per 10 ms, bigger = faster). On a tip-in the torque request is already above air torque, so spark releases naturally anyway.
+"""
+higher = "a slower fade back to normal spark timing"
+lower = "normal spark timing returns sooner"
+as_time = 0.01
+affects = "Transitioning back to normal driving after fuel cut, idle, or standstill."
+sure = "code"

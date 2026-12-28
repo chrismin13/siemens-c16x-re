@@ -1,0 +1,185 @@
+title = "Getting on the gas"
+short = "The pull builds in three parts, because there is slack to cross."
+text = """
+The engine doesn't go straight to the pull you asked for. It ramps up, because the gearbox and driveshafts have slack in them. With your foot off, the wheels push the engine. When you press, the engine has to cross that slack and then starts pulling the car.
+
+If it crosses too fast, it hits the other side hard and the car swings back and forth. If it's too slow, it feels like nothing happens.
+
+So the ECU splits it into three parts: out of engine braking, across the slack, and building the pull. Each part has its own time.
+"""
+
+[scene]
+kind = "ramp"
+gear = 2
+rpm = 1500
+ask = 60
+parts = [
+  { name = "Out of engine braking", to = "getting_on_gas/leave_braking" },
+  { name = "Across the slack", to = "getting_on_gas/slack" },
+  { name = "Building the pull", to = "getting_on_gas/build" },
+]
+
+[[setting]]
+id = "leave_braking"
+title = "Part 1: out of engine braking"
+items = ["m_tipin_z1_man"]
+sport = ["m_tipin_z1_man_sport"]
+say = "The time to come out of engine braking."
+text = """
+How long it takes to come out of engine braking, before the slack. The table has a column for every gear and for neutral.
+"""
+higher = "a softer start, but a longer wait before anything happens"
+lower = "the engine wakes up sooner, but it can kick when the fuel comes back"
+affects = "Every press that starts with your foot off, and the blip on a downshift."
+sure = "solid"
+along = "row"
+pick = 2
+at = 1500
+
+[[setting]]
+id = "slack"
+title = "Part 2: across the slack"
+items = ["m_tipin_z2_man"]
+sport = ["m_tipin_z2_man_sport"]
+say = "The time to cross the slack. Too fast and it clunks."
+text = """
+How long it takes to cross the slack in the gearbox and driveshafts. This is where the clunk and the jerk come from.
+"""
+higher = "it takes up the slack more gently, but the car starts pulling later"
+lower = "the car pulls sooner, but it can hit harder and swing"
+affects = "The one-two feeling when you press from engine braking. Also how much a quick blip does."
+sure = "solid"
+along = "row"
+pick = 2
+at = 1500
+
+[[setting]]
+id = "build"
+title = "Part 3: building the pull"
+items = ["m_tipin_z3_man"]
+sport = ["m_tipin_z3_man_sport"]
+say = "The time to build up once the engine is pulling."
+text = """
+How long it takes to build up once the slack is gone and the engine is pulling. The time is for going all the way to full pull. A small press takes only part of it.
+"""
+higher = "the pull builds gradually"
+lower = "the pull arrives quickly"
+affects = "How hard the car swings after the slack, and how much a short stab of the pedal does."
+sure = "solid"
+along = "row"
+pick = 2
+at = 1500
+
+[[setting]]
+id = "press_harder"
+title = "Press harder, build faster"
+items = ["m_tipin_pedal_factor_3", "m_tipin_pedal_factor_2", "m_tipin_pedal_factor_1"]
+labels = ["Part 3, building", "Part 2, slack", "Part 1, engine braking"]
+say = "A hard press makes the three times shorter."
+text = """
+The three times above get multiplied by this number, depending on how far down you press the pedal (from left to right) and the engine speed. At 1.0 the ramp keeps its full time; at 0.5 it takes half as long.
+
+A flat top on the left means light city presses all follow the same calm rhythm, instead of changing speed every time your foot moves a little. Sloping downward to the right lets a deep overtaking press or a quick downshift blip wake the engine up sooner without making light traffic touchy.
+
+If the curve stays flat at 1.0 all the way across, quick downshift blips feel weak whenever the ECU still counts the car as in gear. If it drops too sharply on the right, hard presses collapse the slack cushion and slam the driveline.
+
+Normal and Sport share this table.
+"""
+higher = "a hard press builds almost as slowly as a light one, which can make quick downshift blips feel weak"
+lower = "a deeper press cuts the ramp time shorter — crisper blips, but too low lets hard presses slam through the slack"
+affects = "Downshift blips (especially while the ECU still sees a gear), overtaking presses, and how consistently light vs. firm presses feel."
+sure = "solid"
+along = "row"
+pick = 2016
+at = 30
+
+[[setting]]
+id = "near_target"
+title = "Slowing down near the target"
+items = ["m_tip_gap_factor"]
+say = "Close to what you asked for, the pull slows down and lands softly."
+text = """
+The target is the pull your foot is asking for right now: what the pedal map gives for this pedal at these revs. The engine follows it in steps, 100 times a second.
+
+When the pull is close to the target (within a few Nm), the ECU can take smaller steps. 1.0 is full speed.
+
+A gentle dip only near zero keeps big presses and lift-offs at full speed while rounding off the landing and smoothing tiny foot tremors. Flat 1.0 lets every small wiggle hit straight through; very low numbers make small adjustments feel syrupy and slow.
+
+It works in both directions. The middle of the chart is "already there". To the right you still need more pull, to the left you need less.
+"""
+higher = "small pedal movements come through quicker, with sharper landings and less filtering of tiny foot ripples"
+lower = "small pedal movements round off softly, but very low values feel like lag"
+affects = "Smoothness in slow traffic and how softly every press or lift finishes."
+sure = "code"
+col = ["Pull still missing", "Nm", "(X-32768)/32"]
+at = 5
+
+[[setting]]
+id = "steady_foot"
+title = "Slowing down when your foot moves slowly"
+items = ["m_tip_rate_factor"]
+say = "When your foot moves slowly — or stops moving — the pull follows more slowly too."
+text = """
+The ECU keeps a short fading score (about 0.2 s) of how fast your foot is changing the torque request. When that score is near zero, this table can shrink each ramp step. 1.0 is full speed.
+
+The catch is that as soon as your foot finishes a press or a lift-off and holds still, the score fades back to zero — so a dip here slows down the second half of every press and stretches out lift-off into engine braking. Keeping it flat at 1.0 keeps every ramp predictable.
+"""
+higher = "a slow press responds just as quickly as a fast one, and lift-offs don't drag out after your foot stops"
+lower = "slow presses are held back, and the tail of every press and lift-off slows down once your foot stops moving"
+affects = "How predictable the pedal is, and how long lift-off braking takes to arrive."
+sure = "code"
+col = ["How fast the request changes (0 = not at all)", "", "X-32768"]
+at = 60
+
+[[setting]]
+id = "where_slack_starts"
+title = "Where the slack is, pressing"
+items = ["m_tq_zone_in_lo", "m_tq_zone_in_hi"]
+labels = ["Slack starts at", "Slack ends at"]
+say = "Where the ECU thinks the slack begins and ends."
+text = """
+The ECU doesn't measure the slack. It assumes it sits between these two amounts of pull. Below the first one it uses part 1, between them part 2, and above the second one part 3.
+
+Because the part-2 time is spread evenly across the width between these two fences, a wide band (such as -6 to +24 Nm) forces an awkward trade-off: slow enough to soften zero-crossing makes normal city pulling feel sluggish, while fast enough for city driving hits zero too hard. Narrowing the band tightly around 0 Nm puts the cushion strictly on the gear-tooth slack and hands straight over to crisp part 3 once the car is pulling.
+"""
+higher = "the limit moves up, so the part below it covers more torque"
+lower = "the limit moves down, so the part above it starts earlier"
+affects = "Whether the slow slack cushion stays focused on zero pull or spills into normal acceleration."
+sure = "code"
+at = 1504
+
+[[setting]]
+id = "from_idle"
+title = "Pressing from idle"
+items = ["m_tipin_idle"]
+say = "The very first moment, when you press while the engine is idling."
+text = """
+When you press while the engine is idling, the first few hundredths of a second use this one ramp. After that, the three parts take over.
+
+"Idling" here means your foot is off the gas and the revs are low. That also happens while rolling in gear, up to roughly 1300 rpm, so it isn't only the idle speed. Above that it counts as engine braking, and this ramp isn't used.
+
+It also works with your foot off, when the fuel comes back while you slow down in gear. There it eases the engine braking away instead of dropping it at once.
+
+The time is for going all the way from full engine braking to full pull. That never happens in this ramp, so you never wait that long.
+"""
+higher = "a gentler start from idle"
+lower = "a more direct start from idle"
+affects = "The very first bit of pull when you press at low revs, and how softly the fuel comes back while you slow down."
+sure = "code"
+along = "row"
+pick = 1
+at = 1216
+
+[[setting]]
+id = "shake"
+title = "The ECU's own shake control"
+items = ["c_antijerk_err_max", "c_antijerk_err_min"]
+labels = ["Biggest shake it looks at, up", "Biggest shake it looks at, down"]
+say = "Pulls the spark back when the car rocks."
+text = """
+The ECU has a function that should calm the car when it swings. It compares the revs with what they should be, and pulls the spark back when they swing.
+
+On this car it does very little. It wakes up late, only after most of the first swing, and it can only take pull away, not add any.
+"""
+affects = "How much of the swing is left after you press or lift."
+sure = "solid"

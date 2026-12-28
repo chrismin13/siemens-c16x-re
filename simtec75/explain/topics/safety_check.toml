@@ -1,0 +1,112 @@
+title = "Safety check"
+short = "A second program that watches the first one."
+text = """
+There's no cable between pedal and throttle, so a bug could make the car speed up by itself. That's why a second, simpler program works out the pull again and compares it, 25 times a second.
+
+If the engine makes more pull than it should for about half a second, the ECU holds the revs down to about 1500 rpm. If it's really bad, it turns the injectors off.
+
+Part of the numbers here have to match the main settings. If someone changes the main ones and forgets these, the car can go into limp mode for no reason.
+"""
+
+[scene]
+kind = "guard"
+asked = "m_ped_man_moving"
+sport = "m_ped_man_sport_moving"
+allowed = "m_mon_pedal_manual"
+rpm = 1500
+
+[[picture]]
+file = "ecu.webp"
+name = "The ECU, on the engine"
+
+[[setting]]
+id = "pedal_copy"
+title = "Its own copy of the pedal sensor"
+items = ["c_mon_app1_gain", "c_mon_app1_offset", "c_mon_app2_gain", "c_mon_app2_offset"]
+labels = ["Sensor 1: size", "Sensor 1: zero", "Sensor 2: size", "Sensor 2: zero"]
+say = "It reads the pedal by itself."
+text = """
+These have to fit the dead zones of the real pedal reading.
+"""
+affects = "Has to be changed together with the pedal dead zones."
+sure = "solid"
+
+[[setting]]
+id = "stall_copy"
+title = "Its own copy of the stall help"
+items = ["c_mon_antistall_filt_k", "c_mon_antistall_unfilt_lo"]
+labels = ["How quickly it reacts", "When it stops waiting"]
+say = "It does the same sum for the stall help."
+text = """
+Otherwise it would think the extra pull is a mistake. The first number is a step size: bigger is quicker.
+"""
+affects = "Has to be changed together with the stall help."
+sure = "solid"
+
+[[setting]]
+id = "allowed"
+title = "How much pull it allows"
+items = ["m_mon_pedal_manual"]
+say = "Its own pedal map, roomier than the real one."
+text = """
+Normal driving never touches it.
+"""
+higher = "it allows more before it steps in"
+lower = "it steps in earlier, maybe by mistake"
+affects = "Sets how far a pedal map can be raised safely."
+sure = "solid"
+along = "col"
+pick = 1216
+at = 15
+
+[[setting]]
+id = "idle_limit"
+title = "Highest idle it accepts"
+items = ["m_mon_idle_target_max"]
+say = "The highest idle it goes along with."
+text = """
+If the idle target were higher, the safety check would only count this much.
+"""
+affects = "Sets how far the idle speed can be raised."
+sure = "code"
+at = 80
+
+[[setting]]
+id = "checksums"
+title = "Checksums"
+items = ["c_mon_cal_sum", "c_cal_crc_record"]
+labels = ["Safety check's own", "Whole file"]
+say = "Sums that prove the file isn't damaged."
+text = """
+The ECU adds everything up and compares. They change every time anything else changes. That's normal.
+"""
+affects = "Nothing you can feel. They only have to be right."
+sure = "solid"
+nochart = true
+
+[[setting]]
+id = "how_much"
+title = "How much too much is too much"
+items = ["m_mon_tq_tol"]
+say = "The engine may make this much more pull than it should."
+text = """
+The check is a rough sum, so it needs some room. At very low revs it gets much more.
+"""
+higher = "it steps in later"
+lower = "it steps in sooner, maybe by mistake"
+affects = "A safety limit. It's not for changing."
+sure = "code"
+along = "row"
+pick = 100
+at = 1500
+
+[[setting]]
+id = "how_long"
+title = "How long it waits"
+items = ["c_mon_max_tq_limit"]
+say = "Too much pull for this long, and it steps in."
+text = """
+A short spike is fine. It has to stay too high the whole time.
+"""
+affects = "A safety limit. It's not for changing."
+sure = "solid"

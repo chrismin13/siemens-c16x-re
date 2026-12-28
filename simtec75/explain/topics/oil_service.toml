@@ -1,0 +1,138 @@
+title = "Oil service"
+short = "Counts down until the next oil change."
+text = """
+The ECU keeps several counters: distance, days, engine work, cold starts and short trips. The first one to run out decides. The cluster shows what's left.
+
+It only counts. It doesn't measure the oil.
+"""
+
+[scene]
+kind = "oil"
+km_max = "c_ols_dist_max_km"
+days_max = "c_ols_days_max"
+work_max = "c_ols_rev_therm_max"
+cold_max = "c_ols_coldstart_max"
+short_max = "c_ols_shorttrip_max"
+turns_per_km = 2400
+
+[[picture]]
+file = "oilpan.webp"
+name = "Oil pan"
+
+[[setting]]
+id = "distance"
+title = "Distance"
+items = ["c_ols_dist_max_km", "c_ols_ipc_disp_scale"]
+labels = ["Change after", "Distance the cluster shows as 100 %"]
+say = "How far you can go on one oil change."
+text = """
+The second number is for the cluster. It has to match, or the cluster shows the wrong distance.
+"""
+higher = "fewer oil changes, older oil"
+lower = "more oil changes, fresher oil"
+affects = "The cluster has its own settings for this too, and they have to agree."
+sure = "code"
+
+[[setting]]
+id = "time"
+title = "Time"
+items = ["c_ols_days_max"]
+say = "Oil gets old even when the car stands still."
+text = """
+This is the limit in days.
+"""
+higher = "a car that drives little goes longer"
+lower = "it asks for a change sooner"
+affects = "Cars that don't drive much."
+sure = "code"
+
+[[setting]]
+id = "work"
+title = "Engine work"
+items = ["c_ols_rev_therm_max"]
+say = "Counts how often the engine turns."
+text = """
+In blocks of 2000 turns. Very hot or cold oil counts extra.
+"""
+higher = "it allows more engine work"
+lower = "it allows less engine work"
+affects = "Lots of revving or lots of idling."
+sure = "code"
+
+[[setting]]
+id = "short_trips"
+title = "Cold starts and short trips"
+items = ["c_ols_coldstart_max", "c_ols_shorttrip_max"]
+labels = ["Cold starts", "Short or cold trips"]
+say = "Petrol and water get into the oil when the engine doesn't warm up."
+text = """
+So these are counted separately.
+
+A cold start counts when the engine still wasn't warm at the end of the trip. A short trip counts on every start with a cool engine.
+"""
+higher = "more of them are allowed"
+lower = "town driving uses up the oil sooner"
+affects = "Town driving, mostly in winter."
+sure = "code"
+
+[[setting]]
+id = "little_driving"
+title = "Rule for cars that drive very little"
+items = ["c_ols_dist_aged_km", "c_ols_days_cb2e_zero"]
+labels = ["Fewer km than this", "Days allowed then"]
+say = "A second day limit, for cars that hardly drive."
+text = """
+We have seen it in the program, but we aren't sure about every detail.
+"""
+affects = "Probably only cars that stand still most of the time."
+sure = "guess"
+
+[[setting]]
+id = "overheated"
+title = "Oil change after overheating"
+items = ["c_ols_overheat_en", "c_ols_overheat_ect"]
+labels = ["Switched on (1) or off (0)", "Coolant temperature that counts"]
+say = "If the engine overheated, the oil has suffered too."
+text = """
+With this on, the ECU asks for an oil change after the coolant was above this for 3 seconds.
+"""
+affects = "Only after overheating."
+sure = "code"
+
+[[setting]]
+id = "what_counts"
+title = "What counts as cold or short"
+items = ["c_ols_coldstart_tstart", "c_ols_coldstart_ect", "c_ols_shorttrip_tstart"]
+labels = ["Cold start: started below", "… and never got above", "Short trip: started below"]
+say = "Start with a cool engine and it counts one trip off."
+text = """
+A cold start only counts if the engine still wasn't warm at the end.
+"""
+affects = "Town driving."
+sure = "code"
+
+[[setting]]
+id = "hot_cold"
+title = "Hot or cold oil counts extra"
+items = ["m_ols_temp_penalty"]
+say = "Every engine turn counts this many times."
+text = """
+At a normal oil temperature a turn counts once. Very cold or very hot oil wears out faster, so there it counts more.
+"""
+higher = "the oil runs out sooner"
+lower = "the oil lasts longer"
+affects = "Short winter trips and hard summer driving."
+sure = "code"
+at = 90
+
+[[setting]]
+id = "warning"
+title = "When it tells you"
+items = ["c_ols_warn_thr_b", "c_ols_warn_thr_a"]
+labels = ["Early warning", "Change it now"]
+say = "The first message comes with this much left."
+text = """
+Fresh oil counts as 100 %.
+"""
+affects = "How much notice you get."
+sure = "code"

@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simtec 75 map pack</title>
+<style>
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --ink: #1d2330; --muted: #667085; --line: #d9dde5; --accent: #2f6fde;
+  --warn: #b25e00; --err: #c62828; --ok: #2e7d32; --sel: #e8f0fe; --edit: #8e24aa; --cmp: #d81b60;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #14171c; --panel: #1c2027; --ink: #e6e9ef; --muted: #98a2b3; --line: #2e3440; --accent: #6ea8ff;
+          --warn: #ffb74d; --err: #ef5350; --ok: #81c784; --sel: #233047; --edit: #ce93d8; --cmp: #f48fb1; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+  font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+header { display: flex; gap: 10px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line);
+  background: var(--panel); flex-wrap: wrap; }
+header h1 { font-size: 15px; margin: 0 8px 0 0; font-weight: 600; }
+header label { color: var(--muted); display: flex; gap: 4px; align-items: center; }
+select, input[type=search], button { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 5px; padding: 3px 6px; }
+button { cursor: pointer; }
+button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+#wrap { display: flex; height: calc(100% - 46px); }
+#side { width: 330px; min-width: 260px; border-right: 1px solid var(--line); display: flex; flex-direction: column;
+  background: var(--panel); }
+#filters { padding: 8px; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 6px 10px; }
+#filters input[type=search] { width: 100%; }
+#filters label { color: var(--muted); font-size: 12px; }
+#list { overflow: auto; flex: 1; }
+.cat { padding: 4px 8px; font-weight: 600; cursor: pointer; border-top: 1px solid var(--line); user-select: none; }
+.cat span { color: var(--muted); font-weight: 400; }
+.it { padding: 2px 8px 2px 18px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.it:hover { background: var(--sel); }
+.it.on { background: var(--sel); outline: 1px solid var(--accent); }
+.it.unclear, .it.unused { color: var(--muted); }
+.mk { font-size: 11px; font-weight: 600; color: var(--warn); } .mk.unclear { color: var(--err); } .mk.unused { color: var(--muted); }
+.open { border-left: 4px solid var(--warn); background: var(--panel); padding: 8px 12px; margin: 8px 0; } .open.unclear { border-color: var(--err); } .open.unused { border-color: var(--muted); }
+.open ul { margin: 4px 0 0; padding-left: 18px; }
+.it .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; }
+#main { flex: 1; overflow: auto; padding: 12px 16px 40px; }
+.badges span { display: inline-block; border: 1px solid var(--line); border-radius: 10px; padding: 0 7px; margin: 0 4px 4px 0;
+  font-size: 11px; color: var(--muted); }
+.badges span.warn { color: var(--warn); border-color: var(--warn); }
+.badges span.err { color: var(--err); border-color: var(--err); font-weight: 600; }
+.badges span.ok { color: var(--ok); border-color: var(--ok); }
+h2 { font-size: 17px; margin: 0 0 6px; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.info { display: grid; grid-template-columns: 130px 1fr; gap: 2px 10px; margin: 8px 0 12px; }
+.info div:nth-child(odd) { color: var(--muted); }
+.grid { border-collapse: collapse; font: 12px ui-monospace, Menlo, Consolas, monospace; margin: 6px 0 12px; }
+.grid td, .grid th { border: 1px solid var(--line); padding: 2px 5px; text-align: right; min-width: 46px; }
+.grid th { background: var(--panel); color: var(--muted); font-weight: 500; position: sticky; top: 0; }
+.grid th.rl { position: sticky; left: 0; }
+.grid td.diff { outline: 2px solid var(--cmp); outline-offset: -2px; }
+.grid td.edited { outline: 2px solid var(--edit); outline-offset: -2px; font-weight: 700; }
+.grid td input { width: 60px; font: inherit; text-align: right; }
+.axisname { color: var(--muted); font-size: 12px; margin: 2px 0; }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 10px 0; }
+.muted { color: var(--muted); }
+pre { white-space: pre-wrap; font: 12px ui-monospace, Menlo, Consolas, monospace; }
+svg text { fill: var(--muted); font-size: 10px; }
+#modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: center; justify-content: center; }
+#modal .box { width: min(1100px, 94vw); max-height: 88vh; overflow: auto; }
+.vt td, .vt th { border: 1px solid var(--line); padding: 2px 8px; font: 12px ui-monospace, monospace; text-align: right; }
+.vt { border-collapse: collapse; }
+@media (max-width: 760px) { #wrap { flex-direction: column; } #side { width: auto; height: 40%; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Simtec 75 map pack</h1>
+  <a href="/" style="color:inherit">&larr; plain-language pages</a>
+  <span class="muted" title="Built from ecu/simtec75/re. If an item disagrees with the notes, the notes are newer: run python3 -m tools.simtec_mappack build.">generated from ecu/simtec75/re &middot; notes are newer</span>
+  <label>Base <select id="base"></select></label>
+  <label>Compare <select id="cmp"></select></label>
+  <label><input type="checkbox" id="raw"> raw values</label>
+  <span id="editinfo" class="muted"></span>
+  <button id="review" class="primary" title="Item diff, safety checks and build.py stubs for your edits">Review edits</button>
+  <button id="reset">Reset edits</button>
+</header>
+<div id="wrap">
+  <aside id="side">
+    <div id="filters">
+      <input type="search" id="q" placeholder="Search name, comment, reader, address">
+      <select id="fClear" title="How well we know what it does"></select>
+      <label><input type="checkbox" id="fMaps"> maps only</label>
+      <label><input type="checkbox" id="fDiff"> differs from compare</label>
+      <label><input type="checkbox" id="fZ16"> varies in Z16XER files</label>
+      <label><input type="checkbox" id="fGear"> gear axis</label>
+      <label><input type="checkbox" id="fEdit"> edited</label>
+    </div>
+    <div id="list"></div>
+  </aside>
+  <main id="main"><p class="muted">Loading definition...</p></main>
+</div>
+<div id="modal"><div class="box"><div id="modalbody"></div><p><button id="dl" class="primary">Download checksum-fixed .dr</button>
+  <button id="close">Close</button></p></div></div>
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+let D, items, byId, bins = [], base = null, work = null, cmp = null, baseName = "", cmpName = "", sel = null;
+const open = new Set();
+const CLEAR = { known: ["", "Known"], partly: ["partly clear", "Partly clear"], unclear: ["UNCLEAR", "Unclear"], unused: ["not used", "Not used by the ECU"] };
+const CLEAR_TEXT = { partly: "Partly clear. The role is known, a detail isn't proven.", unclear: "Unclear. We don't know well enough what this does. Don't change it.", unused: "Not used. Nothing in the ECU program reads it, so changing it does nothing." };
+const fcache = {};
+const fn = (eq) => fcache[eq] || (fcache[eq] = new Function("X", "return " + eq + ";"));
+const decs = (eq) => (eq === "X" || /^X(\*\d+)?([+-]\d+)?$/.test(eq)) ? 0 : 2;
+const W = (dt) => dt.endsWith("16") ? 2 : 1;
+const RNG = (dt) => ({ u8: [0, 255], s8: [-128, 127], u16: [0, 65535], s16: [-32768, 32767] })[dt];
+const rd = (buf, a, dt) => { const o = a - D.base; let v = W(dt) === 2 ? buf[o] | (buf[o + 1] << 8) : buf[o];
+  if (dt[0] === "s" && v > RNG(dt)[1]) v -= W(dt) === 2 ? 65536 : 256; return v; };
+const wr = (buf, a, dt, v) => { const o = a - D.base; buf[o] = v & 255; if (W(dt) === 2) buf[o + 1] = (v >> 8) & 255; };
+const cells = (buf, it) => { const n = it.rows * it.cols, w = W(it.dtype), r = new Array(n);
+  for (let k = 0; k < n; k++) r[k] = rd(buf, it.addr + k * w, it.dtype); return r; };
+const axv = (buf, ax) => { const r = [], w = W(ax.dtype); for (let k = 0; k < ax.n; k++) r.push(rd(buf, ax.addr + k * w, ax.dtype)); return r; };
+const raw = () => $("#raw").checked;
+const show = (eq, v) => raw() ? String(v) : (() => { const x = fn(eq)(v); return decs(eq) ? x.toFixed(2) : String(Math.round(x * 100) / 100); })();
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const differs = (a, b, it) => { if (!a || !b) return false; const o = it.addr - D.base;
+  for (let i = o; i <= it.end - D.base; i++) if (a[i] !== b[i]) return true; return false; };
+const edited = (it) => differs(base, work, it);
+
+async function getBin(name) { const r = await fetch("/api/bin?name=" + encodeURIComponent(name)); return new Uint8Array(await r.arrayBuffer()); }
+
+async function init() {
+  D = await (await fetch("/api/def")).json();
+  items = D.items; byId = Object.fromEntries(items.map((i) => [i.id, i]));
+  bins = await (await fetch("/api/bins")).json();
+  for (const s of ["#base", "#cmp"]) $(s).innerHTML = (s === "#cmp" ? '<option value="">(none)</option>' : "") +
+    bins.map((b) => `<option>${esc(b)}</option>`).join("");
+  const h = new URLSearchParams(location.hash.slice(1));
+  const files = (await (await fetch("/api/files")).json()).files, car = files.find((f) => f.on_car);
+  if (!h.has("cmp") && car) h.set("cmp", "sha:" + car.sha.slice(0, 12));
+  for (const n of [h.get("base"), h.get("cmp")]) {  // files named by their checksum, as the front page links them
+    const f = n && n.startsWith("sha:") && !bins.includes(n) && files.find((x) => x.sha.startsWith(n.slice(4)));
+    if (f) { bins.push(n); for (const s of ["#base", "#cmp"]) $(s).add(new Option(f.name + (f.on_car ? " (on the car)" : ""), n)); }
+  }
+  if (h.get("base") && bins.includes(h.get("base"))) $("#base").value = h.get("base");
+  if (h.has("cmp")) $("#cmp").value = h.get("cmp");
+  await loadBase(); await loadCmp();
+  sel = h.get("item") && byId[h.get("item")] ? h.get("item") : (items.find((i) => i.name === "m_ped_man_moving") || items[0]).id;
+  open.add(byId[sel].category);
+  renderList(); renderMain();
+}
+async function loadBase() { baseName = $("#base").value; base = await getBin(baseName); work = base.slice(); updEdit(); }
+async function loadCmp() { cmpName = $("#cmp").value; cmp = cmpName ? await getBin(cmpName) : null; }
+function updEdit() { const n = items.filter(edited).length; $("#editinfo").textContent = n ? `${n} edited item(s)` : ""; }
+function hash() { location.hash = new URLSearchParams({ item: sel, base: baseName, cmp: cmpName }).toString(); }
+
+function filtered() {
+  const q = $("#q").value.trim().toLowerCase();
+  return items.filter((it) => {
+    const cl = $("#fClear").value; if (cl && (cl === "open" ? !it.open.length : it.clarity !== cl)) return false;
+    if ($("#fMaps").checked && !it.kind.startsWith("map")) return false;
+    if ($("#fZ16").checked && !it.flags.includes("z16-variants-differ")) return false;
+    if ($("#fGear").checked && !it.flags.includes("gear-axis")) return false;
+    if ($("#fDiff").checked && !differs(work, cmp, it)) return false;
+    if ($("#fEdit").checked && !edited(it)) return false;
+    if (!q) return true;
+    if (/^(0x)?7[0-9a-f]{4}$/.test(q)) { const a = parseInt(q.replace(/^0x/, ""), 16); return it.addr <= a && a <= it.end; }
+    return (it.title + " " + (it.comment || "") + " " + it.readers.join(" ") + " " + it.category + " " + it.open.join(" ")).toLowerCase().includes(q);
+  });
+}
+function dotColor(it) {
+ if (edited(it)) return "var(--edit)";
+  if (cmp && differs(work, cmp, it)) return "var(--cmp)";
+  return { known: "var(--ok)", partly: "var(--warn)", unclear: "var(--err)", unused: "var(--line)" }[it.clarity];
+}
+const RANK = { known: 0, partly: 0, unclear: 1, unused: 2 };
+function renderList() {
+  const f = filtered(), byCat = {};
+  for (const it of f) (byCat[it.category] ||= []).push(it);
+  const searching = $("#q").value.trim() || $("#fClear").value || [...document.querySelectorAll("#filters input[type=checkbox]")].some((c) => c.checked);
+  let h = "";
+  for (const c of Object.keys(byCat).sort()) {
+    const isOpen = searching || open.has(c);
+    h += `<div class="cat" data-c="${esc(c)}">${isOpen ? "▾" : "▸"} ${esc(c)} <span>${byCat[c].length}</span></div>`;
+    if (!isOpen) continue;
+    const list = byCat[c].sort((a, b) => (RANK[a.clarity] - RANK[b.clarity]) || a.title.localeCompare(b.title));
+    for (const it of list.slice(0, 600))
+      h += `<div class="it ${it.clarity} ${it.id === sel ? "on" : ""}" data-id="${it.id}" title="${esc(it.title)}">` +
+           `<span class="dot" style="background:${dotColor(it)}"></span>${esc(it.title)}${CLEAR[it.clarity][0] ? ` <span class="mk ${it.clarity}">${CLEAR[it.clarity][0]}</span>` : ""}</div>`;
+  }
+  $("#list").innerHTML = h || '<p class="muted" style="padding:8px">No items match.</p>';
+}
+$("#list").addEventListener("click", (e) => {
+  const c = e.target.closest(".cat"); if (c) { const k = c.dataset.c; open.has(k) ? open.delete(k) : open.add(k); renderList(); return; }
+  const i = e.target.closest(".it"); if (i) { sel = i.dataset.id; renderList(); renderMain(); hash(); }
+});
+
+function badges(it) {
+  const b = [`<span>${it.kind} ${it.rows > 1 ? it.rows + "x" + it.cols : it.cols} ${it.dtype}</span>`,
+    `<span class="${{ known: "ok", partly: "warn", unclear: "err", unused: "" }[it.clarity]}">${CLEAR[it.clarity][1].toLowerCase()}</span>`,
+    `<span>0x${it.addr.toString(16).toUpperCase()}</span>`, `<span>${esc(it.subsystem)}</span>`];
+  const F = { "level3-qa": ["err", "DO NOT EDIT: L3 watchdog"], "level3-axis": ["err", "L3 axis"], "gear-axis": ["warn", "gear axis"],
+    "z16-variants-differ": ["", "varies in Z16XER files"], "z18-only-differs": ["", "only Z18XER differs"],
+    "level2-sum": ["warn", "Level-2 sum area"], "step": ["", "step lookup"], "width-guessed": ["warn", "width guessed"],
+    "extent-guessed": ["warn", "extent guessed"], "header": ["", "header"], "checksum": ["warn", "checksum"] };
+  for (const f of it.flags) if (F[f]) b.push(`<span class="${F[f][0]}">${F[f][1]}</span>`);
+  if (edited(it)) b.push('<span class="err" style="color:var(--edit);border-color:var(--edit)">edited</span>');
+  if (cmp && differs(work, cmp, it)) b.push('<span style="color:var(--cmp);border-color:var(--cmp)">differs from compare</span>');
+  return `<div class="badges">${b.join("")}</div>`;
+}
+function axisText(ax) {
+  if (!ax) return "-";
+  let s = `${esc(ax.label)} (${esc(ax.unit)}${ax.eq !== "X" ? ", " + esc(ax.eq) : ""}); input ${esc(ax.input)}` +
+    (ax.input_name ? " = " + esc(ax.input_name) : "");
+  if (ax.unit_src) s += ` <span class="muted">[${esc(ax.unit_src)}]</span>`;
+  if (ax.shared_with) s += ` <span class="muted">shared with ${ax.shared_with.length} item(s)</span>`;
+  if (ax.level3) s += ' <b style="color:var(--err)">L3 axis</b>';
+  return s;
+}
+function heat(v, lo, hi) {
+  if (hi <= lo) return "transparent";
+  const t = (v - lo) / (hi - lo), hue = 220 - 220 * t;
+  return `hsla(${hue}, 70%, 50%, 0.22)`;
+}
+function renderMain() {
+  const it = byId[sel]; if (!it) return;
+  const locked = it.flags.includes("level3-qa") || it.flags.includes("header") || it.flags.includes("checksum");
+  let h = `<h2>${esc(it.title)}</h2>${badges(it)}`;
+  if (it.clarity !== "known") h += `<div class="open ${it.clarity}"><b>${CLEAR_TEXT[it.clarity]}</b>${it.open.length ? "<ul>" + it.open.map((x) => `<li>${esc(x)}</li>`).join("") + "</ul>" : ""}</div>`;
+  h += '<div class="info">';
+  if (it.comment) h += `<div>Meaning</div><div>${esc(it.comment)}</div>`;
+  h += `<div>Read by</div><div>${esc(it.readers.join(", ") || "-")}</div>`;
+  if (it.descriptor) h += `<div>Descriptor</div><div>${esc(it.descriptor)} ${esc(it.lib || "")}</div>`;
+  if (it.kind.startsWith("map")) h += `<div>Rows</div><div>${axisText(it.row_axis)}</div><div>Columns</div><div>${axisText(it.col_axis)}</div>`;
+  h += `<div>Values</div><div>${it.unit === "raw" ? "raw (scaling not established)" : esc(it.unit + " = " + it.eq + "  [" + (it.unit_src || "") + "]")}</div>`;
+  h += `<div>Other files</div><div>${it.differs.length ? "differs in " + it.differs.join(", ") : "identical in all seven O7583 calibrations"}</div>`;
+  if (it.l3) h += `<div>Level-3</div><div style="color:var(--err)">${esc(it.l3)}: never edit (watchdog Q/A)</div>`;
+  h += "</div>";
+  const vb = cells(work, it), vc = cmp ? cells(cmp, it) : null, v0 = cells(base, it);
+  if (it.kind === "scalar") {
+    h += '<div class="box"><table class="vt"><tr><th></th>' + D.variants.map((v) => `<th>${v}</th>`).join("") + "<th>base</th>" + (vc ? "<th>compare</th>" : "") + "<th>edited</th></tr><tr><td>value</td>";
+    h += D.variants.map(() => "<td>…</td>").join("") + `<td>${show(it.eq, v0[0])}</td>${vc ? `<td style="color:${vc[0] !== vb[0] ? "var(--cmp)" : "inherit"}">${show(it.eq, vc[0])}</td>` : ""}<td class="cell" data-k="0">${show(it.eq, vb[0])}</td></tr></table>` +
+      `<p class="muted">Double-click the edited value to change it.</p></div>`;
+  } else {
+    const ca = it.col_axis ? axv(work, it.col_axis).map((v) => show(it.col_axis.eq, v)) : [...Array(it.cols).keys()];
+    const ra = it.row_axis ? axv(work, it.row_axis).map((v) => show(it.row_axis.eq, v)) : [...Array(it.rows).keys()];
+    const sc = vb.map((v) => fn(it.eq)(v)), lo = Math.min(...sc), hi = Math.max(...sc);
+    if (it.kind.startsWith("map")) h += `<div class="axisname">rows: ${esc(it.row_axis ? it.row_axis.label : "-")} · columns: ${esc(it.col_axis ? it.col_axis.label : "-")}</div>`;
+    h += '<div style="overflow:auto;max-height:60vh"><table class="grid"><tr><th class="rl"></th>' + ca.map((c) => `<th>${c}</th>`).join("") + "</tr>";
+    for (let r = 0; r < it.rows; r++) {
+      h += `<tr><th class="rl">${ra[r]}</th>`;
+      for (let c = 0; c < it.cols; c++) {
+        const k = r * it.cols + c, cls = [vb[k] !== v0[k] ? "edited" : "", vc && vc[k] !== vb[k] ? "diff" : ""].join(" ");
+        const tip = vc && vc[k] !== vb[k] ? `compare: ${show(it.eq, vc[k])} (raw ${vc[k]})` : `raw ${vb[k]}`;
+        h += `<td class="cell ${cls}" data-k="${k}" title="${tip}" style="background:${heat(sc[k], lo, hi)}">${show(it.eq, vb[k])}</td>`;
+      }
+      h += "</tr>";
+    }
+    h += "</table></div>";
+    if (it.kind.startsWith("map")) h += chart(it, vb, vc);
+  }
+  if (locked) h += '<p style="color:var(--err)">Editing is disabled for this item.</p>';
+  else h += '<p class="muted">Double-click a cell to edit (type a value in the shown units). Edits stay in this browser until you review or download.</p>';
+  $("#main").innerHTML = h;
+  if (it.kind === "scalar") fillVariants(it);
+  $("#main").querySelectorAll("td.cell").forEach((td) => td.addEventListener("dblclick", () => !locked && editCell(it, td)));
+}
+async function fillVariants(it) {
+  const row = $("#main .vt tr:nth-child(2)"); if (!row) return;
+  const vals = [];
+  for (const v of D.variants) { const name = bins.find((b) => b.startsWith(v + " ")); vals.push(name ? show(it.eq, cells(await getBinCached(name), it)[0]) : "?"); }
+  [...row.children].slice(1, 1 + vals.length).forEach((td, i) => td.textContent = vals[i]);
+}
+const binCache = {};
+async function getBinCached(n) { return binCache[n] || (binCache[n] = await getBin(n)); }
+function editCell(it, td) {
+  const k = +td.dataset.k, cur = cells(work, it)[k];
+  td.innerHTML = `<input value="${show(it.eq, cur)}">`;
+  const inp = td.querySelector("input"); inp.focus(); inp.select();
+  const done = (ok) => {
+    if (ok) {
+      const t = parseFloat(inp.value);
+      if (!isNaN(t)) {
+        const [min, max] = RNG(it.dtype); let best = cur, bd = Infinity;
+        if (raw()) best = Math.max(min, Math.min(max, Math.round(t)));
+        else for (let x = min; x <= max; x++) { const d = Math.abs(fn(it.eq)(x) - t); if (d < bd) { bd = d; best = x; } }
+        wr(work, it.addr + k * W(it.dtype), it.dtype, best);
+      }
+    }
+    updEdit(); renderMain(); renderList();
+  };
+  inp.addEventListener("keydown", (e) => { if (e.key === "Enter") done(true); if (e.key === "Escape") done(false); });
+  inp.addEventListener("blur", () => done(true));
+}
+function chart(it, vb, vc) {
+  const Wd = 640, Ht = 240, P = 34;
+  const xs = it.col_axis ? axv(work, it.col_axis).map((v) => fn(it.col_axis.eq)(v)) : [...Array(it.cols).keys()];
+  const all = vb.concat(vc || []).map((v) => fn(it.eq)(v));
+  let lo = Math.min(...all), hi = Math.max(...all); if (hi === lo) hi = lo + 1;
+  const x0 = Math.min(...xs), x1 = Math.max(...xs) === x0 ? x0 + 1 : Math.max(...xs);
+  const X = (x) => P + (x - x0) / (x1 - x0) * (Wd - 2 * P), Y = (y) => Ht - P + (lo - y) / (hi - lo) * (Ht - 2 * P) + 0;
+  let s = `<svg viewBox="0 0 ${Wd} ${Ht}" width="${Wd}" height="${Ht}" style="max-width:100%;background:var(--panel);border:1px solid var(--line);border-radius:6px">`;
+  s += `<text x="${P}" y="12">${esc(it.unit === "raw" ? "raw" : it.unit)}  ${hi.toFixed(2)} max / ${lo.toFixed(2)} min</text>`;
+  s += `<text x="${Wd - P}" y="${Ht - 8}" text-anchor="end">${esc(it.col_axis ? it.col_axis.label : "index")}</text>`;
+  const line = (vals, r, col, dash) => { let d = "";
+    for (let c = 0; c < it.cols; c++) d += (c ? "L" : "M") + X(xs[c]).toFixed(1) + "," + Y(fn(it.eq)(vals[r * it.cols + c])).toFixed(1);
+    return `<path d="${d}" fill="none" stroke="${col}" stroke-width="1.6" ${dash ? 'stroke-dasharray="4 3"' : ""}/>`; };
+  for (let r = 0; r < it.rows; r++) {
+    const col = `hsl(${220 - 220 * (it.rows > 1 ? r / (it.rows - 1) : 0)}, 65%, 52%)`;
+    if (vc) s += line(vc, r, col, true);
+    s += line(vb, r, col, false);
+  }
+  s += "</svg>";
+  return `<div>${s}<div class="muted">One line per row (blue = first row${it.row_axis ? " = lowest " + esc(it.row_axis.label) : ""}); dashed = compare file.</div></div>`;
+}
+async function review() {
+  const data = btoa(Array.from(work, (c) => String.fromCharCode(c)).join(""));
+  const r = await (await fetch("/api/review", { method: "POST", body: JSON.stringify({ base: baseName, data }) })).json();
+  $("#modalbody").innerHTML = `<h3>Review against ${esc(baseName)}</h3>` +
+    `<p>Checks before checksum fix: ${esc(r.check_before_fix.join("; ") || "OK")}<br>After fix: ${esc(r.check_after_fix.join("; ") || "OK")}</p>` +
+    `<pre>${esc(r.markdown)}</pre><h3>build.py stubs</h3><pre>${esc(r.stubs.join("\n") || "(none)")}</pre>`;
+  $("#modal").style.display = "flex";
+}
+async function download() {
+  const data = btoa(Array.from(work, (c) => String.fromCharCode(c)).join(""));
+  const r = await fetch("/api/fixed", { method: "POST", body: JSON.stringify({ base: baseName, data }) });
+  const url = URL.createObjectURL(await r.blob()); const a = document.createElement("a");
+  a.href = url; a.download = "edited_checksum_fixed.dr"; a.click(); URL.revokeObjectURL(url);
+}
+$("#review").onclick = review; $("#dl").onclick = download; $("#close").onclick = () => $("#modal").style.display = "none";
+$("#reset").onclick = () => { work = base.slice(); updEdit(); renderMain(); renderList(); };
+$("#base").onchange = async () => { await loadBase(); renderMain(); renderList(); hash(); };
+$("#cmp").onchange = async () => { await loadCmp(); renderMain(); renderList(); hash(); };
+$("#raw").onchange = renderMain;
+$("#fClear").innerHTML = '<option value="">Clear and unclear</option><option value="open">Anything still open</option>' + Object.entries(CLEAR).map(([k, v]) => `<option value="${k}">${v[1]}</option>`).join("");
+$("#fClear").onchange = renderList;
+let qt; $("#q").oninput = () => { clearTimeout(qt); qt = setTimeout(renderList, 150); };
+document.querySelectorAll("#filters input[type=checkbox]").forEach((c) => c.onchange = renderList);
+init();
+</script>
+</body>
+</html>

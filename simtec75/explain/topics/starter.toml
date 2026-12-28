@@ -1,0 +1,68 @@
+title = "Starter"
+short = "When the starter turns and how long."
+text = """
+Turning the key only asks the ECU for a start. The ECU switches the starter relay, and stops it by itself when the engine runs.
+"""
+
+[scene]
+kind = "starter"
+least = "c_starter_keyoff_abort"
+again = "c_starter_recrank_lockout"
+catches = 0.8
+to = "starter/keep_turning"
+
+[[picture]]
+file = "starter.webp"
+name = "Starter"
+
+[[setting]]
+id = "keep_turning"
+title = "Keeps cranking after you let go"
+items = ["c_starter_keyoff_abort"]
+say = "The least time it turns, even if you let go of the key."
+text = """
+If you let go before that, it carries on until the engine runs or this time is over.
+"""
+higher = "a short flick of the key is enough"
+lower = "it stops when you let go"
+affects = "With a long time, a flick also turns the starter when the car is in gear. So only flick it in neutral."
+sure = "code"
+
+[[setting]]
+id = "again"
+title = "Wait before trying again"
+items = ["c_starter_recrank_lockout"]
+say = "After a failed start, the starter waits this long."
+text = """
+The engine has to stop turning first, or the gears would grind.
+"""
+higher = "safer for the starter, longer wait"
+lower = "a quicker second try"
+affects = "Only after a failed start."
+sure = "code"
+
+[[setting]]
+id = "running"
+title = "When it counts as running"
+items = ["m_starter_cutoff_rpm"]
+say = "Above these revs the starter lets go."
+text = """
+A cold engine has to turn a bit faster before the ECU trusts it to keep going.
+"""
+higher = "the starter helps for longer"
+lower = "the starter lets go sooner"
+affects = "The sound at the end of a start."
+sure = "code"
+at = 20
+
+[[setting]]
+id = "longest"
+title = "Longest try"
+items = ["m_starter_max_crank"]
+say = "After this long the starter stops by itself."
+text = """
+It would overheat. Give it a rest before trying again.
+"""
+affects = "Only if the engine won't start."
+sure = "code"
+at = 20

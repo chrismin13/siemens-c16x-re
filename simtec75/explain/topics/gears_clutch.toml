@@ -1,0 +1,56 @@
+title = "Gears and clutch"
+short = "How the ECU guesses which gear you're in."
+text = """
+A manual gearbox doesn't tell the ECU which gear it's in. The ECU divides the revs by the road speed and works it out.
+
+So when the clutch is pressed or slipping, the guess is wrong or missing. It also takes a moment to settle after a shift.
+"""
+
+[scene]
+kind = "gears"
+item = "m_gear_from_ratio"
+slow = "c_engaged_min_kmh"
+
+[[picture]]
+file = "clutch.webp"
+name = "Clutch"
+
+[[setting]]
+id = "gear"
+title = "Guessing the gear"
+items = ["m_gear_from_ratio"]
+say = "Each gear has its own range of revs per km/h."
+text = """
+The number along the bottom is the ECU's own version of that. 0 means no gear.
+"""
+affects = "Every setting that has a column for each gear."
+sure = "solid"
+step = true
+at = 20000
+col = ["Revs compared with speed (ECU's own number)", "", "X"]
+
+[[setting]]
+id = "slowest"
+title = "Too slow to tell"
+items = ["c_engaged_min_kmh"]
+say = "Below this speed it always thinks you're in neutral."
+text = """
+When you barely roll, dividing by the speed doesn't work any more.
+"""
+higher = "creeping in first counts as neutral, so pressing the gas there jerks more. Starts from standstill stay the same"
+lower = "hardly any change, but at 0 it thinks you're in gear while you stand still in neutral"
+affects = "Creeping and setting off."
+sure = "solid"
+
+[[setting]]
+id = "tyre"
+title = "Tyre size"
+items = ["c_tyre_circ_default"]
+say = "How far the car rolls with one turn of a wheel."
+text = """
+The ECU gets wheel turns, not km/h. It works the speed out with this. If another size was programmed with a diagnostic tool, that one counts.
+"""
+higher = "the ECU thinks you drive faster"
+lower = "the ECU thinks you drive slower"
+affects = "Everything that depends on speed, such as the gear guess and cruise control."
+sure = "code"

@@ -1,0 +1,35 @@
+name = "v9"
+sha256 = ["b575e799"]
+file = "SA58300A_custom_v9.dr"
+title = "Clean shifts, calm return to idle, smooth cruise, and v8's smooth pedal"
+status = "Driven 26 December 2026 (65 minutes on LPG and petrol; replaced by v10 at 18:13)"
+order = 9
+series = true
+based_on = "v8"
+
+wanted = "Keep everything that worked on v8 — the smooth pedal, best-yet in-gear lift-off, calm low-speed driving, clean starts, and A/C protection — while fixing the three things that stood out on its first drive (upshift rev hang and flare, the 3rd-gear stutter coming back down to idle, and the two-stage pause on light presses out of fuel cut) and smoothing cruise control's initial kick when speeding up or resuming from coasting."
+changed = [
+  "Flare spark cut-back restored to stock (instant 10 ms instead of v3-v8's 50 ms) so revs stop flaring when you press the clutch",
+  "No-gear lift-off ramps and no-gear fuel-cut delay restored to stock-fast (gears 1-5 stay 100% identical to v8), so upshifts drop revs cleanly while in-gear lift-offs stay just as smooth as v8",
+  "Coasting fuel-cut return restored to stock one-step 7/8 firing (instead of v4-v8's three-step 4/8 -> 5/8 -> 7/8), removing the torque drop-back stutter and oscillations coming down to idle in 3rd gear while keeping warm return at 1216 / 1280 rpm",
+  "Getting-on-the-gas parts 1 and 2 shortened by about 17% (all gears equal) while keeping v8's smooth small-gap rounding (112/255), giving slightly crisper tip-in without risking v8's calm steady-foot feel or lift-off landing",
+  "Cruise control ease-in ramps start gently from 0 instead of 50-70% on tick 1, cruise demand slew lowered from 5% to 3% per 0.1 s (zero steep-hill penalty), and cruise engagement seed scaled uniformly to 0.60x — cutting the Tap + kick by 56% and Resume-from-fuel-cut slam by 59% while keeping arrival at target speed dead-on",
+  "Fixed the stock Z16XER out-of-order cylinder-skip table (0x7194A) with balanced rotating patterns ordered 0 to 8 skipped, so heavy ESP wheel-spin cuts and the soft rev limiter step torque down evenly instead of surging back up from 4/8 to 7/8 firing",
+]
+drove = "Big improvement across the board: upshift rev flare dropped from +29 rpm on v8 down to +5 rpm (165 ms hang), 3rd-gear coast-down return-to-idle stutter disappeared, steady-foot low-speed shake dropped to 6.5 rpm, and cruise felt noticeably smoother. Two remaining quirks surfaced: (1) bumper-to-bumper 1st-gear traffic crawl below 7 km/h still felt jumpy on the lightest gas (\"minimum gas is too much\"); (2) switching from LPG to petrol felt noticeably rougher with uneven power and extra lift-off shuffle."
+learned = "Data from the 65-minute log pinpointed both causes. First, 60% of 1st-gear traffic crawl below 7.5 km/h sat at 0.4-5.5% pedal where the standing-still map was 2.5x steeper than the driving map (+20 to +37 Nm at 3-5% pedal) — fixed in v10 alongside calming the positive half of in-gear idle memory gain. Second, petrol roughness was not a torque-map fault: LPG-learned LTFT (+11.25%) forced petrol STFT to fight at -10% to -15.9% on every transient (and LTFT was already walking down toward petrol's baseline within 22 minutes). Fixing the Zavoli LPG map ~8-10% richer aligns both fuels on the same trim."
+
+[why]
+"lifting_off/clutch_spark" = { why = "Since v3 this spark cut-back had been slowed 5x (65535 -> 13107), which let revs climb for an extra 50 ms every time the clutch went in during an upshift. Restoring stock 65535 cuts upshift flare back down to stock levels without affecting normal in-gear lift-offs." }
+"lifting_off/drop" = { why = "Gears 1-5 stay identical to v8 (60 ms). Only the no-gear column (used when the clutch is in) returns to stock instant unload so upshifts don't hang." }
+"lifting_off/slack" = { why = "Gears 1-5 stay identical to v8 (500 ms), which gave the smoothest lift-off yet. Only the no-gear column returns to stock instant unload so revs drop freely between gears." }
+"lifting_off/into_braking" = { why = "Gears 1-5 stay identical to v8 (350 ms). Only the no-gear column returns to stock 50 ms so upshifts don't hold the throttle open." }
+"lifting_off/to_idle" = { why = "Gears 1-5 stay identical to v8 (350-750 ms). Only the no-gear column returns to stock instant unload so low-rev upshifts drop revs cleanly." }
+"fuel_cut/delay" = { why = "Gears 1-6 keep v8's 0.60 s delay so brief traffic lifts stay on smooth combustion. The no-gear column returns to stock 0 s so fuel cuts immediately during an upshift." }
+"fuel_cut/in_steps" = { why = "v4-v8's three-step return (4/8 -> 5/8 -> 7/8) caused combustion to start, drop back to full cut for 200 ms, and then slam back in by almost 10 Nm — producing the exact stutter and 3rd-gear oscillations felt on the road. Stock one-step 7/8 ramps back smoothly with no drop-back." }
+"getting_on_gas/leave_braking" = { why = "Shortened slightly from v8 (80-100 ms vs 80-120 ms, all gears equal) to clear engine braking cleanly when getting back on the gas out of fuel cut." }
+"getting_on_gas/slack" = { why = "Shortened slightly from v8 (110-150 ms vs 120-180 ms, all gears equal) so light presses out of fuel cut pause less around zero pull while staying gentler than v2 and v4." }
+"cruise/ease_in" = { why = "Stock cruise starts at 50% (Tap +) or 70% (Resume) on the very first tenth of a second, which with our shorter Z3 ramp lets a hard kick straight through to the wheels. Starting from 0 and building smoothly over the first second removes the initial feed-forward spike while keeping stock feed-forward once climbing so arrival at target speed stays dead-on." }
+"cruise/slew" = { why = "Lowered from 5.0% to 3.0% per 0.1 s. Smooths Tap + and coast-to-accelerate transitions without slowing down steep-hill climb or crest recovery (simulated 5-8% hills match stock within 0.04 km/h)." }
+"cruise/engage_seed" = { why = "On the first tick of Resume or SET, cruise bypasses the slew limit and loads this map directly. Scaling all cells uniformly to 0.60x cuts the Resume-from-fuel-cut lash clap by 59% (smoother than factory stock) while preserving the physical speed/wind-drag ratio; trade-off is only a brief ~1.1 km/h gentle sag if you press SET at steady speed and lift off immediately." }
+"limits/cyl_cut_masks" = { why = "In stock Z16XER calibrations, table 0x7194A skips 0, 1, 4, 5, 1, 3, 3, 7, 8 of 8 injections — so when a deep ESP wheel-spin cut asks for less torque (step 2 -> step 4), the engine jumps UP from 4/8 firing to 7/8 firing (+9 Nm the wrong way). Reordering slots 1..6 to balanced rotating patterns (0x00, 0x10, 0x42, 0x92, 0x69, 0x6E, 0xBD, 0xFE, 0xFF) makes heavy ESP cuts and the soft rev limiter step down smoothly without permanently cutting any single cylinder." }

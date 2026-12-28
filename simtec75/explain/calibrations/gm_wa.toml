@@ -1,0 +1,13 @@
+name = "WA"
+sha256 = ["8258f6ef"]
+title = "Z18XER 2011"
+status = "Never in the car"
+order = 105
+
+cars = "Astra and Zafira with the Z18XER from 2011 and 2012"
+different = [
+  "The same ECU program, but almost every number for the engine is different",
+  "Lifting off lets go in small steps in the low gears, where Factory drops at once",
+  "The help against stalling reacts faster",
+]
+use = "Only for seeing how GM did things. Never copy numbers from it: it's not this car's engine."

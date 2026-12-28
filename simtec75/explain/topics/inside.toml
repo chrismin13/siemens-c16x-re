@@ -1,0 +1,5 @@
+title = "File and housekeeping"
+short = "The file's own label, and what the ECU does when you switch it on or off."
+text = """
+Nothing here changes how the car drives. The label says which car the file is for. The rest is about saving learned values and talking to the other computers in the car.
+"""

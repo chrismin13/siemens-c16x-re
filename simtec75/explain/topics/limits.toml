@@ -1,0 +1,156 @@
+title = "Limits and losses"
+short = "What the engine can give at most, and what it loses on the way."
+text = """
+The pedal only asks for a share of what the engine can give. So the ECU has to know the most it can make, and how much friction eats up.
+
+The rev limit is here too. First the ECU holds the revs with the spark, and a bit above that it cuts the fuel.
+"""
+
+[scene]
+kind = "bands"
+art = "revs"
+name = "Revs"
+unit = "rpm"
+from = 0
+to = 7200
+at = 3000
+step = 16
+
+[[scene.band]]
+name = "Rev limit: late spark holds it"
+to = "limits/rev_limit"
+on = "m_revlim_gear_man"
+
+[[scene.band]]
+name = "Fuel off"
+to = "limits/hard_cut"
+on = ["m_revlim_gear_man", "c_revlim_hardcut_margin"]
+
+[[scene.band]]
+name = "With a throttle fault"
+to = "limits/limp_revs"
+on = "c_revlim_thr_limp"
+
+[[scene.band]]
+name = "When the safety check tripped"
+to = "limits/limp_revs"
+on = "c_mon_limp_rpm_limit"
+
+[[scene.band]]
+name = "With a crank sensor fault"
+to = "limits/limp_revs"
+on = "c_revlim_crk_limp"
+
+[[setting]]
+id = "rev_limit"
+title = "Rev limit"
+items = ["m_revlim_gear_man"]
+say = "The highest revs in each gear."
+text = """
+The ECU takes pull away with a late spark to stay here.
+"""
+higher = "the engine may rev further"
+lower = "it stops earlier"
+affects = "Engine wear and safety. The hard fuel cut sits a fixed amount above this."
+sure = "code"
+at = 2
+
+[[setting]]
+id = "hard_cut"
+title = "Hard fuel cut above the rev limit"
+items = ["c_revlim_hardcut_margin"]
+say = "This far past the limit, it cuts the fuel."
+text = """
+That's the second stop, for when the late spark wasn't enough.
+"""
+higher = "the hard cut comes later"
+lower = "the hard cut comes sooner"
+affects = "Only when you hit the limiter hard."
+sure = "code"
+
+[[setting]]
+id = "limp_revs"
+title = "Rev limit in limp mode"
+items = ["c_revlim_thr_limp", "c_mon_limp_rpm_limit", "c_revlim_crk_limp"]
+labels = ["Throttle fault", "Safety check tripped", "Crank sensor fault"]
+say = "When something important fails, it only lets you rev this far."
+text = """
+Enough to get off the road, not enough to get into trouble.
+"""
+affects = "Only with a fault."
+sure = "code"
+
+[[setting]]
+id = "air_to_pull"
+title = "How much pull the air gives"
+items = ["m_tq_from_air"]
+say = "This much air makes this much pull."
+text = """
+The ECU has no pull sensor. It works the pull out from the air going into the cylinders, with this table. Friction comes off afterwards.
+"""
+higher = "the ECU thinks it's making more pull than before"
+lower = "the ECU thinks it's making less"
+affects = "Almost everything. If this were wrong, every other number in Nm would be wrong too."
+sure = "solid"
+along = "col"
+row = ["Revs", "rpm", "X*32"]
+col = ["Air per stroke", "mg", "X/47.18592"]
+pick = 2000
+at = 300
+
+[[setting]]
+id = "losses"
+title = "Friction and pumping"
+items = ["c_tq_loss_map"]
+say = "What the engine needs just to turn itself."
+text = """
+It costs pull, so the numbers are negative. The ECU adds it to what you ask for.
+
+The more closed the throttle, the harder the engine has to suck. That's the pumping part.
+"""
+higher = "closer to zero: the ECU thinks the engine turns more easily"
+lower = "further below zero: the ECU thinks the engine is stiffer and gives a bit more"
+affects = "Light pedal, idle and engine braking."
+sure = "solid"
+along = "row"
+at = 2000
+col = ["Vacuum in the intake", "kPa", "X/120.6"]
+pick = 50
+
+[[setting]]
+id = "fan_alternator"
+title = "Fan and alternator load"
+items = ["m_tq_fan_load", "m_tq_alt_load"]
+labels = ["Radiator fan", "Alternator"]
+say = "What the fan and the alternator take from the engine."
+text = """
+The ECU adds this much pull to make up for them. Negative means it costs pull.
+"""
+higher = "closer to zero: it adds less"
+lower = "further below zero: it adds more"
+affects = "The dip at idle when the fan switches on."
+sure = "code"
+nochart = true
+
+[[setting]]
+id = "top_speed"
+title = "Top speed"
+items = ["c_vmax_default"]
+say = "The ECU won't let the car go faster than this."
+text = """
+If another top speed was programmed into the ECU with a diagnostic tool, that one counts instead.
+"""
+affects = "Only where such speeds are allowed."
+sure = "code"
+
+[[setting]]
+id = "cyl_cut_masks"
+title = "Cylinder-skip patterns for ESP and rev limit"
+items = ["m_fc_cyl_masks"]
+say = "Which of every 8 fuel injections are skipped when late spark alone isn't enough to cut pull."
+text = """
+Each slot 0 to 8 holds an 8-bit pattern (one bit per firing event across two turns of the engine, 1 = skip). Used during heavy wheel-spin cuts from ESP and at the soft rev limit; normal driving and coasting fuel-cut staging do not read slots 1 to 7.
+"""
+affects = "Heavy ESP wheel-spin cuts and the soft rev limiter."
+sure = "code"
+nochart = true

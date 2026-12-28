@@ -1,0 +1,108 @@
+title = "Fuel cut"
+short = "Turns the fuel off when you coast, and back on in time."
+text = """
+Foot off in gear: the wheels turn the engine, so it doesn't need fuel. The ECU turns the injectors off. It turns them back on before the revs get down to idle.
+
+You can feel both moments. The fuel going off adds engine braking, and the fuel coming back gives a small push.
+"""
+
+[scene]
+kind = "fuelcut"
+idle = "m_idle_target_base"
+offset = "m_fuelcut_rpm_offset"
+back = "m_fc_exit_rpm32"
+delay = "m_fc_delay"
+
+[[setting]]
+id = "delay"
+title = "How long it waits before cutting"
+items = ["m_fc_delay"]
+say = "The wait between letting go and the fuel going off."
+text = """
+It has one time for neutral and one for every gear.
+"""
+higher = "a softer lift-off, but a bit more fuel used and later engine braking"
+lower = "engine braking comes sooner, but quick lifts between gears cut the fuel too"
+affects = "How lift-off and gear changes feel. If it's 0 in neutral and longer in gear, the car behaves differently in each."
+sure = "solid"
+along = "row"
+pick = 2
+at = 2016
+
+[[setting]]
+id = "from"
+title = "Only above these revs"
+items = ["m_fuelcut_rpm_offset"]
+say = "The revs have to be this far above idle."
+text = """
+Closer to idle there's no point: the fuel would have to come back at once.
+"""
+higher = "it cuts only at higher revs"
+lower = "it cuts at lower revs too, so more often"
+affects = "Slow driving in low gears."
+sure = "solid"
+along = "row"
+pick = 2
+at = 80
+
+[[setting]]
+id = "back"
+title = "Fuel back on at"
+items = ["m_fc_exit_rpm32", "m_fc_exit_rpm32_ac"]
+labels = ["A/C off", "A/C on"]
+say = "When the revs drop to this, the fuel comes back."
+text = """
+With the A/C on it comes back earlier, because the engine has more to carry.
+
+When the coolant is freezing (0 °C and below), these numbers sit much higher — especially in 1st gear — so fuel cut stays out of the way on a cold engine. Below about 4 °C outside the A/C compressor doesn't normally engage anyway.
+"""
+higher = "more room above idle, so it stalls less easily"
+lower = "it coasts without fuel for longer, but comes closer to stalling"
+affects = "The dip when you press the clutch while coasting, and the small push as you slow down."
+sure = "solid"
+along = "row"
+pick = 2
+at = 80
+
+[[setting]]
+id = "in_steps"
+title = "Fuel back in steps"
+items = ["m_fc_reentry_steps"]
+say = "When coasting down to the return revs, fuel can come back a few cylinders at a time."
+text = """
+Each row holds an 8-bit skip pattern for 8 cylinder events (four crank turns, about 0.2 s at 1200 rpm). A 1 skips that petrol injection; a 0 fires it. The spark keeps firing into air, and the misfire monitor ignores skipped pulses so no fault codes are set.
+
+Stepping up from half the cylinders (4 of 8, firing every cylinder once in 1-3-4-2 order) through 5 of 8 and 7 of 8 to all 8 spreads out the push when fuel returns while coasting. Going below 4 of 8 leaves big gaps between bangs and feels rough like a misfire rather than smooth.
+
+Pressing the gas pedal bypasses this table completely and brings all cylinders back at once.
+"""
+affects = "The push when the fuel comes back automatically while coasting in gear."
+sure = "code"
+nochart = true
+
+[[setting]]
+id = "steps_end"
+title = "When it stops doing it in steps"
+items = ["c_cut_ramp2_grad_thr"]
+say = "If the revs fall faster than this during the stepped return, all the fuel comes back at once."
+text = """
+This is an anti-stall abort switch for the stepped fuel return above. It ONLY runs during that brief ~0.6 s window after the revs have already dropped down to the fuel-return speed (around 1200 rpm) — never at 3000 or 5000 rpm while coasting in full fuel cut.
+
+When you coast gently in gear, revs fall slowly so the smooth stepped return finishes. When you press the clutch (or brake hard in a low gear), revs drop much faster, so this threshold cancels the steps in a few hundredths of a second and fires all cylinders to catch idle cleanly.
+"""
+higher = "closer to zero: cancels the steps sooner when revs fall quickly, catching idle more safely"
+lower = "further below zero: keeps skipping cylinders even during a fast rev drop, so the revs can dip near stalling"
+affects = "The rev dip when you press the clutch during a fuel cut."
+sure = "solid"
+
+[[setting]]
+id = "hot_catalyst"
+title = "Not with a very hot catalyst"
+items = ["c_fc_cat_inhibit_temp", "c_fc_cat_inhibit_speed"]
+labels = ["Catalyst hotter than", "Only faster than"]
+say = "If the catalyst is hotter than this, the fuel stays on when you lift."
+text = """
+Without fuel, only fresh air goes through the exhaust. On a very hot catalyst that does damage.
+"""
+affects = "After long full-pedal driving: a bit less engine braking."
+sure = "code"

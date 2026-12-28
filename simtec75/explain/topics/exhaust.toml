@@ -1,0 +1,64 @@
+title = "Exhaust and tank fumes"
+short = "Heats up the catalyst and burns the fumes from the tank."
+text = """
+The catalyst only works when it's hot. After some starts the ECU fires the spark late for about a minute, which sends more heat into the exhaust.
+
+Petrol fumes from the tank are caught in a charcoal filter. When the engine is warm, a valve lets them into the intake and they get burnt.
+"""
+
+[scene]
+kind = "exhaust"
+heat = "m_cat_heat_reserve_time"
+heat_to = "exhaust/heating"
+first = "c_evap_phase1_len"
+next = "c_evap_phase2_len"
+pause = "c_evap_phase3_len"
+fumes_to = "exhaust/fumes"
+
+[[picture]]
+file = "exhaust.webp"
+name = "The exhaust"
+
+[[setting]]
+id = "heating"
+title = "Heating the catalyst: when"
+items = ["m_cat_heat_reserve_time"]
+say = "How strongly it heats, by the time since the start."
+text = """
+1.0 is full. Whether it does it at all depends on how warm the engine was when you started. A very cold or a warm engine skips it, and so does one with the A/C on.
+"""
+higher = "a hotter catalyst sooner, but more fuel used"
+lower = "less fuel used, more smell"
+affects = "The first minute. The engine sounds a bit rougher while it does this."
+sure = "code"
+along = "row"
+pick = 20
+at = 15
+
+[[setting]]
+id = "heating_pull"
+title = "Heating the catalyst: how much"
+items = ["m_cat_heat_reserve_tq_idle"]
+say = "How much pull it hides behind the late spark at idle."
+text = """
+More hidden pull means more heat in the exhaust.
+"""
+higher = "more heat, more fuel used"
+lower = "less heat"
+affects = "Idle right after a start."
+sure = "code"
+along = "col"
+pick = 960
+at = 50
+
+[[setting]]
+id = "fumes"
+title = "Burning the tank fumes"
+items = ["c_evap_ect_min", "c_evap_phase1_len", "c_evap_phase2_len", "c_evap_phase3_len"]
+labels = ["Coolant at least", "First round", "Next rounds", "Pause in between"]
+say = "It burns the fumes in rounds, with a pause in between."
+text = """
+In the pause the valve stays shut, so the ECU can learn the fuel correction without the fumes getting in the way.
+"""
+affects = "The fuel correction moves a little while the valve is open."
+sure = "code"

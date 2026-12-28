@@ -1,0 +1,26 @@
+// FUN_0e3530 @ 0e3530  (18 bytes)
+
+void FUN_0e3530(void)
+
+{
+  ushort uVar1;
+  
+  FUN_0e3542();
+  uVar1 = DAT_00fda8;
+  DAT_00fda8 = uVar1 & 0xdfff;
+  CC11IC = 0xc;
+  uVar1 = CC11IC;
+  CC11IC = uVar1 | 0x40;
+  return;
+}
+
+
+/* ---- disassembly ----
+0e3530  calls 0x0e3542
+0e3534  bclr 0xfda8.0xd
+0e3536  extr #0x1
+0e3538  mov 0xff8e,#0xc
+0e353c  extr #0x1
+0e353e  bset 0xff8e.0x6
+0e3540  rets
+*/

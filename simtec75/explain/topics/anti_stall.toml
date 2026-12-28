@@ -1,0 +1,55 @@
+title = "Almost stalling"
+short = "Extra pull when the revs drop below idle while you're on the pedal."
+text = """
+Idle control stops when you touch the pedal. From then on this keeps the engine alive. When the revs fall below idle, it adds pull. When they're above idle, it takes a little away.
+
+It goes through a filter, so it runs behind. A slow filter is calm but comes too late to save a stall. A fast one can start the car rocking.
+"""
+
+[scene]
+kind = "catch"
+amount = "m_antistall_addon"
+speed = "c_antistall_filt_k"
+now = "c_antistall_unfilt_ratio"
+
+[[setting]]
+id = "amount"
+title = "How much it adds"
+items = ["m_antistall_addon"]
+say = "The lower the revs, the more it adds."
+text = """
+1.0 means as much pull as the engine needs just to turn itself. Below zero it takes pull away.
+"""
+higher = "stronger help"
+lower = "weaker help"
+affects = "Holding the revs with a light foot. It pushes harder as the revs fall, so together with a delay it can make them swing."
+sure = "solid"
+col = ["Revs, compared with idle speed", "%", "X*100/8192"]
+at = 80
+
+[[setting]]
+id = "speed"
+title = "How quickly it reacts"
+items = ["c_antistall_filt_k"]
+say = "How long the help takes to follow the revs."
+text = """
+After this time it has done about two thirds of the way.
+"""
+higher = "it's calm, but often too late"
+lower = "it catches the revs sooner, but the car can start rocking"
+as_time = 0.04
+affects = "The rev drop when setting off, and rocking at low speed."
+sure = "solid"
+
+[[setting]]
+id = "emergency"
+title = "When it stops waiting"
+items = ["c_antistall_unfilt_ratio"]
+say = "Below this share of idle speed, the help comes at once."
+text = """
+The filter is skipped then. With an idle of 780 rpm, 0.6 is about 470 rpm and 0.8 is about 620 rpm.
+"""
+higher = "the emergency catch comes earlier"
+lower = "the revs fall deeper before it steps in"
+affects = "How low the revs go before they're caught."
+sure = "solid"

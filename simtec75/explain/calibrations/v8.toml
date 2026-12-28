@@ -1,0 +1,52 @@
+name = "v8"
+sha256 = ["d4acf9ba"]
+file = "SA58300A_custom_v8.dr"
+title = "Smooth low-speed pedal and steady revs"
+status = "On the car since 26 December 2026 (00:59); driven 53 minutes on LPG"
+order = 8
+series = true
+based_on = "v7"
+
+wanted = "Make low-speed driving calm, linear and predictable again; stop the revs from jumping and then dropping back down when you hold the pedal still at standstill; soften getting on and off the gas without making the car sluggish or making upshifts hang; and revert one-touch starter cranking to stock until a custom program adds a clutch-in check."
+changed = [
+  "Separate, harmonized driving and standing-still pedal maps: driving above 9 km/h is long, fine and nearly flat with revs; standing still below 7 km/h gives smooth launch support and holds revs steadily in neutral, blending out cleanly in 0.8 s",
+  "Tiny first pedal touch so resting your foot on the gas no longer lurches",
+  "Dedicated narrow slack cushion right across zero pull both getting on the gas (-5 to +5 Nm) and lifting off (+2 to -8 Nm, with fast initial unload so upshifts don't flare)",
+  "Smooth pedal-depth factor across all engine speeds (1.00 -> 0.86 -> 0.70 -> 0.47x, 0.39x in part 3), removing v6/v7's sharp 14->30% cliff and 800->2016 rpm jump",
+  "Gentle rounding on small pull steps restored, so light-foot adjustments feel smoother",
+  "Faster anti-stall filter and slightly earlier emergency catch, stopping the 1.5 s delayed rev drop at standstill",
+  "Slightly longer fuel-cut delay (0.60 s) so brief lifts in traffic stay on smooth combustion",
+  "Reserve and standing-still window set to 7 / 9 km/h: still covers rolling starts in 1st, while keeping 2nd gear free of the reserve bump",
+  "GM 2011 Z16XER fast alternator-load filter so electrical loads are caught before idle dips",
+  "Idle spark reserve and its coolant weight reverted to stock (saves ~8-14% warm idle fuel and removes v2-v7's 60->90 C jump)",
+  "A/C clutch protection: hard (>40%) standstill launches stay A/C-free until 15 km/h (was 3 km/h), and a stopped compressor won't engage above 3520 rpm (was 5920 rpm; already-running A/C stays on at all speeds)",
+  "One-touch starter cranking reverted to stock (saved for the custom program with a clutch check)",
+]
+drove = "Big step forward on smoothness: \"the pedal control is one of the smoothest, if not the smoothest yet\", \"the liftoff is by far the smoothest of any version I've tried so far, and basically perfect above 1800 to 2000 RPM\", 23 out of 23 starts clean (none below 750 rpm), steady-foot shake down to 8.6 rpm (5.3 rpm in 1st, lowest yet), and alternator load/blinkers looked fine. Three clear flaws: (1) upshifts felt very wrong with extra rev hang and flare (\"messed up every single shift... pretty close to a deal breaker\"); (2) coasting down to idle in 3rd gear caused a stutter and heavy oscillations; (3) light tip-in out of fuel cut still felt like power coming back in two stages (bigger presses felt smoother)."
+learned = "First, upshift rev hang came from two things we can fix without touching in-gear lift-off: the flare spark hand-over (0x70596) had been slowed 5x since v3 (65535 -> 13107), and we copied v8's slow lift-off ramps into the no-gear column (g0) too. Restoring 0x70596 and fast g0 tip-out/fuel-cut delay fixes shifts while keeping in-gear lift-off identical. Second, the 3rd-gear return-to-idle oscillation started in v4 when the 4/8 half-engine step (0x2069) was added to fuel-cut re-entry: stepping 4/8 -> 5/8 drops combustion torque back to full cut (-21 Nm) for 200 ms and then slams +9.5 Nm, matching the exact stutter you felt. Reverting to stock 7/8 re-entry removes that slam completely. Third, light presses out of fuel cut paused in Zone 2 partly because of m_tip_gap_factor (112/255) and partly because of physical intake-manifold fill lag (which program p2's air lead targets)."
+
+[why]
+"pedal_map/map" = { why = "v6 and v7 piled a steep low-rev hump into the driving map so standing-still starts and neutral holds worked with one shared map. That made 1st and 2nd gear touchy and made pull fade away as revs climbed. Separating them cleanly lets the driving map be long and linear while the standing-still map handles launches and steady neutral holds.", catch = "Pulling away from a stop uses a little more pedal travel than v7." }
+"setting_off/window" = { why = "At 11 / 13 km/h the reserve came on while slowing down in 2nd gear and kept the standing-still map active into 2nd. Lowering it to 7 / 9 km/h still helps rolling starts in 1st while keeping 2nd gear cleanly on the driving map." }
+"setting_off/fade" = { why = "Fading out into the driving map in 0.8 s instead of the factory 4.0 s stops 1st-gear acceleration from fading past 10 km/h, while fade-in stays at 1.8 s to match the spark hand-over." }
+"getting_on_gas/where_slack_starts" = { why = "The factory middle zone stretched from -6 to +24 Nm at 800 rpm, so you couldn't cushion zero-crossing without making acceleration sluggish. Narrowing it to -5 to +5 Nm dedicates part 2 strictly to taking up driveline slack." }
+"getting_on_gas/leave_braking" = { why = "Shaped by engine speed (all gears equal): 120 ms in 1200–2000 rpm city traffic to take the edge off coming out of braking, quicker at 800 rpm (80 ms) and 3000+ rpm (80 ms) where the engine breathes faster, and 60 ms with no gear." }
+"getting_on_gas/slack" = { why = "With part 2 strictly -5 to +5 Nm, shaping it by engine speed (180 ms in 1200–2000 rpm city traffic, 120–150 ms off idle, 120–140 ms at 2400–4000 rpm, all gears equal) gives a smooth glide across zero pull without a slow kink entering part 3, while no-gear stabs stay quick (100 ms)." }
+"getting_on_gas/build" = { why = "Once past +5 Nm the driveline slack is already gone, so pull can build crisply again (160 ms in gear, 120 ms at 800 rpm, 80 ms with no gear) without v7's 600 ms sluggishness." }
+"getting_on_gas/press_harder" = { why = "Replaced v6/v7's flat-then-cliff step (1.00 up to 14%, then a sharp drop at 30% and a jump between 800 and 2016 rpm) with one smooth curve across every engine speed (1.00 -> 0.86 -> 0.70 -> 0.47x, 0.39x in part 3), softening hard presses while making low-rev downshift blips work cleanly.", catch = "Brisk 30-50% presses above 2000 rpm start about 30-60 ms later than on v7's steep cliff, in exchange for a smoother hit." }
+"getting_on_gas/near_target" = { why = "v7 turned this off completely (1.0 flat), which let tiny foot ripples and pedal steps hit straight through. A mild dip (0.44 at small gaps, still 7x faster than factory) softens light-foot edges without bringing back factory lag." }
+"lifting_off/where_slack" = { why = "Moving the top edge of the middle zone down from +10 Nm to +2 Nm lets positive pull drop away at once, then focuses all the lift-off cushioning right onto the +2 to -8 Nm slack crossing." }
+"lifting_off/drop" = { why = "A fast drop above +2 Nm (60 ms) stops the car from pushing forward after you lift and keeps quick upshifts from flaring." }
+"lifting_off/slack" = { why = "Now that the middle zone is strictly +2 to -8 Nm, 500 ms lets torque glide gently onto the engine-braking side of the gear teeth instead of slapping into them." }
+"lifting_off/into_braking" = { why = "A smooth roll below -8 Nm (350 ms) eases into full engine braking once the gear teeth are already seated." }
+"anti_stall/speed" = { why = "A slow anti-stall filter held the pedal floor up near 0 Nm for over a second when you pressed from idle, then sank it to -20 Nm and made the revs drop back down with a still foot. Speeding it up to ~0.32 s stops that delayed drop." }
+"anti_stall/emergency" = { why = "Slightly earlier direct catch (0.85x idle, ~663 rpm warm) balances the faster filter so a heavy clutch bite still catches cleanly." }
+"safety_check/stall_copy" = { why = "Kept matched to the main anti-stall filter and emergency catch settings so the safety monitor agrees with the engine." }
+"fuel_cut/delay" = { why = "Slightly longer than v2-v7's 0.45 s so quick lifts in city traffic stay on smooth combustion, without waiting long enough to cause a surprise late braking drop on long coasts." }
+"idle/alternator_load" = { why = "Taken straight from GM's 2011 Z16XER calibration (XA58301A): reacts in ~0.1 s instead of 3.3 s when the fan, defroster, or steering pulls down voltage." }
+"idle/reserve" = { why = "Reverted to stock (6-10 Nm). The +25% boost in v1-v7 only bought 7-9 rpm less dip on a sudden idle load while burning 8-14% more fuel at every warm red light; the faster GM 2011 alternator filter handles electrical loads cleanly without extra spark retard." }
+"idle/reserve_cold" = { why = "Reverted to the smooth stock curve (2.0 down to 1.0x) together with the idle reserve, removing v2-v7's awkward 60 to 90 C jump." }
+"ac/pull_away" = { why = "Raised the end speed of a hard (>40%) standstill A/C cut-out from 3 km/h to 15 km/h so the compressor stays off cleanly through 1st gear and clicks back in around the 1st-to-2nd shift instead of mid-launch." }
+"ac/high_revs" = { why = "Lowered the max engagement speed for a stopped compressor from 5920 rpm to 3520 rpm, cutting peak clutch slip shock roughly 3x (already-running A/C stays on smoothly all the way to redline).", catch = "If you switch the A/C button ON while already cruising above ~130 km/h in 5th (>3520 rpm), it waits until revs drop below 3520 rpm (a brief ~1 s clutch dip or slowing slightly engages it gently)." }
+"starter/keep_turning" = { why = "Reverted to stock on the calibration-only file because the stock program has no clutch-in check. Saved for the custom program." }
+"starter/again" = { why = "Reverted to stock together with one-touch cranking." }

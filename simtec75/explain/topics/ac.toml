@@ -1,0 +1,178 @@
+title = "A/C"
+short = "When the A/C compressor may run and how the engine carries it."
+text = """
+The compressor takes pull from the engine, so the ECU decides when it may run, adds pull for it, and cuts it off briefly when the engine needs every bit of torque.
+
+This car uses a variable-displacement compressor with an electromagnetic clutch: while A/C is on, the clutch stays engaged continuously (no slip, no wear). Disengaging causes no wear either — all clutch wear happens when a stopped compressor slams back into a spinning pulley, especially at high revs. Fewer cut-outs therefore mean less wear and colder air.
+"""
+
+[scene]
+kind = "bands"
+art = "ac"
+name = "Pressure in the A/C"
+unit = "bar"
+per = 6
+from = 0
+to = 180
+at = 75
+step = 1
+
+[[scene.band]]
+name = "Too little: compressor off"
+to = "ac/pressure"
+on = "c_ac_p_low"
+off = ["c_ac_p_low", "c_ac_p_low_hyst"]
+below = true
+
+[[scene.band]]
+name = "Fan slow"
+to = "cooling/fan_ac"
+on = "m_fan_ac_on"
+stage = 1
+
+[[scene.band]]
+name = "Fan fast"
+to = "cooling/fan_ac"
+on = "m_fan_ac_on"
+stage = 2
+
+[[scene.band]]
+name = "Too much: compressor off"
+to = "ac/pressure"
+on = "c_ac_p_high"
+off = ["c_ac_p_high", "-c_ac_p_high_hyst"]
+
+[[picture]]
+file = "compressor.webp"
+name = "A/C compressor"
+
+[[setting]]
+id = "pull_away"
+title = "Off when you pull away hard"
+items = ["m_ac_pullaway_ped_on", "m_ac_pullaway_ped_off", "c_ac_pullaway_end_kmh"]
+labels = ["Switches off above this pedal", "Comes back below this pedal", "Ends once faster than"]
+say = "Set off from a stop (< 2 km/h) with more pedal than this, and the compressor drops out."
+text = """
+Only arms while stopped (below 2 km/h), so blips while driving never trigger it. Disengaging causes no clutch wear — all the wear happens when the clutch slams back in, especially at high revs.
+
+Once it drops out, it stays off until either you pass the speed limit above (plus a 1.0 s relay prep delay), or you lift below the release pedal for 2.0 s (plus the 1.0 s delay = 3.0 s total), or 10 s pass. After it ends, a 2.55 s lockout stops it from chattering.
+"""
+higher = "higher pedal keeps A/C on during normal starts; higher end speed keeps a hard launch A/C-free cleanly through 1st gear"
+lower = "lower pedal drops A/C on light starts; lower end speed re-engages the clutch mid-1st gear"
+affects = "How often the compressor cycles in traffic, clutch wear, and launch power with the A/C on."
+sure = "code"
+at = 896
+
+[[setting]]
+id = "too_hot"
+title = "Off when the engine is too hot"
+items = ["c_ac_overheat_ect_q2", "c_ac_overheat_ect_hyst"]
+labels = ["Switches off above", "Must cool down by"]
+say = "If the coolant gets hotter than this, the A/C goes off."
+text = """
+The A/C adds heat in front of the radiator. The compressor stays off until the coolant has cooled down.
+"""
+higher = "you keep the A/C for longer, but the engine gets hotter"
+lower = "the engine is protected earlier"
+affects = "Only when something is already wrong with the cooling, or on a very hot climb."
+sure = "code"
+
+[[setting]]
+id = "revs_drop"
+title = "Off when the revs drop"
+items = ["c_ac_droop_rpm4", "c_ac_droop_restart_delay"]
+labels = ["Off when this far below idle", "Waits before coming back"]
+say = "Revs this far below idle, and the compressor drops out instantly."
+text = """
+It saves the engine from stalling (it also triggers slightly earlier if revs are plunging very fast). Once revs recover close to idle, the ECU waits for this restart delay plus the 1.0 s relay prep delay before bringing the compressor back, letting the engine and refrigerant pressure settle.
+"""
+higher = "the compressor hangs on for longer"
+lower = "the compressor drops out sooner"
+affects = "Stalling when you set off with the A/C on."
+sure = "code"
+
+[[setting]]
+id = "switch_on"
+title = "Getting ready to switch on (and button-off delay)"
+items = ["c_ac_on_reserve_idle", "c_ac_relay_on_delay", "c_ac_relay_off_delay"]
+labels = ["Extra pull kept ready", "Wait before switching on", "Wait after cabin button off"]
+say = "Every switch-on waits a moment while the ECU builds extra pull; switching off from the cabin button also waits briefly."
+text = """
+Before closing the compressor clutch, the ECU opens the throttle slightly to build a torque reserve and waits for the switch-on delay so idle doesn't dip. That wait also runs after every cut-out ends.
+
+Emergency and pedal cut-outs drop the clutch instantly (no wait). The switch-off delay only applies when you turn the A/C off from the cabin button, preventing accidental double-taps and letting the torque feedforward ramp out cleanly.
+"""
+higher = "the switch-on is felt less"
+lower = "the revs dip more"
+affects = "The nudge at idle when the A/C comes on, and how quickly the clutch responds to the A/C button."
+sure = "code"
+
+[[setting]]
+id = "load"
+title = "How much pull it takes"
+items = ["m_ac_torque"]
+say = "What the ECU thinks the compressor costs."
+text = """
+The higher the pressure in the A/C, the more it takes. The ECU adds this much to make up for it. Negative means it takes pull.
+"""
+affects = "Idle with the A/C on."
+sure = "code"
+along = "col"
+pick = 864
+col = ["A/C pressure (ECU's own number)", "", "X"]
+at = 75
+
+[[setting]]
+id = "pressure"
+title = "Too little or too much pressure"
+items = ["c_ac_p_low", "c_ac_p_low_hyst", "c_ac_p_high", "c_ac_p_high_hyst"]
+labels = ["Off below", "Must rise by, to come back", "Off above", "Must fall by, to come back"]
+say = "Outside these limits the compressor stays off."
+text = """
+The numbers are the ECU's own. Our estimate: 5 to 6 for every bar. Too little can mean the gas has leaked out. Too much can burst something.
+"""
+affects = "The A/C not working at all is often this: too little gas."
+sure = "code"
+
+[[setting]]
+id = "full_pedal"
+title = "Off at full pedal when you're slow"
+items = ["c_ac_lowspd_wot_ped", "c_ac_lowspd_wot_kmh", "c_ac_lowspd_wot_time"]
+labels = ["Pedal above", "Slower than", "Off for at least"]
+say = "Pedal on the floor at low speed, and the compressor drops out instantly."
+text = """
+Gives the engine all its pull when merging or climbing at low speed. Once triggered, it stays off for at least this minimum time, then until you lift below 80 % pedal or pass 25 km/h — plus the 1.0 s switch-on delay. Above 20 km/h, full-pedal presses and downshift blips never cut the A/C.
+"""
+affects = "Pulling out into traffic with the A/C on."
+sure = "code"
+
+[[setting]]
+id = "high_revs"
+title = "Not switched on at high revs"
+items = ["c_ac_rpm32_max"]
+say = "Above these revs, a stopped compressor waits before engaging."
+text = """
+Clutch engagement shock scales with the square of engine speed: slamming a stopped compressor into a spinning pulley at 5000+ rpm wears the clutch far harder than engaging near idle.
+
+If the compressor is already running, it stays on smoothly all the way to redline (no slip, no extra wear). This limit only holds off switching a stopped compressor ON — so if you press the A/C button while already cruising fast on the motorway above this rpm, it waits until revs dip below it (for example slowing slightly or briefly pressing the clutch).
+"""
+higher = "can switch on at higher motorway speeds, at the cost of much harsher clutch engagement shock"
+lower = "gentler on the compressor clutch, but switching A/C on at high motorway speeds needs revs to dip below this first"
+affects = "Compressor clutch wear and whether A/C can engage immediately at high motorway speeds."
+sure = "code"
+
+[[setting]]
+id = "brakes"
+title = "Off to help the brakes"
+items = ["m_ac_pman_limit"]
+say = "When the brakes run low on vacuum, the compressor drops out."
+text = """
+The brake booster works with vacuum from the engine. Without the compressor the throttle closes a bit more, and that makes more vacuum.
+"""
+higher = "it drops out later"
+lower = "it drops out sooner"
+affects = "Braking several times in a row with the A/C on."
+sure = "code"
+along = "col"
+pick = 0
+at = 100

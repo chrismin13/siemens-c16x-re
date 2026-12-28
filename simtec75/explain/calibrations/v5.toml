@@ -1,0 +1,57 @@
+name = "v5"
+sha256 = ["09f06a61"]
+file = "SA58300A_custom_v5.dr"
+title = "Undrivable: the revs swing"
+status = "In the car on the evening of 23 December 2026"
+order = 5
+series = true
+based_on = "v4"
+
+wanted = "Help when setting off while rolling, an easier press onto the gas, and revs that stay where they are."
+changed = [
+  "Air reserve up to 13 km/h, but none with a light foot",
+  "Steeper pedal map at low revs",
+  "Quicker across the slack, slower after it",
+  "One flick of the key starts the engine, and 10 km/h per cruise tap",
+]
+drove = """
+With a still foot the revs swung up and down by 300 to 600 rpm below about 1600. It was better in some places: starting in second, and the idle was very smooth.
+"""
+learned = """
+Taking the reserve away with a light foot was the mistake. Without it, every correction has to wait for the air. By the time it arrives it's too late, so the revs swing.
+"""
+
+[[quote]]
+said = "Atrocious. That's just hunting."
+good = false
+source = "tools/calsim/feedback.json"
+
+[[quote]]
+said = "And then the revs disappear."
+good = false
+source = "docs/OWNER_COMPLAINTS.md"
+
+[[quote]]
+said = "and smooth start in second"
+good = true
+source = "tools/calsim/feedback.json"
+
+[[quote]]
+said = "Very smooth idle. I'm feeling almost nothing."
+good = true
+source = "traces/drives/2026-12-23_2113_v5/transcript.md"
+
+[why]
+"setting_off/reserve" = { why = "In v4 the revs slid away in neutral, because the reserve changes with the revs. So it was removed for a light foot.", catch = "This is what made the revs swing. Don't do it again." }
+"setting_off/window" = { why = "So starts while still rolling get the same help as starts from standstill." }
+"setting_off/fade" = { why = "So extra air doesn't come in suddenly when you slow down with a light foot." }
+"setting_off/spark_handover" = { why = "The reserve is now active more often, so the spark has to hold it back sooner." }
+"pedal_map/map" = { why = "Pull starts earlier in the pedal again, and goes up when the revs drop.", catch = "Together with the missing reserve it made the revs swing." }
+"getting_on_gas/slack" = { why = "To start pulling sooner.", catch = "It hits the slack harder. The hesitation when you get back on the gas didn't get better." }
+"getting_on_gas/build" = { why = "To build pull gradually and not all at once." }
+"getting_on_gas/press_harder" = { why = "A hard press should get a shortcut, for downshift blips." }
+"fuel_cut/steps_end" = { why = "v4 almost stalled when you pressed the clutch during fuel cut. Now all the fuel comes back at once when the revs fall fast.", catch = "Hard braking in gear can trigger it too." }
+"starter/keep_turning" = { why = "You asked for it: flick the key and let go.", catch = "It also cranks with the car in gear, and the car moves. Only flick it in neutral. Switching the ignition off stops it." }
+"starter/again" = { why = "Gives the engine time to stop turning, so the starter doesn't grind." }
+"cruise/tap" = { why = "You asked for bigger steps." }
+"cruise/ahead" = { why = "With 10 km/h per tap, the old limit would have blocked the third tap." }

@@ -1,0 +1,390 @@
+# Which settings belong together, and how. Written once, shown on both.
+# `how` must read right from both sides.
+
+[[link]]
+between = ["cooling/fan_on", "cooling/fan_off"]
+how = "The gap between them stops the fan from switching on and off all the time."
+
+[[link]]
+between = ["cooling/fan_on", "cooling/thermostat"]
+how = "The thermostat should open before the fan starts, or the fan blows on a radiator that isn't hot yet."
+
+[[link]]
+between = ["cooling/target", "cooling/thermostat"]
+how = "One is the normal aim, the other is the emergency."
+
+[[link]]
+between = ["cooling/target", "cooling/fan_target"]
+how = "The fan table counts from the temperature the ECU aims for."
+
+[[link]]
+between = ["cooling/fan_after", "cooling/fan_after_time"]
+how = "One says how long, the other when it may stop early."
+
+[[link]]
+between = ["cooling/fan_ac", "ac/load"]
+how = "Both follow the pressure in the A/C."
+
+[[link]]
+between = ["cooling/fan_on", "limits/fan_alternator"]
+how = "The fan needs electricity, and making that costs pull."
+
+[[link]]
+between = ["cooling/fan_on", "ac/too_hot"]
+how = "First the fan tries. If it still gets hotter, the A/C goes off."
+
+[[link]]
+between = ["cooling/target", "idle/hot_oil"]
+how = "Both look after heat, one through the coolant and one through the oil."
+
+[[link]]
+between = ["getting_on_gas/leave_braking", "getting_on_gas/slack"]
+how = "One hands over to the other."
+
+[[link]]
+between = ["getting_on_gas/slack", "getting_on_gas/build"]
+how = "One hands over to the other."
+
+[[link]]
+between = ["getting_on_gas/where_slack_starts", "getting_on_gas/slack"]
+how = "One says where the slack is, the other how long to take across it."
+
+[[link]]
+between = ["getting_on_gas/slack", "lifting_off/slack"]
+how = "The same slack, crossed the other way."
+
+[[link]]
+between = ["getting_on_gas/where_slack_starts", "lifting_off/where_slack"]
+how = "The same idea for pressing and for lifting."
+
+[[link]]
+between = ["getting_on_gas/press_harder", "getting_on_gas/build"]
+how = "The time gets multiplied by how hard you press."
+
+[[link]]
+between = ["getting_on_gas/near_target", "getting_on_gas/steady_foot"]
+how = "Both can slow the ramp down, and they multiply."
+
+[[link]]
+between = ["getting_on_gas/near_target", "pedal_map/map"]
+how = "The pedal map sets where the ramp is heading."
+
+[[link]]
+between = ["getting_on_gas/leave_braking", "fuel_cut/back"]
+how = "Pressing also brings the fuel back, at the same moment."
+
+[[link]]
+between = ["getting_on_gas/from_idle", "idle/leave"]
+how = "As soon as the pedal ends idle control, the other ramps take over."
+
+[[link]]
+between = ["getting_on_gas/build", "air/filling"]
+how = "The air can't come faster than the intake fills, whatever the ramp says."
+
+[[link]]
+between = ["getting_on_gas/shake", "getting_on_gas/slack"]
+how = "A gentler crossing leaves less shaking to calm down."
+
+[[link]]
+between = ["pedal_sensor/dead_top", "safety_check/pedal_copy"]
+how = "The safety check reads the same pedal and has to agree."
+
+[[link]]
+between = ["pedal_sensor/dead_top", "idle/leave"]
+how = "Both decide when a light foot counts as gas."
+
+[[link]]
+between = ["pedal_sensor/one_broken", "pedal_sensor/disagree"]
+how = "One finds the fault, the other says how the car drives with it."
+
+[[link]]
+between = ["pedal_map/map", "safety_check/allowed"]
+how = "One asks for pull, the other says how much is allowed."
+
+[[link]]
+between = ["pedal_map/map", "limits/air_to_pull"]
+how = "The pedal asks for a share, this says how much air that takes."
+
+[[link]]
+between = ["lifting_off/drop", "lifting_off/slack"]
+how = "One hands over to the other."
+
+[[link]]
+between = ["lifting_off/slack", "lifting_off/into_braking"]
+how = "One hands over to the other."
+
+[[link]]
+between = ["lifting_off/where_slack", "lifting_off/slack"]
+how = "One says where the slack is, the other how long to take across it."
+
+[[link]]
+between = ["lifting_off/into_braking", "fuel_cut/delay"]
+how = "Fuel going off adds the last bit of engine braking."
+
+[[link]]
+between = ["lifting_off/to_idle", "lifting_off/idle_spark"]
+how = "The ramp says how fast, the spark does it."
+
+[[link]]
+between = ["setting_off/reserve", "setting_off/window"]
+how = "One says how much, the other up to what speed."
+
+[[link]]
+between = ["setting_off/window", "setting_off/fade"]
+how = "One says when it changes over, the other how fast."
+
+[[link]]
+between = ["setting_off/reserve", "spark/latest"]
+how = "The spark can only hide as much as it may go late."
+
+[[link]]
+between = ["setting_off/reserve", "setting_off/spark_handover"]
+how = "Air comes in, spark holds it back."
+
+[[link]]
+between = ["setting_off/reserve", "idle/reserve"]
+how = "The same trick, once with your foot on the gas and once without."
+
+[[link]]
+between = ["idle/target", "idle/cold_weather"]
+how = "The higher number wins."
+
+[[link]]
+between = ["idle/target", "idle/hot_ac"]
+how = "The higher number wins."
+
+[[link]]
+between = ["idle/target", "idle/low_battery"]
+how = "One is the usual idle, the other adds to it."
+
+[[link]]
+between = ["idle/target", "fuel_cut/from"]
+how = "The fuel cut counts from the idle speed."
+
+[[link]]
+between = ["idle/target", "anti_stall/amount"]
+how = "The stall help counts from the idle speed."
+
+[[link]]
+between = ["idle/target", "safety_check/idle_limit"]
+how = "The safety check only goes along up to its own limit."
+
+[[link]]
+between = ["idle/target", "idle/target_rate"]
+how = "One says where to, the other how fast."
+
+[[link]]
+between = ["idle/reserve", "idle/reserve_cold"]
+how = "They get multiplied."
+
+[[link]]
+between = ["idle/memory_gain", "idle/memory_limits"]
+how = "One says how fast, the other how far."
+
+[[link]]
+between = ["idle/memory_limits", "idle/learning"]
+how = "What stays wrong for long gets learned."
+
+[[link]]
+between = ["idle/alternator_load", "limits/fan_alternator"]
+how = "One says how fast, the other how much."
+
+[[link]]
+between = ["idle/low_battery", "sensors/battery"]
+how = "Both look at the battery voltage."
+
+[[link]]
+between = ["anti_stall/speed", "anti_stall/emergency"]
+how = "One is the normal way, the other the shortcut."
+
+[[link]]
+between = ["anti_stall/speed", "safety_check/stall_copy"]
+how = "The safety check does the same sum and has to agree."
+
+[[link]]
+between = ["cruise/tap", "cruise/ahead"]
+how = "Several taps add up, but only this far."
+
+[[link]]
+between = ["cruise/tap", "cruise/how_hard"]
+how = "One says how far, the other how quickly."
+
+[[link]]
+between = ["cruise/tap", "cruise/tap_or_hold"]
+how = "A short press is a tap, a long one is holding."
+
+[[link]]
+between = ["limits/rev_limit", "limits/hard_cut"]
+how = "First the spark holds the revs, then the fuel goes off."
+
+[[link]]
+between = ["limits/losses", "anti_stall/amount"]
+how = "The stall help is measured in what the engine needs to turn itself."
+
+[[link]]
+between = ["air/throttle", "air/widest"]
+how = "One turns air into an angle, the other says where to stop."
+
+[[link]]
+between = ["air/fastest", "air/filling"]
+how = "The throttle is quick, the intake is slow."
+
+[[link]]
+between = ["air/most_air", "cams/full"]
+how = "The cams decide how well the engine breathes."
+
+[[link]]
+between = ["cams/exhaust", "cams/intake"]
+how = "Together they decide how much burnt gas stays in."
+
+[[link]]
+between = ["cams/exhaust", "spark/normal"]
+how = "Burnt gas burns slowly, so the spark has to match."
+
+[[link]]
+between = ["cams/exhaust", "cams/speed"]
+how = "One says where to, the other how fast."
+
+[[link]]
+between = ["cams/resting", "cams/exhaust"]
+how = "The positions count from the resting place."
+
+[[link]]
+between = ["fuel/start", "fuel/first_squirt"]
+how = "First one squirt to wet the walls, then these."
+
+[[link]]
+between = ["fuel/start", "fuel/restart"]
+how = "They get multiplied after a short stop."
+
+[[link]]
+between = ["fuel/after_start", "fuel/warm_up"]
+how = "One is for the first minute, the other for the whole warm-up."
+
+[[link]]
+between = ["fuel/full_pedal", "fuel/full_pedal_when"]
+how = "One says how much, the other from when."
+
+[[link]]
+between = ["fuel/too_hot", "fuel_cut/hot_catalyst"]
+how = "Both protect the catalyst from too much heat."
+
+[[link]]
+between = ["fuel_cut/from", "fuel_cut/back"]
+how = "The gap between them stops the fuel from going on and off."
+
+[[link]]
+between = ["fuel_cut/in_steps", "fuel_cut/steps_end"]
+how = "One is the gentle way, the other says when there's no time for it."
+
+[[link]]
+between = ["fuel_cut/back", "fuel_cut/in_steps"]
+how = "One says when, the other how."
+
+[[link]]
+between = ["mixture/memory_limit", "mixture/quick_limit"]
+how = "The quick part reacts first, then the memory takes over."
+
+[[link]]
+between = ["mixture/memory_limit", "mixture/learn_when"]
+how = "One says how much it may learn, the other when."
+
+[[link]]
+between = ["spark/normal", "spark/best"]
+how = "The gap between them is room to keep away from knock."
+
+[[link]]
+between = ["spark/best", "spark/latest"]
+how = "The latest spark counts from the best one."
+
+[[link]]
+between = ["spark/normal", "knock/step"]
+how = "When it knocks, the spark goes later than normal."
+
+[[link]]
+between = ["spark/temperature", "knock/step"]
+how = "One avoids knock beforehand, the other reacts to it."
+
+[[link]]
+between = ["spark/coils", "fuel/dead_time"]
+how = "Both need more time with a weak battery."
+
+[[link]]
+between = ["knock/step", "knock/limit"]
+how = "The steps add up, but only this far."
+
+[[link]]
+between = ["knock/step", "knock/back"]
+how = "It backs off fast and comes back slowly."
+
+[[link]]
+between = ["knock/back", "knock/remembers"]
+how = "What doesn't come back gets learned."
+
+[[link]]
+between = ["exhaust/heating", "exhaust/heating_pull"]
+how = "One says when, the other how much. They get multiplied."
+
+[[link]]
+between = ["exhaust/fumes", "mixture/learn_when"]
+how = "It learns in the pauses between the rounds."
+
+[[link]]
+between = ["ac/pressure", "cooling/fan_ac"]
+how = "The fan comes on first, to bring the pressure down."
+
+[[link]]
+between = ["ac/switch_on", "ac/load"]
+how = "One gets the engine ready, the other says for how much."
+
+[[link]]
+between = ["ac/pull_away", "ac/full_pedal"]
+how = "Both give the engine all its pull when it's slow."
+
+[[link]]
+between = ["ac/revs_drop", "anti_stall/amount"]
+how = "Both keep the engine from stalling."
+
+[[link]]
+between = ["starter/keep_turning", "starter/running"]
+how = "It turns until the time is over or the engine runs."
+
+[[link]]
+between = ["starter/keep_turning", "starter/longest"]
+how = "One is the shortest it turns, the other the longest."
+
+[[link]]
+between = ["gears_clutch/gear", "gears_clutch/tyre"]
+how = "The gear guess needs the road speed, and that needs the tyre size."
+
+[[link]]
+between = ["gears_clutch/gear", "gears_clutch/slowest"]
+how = "Below that speed it doesn't even try."
+
+[[link]]
+between = ["oil_service/short_trips", "oil_service/what_counts"]
+how = "One says how many, the other which ones count."
+
+[[link]]
+between = ["oil_service/work", "oil_service/hot_cold"]
+how = "Each turn counts more when the oil is very hot or cold."
+
+[[link]]
+between = ["oil_service/distance", "oil_service/time"]
+how = "Whichever runs out first decides."
+
+[[link]]
+between = ["fault_finding/misfires", "fault_finding/cut"]
+how = "First the light, and if it gets dangerous the fuel goes off."
+
+[[link]]
+between = ["safety_check/allowed", "safety_check/how_much"]
+how = "One is the limit, the other the room above it."
+
+[[link]]
+between = ["safety_check/how_much", "safety_check/how_long"]
+how = "Too much for too long: then it steps in."
+
+[[link]]
+between = ["safety_check/how_long", "limits/limp_revs"]
+how = "When it steps in, the revs are held here."

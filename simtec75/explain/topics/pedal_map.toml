@@ -1,0 +1,49 @@
+title = "How much pull you ask for"
+short = "The pedal map: this much pedal at these revs means this much pull."
+text = """
+The ECU looks up your pedal position and the revs, and gets a percentage. 0 % is the least pull it can give right now, 100 % is everything the engine has at those revs.
+
+Most drive-by-wire cars vary that percentage with engine speed on purpose. At low revs, asking for more pull as revs drop acts like a gentle built-in governor so the engine resists stalling when you let the clutch out and holds steady revs when parked. At higher revs, the engine breathes harder and the safety monitor's ceiling slopes downward, so light pedal usually tapers down slightly to keep cruising smooth.
+
+The picture above shows one pedal position over all revs. How that line leans matters: sloping steeply downward at low revs makes standing starts strong, but while driving in gear it makes pull feel like it fades as revs climb and amplifies small foot wiggles.
+"""
+
+[scene]
+kind = "chart"
+title = "How much pull you ask for"
+items = ["m_ped_man_moving", "m_ped_man_standstill"]
+sport = ["m_ped_man_sport_moving", "m_ped_man_sport_standstill"]
+labels = ["While driving", "Standing still"]
+along = "row"
+pick = 20
+at = 1200
+
+[[setting]]
+id = "map"
+title = "The pedal map"
+items = ["m_ped_man_moving", "m_ped_man_standstill"]
+sport = ["m_ped_man_sport_moving", "m_ped_man_sport_standstill"]
+labels = ["While driving", "Standing still"]
+say = "Press this far, get this much pull."
+text = """
+There is one map for standing still and one for driving. The ECU blends from one to the other as the car starts rolling. If both are the same, the pedal feels the same at any speed.
+
+Sport has its own pair.
+"""
+higher = "the same pedal gives more pull"
+lower = "the same pedal gives less pull, so you press further"
+affects = "Steep lines at a light pedal feel lively but are hard to hold steady. The safety check has its own copy of this map, and asking for much more than that copy allows puts the car in limp mode."
+sure = "solid"
+along = "col"
+pick = 1200
+at = 10
+
+# The chart shows real pedal travel, so it needs the dead zones: 0 % starts at 208 + bot_dead, 100 % is 920 - top_dead.
+# rest and floor are what this car's sensor 1 reads with the foot off and with the pedal on the floor.
+[setting.travel]
+rest = 200
+floor = 768
+zero_item = "c_ped1_bot_dead"
+zero_add = 208
+full_item = "c_ped1_top_dead"
+full_from = 920

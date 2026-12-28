@@ -1,0 +1,22 @@
+[
+ {
+  "id": 1,
+  "when": "2026-12-24 08:50",
+  "where": "getting_on_gas/near_target",
+  "title": "Slowing down near the target",
+  "a": "Factory",
+  "b": "v6",
+  "text": "What is the target?",
+  "answer": "The pull your foot is asking for right now. The ECU looks it up in the pedal map from your pedal and the revs. It isn't a fixed number, and it isn't what the engine really delivers. The chart shows how far the pull still has to go to get there."
+ },
+ {
+  "id": 2,
+  "when": "2026-12-24 08:52",
+  "where": "getting_on_gas/from_idle",
+  "title": "Pressing from idle",
+  "a": "Factory",
+  "b": "v6",
+  "text": "Why does it say idle in the title then shows an rpm range",
+  "answer": "Because \"idling\" for the ECU means foot off the gas with low revs, not only 780 rpm. Rolling in 2nd with your foot off also counts, up to roughly 1300 rpm. The table goes higher, but that part isn't used."
+ }
+]

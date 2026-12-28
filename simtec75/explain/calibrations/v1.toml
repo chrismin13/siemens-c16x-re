@@ -1,0 +1,62 @@
+name = "v1"
+sha256 = ["5cea2697"]
+file = "SA58300A_custom_v1.dr"
+title = "The first try, on paper only"
+status = "Never in the car"
+order = 1
+series = true
+based_on = "stock"
+
+wanted = "Go through the whole list of complaints and fix what the settings can fix."
+changed = [
+  "One pedal map for standing and driving, spread over more of the pedal",
+  "Quicker and more even ramps for getting on and off the gas",
+  "Faster idle when cold, and more help against stalling",
+  "Fan earlier, oil service at 7,500 km, fewer A/C cut-outs",
+]
+learned = "Some fuel cut values were copied from the 1.8 engine. That was a mistake and was taken out later."
+
+[why]
+"pedal_sensor/dead_top" = { why = "The factory ignores the first 6 % of the pedal. That felt like a dead spot.", catch = "Some of it has to stay, so the ECU still sees when your foot is off. This car rests well below the new number." }
+"pedal_sensor/dead_bottom" = { why = "The factory ignores the last 11 % of the pedal. Now nearly all of it does something." }
+"getting_on_gas/build" = { why = "To get rid of the lag after pressing." }
+"getting_on_gas/slack" = { why = "To get rid of the lag after pressing." }
+"getting_on_gas/leave_braking" = { why = "To get rid of the lag after pressing." }
+"getting_on_gas/press_harder" = { why = "A light press used to crawl while a hard one got through. Now both take the same time.", catch = "A hard press no longer gets a shortcut." }
+"getting_on_gas/near_target" = { why = "Small presses used to creep in at a few percent of full speed. That's what made it feel laggy." }
+"getting_on_gas/steady_foot" = { why = "A slow press should behave like a quick one, so the pedal is predictable." }
+"getting_on_gas/from_idle" = { why = "To get rid of the lag when you press from idle." }
+"lifting_off/drop" = { why = "The factory drops all the pull at once. That was the 'earthquake'." }
+"lifting_off/slack" = { why = "To settle sooner, now that the drop before it is softer." }
+"lifting_off/into_braking" = { why = "So engine braking arrives sooner." }
+"lifting_off/to_idle" = { why = "So the revs don't hang." }
+"anti_stall/speed" = { why = "The factory help needs over 3 seconds to react. That's too late to save anything.", catch = "If it's too quick, the car starts rocking." }
+"anti_stall/emergency" = { why = "To catch the revs before the engine is almost dead." }
+"idle/target" = { why = "The cold engine sounded strained. Warm idle stays the same." , catch = "A bit more fuel in the first minutes." }
+"idle/target_rate" = { why = "So the idle speed changes over sooner, for example when the A/C comes on." }
+"idle/hot_oil" = { why = "More flow when the oil gets really hot." }
+"idle/reserve" = { why = "So you can creep on the clutch without gas.", catch = "About a tenth more fuel at warm idle, roughly." }
+"idle/reserve_cold" = { why = "The reserve above went up for every temperature. When cold there was already enough, so this takes it back down." }
+"idle/memory_gain" = { why = "To catch low revs sooner when creeping in gear." }
+"idle/memory_limits" = { why = "After coasting with the clutch pressed, the ECU had taken away so much pull that the engine almost died. Now it may only take away a little." }
+"idle/catch_falling" = { why = "So the revs land softly on idle, also with a warm engine." }
+"fuel_cut/delay" = { why = "So engine braking comes sooner when you lift." }
+"fuel_cut/back" = { why = "A bit more room above idle." }
+"fuel_cut/in_steps" = { why = "To spread out the push when the fuel comes back.", catch = "Copied from the 1.8 engine, which we don't want to do. Replaced later." }
+"cooling/fan_on" = { why = "This car has a thermostat that opens at about 96 °C. The factory fan waited until 110 °C." }
+"cooling/fan_off" = { why = "Has to follow the lower switch-on point. It's still just above what the thermostat holds, so the fan can stop." }
+"cooling/fan_after" = { why = "To cool the engine down after a hot drive.", catch = "Only the two stop numbers do that, and they use a bit of battery after you park. We found out later that the first two numbers don't move the fan on this car." }
+"cooling/fan_after_time" = { why = "The factory only runs the fan on for long if the oil is very hot too." }
+"cooling/thermostat" = { why = "To open the thermostat fully before it gets critical." }
+"ac/pull_away" = { why = "The factory switched the A/C off on almost every start in traffic. That wears its clutch and makes it cool badly.", catch = "The engine carries the A/C while you set off, so it feels a bit weaker." }
+"ac/too_hot" = { why = "To give the engine a break earlier when it overheats." }
+"oil_service/distance" = { why = "You change the oil every 7,500 km. The factory allowed 35,000." }
+"oil_service/time" = { why = "You change the oil every 6 months." }
+"oil_service/work" = { why = "Fits 7,500 km of mixed driving." }
+"oil_service/short_trips" = { why = "Scaled down to match the shorter interval." }
+"oil_service/little_driving" = { why = "Scaled down to match the shorter interval.", catch = "We aren't sure how this rule works in detail." }
+"oil_service/overheated" = { why = "Oil that got too hot should be changed. The factory had this switched off." }
+"safety_check/pedal_copy" = { why = "Has to match the smaller dead zones, or the two pedal readings would disagree." }
+"safety_check/stall_copy" = { why = "Has to match the stall help." }
+"safety_check/checksums" = { why = "Follows every other change." }
+"pedal_map/map" = { why = "One map for standing and driving, and pull spread over more of the pedal.", catch = "Weaker than the factory map in the middle of the pedal at higher revs." }

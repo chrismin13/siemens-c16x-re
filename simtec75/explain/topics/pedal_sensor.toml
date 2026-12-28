@@ -1,0 +1,89 @@
+title = "Your foot"
+short = "Turns the pedal position into a number from 0 to 100 %."
+text = """
+There is no cable. The pedal has two sensors, and the ECU turns their voltage into a percentage. If the two don't agree, it goes into limp mode.
+
+It ignores a bit of travel at both ends, the dead zones. That way a worn sensor or a foot resting on the pedal doesn't count as gas.
+"""
+
+[scene]
+kind = "pedal"
+
+[scene.travel]
+rest = 200
+floor = 768
+zero_item = "c_ped1_bot_dead"
+zero_add = 208
+full_item = "c_ped1_top_dead"
+full_from = 920
+
+[[picture]]
+file = "pedal.webp"
+name = "Gas pedal with its two sensors"
+
+[[setting]]
+id = "dead_top"
+title = "Dead zone when you start pressing"
+items = ["c_ped1_bot_dead", "c_ped2_bot_dead"]
+labels = ["Sensor 1", "Sensor 2"]
+say = "How far the pedal moves before the ECU notices it."
+text = """
+The numbers are sensor steps. On sensor 1 the whole pedal travel is about 570 steps, on sensor 2 about half that.
+"""
+higher = "you press further before anything happens"
+lower = "the engine reacts sooner, but a foot resting on the pedal already counts as gas"
+affects = "Idle control and fuel cut only work with the pedal at 0 %. If this is too small, the ECU may never see 0 %, and both stop working."
+sure = "solid"
+
+[[setting]]
+id = "dead_bottom"
+title = "Dead zone at the floor"
+items = ["c_ped1_top_dead", "c_ped2_top_dead"]
+labels = ["Sensor 1", "Sensor 2"]
+say = "How far before the floor it already counts as 100 %."
+text = """
+This is in sensor steps too.
+"""
+higher = "you reach 100 % earlier and the last bit of travel does nothing"
+lower = "more of the travel is usable, so each millimetre changes a little less"
+affects = "It stretches the whole pedal, so it also changes every other pedal position slightly."
+sure = "solid"
+
+[[setting]]
+id = "brake_gas"
+title = "Brake and gas at the same time"
+items = ["c_ped_bos_thr", "c_ped_bos_delay", "c_ped_bos_spd_thr"]
+labels = ["Gas goes back to", "Both pressed for", "Only faster than"]
+say = "Press both, and the ECU takes the gas back."
+text = """
+It's there in case the gas pedal gets stuck. With the brake pressed for this long while the car is moving, the gas counts as this much at most. Let go of the brake and it comes back slowly.
+"""
+affects = "Heel and toe, or resting your left foot on the brake."
+sure = "code"
+
+[[setting]]
+id = "one_broken"
+title = "When one sensor breaks"
+items = ["c_ped_limp_cap", "c_ped_limp_slew"]
+labels = ["Pedal counts at most as", "It may rise by"]
+say = "It still drives, but the pedal only goes this far."
+text = """
+It carries on with the sensor that still makes sense, and the pedal reacts more slowly. Touch the brake, and it counts as foot off.
+"""
+affects = "Only with a fault."
+sure = "code"
+
+[[setting]]
+id = "disagree"
+title = "How far the two sensors may differ"
+items = ["m_ped_corr_tol"]
+say = "Further apart than this and it's a fault."
+text = """
+The numbers are sensor steps. The further you press, the more difference it allows.
+"""
+higher = "more tolerant"
+lower = "stricter, so an old pedal can set a fault sooner"
+affects = "A safety check. It's not for changing how the pedal feels."
+sure = "code"
+at = 132
+col = ["Pedal sensor", "steps", "X"]

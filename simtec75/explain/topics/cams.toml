@@ -1,0 +1,97 @@
+title = "Cams"
+short = "Turns the camshafts to open the valves earlier or later."
+text = """
+Both cams can turn a bit against the chain sprocket, using oil pressure. The ECU does this while you drive.
+
+With a light foot it leaves some burnt gas in the cylinder on purpose. The engine then has to suck less against the throttle, which saves fuel. At full pedal it sets the cams for the most air.
+
+The cams need a moment to move. During that moment the amount of air isn't quite what the ECU planned.
+"""
+
+[scene]
+kind = "cams"
+ex = "m_cam_ex_pl_warm"
+in = "m_cam_in_pl_warm"
+park_ex = 64.13
+park_in = 81
+air = 130
+rpm = 1500
+
+[[picture]]
+file = "camvalve.webp"
+name = "The oil valve that turns a cam"
+
+[[setting]]
+id = "exhaust"
+title = "Exhaust cam in normal driving"
+items = ["m_cam_ex_pl_warm"]
+say = "Where the exhaust cam sits, by revs and air."
+text = """
+64° is its resting position. A lower number means it closes later, which keeps more burnt gas in the cylinder.
+
+Between very light and light load it swings a long way.
+"""
+higher = "less burnt gas stays in, so the engine responds more cleanly"
+lower = "more burnt gas stays in, so it uses less fuel but pulls less for the same air"
+affects = "The pull when you just touch the pedal at low revs, because the cam is moving at exactly that moment."
+sure = "solid"
+along = "col"
+pick = 1504
+at = 130
+
+[[setting]]
+id = "intake"
+title = "Intake cam in normal driving"
+items = ["m_cam_in_pl_warm"]
+say = "Where the intake cam sits, by revs and air."
+text = """
+81° is its resting position. A lower number opens the valves earlier.
+"""
+affects = "How well the engine fills and how much burnt gas stays in."
+sure = "solid"
+along = "col"
+pick = 1504
+at = 130
+
+[[setting]]
+id = "full"
+title = "Cams at full pedal"
+items = ["m_cam_ex_fl_warm", "m_cam_in_fl_warm"]
+labels = ["Exhaust cam", "Intake cam"]
+say = "The positions for the most air."
+text = """
+Used with the pedal nearly on the floor.
+"""
+affects = "Full power."
+sure = "solid"
+at = 3008
+
+[[setting]]
+id = "speed"
+title = "How fast the cams may turn"
+items = ["m_cam_ex_slew_rate", "m_cam_in_slew_rate"]
+labels = ["Exhaust cam", "Intake cam"]
+say = "The speed limit for turning them."
+text = """
+At low revs there's less oil pressure, so it's slower. When the amount of air changes quickly, they may move faster.
+"""
+higher = "the cams get there sooner"
+lower = "the move is smoother, but the air is off for longer"
+affects = "Quick presses at low revs."
+sure = "code"
+along = "row"
+pick = 32768
+col = ["How fast the air changes (32768 = steady)", "", "X"]
+at = 1500
+
+[[setting]]
+id = "resting"
+title = "Where the cams rest"
+items = ["c_cam_ex_park", "c_cam_in_park"]
+labels = ["Exhaust cam", "Intake cam"]
+say = "Without oil pressure they sit here."
+text = """
+Every other position counts from these.
+"""
+affects = "These describe the engine itself. They're not for changing."
+sure = "solid"

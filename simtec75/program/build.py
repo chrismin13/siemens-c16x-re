@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Builds the changed ECU program and calibrations that use it. Nothing here talks to an ECU.
+
+    python3 ecu/simtec75/program/build.py            # out/O758301C_p2.BIN and out/SA58300A_<cal>_p2.dr
+    python3 ecu/simtec75/program/build.py --list     # patch listing
+"""
+import argparse
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+SIMTEC = HERE.parent
+REPO = SIMTEC.parent
+sys.path[:0] = [str(REPO), str(SIMTEC / "tools"), str(HERE)]
+
+from patches import CAL, CODE, FW, OFFSET, PAGE, PATCHES  # noqa: E402
+import simtec_cks  # noqa: E402
+import simtec_maps as sm  # noqa: E402
+from simtec_emu.asm import assemble  # noqa: E402
+
+STOCK = SIMTEC / "sps/O758301C.BIN"
+BASE = 0x90010
+VERSION = "p2"
+KEEP_OUT = ((0x90000, 0x91000), (0x9099C, 0x90A5F), (0xA3000, 0xA88B5))      # checksum records and variant bytes, Level-2 tables, library and Level-2 code
+
+# Values for the new items. Reasons and simulations: README.md
+VALUES = {
+    "al_on": 1,
+    "al_cap": 1500,
+    "al_rpm": [25, 38, 50, 63, 94, 125, 156, 188],                          # 800 1216 1600 2016 3008 4000 4992 6016 rpm
+    "al_up": [48, 48, 44, 38, 20, 8, 0, 0],
+    "al_dn": [0, 0, 0, 0, 0, 0, 0, 0],
+    "pp_on": 1,
+    "cs_on": 0, "cs_grid": 10 * 128, "cs_near": 64, "ch_on": 1, "ch_rep": 100,                     # clicks as stock, a held button jumps in tens, one a second
+    "ct_on": 1, "ct_hold": 300,                                                                   # 3 s
+    "fl_dly": 3,
+    "oh_on": 1, "oh_hi": 210, "oh_lo": 206, "oh_deb": 200, "oh_every": 1000, "oh_id": 0x279,      # 109.5 and 106.5 C, after 2 s, every 10 s
+    "oh_chime": [0x20, 3, 0x3C, 5, 0x7F], "oh_lamp": 1, "oh_gauge": 0xFF,
+    "tl_on": 2, "tl_id": 0x7F0,
+    "tl_a": [0xE15A, 0xE4E6, 0xE55E, 0xE4D6], "tl_b": [0xD3B4, 0xD788, 0xCB34, 0xFDBE],
+    "ls_on": 1, "ls_up": 8, "ls_dn": 12, "ls_kp": 51, "ls_kd": 32, "ls_band": 60, "ls_imax": 640, "ls_pdmax": 640, "ls_fade": 4,
+}
+# Normal tip-in ramps (zones 1-3) of the calibration get this much longer: the slow intake used to hide part of them, now they alone shape the torque.
+RAMPS = 1.4
+CRUISE = ((0x708AA, 2 * 128),             # c_cru_tap_step: clicks stock again (v5 has 10 km/h, because the stock program cannot jump on a held button)
+          (0x70894, 35 * 128))            # c_cru_tap_delta_max, stock 20 km/h: room for three jumps ahead of the car
+TIP_IN = (0x922D8, 0x922E4, 0x922F0)      # descriptors of the pass maps, rpm x gear, u8
+
+
+def names():
+    out = dict(FW, page=PAGE)
+    for p in PATCHES:
+        for i in p.items:
+            out[i.name], out[i.name + "_ofs"] = 0x4000 | (OFFSET + i.at), OFFSET + i.at
+    return out
+
+
+def program(patches=PATCHES):
+    """The changed program, and [(name, hooks, code address, code, labels)]."""
+    img, at, listing = bytearray(STOCK.read_bytes()), CODE, []
+    for p in patches:
+        code, labels = assemble(p.source, at, names())
+        if set(img[at - BASE:at - BASE + len(code)]) != {0xFF}:
+            raise SystemExit(f"{p.name}: {at:06x} is not free")
+        for hook, old, entry in p.hooks:
+            o, old = hook - BASE, bytes.fromhex(old)
+            if img[o:o + 4] != old or len(old) != 4:
+                raise SystemExit(f"{p.name}: unexpected code at {hook:06x}")
+            if any(a - 4 < hook < b for a, b in KEEP_OUT):
+                raise SystemExit(f"{p.name}: hook inside a protected range")
+            e = labels[entry]
+            img[o:o + 4] = bytes((0xDA, e >> 16, e & 0xFF, e >> 8 & 0xFF))      # calls
+        img[at - BASE:at - BASE + len(code)] = code
+        listing.append((p.name, tuple(h for h, *_ in p.hooks), at, code, labels))
+        at = (at + len(code) + 15) & ~15
+    return simtec_cks.fix_bytes(bytes(img)), listing
+
+
+def calibration(source: bytes, values=None, patches=PATCHES, ramps=1.0):
+    """A calibration with the new items filled in and its Normal tip-in ramps made longer."""
+    img, values = bytearray(source), VALUES | (values or {})
+    for desc in TIP_IN:
+        d, x, y = sm.desc(desc, 3)
+        for o in range(d - 0x70000, d - 0x70000 + len(sm.axis_b(x)) * len(sm.axis_b(y))):
+            img[o] = min(255, round(img[o] * ramps))
+    if values["ch_on"] == 1:
+        for a, v in CRUISE:
+            img[a - 0x70000:a - 0x70000 + 2] = v.to_bytes(2, "little")
+    for p in patches:
+        for i in p.items:
+            d, o = i.encode(values[i.name]), i.address - 0x70000
+            if set(img[o:o + len(d)]) != {0xFF}:
+                raise SystemExit(f"{i.name}: {i.address:05x} is not free")
+            img[o:o + len(d)] = d
+    return simtec_cks.fix_bytes(bytes(img))
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--list", action="store_true")
+    p.add_argument("--cal", nargs="*", default=["v5"], help="calibrations to equip, default v5")
+    a = p.parse_args()
+    prog, listing = program()
+    for name, hooks, at, code, _ in listing:
+        print(f"{name}: hooks {' '.join(f'{h:06x}' for h in hooks)}, code {at:06x}-{at + len(code) - 1:06x} ({len(code)} bytes)")
+        if a.list:
+            print("  " + code.hex(" ", 2))
+    if a.list:
+        return
+    out = HERE / "out"
+    out.mkdir(exist_ok=True)
+    (out / f"O758301C_{VERSION}.BIN").write_bytes(prog)
+    for c in a.cal:
+        src = SIMTEC / f"custom/out/SA58300A_custom_{c}.dr"
+        (out / f"SA58300A_{c}_{VERSION}.dr").write_bytes(calibration(src.read_bytes(), ramps=RAMPS))
+    for f in sorted(out.glob(f"*_{VERSION}.*")):
+        _, stored, computed, *_ = simtec_cks.check(f.read_bytes())
+        print(f"{f.relative_to(REPO)}: CRC {'ok' if stored == computed else 'WRONG'}")
+
+
+if __name__ == "__main__":
+    main()

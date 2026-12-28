@@ -1,0 +1,189 @@
+title = "Cooling"
+short = "First the thermostat opens. If that isn't enough, the fan comes on."
+text = """
+The thermostat opens by itself when the coolant is hot. The ECU can also heat it to make it open earlier. When that isn't enough, for example in traffic, the fan comes on.
+
+The fan has two speeds that the ECU can use here.
+"""
+
+[scene]
+kind = "bands"
+art = "cooling"
+name = "Coolant"
+unit = "°C"
+from = 85
+to = 122
+at = 100
+opens = 96        # this car's thermostat, by itself (re/notes/18): the part, not a setting
+
+[[scene.band]]
+name = "Thermostat opens by itself"
+on = 96
+note = "That's the part itself, not a setting. On this car it opens at about 96 °C."
+
+[[scene.band]]
+name = "Fan slow"
+to = "cooling/fan_on"
+on = "m_fan_ect_on"
+off = "m_fan_ect_off"
+stage = 1
+
+[[scene.band]]
+name = "Fan fast"
+to = "cooling/fan_on"
+on = "m_fan_ect_on"
+off = "m_fan_ect_off"
+stage = 2
+
+[[scene.band]]
+name = "ECU forces the thermostat open"
+to = "cooling/thermostat"
+on = "c_thst_overheat_open_ect"
+
+[[picture]]
+file = "fan.webp"
+name = "Radiator and fan"
+
+[[picture]]
+file = "coolant_sensor.webp"
+name = "Coolant sensor"
+
+[[setting]]
+id = "fan_on"
+title = "Fan comes on at"
+items = ["m_fan_ect_on"]
+say = "The coolant temperature where each fan speed starts."
+text = """
+The table has five slots (stages 0 to 4), kept in rising order. On this car the fan only has two real speeds: stage 1 (slow) and stage 2 (fast). Stages 3 and 4 just clamp to stage 2.
+
+Other cars usually turn stage 1 on 5 to 8 °C above the thermostat's opening temperature, and stage 2 several degrees higher as a backup for heavy heat.
+"""
+higher = "the engine gets hotter before the fan helps"
+lower = "cooler in traffic, but the fan runs more often"
+affects = "Coolant temperature in traffic, noise, and a small load on the engine."
+sure = "solid"
+onset = true
+onset_name = "Fan speed"
+partner = ["m_fan_ect_off", "off"]
+
+[[setting]]
+id = "fan_off"
+title = "Fan goes off at"
+items = ["m_fan_ect_off"]
+say = "The fan stops once the coolant is below this."
+text = """
+It has to be lower than the come-on temperature (usually by 3 to 5 °C), or the fan would keep switching on and off.
+
+It also needs to sit safely above the thermostat's opening temperature. Once coolant cools down to where the thermostat starts closing, flow through the radiator slows down — if the off temperature is too close, the fan can run non-stop in hot summer traffic.
+"""
+higher = "the fan stops sooner"
+lower = "the fan runs longer"
+affects = "How long the fan runs each time. Must stay above the thermostat's opening temperature, or it may never shut off in summer."
+sure = "solid"
+onset = true
+onset_name = "Fan speed"
+
+[[setting]]
+id = "fan_after_time"
+title = "Fan after you park: when it runs and for how long"
+items = ["m_fan_afterrun"]
+say = "This table is what actually turns the fan on after you switch off, and sets its longest run time."
+text = """
+With the engine off, coolant stops moving and gets hotter for a while. While you drive, the ECU refreshes a timer from this table using coolant temperature and estimated oil temperature.
+
+When you turn the key off, if that timer is above 0, the ECU stays awake and runs the fan on slow speed (stage 1) until the timer runs out — or until the engine cools below the stop temperatures below. If the cell is 0, the fan shuts off right away with the key.
+"""
+higher = "it runs longer after a hot shutdown"
+lower = "it runs shorter, or stays off (0)"
+affects = "Heat soak after a hot drive, and a bit of battery."
+sure = "code"
+along = "row"
+pick = 110
+at = 105
+
+[[setting]]
+id = "fan_after"
+title = "Fan after you park: when it stops early"
+items = ["c_fan_afterrun_ect_stop", "c_fan_afterrun_oil_stop", "c_fan_afterrun_on_ect", "c_fan_afterrun_off_ect"]
+labels = ["Stops early below, coolant", "Stops early below, oil", "Extra 'very hot' stage: starts (unused here)", "Extra 'very hot' stage: ends (unused here)"]
+say = "Once the after-run fan is spinning, it stops early when coolant and oil are both cool enough."
+text = """
+The first two numbers control the real after-run fan started by the table above: it shuts off early as soon as coolant is below the first number AND estimated oil is below the second.
+
+The last two numbers belong to a separate short 'very hot' stage. On cars with A/C, the ECU has no fan relay assigned to that stage, so those two numbers never turn the fan on or off (the last one only helps decide when the ECU may go to sleep early).
+"""
+higher = "for the first two: the fan stops sooner"
+lower = "for the first two: the fan keeps going until the engine is cooler, up to the time limit above"
+affects = "How long the fan keeps spinning after a hot park, and battery draw."
+sure = "code"
+
+[[setting]]
+id = "thermostat"
+title = "Forcing the thermostat open"
+items = ["c_thst_overheat_open_ect"]
+say = "Above this, the ECU heats the thermostat so it opens fully."
+text = """
+The thermostat has a small heater inside. Heating it makes it open further than the coolant alone would.
+"""
+higher = "it steps in later"
+lower = "it steps in earlier"
+affects = "Only when the engine gets too hot. Only works if the thermostat has a heater and its plug is connected."
+sure = "code"
+
+[[setting]]
+id = "target"
+title = "Temperature it aims for"
+items = ["c_thst_target_vnorm", "c_thst_target_def", "c_thst_target_low"]
+labels = ["Easy driving", "Only while warming up", "When it wants it cooler"]
+say = "The ECU aims high in easy driving, and lower when the engine works hard."
+text = """
+A warmer engine has thinner oil and uses a bit less fuel. So the ECU aims high in easy driving, and lower when you work the engine.
+
+It only uses this number to decide how much to heat the thermostat. The thermostat also opens by itself, at its own temperature. If that is lower than the number here, the ECU never needs to heat it in easy driving, and the engine just sits at the thermostat's own temperature. Nothing else goes wrong.
+"""
+affects = "Fuel use and how hot things get under the bonnet."
+sure = "solid"
+
+[[setting]]
+id = "fan_ac"
+title = "Fan for the A/C"
+items = ["m_fan_ac_on"]
+say = "High pressure in the A/C turns the fan on, even if the engine is cool."
+text = """
+This has nothing to do with how hot the engine is. The numbers are pressure inside the A/C pipes, in the ECU's own counting. Our estimate: 5 to 6 for every bar.
+
+The hotter it is outside, and the longer you stand still, the higher the pressure. The fan blows air through the A/C radiator to bring it down. So the fan can go to full speed for the A/C with a cool engine.
+"""
+affects = "How well the A/C cools in traffic."
+sure = "code"
+onset = true
+onset_name = "Fan speed"
+col = ["A/C pressure (ECU's own number)", "", "X"]
+
+[[setting]]
+id = "fan_target"
+title = "Fan when it wants the engine cooler"
+items = ["m_fan_thst_err"]
+say = "After hard work, the fan starts early if the engine is this much hotter than it should be."
+text = """
+After a while of hard work the ECU aims for a cooler engine. If the engine is still clearly hotter than that, and the radiator is hot too, the fan comes on earlier than usual.
+
+The table counts how far the engine is above what the ECU aims for.
+"""
+affects = "Slow, hard work like a steep hill in the heat. In normal driving it does nothing."
+sure = "code"
+along = "row"
+pick = 90
+row = ["Hotter than it aims for", "°C", "96-X*0.75"]
+
+[[setting]]
+id = "motorway"
+title = "Cooler on the motorway"
+items = ["c_thst_vhigh", "c_thst_target_vhigh"]
+labels = ["Faster than", "Then it aims for"]
+say = "Faster than this, it aims for a cooler engine."
+text = """
+At high speed the engine works hard all the time, so the ECU wants more room before it gets too hot.
+"""
+affects = "Only if you drive that fast for a while."
+sure = "code"

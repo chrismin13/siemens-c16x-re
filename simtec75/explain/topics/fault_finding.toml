@@ -1,0 +1,62 @@
+title = "Finding faults"
+short = "Notices misfires and other faults."
+text = """
+The ECU measures how evenly the engine turns. If one cylinder doesn't burn, the engine slows down for a moment and the ECU sees it.
+
+A few misfires are normal. Many of them send unburnt fuel into the catalyst, which gets too hot and can melt.
+"""
+
+[scene]
+kind = "misfires"
+limit = "c_misf_emiss_thresh_m"
+to = "fault_finding/misfires"
+
+[[setting]]
+id = "misfires"
+title = "Misfires before the lamp comes on"
+items = ["c_misf_emiss_thresh_m"]
+say = "This many failed burns, and the engine light comes on."
+text = """
+It counts over 1000 turns of the engine, which is 2000 burns.
+"""
+higher = "it accepts more"
+lower = "it warns sooner"
+affects = "When the engine light comes on."
+sure = "code"
+
+[[setting]]
+id = "cut"
+title = "Cylinders it may switch off"
+items = ["c_misf_cat_cut_max_cyl"]
+say = "The most cylinders it switches off at the same time."
+text = """
+If a cylinder misfires so much that the catalyst is in danger, the ECU stops injecting fuel there.
+"""
+affects = "Only with a real fault."
+sure = "code"
+
+[[setting]]
+id = "pump"
+title = "Fuel pump when you turn the key"
+items = ["c_pump_prime_max"]
+say = "Turn the key on, and the pump runs up to this long to build pressure."
+text = """
+It always runs for 3 seconds. The rest only happens when it's needed. When the engine turns, the pump keeps running.
+"""
+higher = "the pump may run longer"
+lower = "the pump stops sooner"
+affects = "The hum you hear with the key on."
+sure = "code"
+
+[[setting]]
+id = "forgets"
+title = "When it forgets an old fault"
+items = ["c_flt_aging_cycles"]
+say = "After this many warm-ups without the fault, the code goes away."
+text = """
+One warm-up is a drive where the engine started cool and got properly warm.
+"""
+higher = "old codes stay longer"
+lower = "old codes go away sooner"
+affects = "What a workshop still finds in the memory."
+sure = "code"

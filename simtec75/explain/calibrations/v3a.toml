@@ -1,0 +1,54 @@
+name = "v3"
+sha256 = ["2831c670"]
+title = "Softer lift-off and less rocking"
+status = "In the car 21 to 22 December 2026"
+order = 3
+series = true
+based_on = "v2"
+
+wanted = "Get rid of the bang when lifting off and the rocking in second and third."
+changed = [
+  "The slack is now crossed on its own, slowly, when you lift",
+  "Everything is the same in every gear and in neutral",
+  "Slower stall help, so it doesn't feed the rocking",
+  "Softer first touch of the pedal",
+]
+drove = """
+Crawling, reversing uphill and the gearbox noise got better. But the revs wouldn't stay at 2000 in neutral with a still foot. Engine braking came in with a slam, and it stalled more easily than v2.
+"""
+learned = """
+A pedal map that gives the same share at all revs doesn't hold the revs still. The pull has to go down a bit when the revs go up.
+"""
+
+[[quote]]
+said = "Crawling quite nice"
+good = true
+source = "traces/drives/2026-12-21_0151_v3/transcript.md"
+
+[[quote]]
+said = "low speeds beautiful very nice"
+good = true
+source = "traces/drives/2026-12-21_0151_v3/transcript.md"
+
+[[quote]]
+said = "I swear, this didn't happen in stock."
+good = false
+source = "tools/calsim/feedback.json"
+
+[why]
+"pedal_map/map" = { why = "A softer first touch, and less of the push and pull that made the car rock.", catch = "The revs wouldn't stay still in neutral around 2000 rpm." }
+"anti_stall/speed" = { why = "The quick help in v2 made the car rock. This is calmer.", catch = "It stalled more easily than v2." }
+"getting_on_gas/near_target" = { why = "A softer landing when the pull gets close to what you asked for." }
+"getting_on_gas/from_idle" = { why = "With the quick ramp in v2 the car jumped when you pressed from idle. This is close to the factory time again." }
+"getting_on_gas/slack" = { why = "A bit slower across the slack." }
+"lifting_off/where_slack" = { why = "The factory band was so wide that it also covered pull that has nothing to do with slack. Now only the slack itself is crossed slowly." }
+"lifting_off/slack" = { why = "Slower across the slack for a softer clunk." }
+"lifting_off/drop" = { why = "The same in every gear." }
+"lifting_off/into_braking" = { why = "Quicker into engine braking.", catch = "Too quick: it slammed." }
+"lifting_off/to_idle" = { why = "The quick drop in v2 made a bang at low revs." }
+"lifting_off/clutch_spark" = { why = "The factory cuts the pull at once when you press the clutch. That can make a clunk." , catch = "The revs can jump a little on a quick shift." }
+"lifting_off/idle_spark" = { why = "Softer change into idle." }
+"fuel_cut/in_steps" = { why = "The values copied from the 1.8 engine are gone. This uses patterns from this engine's own file." }
+"fuel_cut/from" = { why = "The same in every gear." }
+"fuel_cut/back" = { why = "The same in every gear, still with room above idle." }
+"safety_check/stall_copy" = { why = "Has to match the stall help." }

@@ -1,0 +1,58 @@
+name = "v4"
+sha256 = ["9cd0d275"]
+file = "SA58300A_custom_v4.dr"
+title = "Smoother out of engine braking"
+status = "In the car 22 to 23 December 2026"
+order = 4
+series = true
+based_on = "v3a"
+
+wanted = "Revs that stay put, no slam into engine braking, no jump when the fuel comes back."
+changed = [
+  "Exactly the same pedal map for standing and driving",
+  "Slower into engine braking",
+  "Gentler out of engine braking when you press",
+  "Fuel comes back in three steps",
+]
+drove = """
+Rolling on idle in first and second was very good, and the pedal was good overall. But pressing the gas smoothly was nearly impossible, the revs still dropped when setting off while rolling, and in neutral they slid away with a still foot.
+"""
+learned = """
+Most of these starts while rolling had no air reserve, because the ECU counted the car as driving. And the fuel coming back in steps is too slow when you press the clutch.
+"""
+
+[[quote]]
+said = "rolling around on idle works really well."
+good = true
+source = "docs/OWNER_COMPLAINTS.md"
+
+[[quote]]
+said = "I was super impressed."
+good = true
+source = "docs/OWNER_COMPLAINTS.md"
+
+[[quote]]
+said = "there is still a drop in RPMs when setting off in first while the car is still moving."
+good = false
+source = "docs/OWNER_COMPLAINTS.md"
+
+[[quote]]
+said = "The engine almost died there."
+good = false
+source = "tools/calsim/feedback.json"
+
+[why]
+"pedal_map/map" = { why = "The same map at any speed. At a light pedal the pull goes down as the revs go up, so they should hold by themselves.", catch = "They still slid away in neutral. And the car only started pulling at 9 to 11 % pedal, then came on fast." }
+"anti_stall/speed" = { why = "In between v2, which rocked, and v3, which stalled." }
+"getting_on_gas/leave_braking" = { why = "v3 came out of engine braking with a jump." , catch = "You wait a bit longer for the first reaction." }
+"getting_on_gas/slack" = { why = "Gentler across the slack." }
+"getting_on_gas/build" = { why = "Sport slightly softer." }
+"lifting_off/drop" = { why = "So the revs don't rise when you press the clutch on a quick upshift." }
+"lifting_off/slack" = { why = "Even gentler across the slack." }
+"lifting_off/into_braking" = { why = "v3 slammed into engine braking and the car nodded. This takes twice as long.", catch = "Engine braking comes a bit later." }
+"lifting_off/to_idle" = { why = "So the revs hang less." }
+"lifting_off/clutch_spark" = { why = "The revs jumped up to 200 rpm on quick shifts with v3. This is quicker again, but still softer than the factory." }
+"lifting_off/idle_spark" = { why = "In between the factory and v3." }
+"fuel_cut/in_steps" = { why = "Three steps instead of two, for a softer push.", catch = "With the clutch pressed it's too slow, and the revs dipped to about 650." }
+"fuel_cut/back" = { why = "The same in every gear, with the A/C on too." }
+"safety_check/stall_copy" = { why = "Has to match the stall help." }

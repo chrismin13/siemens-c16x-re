@@ -1,0 +1,13 @@
+name = "VD"
+sha256 = ["5b67d230"]
+title = "Z16XER 2010, VA with other warning light rules"
+status = "Never in the car"
+order = 102
+near = "gm_va"
+
+cars = "Astra and Zafira from 2007 to 2012"
+different = [
+  "The same warning lamp rules as SD",
+  "It drives exactly like VA",
+]
+use = "Nothing that VA doesn't show already."

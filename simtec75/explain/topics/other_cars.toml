@@ -1,0 +1,5 @@
+title = "Not used on this car"
+short = "For the Easytronic or automatic gearbox, or left over."
+text = """
+GM uses one program for several cars. These numbers are for gearboxes and parts this car doesn't have, or nothing reads them at all. Changing them does nothing here.
+"""

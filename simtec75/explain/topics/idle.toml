@@ -1,0 +1,228 @@
+title = "Idle"
+short = "Keeps the engine running at the right speed when your foot is off."
+text = """
+With your foot off, the ECU controls the revs by itself. It compares them with the target, and adds or removes pull.
+
+It has a quick way (spark) and a slow way (air). It also remembers a correction that builds up over a few seconds.
+
+As soon as you touch the pedal, idle control lets go. That's why a very light touch can drop the revs below idle.
+"""
+
+[scene]
+kind = "ladder"
+idle = ["m_idle_target_base", "m_idle_target_c741"]
+off = "m_fuelcut_rpm_offset"
+back = ["m_fc_exit_rpm32", "m_fc_exit_rpm32_ac"]
+catch = "c_antistall_unfilt_ratio"
+range = [0, 2400]
+at = 85
+
+[[setting]]
+id = "target"
+title = "Idle speed"
+items = ["m_idle_target_base", "m_idle_target_c741"]
+labels = ["A/C off", "A/C on"]
+say = "The revs it aims for. A cold engine idles faster."
+text = """
+With the A/C on it uses its own line, so the compressor doesn't pull the engine down.
+"""
+higher = "a faster idle: steadier and warms up quicker, but uses more fuel"
+lower = "a calmer idle that stalls more easily"
+affects = "The safety check has its own upper limit for this. The speed at which fuel cut starts moves along with it."
+sure = "solid"
+at = 0
+
+[[setting]]
+id = "target_rate"
+title = "How fast the target may change"
+items = ["c_idle_target_rate"]
+say = "How fast the target moves to a new number."
+text = """
+For example when you switch on the A/C.
+"""
+higher = "the revs go to the new speed sooner"
+lower = "the revs drift there slowly"
+affects = "The dip when the A/C comes on."
+sure = "code"
+
+[[setting]]
+id = "hot_oil"
+title = "Faster idle when the oil is very hot"
+items = ["m_idle_oil_temp_floor"]
+say = "Very hot oil makes it idle faster."
+text = """
+The idle never goes below this number. With normal oil it's under the usual idle speed, so it does nothing. With very hot oil it lifts the idle, which moves more oil and coolant.
+
+The ECU doesn't measure the oil temperature. It estimates it.
+"""
+higher = "a faster idle when the oil is hot"
+lower = "less help when the oil is hot"
+affects = "Only very hot engines."
+sure = "code"
+at = 130
+
+[[setting]]
+id = "reserve"
+title = "Air kept ready at idle"
+items = ["m_idle_reserve"]
+say = "A bit more air than needed, hidden by a late spark."
+text = """
+When something suddenly loads the engine at idle (like the radiator fan or letting the clutch bite without gas), the spark gives that hidden pull back at once with zero air lag.
+
+For instant rescue to work, that extra air has to ALREADY be sitting in the intake before the load hits — raising it only after the revs drop is too late. So higher values cushion sudden idle dips slightly better, at the direct cost of burning more fuel at every warm traffic light.
+"""
+higher = "a slightly smaller dip when a heavy load hits at idle, at the cost of noticeably higher warm idle fuel use"
+lower = "less fuel burned at every red light, with a slightly deeper dip on sudden idle loads"
+affects = "Warm idle fuel use, and creeping on the clutch without gas. Once you touch the gas pedal, this turns off."
+sure = "solid"
+along = "row"
+row = ["How far below the target the revs are heading", "rpm", "X-32768"]
+col = ["Air per stroke", "mg", "X/47.18592"]
+pick = 100
+at = 0
+
+[[setting]]
+id = "reserve_cold"
+title = "More of it when cold"
+items = ["m_idle_reserve_cool"]
+say = "A cold engine keeps more air ready, tapering smoothly down toward 1.0 as it warms up."
+text = """
+The air kept ready above gets multiplied by this number at each coolant temperature. 1.0 means no extra multiplier once warm.
+"""
+higher = "more help when cold"
+lower = "less help when cold"
+affects = "Cold-engine idle stability and warm-up fuel use."
+sure = "code"
+at = -10
+
+[[setting]]
+id = "memory_gain"
+title = "How fast it corrects, in gear"
+items = ["m_idle_i_eng"]
+say = "While rolling in gear with your foot off, idle memory builds or drains at this speed."
+text = """
+Left of zero the revs are too high (draining leftover pull memory); right of zero they are too low (building pull memory). This curve only runs when the ECU sees a gear above walking pace.
+
+The flat ceiling on the right (past about +100 rpm below target) is intentional anti-windup protection: emergency dips are caught by the fast spark/air response, while capping how fast memory can pile up stops the car from surging past idle once a slope eases off. A steeper left side drains leftover memory quickly so rolling in 1st or 2nd doesn't rock up and down.
+"""
+higher = "on the right: builds hill-crawl pull sooner (too high causes surging); deeper on the left: drains overshoot faster"
+lower = "calmer, slower memory"
+affects = "Rolling along at idle in 1st or 2nd without touching the pedal."
+sure = "code"
+at = 100
+col = ["How far the revs are below the target", "rpm", "X-32768"]
+
+[[setting]]
+id = "memory_limits"
+title = "How far that correction may go"
+items = ["c_idle_i_max_eng", "c_idle_i_min_dis"]
+labels = ["Most it may add, in gear", "Most it may take away, out of gear"]
+say = "The correction builds up over time, so it has a limit."
+text = """
+"In gear" caps how much extra pull idle control can build while you are already rolling along in 1st or 2nd with your foot off the gas — for example creeping up a gentle slope or staying in 2nd at very low speed. (When setting off from a stop, the ECU doesn't see a gear yet and uses a separate higher limit.)
+
+"Out of gear" matters when you coast with the clutch pressed or in neutral. The revs are above idle then, so the ECU slowly takes pull away. If it takes too much, there's a torque hole left when the revs drop back down to idle.
+"""
+affects = "Creeping slowly in 1st or 2nd without gas, and nearly stalling when you come to a stop with the clutch pressed."
+sure = "solid"
+
+[[setting]]
+id = "catch_falling"
+title = "Head start when the revs are falling"
+items = ["m_idle_preload_cool"]
+say = "It can add pull before falling revs reach idle."
+text = """
+This is how much of that it uses at each coolant temperature. 0 is none, 1.0 is all of it.
+"""
+higher = "the revs land more softly on idle"
+lower = "the revs can dip below idle first"
+affects = "The dip after a blip or when you come to a stop."
+sure = "code"
+at = 80
+
+[[setting]]
+id = "leave"
+title = "When a touch of the pedal ends idle control"
+items = ["m_idle_exit_thresh"]
+say = "Ask for more than this, and the pedal takes over."
+text = """
+Below it, the ECU still counts you as idling.
+"""
+higher = "you can touch the pedal a bit more before idle control stops"
+lower = "the lightest touch stops it"
+affects = "The rev drop with a very light foot."
+sure = "code"
+at = 800
+
+[[setting]]
+id = "alternator_load"
+title = "How fast it reacts to electrical loads"
+items = ["c_tq_alt_filt_dn", "c_tq_alt_filt_up"]
+labels = ["When voltage drops", "When voltage recovers"]
+say = "Lights, fan and steering need electricity. This is how fast the ECU makes up for it."
+text = """
+When something heavy switches on, the battery voltage dips and the alternator gets harder to turn. The ECU watches the voltage through a filter and adds pull to match.
+"""
+higher = "the ECU sees a sudden electrical load much sooner and adds pull before the revs dip"
+lower = "it waits a few seconds to react, so the revs sag first"
+affects = "Idle dips when the fan, defroster, or steering kicks in."
+sure = "code"
+
+[[setting]]
+id = "cold_weather"
+title = "Faster idle in cold weather"
+items = ["c_idle_cold_amb_t1", "c_idle_cold_amb_temp1", "c_idle_cold_amb_t2", "c_idle_cold_amb_temp2", "c_idle_cold_amb_t3", "c_idle_cold_amb_temp3"]
+labels = ["Cool: idle at least", "Cool starts below", "Cold: idle at least", "Cold starts below", "Very cold: idle at least", "Very cold starts below"]
+say = "The colder it is outside, the higher the idle stays, even with a warm engine."
+text = """
+There are three steps. Each has an outside temperature, and the lowest idle below it.
+"""
+affects = "Winter idle, and how well the battery charges."
+sure = "code"
+
+[[setting]]
+id = "hot_ac"
+title = "Faster idle in hot weather with the A/C"
+items = ["c_idle_hot_ac_t1", "c_idle_hot_ac_amb_temp1"]
+labels = ["Idle at least", "Warmer outside than"]
+say = "With the A/C on and this warm outside, the idle is at least this."
+text = """
+The compressor and the coolant pump both turn with the engine. More revs mean colder air and a cooler engine.
+"""
+affects = "How cold the A/C gets while you stand still."
+sure = "code"
+
+[[setting]]
+id = "low_battery"
+title = "Faster idle with a low battery"
+items = ["c_idle_vbatt_offset", "c_idle_vbatt_rate"]
+labels = ["Idle goes up by", "It moves there at"]
+say = "When the voltage is low, the idle goes up by this much."
+text = """
+The alternator makes more electricity when it turns faster.
+"""
+affects = "Idling with lots of things switched on."
+sure = "code"
+
+[[setting]]
+id = "learning"
+title = "What it learns about your engine"
+items = ["c_idle_adapt0_max", "c_idle_adapt0_min"]
+labels = ["Most it may add", "Most it may take away"]
+say = "It learns how much pull your engine needs just to idle."
+text = """
+A new engine is stiffer than an old one. The ECU slowly learns the difference and remembers it, up to these limits.
+"""
+affects = "Idle right after a battery change or a reset, when it has to learn again."
+sure = "code"
+
+[[setting]]
+id = "throttle_fault"
+title = "Idle with a throttle fault"
+items = ["c_idle_thr_limp_rpm"]
+say = "With a broken throttle it idles at this speed."
+text = """
+High enough to crawl off the road without using the pedal.
+"""
+affects = "Only with a fault."
+sure = "code"

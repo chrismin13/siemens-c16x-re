@@ -1,0 +1,139 @@
+title = "Cruise control"
+short = "Holds a speed for you."
+text = """
+Cruise control replaces your foot. It asks for pull through the same path, so everything after the pedal works the same.
+"""
+
+[scene]
+kind = "cruise"
+speed = 90
+step = "c_cru_tap_step"
+ahead = "c_cru_tap_delta_max"
+min = "c_cru_vset_min"
+up = "c_cru_ramp_up_tap"
+down = "c_cru_ramp_dn_decel"
+
+[[setting]]
+id = "tap"
+title = "One tap of the button"
+items = ["c_cru_tap_step"]
+say = "One short press changes the set speed by this much."
+text = """
+Holding the button is something else: then the speed keeps going.
+"""
+higher = "you get to a new speed with fewer taps"
+lower = "you can set it more exactly"
+affects = "Changing the set speed. Holding the button works as before."
+sure = "solid"
+
+[[setting]]
+id = "ahead"
+title = "How far ahead you may tap"
+items = ["c_cru_tap_delta_max"]
+say = "The set speed can't run further away from your real speed than this."
+text = """
+It stops you from tapping yourself into a much higher speed than you meant.
+"""
+higher = "you can tap several times in a row"
+lower = "extra taps are ignored until the car catches up"
+affects = "Several quick taps in a row."
+sure = "solid"
+
+[[setting]]
+id = "slowest"
+title = "Slowest speed"
+items = ["c_cru_vset_min"]
+say = "You can't set it slower than this."
+text = """
+Below it, the buttons do nothing.
+"""
+affects = "Town driving."
+sure = "solid"
+
+[[setting]]
+id = "tap_or_hold"
+title = "Tap or hold"
+items = ["c_cru_hold_time"]
+say = "A press longer than this counts as holding."
+text = """
+Holding makes the car speed up or slow down until you let go.
+"""
+affects = "Whether a press jumps one step or keeps going."
+sure = "solid"
+
+[[setting]]
+id = "how_hard"
+title = "How quickly it changes speed"
+items = ["c_cru_ramp_up_tap", "c_cru_ramp_up_resume", "c_cru_ramp_dn_decel"]
+labels = ["Faster, after a tap", "Faster, after Resume", "Slower, after a tap"]
+say = "The set speed moves this fast, and the car follows."
+text = """
+1 m/s² means 3.6 km/h more every second.
+"""
+higher = "it speeds up or slows down harder"
+lower = "it's gentler"
+affects = "How it feels when you change the set speed."
+sure = "code"
+
+[[setting]]
+id = "resume"
+title = "When Resume works"
+items = ["c_cru_res_win_lo", "c_cru_res_win_hi"]
+labels = ["You're slower by at most", "You're faster by at most"]
+say = "Resume only works this close to the old speed."
+text = """
+Further away, the ECU ignores the button.
+"""
+affects = "Pressing Resume in town after a motorway drive."
+sure = "code"
+
+[[setting]]
+id = "revs"
+title = "Highest revs for cruise control"
+items = ["c_cru_rpm_max"]
+say = "Above these revs it switches off."
+text = """
+It also switches off when you brake, press the clutch or the wheels slip.
+"""
+affects = "Practically never in normal driving."
+sure = "code"
+
+[[setting]]
+id = "ease_in"
+title = "How gently it starts speeding up"
+items = ["m_cru_ramp_tapup_t", "m_cru_ramp_resume_t"]
+labels = ["After tapping +", "After pressing Resume"]
+say = "Scales how much acceleration cruise asks for over the first five seconds."
+text = """
+At 0 s it decides how hard the first push feels; over the next seconds it builds up to full climb, then tapers back down on its own as you approach the target speed.
+"""
+higher = "it pushes harder right as you press the button"
+lower = "it eases into the climb with less of a kick, then still pulls cleanly once moving"
+affects = "The initial kick when speeding up or resuming from coasting."
+sure = "code"
+
+[[setting]]
+id = "slew"
+title = "How fast cruise may change its request"
+items = ["c_cru_demand_rate"]
+say = "Maximum change in torque request every tenth of a second while cruise is active."
+text = """
+Acts as a speed limit on how quickly cruise can wind power up or back down. Does not apply on the very first step when you engage SET or Resume.
+"""
+higher = "quicker response on sudden steep hills, sharper step when getting back on the gas"
+lower = "smoother transitions from coasting back onto power; too low makes steep hills sag slightly more before catching up"
+affects = "Switching from coasting to accelerating in cruise, and steep hill transitions."
+sure = "code"
+
+[[setting]]
+id = "engage_seed"
+title = "Starting pull on the first instant"
+items = ["m_cru_i_init_man"]
+say = "Initial torque guess loaded on the very first tenth of a second when you press SET or Resume."
+text = """
+Cruise guesses how much pull is needed to hold speed (more at higher speed because of wind drag) and applies it immediately without waiting for the rate limit. After that first instant, the normal cruise controller adjusts it smoothly.
+"""
+higher = "no speed dip when you press SET with your foot on the gas, sharper kick when engaging or resuming from coasting"
+lower = "much softer take-up when pressing Resume or SET while coasting; a brief ~1 km/h sag if you press SET at steady speed and lift off immediately"
+affects = "The very first instant after pressing SET or Resume."
+sure = "code"

@@ -1,0 +1,77 @@
+title = "Setting off"
+short = "Extra air kept ready so the engine can catch itself when the clutch bites."
+text = """
+Air is slow: after the throttle opens it takes a few tenths of a second before the engine has more of it. Spark is instant.
+
+So when you set off, the ECU lets in more air than it needs and fires the spark late to hide it. When the clutch bites, it moves the spark back and the pull is there at once. This is called the reserve.
+
+The price is a little fuel, and a reserve that changes with the revs can make them wander.
+"""
+
+[scene]
+kind = "reserve"
+item = "m_tq_standstill_addon"
+ask = 50
+rpm = 1216
+
+[[setting]]
+id = "reserve"
+title = "How much air it keeps ready"
+items = ["m_tq_standstill_addon"]
+say = "The extra pull it keeps in hand."
+text = """
+It depends on the revs and on how much pull you're asking for.
+"""
+higher = "more help when the clutch bites"
+lower = "less help, and every correction has to wait for the air"
+affects = "It's also active when you hold the revs in neutral. A reserve that grows as the revs fall can hold them, and one that shrinks lets them slide away."
+sure = "solid"
+along = "row"
+pick = 50
+at = 1216
+col = ["Pull you're asking for", "Nm", "X/32"]
+
+[[setting]]
+id = "window"
+title = "Up to what speed it helps"
+items = ["c_ped_standstill_kmh", "c_ped_moving_kmh"]
+labels = ["Comes back below", "Goes away above"]
+say = "It only helps while the ECU thinks you're standing still."
+text = """
+The ECU has a "standing still" state and a "driving" state. The reserve and the standing-still pedal map belong to the first one.
+
+It switches to driving above one speed, and only goes back when you're below the other. If you're still rolling when you set off, you may be in the wrong one.
+"""
+higher = "you also get the help when the car is still rolling"
+lower = "you only get the help when you're almost stopped"
+affects = "Setting off while still rolling. Without the reserve, the pull has to wait for the air."
+sure = "solid"
+
+[[setting]]
+id = "fade"
+title = "How fast it comes and goes"
+items = ["c_pedal_standstill_step", "c_ped_moving_ramp"]
+labels = ["Coming back", "Going away"]
+say = "The time to change over between standing still and driving."
+text = """
+The help fades in and out over this time, so you don't feel a step.
+"""
+higher = "it changes over more slowly"
+lower = "it changes over quicker"
+as_time = 0.02
+affects = "Slow down with a light foot and a quick change can feel like the car giving gas by itself."
+sure = "code"
+
+[[setting]]
+id = "spark_handover"
+title = "Spark holding extra air back (reserve & fuel cut)"
+items = ["c_ignpath_blend_dn"]
+say = "How quickly spark blends from following air to following the torque request during standstill reserve, fuel cut, or near-drag."
+text = """
+Normally spark tracks the air in the cylinders with no retard. When the standstill air reserve builds up, or while fuel is cut, spark has to blend down to follow the torque request so extra air is held back instead of pushing the car (shown here in seconds; in the raw table it is a step per 10 ms, where bigger = faster). Keep this at least as fast as the reserve fade-in above.
+"""
+higher = "slower hand-over; some of the extra reserve air reaches the wheels first"
+lower = "faster hand-over; spark holds the extra air back sooner"
+as_time = 0.01
+affects = "Whether you feel a bump as the standstill reserve arrives, and spark tracking in fuel cut."
+sure = "code"

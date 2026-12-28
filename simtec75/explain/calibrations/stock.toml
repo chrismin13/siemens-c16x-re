@@ -1,0 +1,31 @@
+name = "Factory"
+sha256 = ["76198f35"]
+file = "SA58300A.dr"
+title = "What Opel put in the car"
+status = "Was in the car until 18 December 2026"
+order = 0
+series = true
+cars = "Z16XER, Astra from 2007 and 2008. GM's letters for it are SA"
+
+wanted = "Low fuel use, clean exhaust and a car that nobody stalls. How it feels comes after that."
+drove = """
+Lots of pull in the first bit of pedal, then almost nothing more. A delay, then a jump. Lifting off hits hard. Stopping and setting off is a gamble.
+"""
+learned = """
+Most of the strange feel comes from a few places: the pedal map, the three times for getting on and off the gas, and the help against stalling, which reacts far too late.
+"""
+
+[[quote]]
+said = "This car feels like you're playing a game with a ton of lag."
+good = false
+source = "docs/OWNER_COMPLAINTS.md"
+
+[[quote]]
+said = "lifting off is like a magnitide 8 earthquake at any speed with a sharp cut of the throttle no matter how smooth you are with it."
+good = false
+source = "docs/OWNER_COMPLAINTS.md"
+
+[[quote]]
+said = "I could keep 2000 RPM steady"
+good = true
+source = "docs/OWNER_COMPLAINTS.md"

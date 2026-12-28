@@ -1,0 +1,15 @@
+name = "VA"
+sha256 = ["195764c1"]
+title = "Z16XER 2010, stronger pedal at very low revs"
+status = "Never in the car"
+order = 101
+near = "stock"
+
+cars = "Astra and Zafira from 2007 to 2012"
+different = [
+  "Once the car rolls, a light touch of the pedal asks for a lot more pull at very low revs",
+  "New pedal maps for Easytronic, which this car doesn't have",
+  "Small changes to the fuel right after starting and to the safety check",
+  "Getting on and off the gas is the same as Factory",
+]
+use = "The best one to look at for crawling: it's GM's own later pedal for the same engine."

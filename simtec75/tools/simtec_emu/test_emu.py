@@ -1,0 +1,461 @@
+"""python3 -m unittest tools.simtec_emu.test_emu
+
+The interpreter against Ghidra's listing and against the Python replicas of the firmware, which were checked against RAM reads of the car.
+The patched program (ecu/simtec75/program) against stock: identical with its switches off.
+"""
+import random
+import re
+import sys
+import unittest
+
+try:
+    from tools.drivelog.airpath import AirPath, div
+    from tools.drivelog.powertrain import surface
+except ImportError:
+    AirPath = div = surface = None
+from .airloop import AirLoop, Plant
+from .asm import assemble
+from .cpu import REPO, SIMTEC, Cpu, EmulatorError
+from .engineloop import Car, CutLoop, EngineLoop, KMH_PER_KRPM, W
+
+sys.path.insert(0, str(SIMTEC / "program"))
+import build  # noqa: E402
+from patches import FW, RAM, RAM_END  # noqa: E402
+
+V5 = (SIMTEC / "custom/out/SA58300A_custom_v5.dr").read_bytes()
+STOCK_CAL = (SIMTEC / "sps/SA58300A.dr").read_bytes()
+
+
+class Emulator(unittest.TestCase):
+    def test_instruction_lengths_against_ghidra(self):
+        c, listing = Cpu(), {}
+        for f in (SIMTEC / "re/decomp").glob("*.c"):
+            s = f.read_text(errors="replace")
+            for m in re.finditer(r"^0([0-9a-f]{5})  (?:\w+: )?(\S+)", s[s.find("---- disassembly"):], re.M):
+                listing[int(m[1], 16)] = m[2]
+        at, n = sorted(listing), 0
+        for a, b in zip(at, at[1:]):
+            if a >= 0x94000 and b - a <= 4 and not (bytes(c.b[a + 2:a + 4]) in (b"\xDB\x00", b"\xCB\x00", b"\xDB\xFF") or listing[a] in ("rets", "ret") or a == 0x9FDE2):       # gaps between functions
+                self.assertEqual(c.lib.oplen(c.b[a]), b - a, f"{a:06x} {listing[a]}")
+                n += 1
+        self.assertGreater(n, 90000)
+
+    def test_library(self):
+        c = Cpu()
+        for fn, args, want in ((0xA4B74, (0x8000, 0x4000), 0x2000), (0xA4504, (100, 200), 0x8000), (0xA461A, (1000, 2000, 4000), 500), (0xA438A, (0, 10000, 0x8000), 5000),
+                               (0xA4D2E, (60000, 200, 5), 65535), (0xA4D2E, (3000, 80, 5), 7500), (0xA4EB2, (5, 9), 0), (0xA42E6, (65000, 900), 65535)):
+            self.assertEqual(c.call(fn, *args), want)
+
+    def test_word_access_at_an_odd_address_is_an_error(self):
+        c = Cpu()
+        code, _ = assemble("mov r12,#0xd781\n mov r4,[r12]\n rets", 0xE7000, {})
+        c.load(0xE7000, code)
+        with self.assertRaises(EmulatorError):
+            c.call(0xE7000)
+
+    def test_torque_to_charge_map_against_replica(self):
+        c, m, rnd = Cpu(), AirPath(), random.Random(1)
+        for _ in range(300):
+            rpm32, nm = rnd.randrange(20, 200), rnd.randrange(0, 4000)
+            self.assertLessEqual(abs(c.call(MAP2D, 0xA2A0, rpm32, nm) - surface(m.inverse, rpm32, nm)), 2)
+
+    def test_throttle_setpoint_against_replica(self):
+        a = AirLoop(1500, 30)
+        c, m = a.c, a.m
+        for rpm, nm in ((900, 20), (1500, 30), (2500, 70), (3500, 40)):
+            for _ in range(150):
+                a.step(rpm, nm)
+            cmd = m.command(rpm, c["E50A"], slope=c["E096"], offset=c["E094"], density=c["D6F4"], baro=c["D768"])
+            self.assertLessEqual(abs(cmd.flow - c["D760"]), 2)
+            self.assertLessEqual(abs(cmd.pressure - c["D762"]), 40)
+            self.assertLessEqual(abs(cmd.area - c["D76C"]), 4)
+            self.assertLessEqual(abs(div(c["D76E"] - c.s["D752"] << 15, 32767 + c.s["D6FC"]) - c["D770"]), 2)
+
+
+MAP2D = 0xA3C84      # lib_map2d_u16_x8y16
+
+
+def ram(c):
+    """RAM that belongs to the firmware, without the register bank, the stacks and the interpreter's own scratch registers.
+    Without the few bytes the new code owns, too: the stock program never touches them."""
+    skip = set(range(RAM, RAM_END)) | set(range(0xF290, 0xF2B0)) | set(range(0xE012, 0xE092)) | set(range(0xF200, 0xF290)) | set(range(0xFE00, 0xFF20))
+    return bytes(0 if a in skip else c.b[a] for a in range(0xC000, 0x10000))
+
+
+class FuelReturn(unittest.TestCase):
+    """Fuel return after an overrun cut: v5 ends the staging at once when the clutch is pressed, and keeps it in gear (0x709F0)."""
+
+    @staticmethod
+    def coast(cal, clutch):
+        e = CutLoop(calibration=cal, car=Car(drag_nm=10), settle=4)
+        e.gear, e.locked, e.clutch_nm, e.rpm = 3, True, 250.0, 1900.0
+        e.omega, e.kmh = e.rpm * W, 1.9 * KMH_PER_KRPM[2]
+        for _ in range(150):
+            e.step(12)
+        cut, skipped, low, since = False, 0, 9999, 0
+        for _ in range(1200):
+            cut = cut or e.state == 5 and e.c["F6E8"] & 255 == 255
+            e.brake_n = 900.0 if cut else 0.0
+            if cut and clutch and e.rpm < 1400:
+                e.clutch_nm, e.locked = 0.0, False
+            e.step(0)
+            if cut and e.state != 5:
+                since += 1
+                skipped += e.c["F6E8"] & 255 != 0
+                low = min(low, e.rpm)
+                if since > 200:
+                    break
+        return low, skipped, e.faults()
+
+    def test_clutch_ends_the_staging_and_gear_keeps_it(self):
+        v4 = (SIMTEC / "custom/out/SA58300A_custom_v4.dr").read_bytes()
+        (low4, skip4, _), (low5, skip5, faults) = self.coast(v4, True), self.coast(V5, True)
+        self.assertGreater(low5, low4 + 25)
+        self.assertGreater(skip4, 30)
+        self.assertLess(skip5, 10)
+        self.assertEqual(faults, [])
+        self.assertGreater(self.coast(V5, False)[1], 60)        # in gear the return stays soft
+
+
+class Program(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.img, cls.listing = build.program()
+        cls.stock = build.STOCK.read_bytes()
+
+    def test_only_the_hooks_the_new_code_and_the_crc_change(self):
+        allowed = {0, 1}
+        for _, hooks, at, code, _ in self.listing:
+            allowed |= set(range(at - build.BASE, at - build.BASE + len(code)))
+            for hook in hooks:
+                allowed |= set(range(hook - build.BASE, hook - build.BASE + 4))
+        self.assertEqual(len(self.img), len(self.stock))
+        self.assertEqual({i for i, (x, y) in enumerate(zip(self.img, self.stock)) if x != y} - allowed, set())
+
+    def test_switched_off_is_stock(self):
+        """Every firmware RAM byte equal after every 10 ms, with a calibration that has never heard of the new items."""
+        for cal in (None, V5):
+            a, b = AirLoop(1200, 25, calibration=cal), AirLoop(1200, 25, program=self.img, calibration=cal)
+            rnd = random.Random(2)
+            for i in range(300):
+                if i % 25 == 0:
+                    rpm, nm = rnd.uniform(600, 5000), rnd.uniform(5, 120)
+                a.step(rpm, nm)
+                b.step(rpm, nm)
+                self.assertEqual(ram(a.c), ram(b.c), f"step {i}")
+
+    def test_idle_is_untouched_with_the_lead_switched_on(self):
+        stock = STOCK_CAL
+        a, b = (AirLoop(850, 25, program=i, calibration=c, state=2, idle=True) for i, c in ((None, stock), (self.img, build.calibration(stock))))
+        for i in range(300):
+            for x in (a, b):
+                x.step(850 + 40 * (i // 40 % 2), 25 + 8 * (i // 25 % 3), idle=True)
+            self.assertEqual(ram(a.c), ram(b.c), f"step {i}")
+
+    def test_lead_opens_further_then_settles_on_the_same_place(self):
+        stock = STOCK_CAL
+        flat = Plant(stop=0, learnt=0)
+        a, b = (AirLoop(1500, 22, program=i, calibration=c, plant=flat) for i, c in ((None, stock), (self.img, build.calibration(stock))))
+        most, soon = [0, 0], []
+        for i in range(250):
+            for k, x in enumerate((a, b)):
+                x.step(1500, 60)
+                most[k] = max(most[k], x.plate_pct)
+            if i == 14:
+                soon = a.true_nm, b.true_nm
+        self.assertGreater(most[1], most[0] + 2)
+        self.assertGreater(soon[1], soon[0] + 10)
+        self.assertLess(abs(a.plate_pct - b.plate_pct), 0.15)
+        self.assertLess(abs(a.true_nm - b.true_nm), 0.6)
+
+    def test_pump_primes_at_ignition_on_only_when_switched_on(self):
+        stock = STOCK_CAL
+        for img, cal, want in ((None, stock, (0, 0)), (self.img, stock, (0, 0)), (self.img, build.calibration(stock), (1, 3))):
+            c = Cpu(img, cal)
+            c.bit("FDBE", 0, 1)                  # engine stopped, after-run
+            c.call(0xDFC92, limit=2000000)
+            self.assertEqual((c.bit("FDE8", 14), c["F674"]), want)
+            c.call(0xD4E5C)                      # the timer has run out: the pump always stops
+            self.assertEqual(c.bit("FDE8", 14), 0)
+
+    def test_keeps_the_callers_registers(self):
+        c = Cpu(self.img, build.calibration(STOCK_CAL))
+        c.b[0xCADA] = 50
+        for want, now in ((1000, 200), (200, 1000), (500, 500), (0, 65535), (65535, 0)):
+            c["D760"], c["D6E8"] = want, now
+            for n in (6, 7, 8, 9, 11, 15):
+                c.r(n, 0x1111 * n)
+            before = [c.r(n) for n in range(16)]
+            c.call(self.listing[0][2])
+            after = [c.r(n) for n in range(16)]
+            for n in (0, 6, 7, 8, 9, 11, 15):
+                self.assertEqual(before[n], after[n], f"r{n}")
+
+    def test_items_do_not_overlap(self):
+        used = {}
+        for p in build.PATCHES:
+            for i in p.items:
+                for a in range(i.address, i.address + len(i.encode(build.VALUES[i.name]))):
+                    self.assertNotIn(a, used, f"{i.name} and {used.get(a)}")
+                    used[a] = i.name
+        self.assertLess(max(used), 0x78000)
+
+    def test_whole_torque_path_switched_off_is_stock(self):
+        """The same with idle control, engine states, fan, cruise and Level 2 running, foot and load moving."""
+        a, b = (EngineLoop(i, V5, settle=2) for i in (None, self.img))
+        for i in range(700):
+            for e in (a, b):
+                e.extra_nm = 10 * (i // 90 % 2)
+                e.step((0, 1, 6, 0, 25, 2, 0)[i // 100])
+            self.assertEqual(ram(a.c), ram(b.c), f"step {i}")
+
+    def cruise(self, cal, target_kmh, clicks):
+        c = Cpu(self.img, cal)
+        c.b[0xC7DE] = clicks & 255
+        entry = self.label("cruise_snap", "cruise_up" if clicks > 0 else "cruise_down")
+        return c.call(entry, round(target_kmh * 128), abs(clicks) * 5 * 128) / 128
+
+    def label(self, patch, name):
+        return next(labels[name] for n, *_, labels in self.listing if n == patch)
+
+    def test_cruise_click_goes_to_the_next_multiple_of_ten(self):
+        """Not chosen for clicks (cs_on = 0), only for held buttons, but still there."""
+        on = build.calibration(V5, {"cs_on": 1})
+        for kmh, clicks, want in ((83, 1, 90), (83, -1, 80), (90, 1, 100), (90, -1, 80), (89.8, 1, 100), (90.2, -1, 80), (80, 3, 110), (80, -3, 50), (3, -2, 0), (117.4, 1, 120)):
+            self.assertEqual(self.cruise(on, kmh, clicks), want, (kmh, clicks))
+        for kmh, clicks in ((83, 1), (83, -1), (80, 3)):
+            self.assertEqual(self.cruise(V5, kmh, clicks), kmh + 5 * clicks)
+
+    def test_cruise_clicks_through_the_whole_routine(self):
+        """cru_command_apply with the limits around it: 10 km/h per click in v5 on the stock program, 2 in p2."""
+        def click(img, cal, target, clicks, speed):
+            c = Cpu(img, cal)
+            c.b[0xC7BD], c.b[0xC7D8], c.b[0xC7DE] = 3, 1, clicks & 255
+            c["D19C"], c["D1AC"], c["D1AA"] = round(target * 128), round(speed * 128), 238 * 128
+            c.call(0xB440E)
+            return c["D19C"] / 128
+        for target, clicks, speed, v5, p2 in ((83, 1, 83, 93, 85), (83, -1, 83, 73, 81), (90, 3, 89, 120, 96), (90, 4, 90, 90, 98), (90, -3, 91, 60, 84), (26, -1, 26, 25, 25), (237, 1, 237, 238, 238)):
+            self.assertEqual((click(None, V5, target, clicks, speed), click(self.img, build.calibration(V5), target, clicks, speed)), (v5, p2), (target, clicks, speed))
+
+    def cruise_drive(self, img, cal, presses, speed, seconds, target=None, follow=0.0):
+        """Decoder, latch and state machine as cru_task (0b338e) calls them. presses: (from, to, bit of C7DD's source). Returns the target after every 10 ms."""
+        c = Cpu(img, cal)
+        c.b[0xC7D8], c.b[0xCB7F], c.b[0xC7BF], c.b[0xC8B6] = 1, 1, 9, 240
+        c["D19C"], v, out = round((target or speed) * 128), speed, []
+        c["FD8A"], c["FD3C"], c["FD74"] = 1 << 11, 1 << 14, 1 << 8
+        for i in range(round(seconds * 100)):
+            t = i / 100
+            keys = sum(bit for a, b, bit in presses if a <= t < b)
+            c["FD32"] = 1 << 2 | (keys & 1) << 0 | (keys >> 1 & 1) << 1
+            c["D1AC"] = round(v * 128)
+            c.call(0xB4600)
+            if c.b[0xC7DC] == 1 or c.b[0xC7BD] == 0 or c.b[0xC7BF] == 9:
+                c.b[0xC7BD] = c.b[0xC7DC]
+            if c.b[0xC7BF] == 0:
+                c.call(0xB3ED2)
+                c.b[0xC7BF] = 9
+            else:
+                c.b[0xC7BF] -= 1
+            out.append(c["D19C"] / 128)
+            v += max(-follow, min(follow, out[-1] - v)) / 100 if follow else 0
+        return out
+
+    def steps(self, run):
+        return [run[0]] + [b for a, b in zip(run, run[1:]) if a != b]
+
+    def test_cruise_button_held_jumps_in_tens(self):
+        p2 = build.calibration(V5)
+        up, down = 1, 2
+        for bit, start, held, want in ((up, 83, 0.2, [83, 85]), (down, 83, 0.2, [83, 81]), (up, 83, 0.8, [83, 90]), (up, 83, 1.7, [83, 90, 100]), (down, 83, 1.7, [83, 80, 70]), (up, 90, 0.8, [90, 100]),
+                                       (up, 83, 6, [83, 90, 100, 110]), (down, 83, 6, [83, 80, 70, 60, 50]), (down, 41, 6, [41, 40, 30, 25]), (up, 217, 6, [217, 220, 230, 238])):
+            for shift in range(0, 100, 7):                    # wherever the press falls in the 100 ms rhythm of the state machine
+                a = 0.5 + shift / 1000
+                self.assertEqual(self.steps(self.cruise_drive(self.img, p2, [(a, a + held, bit)], start, 8)), want, (bit, start, held, shift))
+        run = self.cruise_drive(self.img, p2, [(0.5, 1.4, up)], 83, 4)
+        self.assertLessEqual(run.index(90), 95)               # 0.3 s hold time and at most one round of the state machine
+        self.assertEqual(self.steps(self.cruise_drive(self.img, p2, [(0.5, 8, up)], 83, 9, follow=8)), [83, *range(90, 161, 10)])      # further than 35 km/h once the car follows
+        self.assertEqual(self.steps(self.cruise_drive(self.img, p2, [(0.5, 1.3, up), (1.6, 1.7, up), (1.9, 2.0, down)], 83, 4)), [83, 90, 92, 90])           # clicks after a jump
+
+    def test_cruise_button_held_is_stock_without_the_switch(self):
+        for bit in (1, 2):
+            runs = [[], []]
+            for r, img in zip(runs, (None, self.img)):
+                r += self.cruise_drive(img, V5, [(0.5, 0.6, bit), (1.0, 3.0, bit)], 83, 4)
+            self.assertEqual(*runs)
+
+    def starter(self, img, cal, seconds, key, clutch, setup=None, running_from=None):
+        """The starter task 0ce35c every 10 ms with the engine standing still. key and clutch: functions of time. Returns when the starter was on."""
+        c = Cpu(img, cal)
+        c["FD8A"], c["FDBE"], c.b[0xCB57] = 1 << 11, 1, 100
+        for a, v in (setup or {}).items():
+            c[a] |= v
+        on = []
+        for i in range(round(seconds * 100)):
+            t = i / 100
+            c["FD30"] = 1 << 14 if key(t) else 0
+            c["FD40"] = 1 << 7 if clutch(t) else 0
+            if running_from is not None and t >= running_from:
+                c["FDBE"], c.b[0xCADA] = 8, 40
+            c.call(0xCE35C)
+            on.append(c["FD66"] >> 5 & 1)
+        edges = [i / 100 for i, (a, b) in enumerate(zip([0] + on, on + [0])) if a != b]
+        return list(zip(edges[::2], edges[1::2]))
+
+    def test_starter_needs_the_clutch_or_a_long_hold(self):
+        p2, yes, no = build.calibration(V5), lambda t: True, lambda t: False
+        flick, hold = (lambda t: 1 <= t < 1.2), (lambda t: 1 <= t < 9)
+        near = lambda got, want: self.assertTrue(len(got) == len(want) and all(abs(a - b) < 0.06 for g, w in zip(got, want) for a, b in zip(g, w)), (got, want))
+        run = lambda *a, **k: self.starter(self.img, p2, 12, *a, **k)
+        near(run(hold, yes, running_from=1.6), [(1, 1.6)])                      # as always with the clutch down
+        near(run(flick, yes, running_from=1.8), [(1, 1.8)])                     # one-touch
+        near(run(flick, no), [])
+        near(run(lambda t: 1 <= t < 3.8, no), [])                               # not long enough
+        near(run(hold, no, running_from=4.6), [(4, 4.6)])                       # override after 3 s
+        near(run(lambda t: 1 <= t < 4.3, no), [(4, 4.3)])                       # ... only while the key is held
+        near(run(flick, lambda t: t < 1.5), [(1, 1.5)])                         # clutch let up during one-touch
+        near(run(hold, lambda t: t > 2, running_from=2.7), [(2, 2.7)])          # clutch pressed with the key already held
+        near(run(lambda t: 1 <= t < 3 or 4 <= t < 6.5, no), [])                 # two holds do not add up
+        near(run(hold, no, setup={0xFD9E: 1 << 10}, running_from=1.6), [(1, 1.6)])      # P0704 stored: do not wait
+        near(run(flick, no, setup={0xFD9E: 1 << 10}), [(1, 1.2)])
+        for cal in (V5, build.calibration(V5, {"ct_on": 0})):                   # switched off: nothing changes
+            for k in (flick, hold):
+                for cl in (yes, no):
+                    self.assertEqual(self.starter(self.img, cal, 12, k, cl), self.starter(None, V5, 12, k, cl))
+
+    def can(self, c, obj):
+        """id, data of a message object that is being sent, or None."""
+        if not c[obj] & 0x2000 and c[obj] != 0x6695:
+            return None
+        uar = c[obj + 2]
+        return (uar & 0xFF) << 3 | uar >> 13, bytes(c.b[obj + 7:obj + 7 + (c.b[obj + 6] >> 4)])
+
+    def hot(self, cal, raw, passes, flags=8):
+        c = Cpu(self.img, cal)
+        c.call(self.label("ram_clear", "ram_clear"))
+        c["FDBE"], c.b[0xCB55] = flags, raw
+        entry, sent = self.label("heat_and_log", "can_extra"), []
+        for i in range(passes):
+            for o in (FW["can_obj11"], FW["can_obj12"]):
+                c[o] = 0x5555
+            c.call(entry, 0x1234)
+            self.assertEqual(c["D12E"], 0x1234)
+            sent += [(i, *m) for o in (FW["can_obj11"], FW["can_obj12"]) if c[o] == 0x6695 and (m := self.can(c, o))]
+        return c, sent
+
+    def test_overheat_chime_and_lamp(self):
+        on = build.calibration(V5, {"tl_on": 0})
+        c, sent = self.hot(on, 212, 1300)
+        self.assertEqual([(i, d) for i, d, _ in sent], [(199, 0x279), (1200, 0x279)])
+        self.assertEqual(sent[0][2], bytes([0x20, 3, 0x3C, 5, 0x7F]))
+        self.assertEqual(c.b[RAM + 2], 1)
+        for raw, flags, cal in ((208, 8, on), (212, 1, on), (212, 8, V5)):      # not hot enough, engine stopped, switched off
+            c, sent = self.hot(cal, raw, 400, flags)
+            self.assertEqual((sent, c.b[RAM + 2]), ([], 0))
+
+    def test_overheat_lamp_byte(self):
+        src = "probe:\n calls lamp\n movb rl4,rl1\n movbz r4,rl4\n rets"
+        code, _ = assemble(src, 0xE7000, {"lamp": self.label("heat_and_log", "lamp_byte")})
+        img = bytearray(self.img)
+        img[0xE7000 - build.BASE:0xE7000 - build.BASE + len(code)] = code
+        for cal, hot, want in ((build.calibration(V5), 1, 0x56), (build.calibration(V5), 0, 0x55), (V5, 1, 0x55)):
+            c = Cpu(bytes(img), cal)
+            c.b[0xC768], c.b[RAM + 2] = 0x55, hot
+            self.assertEqual(c.call(0xE7000), want)
+
+    def test_log_frames_carry_the_chosen_words(self):
+        c = Cpu(self.img, build.calibration(V5))
+        c.call(self.label("ram_clear", "ram_clear"))
+        words = {a: 0x1100 + 37 * n for n, a in enumerate(build.VALUES["tl_a"] + build.VALUES["tl_b"])}
+        for a, v in words.items():
+            c[a] = v
+        c["FDBE"], words[0xFDBE] = 8, 8
+        for o in (FW["can_obj11"], FW["can_obj12"]):
+            c[o] = 0x5555
+        c.call(self.label("heat_and_log", "can_extra"), 0)
+        for o, ident, names in ((FW["can_obj11"], 0x7F0, "tl_a"), (FW["can_obj12"], 0x7F1, "tl_b")):
+            i, data = self.can(c, o)
+            self.assertEqual(i, ident)
+            self.assertEqual(data, b"".join(c[a].to_bytes(2, "little") for a in build.VALUES[names]))
+
+    def test_odd_log_address_is_harmless(self):
+        with self.assertRaises(ValueError):
+            build.calibration(V5, {"tl_a": [0xCB35] * 4})
+        cal = bytearray(build.calibration(V5))
+        item = next(i for p in build.PATCHES for i in p.items if i.name == "tl_a")
+        cal[item.address - 0x70000] |= 1
+        c = Cpu(self.img, bytes(cal))
+        c.call(self.label("ram_clear", "ram_clear"))
+        c["EFB0"] = c["EFC0"] = 0x5555
+        c.call(self.label("heat_and_log", "can_extra"), 0)
+
+    def test_fan_relay_waits_for_the_torque(self):
+        seen = {}
+        for name, img, cal in (("stock", None, V5), ("off", self.img, V5), ("on", self.img, build.calibration(V5))):
+            e = EngineLoop(img, cal, settle=3)
+            e.c.b[0xCB55], stage, relay = 200, None, None
+            e.c["E46E"] = 800
+            for i in range(100):
+                e.step(0)
+                stage = i if stage is None and e.c.b[0xC805] else stage
+                relay = i if relay is None and (e.c.bit(0xFDCC, 11) or e.c.bit(0xFDD2, 6) or e.c.bit(0xFDCC, 13)) else relay
+            seen[name] = stage, relay - stage
+        self.assertEqual(seen["off"], seen["stock"])
+        self.assertEqual(seen["on"][0], seen["stock"][0])
+        self.assertAlmostEqual(seen["on"][1] - seen["stock"][1], 30, delta=1)
+
+    def test_idle_support_holds_the_revs_without_a_level2_fault(self):
+        low = {}
+        for name, img, cal in (("v5", None, V5), ("on", self.img, build.calibration(V5))):
+            e = EngineLoop(img, cal, Car(drag_nm=3), settle=8)
+            for _ in range(300):
+                e.step(1)
+            for i in range(400):
+                e.extra_nm = 12 * min(1, i / 20)
+                e.step(1)
+                low[name] = min(low.get(name, 9999), e.rpm)
+                self.assertEqual(max(v for v in e.level2().values()), 0)
+            self.assertEqual(e.faults(), [])
+        self.assertGreater(low["on"], low["v5"] + 80)
+
+    def test_idle_support_adds_nothing_above_the_idle_speed(self):
+        a, b = (EngineLoop(i, c, settle=8) for i, c in ((None, V5), (self.img, build.calibration(V5, {"al_on": 0, "fl_dly": 0}))))
+        for i in range(300):
+            for e in (a, b):
+                e.step(12)
+            if i > 60:
+                self.assertLess(abs(a.rpm - b.rpm), 10)          # what is left of the moment the foot came down
+                self.assertEqual((b.c[RAM + 8], b.c[RAM + 14]), (0, 0))
+
+
+class DrivelineTest(unittest.TestCase):
+    """DriveLoop: the engine on an elastic driveline (v6 study)."""
+
+    @staticmethod
+    def press(cal, pedal):
+        """2nd gear at 1000 rpm, foot off, then pedal %: how far the pull drops back before it comes again, m/s2."""
+        from .driveloop import DriveLoop, Line, per_rad
+        e = DriveLoop(calibration=cal, line=Line(3.0, .06, .9))
+        for _ in range(150):
+            e.follow(1000, 1000 * .10472 * per_rad(2) * 3.6, 0, 2)
+        e.release(2, 250, e.net_nm)
+        a = []
+        for _ in range(110):
+            e.step(pedal)
+            a.append(e.accel)
+        top, dip = a[0], 0.0
+        later = [max(a[i:]) for i in range(len(a))]
+        for v, w in zip(a, later):
+            top = max(top, v)
+            dip = max(dip, min(top, w) - v)
+        return dip, max(e.level2().values())
+
+    def test_hard_press_from_zero_swings_less_on_v6(self):
+        out = SIMTEC / "custom/out"
+        (v4, _), (v6, level2) = (self.press((out / f"SA58300A_custom_{v}.dr").read_bytes(), 100) for v in ("v4", "v6"))
+        self.assertGreater(v4, 0.8)
+        self.assertLess(v6, 0.7 * v4)
+        self.assertEqual(level2, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

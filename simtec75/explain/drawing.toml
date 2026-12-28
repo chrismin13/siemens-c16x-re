@@ -1,0 +1,20 @@
+# Where everything lives. There is one list of places, and every page, search and comparison uses it.
+# Every file in topics/ is in exactly one group (explain-check tells you).
+program = "O758301C"   # the ECU program all explanations are written for
+
+[[group]]
+title = "While you drive"
+topics = ["pedal_sensor", "pedal_map", "getting_on_gas", "lifting_off", "setting_off", "idle", "anti_stall", "cruise", "limits"]
+
+[[group]]
+title = "In the engine"
+topics = ["air", "cams", "fuel", "fuel_cut", "mixture", "spark", "knock", "exhaust"]
+
+[[group]]
+title = "Around the engine"
+topics = ["cooling", "ac", "starter", "gears_clutch", "oil_service"]
+
+[[group]]
+title = "The ECU itself"
+topics = ["sensors", "fault_finding", "safety_check", "inside", "other_cars"]
+quiet = true   # rarely what you're looking for: last in the list, small on the start page

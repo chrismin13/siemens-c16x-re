@@ -1,0 +1,116 @@
+title = "Spark"
+short = "When the spark fires, and how it's used as a quick brake on the pull."
+text = """
+The spark fires a bit before the piston reaches the top, so the burn pushes at the right moment. There's one best moment for the most pull. Firing later gives less pull at once, without touching the throttle.
+
+That makes the spark the ECU's quickest tool. It uses it to hold idle steady, to soften jerks and to keep pull in reserve.
+"""
+
+[scene]
+kind = "spark"
+best = "m_ign_opt_in_lo_ex_hi"
+normal = "m_ign_base_in_lo_ex_hi"
+latest = "m_ign_retard_lim"
+eff = "m_ign_eff_vs_retard_c"
+air = 300
+rpm = 2000
+
+[[picture]]
+file = "coil.webp"
+name = "Ignition coils, one per cylinder"
+
+[[setting]]
+id = "normal"
+title = "Normal spark timing"
+items = ["m_ign_base_in_lo_ex_hi", "m_ign_base_in_hi_ex_hi", "m_ign_base_in_lo_ex_lo", "m_ign_base_in_hi_ex_lo"]
+labels = ["Intake early, exhaust normal", "Intake late, exhaust normal", "Intake early, exhaust late", "Intake late, exhaust late"]
+say = "How many degrees before the top it fires."
+text = """
+There are four tables because the best moment depends on where the cams are. The ECU blends between them.
+
+With lots of air it has to fire later, or the engine would knock.
+"""
+higher = "fires earlier: more pull up to a point, then knock"
+lower = "fires later: safer, less pull, hotter exhaust"
+affects = "Power, fuel use and engine safety. LPG would like it earlier than petrol, but both use the same table."
+sure = "solid"
+along = "col"
+pick = 2016
+at = 300
+
+[[setting]]
+id = "best"
+title = "The best possible timing"
+items = ["m_ign_opt_in_lo_ex_hi", "m_ign_opt_in_hi_ex_hi", "m_ign_opt_in_lo_ex_lo", "m_ign_opt_in_hi_ex_lo"]
+labels = ["Intake early, exhaust normal", "Intake late, exhaust normal", "Intake early, exhaust late", "Intake late, exhaust late"]
+say = "Where the engine would pull hardest if knock didn't exist."
+text = """
+The ECU doesn't fire here by itself. It uses this to work out how much pull is lost by firing later.
+"""
+affects = "How well the ECU knows its own pull."
+sure = "solid"
+along = "col"
+pick = 2016
+at = 300
+
+[[setting]]
+id = "latest"
+title = "How late it may fire"
+items = ["m_ign_retard_lim"]
+say = "The furthest it may go past the best moment."
+text = """
+Later than this and the engine misfires or the exhaust gets too hot.
+"""
+higher = "the ECU can hide more pull behind the spark"
+lower = "it runs out of room sooner"
+affects = "Setting off and idle, where the spark hides extra air."
+sure = "solid"
+along = "col"
+pick = 1248
+at = 150
+
+[[setting]]
+id = "temperature"
+title = "Correction for temperature"
+items = ["m_ign_temp_corr_base"]
+say = "Hot intake air knocks more easily, so it fires a bit later."
+text = """
+This shifts the timing for coolant and intake air temperature.
+"""
+higher = "fires earlier"
+lower = "fires later"
+affects = "Hot days and cold starts."
+sure = "code"
+along = "col"
+pick = 90
+at = 45
+
+[[setting]]
+id = "starting"
+title = "Spark while starting"
+items = ["m_ign_start"]
+say = "When it fires while the starter turns."
+text = """
+Below zero means after the top. A warm engine fires late, so it doesn't kick back against the starter.
+"""
+higher = "fires earlier"
+lower = "fires later"
+affects = "How cleanly it starts."
+sure = "code"
+along = "col"
+pick = 500
+at = 20
+
+[[setting]]
+id = "coils"
+title = "Charging the coils"
+items = ["m_coil_dwell"]
+say = "A coil needs this long to charge before it can make a spark."
+text = """
+With a weak battery it charges more slowly, so it gets more time.
+"""
+higher = "a stronger spark, but the coil gets hotter"
+lower = "a cooler coil, but a weaker spark"
+affects = "Misfires, if it were too short."
+sure = "code"
+at = 13.7

@@ -1,0 +1,161 @@
+# Words you can tap. One or two short sentences each, no numbers from a calibration.
+# `is` lists the ways it's written; the page marks the first one in every text. `to` is where to read more.
+
+[[word]]
+is = ["pull"]
+means = "How hard the engine turns the wheels. Workshops call it torque and measure it in Nm."
+
+[[word]]
+is = ["Nm"]
+means = "Newton metres, the unit for pull. This engine makes about 155 at most."
+
+[[word]]
+is = ["target"]
+means = "What the ECU is trying to reach right now. It compares it with what it really has and corrects."
+
+[[word]]
+is = ["slack"]
+means = "The small gap between gear teeth and in the driveshafts. It has to close before the engine can push the car."
+to = "getting_on_gas/slack"
+
+[[word]]
+is = ["engine braking"]
+means = "Foot off in gear: the wheels turn the engine, and that slows the car."
+
+[[word]]
+is = ["reserve"]
+means = "Extra air let in early and hidden with a late spark, so pull is there the moment it's needed."
+to = "setting_off"
+
+[[word]]
+is = ["late spark", "spark late", "spark later", "firing later", "fires later", "fires the spark late"]
+means = "Firing after the best moment. The same air and fuel then push less, and the exhaust gets hotter."
+to = "spark"
+
+[[word]]
+is = ["throttle"]
+means = "The flap that lets air into the engine. A small motor turns it, not a cable."
+to = "air/throttle"
+
+[[word]]
+is = ["coolant"]
+means = "The liquid that carries heat from the engine to the radiator."
+to = "cooling"
+
+[[word]]
+is = ["thermostat"]
+means = "A valve that keeps the coolant in the engine until it's hot, then lets it through to the radiator."
+to = "cooling/thermostat"
+
+[[word]]
+is = ["catalyst"]
+means = "The part in the exhaust that cleans the gases. It only works when it's hot."
+to = "exhaust"
+
+[[word]]
+is = ["knock"]
+means = "Fuel burning by itself instead of from the spark. It sounds like metal tapping and can break the engine."
+to = "knock"
+
+[[word]]
+is = ["idle control"]
+means = "The part of the ECU that holds the revs when your foot is off the gas."
+to = "idle"
+
+[[word]]
+is = ["fuel cut"]
+means = "Turning the injectors off while the car pushes the engine."
+to = "fuel_cut"
+
+[[word]]
+is = ["compressor"]
+means = "The pump of the A/C. A belt from the engine drives it, so it costs pull."
+to = "ac"
+
+[[word]]
+is = ["alternator"]
+means = "Makes the electricity. The more you switch on, the harder it is to turn."
+to = "limits/fan_alternator"
+
+[[word]]
+is = ["relay"]
+means = "A switch the ECU can flip to turn on something big, like the fan or the starter."
+
+[[word]]
+is = ["limp mode"]
+means = "Something important failed, so the ECU only lets you drive gently."
+to = "limits/limp_revs"
+
+[[word]]
+is = ["misfire", "misfires"]
+means = "One cylinder didn't burn its fuel."
+to = "fault_finding"
+
+[[word]]
+is = ["injectors", "injector"]
+means = "Small valves that spray petrol. The longer they stay open, the more comes out."
+to = "fuel"
+
+[[word]]
+is = ["dead zone", "dead zones"]
+means = "A bit of pedal travel that is ignored on purpose."
+to = "pedal_sensor"
+
+[[word]]
+is = ["pedal map"]
+means = "The table that turns your pedal and the revs into how much pull you're asking for."
+to = "pedal_map"
+
+[[word]]
+is = ["filter"]
+means = "Smooths a jumpy number. The smoother it is, the later it follows."
+
+[[word]]
+is = ["idle"]
+means = "The engine running by itself with your foot off."
+to = "idle"
+
+[[word]]
+is = ["revs"]
+means = "How fast the engine turns, in turns per minute (rpm)."
+
+[[word]]
+is = ["ramp", "ramps"]
+means = "Going to a new number bit by bit instead of all at once."
+
+[[word]]
+is = ["ESP"]
+means = "The computer that brakes single wheels when the car slides. It can also ask the engine for less pull."
+
+[[word]]
+is = ["Easytronic"]
+means = "Opel's gearbox that presses the clutch by itself."
+
+[[word]]
+is = ["air per stroke"]
+means = "How much air one cylinder takes in for one burn, in milligrams."
+
+[[word]]
+is = ["ignition strokes", "ignition stroke"]
+means = "One burn in one cylinder. This engine has two for every turn."
+
+[[word]]
+is = ["vacuum"]
+means = "Pressure below the outside air. The engine makes it by sucking against a closed throttle."
+
+[[word]]
+is = ["brake booster"]
+means = "Uses vacuum from the engine to make the brake pedal lighter."
+
+[[word]]
+is = ["cluster"]
+means = "The dials behind the steering wheel."
+
+[[word]]
+is = ["LPG"]
+means = "The gas the car can also run on."
+
+[[word]]
+is = ["charcoal filter"]
+means = "Catches the petrol fumes from the tank so they don't smell."
+to = "exhaust/fumes"
