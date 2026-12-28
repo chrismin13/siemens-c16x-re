@@ -22,13 +22,13 @@ Reverse-engineering monorepo for **Siemens VDO Infineon C166/C167** automotive e
 | [`sim29/`](sim29/README.md) | Ford 1.6 Ti-VCT SIM29 factory dumps (`dumps/`, `.PHF` decoder) and RE workspace (`re/`) |
 | [`compare/`](compare/README.md) | Cross-ECU code & calibration comparisons (`Simtec 75` vs `SIM29`) |
 
-## Related Repositories & Mirrors
+## Related Repositories & Web Tools
 
 | Project | Description | Links |
 |---|---|---|
-| **opcom-linux** | Zero-dep Linux OP-COM USB V2 driver, ISO-TP/KWP, `KeepAwake`, capture decoders | [GitHub](https://github.com/chrismin13/opcom-linux) · [Tangled](https://tangled.org/chrismin13.com/opcom-linux) |
-| **opel-astra-h-re** | Opel Astra-H GID/CID Delta (V850 RE, custom BC, Doom, emulator, flasher) & CIM (`M:10.62` HCS12 RE) | [GitHub](https://github.com/chrismin13/opel-astra-h-re) · [Tangled](https://tangled.org/chrismin13.com/opel-astra-h-re) |
-| **gm-oem-archives** | GlobalTIS SPS, Tech2, and GlobalTIS archives + Python query/disassembly tools | [GitHub](https://github.com/chrismin13/gm-oem-archives) · [Tangled](https://tangled.org/chrismin13.com/gm-oem-archives) |
+| **opcom-linux** | Zero-dep Linux OP-COM USB V2 driver, ISO-TP/KWP, `KeepAwake`, capture decoders | [GitHub](https://github.com/chrismin13/opcom-linux) |
+| **opel-astra-h-re** | Opel Astra-H GID/CID Delta (V850 RE, custom BC, Doom, emulator, flasher) & CIM (`M:10.62` HCS12 RE) | [GitHub](https://github.com/chrismin13/opel-astra-h-re) |
+| **gm-oem-archives** | GlobalTIS SPS, Tech2, and GlobalTIS archives + Python query/disassembly tools | [GitHub](https://github.com/chrismin13/gm-oem-archives) |
 | **TIS2000 Web** | Interactive Opel/Vauxhall TIS2000 wiring diagrams, field remedies, REST API & MCP | [tis2000.chrismin13.com](https://tis2000.chrismin13.com) · [Tangled](https://tangled.org/chrismin13.com/tis2000) |
 | **OpelEPC Web** | Interactive Opel EPC 4 parts catalog, REST API & MCP | [opelepc.chrismin13.com](https://opelepc.chrismin13.com) · [Tangled](https://tangled.org/chrismin13.com/opelepc) |
 
