@@ -9,13 +9,13 @@ python3 -m tools.simtec_cks verify ecu/simtec75/custom/out/SA58300A_custom_v12_s
 ## File & Checksum Summary
 
 - **Stock file:** `stock/SA58300A.dr` (SHA-256 `76198f35cdc5824d…`, 61,424 bytes)
-- **Custom v12_stock_tstat file:** `out/SA58300A_custom_v12_stock_tstat.dr` (SHA-256 `4d1f2e1bd12adc25…`, 61,424 bytes)
-- **Total modified bytes:** `3048` bytes across `349` contiguous ranges (including checksum bytes at `0x73EDC..0x73EE1`)
+- **Custom v12_stock_tstat file:** `out/SA58300A_custom_v12_stock_tstat.dr` (SHA-256 `32e66351d7dc63e4…`, 61,424 bytes)
+- **Total modified bytes:** `3032` bytes across `348` contiguous ranges (including checksum bytes at `0x73EDC..0x73EE1`)
 
 ## Automated Safety Verification
 
-- PASS: Main CRC-16 = `0xb039` and Level-2 sum = `0xa65b9823` both verified.
-- PASS: Exact allowlist verified — all `3048` modified bytes belong strictly to explicit edits + checksums (optimum spark maps (L2 ref), knock thresholds/-12 deg max retard, warm transient spark retard (0x76DAC), exhaust VVT >=1504 rpm & idle/cold/intake VVT, fueling, rev limiter 100% untouched).
+- PASS: Main CRC-16 = `0xd6db` and Level-2 sum = `0xa65b9823` both verified.
+- PASS: Exact allowlist verified — all `3032` modified bytes belong strictly to explicit edits + checksums (optimum spark maps (L2 ref), knock thresholds/-12 deg max retard, warm transient spark retard (0x76DAC), exhaust VVT >=1504 rpm & idle/cold/intake VVT, fueling, rev limiter 100% untouched).
 - PASS: Zero overlap with all 37 Level-3 Watchdog Q/A protected ranges (scalars, 7 shared maps, 23 vector arrays).
 - PASS: Neutral hold 1200..3000 rpm: torque falls as rpm rises at the balancing pedal: Normal at most `-5.0 Nm/1000 rpm` (3000 rpm, 26.3% pedal), Sport at most `-5.0 Nm/1000 rpm` (3000 rpm, 22.6% pedal).
 - PASS: All 4 pedal maps verified on exact own descriptor axes — zero RPM dents, Sport asks for up to `14%` more than Normal, max vs L2 monitor across `11088` grid points = `-1.46%` (strictly below ceiling).
@@ -43,7 +43,6 @@ python3 -m tools.simtec_cks verify ecu/simtec75/custom/out/SA58300A_custom_v12_s
 - PASS: Base spark edits strictly retard-only (zero advance in any cell of all 4 cam corner maps); all 5 m_ign_opt_* maps 100% stock.
 - PASS: Rolling idle floor verified (`[0, 7, 10, 15, 30, 100]` km/h -> `[780, 780, 820, 840, 840, 840]` rpm; strictly <=780 rpm up to `7 km/h`, max `840` < `1216` L2 cap).
 - PASS: Warm exhaust VVT trim strictly in 512-1248 rpm moving toward park only (rows 4-15 >=1504 rpm, idle, cold, intake & slew 100% stock).
-- PASS: Full-load 1D VVT pedal threshold = `230` (`90.2%` pedal, flat across all 16 RPM cells).
 
 ## Structured Parameter Diff by Group
 
@@ -199,7 +198,6 @@ python3 -m tools.simtec_cks verify ecu/simtec75/custom/out/SA58300A_custom_v12_s
 | Address | Size | Parameter | Complaints | Stock | Custom v12_stock_tstat | Reason |
 |---|---:|---|---|---|---|---|
 | `0x7560d` | 192 B | `m_cam_ex_base_warm` | E1, E5, low-rpm response | stock SA58300A (38-39 deg retard @ 800-1248 rpm) | 23/192 cells capped toward park (r0<=10.1 deg, r1<=10.1 deg, r2<=15.0 deg, r3<=27.0 deg) | Cap warm part-load exhaust VVT retard strictly in 512-1248 rpm (r0<=10.1 deg, r1<=10.1 deg, r2<=15.0 deg, r3<=27.0 deg; rows 4-15 / 1504-6600 rpm, idle 0x755C5, cold, intake & KTEO 100% stock): slashes low-RPM tip-in cam swing (800 rpm 27.4->0 deg, 992 rpm 39->15 deg, 1248 rpm 39->27 deg) while 0ba6f6 auto-retards base spark |
-| `0x7513f` | 16 B | `m_cam_fl_pedal_thr` | WOT VVT alignment | flat 243 (95.3%) | flat 230 (90.2%) | Lower full-load 1D VVT pedal threshold from 95.3% (243) to 90.2% (230, matching Ford 7M51BBC) so 1D WOT VVT engages cleanly where the pedal map already commands full load |
 
 ## Manual Pedal Map — Normal Moving (`0x7B300`, exact 16-bit RPM axis × `0x74260`)
 *(Standstill `0x7AD00` matches Moving `<=1000 rpm` and tapers smoothly `>=1200 rpm` as a neutral speed governor; Sport has its own curves below.)*
@@ -322,9 +320,8 @@ python3 -m tools.simtec_cks verify ecu/simtec75/custom/out/SA58300A_custom_v12_s
 | `0x73a69–0x73a6a` | 2 B | `13 ea` | `1b d9` |
 | `0x73a6c–0x73a6c` | 1 B | `75` | `6d` |
 | `0x73edc–0x73edd` | 2 B | `4b 82` | `23 98` |
-| `0x73ee0–0x73ee1` | 2 B | `dc 2a` | `39 b0` |
+| `0x73ee0–0x73ee1` | 2 B | `dc 2a` | `db d6` |
 | `0x74486–0x7448a` | 5 B | `00 00 00 00 00` | `07 0a 0f 1e 64` |
-| `0x7513f–0x7514e` | 16 B | `f3 f3 f3 f3 f3 f3 f3 f3 …` | `e6 e6 e6 e6 e6 e6 e6 e6 …` |
 | `0x75210–0x75213` | 4 B | `80 af d5 e9` | `00 38 88 d4` |
 | `0x7560f–0x75614` | 6 B | `78 55 46 46 4a 89` | `90 90 90 90 90 90` |
 | `0x7561b–0x75620` | 6 B | `78 55 46 45 4d 84` | `90 90 90 90 90 90` |

@@ -973,11 +973,12 @@ VARIANTS["v11_stock_tstat"] = replace(
 
 # v12: Ford SIM29 (1.6 Ti-VCT) cross-ECU calibration refinements on top of v11 (after 2026-12-30_1733_v11 confirmed 0/1947 knock on 95 RON):
 # 1. Rolling idle floor (0x91F6A: speed axis 0x74485 + target 0x7D038): stays 780 rpm up to 7 km/h (parked & 1st-gear crawl untouched),
-#    lifts gently to 820 rpm @ 10 km/h and 840 rpm @ 15+ km/h so rolling clutch-in stops catch +53 rpm higher and glide cleanly to 780 rpm.
+#    lifts gently to 820 rpm @ 10 km/h and 840 rpm @ 15+ km/h so rolling clutch-in stops catch +56 rpm higher and glide cleanly to 780 rpm.
 # 2. Low-RPM warm exhaust VVT trim (0x7560D, rows 0-3 = 512..1248 rpm only; rows 4-15 = 1504..6600 rpm 100% stock):
 #    caps retard to <=10.1 deg (raw>=144) at 512-800 rpm, <=15.0 deg (raw>=131) at 992 rpm, <=27.0 deg (raw>=99) at 1248 rpm.
 #    Cuts low-RPM tip-in exhaust cam swing (800 rpm: 27.4->0 deg, 992 rpm: 39->15 deg, 1248 rpm: 39->27 deg) while 0ba6f6 auto-retards base spark.
-# 3. Full-load 1D VVT pedal threshold (0x7513F, desc 0x91D02): 243 (95.3%) -> 230 (90.2%, matching Ford 7M51BBC) so WOT VVT engages cleanly.
+# Note: 0x7513F (m_cam_fl_pedal_thr) stays stock 243 (95.3%): C166 VE/spark simulation proved Opel's 2D part-load VVT map gives +1.2..+2.3% higher VE
+# and -0.75..-1.12 deg safer spark below 4000 rpm than the 1D full-load curve (which only gains VE at >=4800 rpm).
 V12_EX_VVT_MIN_RAW: dict[int, int] = {
     0: 144,  # 512 rpm:  <= 10.1 deg retard (matches Opel idle/cold maps)
     1: 144,  # 800 rpm:  <= 10.1 deg retard (eliminates 27.4 deg tip-in swing)
@@ -990,7 +991,6 @@ VARIANTS["v12"] = replace(
     rolling_idle_kmh=(0, 7, 10, 15, 30, 100),
     rolling_idle_rpm=(780, 780, 820, 840, 840, 840),
     ex_vvt_min_raw_by_row=V12_EX_VVT_MIN_RAW,
-    cam_fl_pedal_thr=230,
 )
 
 VARIANTS["v12_stock_tstat"] = replace(

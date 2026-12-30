@@ -1,5 +1,5 @@
 name = "v12"
-sha256 = ["084f1b02"]
+sha256 = ["7b62ae2c"]
 file = "SA58300A_custom_v12.dr"
 title = "Rolling idle floor and low-rev exhaust cam polish"
 status = "Built and simulated 30 December 2026; ready to flash (also built as v12_stock_tstat for stock 105 C thermostats)"
@@ -7,11 +7,10 @@ order = 12
 series = true
 based_on = "v11"
 
-wanted = "Keep v11's zero-knock 95 RON calibration untouched while bringing over the best calibration-level ideas found in the sister Ford 1.6 Ti-VCT ECU (SIM29): a gentle rolling idle floor to catch coast-down clutch-ins cleanly without touching parked idle or 1st-gear traffic crawl, a conservative low-rev warm exhaust cam trim so small tip-ins at 800-1250 rpm don't wait on a huge 38-39 degree cam swing, and matching the full-load cam pedal switch to 90%."
+wanted = "Keep v11's zero-knock 95 RON calibration untouched while bringing over the two proven calibration-level ideas from the sister Ford 1.6 Ti-VCT ECU (SIM29): a gentle rolling idle floor to catch coast-down clutch-ins cleanly without touching parked idle or 1st-gear traffic crawl, and a conservative low-rev warm exhaust cam trim so small tip-ins at 800-1250 rpm don't wait on a huge 38-39 degree cam swing."
 changed = [
   "Enabled the unused rolling idle floor table with its own speed axis: stays at stock 780 rpm up to 7 km/h (parked and 1st-gear crawl untouched), lifts gently to 820 rpm at 10 km/h and 840 rpm at 15+ km/h, and glides back to 780 rpm in 0.55 s when stopping",
-  "Trimmed warm part-load exhaust cam retard strictly in the lowest four rev rows (512 to 1248 rpm) toward park (10.1 deg at 512-800 rpm, 15.0 deg at 992 rpm, 27.0 deg at 1248 rpm), leaving 1504-6600 rpm, idle, cold, intake, and cam slew maps 100% stock",
-  "Lowered the full-load 1D cam pedal switch from 95.3% to 90.2% pedal so firm near-floor presses switch cleanly onto the full-load cam curves",
+  "Trimmed warm part-load exhaust cam retard strictly in the lowest four rev rows (512 to 1248 rpm) toward park (10.1 deg at 512-800 rpm, 15.0 deg at 992 rpm, 27.0 deg at 1248 rpm), leaving 1504-6600 rpm, full-load switch, idle, cold, intake, and cam slew maps 100% stock",
 ]
 drove = "Built right after v11's 95 RON check drive (2026-12-30_1733_v11: 0/1,947 knock samples, 0/240 learned cells) confirmed a rolling coast sag to 705 rpm and warm exhaust cam retard jumping to 35-37 degrees at 1000-1250 rpm. Not flashed yet."
 learned = "C166 firmware simulation confirms zero regressions in Normal or Sport, 60-120 ms quicker light tip-ins, +56 rpm higher rolling clutch-in catch, and automatic 0.75-10.12 degree base-spark pullback from the 4-corner ignition model across all loaded low-rev cells as internal EGR is reduced."
@@ -19,4 +18,3 @@ learned = "C166 firmware simulation confirms zero regressions in Normal or Sport
 [why]
 "idle/rolling" = { why = "On v11, coasting out of fuel cut at 26 km/h still sagged to 705 rpm (-75 rpm for 2 s). Activating the rolling idle floor strictly above 7 km/h (820 rpm at 10 km/h, 840 rpm from 15 km/h up) raises the rolling clutch-in catch by +56 rpm and glides back to 780 rpm in 0.55 s at stops, while leaving parked idle and 6 km/h 1st-gear traffic crawl 100% unchanged.", catch = "Slightly gentler engine braking between 10 and 20 km/h right as revs approach 840 rpm." }
 "cams/exhaust" = { why = "Warm stock exhaust cam timing jumped to 38-39 degrees of retard right above idle (800-1248 rpm), forcing a massive cam swing back to park on every low-rev tip-in while Ford's sister 1.6 Ti-VCT keeps 800-1000 rpm near 10-15 degrees. Capping strictly rows 0-3 (512-1248 rpm) toward park cuts tip-in exhaust cam swing to 0 deg at 800 rpm and 15 deg at 992 rpm while leaving 1504-6600 rpm cruise economy, warm idle, and fast-idle emissions completely stock.", catch = "Very slightly less internal EGR in 800-1248 rpm light part-load; Simtec's 4-corner spark model automatically retards timing by 0.75-10.12 degrees across those cells to keep knock margin intact." }
-"cams/full_pedal" = { why = "Our pedal map already asks for ~96-100% load by 90% pedal, so lowering the full-load cam switch from 95.3% to 90.2% (matching Ford) engages the 1D full-load cam curves cleanly on firm presses instead of holding part-load cams until the last 5% of travel." }

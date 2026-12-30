@@ -2,7 +2,7 @@
 
 > **Track rule:** Calibration-only files (`SA58300A_custom_v*.dr`) always run standalone on the stock `O758301C` program. Any custom program build (`p2`, future `p3`) keeps its **own independent companion calibration file** (with feature switch bytes in unused space `0x77CB0…`, blank = stock behavior), so either track can be flashed and rolled back independently.
 >
-> **Current state (2026-12-30):** Calibration-only **`v11`** (`0578979e`, 95 RON knock prevention + knock-adaptation persistence) is on the car and road-verified (`0/1,947` knock samples, `0/240` learned cells on 95 RON), and **`v12`** (`084f1b02`, rolling idle floor + conservative `512–1248 rpm` warm exhaust VVT trim + `90.2%` full-load VVT switch) is built, simulated, and ready to flash. **`p2`** is still built and simulated on top of `v5` (see [../program/README.md](../program/README.md)), **never flashed**. Once `v12` is road-tested, we will rebase the custom program onto `v12` and add whichever ideas below still matter on the car.
+> **Current state (2026-12-30):** Calibration-only **`v11`** (`0578979e`, 95 RON knock prevention + knock-adaptation persistence) is on the car and road-verified (`0/1,947` knock samples, `0/240` learned cells on 95 RON), and **`v12`** (`7b62ae2c`, rolling idle floor + conservative `512–1248 rpm` warm exhaust VVT trim) is built, simulated, and ready to flash. **`p2`** is still built and simulated on top of `v5` (see [../program/README.md](../program/README.md)), **never flashed**. Once `v12` is road-tested, we will rebase the custom program onto `v12` and add whichever ideas below still matter on the car.
 
 Things calibration (`SA58300A.dr`) cannot do cleanly because the logic lives in code (`O758301C.BIN`).
 
