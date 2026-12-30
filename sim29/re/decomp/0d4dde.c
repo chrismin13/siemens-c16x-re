@@ -1,8 +1,10 @@
-// FUN_0d4dde @ 0d4dde  (664 bytes)
+// cool_oil_temp_model_1s @ 0d4dde  (664 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 1 s (task 0x33 0d2a58) engine oil temperature thermal model: 16-sample ECT delay ring
+   0xE32B..0xE33B, steady-state & heat-transfer maps 93956..93996 -> modelled oil temp 0xE328/0xE329
+    */
 
-void FUN_0d4dde(void)
+void cool_oil_temp_model_1s(void)
 
 {
   undefined1 uVar1;
@@ -19,10 +21,10 @@ void FUN_0d4dde(void)
   
   uVar5 = DAT_00fdaa;
   if ((uVar5 & 0x1000) != 0) {
-    bVar2 = DAT_00e30e;
-    if (bVar2 < DAT_001f71) {
-      sVar8 = FUN_098e08(bVar2,0xc0);
-      uVar6 = FUN_099064(sVar8 + 1U >> 1 & 0xff,8);
+    bVar2 = v_ect;
+    if (bVar2 < DAT_0f1f71) {
+      sVar8 = lib_mul_u16_u8_shr7_sat(bVar2,0xc0);
+      uVar6 = lib_sub_sat_u8(sVar8 + 1U >> 1 & 0xff,8);
       uVar5 = DAT_00fd78;
       if ((uVar5 & 0x20) == 0) {
         DAT_00e33b = uVar6;
@@ -49,19 +51,19 @@ void FUN_0d4dde(void)
       }
       else {
         bVar2 = DAT_00e32a;
-        *(undefined1 *)(uint3)((short)&DAT_00e32b + (ushort)bVar2) = uVar6;
+        (&DAT_00e32b)[bVar2] = uVar6;
         DAT_00e33b = uVar6;
         bVar2 = DAT_00e32a;
-        sVar8 = FUN_098ffa(uVar6,*(undefined1 *)(uint3)((short)&DAT_00e32b + (bVar2 + 1 & 0xf)));
-        uVar6 = DAT_00e30e;
-        uVar10 = FUN_09808a(0x796e,uVar6);
+        sVar8 = lib_sub_u16_sat_s16(uVar6,(&DAT_00e32b)[bVar2 + 1 & 0xf]);
+        uVar6 = v_ect;
+        uVar10 = lib_map1d_u16_x8(0x796e,uVar6);
         uVar9 = DAT_00d2f4;
-        uVar9 = FUN_09904a(sVar8 << 8,uVar9);
-        uVar10 = FUN_098cfc(uVar9,uVar10);
+        uVar9 = lib_sub_sat_s16(sVar8 << 8,uVar9);
+        uVar10 = lib_mul_s16_u16_shr16(uVar9,uVar10);
         uVar9 = DAT_00d2f4;
-        uVar9 = FUN_0984b2(uVar9,uVar10);
+        uVar9 = lib_add_sat_s16(uVar9,uVar10);
         DAT_00d2e8 = uVar9;
-        uVar9 = FUN_0989e8(uVar9,(ushort)DAT_00201e * -0x100,(ushort)DAT_00201e << 8);
+        uVar9 = lib_clamp_s16(uVar9,(ushort)DAT_0f201e * -0x100,(ushort)DAT_0f201e << 8);
         DAT_00d2e6 = uVar9;
       }
       cVar4 = DAT_00e32a;
@@ -82,70 +84,70 @@ void FUN_0d4dde(void)
         DAT_00fd78 = uVar5 | 0x10;
       }
       else {
-        uVar1 = DAT_00e2c0;
-        uVar6 = DAT_00d046._1_1_;
-        sVar8 = FUN_0978a6(0x7956,uVar1,uVar6);
+        uVar1 = v_rpm_u8;
+        uVar6 = v_air_charge._1_1_;
+        sVar8 = lib_map2d_u8_x8y8(0x7956,uVar1,uVar6);
         uVar9 = DAT_00d2dc;
-        uVar9 = FUN_098ffa(sVar8 << 8,uVar9);
-        uVar10 = FUN_098cfc(uVar9,_DAT_00202e);
+        uVar9 = lib_sub_u16_sat_s16(sVar8 << 8,uVar9);
+        uVar10 = lib_mul_s16_u16_shr16(uVar9,DAT_0f202e);
         uVar9 = DAT_00d2dc;
-        uVar9 = FUN_0984de(uVar9,uVar10);
+        uVar9 = lib_add_u16_s16_sat_u16(uVar9,uVar10);
         DAT_00d2e0 = uVar9;
       }
       uVar9 = DAT_00d2e0;
       DAT_00d2de = uVar9;
       DAT_00d2e2 = 0;
     }
-    bVar2 = DAT_00e30e;
-    if ((bVar2 < DAT_001f70) || (bVar2 = DAT_00e311, bVar2 < DAT_002015)) {
+    bVar2 = v_ect;
+    if ((bVar2 < DAT_0f1f70) || (bVar2 = v_iat, bVar2 < DAT_0f2015)) {
       DAT_00d2e4 = 0;
     }
     else {
-      uVar9 = DAT_00c92a;
-      uVar9 = FUN_097dbc(0x7996,uVar9);
+      uVar9 = v_eng_run_time_100ms;
+      uVar9 = lib_map1d_u16_x16(0x7996,uVar9);
       sVar8 = DAT_00d2e2;
-      uVar6 = DAT_00e2c0;
-      sVar8 = FUN_097c9a(0x798a,sVar8 + -0x8000,uVar6);
-      uVar9 = FUN_098cfc(sVar8 + -0x8000,uVar9);
+      uVar6 = v_rpm_u8;
+      sVar8 = lib_map2d_u16_x16y8(0x798a,sVar8 + -0x8000,uVar6);
+      uVar9 = lib_mul_s16_u16_shr16(sVar8 + -0x8000,uVar9);
       DAT_00d2e4 = uVar9;
     }
     uVar10 = DAT_00d2de;
     uVar9 = DAT_00d2dc;
-    uVar11 = FUN_098ffa(uVar10,uVar9);
+    uVar11 = lib_sub_u16_sat_s16(uVar10,uVar9);
     uVar9 = DAT_00d2e2;
     uVar10 = DAT_00d2e4;
-    uVar9 = FUN_0984b2(uVar9,uVar10);
-    uVar9 = FUN_0984b2(uVar11,uVar9);
+    uVar9 = lib_add_sat_s16(uVar9,uVar10);
+    uVar9 = lib_add_sat_s16(uVar11,uVar9);
     DAT_00d2ea = uVar9;
-    uVar9 = FUN_098cfc(uVar9,_DAT_00202c);
+    uVar9 = lib_mul_s16_u16_shr16(uVar9,DAT_0f202c);
     DAT_00d2ec = uVar9;
-    uVar1 = DAT_00e39e;
-    uVar6 = DAT_00e311;
-    uVar10 = FUN_097e3e(0x7962,uVar1,uVar6);
+    uVar1 = v_vss_kmh;
+    uVar6 = v_iat;
+    uVar10 = lib_map2d_u16_x8y8(0x7962,uVar1,uVar6);
     uVar9 = DAT_00d2ec;
-    uVar9 = FUN_098cfc(uVar9,uVar10);
+    uVar9 = lib_mul_s16_u16_shr16(uVar9,uVar10);
     DAT_00d2ee = uVar9;
-    uVar6 = DAT_00e30e;
-    uVar10 = FUN_09808a(0x796e,uVar6);
+    uVar6 = v_ect;
+    uVar10 = lib_map1d_u16_x8(0x796e,uVar6);
     uVar9 = DAT_00d2ee;
-    uVar10 = FUN_098cfc(uVar9,uVar10);
-    uVar6 = DAT_00e2c0;
-    uVar11 = FUN_09808a(0x7976,uVar6);
+    uVar10 = lib_mul_s16_u16_shr16(uVar9,uVar10);
+    uVar6 = v_rpm_u8;
+    uVar11 = lib_map1d_u16_x8(0x7976,uVar6);
     uVar9 = DAT_00d2ee;
-    uVar9 = FUN_098cfc(uVar9,uVar11);
-    uVar9 = FUN_0984b2(uVar10,uVar9);
+    uVar9 = lib_mul_s16_u16_shr16(uVar9,uVar11);
+    uVar9 = lib_add_sat_s16(uVar10,uVar9);
     DAT_00d2f0 = uVar9;
-    uVar9 = DAT_00c92a;
-    uVar6 = DAT_00e30e;
-    uVar10 = FUN_097c9a(0x797e,uVar9,uVar6);
+    uVar9 = v_eng_run_time_100ms;
+    uVar6 = v_ect;
+    uVar10 = lib_map2d_u16_x16y8(0x797e,uVar9,uVar6);
     uVar9 = DAT_00d2f0;
-    uVar10 = FUN_098cfc(uVar9,uVar10);
+    uVar10 = lib_mul_s16_u16_shr16(uVar9,uVar10);
     DAT_00d2f2 = uVar10;
     uVar9 = DAT_00d2dc;
-    uVar9 = FUN_0984de(uVar9,uVar10);
+    uVar9 = lib_add_u16_s16_sat_u16(uVar9,uVar10);
     DAT_00d2da = uVar9;
     bVar7 = (byte)((ushort)uVar9 >> 8);
-    DAT_00e328 = bVar7;
+    v_oil_temp_model = bVar7;
     bVar2 = DAT_00e329;
     bVar3 = DAT_00e329;
     if (bVar7 != bVar3 && bVar2 <= bVar7) {

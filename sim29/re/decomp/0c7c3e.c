@@ -1,8 +1,10 @@
-// FUN_0c7c3e @ 0c7c3e  (252 bytes)
+// air_model_seg_task @ 0c7c3e  (252 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 180 degCA segment group B (0d273e): runs MAF-closed manifold-filling + Dual-VVT VE forward model,
+   selects predicted (0xD06A) vs inst (0xD04A, <400 segs) vs direct MAF (0xD0E6) -> cylinder charge
+   0xD046 (hi byte 0xE254), max charge 0xD050, rel load 0xD052 */
 
-void FUN_0c7c3e(void)
+void air_model_seg_task(void)
 
 {
   short sVar1;
@@ -12,48 +14,48 @@ void FUN_0c7c3e(void)
   ushort uVar5;
   ushort uVar6;
   
-  sVar1 = DAT_00d064;
-  DAT_00d064 = sVar1 + 1;
-  sVar1 = DAT_00d064;
+  sVar1 = v_air_seg_cnt;
+  v_air_seg_cnt = sVar1 + 1;
+  sVar1 = v_air_seg_cnt;
   if (sVar1 == 0) {
-    DAT_00d064 = 0xffff;
+    v_air_seg_cnt = 0xffff;
   }
-  FUN_0c8f2e();
-  FUN_0d14a8();
-  FUN_0c8c66();
-  FUN_0c83f8();
-  FUN_0c8432();
-  FUN_0c7e2e();
-  FUN_0c7f3e();
-  FUN_0c813a();
-  FUN_0c8162();
-  FUN_0c88b4();
-  uVar4 = DAT_00d060;
-  uVar4 = FUN_0c827a(uVar4);
-  DAT_00d06a = uVar4;
-  if ((DAT_00225d == '\0') && (uVar5 = DAT_00d064, _DAT_001918 <= uVar5)) {
-    uVar5 = DAT_00d064;
-    if (uVar5 < _DAT_001916) {
-      uVar4 = DAT_00d04a;
+  air_maf_ref_select();
+  air_thr_flow_map_seg();
+  air_manif_vol_corr_calc();
+  air_maf_model_err_calc();
+  air_area_pi_ctrl();
+  air_pratio_psi_calc();
+  air_manifold_pres_step();
+  air_maf_implied_map_calc();
+  air_cyl_step_and_pred();
+  air_ve_dual_vvt_update();
+  uVar4 = v_air_map_pred;
+  uVar4 = air_cyl_flow_calc(uVar4);
+  v_air_cyl_flow_pred = uVar4;
+  if ((c_air_maf_direct_en == '\0') && (uVar5 = v_air_seg_cnt, c_air_model_seg_min <= uVar5)) {
+    uVar5 = v_air_seg_cnt;
+    if (uVar5 < c_air_pred_seg_min) {
+      uVar4 = v_air_cyl_flow;
     }
     else {
-      uVar4 = DAT_00d06a;
+      uVar4 = v_air_cyl_flow_pred;
     }
   }
   else {
-    uVar4 = DAT_00d0e6;
+    uVar4 = v_air_maf_filt;
   }
-  sVar1 = DAT_00d198;
-  uVar4 = FUN_098794(uVar4,0xc000,sVar1 << 2);
-  DAT_00d046 = uVar4;
-  uVar3 = DAT_00d046._1_1_;
-  DAT_00e254 = uVar3;
-  FUN_0c8f48();
-  uVar2 = DAT_00e2c0;
-  uVar3 = DAT_00e26a;
-  uVar5 = FUN_0978a6(0x744a,uVar2,uVar3);
-  uVar4 = DAT_00d0d8;
-  uVar6 = FUN_098116(0x7456,uVar4);
+  sVar1 = v_rpm_u16;
+  uVar4 = lib_muldiv_u16_rnd_sat(uVar4,0xc000,sVar1 << 2);
+  v_air_charge = uVar4;
+  uVar3 = v_air_charge._1_1_;
+  v_air_load_u8 = uVar3;
+  air_charge_filt_deriv();
+  uVar2 = v_rpm_u8;
+  uVar3 = v_air_port_temp_cyl;
+  uVar5 = lib_map2d_u8_x8y8(0x744a,uVar2,uVar3);
+  uVar4 = v_air_p_ambient;
+  uVar6 = lib_map1d_u8_x16(0x7456,uVar4);
   uVar5 = (uVar5 & 0xff) * (uVar6 & 0xff);
   if (uVar5 < 0x7fff) {
     DAT_00d078 = uVar5 * 2;
@@ -61,14 +63,14 @@ void FUN_0c7c3e(void)
   else {
     DAT_00d078 = 0xffff;
   }
-  uVar4 = DAT_00d198;
-  uVar3 = FUN_098116(0x745e,uVar4);
+  uVar4 = v_rpm_u16;
+  uVar3 = lib_map1d_u8_x16(0x745e,uVar4);
   uVar4 = DAT_00d078;
-  uVar4 = FUN_098e08(uVar4,uVar3);
-  DAT_00d050 = uVar4;
-  uVar5 = DAT_00d046;
-  uVar4 = FUN_098770(uVar5 >> 1,uVar4);
-  DAT_00d052 = uVar4;
+  uVar4 = lib_mul_u16_u8_shr7_sat(uVar4,uVar3);
+  v_air_charge_max = uVar4;
+  uVar5 = v_air_charge;
+  uVar4 = lib_div_shl16_rnd_sat(uVar5 >> 1,uVar4);
+  v_air_rel_load = uVar4;
   return;
 }
 

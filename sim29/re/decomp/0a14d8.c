@@ -1,48 +1,52 @@
-// FUN_0a14d8 @ 0a14d8  (162 bytes)
+// kwp_svc_21_read_lid @ 0a14d8  (162 bytes)
 
-void FUN_0a14d8(void)
+/* KWP2000 $21 ReadDataByLocalIdentifier handler (0x91866[5]): scans 14-entry LID table 0x913B8
+   (0x90..0x9D), checks session/security masks, invokes far handler & returns $61 */
+
+void kwp_svc_21_read_lid(void)
 
 {
   char cVar1;
-  short sVar2;
+  ushort uVar2;
   byte bVar3;
   char cVar4;
-  ushort uVar5;
-  byte bVar6;
+  short sVar5;
+  ushort uVar6;
+  byte bVar7;
   
-  sVar2 = DAT_00c0f6;
-  cVar1 = *(char *)(uint3)(sVar2 + 1);
-  bVar6 = 0;
-  DAT_00c061 = 0x31;
+  sVar5 = v_kwp_buf_ptr;
+  cVar1 = *(char *)((uint3)(sVar5 + 1U & 0x3fff) + 0xf0000);
+  bVar7 = 0;
+  v_kwp_nrc = 0x31;
   do {
-    sVar2 = (ushort)bVar6 * 10;
-    if (cVar1 == *(char *)(uint3)(sVar2 + 0x53b8)) {
-      uVar5 = DAT_00c108;
-      if ((*(ushort *)(uint3)(sVar2 + 0x53ba) & uVar5) == 0) {
-        DAT_00c061 = 0x22;
+    uVar2 = (ushort)bVar7 * 10;
+    if (cVar1 == *(char *)((uint3)uVar2 + 0x913b8)) {
+      uVar6 = v_kwp_session_mask;
+      if ((*(ushort *)((uint3)uVar2 + 0x913ba) & uVar6) == 0) {
+        v_kwp_nrc = 0x22;
       }
       else {
-        bVar3 = DAT_00c05c;
-        if ((*(byte *)(uint3)(sVar2 + 0x53bc) & bVar3) == 0) {
-          DAT_00c061 = 0x33;
+        bVar3 = v_kwp_sec_mask;
+        if ((*(byte *)((uint3)uVar2 + 0x913bc) & bVar3) == 0) {
+          v_kwp_nrc = 0x33;
         }
         else {
-          DAT_00c061 = 0xff;
-          FUN_0df536();
+          v_kwp_nrc = 0xff;
+          sys_call_far_r4r5();
         }
       }
     }
     else {
-      bVar6 = bVar6 + 1;
+      bVar7 = bVar7 + 1;
     }
-  } while ((bVar6 < 0xe) && (cVar4 = DAT_00c061, cVar4 == '1'));
-  cVar1 = DAT_00c061;
+  } while ((bVar7 < 0xe) && (cVar4 = v_kwp_nrc, cVar4 == '1'));
+  cVar1 = v_kwp_nrc;
   if (cVar1 == -1) {
-    DAT_00c170 = 0x61;
-    sVar2 = DAT_00c0f6;
-    DAT_00c171 = *(undefined1 *)(uint3)(sVar2 + 1);
-    uVar5 = DAT_00fd06;
-    DAT_00fd06 = uVar5 | 0x20;
+    v_kwp_tx_buf = 0x61;
+    sVar5 = v_kwp_buf_ptr;
+    DAT_00c171 = *(undefined1 *)((uint3)(sVar5 + 1U & 0x3fff) + 0xf0000);
+    uVar2 = v_kwp_flags;
+    v_kwp_flags = uVar2 | 0x20;
   }
   return;
 }

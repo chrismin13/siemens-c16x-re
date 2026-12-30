@@ -1,20 +1,23 @@
-// FUN_0be088 @ 0be088  (74 bytes)
+// obd_m06_rdy_ccm @ 0be088  (74 bytes)
 
-undefined2 FUN_0be088(void)
+/* Mode $06 readiness check: tests 0xF688 bit 10 / bit 14 (Comprehensive Component Monitor) [unused]
+    */
+
+undefined2 obd_m06_rdy_ccm(void)
 
 {
   ushort uVar1;
   char cVar2;
   undefined2 uVar3;
   
-  cVar2 = FUN_0afa92();
+  cVar2 = obd_readiness_compute();
   if (cVar2 == '\x01') {
     uVar3 = 3;
   }
   else {
-    uVar1 = DAT_00f688;
+    uVar1 = v_obd_rdy_lo;
     if ((uVar1 & 0x400) == 0x400) {
-      uVar1 = DAT_00f688;
+      uVar1 = v_obd_rdy_lo;
       if ((uVar1 & 0x4000) == 0x4000) {
         uVar3 = 1;
       }

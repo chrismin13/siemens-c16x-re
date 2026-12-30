@@ -1,6 +1,8 @@
-// FUN_0989e8 @ 0989e8  (20 bytes)
+// lib_clamp_s16 @ 0989e8  (20 bytes)
 
-short FUN_0989e8(short param_1,short param_2,short param_3)
+/* clamp s16 x (R12) to [lo R13, hi R14]; hi tested first */
+
+short lib_clamp_s16(short param_1,short param_2,short param_3)
 
 {
   if (param_3 <= param_1) {

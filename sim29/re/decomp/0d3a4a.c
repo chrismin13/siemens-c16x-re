@@ -1,6 +1,10 @@
-// FUN_0d3a4a @ 0d3a4a  (268 bytes)
+// fuel_rpm_cyl_cut_seg @ 0d3a4a  (268 bytes)
 
-void FUN_0d3a4a(void)
+/* Segment (task 0x09 0d273e) staged high-RPM selective cylinder fuel-cut: stage-1 4992 rpm
+   (0xF1C8B, hyst 96) & stage-2 5792 rpm (0xF1C8D, hyst 96), looks up 4-cyl cut patterns
+   0xF57D8..0xF581C -> 0xFD74.6/.7/.8 */
+
+void fuel_rpm_cyl_cut_seg(void)
 
 {
   byte bVar1;
@@ -11,7 +15,7 @@ void FUN_0d3a4a(void)
   ushort uVar6;
   byte bVar7;
   
-  uVar4 = DAT_00fd30;
+  uVar4 = v_eng_state_flags;
   if ((uVar4 & 0x8000) == 0) {
     uVar4 = DAT_00fd74;
     DAT_00fd74 = uVar4 & 0xffbf;
@@ -21,29 +25,29 @@ void FUN_0d3a4a(void)
     DAT_00fd74 = uVar4 & 0xfeff;
     return;
   }
-  bVar1 = DAT_00e2c0;
-  if (DAT_001c8b < bVar1) {
+  bVar1 = v_rpm_u8;
+  if (c_fuel_cut_rpm_stg1 < bVar1) {
     uVar4 = DAT_00fd74;
     DAT_00fd74 = uVar4 | 0x200;
   }
   else {
-    bVar7 = FUN_099064(DAT_001c8b,DAT_001c8c);
-    bVar1 = DAT_00e2c0;
-    bVar2 = DAT_00e2c0;
+    bVar7 = lib_sub_sat_u8(c_fuel_cut_rpm_stg1,DAT_0f1c8c);
+    bVar1 = v_rpm_u8;
+    bVar2 = v_rpm_u8;
     if (bVar7 != bVar2 && bVar1 <= bVar7) {
       uVar4 = DAT_00fd74;
       DAT_00fd74 = uVar4 & 0xfdff;
     }
   }
-  bVar1 = DAT_00e2c0;
-  if (DAT_001c8d < bVar1) {
+  bVar1 = v_rpm_u8;
+  if (c_fuel_cut_rpm_stg2 < bVar1) {
     uVar4 = DAT_00fd74;
     DAT_00fd74 = uVar4 | 0x400;
   }
   else {
-    bVar7 = FUN_099064(DAT_001c8d,DAT_001c8e);
-    bVar1 = DAT_00e2c0;
-    bVar2 = DAT_00e2c0;
+    bVar7 = lib_sub_sat_u8(c_fuel_cut_rpm_stg2,(undefined1)DAT_0f1c8e);
+    bVar1 = v_rpm_u8;
+    bVar2 = v_rpm_u8;
     if (bVar7 != bVar2 && bVar1 <= bVar7) {
       uVar4 = DAT_00fd74;
       DAT_00fd74 = uVar4 & 0xfbff;
@@ -52,8 +56,8 @@ void FUN_0d3a4a(void)
   uVar4 = DAT_00fd74;
   if ((uVar4 & 0x400) != 0) {
     uVar3 = DAT_00e2c3;
-    FUN_097756(0x14df,0x3d,uVar3);
-    FUN_097722((short)&DAT_00181c,0x3d);
+    lib_axis_idx_a_u8(0x14df,0x3d,uVar3);
+    lib_split1d_step_u8((short)&DAT_0f181c,0x3d);
     uVar5 = PSW;
     uVar4 = PSW;
     uVar6 = PSW;
@@ -62,7 +66,7 @@ void FUN_0d3a4a(void)
     uVar6 = PSW;
     uVar4 = DAT_00fd74;
     DAT_00fd74 = uVar4 & 0xffbf | uVar6 & 0x40;
-    FUN_097722((short)&DAT_0017dc,0x3d);
+    lib_split1d_step_u8((short)&DAT_0f17dc,0x3d);
     uVar5 = PSW;
     uVar4 = PSW;
     uVar6 = PSW;
@@ -71,7 +75,7 @@ void FUN_0d3a4a(void)
     uVar6 = PSW;
     uVar4 = DAT_00fd74;
     DAT_00fd74 = uVar4 & 0xff7f | ((uVar6 & 0x40) >> 6) << 7;
-    FUN_097722((short)&DAT_0017e4,0x3d);
+    lib_split1d_step_u8((short)&DAT_0f17e4,0x3d);
     uVar5 = PSW;
     uVar4 = PSW;
     uVar6 = PSW;
@@ -85,8 +89,8 @@ void FUN_0d3a4a(void)
   uVar4 = DAT_00fd74;
   if ((uVar4 & 0x200) != 0) {
     uVar3 = DAT_00e2c3;
-    FUN_097756(0x14df,0x3d,uVar3);
-    FUN_097722((short)&DAT_001818,0x3d);
+    lib_axis_idx_a_u8(0x14df,0x3d,uVar3);
+    lib_split1d_step_u8((short)&DAT_0f1818,0x3d);
     uVar5 = PSW;
     uVar4 = PSW;
     uVar6 = PSW;
@@ -95,7 +99,7 @@ void FUN_0d3a4a(void)
     uVar6 = PSW;
     uVar4 = DAT_00fd74;
     DAT_00fd74 = uVar4 & 0xffbf | uVar6 & 0x40;
-    FUN_097722((short)&DAT_0017d8,0x3d);
+    lib_split1d_step_u8((short)&DAT_0f17d8,0x3d);
     uVar5 = PSW;
     uVar4 = PSW;
     uVar6 = PSW;
@@ -104,7 +108,7 @@ void FUN_0d3a4a(void)
     uVar6 = PSW;
     uVar4 = DAT_00fd74;
     DAT_00fd74 = uVar4 & 0xff7f | ((uVar6 & 0x40) >> 6) << 7;
-    FUN_097722((short)&DAT_0017e0,0x3d);
+    lib_split1d_step_u8((short)&DAT_0f17e0,0x3d);
     uVar5 = PSW;
     uVar4 = PSW;
     uVar6 = PSW;

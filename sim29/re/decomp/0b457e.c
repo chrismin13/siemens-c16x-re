@@ -1,6 +1,9 @@
-// FUN_0b457e @ 0b457e  (48 bytes)
+// ign_opt_sum @ 0b457e  (48 bytes)
 
-void FUN_0b457e(void)
+/* 10 ms (0b30dc): 0xE174 = clamp_u8(0xE163 [opt] + s8(0xE176) [temp] + s8(0xE16F) [VCT]) (homolog
+   S75 0ba124) */
+
+void ign_opt_sum(void)
 
 {
   short sVar1;
@@ -9,9 +12,9 @@ void FUN_0b457e(void)
   char cVar4;
   undefined1 uVar5;
   
-  bVar2 = DAT_00e163;
-  cVar4 = DAT_00e176;
-  cVar3 = DAT_00e16f;
+  bVar2 = v_ign_opt_map_out;
+  cVar4 = v_ign_temp_corr_opt;
+  cVar3 = v_ign_vct_ofs_opt;
   sVar1 = (ushort)bVar2 + (short)cVar4 + (short)cVar3;
   if (sVar1 < 0x100) {
     if (sVar1 < 0) {
@@ -24,7 +27,7 @@ void FUN_0b457e(void)
   else {
     uVar5 = 0xff;
   }
-  DAT_00e174 = uVar5;
+  v_ign_opt_sum = uVar5;
   return;
 }
 

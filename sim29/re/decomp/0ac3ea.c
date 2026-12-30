@@ -1,16 +1,18 @@
-// FUN_0ac3ea @ 0ac3ea  (6 bytes)
+// cool_thst_diag_inh_upd @ 0ac3ea  (6 bytes)
 
-void FUN_0ac3ea(void)
+/* Copies monitor flag 0xFD5C.12 -> thermostat diag inhibit bit 0xFD2E.7 (called by 0ac066) */
+
+void cool_thst_diag_inh_upd(void)
 
 {
   undefined2 uVar1;
   ushort uVar2;
   ushort uVar3;
   
-  uVar1 = DAT_00fd2e;
-  uVar3 = DAT_00fd5c;
-  uVar2 = DAT_00fd2e;
-  DAT_00fd2e = uVar2 & 0xff7f | ((uVar3 & 0x1000) >> 0xc) << 7;
+  uVar1 = v_thst_fpump_flags;
+  uVar3 = v_mon_flags_fd5c;
+  uVar2 = v_thst_fpump_flags;
+  v_thst_fpump_flags = uVar2 & 0xff7f | ((uVar3 & 0x1000) >> 0xc) << 7;
   return;
 }
 

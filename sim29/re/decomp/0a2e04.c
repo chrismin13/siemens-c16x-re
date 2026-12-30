@@ -1,19 +1,64 @@
-// FUN_0a2e04 @ 0a2e04  (32 bytes)
+// kwp_did_1912_gear_bits @ 0a2e04  (32 bytes)
 
-undefined2 FUN_0a2e04(void)
+/* KWP $22 DID 0x1912 getter (table 0x91444[98]): encodes current gear v_gear_mt (0xE062) /
+   v_gear_at (0xE063) into Ford gear-status bitmask (0x41/0x02/0x04/0x08/0x10/0x20) */
+
+undefined2 kwp_did_1912_gear_bits(void)
 
 {
   byte bVar1;
-  undefined2 uVar2;
+  ushort uVar2;
+  undefined2 in_r4;
+  undefined1 uVar3;
+  undefined1 uVar4;
+  undefined1 uVar5;
   
-  bVar1 = DAT_00e062;
-  if (5 < bVar1) {
-    return 0xff;
+  uVar5 = 0xff;
+  bVar1 = v_gear_mt;
+  uVar3 = (undefined1)((ushort)in_r4 >> 8);
+  uVar4 = (undefined1)
+          ((ushort)*(undefined2 *)((short)&m_knk_trans_temp_fac_data + (ushort)bVar1 * 2 & 0x3fff)
+          >> 8);
+  switch(bVar1) {
+  case 0:
+    uVar2 = v_baro_hist_flags;
+    if (((uVar2 & 0x800) == 0) || (uVar2 = v_sys_cfg_flags, (uVar2 & 8) == 0)) {
+      uVar2 = v_baro_hist_flags;
+      if (((uVar2 & 0x800) == 0) && (uVar2 = v_sys_cfg_flags, (uVar2 & 8) != 0)) {
+        uVar5 = 0x80;
+        uVar3 = uVar4;
+      }
+      else {
+        uVar5 = 0;
+        uVar3 = uVar4;
+      }
+    }
+    else {
+      uVar5 = 0x41;
+      uVar3 = uVar4;
+    }
+    break;
+  case 1:
+    uVar5 = 2;
+    uVar3 = uVar4;
+    break;
+  case 2:
+    uVar5 = 4;
+    uVar3 = uVar4;
+    break;
+  case 3:
+    uVar5 = 8;
+    uVar3 = uVar4;
+    break;
+  case 4:
+    uVar5 = 0x10;
+    uVar3 = uVar4;
+    break;
+  case 5:
+    uVar5 = 0x20;
+    uVar3 = uVar4;
   }
-                    /* WARNING: Could not emulate address calculation at 0x0a2e1a */
-                    /* WARNING: Treating indirect jump as call */
-  uVar2 = (*(code *)((uint3)*(ushort *)((ushort)bVar1 * 2 + 0x5992 & 0x3fff) | 0xa0000))();
-  return uVar2;
+  return CONCAT11(uVar3,uVar5);
 }
 
 

@@ -1,8 +1,9 @@
-// FUN_0a4d0e @ 0a4d0e  (22 bytes)
+// ac_press_diag_boot_init @ 0a4d0e  (22 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Boot init (0dd90c): copies A/C pressure sensor DTC status word *(0x92326) (0xC452) bit 8 into
+   v_mon_flags_fd22.3 (ACPS fault) */
 
-ushort FUN_0a4d0e(void)
+ushort ac_press_diag_boot_init(void)
 
 {
   undefined2 uVar1;
@@ -13,11 +14,11 @@ ushort FUN_0a4d0e(void)
   uVar2 = PSW;
   uVar3 = PSW;
   PSW = uVar3 & 0xffbf | ((uVar2 & 8) >> 3 ^ 1) << 6;
-  uVar1 = DAT_00fd22;
+  uVar1 = v_mon_flags_fd22;
   uVar3 = PSW;
-  uVar2 = DAT_00fd22;
-  DAT_00fd22 = uVar2 & 0xfff7 | ((uVar3 & 0x40) >> 6) << 3;
-  return *(ushort *)(uint3)_DAT_006326 >> 8 & 1;
+  uVar2 = v_mon_flags_fd22;
+  v_mon_flags_fd22 = uVar2 & 0xfff7 | ((uVar3 & 0x40) >> 6) << 3;
+  return *(ushort *)((uint3)(DAT_092326 & 0x3fff) + 0xf0000) >> 8 & 1;
 }
 
 

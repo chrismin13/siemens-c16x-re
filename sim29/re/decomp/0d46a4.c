@@ -1,8 +1,10 @@
-// FUN_0d46a4 @ 0d46a4  (156 bytes)
+// fuel_crank_ti_calc @ 0d46a4  (156 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Event-3 crank hook (0d3cd2) cranking fuel pulsewidth: 12-pt u16 map 93922 (0xFBB72 vs ECT) *
+   prime 0xF1C09 * soak 0xE2EF * baro 0xE315 * hotsoak 0xE31B * flow 0xF19DA -> 0xD2B8 & T1 ticks
+   0xF8D8 */
 
-ushort FUN_0d46a4(void)
+ushort fuel_crank_ti_calc(void)
 
 {
   int iVar1;
@@ -14,29 +16,29 @@ ushort FUN_0d46a4(void)
   ushort uVar7;
   uint uVar8;
   
-  uVar3 = DAT_00e30e;
-  uVar5 = FUN_09808a(0x7922,uVar3);
+  uVar3 = v_ect;
+  uVar5 = lib_map1d_u16_x8(0x7922,uVar3);
   uVar7 = DAT_00fd76;
   if ((uVar7 & 0x2000) == 0) {
     DAT_00d2ba = uVar5;
   }
   else {
-    uVar5 = FUN_098bee(uVar5,DAT_001c09);
+    uVar5 = lib_mul_u16_u8_shr8(uVar5,DAT_0f1c09);
     DAT_00d2ba = uVar5;
   }
-  bVar2 = DAT_00e2ef;
+  bVar2 = v_fuel_soak_fac;
   bVar4 = DAT_00e315;
   uVar5 = DAT_00d2ba;
-  uVar5 = FUN_098cda(uVar5,(ushort)bVar2 * (ushort)bVar4,0xe);
+  uVar5 = lib_mul_u16_shrn_sat(uVar5,(ushort)bVar2 * (ushort)bVar4,0xe);
   DAT_00d2bc = uVar5;
-  bVar2 = DAT_00e004;
+  bVar2 = v_fuel_vid_crank_fac;
   bVar4 = DAT_00e31b;
-  uVar5 = FUN_098cda(uVar5,(ushort)bVar2 * (ushort)bVar4,0xd);
+  uVar5 = lib_mul_u16_shrn_sat(uVar5,(ushort)bVar2 * (ushort)bVar4,0xd);
   DAT_00d2bc = uVar5;
-  uVar8 = FUN_098c20(uVar5,_DAT_0019da);
+  uVar8 = lib_mul_u16_shr16(uVar5,c_fuel_inj_flow_fac);
   uVar7 = (ushort)(uVar8 >> 0x10);
   uVar6 = (ushort)uVar8;
-  DAT_00d2b8 = uVar6;
+  v_fuel_crank_ti = uVar6;
   if (uVar6 < 0xaaaa) {
     iVar1 = (uVar8 & 0xffff) * 0xc000;
     uVar7 = uVar6 / 0xaaab;

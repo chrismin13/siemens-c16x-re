@@ -1,6 +1,8 @@
-// FUN_098a54 @ 098a54  (12 bytes)
+// lib_min_s16 @ 098a54  (12 bytes)
 
-short FUN_098a54(short param_1,short param_2)
+/* signed min(a,b) */
+
+short lib_min_s16(short param_1,short param_2)
 
 {
   if (param_1 <= param_2) {

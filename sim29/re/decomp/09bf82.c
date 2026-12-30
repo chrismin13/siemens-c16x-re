@@ -1,21 +1,24 @@
-// FUN_09bf82 @ 09bf82  (134 bytes)
+// misf_eval_reset @ 09bf82  (134 bytes)
 
-void FUN_09bf82(void)
+/* Boot/clear init (0dd90c, 0b1332): zeroes all 200-rev & 1000-rev misfire counters, per-cyl arrays
+   0xC898/0xC8A0, fuel-cut mask 0xE007, and flags 0xFD0E.14/.15, 0xFD10.0..10 */
+
+void misf_eval_reset(void)
 
 {
   ushort uVar1;
   byte bVar2;
   
-  DAT_00c886 = 0;
-  DAT_00c888 = 0;
-  DAT_00c88a = 0;
-  DAT_00e007 = 0;
+  v_misf_cat_cyl_mask = 0;
+  v_misf_em1_cyl_mask = 0;
+  v_misf_em2_cyl_mask = 0;
+  v_misf_cut_cyl_mask = 0;
   DAT_00e00d = 0;
   DAT_00e00c = 0;
-  DAT_00c890 = 0;
-  DAT_00c892 = 0;
-  DAT_00c88c = 0;
-  DAT_00c88e = 0;
+  v_misf_cat_seg_cnt = 0;
+  v_misf_em_seg_cnt = 0;
+  v_misf_cat_tot_cnt = 0;
+  v_misf_em_tot_cnt = 0;
   DAT_00c894 = 0;
   DAT_00e006 = 0;
   DAT_00e009 = 0;
@@ -25,36 +28,36 @@ void FUN_09bf82(void)
   DAT_00c8aa = 0;
   DAT_00c8ac = 0;
   DAT_00c8ae = 0;
-  uVar1 = DAT_00fd10;
-  DAT_00fd10 = uVar1 & 0xffef;
-  uVar1 = DAT_00fd10;
-  DAT_00fd10 = uVar1 & 0xffbf;
-  uVar1 = DAT_00fd10;
-  DAT_00fd10 = uVar1 & 0xfeff;
-  uVar1 = DAT_00fd10;
-  DAT_00fd10 = uVar1 & 0xffdf;
-  uVar1 = DAT_00fd10;
-  DAT_00fd10 = uVar1 & 0xff7f;
-  uVar1 = DAT_00fd10;
-  DAT_00fd10 = uVar1 & 0xfdff;
-  uVar1 = DAT_00fd10;
-  DAT_00fd10 = uVar1 & 0xfbff;
-  uVar1 = DAT_00fd10;
-  DAT_00fd10 = uVar1 & 0xfffe;
-  uVar1 = DAT_00fd0e;
-  DAT_00fd0e = uVar1 & 0x7fff;
-  uVar1 = DAT_00fd10;
-  DAT_00fd10 = uVar1 & 0xfffd;
-  uVar1 = DAT_00fd10;
-  DAT_00fd10 = uVar1 & 0xfffb;
-  uVar1 = DAT_00fd0e;
-  DAT_00fd0e = uVar1 & 0xbfff;
-  uVar1 = DAT_00fd10;
-  DAT_00fd10 = uVar1 & 0xfff7;
+  uVar1 = v_misf_ubatt_flags;
+  v_misf_ubatt_flags = uVar1 & 0xffef;
+  uVar1 = v_misf_ubatt_flags;
+  v_misf_ubatt_flags = uVar1 & 0xffbf;
+  uVar1 = v_misf_ubatt_flags;
+  v_misf_ubatt_flags = uVar1 & 0xfeff;
+  uVar1 = v_misf_ubatt_flags;
+  v_misf_ubatt_flags = uVar1 & 0xffdf;
+  uVar1 = v_misf_ubatt_flags;
+  v_misf_ubatt_flags = uVar1 & 0xff7f;
+  uVar1 = v_misf_ubatt_flags;
+  v_misf_ubatt_flags = uVar1 & 0xfdff;
+  uVar1 = v_misf_ubatt_flags;
+  v_misf_ubatt_flags = uVar1 & 0xfbff;
+  uVar1 = v_misf_ubatt_flags;
+  v_misf_ubatt_flags = uVar1 & 0xfffe;
+  uVar1 = v_thr_misf_flags;
+  v_thr_misf_flags = uVar1 & 0x7fff;
+  uVar1 = v_misf_ubatt_flags;
+  v_misf_ubatt_flags = uVar1 & 0xfffd;
+  uVar1 = v_misf_ubatt_flags;
+  v_misf_ubatt_flags = uVar1 & 0xfffb;
+  uVar1 = v_thr_misf_flags;
+  v_thr_misf_flags = uVar1 & 0xbfff;
+  uVar1 = v_misf_ubatt_flags;
+  v_misf_ubatt_flags = uVar1 & 0xfff7;
   bVar2 = 0;
   do {
-    *(undefined2 *)(uint3)((short)&DAT_00c898 + (ushort)bVar2 * 2) = 0;
-    *(undefined2 *)(uint3)((short)&DAT_00c8a0 + (ushort)bVar2 * 2) = 0;
+    (&v_misf_cat_cyl_cnt)[bVar2] = 0;
+    (&v_misf_em_cyl_cnt)[bVar2] = 0;
     bVar2 = bVar2 + 1;
   } while (bVar2 < 4);
   DAT_00e008 = 0;

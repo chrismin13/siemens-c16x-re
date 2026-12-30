@@ -1,16 +1,18 @@
-// FUN_0b0c08 @ 0b0c08  (8 bytes)
+// obd_mil_dc_end_clr @ 0b0c08  (8 bytes)
 
-void FUN_0b0c08(void)
+/* Driving-cycle end (called by 0b036a): clears previous-cycle lamp latch flags 0xFD36.7..9 */
+
+void obd_mil_dc_end_clr(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd36;
-  DAT_00fd36 = uVar1 & 0xff7f;
-  uVar1 = DAT_00fd36;
-  DAT_00fd36 = uVar1 & 0xfeff;
-  uVar1 = DAT_00fd36;
-  DAT_00fd36 = uVar1 & 0xfdff;
+  uVar1 = v_obd_dc_mil_flags;
+  v_obd_dc_mil_flags = uVar1 & 0xff7f;
+  uVar1 = v_obd_dc_mil_flags;
+  v_obd_dc_mil_flags = uVar1 & 0xfeff;
+  uVar1 = v_obd_dc_mil_flags;
+  v_obd_dc_mil_flags = uVar1 & 0xfdff;
   return;
 }
 

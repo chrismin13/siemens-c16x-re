@@ -1,6 +1,8 @@
-// FUN_0df6e2 @ 0df6e2  (184 bytes)
+// lib_rt_mod_s32 @ 0df6e2  (184 bytes)
 
-short FUN_0df6e2(void)
+/* Tasking C166 runtime signed 32%32-bit modulo: R5:R4 = R5:R4 % R11:R10 */
+
+short lib_rt_mod_s32(void)
 
 {
   bool bVar1;

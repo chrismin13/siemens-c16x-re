@@ -1,16 +1,18 @@
-// FUN_09d890 @ 09d890  (6 bytes)
+// ac_relay_diag_inhibit_cp @ 09d890  (6 bytes)
 
-void FUN_09d890(void)
+/* Called by 09d44e: mirrors inhibit flag v_mon_flags_fd5c.12 -> v_mon_flags_fd18.13 */
+
+void ac_relay_diag_inhibit_cp(void)
 
 {
   undefined2 uVar1;
   ushort uVar2;
   ushort uVar3;
   
-  uVar1 = DAT_00fd18;
-  uVar3 = DAT_00fd5c;
-  uVar2 = DAT_00fd18;
-  DAT_00fd18 = uVar2 & 0xdfff | ((uVar3 & 0x1000) >> 0xc) << 0xd;
+  uVar1 = v_mon_flags_fd18;
+  uVar3 = v_mon_flags_fd5c;
+  uVar2 = v_mon_flags_fd18;
+  v_mon_flags_fd18 = uVar2 & 0xdfff | ((uVar3 & 0x1000) >> 0xc) << 0xd;
   return;
 }
 

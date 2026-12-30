@@ -1,12 +1,15 @@
-// FUN_0ae684 @ 0ae684  (1308 bytes)
+// obd_slot_filter_match @ 0ae684  (1308 bytes)
 
-void FUN_0ae684(short param_1,ushort param_2)
+/* Evaluates whether stored DTC slot (0xC3EA+slot*10) matches KWP/OBD query filter mask
+   (active/pending/stored/MIL/emission bits, plus misfire cyl masks 0xC64A..54) -> PSW.C */
+
+void obd_slot_filter_match(short param_1,ushort param_2)
 
 {
   ushort uVar1;
   short sVar2;
   ushort uVar3;
-  short sVar4;
+  ushort uVar4;
   byte bVar5;
   ushort uVar6;
   ushort uVar7;
@@ -16,10 +19,10 @@ void FUN_0ae684(short param_1,ushort param_2)
   ushort uVar11;
   
   uVar11 = 0;
-  sVar2 = *(short *)(uint3)(param_1 + 2);
-  uVar1 = *(ushort *)(uint3)(param_1 + 4);
-  sVar4 = sVar2 * 10;
-  uVar3 = *(ushort *)(uint3)(sVar4 + 0x631e) & 0xf;
+  sVar2 = *(short *)((uint3)(param_1 + 2U & 0x3fff) + 0xf0000);
+  uVar1 = *(ushort *)((uint3)(param_1 + 4U & 0x3fff) + 0xf0000);
+  uVar4 = sVar2 * 10;
+  uVar3 = *(ushort *)((uint3)uVar4 + 0x9231e) & 0xf;
   if (uVar3 == 3) {
     bVar10 = 0;
     if (sVar2 == 0x79) {
@@ -43,8 +46,8 @@ void FUN_0ae684(short param_1,ushort param_2)
     uVar11 = 1;
     if (uVar3 == 3) {
       if (sVar2 == 0x79) {
-        uVar7 = DAT_00c650;
-        uVar6 = DAT_00c64a;
+        uVar7 = v_obd_misf_cyl_pend;
+        uVar6 = v_obd_misf_cyl_conf;
         uVar8 = DAT_00cb00;
         DAT_00cb00 = uVar8 & (uVar7 | uVar6);
       }
@@ -69,7 +72,7 @@ void FUN_0ae684(short param_1,ushort param_2)
     uVar11 = uVar11 | 2;
     if (uVar3 == 3) {
       if (sVar2 == 0x79) {
-        uVar6 = DAT_00c64a;
+        uVar6 = v_obd_misf_cyl_conf;
         uVar7 = DAT_00cb00;
         DAT_00cb00 = uVar7 & uVar6;
       }
@@ -92,7 +95,7 @@ void FUN_0ae684(short param_1,ushort param_2)
     uVar11 = uVar11 | 4;
     if (uVar3 == 3) {
       if (sVar2 == 0x79) {
-        uVar6 = DAT_00c650;
+        uVar6 = v_obd_misf_cyl_pend;
         uVar7 = DAT_00cb00;
         DAT_00cb00 = uVar7 & uVar6;
       }
@@ -111,12 +114,13 @@ void FUN_0ae684(short param_1,ushort param_2)
       bVar10 = bVar10 & (byte)(uVar1 >> 1) & 0xf;
     }
   }
-  if (((param_2 & 8) != 0) && ((*(ushort *)(uint3)*(ushort *)(uint3)(sVar4 + 0x631c) & 0x100) != 0))
+  if (((param_2 & 8) != 0) &&
+     ((*(ushort *)((uint3)(*(ushort *)((uint3)uVar4 + 0x9231c) & 0x3fff) + 0xf0000) & 0x100) != 0))
   {
     uVar11 = uVar11 | 8;
     if (uVar3 == 3) {
       if (sVar2 == 0x79) {
-        uVar6 = DAT_00c650;
+        uVar6 = v_obd_misf_cyl_pend;
         uVar7 = DAT_00cb00;
         DAT_00cb00 = uVar7 & uVar6;
       }
@@ -139,7 +143,7 @@ void FUN_0ae684(short param_1,ushort param_2)
     uVar11 = uVar11 | 0x10;
     if (uVar3 == 3) {
       if (sVar2 == 0x79) {
-        uVar6 = DAT_00c650;
+        uVar6 = v_obd_misf_cyl_pend;
         uVar7 = DAT_00cb00;
         DAT_00cb00 = uVar7 & uVar6;
       }
@@ -162,7 +166,7 @@ void FUN_0ae684(short param_1,ushort param_2)
     uVar11 = uVar11 | 0x20;
     if (uVar3 == 3) {
       if (sVar2 == 0x79) {
-        uVar6 = DAT_00c64a;
+        uVar6 = v_obd_misf_cyl_conf;
         uVar7 = DAT_00cb00;
         DAT_00cb00 = uVar7 & uVar6;
       }
@@ -185,7 +189,7 @@ void FUN_0ae684(short param_1,ushort param_2)
     uVar11 = uVar11 | 0x40;
     if (uVar3 == 3) {
       if (sVar2 == 0x79) {
-        uVar6 = DAT_00c64a;
+        uVar6 = v_obd_misf_cyl_conf;
         uVar7 = DAT_00cb00;
         DAT_00cb00 = uVar7 & uVar6;
       }
@@ -208,7 +212,7 @@ void FUN_0ae684(short param_1,ushort param_2)
     uVar11 = uVar11 | 0x80;
     if (uVar3 == 3) {
       if (sVar2 == 0x79) {
-        uVar6 = DAT_00c64a;
+        uVar6 = v_obd_misf_cyl_conf;
         uVar7 = DAT_00cb00;
         DAT_00cb00 = uVar7 & uVar6;
       }
@@ -231,8 +235,8 @@ void FUN_0ae684(short param_1,ushort param_2)
     uVar11 = uVar11 | 0x100;
     if (uVar3 == 3) {
       if (sVar2 == 0x79) {
-        uVar7 = DAT_00c650;
-        uVar6 = DAT_00c64a;
+        uVar7 = v_obd_misf_cyl_pend;
+        uVar6 = v_obd_misf_cyl_conf;
         uVar8 = DAT_00cb00;
         DAT_00cb00 = uVar8 & (uVar7 | uVar6);
       }
@@ -257,8 +261,8 @@ void FUN_0ae684(short param_1,ushort param_2)
     uVar11 = uVar11 | 0x200;
     if (uVar3 == 3) {
       if (sVar2 == 0x79) {
-        uVar7 = DAT_00c650;
-        uVar6 = DAT_00c64a;
+        uVar7 = v_obd_misf_cyl_pend;
+        uVar6 = v_obd_misf_cyl_conf;
         uVar8 = DAT_00cb00;
         DAT_00cb00 = uVar8 & (uVar7 | uVar6);
       }
@@ -280,13 +284,13 @@ void FUN_0ae684(short param_1,ushort param_2)
     }
   }
   if (((param_2 & 0x400) != 0) &&
-     ((*(byte *)(uint3)((*(byte *)(uint3)(*(short *)(uint3)(sVar4 + 0x631a) + 0x10) & 0xf) + 0xcbe)
-      & 0x10) != 0)) {
+     ((*(byte *)((uint3)(*(byte *)((uint3)(*(short *)((uint3)uVar4 + 0x9231a) + 0x10U & 0x3fff) +
+                                  0xf0000) & 0xf) + 0xf0cbe) & 0x10) != 0)) {
     uVar11 = uVar11 | 0x400;
     if (uVar3 == 3) {
       if (sVar2 == 0x79) {
-        uVar7 = DAT_00c650;
-        uVar6 = DAT_00c64a;
+        uVar7 = v_obd_misf_cyl_pend;
+        uVar6 = v_obd_misf_cyl_conf;
         uVar8 = DAT_00cb00;
         DAT_00cb00 = uVar8 & (uVar7 | uVar6);
       }
@@ -308,12 +312,12 @@ void FUN_0ae684(short param_1,ushort param_2)
     }
   }
   if (((param_2 & 0x800) != 0) &&
-     ((*(byte *)(uint3)((*(byte *)(uint3)(*(short *)(uint3)(sVar4 + 0x631a) + 0x10) & 0xf) + 0xcbe)
-      & 0x10) != 0)) {
+     ((*(byte *)((uint3)(*(byte *)((uint3)(*(short *)((uint3)uVar4 + 0x9231a) + 0x10U & 0x3fff) +
+                                  0xf0000) & 0xf) + 0xf0cbe) & 0x10) != 0)) {
     uVar11 = uVar11 | 0x800;
     if (uVar3 == 3) {
       if (sVar2 == 0x79) {
-        uVar6 = DAT_00c64a;
+        uVar6 = v_obd_misf_cyl_conf;
         uVar7 = DAT_00cb00;
         DAT_00cb00 = uVar7 & uVar6;
       }
@@ -333,12 +337,12 @@ void FUN_0ae684(short param_1,ushort param_2)
     }
   }
   if (((param_2 & 0x1000) != 0) &&
-     ((*(byte *)(uint3)((*(byte *)(uint3)(*(short *)(uint3)(sVar4 + 0x631a) + 0x10) & 0xf) + 0xcbe)
-      & 0x10) != 0)) {
+     ((*(byte *)((uint3)(*(byte *)((uint3)(*(short *)((uint3)uVar4 + 0x9231a) + 0x10U & 0x3fff) +
+                                  0xf0000) & 0xf) + 0xf0cbe) & 0x10) != 0)) {
     uVar11 = uVar11 | 0x1000;
     if (uVar3 == 3) {
       if (sVar2 == 0x79) {
-        uVar1 = DAT_00c650;
+        uVar1 = v_obd_misf_cyl_pend;
         uVar3 = DAT_00cb00;
         DAT_00cb00 = uVar3 & uVar1;
       }

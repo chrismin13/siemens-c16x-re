@@ -1,8 +1,9 @@
-// FUN_0cf764 @ 0cf764  (74 bytes)
+// lam_o2_up_thresh_calc_1s @ 0cf764  (74 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Task 0x43 (1 s Q3): computes 90% (0xCF9C) and 10% (0xCF9E) upstream O2 voltage transition
+   thresholds from min/max swing 0xCEBA..0xCEB8 */
 
-ushort FUN_0cf764(void)
+ushort lam_o2_up_thresh_calc_1s(void)
 
 {
   short sVar1;
@@ -13,7 +14,7 @@ ushort FUN_0cf764(void)
   ushort uVar6;
   undefined4 uVar7;
   
-  uVar6 = *(ushort *)(uint3)_DAT_0067cc >> 5 & 1;
+  uVar6 = *(ushort *)((uint3)((ushort)PTR_DAT_0927cc & 0x3fff) + 0xf0000) >> 5 & 1;
   uVar2 = PSW;
   uVar3 = PSW;
   uVar4 = PSW;
@@ -22,10 +23,10 @@ ushort FUN_0cf764(void)
   if ((uVar3 & 0x40) == 0) {
     sVar1 = DAT_00ceba;
     sVar5 = DAT_00ceb8;
-    sVar5 = FUN_098c20(sVar5 - sVar1,(short)&UNK_00e666);
+    sVar5 = lib_mul_u16_shr16(sVar5 - sVar1,0xe666);
     DAT_00cf9c = (ushort)(sVar5 + sVar1) >> 6;
     sVar5 = DAT_00ceb8;
-    uVar7 = FUN_098c20(sVar5 - sVar1,(short)&DAT_001999);
+    uVar7 = lib_mul_u16_shr16(sVar5 - sVar1,(short)&c_fan_slew_dn);
     uVar6 = (ushort)((uint)uVar7 >> 0x10);
     DAT_00cf9e = (ushort)((short)uVar7 + sVar1) >> 6;
   }

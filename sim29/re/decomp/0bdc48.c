@@ -1,20 +1,22 @@
-// FUN_0bdc48 @ 0bdc48  (66 bytes)
+// obd_m06_rdy_evap @ 0bdc48  (66 bytes)
 
-undefined2 FUN_0bdc48(void)
+/* Mode $06 readiness check: tests 0xF68A bit 2 (EVAP System) [unused] */
+
+undefined2 obd_m06_rdy_evap(void)
 
 {
   ushort uVar1;
   char cVar2;
   undefined2 uVar3;
   
-  cVar2 = FUN_0afa92();
+  cVar2 = obd_readiness_compute();
   if (cVar2 == '\x01') {
     uVar3 = 3;
   }
   else {
-    uVar1 = DAT_00f68a;
+    uVar1 = v_obd_rdy_hi;
     if ((uVar1 & 4) == 4) {
-      uVar1 = DAT_00f688;
+      uVar1 = v_obd_rdy_lo;
       if ((uVar1 & 4) == 4) {
         uVar3 = 1;
       }

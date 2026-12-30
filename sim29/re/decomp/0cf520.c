@@ -1,6 +1,8 @@
-// FUN_0cf520 @ 0cf520  (8 bytes)
+// lam_o2_up_resp_boot_init @ 0cf520  (8 bytes)
 
-void FUN_0cf520(void)
+/* Boot init (0dd90c): sets 0xCF9A.3 init flag */
+
+void lam_o2_up_resp_boot_init(void)
 
 {
   ushort uVar1;

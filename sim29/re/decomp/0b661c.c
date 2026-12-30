@@ -1,37 +1,40 @@
-// FUN_0b661c @ 0b661c  (106 bytes)
+// imm_cold_limp_chk @ 0b661c  (106 bytes)
 
-void FUN_0b661c(void)
+/* Cold-boot evaluation of limp flag 0xFDFE.5 and sticky auth 0xE7A9==0x7F/0xFDFE.6, sending CAN
+   0xC6 if paired */
+
+void imm_cold_limp_chk(void)
 
 {
   char cVar1;
   ushort uVar2;
   
-  uVar2 = DAT_00fdfe;
+  uVar2 = v_imm_sec_flags;
   if ((uVar2 & 0x20) != 0) {
-    uVar2 = DAT_00fdfe;
+    uVar2 = v_imm_sec_flags;
     if ((uVar2 & 0x20) != 0) {
-      uVar2 = DAT_00fdfe;
-      DAT_00fdfe = uVar2 & 0xffdf;
+      uVar2 = v_imm_sec_flags;
+      v_imm_sec_flags = uVar2 & 0xffdf;
       DAT_00e7b0 = 1;
       DAT_00e7b1 = 2;
-      FUN_0e82f0(1);
+      nvm_lock_dispatch(1);
     }
-    DAT_00d7fe = DAT_001a9e;
+    DAT_00d7fe = DAT_0f1a9e;
   }
-  cVar1 = DAT_00e7a9;
-  if ((cVar1 == '\x7f') || (uVar2 = DAT_00fdfe, (char)((uVar2 & 0x40) >> 6) == '\x01')) {
-    uVar2 = DAT_00fdfe;
-    DAT_00fdfe = uVar2 | 0x40;
+  cVar1 = v_imm_auth_triple;
+  if ((cVar1 == '\x7f') || (uVar2 = v_imm_sec_flags, (char)((uVar2 & 0x40) >> 6) == '\x01')) {
+    uVar2 = v_imm_sec_flags;
+    v_imm_sec_flags = uVar2 | 0x40;
     DAT_00e7b2 = 2;
     DAT_00e7b3 = 3;
-    uVar2 = DAT_00fdfe;
-    DAT_00fdfe = uVar2 | 8;
+    uVar2 = v_imm_sec_flags;
+    v_imm_sec_flags = uVar2 | 8;
     DAT_00e7ac = 2;
     DAT_00e7ad = 3;
-    cVar1 = DAT_00d7d0;
+    cVar1 = v_imm_paired_nvm;
     if (cVar1 == '\x01') {
-      FUN_0b4b5e();
-      FUN_0a4ecc(0x18);
+      imm_can_tx_build_c6();
+      can_tx_send_frame(0x18);
     }
   }
   return;

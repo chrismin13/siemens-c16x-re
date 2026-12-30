@@ -1,11 +1,14 @@
-// FUN_0e7974 @ 0e7974  (44 bytes)
+// sys_rstcnt_clear_all @ 0e7974  (44 bytes)
 
-void FUN_0e7974(void)
+/* Zeroes all three complement-protected warm-RAM watchdog/reset pairs (0xE7D6/E8, 0xE7D9/DA,
+   0xE7D7/DB) via 09aac4 (S75 099b5c) */
+
+void sys_rstcnt_clear_all(void)
 
 {
-  FUN_09aac4((short)&DAT_00e7d6,(short)&UNK_00e7d8,0);
-  FUN_09aac4((short)&UNK_00e7d9,(short)&UNK_00e7da,0);
-  FUN_09aac4((short)&DAT_00e7d7,(short)&UNK_00e7db,0);
+  sys_pair8_write(0xe7d6,0xe7d8,0);
+  sys_pair8_write(0xe7d9,0xe7da,0);
+  sys_pair8_write(0xe7d7,0xe7db,0);
   return;
 }
 

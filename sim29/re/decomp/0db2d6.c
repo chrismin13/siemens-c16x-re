@@ -1,8 +1,9 @@
-// FUN_0db2d6 @ 0db2d6  (686 bytes)
+// sys_vid_config_decode @ 0db2d6  (686 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* decodes VID (if 0xFD88.2&.3) or cal defaults (0xF18A4..B3, 0xF22DA..E1) into axle ratio 0xE4F4,
+   tyre rev/VSS factor 0xE4F2, VSS source 0xE38E, cruise/AT/fan config bytes 0xE38A..0xE39B */
 
-void FUN_0db2d6(void)
+void sys_vid_config_decode(void)
 
 {
   byte bVar1;
@@ -12,62 +13,63 @@ void FUN_0db2d6(void)
   ushort uVar5;
   undefined2 uVar6;
   
-  DAT_00e4f6 = _DAT_00006a;
-  DAT_00e391 = DAT_000068;
-  uVar4 = DAT_00fd88;
-  if ((((uVar4 & 4) == 0) || (uVar4 = DAT_00fd88, (uVar4 & 8) == 0)) || (DAT_00225c == '\0')) {
-    if ((ushort)&DAT_0018ff < _DAT_0018ac) {
+  DAT_00e4f6 = DAT_0f006a;
+  DAT_00e391 = DAT_0f0068;
+  uVar4 = v_vid_o2_flags;
+  if ((((uVar4 & 4) == 0) || (uVar4 = v_vid_o2_flags, (uVar4 & 8) == 0)) || (c_vid_enable == '\0'))
+  {
+    if ((ushort)&DAT_0f18ff < DAT_0f18ac) {
       DAT_00e4f8 = 0xffff;
     }
     else {
-      uVar6 = FUN_0df670();
+      uVar6 = lib_rt_div_u32();
       DAT_00e4f8 = uVar6;
     }
   }
   else {
-    DAT_00e4f8 = _DAT_00006c;
+    DAT_00e4f8 = DAT_0f006c;
   }
-  DAT_00e393 = DAT_00006f;
-  DAT_00e394 = DAT_000070;
-  DAT_00e395 = DAT_000071;
-  DAT_00e398 = DAT_00009b & 0xf;
-  DAT_00e399 = DAT_00009c & 7;
-  DAT_00e39a = DAT_000066;
-  DAT_00e39b = DAT_000067;
-  DAT_00e38d = DAT_0000d0;
-  uVar4 = DAT_00fd88;
+  DAT_00e393 = DAT_0f006f;
+  DAT_00e394 = DAT_0f0070;
+  DAT_00e395 = DAT_0f0071;
+  DAT_00e398 = DAT_0f009b & 0xf;
+  DAT_00e399 = DAT_0f009c & 7;
+  DAT_00e39a = DAT_0f0066;
+  DAT_00e39b = DAT_0f0067;
+  DAT_00e38d = DAT_0f00d0;
+  uVar4 = v_vid_o2_flags;
   if ((uVar4 & 4) == 0) {
-    DAT_00e396 = DAT_0018a9;
-    DAT_00e397 = DAT_0018aa;
-    DAT_00e4f2 = _DAT_0018a6;
-    DAT_00e4f4 = _DAT_0018a4;
-    DAT_00e38c = DAT_0022da;
-    DAT_00e38a = DAT_0018a8;
-    DAT_00e38b = DAT_0018ab;
+    DAT_00e396 = DAT_0f18a9;
+    DAT_00e397 = DAT_0f18aa;
+    v_vid_vss_rev_fac = c_vid_def_vss_rev_fac;
+    v_vid_axle_ratio = c_vid_def_axle_ratio;
+    DAT_00e38c = DAT_0f22da;
+    DAT_00e38a = DAT_0f18a8;
+    DAT_00e38b = DAT_0f18ab;
     uVar5 = PSW;
-    uVar4 = DAT_00fd88;
-    DAT_00fd88 = uVar4 & 0xffdf | ((uVar5 & 8) >> 3 ^ 1) << 5;
-    DAT_00e38c = DAT_0022da;
-    DAT_00e38e = DAT_0022dd;
-    DAT_00e38f = DAT_0022dc;
-    DAT_00e390 = DAT_0022db;
+    uVar4 = v_vid_o2_flags;
+    v_vid_o2_flags = uVar4 & 0xffdf | ((uVar5 & 8) >> 3 ^ 1) << 5;
+    DAT_00e38c = DAT_0f22da;
+    v_vid_vss_src = c_vid_def_vss_src;
+    DAT_00e38f = DAT_0f22dc;
+    DAT_00e390 = DAT_0f22db;
   }
   else {
-    uVar4 = DAT_00fd88;
+    uVar4 = v_vid_o2_flags;
     if ((uVar4 & 8) == 0) {
-      DAT_00e396 = DAT_0018b1;
-      DAT_00e397 = DAT_0018b2;
-      DAT_00e4f2 = _DAT_0018ae;
-      DAT_00e4f4 = _DAT_0018ac;
-      DAT_00e38a = DAT_0018b0;
-      DAT_00e38b = DAT_0018b3;
+      DAT_00e396 = DAT_0f18b1;
+      DAT_00e397 = DAT_0f18b2;
+      v_vid_vss_rev_fac = DAT_0f18ae;
+      v_vid_axle_ratio = DAT_0f18ac;
+      DAT_00e38a = DAT_0f18b0;
+      DAT_00e38b = DAT_0f18b3;
       uVar5 = PSW;
-      uVar4 = DAT_00fd88;
-      DAT_00fd88 = uVar4 & 0xffdf | ((uVar5 & 8) >> 3 ^ 1) << 5;
-      DAT_00e38c = DAT_0022de;
-      DAT_00e38e = DAT_0022e1;
-      DAT_00e38f = DAT_0022e0;
-      DAT_00e390 = DAT_0022df;
+      uVar4 = v_vid_o2_flags;
+      v_vid_o2_flags = uVar4 & 0xffdf | ((uVar5 & 8) >> 3 ^ 1) << 5;
+      DAT_00e38c = DAT_0f22de;
+      v_vid_vss_src = DAT_0f22e1;
+      DAT_00e38f = DAT_0f22e0;
+      DAT_00e390 = DAT_0f22df;
     }
     else {
       uVar2 = DAT_00e39a;
@@ -75,11 +77,11 @@ void FUN_0db2d6(void)
       uVar2 = DAT_00e39b;
       DAT_00e397 = uVar2;
       uVar6 = DAT_00e4f6;
-      uVar6 = FUN_098794(uVar6,_DAT_002222,0x51e);
-      DAT_00e4f2 = uVar6;
+      uVar6 = lib_muldiv_u16_rnd_sat(uVar6,PTR_DAT_0f2222._0_2_,0x51e);
+      v_vid_vss_rev_fac = uVar6;
       uVar4 = DAT_00e4f8;
-      DAT_00e4f4 = uVar4 / 10;
-      if ((DAT_00006f & 8) == 8) {
+      v_vid_axle_ratio = uVar4 / 10;
+      if ((DAT_0f006f & 8) == 8) {
         bVar1 = DAT_00e38a;
         DAT_00e38a = bVar1 | 1;
         bVar1 = DAT_00e38a;
@@ -93,15 +95,15 @@ void FUN_0db2d6(void)
         bVar1 = DAT_00e38a;
         DAT_00e38a = bVar1 & 0xfe;
       }
-      if ((DAT_00006f & 1) == 1) {
-        uVar4 = DAT_00fd88;
-        DAT_00fd88 = uVar4 & 0xffdf;
+      if ((DAT_0f006f & 1) == 1) {
+        uVar4 = v_vid_o2_flags;
+        v_vid_o2_flags = uVar4 & 0xffdf;
       }
       else {
-        uVar4 = DAT_00fd88;
-        DAT_00fd88 = uVar4 | 0x20;
+        uVar4 = v_vid_o2_flags;
+        v_vid_o2_flags = uVar4 | 0x20;
       }
-      if ((DAT_00006f & 2) == 2) {
+      if ((DAT_0f006f & 2) == 2) {
         bVar1 = DAT_00e38b;
         DAT_00e38b = bVar1 & 0xfc;
       }
@@ -110,17 +112,17 @@ void FUN_0db2d6(void)
         DAT_00e38b = bVar1 | 1;
       }
       cVar3 = DAT_00e394;
-      if (cVar3 == DAT_0017e8) {
+      if (cVar3 == DAT_0f17e8) {
         DAT_00e38c = 0;
       }
       else {
         cVar3 = DAT_00e394;
-        if (cVar3 == DAT_0017e9) {
+        if (cVar3 == DAT_0f17e9) {
           DAT_00e38c = 1;
         }
         else {
           cVar3 = DAT_00e394;
-          if (cVar3 == DAT_0017ea) {
+          if (cVar3 == DAT_0f17ea) {
             DAT_00e38c = 2;
           }
           else {
@@ -130,17 +132,17 @@ void FUN_0db2d6(void)
       }
       cVar3 = DAT_00e395;
       if (cVar3 == 'A') {
-        DAT_00e38e = 1;
+        v_vid_vss_src = 1;
       }
       else {
         cVar3 = DAT_00e395;
         if (cVar3 == 'C') {
-          DAT_00e38e = 3;
+          v_vid_vss_src = 3;
         }
         else {
           cVar3 = DAT_00e395;
           if (cVar3 == 'D') {
-            DAT_00e38e = 4;
+            v_vid_vss_src = 4;
           }
         }
       }
@@ -152,12 +154,12 @@ void FUN_0db2d6(void)
   }
   cVar3 = DAT_00e396;
   if ((cVar3 == 'A') || (cVar3 = DAT_00e397, cVar3 == 'N')) {
-    uVar4 = DAT_00fd88;
-    DAT_00fd88 = uVar4 | 0x40;
+    uVar4 = v_vid_o2_flags;
+    v_vid_o2_flags = uVar4 | 0x40;
   }
   else {
-    uVar4 = DAT_00fd88;
-    DAT_00fd88 = uVar4 & 0xffbf;
+    uVar4 = v_vid_o2_flags;
+    v_vid_o2_flags = uVar4 & 0xffbf;
   }
   uVar2 = DAT_00e38d;
   DAT_00e39c = uVar2;

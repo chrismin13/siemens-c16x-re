@@ -1,9 +1,12 @@
-// FUN_0eb3ee @ 0eb3ee  (306 bytes)
+// alt_isr_cc3_pwm_in @ 0eb3ee  (306 bytes)
 
-void FUN_0eb3ee(void)
+/* vec 0x13 CC3IC (P2.3, bank 0xFBDC): debounced (200 us T1) PWM input on P2.3 (Smart Charge ALT_MON
+   ~125 Hz); 8-sample moving avg high 0xF92C & period 0xF92E */
+
+void alt_isr_cc3_pwm_in(void)
 
 {
-  ushort uVar1;
+  ushort *puVar1;
   ushort *puVar2;
   short sVar3;
   undefined2 uVar4;
@@ -43,25 +46,25 @@ void FUN_0eb3ee(void)
       uVar9 = DAT_00fda4;
       if ((uVar9 & 0x2000) == 0) {
         DAT_00f932 = in_r3;
-        DAT_00f930 = (short)&DAT_001d4c + in_r3;
+        DAT_00f930 = (short)&DAT_0f1d4c + in_r3;
       }
       else {
         uVar9 = DAT_00fda4;
         if ((uVar9 & 0x1000) == 0) {
           uVar9 = DAT_00fda4;
           DAT_00fda4 = uVar9 | 0x1000;
-          DAT_00f930 = (short)&DAT_001d4c + in_r3;
+          DAT_00f930 = (short)&DAT_0f1d4c + in_r3;
           uVar9 = DAT_00fda4;
           DAT_00fda4 = uVar9 & 0x7fff;
-          puVar5 = (undefined1 *)&DAT_00f94a;
-          uVar9 = (ushort)&DAT_00f95a;
+          puVar5 = (undefined1 *)0xf94a;
+          uVar9 = 0xf95a;
           sVar10 = 8;
           do {
             puVar6 = (undefined2 *)(puVar5 + -2);
             puVar5 = puVar5 + -2;
             *puVar6 = 0;
             uVar9 = uVar9 - 2;
-            *(undefined2 *)(uint3)uVar9 = 0;
+            *(undefined2 *)((uint3)(uVar9 & 0x3fff) + 0xf0000) = 0;
             sVar10 = sVar10 + -1;
           } while (sVar10 != 0);
         }
@@ -70,17 +73,16 @@ void FUN_0eb3ee(void)
           sVar3 = DAT_00f934;
           DAT_00f938 = in_r3 - sVar3;
           DAT_00f936 = (in_r3 - sVar3) - (in_r3 - sVar10);
-          puVar2 = (ushort *)((short)&DAT_00f93a + in_r4);
-          uVar9 = *puVar2;
+          puVar1 = (ushort *)(in_r4 + -0x6c6);
+          uVar9 = *puVar1;
           uVar7 = DAT_00f936;
           if (0x1fff < uVar7) {
             uVar7 = 0x1fff;
             DAT_00f936 = 0x1fff;
           }
-          *puVar2 = uVar7;
+          *puVar1 = uVar7;
+          puVar2 = (ushort *)(in_r4 + -0x6b6);
           uVar7 = *puVar2;
-          puVar2 = (ushort *)((short)&DAT_00f94a + in_r4);
-          uVar1 = *puVar2;
           uVar8 = DAT_00f938;
           if (0x1fff < uVar8) {
             uVar8 = 0x1fff;
@@ -99,13 +101,13 @@ void FUN_0eb3ee(void)
             }
           }
           else {
-            DAT_00f92c = (unaff_r6 - uVar9) + uVar7 >> 3;
-            DAT_00f92e = (in_r5 - uVar1) + *puVar2 >> 3;
+            v_alt_mon_high = (unaff_r6 - uVar9) + *puVar1 >> 3;
+            v_alt_mon_per = (in_r5 - uVar7) + *puVar2 >> 3;
           }
-          DAT_00f563 = 0;
+          v_alt_mon_cap_st = 0;
           uVar9 = DAT_00fda4;
           if ((uVar9 & 0x800) == 0) {
-            DAT_00f930 = (short)&DAT_001d4c + in_r3;
+            DAT_00f930 = (short)&DAT_0f1d4c + in_r3;
           }
           else {
             uVar9 = CC3IC;

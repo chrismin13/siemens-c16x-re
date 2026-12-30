@@ -1,11 +1,12 @@
-// FUN_09c87a @ 09c87a  (10 bytes)
+// tq_revlim_boot_init @ 09c87a  (10 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Boot init (0dd90c): initializes rev-limiter torque cap v_tq_revlim_out (0xC8BE) = c_tq_revlim_max
+   (0xF20E0 = 9600 = 300 Nm) */
 
-void FUN_09c87a(void)
+void tq_revlim_boot_init(void)
 
 {
-  DAT_00c8be = _DAT_0020e0;
+  v_tq_revlim_out = c_tq_revlim_max;
   return;
 }
 

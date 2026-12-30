@@ -1,6 +1,9 @@
-// FUN_0a1c9c @ 0a1c9c  (94 bytes)
+// kwp_svc_32_stop_routine @ 0a1c9c  (94 bytes)
 
-void FUN_0a1c9c(void)
+/* KWP2000 $32 StopRoutineByLocalIdentifier handler (0x91866[12]): stops active routine (0xFD06.7)
+   if stop allowed (0x91321==0) via table 0x9131C stop pointer */
+
+void kwp_svc_32_stop_routine(void)
 
 {
   char cVar1;
@@ -8,24 +11,25 @@ void FUN_0a1c9c(void)
   byte bVar3;
   ushort uVar4;
   
-  sVar2 = DAT_00c0f6;
-  cVar1 = DAT_00c05f;
-  if ((*(char *)(uint3)(sVar2 + 1) == cVar1) && (uVar4 = DAT_00fd06, (uVar4 & 0x80) != 0)) {
-    if (*(char *)(uint3)(sVar2 + 2) == '\0') {
-      bVar3 = DAT_00c940;
-      if (*(char *)(uint3)((ushort)bVar3 * 0xe + 0x5321) == '\0') {
-        FUN_0df536();
+  sVar2 = v_kwp_buf_ptr;
+  cVar1 = v_kwp_pend_sub;
+  if ((*(char *)((uint3)(sVar2 + 1U & 0x3fff) + 0xf0000) == cVar1) &&
+     (uVar4 = v_kwp_flags, (uVar4 & 0x80) != 0)) {
+    if (*(char *)((uint3)(sVar2 + 2U & 0x3fff) + 0xf0000) == '\0') {
+      bVar3 = v_kwp_rid_idx;
+      if (*(char *)((uint3)((ushort)bVar3 * 0xe) + 0x91321) == '\0') {
+        sys_call_far_r4r5();
       }
       else {
-        DAT_00c061 = 0x22;
+        v_kwp_nrc = 0x22;
       }
     }
     else {
-      DAT_00c061 = 0x31;
+      v_kwp_nrc = 0x31;
     }
   }
   else {
-    DAT_00c061 = 0x22;
+    v_kwp_nrc = 0x22;
   }
   return;
 }

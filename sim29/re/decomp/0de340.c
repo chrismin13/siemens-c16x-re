@@ -1,6 +1,9 @@
-// FUN_0de340 @ 0de340  (108 bytes)
+// diag_ram_dl_write @ 0de340  (108 bytes)
 
-undefined4 FUN_0de340(ushort param_1,ushort param_2,ushort param_3,ushort param_4)
+/* KWP flash-loader RAM writer: copies R15 bytes from [R14] into external RAM 0x202000..0x208000
+   using ADDRSEL2=0x2003 with IEN masked */
+
+undefined4 diag_ram_dl_write(ushort param_1,ushort param_2,ushort param_3,ushort param_4)
 
 {
   bool bVar1;
@@ -26,7 +29,8 @@ undefined4 FUN_0de340(ushort param_1,ushort param_2,ushort param_3,ushort param_
         uVar5 = PSW;
         PSW = uVar5 & 0xf7ff;
         ADDRSEL2 = 0x2003;
-        *(undefined1 *)((uint3)param_1 + (uint3)param_2 * 0x10000) = *(undefined1 *)(uint3)param_3;
+        *(undefined1 *)((uint3)param_1 + (uint3)param_2 * 0x10000) =
+             *(undefined1 *)((uint3)(param_3 & 0x3fff) + 0xf0000);
         ADDRSEL2 = uVar4;
         uVar5 = PSW;
         PSW = uVar5 | 0x800;

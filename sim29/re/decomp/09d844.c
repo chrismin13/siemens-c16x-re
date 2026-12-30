@@ -1,6 +1,9 @@
-// FUN_09d844 @ 09d844  (76 bytes)
+// ac_torque_idx_20ms @ 09d844  (76 bytes)
 
-void FUN_09d844(void)
+/* 10 ms /2 = 20 ms (task 0x30 0d2940): computes A/C compressor load index v_ac_torque_idx (0xE01F)
+   = clamp(v_ac_press_rise * 36 / v_rpm_u8, 0..255) */
+
+void ac_torque_idx_20ms(void)
 
 {
   byte bVar1;
@@ -8,24 +11,24 @@ void FUN_09d844(void)
   ushort uVar3;
   ushort uVar4;
   
-  uVar4 = DAT_00fd18;
-  uVar3 = DAT_00fd18;
-  DAT_00fd18 = uVar3 & 0xfbff | ((uVar4 & 0x400) >> 10 ^ 1) << 10;
-  uVar4 = DAT_00fd30;
-  if (((uVar4 & 0x100) == 0) && (uVar4 = DAT_00fd18, (uVar4 & 0x400) != 0)) {
-    uVar4 = DAT_00fdf2;
-    if (((uVar4 & 1) != 0) && (DAT_002225 != '\0')) {
-      bVar1 = DAT_00e01e;
-      bVar2 = DAT_00e2c0;
+  uVar4 = v_mon_flags_fd18;
+  uVar3 = v_mon_flags_fd18;
+  v_mon_flags_fd18 = uVar3 & 0xfbff | ((uVar4 & 0x400) >> 10 ^ 1) << 10;
+  uVar4 = v_eng_state_flags;
+  if (((uVar4 & 0x100) == 0) && (uVar4 = v_mon_flags_fd18, (uVar4 & 0x400) != 0)) {
+    uVar4 = v_diag_hist_flags;
+    if (((uVar4 & 1) != 0) && (c_ac_tq_mode != '\0')) {
+      bVar1 = v_ac_press_rise;
+      bVar2 = v_rpm_u8;
       uVar4 = ((ushort)bVar1 * 0x24) / (ushort)bVar2;
       if (0xff < uVar4) {
-        DAT_00e01f = 0xff;
+        v_ac_torque_idx = 0xff;
         return;
       }
-      DAT_00e01f = (char)uVar4;
+      v_ac_torque_idx = (char)uVar4;
       return;
     }
-    DAT_00e01f = 0;
+    v_ac_torque_idx = 0;
   }
   return;
 }

@@ -1,9 +1,11 @@
-// FUN_0d28dc @ 0d28dc  (6 bytes)
+// sys_task_16_10ms_can_rx @ 0d28dc  (6 bytes)
 
-void FUN_0d28dc(void)
+/* Task 0x16 (10 ms Q1 1st task): CAN1 RX timeout supervision 0e41c0 */
+
+void sys_task_16_10ms_can_rx(void)
 
 {
-  FUN_0e41c0();
+  can_rx_timeout_tick();
   return;
 }
 

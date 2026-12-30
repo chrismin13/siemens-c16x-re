@@ -1,13 +1,15 @@
-// FUN_09d19e @ 09d19e  (16 bytes)
+// ac_pulse_20ms_task @ 09d19e  (16 bytes)
 
-void FUN_09d19e(void)
+/* Task 0x2A (20 ms Q2): decrements A/C cold-start pulse timer 0xE019 down to 0 */
+
+void ac_pulse_20ms_task(void)
 
 {
   char cVar1;
   
-  cVar1 = DAT_00e019;
+  cVar1 = v_ac_pulse_tick_cnt;
   if (cVar1 != '\0') {
-    DAT_00e019 = cVar1 + -1;
+    v_ac_pulse_tick_cnt = cVar1 + -1;
   }
   return;
 }

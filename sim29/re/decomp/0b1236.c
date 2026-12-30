@@ -1,6 +1,9 @@
-// FUN_0b1236 @ 0b1236  (134 bytes)
+// obd_first_fail_log @ 0b1236  (134 bytes)
 
-void FUN_0b1236(short param_1)
+/* When cal 0xF225F!=0 and fault fail_cnt==0, logs up to 10 fault IDs & hit counts into 0xC7B8[10] /
+   0xC3D8[10] (count 0xC3E2; called by 0ae28c) */
+
+void obd_first_fail_log(short param_1)
 
 {
   ushort uVar1;
@@ -9,16 +12,18 @@ void FUN_0b1236(short param_1)
   byte bVar4;
   byte bVar5;
   
-  if (*(char *)(uint3)(*(short *)(uint3)(param_1 * 10 + 0x631c) + 3) == '\0') {
+  if (*(char *)((uint3)(*(short *)((uint3)(ushort)(param_1 * 10) + 0x9231c) + 3U & 0x3fff) + 0xf0000
+               ) == '\0') {
     bVar5 = 10;
     cVar2 = DAT_00c3e2;
     if (cVar2 != '\0') {
       bVar4 = 0;
       while (bVar3 = DAT_00c3e2, bVar4 < bVar3) {
-        if (param_1 == *(short *)(uint3)((short)&DAT_00c7b8 + (ushort)bVar4 * 2)) {
-          uVar1 = (short)&DAT_00c3d8 + (ushort)bVar4;
-          if (*(char *)(uint3)uVar1 != -1) {
-            *(char *)(uint3)uVar1 = *(char *)(uint3)uVar1 + '\x01';
+        if (param_1 == (&v_obd_first_fail_ids)[bVar4]) {
+          uVar1 = bVar4 + 0xc3d8;
+          if (*(char *)((uint3)(uVar1 & 0x3fff) + 0xf0000) != -1) {
+            *(char *)((uint3)(uVar1 & 0x3fff) + 0xf0000) =
+                 *(char *)((uint3)(uVar1 & 0x3fff) + 0xf0000) + '\x01';
           }
           bVar3 = DAT_00c3e2;
           bVar5 = bVar4;
@@ -30,9 +35,9 @@ void FUN_0b1236(short param_1)
       }
     }
     if ((bVar5 == 10) && (bVar5 = DAT_00c3e2, bVar5 < 10)) {
-      *(short *)(uint3)((short)&DAT_00c7b8 + (ushort)bVar5 * 2) = param_1;
+      (&v_obd_first_fail_ids)[bVar5] = param_1;
       bVar5 = DAT_00c3e2;
-      *(undefined1 *)(uint3)((short)&DAT_00c3d8 + (ushort)bVar5) = 1;
+      (&DAT_00c3d8)[bVar5] = 1;
       cVar2 = DAT_00c3e2;
       DAT_00c3e2 = cVar2 + '\x01';
     }

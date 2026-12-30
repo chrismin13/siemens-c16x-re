@@ -1,6 +1,8 @@
-// FUN_09908c @ 09908c  (18 bytes)
+// lib_sub_s8_u8_sat_s8 @ 09908c  (18 bytes)
 
-short FUN_09908c(short param_1,short param_2)
+/* s8 a - u8 b -> s8, clamp low -128 */
+
+short lib_sub_s8_u8_sat_s8(short param_1,short param_2)
 
 {
   if (param_1 - param_2 < -0x80) {

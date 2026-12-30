@@ -1,6 +1,8 @@
-// FUN_0b5f58 @ 0b5f58  (196 bytes)
+// imm_outcode_mix @ 0b5f58  (196 bytes)
 
-void FUN_0b5f58(ushort param_1,ushort param_2,byte param_3)
+/* 3-byte bit-permutation / mixing transform writing 0xD7FB/0xD7FA/0xD7F9 */
+
+void imm_outcode_mix(ushort param_1,ushort param_2,byte param_3)
 
 {
   byte bVar1;

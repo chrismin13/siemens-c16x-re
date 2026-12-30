@@ -1,11 +1,14 @@
-// FUN_09acd8 @ 09acd8  (20 bytes)
+// sys_pair8_check @ 09acd8  (20 bytes)
 
-void FUN_09acd8(ushort param_1,ushort param_2)
+/* Validates offset-protected 8-bit warm-RAM pair [R12]==[R13]+0x93; sets PSW.C=1 on mismatch */
+
+void sys_pair8_check(ushort param_1,ushort param_2)
 
 {
   ushort uVar1;
   
-  if (*(char *)(uint3)param_1 != (char)(*(char *)(uint3)param_2 + -0x6d)) {
+  if (*(char *)((uint3)(param_1 & 0x3fff) + 0xf0000) !=
+      (char)(*(char *)((uint3)(param_2 & 0x3fff) + 0xf0000) + -0x6d)) {
     uVar1 = PSW;
     PSW = uVar1 | 0x40;
     return;

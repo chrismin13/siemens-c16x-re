@@ -1,26 +1,29 @@
-// FUN_0afc66 @ 0afc66  (58 bytes)
+// obd_warmup_cyc_eval_1s @ 0afc66  (58 bytes)
 
-void FUN_0afc66(void)
+/* 1 s OBD task (0b039e): checks EOBD warm-up cycle (ECT 0xE30E > 0xF1F74=70.5 C & rise >
+   0xF1F73=+22.5 C from start ECT 0xE310) -> sets 0xFD36.1/2 & calls obd_warmup_cnt_inc */
+
+void obd_warmup_cyc_eval_1s(void)
 
 {
   byte bVar1;
   byte bVar2;
   ushort uVar3;
   
-  uVar3 = DAT_00fd36;
-  if ((((uVar3 & 1) != 0) && (uVar3 = DAT_00fd38, (uVar3 & 8) == 0)) &&
-     (bVar1 = DAT_00e30e, DAT_001f74 < bVar1)) {
-    uVar3 = DAT_00fd36;
-    DAT_00fd36 = uVar3 | 2;
-    bVar2 = DAT_00e310;
-    bVar1 = DAT_00e30e;
-    if ((short)((ushort)bVar2 + (ushort)DAT_001f73 + -0x40) < (short)(ushort)bVar1) {
-      uVar3 = DAT_00fd36;
+  uVar3 = v_obd_dc_mil_flags;
+  if ((((uVar3 & 1) != 0) && (uVar3 = v_ign_flags_a, (uVar3 & 8) == 0)) &&
+     (bVar1 = v_ect, c_obd_warmup_ect_th < bVar1)) {
+    uVar3 = v_obd_dc_mil_flags;
+    v_obd_dc_mil_flags = uVar3 | 2;
+    bVar2 = v_ect_at_start;
+    bVar1 = v_ect;
+    if ((short)((ushort)bVar2 + (ushort)c_obd_warmup_dect_th + -0x40) < (short)(ushort)bVar1) {
+      uVar3 = v_obd_dc_mil_flags;
       if ((uVar3 & 4) == 0) {
-        FUN_0b21f4();
+        obd_warmup_cnt_inc();
       }
-      uVar3 = DAT_00fd36;
-      DAT_00fd36 = uVar3 | 4;
+      uVar3 = v_obd_dc_mil_flags;
+      v_obd_dc_mil_flags = uVar3 | 4;
     }
   }
   return;

@@ -1,58 +1,60 @@
-// FUN_0b1c90 @ 0b1c90  (224 bytes)
+// obd_simcond_clear @ 0b1c90  (224 bytes)
 
-void FUN_0b1c90(short param_1)
+/* Clear single similar-conditions record for DTC R12 (or all 5 records and 4 buckets when R12 ==
+   -1) */
+
+void obd_simcond_clear(short param_1)
 
 {
   ushort uVar1;
-  short sVar2;
-  bool bVar3;
-  ushort uVar4;
+  bool bVar2;
+  ushort uVar3;
   
   if (param_1 == -1) {
-    uVar4 = 0;
+    uVar3 = 0;
     do {
-      uVar1 = *(ushort *)(uint3)(uVar4 * 4 + 0x6a6a);
-      *(undefined1 *)(uint3)uVar1 = 0xff;
-      *(undefined1 *)(uint3)(uVar1 + 1) = 0;
-      *(undefined2 *)(uint3)(uVar1 + 2) = 0x1fe0;
-      *(undefined2 *)(uint3)(uVar1 + 4) = 0;
-      *(undefined1 *)(uint3)(uVar1 + 6) = 0;
-      *(undefined1 *)(uint3)(uVar1 + 7) = 0;
-      *(undefined1 *)(uint3)(uVar1 + 8) = 0;
-      *(undefined1 *)(uint3)(uVar1 + 9) = 0;
-      uVar4 = uVar4 + 1;
-    } while (uVar4 < 5);
-    uVar4 = 0;
+      uVar1 = *(ushort *)((uint3)(uVar3 << 2) + 0x92a6a);
+      *(undefined1 *)((uint3)(uVar1 & 0x3fff) + 0xf0000) = 0xff;
+      *(undefined1 *)((uint3)(uVar1 + 1 & 0x3fff) + 0xf0000) = 0;
+      *(undefined2 *)((uint3)(uVar1 + 2 & 0x3fff) + 0xf0000) = 0x1fe0;
+      *(undefined2 *)((uint3)(uVar1 + 4 & 0x3fff) + 0xf0000) = 0;
+      *(undefined1 *)((uint3)(uVar1 + 6 & 0x3fff) + 0xf0000) = 0;
+      *(undefined1 *)((uint3)(uVar1 + 7 & 0x3fff) + 0xf0000) = 0;
+      *(undefined1 *)((uint3)(uVar1 + 8 & 0x3fff) + 0xf0000) = 0;
+      *(undefined1 *)((uint3)(uVar1 + 9 & 0x3fff) + 0xf0000) = 0;
+      uVar3 = uVar3 + 1;
+    } while (uVar3 < 5);
+    uVar3 = 0;
     do {
-      sVar2 = uVar4 * 0xc;
-      *(undefined2 *)(uint3)(ushort)((short)&DAT_00f6a2 + sVar2) = 0;
-      *(undefined2 *)(uint3)(ushort)((short)&DAT_00f6a0 + sVar2) = 0x1fe0;
-      *(undefined1 *)(uint3)(ushort)((short)&DAT_00f69f + sVar2) = 0;
-      *(undefined1 *)(uint3)(ushort)((short)&DAT_00f69e + sVar2) = 0xff;
-      *(undefined2 *)(uint3)(ushort)((short)&DAT_00f69c + sVar2) = 0;
-      *(undefined2 *)(uint3)(ushort)((short)&DAT_00f69a + sVar2) = 0x1fe0;
-      *(undefined1 *)(uint3)(ushort)((short)&DAT_00f699 + sVar2) = 0;
-      *(undefined1 *)(uint3)(ushort)((short)&DAT_00f698 + sVar2) = 0xff;
-      uVar4 = uVar4 + 1;
-    } while (uVar4 < 4);
+      uVar1 = uVar3 * 0xc;
+      *(undefined2 *)((int3)&DAT_00f6a2 + (uint3)uVar1) = 0;
+      *(undefined2 *)((int3)&DAT_00f6a0 + (uint3)uVar1) = 0x1fe0;
+      (&DAT_00f69f)[uVar1] = 0;
+      (&DAT_00f69e)[uVar1] = 0xff;
+      *(undefined2 *)((int3)&DAT_00f69c + (uint3)uVar1) = 0;
+      *(undefined2 *)((int3)&DAT_00f69a + (uint3)uVar1) = 0x1fe0;
+      (&DAT_00f699)[uVar1] = 0;
+      (&DAT_00f698)[uVar1] = 0xff;
+      uVar3 = uVar3 + 1;
+    } while (uVar3 < 4);
   }
   else {
-    bVar3 = false;
-    uVar4 = 0;
-    while ((uVar4 < 5 && (!bVar3))) {
-      if (*(short *)(uint3)(uVar4 * 4 + 0x6a6c) == param_1) {
-        uVar1 = *(ushort *)(uint3)(uVar4 * 4 + 0x6a6a);
-        *(undefined1 *)(uint3)uVar1 = 0xff;
-        *(undefined1 *)(uint3)(uVar1 + 1) = 0;
-        *(undefined2 *)(uint3)(uVar1 + 2) = 0x1fe0;
-        *(undefined2 *)(uint3)(uVar1 + 4) = 0;
-        *(undefined1 *)(uint3)(uVar1 + 6) = 0;
-        *(undefined1 *)(uint3)(uVar1 + 7) = 0;
-        *(undefined1 *)(uint3)(uVar1 + 8) = 0;
-        *(undefined1 *)(uint3)(uVar1 + 9) = 0;
-        bVar3 = true;
+    bVar2 = false;
+    uVar3 = 0;
+    while ((uVar3 < 5 && (!bVar2))) {
+      if (*(short *)((uint3)(uVar3 << 2) + 0x92a6c) == param_1) {
+        uVar1 = *(ushort *)((uint3)(uVar3 << 2) + 0x92a6a);
+        *(undefined1 *)((uint3)(uVar1 & 0x3fff) + 0xf0000) = 0xff;
+        *(undefined1 *)((uint3)(uVar1 + 1 & 0x3fff) + 0xf0000) = 0;
+        *(undefined2 *)((uint3)(uVar1 + 2 & 0x3fff) + 0xf0000) = 0x1fe0;
+        *(undefined2 *)((uint3)(uVar1 + 4 & 0x3fff) + 0xf0000) = 0;
+        *(undefined1 *)((uint3)(uVar1 + 6 & 0x3fff) + 0xf0000) = 0;
+        *(undefined1 *)((uint3)(uVar1 + 7 & 0x3fff) + 0xf0000) = 0;
+        *(undefined1 *)((uint3)(uVar1 + 8 & 0x3fff) + 0xf0000) = 0;
+        *(undefined1 *)((uint3)(uVar1 + 9 & 0x3fff) + 0xf0000) = 0;
+        bVar2 = true;
       }
-      uVar4 = uVar4 + 1;
+      uVar3 = uVar3 + 1;
     }
   }
   return;

@@ -1,9 +1,11 @@
-// FUN_0bf9be @ 0bf9be  (6 bytes)
+// obd_resp_maxlen_set @ 0bf9be  (6 bytes)
 
-void FUN_0bf9be(undefined2 param_1)
+/* Sets max OBD-II response buffer length 0xCDF0 = R12 */
+
+void obd_resp_maxlen_set(undefined2 param_1)
 
 {
-  DAT_00cdf0 = param_1;
+  v_obd_resp_maxlen = param_1;
   return;
 }
 

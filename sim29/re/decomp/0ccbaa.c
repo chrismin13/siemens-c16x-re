@@ -1,15 +1,16 @@
-// FUN_0ccbaa @ 0ccbaa  (12 bytes)
+// thr_track_diag_boot_init @ 0ccbaa  (12 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Boot init (0dd90c): clears 0xFD5A.4 and reloads ETC tracking-error debounce timer 0xF6D2=0xF1F00
+   (94 * 5 ms) */
 
-void FUN_0ccbaa(void)
+void thr_track_diag_boot_init(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd5a;
-  DAT_00fd5a = uVar1 & 0xffef;
-  DAT_00f6d2 = _DAT_001f00;
+  uVar1 = v_mon_state_flags;
+  v_mon_state_flags = uVar1 & 0xffef;
+  v_thr_track_deb_tmr = c_thr_track_deb;
   return;
 }
 

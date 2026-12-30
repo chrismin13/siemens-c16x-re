@@ -1,18 +1,20 @@
-// FUN_0e5a20 @ 0e5a20  (32 bytes)
+// can_hw_bus_status @ 0e5a20  (32 bytes)
 
-ushort FUN_0e5a20(short param_1)
+/* CAN1 bus-off query: reads C1CSR (0xEF00) bit 15, writes 3 (bus-off) or 1 (ok) into [R12+2] */
+
+ushort can_hw_bus_status(short param_1)
 
 {
   ushort uVar1;
   
-  uVar1 = C1CSR;
-  if ((uVar1 & 0x8000) == 0) {
-    *(undefined1 *)(uint3)(param_1 + 2) = 1;
+  uVar1 = DAT_0f2f00 & 0x8000;
+  if (uVar1 == 0) {
+    *(undefined1 *)((uint3)(param_1 + 2U & 0x3fff) + 0xf0000) = 1;
   }
   else {
-    *(undefined1 *)(uint3)(param_1 + 2) = 3;
+    *(undefined1 *)((uint3)(param_1 + 2U & 0x3fff) + 0xf0000) = 3;
   }
-  return uVar1 & 0x8000;
+  return uVar1;
 }
 
 

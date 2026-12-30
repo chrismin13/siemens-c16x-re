@@ -1,8 +1,10 @@
-// FUN_0bf51c @ 0bf51c  (884 bytes)
+// obd_mode06_proc @ 0bf51c  (884 bytes)
 
 /* WARNING: Removing unreachable block (ram,0x0bf53a) */
+/* OBD-II Mode $06 (On-Board Monitoring Test Results) dispatcher for MIDs
+   0x00,0x01,0x02,0x20,0x21,0x40,0x41,0x42 using table 0x930A4 */
 
-void FUN_0bf51c(void)
+void obd_mode06_proc(void)
 
 {
   char cVar1;
@@ -15,32 +17,32 @@ void FUN_0bf51c(void)
   
   DAT_00e1b6 = 0;
   DAT_00e1b5 = 0;
-  bVar5 = DAT_00e1ee;
-  sVar6 = DAT_00cdf6;
-  bVar4 = DAT_00e1ee;
+  bVar5 = v_obd_req_len;
+  sVar6 = v_obd_out_ptr;
+  bVar4 = v_obd_req_len;
   if (bVar4 < 8) {
     DAT_00e1b9 = 1;
     while( true ) {
       bVar4 = DAT_00e1b9;
-      bVar3 = DAT_00e1ee;
+      bVar3 = v_obd_req_len;
       if (bVar3 <= bVar4) break;
-      sVar2 = DAT_00cdf4;
+      sVar2 = v_obd_req_ptr;
       bVar4 = DAT_00e1b9;
-      cVar1 = *(char *)(uint3)(sVar2 + (ushort)bVar4);
+      cVar1 = *(char *)((uint3)(sVar2 + (ushort)bVar4 & 0x3fff) + 0xf0000);
       if (cVar1 == '\0') {
-        FUN_0c0018(sVar6,local_8,0);
+        obd_m06_mask_00(sVar6,local_8,0);
         sVar6 = sVar6 + (ushort)local_8[0];
         bVar5 = bVar5 + local_8[0];
       }
       else if (cVar1 == '\x01') {
-        if ((DAT_001c4c & 0x80) != 0) {
+        if ((c_obd_m06_mask_00_hi & 0x80) != 0) {
           bVar4 = 0;
-          while ((bVar4 < DAT_0071b2 && (*(char *)(uint3)((ushort)bVar4 * 0x12 + 0x70a4) == '\x01'))
-                ) {
-            FUN_0df52c();
-            sVar2 = DAT_00cdf0;
-            FUN_0c0312(*(undefined1 *)(uint3)((ushort)bVar4 * 0x12 + 0x70a4),sVar6,local_8,
-                       sVar2 - (ushort)bVar5);
+          while ((bVar4 < DAT_0931b2 &&
+                 (*(char *)((uint3)((ushort)bVar4 * 0x12) + 0x930a4) == '\x01'))) {
+            lib_rt_wordcopy_near();
+            sVar2 = v_obd_resp_maxlen;
+            obd_m06_can_fmt(*(undefined1 *)((uint3)((ushort)bVar4 * 0x12) + 0x930a4),sVar6,local_8,
+                            sVar2 - (ushort)bVar5);
             sVar6 = sVar6 + (ushort)local_8[0];
             bVar5 = bVar5 + local_8[0];
             bVar4 = bVar4 + 1;
@@ -48,14 +50,14 @@ void FUN_0bf51c(void)
         }
       }
       else if (cVar1 == '\x02') {
-        if ((DAT_001c4c & 0x40) != 0) {
+        if ((c_obd_m06_mask_00_hi & 0x40) != 0) {
           bVar4 = 10;
-          while ((bVar4 < DAT_0071b2 && (*(char *)(uint3)((ushort)bVar4 * 0x12 + 0x70a4) == '\x02'))
-                ) {
-            FUN_0df52c();
-            sVar2 = DAT_00cdf0;
-            FUN_0c0312(*(undefined1 *)(uint3)((ushort)bVar4 * 0x12 + 0x70a4),sVar6,local_8,
-                       sVar2 - (ushort)bVar5);
+          while ((bVar4 < DAT_0931b2 &&
+                 (*(char *)((uint3)((ushort)bVar4 * 0x12) + 0x930a4) == '\x02'))) {
+            lib_rt_wordcopy_near();
+            sVar2 = v_obd_resp_maxlen;
+            obd_m06_can_fmt(*(undefined1 *)((uint3)((ushort)bVar4 * 0x12) + 0x930a4),sVar6,local_8,
+                            sVar2 - (ushort)bVar5);
             sVar6 = sVar6 + (ushort)local_8[0];
             bVar5 = bVar5 + local_8[0];
             bVar4 = bVar4 + 1;
@@ -63,20 +65,21 @@ void FUN_0bf51c(void)
         }
       }
       else if (cVar1 == ' ') {
-        if ((DAT_001c58 & 1) != 0) {
-          FUN_0c008c(sVar6,local_8,0);
+        if ((c_obd_m06_mask_00_lo & 1) != 0) {
+          obd_m06_mask_20(sVar6,local_8,0);
           sVar6 = sVar6 + (ushort)local_8[0];
           bVar5 = bVar5 + local_8[0];
         }
       }
       else if (cVar1 == '!') {
-        if ((DAT_001c59 & 0x80) != 0) {
+        if ((c_obd_m06_mask_20_hi & 0x80) != 0) {
           bVar4 = 0xc;
-          while ((bVar4 < DAT_0071b2 && (*(char *)(uint3)((ushort)bVar4 * 0x12 + 0x70a4) == '!'))) {
-            FUN_0df52c();
-            sVar2 = DAT_00cdf0;
-            FUN_0c0312(*(undefined1 *)(uint3)((ushort)bVar4 * 0x12 + 0x70a4),sVar6,local_8,
-                       sVar2 - (ushort)bVar5);
+          while ((bVar4 < DAT_0931b2 && (*(char *)((uint3)((ushort)bVar4 * 0x12) + 0x930a4) == '!'))
+                ) {
+            lib_rt_wordcopy_near();
+            sVar2 = v_obd_resp_maxlen;
+            obd_m06_can_fmt(*(undefined1 *)((uint3)((ushort)bVar4 * 0x12) + 0x930a4),sVar6,local_8,
+                            sVar2 - (ushort)bVar5);
             sVar6 = sVar6 + (ushort)local_8[0];
             bVar5 = bVar5 + local_8[0];
             bVar4 = bVar4 + 1;
@@ -84,33 +87,35 @@ void FUN_0bf51c(void)
         }
       }
       else if (cVar1 == '@') {
-        if ((DAT_001c5c & 1) != 0) {
-          FUN_0c0102(sVar6,local_8,0);
+        if ((c_obd_m06_mask_20_lo & 1) != 0) {
+          obd_m06_mask_40(sVar6,local_8,0);
           sVar6 = sVar6 + (ushort)local_8[0];
           bVar5 = bVar5 + local_8[0];
         }
       }
       else if (cVar1 == 'A') {
-        if ((DAT_001c5d & 0x80) != 0) {
+        if ((c_obd_m06_mask_40_hi & 0x80) != 0) {
           bVar4 = 0xd;
-          while ((bVar4 < DAT_0071b2 && (*(char *)(uint3)((ushort)bVar4 * 0x12 + 0x70a4) == 'A'))) {
-            FUN_0df52c();
-            sVar2 = DAT_00cdf0;
-            FUN_0c0312(*(undefined1 *)(uint3)((ushort)bVar4 * 0x12 + 0x70a4),sVar6,local_8,
-                       sVar2 - (ushort)bVar5);
+          while ((bVar4 < DAT_0931b2 && (*(char *)((uint3)((ushort)bVar4 * 0x12) + 0x930a4) == 'A'))
+                ) {
+            lib_rt_wordcopy_near();
+            sVar2 = v_obd_resp_maxlen;
+            obd_m06_can_fmt(*(undefined1 *)((uint3)((ushort)bVar4 * 0x12) + 0x930a4),sVar6,local_8,
+                            sVar2 - (ushort)bVar5);
             sVar6 = sVar6 + (ushort)local_8[0];
             bVar5 = bVar5 + local_8[0];
             bVar4 = bVar4 + 1;
           }
         }
       }
-      else if ((cVar1 == 'B') && ((DAT_001c5d & 0x40) != 0)) {
+      else if ((cVar1 == 'B') && ((c_obd_m06_mask_40_hi & 0x40) != 0)) {
         bVar4 = 0xe;
-        while ((bVar4 < DAT_0071b2 && (*(char *)(uint3)((ushort)bVar4 * 0x12 + 0x70a4) == 'B'))) {
-          FUN_0df52c();
-          sVar2 = DAT_00cdf0;
-          FUN_0c0312(*(undefined1 *)(uint3)((ushort)bVar4 * 0x12 + 0x70a4),sVar6,local_8,
-                     sVar2 - (ushort)bVar5);
+        while ((bVar4 < DAT_0931b2 && (*(char *)((uint3)((ushort)bVar4 * 0x12) + 0x930a4) == 'B')))
+        {
+          lib_rt_wordcopy_near();
+          sVar2 = v_obd_resp_maxlen;
+          obd_m06_can_fmt(*(undefined1 *)((uint3)((ushort)bVar4 * 0x12) + 0x930a4),sVar6,local_8,
+                          sVar2 - (ushort)bVar5);
           sVar6 = sVar6 + (ushort)local_8[0];
           bVar5 = bVar5 + local_8[0];
           bVar4 = bVar4 + 1;
@@ -119,8 +124,8 @@ void FUN_0bf51c(void)
       cVar1 = DAT_00e1b9;
       DAT_00e1b9 = cVar1 + '\x01';
     }
-    cVar1 = DAT_00e1ee;
-    DAT_00e1ef = bVar5 - cVar1;
+    cVar1 = v_obd_req_len;
+    v_obd_out_len = bVar5 - cVar1;
   }
   return;
 }

@@ -1,31 +1,34 @@
-// FUN_0e775c @ 0e775c  (58 bytes)
+// sys_wdm_flash_entry @ 0e775c  (58 bytes)
 
-void FUN_0e775c(void)
+/* Boot-table entry 0x90214: sets WDM flash-programming handshake state v_wdm_flash_st (0xC0BA =
+   1/2/3) and puts v_wdm_state (0xE3E5) into 0x3B (inhibit reset) */
+
+void sys_wdm_flash_entry(void)
 
 {
   short sVar1;
   byte bVar2;
   ushort uVar3;
   
-  uVar3 = DAT_00fd9a;
+  uVar3 = v_mon_wdm_flags;
   if ((uVar3 & 2) == 0) {
-    sVar1 = DAT_00c0ba;
+    sVar1 = v_wdm_flash_st;
     if ((sVar1 == 1) || (sVar1 == 3)) {
       bVar2 = DAT_00e3e6;
       if (6 < bVar2) {
-        DAT_00c0ba = 3;
+        v_wdm_flash_st = 3;
       }
     }
     else {
-      DAT_00c0ba = 1;
-      uVar3 = DAT_00fd9a;
-      DAT_00fd9a = uVar3 | 0x400;
+      v_wdm_flash_st = 1;
+      uVar3 = v_mon_wdm_flags;
+      v_mon_wdm_flags = uVar3 | 0x400;
     }
   }
   else {
-    DAT_00c0ba = 2;
+    v_wdm_flash_st = 2;
   }
-  DAT_00e3e5 = 0x3b;
+  v_wdm_state = 0x3b;
   return;
 }
 

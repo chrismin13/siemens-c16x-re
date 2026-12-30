@@ -1,26 +1,29 @@
-// FUN_09d380 @ 09d380  (54 bytes)
+// ac_rpm_lo_hyst @ 09d380  (54 bytes)
 
-void FUN_09d380(void)
+/* Called by 09cc72: hysteresis on v_rpm_u8 vs c_ac_rpm_lo_on (0xF1C78=27 -> 864 RPM, or 0xF1C77) /
+   c_ac_rpm_lo_off (0xF1C7C=15 -> 480 RPM) -> 0xFD16.11 */
+
+void ac_rpm_lo_hyst(void)
 
 {
   byte bVar1;
   ushort uVar2;
   
-  bVar1 = DAT_00e2c0;
-  if ((((bVar1 <= DAT_001c78) || (uVar2 = DAT_00fd2c, (uVar2 & 0x2000) != 0)) ||
+  bVar1 = v_rpm_u8;
+  if ((((bVar1 <= c_ac_rpm_lo_on) || (uVar2 = v_mon_flags_fd2c, (uVar2 & 0x2000) != 0)) ||
       (uVar2 = DAT_00fd78, (uVar2 & 0x800) != 0)) &&
-     ((bVar1 = DAT_00e2c0, bVar1 <= DAT_001c77 ||
-      ((uVar2 = DAT_00fd2c, (uVar2 & 0x2000) == 0 && (uVar2 = DAT_00fd78, (uVar2 & 0x800) == 0))))))
-  {
-    bVar1 = DAT_00e2c0;
-    if (bVar1 < DAT_001c7c) {
-      uVar2 = DAT_00fd16;
-      DAT_00fd16 = uVar2 & 0xf7ff;
+     ((bVar1 = v_rpm_u8, bVar1 <= DAT_0f1c77 ||
+      ((uVar2 = v_mon_flags_fd2c, (uVar2 & 0x2000) == 0 &&
+       (uVar2 = DAT_00fd78, (uVar2 & 0x800) == 0)))))) {
+    bVar1 = v_rpm_u8;
+    if (bVar1 < c_ac_rpm_lo_off) {
+      uVar2 = v_ac_ctrl_flags;
+      v_ac_ctrl_flags = uVar2 & 0xf7ff;
     }
     return;
   }
-  uVar2 = DAT_00fd16;
-  DAT_00fd16 = uVar2 | 0x800;
+  uVar2 = v_ac_ctrl_flags;
+  v_ac_ctrl_flags = uVar2 | 0x800;
   return;
 }
 

@@ -1,8 +1,9 @@
-// FUN_0b5022 @ 0b5022  (398 bytes)
+// imm_diag_outcode_req @ 0b5022  (398 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Diagnostic PATS outcode request service: require 0xE2C0==0 & 0xD7DD=='3', step PRNG & fill
+   0xD7C4..C6 via 0b5f58 */
 
-undefined4 FUN_0b5022(void)
+undefined4 imm_diag_outcode_req(void)
 
 {
   undefined2 uVar1;
@@ -12,12 +13,12 @@ undefined4 FUN_0b5022(void)
   ushort uVar5;
   undefined1 auStack_4 [2];
   
-  cVar3 = DAT_00e2c0;
+  cVar3 = v_rpm_u8;
   if (cVar3 == '\0') {
-    cVar3 = DAT_00d7dd;
+    cVar3 = v_imm_sec_mode_nvm;
     if (cVar3 == '3') {
-      if (*(char *)((uint3)(_DAT_000212 + 4) +
-                   (uint3)(_DAT_000214 + (ushort)(0xfffb < _DAT_000212)) * 0x10000) == -1) {
+      if (*(char *)((uint3)(DAT_000212 + 4) +
+                   (uint3)(DAT_000214 + (ushort)(0xfffb < DAT_000212)) * 0x10000) == -1) {
         DAT_00d7c4._0_1_ = 0;
         DAT_00d7c6._1_1_ = 0;
         DAT_00d7c6._0_1_ = 0;
@@ -26,60 +27,60 @@ undefined4 FUN_0b5022(void)
       else {
         cVar3 = DAT_00d7e1;
         if (cVar3 == '\0') {
-          FUN_0b5570();
+          imm_seed_step_save();
           DAT_00d7c4._0_1_ = 1;
           uVar4 = DAT_00d7e2;
-          FUN_0b5f58(uVar4,*(undefined1 *)
-                            ((uint3)(_DAT_000212 + 2) +
-                            (uint3)(_DAT_000214 + (ushort)(0xfffd < _DAT_000212)) * 0x10000),
-                     *(undefined1 *)
-                      ((uint3)(_DAT_000212 + 3) +
-                      (uint3)(_DAT_000214 + (ushort)(0xfffc < _DAT_000212)) * 0x10000));
+          imm_outcode_mix(uVar4,*(undefined1 *)
+                                 ((uint3)(DAT_000212 + 2) +
+                                 (uint3)(DAT_000214 + (ushort)(0xfffd < DAT_000212)) * 0x10000),
+                          *(undefined1 *)
+                           ((uint3)(DAT_000212 + 3) +
+                           (uint3)(DAT_000214 + (ushort)(0xfffc < DAT_000212)) * 0x10000));
           uVar4 = DAT_00d7fb;
           DAT_00d7c4._1_1_ = uVar4;
           uVar4 = DAT_00d7fa;
           DAT_00d7c6._0_1_ = uVar4;
           uVar4 = DAT_00d7f9;
           DAT_00d7c6._1_1_ = uVar4;
-          FUN_09aad2((short)&DAT_00d7dd,auStack_4,1);
-          FUN_09aad2((short)&DAT_00d7df,auStack_4,1);
-          FUN_09aad2((short)&DAT_00d7e0,auStack_4,1);
-          FUN_0b542a();
+          nvm_eeprom_write_field(0xd7dd,auStack_4,1);
+          nvm_eeprom_write_field(0xd7df,auStack_4,1);
+          nvm_eeprom_write_field(0xd7e0,auStack_4,1);
+          imm_retry_lockout_chk();
         }
         else {
-          DAT_00c061 = 0x22;
+          v_kwp_nrc = 0x22;
         }
       }
     }
     else if (cVar3 == 'U') {
-      uVar5 = DAT_00fdec;
+      uVar5 = v_imm_ctrl_flags;
       if ((uVar5 & 2) == 0) {
         DAT_00d7c4._0_1_ = 1;
         uVar4 = DAT_00d7e2;
-        FUN_0b5f58(uVar4,*(undefined1 *)
-                          ((uint3)(_DAT_000212 + 2) +
-                          (uint3)(_DAT_000214 + (ushort)(0xfffd < _DAT_000212)) * 0x10000),
-                   *(undefined1 *)
-                    ((uint3)(_DAT_000212 + 3) +
-                    (uint3)(_DAT_000214 + (ushort)(0xfffc < _DAT_000212)) * 0x10000));
+        imm_outcode_mix(uVar4,*(undefined1 *)
+                               ((uint3)(DAT_000212 + 2) +
+                               (uint3)(DAT_000214 + (ushort)(0xfffd < DAT_000212)) * 0x10000),
+                        *(undefined1 *)
+                         ((uint3)(DAT_000212 + 3) +
+                         (uint3)(DAT_000214 + (ushort)(0xfffc < DAT_000212)) * 0x10000));
         uVar4 = DAT_00d7fb;
         DAT_00d7c4._1_1_ = uVar4;
         uVar4 = DAT_00d7fa;
         DAT_00d7c6._0_1_ = uVar4;
         uVar4 = DAT_00d7f9;
         DAT_00d7c6._1_1_ = uVar4;
-        FUN_0b542a();
+        imm_retry_lockout_chk();
       }
       else {
-        DAT_00c061 = 0x22;
+        v_kwp_nrc = 0x22;
       }
     }
     else {
-      DAT_00c061 = 0x22;
+      v_kwp_nrc = 0x22;
     }
   }
   else {
-    DAT_00c061 = 0x22;
+    v_kwp_nrc = 0x22;
   }
   uVar1 = DAT_00d7c4;
   uVar2 = DAT_00d7c6;

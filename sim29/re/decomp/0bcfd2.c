@@ -1,41 +1,44 @@
-// FUN_0bcfd2 @ 0bcfd2  (162 bytes)
+// cam_sys_init @ 0bcfd2  (162 bytes)
 
-void FUN_0bcfd2(void)
+/* Master VVT power-on init (calls 17 subsystem & per-bank init routines for intake 0xCB7E and
+   exhaust 0xCC94; S75 match 0c0a00) */
+
+void cam_sys_init(void)
 
 {
   char cVar1;
   
-  FUN_0b8348();
-  FUN_0d4d2e();
-  FUN_0bbbea();
-  FUN_0bb202();
-  FUN_0bd3be();
-  FUN_0b85e4();
-  cVar1 = DAT_00cb7e;
+  cam_bank_en_init();
+  cam_oil_temp_init();
+  cam_diag_init();
+  cam_flush_init();
+  cam_tgt_ofs_init();
+  cam_tgt_init();
+  cVar1 = v_cam_in_struct;
   if (cVar1 == '\0') {
-    DAT_00cdaa = 0xcc6c;
-    DAT_00cdac = 0xcb7e;
-    FUN_0bb58e();
-    FUN_0ba0fc();
-    FUN_0b8e24();
-    FUN_0b94b6(0x6ece);
-    FUN_0bbfd2(0x6f7c);
-    FUN_0b9358();
-    FUN_0b97d0(0x6eee);
-    FUN_0bb784();
+    v_cam_param_ptr = 0xcc6c;
+    v_cam_struct_ptr = 0xcb7e;
+    cam_deadtime_meas_init();
+    cam_pos_ctrl_init();
+    cam_adapt_init();
+    cam_drift_pos_init(0x6ece);
+    cam_pwm_init(0x6f7c);
+    cam_hold_adapt_ptr_init();
+    cam_struct_init(0x6eee);
+    cam_diag_ptrs_init();
   }
-  cVar1 = DAT_00cc94;
+  cVar1 = v_cam_ex_struct;
   if (cVar1 == '\0') {
-    DAT_00cdaa = 0xcd82;
-    DAT_00cdac = 0xcc94;
-    FUN_0bb58e();
-    FUN_0ba0fc();
-    FUN_0b8e24();
-    FUN_0b94b6(0x6ed2);
-    FUN_0bbfd2(0x6f8e);
-    FUN_0b9358();
-    FUN_0b97d0(0x6ef2);
-    FUN_0bb784();
+    v_cam_param_ptr = 0xcd82;
+    v_cam_struct_ptr = 0xcc94;
+    cam_deadtime_meas_init();
+    cam_pos_ctrl_init();
+    cam_adapt_init();
+    cam_drift_pos_init(0x6ed2);
+    cam_pwm_init(0x6f8e);
+    cam_hold_adapt_ptr_init();
+    cam_struct_init(0x6ef2);
+    cam_diag_ptrs_init();
   }
   return;
 }

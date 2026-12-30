@@ -1,12 +1,14 @@
-// FUN_0b1586 @ 0b1586  (4 bytes)
+// obd_diag_inh_boot_clr @ 0b1586  (4 bytes)
 
-void FUN_0b1586(void)
+/* Boot init (0b031c): clears OBD fault-recording inhibit flag 0xFD38.2 */
+
+void obd_diag_inh_boot_clr(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd38;
-  DAT_00fd38 = uVar1 & 0xfffb;
+  uVar1 = v_ign_flags_a;
+  v_ign_flags_a = uVar1 & 0xfffb;
   return;
 }
 

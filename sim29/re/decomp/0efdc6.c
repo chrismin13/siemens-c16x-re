@@ -1,6 +1,9 @@
-// FUN_0efdc6 @ 0efdc6  (50 bytes)
+// cam_ex_trap77_pwm3_reload @ 0efdc6  (50 bytes)
 
-void FUN_0efdc6(void)
+/* vec 0x77 TRAP 0x77 (PWM3, bank 0xFCA2): reloads exhaust VVT solenoid PWM3 (PP3=0xFB76,
+   PW3=0xFB74, prescaler 0xF5AE, sync 0xF5AD) */
+
+void cam_ex_trap77_pwm3_reload(void)
 
 {
   undefined2 uVar1;
@@ -15,7 +18,7 @@ void FUN_0efdc6(void)
     PT3 = 0;
     uVar1 = DAT_00fb76;
     DAT_00fe3e = uVar1;
-    uVar1 = DAT_00fb74;
+    uVar1 = v_vvt_ex_pwm3_duty;
     PW3 = uVar1;
     uVar1 = PW3;
     DAT_00fb72 = uVar1;

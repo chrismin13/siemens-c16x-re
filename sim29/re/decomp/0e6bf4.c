@@ -1,6 +1,10 @@
-// FUN_0e6bf4 @ 0e6bf4  (216 bytes)
+// io_odrvA_cfg_send @ 0e6bf4  (216 bytes)
 
-void FUN_0e6bf4(ushort param_1)
+/* Sends full 13-byte config + output SPI frame (0x2x..0x5x, 0xA0, 0xB0, 0xDF, 0xCF, 0xEF, 0xFF,
+   0x14, 0x70, 0xB0) to primary smart driver ASIC from R12 and resets frame counters 0xF509/0xF50A
+    */
+
+void io_odrvA_cfg_send(ushort param_1)
 
 {
   byte bVar1;
@@ -25,10 +29,10 @@ void FUN_0e6bf4(ushort param_1)
   DAT_00f525 = 0xd;
   DAT_00f509 = 0;
   DAT_00f50a = 0;
-  uVar3 = DAT_00fdbc;
-  DAT_00fdbc = uVar3 & 0xffdf;
-  uVar3 = DAT_00fdbc;
-  DAT_00fdbc = uVar3 | 0x2000;
+  uVar3 = v_ssc_job_flags;
+  v_ssc_job_flags = uVar3 & 0xffdf;
+  uVar3 = v_ssc_job_flags;
+  v_ssc_job_flags = uVar3 | 0x2000;
   DAT_00f86c = param_1;
   uVar2 = DAT_00f86c;
   DAT_00f86e = uVar2;

@@ -1,18 +1,21 @@
-// FUN_0cc570 @ 0cc570  (24 bytes)
+// misf_roughroad_flag_100ms @ 0cc570  (24 bytes)
 
-void FUN_0cc570(void)
+/* Task 0x27 (100 ms): sets rough-road misfire inhibit 0xFD58.4 when 0xC946.4 set and 0xF2283 != 0
+    */
+
+void misf_roughroad_flag_100ms(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00c946;
-  if (((uVar1 & 0x10) != 0) && (DAT_002283 != '\0')) {
-    uVar1 = DAT_00fd58;
-    DAT_00fd58 = uVar1 | 0x10;
+  uVar1 = v_can_rx_flags_a;
+  if (((uVar1 & 0x10) != 0) && (DAT_0f2283 != '\0')) {
+    uVar1 = v_mon_enable_flags;
+    v_mon_enable_flags = uVar1 | 0x10;
     return;
   }
-  uVar1 = DAT_00fd58;
-  DAT_00fd58 = uVar1 & 0xffef;
+  uVar1 = v_mon_enable_flags;
+  v_mon_enable_flags = uVar1 & 0xffef;
   return;
 }
 

@@ -1,8 +1,9 @@
-// FUN_09c026 @ 09c026  (74 bytes)
+// misf_cut_recover_100ms @ 09c026  (74 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 100 ms (task 0x27 0d29d4): increments fuel-cut recovery counter 0xE00C after continuous
+   overrun/idle dwell 0xC896 > cal 0xF1EA8 (when cal 0xF223E != 0) */
 
-void FUN_09c026(void)
+void misf_cut_recover_100ms(void)
 
 {
   short sVar1;
@@ -11,29 +12,30 @@ void FUN_09c026(void)
   undefined2 uVar4;
   ushort uVar5;
   
-  if (DAT_00223e != '\0') {
-    uVar3 = DAT_00fd30;
+  if (DAT_0f223e != '\0') {
+    uVar3 = v_eng_state_flags;
     if ((uVar3 & 0x2000) == 0) {
-      uVar3 = DAT_00fd10;
+      uVar3 = v_misf_ubatt_flags;
       if ((uVar3 & 0x1000) != 0) {
         DAT_00c896 = 0;
-        uVar3 = DAT_00fd10;
-        DAT_00fd10 = uVar3 & 0xf7ff;
+        uVar3 = v_misf_ubatt_flags;
+        v_misf_ubatt_flags = uVar3 & 0xf7ff;
       }
     }
     else {
       sVar1 = DAT_00c896;
-      if ((((sVar1 != -1) && (DAT_00c896 = sVar1 + 1U, _DAT_001ea8 < sVar1 + 1U)) &&
-          (uVar3 = DAT_00fd10, (uVar3 & 0x800) == 0)) && (cVar2 = DAT_00e00c, cVar2 != -1)) {
+      if ((((sVar1 != -1) && (DAT_00c896 = sVar1 + 1U, DAT_0f1ea8 < sVar1 + 1U)) &&
+          (uVar3 = v_misf_ubatt_flags, (uVar3 & 0x800) == 0)) && (cVar2 = DAT_00e00c, cVar2 != -1))
+      {
         DAT_00e00c = cVar2 + '\x01';
-        uVar3 = DAT_00fd10;
-        DAT_00fd10 = uVar3 | 0x800;
+        uVar3 = v_misf_ubatt_flags;
+        v_misf_ubatt_flags = uVar3 | 0x800;
       }
     }
-    uVar4 = DAT_00fd10;
-    uVar5 = DAT_00fd30;
-    uVar3 = DAT_00fd10;
-    DAT_00fd10 = uVar3 & 0xefff | ((uVar5 & 0x2000) >> 0xd) << 0xc;
+    uVar4 = v_misf_ubatt_flags;
+    uVar5 = v_eng_state_flags;
+    uVar3 = v_misf_ubatt_flags;
+    v_misf_ubatt_flags = uVar3 & 0xefff | ((uVar5 & 0x2000) >> 0xd) << 0xc;
   }
   return;
 }

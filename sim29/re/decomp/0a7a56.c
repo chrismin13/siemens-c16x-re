@@ -1,14 +1,16 @@
-// FUN_0a7a56 @ 0a7a56  (18 bytes)
+// cool_fan_nvm_powerdown @ 0a7a56  (18 bytes)
 
-void FUN_0a7a56(void)
+/* Powerdown hook (0d1460): saves 0xE092/0xE093 back to NVM 0xC2B2/0xC2B3 */
+
+void cool_fan_nvm_powerdown(void)
 
 {
   undefined1 uVar1;
   
-  uVar1 = DAT_00e092;
-  DAT_00c2b2 = uVar1;
+  uVar1 = v_ccp_resume_flag;
+  v_fan_nvm_flag = uVar1;
   uVar1 = DAT_00e093;
-  DAT_00c2b3 = uVar1;
+  v_fan_nvm_cnt = uVar1;
   return;
 }
 

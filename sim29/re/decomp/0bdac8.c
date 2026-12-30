@@ -1,22 +1,25 @@
-// FUN_0bdac8 @ 0bdac8  (42 bytes)
+// obd_rdy_byte_b @ 0bdac8  (42 bytes)
 
-ushort FUN_0bdac8(ushort param_1)
+/* OBD-II Mode $01 PID $01 byte B: reads readiness word 0xF688/0xF68A via 0afa92, returns high byte
+   of 0xF688 */
+
+ushort obd_rdy_byte_b(ushort param_1)
 
 {
   undefined2 uVar1;
   char extraout_RL4;
   ushort uVar2;
   
-  uVar2 = FUN_0afa92();
+  uVar2 = obd_readiness_compute();
   DAT_00e1b1 = extraout_RL4;
   if (extraout_RL4 == '\x01') {
-    *(undefined1 *)(uint3)param_1 = 0;
+    *(undefined1 *)((uint3)(param_1 & 0x3fff) + 0xf0000) = 0;
   }
   else {
-    uVar1 = DAT_00f688;
-    uVar2 = DAT_00f68a;
+    uVar1 = v_obd_rdy_lo;
+    uVar2 = v_obd_rdy_hi;
     uVar2 = uVar2 >> 8;
-    *(char *)(uint3)param_1 = (char)((ushort)uVar1 >> 8);
+    *(char *)((uint3)(param_1 & 0x3fff) + 0xf0000) = (char)((ushort)uVar1 >> 8);
   }
   return uVar2;
 }

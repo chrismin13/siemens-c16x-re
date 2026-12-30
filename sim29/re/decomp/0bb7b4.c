@@ -1,6 +1,9 @@
-// FUN_0bb7b4 @ 0bb7b4  (170 bytes)
+// cam_park_pos_diag @ 0bb7b4  (170 bytes)
 
-void FUN_0bb7b4(ushort param_1)
+/* 100ms park-position & operating-range plausibility check (0x92F5C in / 0x92F66 ex) ->
+   cam_park_fault_rep 0bbc08 (S75 twin 0be9fa) */
+
+void cam_park_pos_diag(ushort param_1)
 
 {
   short sVar1;
@@ -9,25 +12,34 @@ void FUN_0bb7b4(ushort param_1)
   byte bVar4;
   undefined1 uVar5;
   
-  sVar2 = DAT_00cdac;
+  sVar2 = v_cam_struct_ptr;
   uVar5 = 0;
-  bVar4 = DAT_00e382;
-  if (((((DAT_002146 <= bVar4) && (uVar3 = DAT_00fd40, (uVar3 & 0x4000) == 0)) &&
-       (uVar3 = DAT_00fd42, (uVar3 & 2) == 0)) && (sVar1 = DAT_00cb58, sVar1 != 0)) &&
+  bVar4 = v_ubatt;
+  if (((((c_cam_diag_ubatt_min <= bVar4) && (uVar3 = v_cam_flags_a, (uVar3 & 0x4000) == 0)) &&
+       (uVar3 = v_cam_flags_b, (uVar3 & 2) == 0)) && (sVar1 = v_cam_ctrl_state, sVar1 != 0)) &&
      ((((uVar5 = 0x10, sVar1 == 1 || (sVar1 == 4)) &&
-       (bVar4 = FUN_0990e2(*(undefined1 *)(uint3)(sVar2 + 0x17),
-                           *(undefined1 *)(uint3)*(ushort *)(uint3)param_1), DAT_001859 < bVar4)) ||
-      ((sVar1 = DAT_00cb58, sVar1 == 2 &&
-       ((bVar4 = FUN_098e8e(((ushort)*(byte *)(uint3)*(ushort *)(uint3)param_1 -
-                            (ushort)*(byte *)(uint3)*(ushort *)(uint3)(param_1 + 2)) -
-                            (ushort)DAT_001856), *(byte *)(uint3)(sVar2 + 0x14) < bVar4 ||
-        (bVar4 = FUN_09853e(*(undefined1 *)(uint3)*(ushort *)(uint3)param_1,DAT_001856),
-        bVar4 < *(byte *)(uint3)(sVar2 + 0x14))))))))) {
+       (bVar4 = lib_absdiff_u8(*(undefined1 *)((uint3)(sVar2 + 0x17U & 0x3fff) + 0xf0000),
+                               *(undefined1 *)
+                                ((uint3)(*(ushort *)((uint3)(param_1 & 0x3fff) + 0xf0000) & 0x3fff)
+                                + 0xf0000)), c_cam_park_pos_tol < bVar4)) ||
+      ((sVar1 = v_cam_ctrl_state, sVar1 == 2 &&
+       ((bVar4 = lib_s16_max0(((ushort)*(byte *)((uint3)(*(ushort *)
+                                                          ((uint3)(param_1 & 0x3fff) + 0xf0000) &
+                                                        0x3fff) + 0xf0000) -
+                              (ushort)*(byte *)((uint3)(*(ushort *)
+                                                         ((uint3)(param_1 + 2 & 0x3fff) + 0xf0000) &
+                                                       0x3fff) + 0xf0000)) -
+                              (ushort)c_cam_range_margin),
+        *(byte *)((uint3)(sVar2 + 0x14U & 0x3fff) + 0xf0000) < bVar4 ||
+        (bVar4 = lib_add_sat_u8(*(undefined1 *)
+                                 ((uint3)(*(ushort *)((uint3)(param_1 & 0x3fff) + 0xf0000) & 0x3fff)
+                                 + 0xf0000),c_cam_range_margin),
+        bVar4 < *(byte *)((uint3)(sVar2 + 0x14U & 0x3fff) + 0xf0000))))))))) {
     uVar5 = 0x11;
   }
-  FUN_0bbc08(uVar5);
+  cam_park_fault_rep(uVar5);
   uVar3 = PSW;
-  *(char *)(uint3)(sVar2 + 0xe2) = (char)((uVar3 & 0x40) >> 6);
+  *(char *)((uint3)(sVar2 + 0xe2U & 0x3fff) + 0xf0000) = (char)((uVar3 & 0x40) >> 6);
   return;
 }
 

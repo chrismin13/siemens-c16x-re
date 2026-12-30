@@ -1,6 +1,9 @@
-// FUN_09d30e @ 09d30e  (30 bytes)
+// ac_ect_reengage_ok @ 09d30e  (30 bytes)
 
-void FUN_09d30e(void)
+/* Called by 09cc72: returns PSW.C=1 if ECT fault clear (!0xFD72.8) and v_ect <= c_ac_ect_cut_th -
+   0xF1F43 (hysteresis re-enable) */
+
+void ac_ect_reengage_ok(void)
 
 {
   byte bVar1;
@@ -8,9 +11,9 @@ void FUN_09d30e(void)
   ushort uVar3;
   byte bVar4;
   
-  bVar4 = FUN_099064(DAT_001f33,DAT_001f43);
-  bVar1 = DAT_00e30e;
-  bVar2 = DAT_00e30e;
+  bVar4 = lib_sub_sat_u8(c_ac_ect_cut_th,DAT_0f1f43);
+  bVar1 = v_ect;
+  bVar2 = v_ect;
   if ((bVar4 != bVar2 && bVar1 <= bVar4) && (uVar3 = DAT_00fd72, (uVar3 & 0x100) == 0)) {
     uVar3 = PSW;
     PSW = uVar3 | 0x40;

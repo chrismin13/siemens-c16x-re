@@ -1,6 +1,8 @@
-// FUN_098980 @ 098980  (52 bytes)
+// lib_div_u32_u16_rnd_u32 @ 098980  (52 bytes)
 
-undefined4 FUN_098980(undefined2 param_1,ushort param_2,ushort param_3)
+/* round(u32 (R13:R12) / u16 R14) -> u32 R5:R4, clamp 0xFFFFFFFF */
+
+undefined4 lib_div_u32_u16_rnd_u32(undefined2 param_1,ushort param_2,ushort param_3)
 
 {
   bool bVar1;

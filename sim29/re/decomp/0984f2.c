@@ -1,6 +1,8 @@
-// FUN_0984f2 @ 0984f2  (36 bytes)
+// lib_add3_sat_s16 @ 0984f2  (36 bytes)
 
-ushort FUN_0984f2(short param_1,short param_2,short param_3)
+/* s16 a + b + c, clamp 0x8000..0x7FFF */
+
+ushort lib_add3_sat_s16(short param_1,short param_2,short param_3)
 
 {
   bool bVar1;

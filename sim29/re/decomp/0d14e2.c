@@ -1,8 +1,10 @@
-// FUN_0d14e2 @ 0d14e2  (234 bytes)
+// fuel_soak_fac_10ms @ 0d14e2  (234 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 10 ms engine-soak / restart fuel enrichment (called by 0d3c3a): computes 0xE2EF from soak time
+   0xD24C/0xC2B0, ECT 0xE30E vs stored ECT 0xC284 (maps 936fe/93706/9370e/9371a); sets 0xFD66.8 when
+   != 0x80 */
 
-void FUN_0d14e2(void)
+void fuel_soak_fac_10ms(void)
 
 {
   undefined2 uVar1;
@@ -14,57 +16,57 @@ void FUN_0d14e2(void)
   undefined1 uVar7;
   short sVar8;
   
-  uVar2 = DAT_00fd66;
+  uVar2 = v_mon_ped_flags2;
   if ((uVar2 & 0x200) == 0) {
-    uVar2 = DAT_00c2b0;
-    if (uVar2 < _DAT_001e06) {
-      uVar7 = DAT_00c284;
-      uVar3 = DAT_00e30e;
-      sVar8 = FUN_098ffa(uVar7,uVar3);
-      if (sVar8 + 0x40 <= (short)(ushort)DAT_001f3d) {
-        uVar7 = DAT_00e30e;
-        cVar6 = FUN_0979ca(0x76fe,uVar7);
-        uVar2 = DAT_00fdf4;
+    uVar2 = v_nvm_prev_run_time;
+    if (uVar2 < DAT_0f1e06) {
+      uVar7 = v_ect_at_stop;
+      uVar3 = v_ect;
+      sVar8 = lib_sub_u16_sat_s16(uVar7,uVar3);
+      if (sVar8 + 0x40 <= (short)(ushort)DAT_0f1f3d) {
+        uVar7 = v_ect;
+        cVar6 = lib_map1d_u8_x8(0x76fe,uVar7);
+        uVar2 = v_sys_cfg_flags;
         if ((uVar2 & 0x10) == 0) {
-          DAT_00e2ef = cVar6;
+          v_fuel_soak_fac = cVar6;
         }
         else {
-          uVar7 = DAT_00e30e;
-          uVar7 = FUN_0979ca(0x771a,uVar7);
-          cVar6 = FUN_098d9a((short)(char)(cVar6 + -0x80),uVar7);
-          DAT_00e2ef = cVar6 + -0x80;
+          uVar7 = v_ect;
+          uVar7 = lib_map1d_u8_x8(0x771a,uVar7);
+          cVar6 = lib_mul_s8_u8_shr7_sat((short)(char)(cVar6 + -0x80),uVar7);
+          v_fuel_soak_fac = cVar6 + -0x80;
         }
         goto LAB_0d15b4;
       }
     }
-    DAT_00e2ef = 0x80;
+    v_fuel_soak_fac = 0x80;
   }
   else {
-    uVar1 = DAT_00d24c;
-    bVar4 = FUN_098116(0x7706,uVar1);
-    uVar1 = DAT_00c2b0;
-    uVar7 = DAT_00c284;
-    cVar6 = FUN_097f66(0x770e,uVar1,uVar7);
-    uVar2 = DAT_00fdf4;
+    uVar1 = v_eng_soak_time;
+    bVar4 = lib_map1d_u8_x16(0x7706,uVar1);
+    uVar1 = v_nvm_prev_run_time;
+    uVar7 = v_ect_at_stop;
+    cVar6 = lib_map2d_u8_x16y8((short)&m_air_ve_ofs_overlap,uVar1,uVar7);
+    uVar2 = v_sys_cfg_flags;
     if ((uVar2 & 0x10) == 0) {
       bVar5 = 0x80;
     }
     else {
-      uVar7 = DAT_00e30e;
-      bVar5 = FUN_0979ca(0x771a,uVar7);
+      uVar7 = v_ect;
+      bVar5 = lib_map1d_u8_x8(0x771a,uVar7);
     }
-    sVar8 = FUN_098d14((short)(char)(cVar6 + -0x80) * (ushort)bVar4,(ushort)bVar5 << 2);
-    DAT_00e2ef = (char)((ushort)(sVar8 + -0x8000) >> 8);
+    sVar8 = lib_mul_s16_shr8_sat((short)(char)(cVar6 + -0x80) * (ushort)bVar4,(ushort)bVar5 << 2);
+    v_fuel_soak_fac = (char)((ushort)(sVar8 + -0x8000) >> 8);
   }
 LAB_0d15b4:
-  cVar6 = DAT_00e2ef;
+  cVar6 = v_fuel_soak_fac;
   if (cVar6 == -0x80) {
-    uVar2 = DAT_00fd66;
-    DAT_00fd66 = uVar2 & 0xfeff;
+    uVar2 = v_mon_ped_flags2;
+    v_mon_ped_flags2 = uVar2 & 0xfeff;
   }
   else {
-    uVar2 = DAT_00fd66;
-    DAT_00fd66 = uVar2 | 0x100;
+    uVar2 = v_mon_ped_flags2;
+    v_mon_ped_flags2 = uVar2 | 0x100;
   }
   return;
 }

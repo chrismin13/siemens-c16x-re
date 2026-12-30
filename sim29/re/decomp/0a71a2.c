@@ -1,6 +1,8 @@
-// FUN_0a71a2 @ 0a71a2  (2 bytes)
+// can_nm_noop_cb @ 0a71a2  (2 bytes)
 
-void FUN_0a71a2(void)
+/* Empty CAN1 NM callback stub (rets) called from can_nm_sm 0e5ac2 */
+
+void can_nm_noop_cb(void)
 
 {
   return;

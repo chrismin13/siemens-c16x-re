@@ -1,0 +1,285 @@
+kind	addr	name	comment	confidence
+func	0d1460	sys_powerdown_hooks	ECU power-down shutdown dispatcher called from task 0x18 (0d1318) before main relay off; invokes 11 subsystem save/shutdown hooks (0a7a56/099b1c gated on dev flag 0xFD96.9, 09b040 on 0xFDFE.0)	high
+func	0d14a8	air_thr_flow_map_seg	Segment 20x20 u16 throttle air-mass map lookup (desc 936f2, data 0xF6568, RPM 0xD198 x thr_area 0xF6E2 -> 0xD24A); adds s16 offset 0xF1826 when 0xFD7A.4; updated in 7M51BGA for MY08.25 throttle body	high
+func	0d14d8	fuel_soak_fac_boot_init	Boot init (0dd90c): sets soak fuel enrichment factor 0xE2EF = 0x80 (1.0x)	high
+func	0d14e2	fuel_soak_fac_10ms	10 ms engine-soak / restart fuel enrichment (called by 0d3c3a): computes 0xE2EF from soak time 0xD24C/0xC2B0, ECT 0xE30E vs stored ECT 0xC284 (maps 936fe/93706/9370e/9371a); sets 0xFD66.8 when != 0x80	high
+func	0d15cc	fuel_soak_time_boot_init	Boot init (0dd90c): sets latched soak time 0xD24C = 0xFFFF	high
+func	0d15d2	fuel_soak_temp_nvm_init	Warm-reset NVM init (0dde54): seeds stored stop ECT 0xC284 = 0xF1F6A and stop IAT 0xC285 = 0xF2004	high
+func	0d15e4	fuel_soak_temp_stall_save	Engine-stall hook (0ddcb2): latches current ECT 0xE30E -> 0xC284 and IAT 0xE26A -> 0xC285 for next restart soak calc	high
+func	0d15f6	fuel_soak_time_latch_10ms	10 ms soak-time latch (0d3c3a): when 0xFD66.10 clear, latches 0xC962 -> 0xD24C and sets 0xFD66.9; else clears 0xFD66.9 and sets 0xD24C = 0xFFFF	high
+func	0d160e	cru_target_boot_init	Boot init (0dd90c): seeds cruise timers 0xE2F0=0xF1E53, 0xE2F1=0xF1E56, 0xE494=0xF1E4E and sets 0xFD68.8/.9/.13	high
+func	0d162e	cru_target_speed_mgr	40 ms (1/4 phase of 0d22ca) cruise target speed manager: handles SET/RES/tap+/tap-/hold+/hold- ramps (maps 93722/9372a vs speed 0xF5794), clamps 0xE492 to 38..200 km/h (0xF2204..0xF2202), updates 0xFD68/0xFD6A/0xFD6C	high
+func	0d1bf2	cru_sm_boot_init	Boot init (0dd90c): sets cruise OFF state flag 0xFD6E.1	high
+func	0d1bf6	cru_state_machine	40 ms (1/4 phase of 0d22ca) cruise state machine (0xE2F3: 0=OFF, 1=STANDBY, 2=ACTIVE, 3=OVERRIDE): filters speed 0xD474 -> 0xE4A2, checks pedal 0xF3CC (0xF17B3/4), speed ratio 0xE49E, speed windows 38..201.6 km/h (0xF21EC..0xF21E4)	high
+func	0d1e7e	cru_pi_ctrl_100ms	100 ms (task 0x27 0d29d4) cruise PI torque/demand controller: speed error 0xE492-0xE4A2 deadband/gain -> 0xE4AA, integral time maps 93732/9373a, upper clamp from gear x vss map 93742 & 0xD24E -> output 0xE4A8	high
+func	0d2120	cru_sw_boot_init	Boot init (0dd90c): sets cruise switch OFF flag 0xFD6E.11	high
+func	0d2124	cru_switch_decode	40 ms (1/4 phase of 0d22ca) cruise steering-wheel button decoder (0xC948 bits 0,1,2,7,14 -> 0xE2F6: 0=none,1=SET+,2=SET-,3=RES,5=OFF,6=ON), multi-key fault 0xFD70.0, tap vs hold timers 0xE2F8/9 (0xF1E62)	high
+func	0d22ca	cru_10ms_phase_dispatch	10 ms (task 0x12 0d2860) 4-phase cruise scheduler (0xF3F9: 0->0d2124, 1->0d162e, 2->0d1bf6, 3->idle; effective 40 ms period)	high
+func	0d2302	cru_tq_if_wakeup_init	KL15-on init (0ddb62): clears cruise inhibit flags 0xFD70.5/.6 and resets startup delay counter 0xE2FA = 0	high
+func	0d230c	cru_tq_limit_10ms	10 ms (task 0x15 0d28aa) cruise torque ceiling & inhibit interface: scales torque headroom (0xD3FA-0xD3FC)/(0xD398-0xD3A2) -> 0xD24E, computes 0xD250 = 0xA00/0xE44A, evaluates 10 fault/mode inhibits -> 0xFD70.5 after 1 s	high
+func	0d23aa	cru_if_boot_init	Boot init (0dd90c): sets 0xFD70.7	high
+func	0d23ae	sys_stub_0d23ae	Empty RETS stub called from 100 ms timer task 0x28 (0acd66)	high
+func	0d23b0	io_starter_boot_init	Boot init (0dd90c): resets starter SM 0xE2FF=0, loads max crank time 0xE300 (0xF7412=30 s) and warm hold delay 0xD258 (0xF73FE) vs start ECT 0xE310	high
+func	0d23e6	io_starter_wakeup_init	KL15-on init (0ddb62): resets starter SM 0xE2FF=0 if engine stopped (0xFD30.8)	high
+func	0d23f0	io_starter_stall_hook	Engine-stall hook (0ddcb2): sets 0xFD70.15 (stalled) and clears 0xFD70.14 (crank req)	high
+func	0d23f6	io_starter_crank_start	Crank-start hook (0ddd88): sets 0xFD70.14, loads max crank time 0xE300 (0xF7412), crank-exit RPM 0xD256 (0xFBCB2: 1200..700 rpm), and hold delay 0xD258 (0xF73FE: 2.0..0.1 s Focus, 1.0 s warm Caterham)	high
+func	0d243c	io_starter_maxtime_1s	1 s (task 0x33 0d2a58) starter max-crank timer: decrements 0xE301 when 0xFD72.0 active; at 0 sets 0xFD70.12 (timeout lockout)	high
+func	0d2458	io_starter_crank_sm	10 ms (called by 0d25b8) starter crank-inhibitor state machine (0xE2FF: 0=READY, 1=CRANKING, 2=RUNNING, 3=LOCKOUT): cuts starter enable 0xFD70.10 once RPM > 0xD256 for 0xD258 passes or on 30 s timeout / Vbat > 0xF215B	high
+func	0d258a	io_starter_relay_boot_init	Boot init (0dd90c): loads pre-enable delay 0xE302 (map 9374e=0), runs feedback diag 0d2662, drives P2.10 if 0xFDAA.13 & PATS OK (0xFDEC.4) & no fault	high
+func	0d25b8	io_starter_relay_10ms	10 ms (task 0x2C 0d28f4) starter relay output driver: checks AT/clutch interlock (0xFDF4.3/0xC948.3), PATS (0xFDEC.4), KL15 (0xFDAA.12), calls 0d2458 & 0d2662, drives P2.10	high
+func	0d2626	io_starter_relay_wakeup_init	KL15-on init (0ddb62): clears latched fault 0xFD72.6 (0d270c), reloads delay 0xE302 (map 9374e), sets 0xFD72.4	high
+func	0d263e	io_starter_relay_kl15_off	KL15-off hook (0ddc80): immediately de-energizes starter relay P2.10 and clears 0xFD72.4	high
+func	0d2662	io_starter_relay_diag	Starter relay feedback ADC monitor (0xD4E2 -> 0xD25A vs 0xF1DD6=246 when 0xFDAA.14 active): reports OBD fault 0x31 via 0ae28c, latches 0xFD72.5/.6	high
+func	0d270c	io_starter_fault_latch_clr	Helper (0d2626): clears starter relay latched fault bit 0xFD72.6	high
+func	0d2710	io_starter_diag_inhibit_clr	Helper (0d2662): clears starter feedback diag inhibit bit 0xFD72.7	high
+func	0d2714	sys_task_08_seg_a	Task 0x08 (segment Q1 group A): ECU mode 09a416, seg hook 0ddde6, 0cd060, ADC seg avg 0e6a5a, 0c8fb6, eng-run SM 0acd88, fuel-cut ramp mgr 0b69bc	high
+func	0d273e	sys_task_09_seg_b	Task 0x09 (segment Q1 group B): high-RPM cyl cut 0d3a4a, seg air-charge 0c7c3e, 0cb64e, cyl disable mask 0b7d40, fuel-cut pattern 0b7bfc	high
+func	0d275c	sys_task_0a_seg_c	Task 0x0A (segment Q1 group C): coil diag DTC 0b412e, 0aff9a, spark angle 0b28a4/0b2d82, cyl-cut torque eff 0d8f0c, 09d18e	high
+func	0d2776	sys_task_0b_seg_d	Task 0x0B (segment Q1 group D): 09feee, per-cyl wall-wetting 0d4bd0, segment fuel coord 0d3ca2, 0adb8a	high
+func	0d278c	sys_task_19_misf_subseg	Task 0x19 (30 degCA misfire sub-segment Q1): 0cbd00, 0c9d98, 0cd5d0, inj pulsewidth latch 0d4692	high
+func	0d279e	sys_task_1b_per_rev	Task 0x1B (per-rev phase Q1): 0cc046, 0c9e4e, 0cb9ce, 09b98a, 0cbb90	high
+func	0d27b4	sys_task_1d_5ms_etc	Task 0x1D (5 ms ETC & safety Q1): 0ccee4, 09b89e, ETC adapt/TPS diag 0d5212, 09b8d4, ETC PID 09b0a0, 0ccbb6, 09b8f4, torque/ETC dispatch 0c48e6	high
+func	0d27d6	sys_task_0d_10ms_io_wdm	Task 0x0D (10 ms Q1 HW I/O & WDM): ECU mode 09a416, switch sample 0e68ea, alternates sys_wdm_task (0e6ffc) and io_odrv_cyclic (0e5f02) order by v_mon_wdm_flags.2	high
+func	0d27fa	sys_task_0e_10ms_sens_fuel	Task 0x0E (10 ms Q1 sensors & fuel): Ubatt 0dabe2, Vref diag 0dae54, fuel 10ms coord 0d3c3a, 0c97f2, 0c922a, 0c7d9a, 0a03b4, 0d0008, TPS gradient 0d5dee	high
+func	0d2822	sys_task_0f_10ms_mon_gear	Task 0x0F (10 ms Q1 L2 monitor & gear): 0cff70, gear/ratio 0a000c, launch reserve 0d8aba, 0cd2e0, L2 monitor 094998, 0cf46e, 0cf564	high
+func	0d2840	sys_task_10_10ms_air	Task 0x10 (10 ms Q1 air/pedal): 0c8960, 0cccea	high
+func	0d284a	sys_task_11_10ms_idle_vss	Task 0x11 (10 ms Q1 VSS, idle & A/C): VSS/gear 0dbfc6, idle PI 0b7212, idle D-term 0b7b54, runup floor 0d8f4e, A/C torque load/res 0d870e	high
+func	0d2860	sys_task_12_10ms_tq_cru	Task 0x12 (10 ms Q1 torque & cruise): tq loss 0d8cd2, alt load enable 0d7846, tq demand 0d928e, load-change damp 0d94aa, 09cb32, 09c884, cruise 0d22ca, 09ff96	high
+func	0d2882	sys_task_13_10ms_ign_diag	Task 0x13 (10 ms Q1 ign & coil diag): 0aff9a, crank spark 0b2d08, spark eff 0b30dc, coil diag eval 0e63e0	high
+func	0d2894	sys_task_14_10ms_tq_coord	Task 0x14 (10 ms Q1 torque coord & anti-jerk): gear lim 0d8b4e, TCU ext 0da9be, tq coord 0da20e, actual tq 0d93b4, active anti-jerk 0d7168	high
+func	0d28aa	sys_task_15_10ms_tq_out	Task 0x15 (10 ms Q1 torque-to-air/spark & cut): cyl disable 0b7d40, 0d03d4, 0d04d4, 09c7b2, 09c6c4, coil DTC 0b412e, tq->air/spark 0da416, cruise lim 0d230c, cyl cut req 0d8e4c, cut pattern 0b7bf2	high
+func	0d28dc	sys_task_16_10ms_can_rx	Task 0x16 (10 ms Q1 1st task): CAN1 RX timeout supervision 0e41c0	high
+func	0d28e2	sys_task_17_10ms_can_tx	Task 0x17 (10 ms Q1 2nd task): CAN1 TX scheduler & app signals 0a1086, 0a6ac8	high
+func	0d28f4	sys_task_2c_10ms_act_test	Task 0x2C (10 ms Q2 starter & actuator tests): starter relay 0d25b8, 09e576, 09ef48 (if 0xF2230==0), inj test 0d3d4e, coil test 0b3336	high
+func	0d2912	sys_task_2d_10ms_adc_avg	Task 0x2D (10 ms Q2 standstill ADC avg): calls io_adc_seg_avg_calc (0e6a5a) and toggles 0xFD92.11 when crank unsynced/stopped and 0xFD30.8	high
+func	0d2928	sys_task_2e_10ms_rom_knk	Task 0x2E (10 ms Q2 L2 ROM test & knock): sys_l2_romtest_step 0e8080, knk_timers_10ms 0c144c	high
+func	0d2932	sys_task_2f_10ms_cam_misc	Task 0x2F (10 ms Q2 cam flush & misc): 0ab5ce, 0ce3d8, cam_flush_enable_mgr 0bcd7e	high
+func	0d2940	sys_task_30_10ms_esp_imm	Task 0x30 (10 ms Q2 alt/ESP/immo/diag): 09ddba, alt torque 0d7878, 09cb54, ESP gearbox 0d7978, 0ad5d4, 0d1410, 0ce988, 0c6fe4, immo TX 0b6184, 09d7fa, 09d844, 09c07e, 09ee8e	high
+func	0d2980	sys_task_31_10ms_obd_res	Task 0x31 (10 ms Q2 OBD & idle aux reserve): 0a9b52, 0a949e, 0aaac6, tq_idle_aux_reserve 0d8a7a	high
+func	0d2992	sys_task_26_100ms_sens	Task 0x26 (100 ms Q2 sensors/ECT/IAT/fuel): Ubatt diag 0dacec, 09feda, fuel 100ms 0d3c8a, ECT model 0d37de, ECT diag 0d2b24/0d2be0, IAT diag 0d4a14, slow-sensor RR 0d394c, +8 OBD/air calls	high
+func	0d29d4	sys_task_27_100ms_ctrl	Task 0x27 (100 ms Q2 idle/tq/cru/immo): idle adapt 0b6fda, tq loss model 0d8d36, cat-heat reserve 0d81a6, cruise PI 0d1e7e, immo 0b6248, fuel timers 0dc6fa, +16 diag/ctrl calls	high
+func	0d2a3e	sys_task_32_100ms_obd	Task 0x32 (100 ms Q2 OBD monitors): 0a926a, 0aad98, 0a9b40, 0a97ea, 0aa3ba, 09c17c	high
+func	0d2a58	sys_task_33_1s_thermal	Task 0x33 (1 s Q2 thermal models & starter): 0ce79a, cat/EGT temp 0d2cee, fuel 1s 0d3c98, oil temp 0d4dde, starter 1s 0d243c, +6 slow monitors	high
+func	0d2a86	sys_task_51_100ms_q3_diag	Task 0x51 (100 ms Q3 low-prio diag): 09e238, 09dc44, 09e97c, 0a78ae, 0cd4d4, 0adc24, ign CAN fault diag 0b2754, 0c7b22, 09c1dc	high
+func	0d2aac	sys_task_42_1s_q3_a	Task 0x42 (1 s Q3 ign/ETC/coil/cam): ign temp corr 0b45ae/0b33ee, ETC post-off timer 0d51fc, tq 1s 0d949e, coil cal reload 0e6526, cam flush 0bcf42, +11 slow tasks	high
+func	0d2af2	sys_task_43_1s_q3_b	Task 0x43 (1 s Q3 exh/immo/fuel): ign exh lim 0b396a, cat ambient prep 0d33b4, immo 1s 0b649c, fuel 1s 0dc746, +6 slow monitors	high
+func	0d2b24	sens_ect_circuit_diag	100 ms (0d2992) & init (0d3512/0d35f4) ECT sensor circuit diag: checks ADC 0xF916 against 0xF1F48 (open) / 0xF1F50 (short), reports OBD fault 0x32, sets 0xFD72.8 & status 0xE303	high
+func	0d2be0	sens_ect_plaus_diag	100 ms (0d2992) ECT plausibility / thermostat stuck-open diag: if modelled ECT 0xE7C4 > 0xF1F6C and measured ECT 0xE30E < 0xF1F46 (no circuit fault), reports OBD fault 0x33, sets 0xFD72.9 & 0xE304	high
+func	0d2c9a	sens_ect_circuit_inhibit	Helper (0d2b24): copies v_mon_flags_fd18.14 -> ECT circuit diag inhibit 0xFD72.10	high
+func	0d2ca0	sens_ect_plaus_inhibit	Helper (0d2be0): copies v_mon_flags_fd18.14 -> ECT plausibility diag inhibit 0xFD72.11	high
+func	0d2ca6	cat_temp_nvm_init	Warm-reset NVM init (0dde54): resets restart counter 0xC286 = 0	high
+func	0d2cac	cat_temp_run_start	Crank-to-run hook (0dde06): increments restart counter 0xC286, zeroes post-lightoff offset decays 0xE4BC/0xE4BE	high
+func	0d2cba	cat_temp_crank_start	Crank-start hook (0ddd88): clears cum-air 0xD274 & light-off flags 0xFD72.12..15, loads 0xD278 (map 93816 vs start ECT 0xE310), seeds 0xD26A from ambient 0xD27C	high
+func	0d2cee	cat_temp_model_1s	1 s (task 0x33 0d2a58) 2-zone exhaust manifold (0xD266/0xD25C) & catalyst (0xD260/0xD25E/0xD262) thermal model: integrates cum-air 0xD274 against light-off maps 93762/937ce (0xF9E84 smaller in Caterham), PT1 tracks EGT 0d31e8 + exotherm	high
+func	0d315a	cat_temp_alt_step	Unused / unreferenced EGT PT1 filter helper (calls 0d31e8, maps 93806/9380e/9381e -> 0xD26A) [unused]	high
+func	0d31e8	cat_egt_target_calc	Steady-state exhaust gas temperature target calculator (called by 0d2cee/0d315a): base 8x8 RPM x load map 93776 (0xFD81E) + spark-efficiency delta 93782 (0xF60E0) * lambda 937a6 * cam/EGR 9378e + ambient 0xD27C, clamp 0x7FF0	high
+func	0d32c2	cat_soak_cooldown_calc	Crank-to-run hook (0dde06): decays stored catalyst temp 0xC36E toward ambient 0xE02F over soak time 0xD24C (map 93872 -> 0xD27E) and looks up soak factors 0xE30B/0xE30C (maps 9387e/9388a)	high
+func	0d3386	cat_temp_stall_save	Engine-stall hook (0ddcb2): latches current catalyst temperature 0xD262 -> warm-RAM 0xC36E for next soak cooldown	high
+func	0d3390	cat_temp_warm_reset	Warm-reset NVM init (0dde54): initializes stored catalyst temp 0xC36E = 0xF1FC8	high
+func	0d339a	cat_temp_boot_init	Boot init (0dd90c): sets soak factors 0xE30B=0xE30C=0x10 and initial cat temp 0xD27E=0x0842	high
+func	0d33b4	cat_ambient_prep_1s	1 s (task 0x43 0d2af2) cat-temp ambient & flag sync: scales ambient temp 0xE02F -> 0xD27C, mirrors 0xFD72.12/.13 -> 0xFD74.0/.1, copies 0xE18D -> 0xE30D	high
+func	0d33e6	sens_ect_model_step	Substitute ECT thermal model step (called by 0d37de; param_1=1 warmup PT1 via maps 938a6/938b2 clamp 0xF1F6E, param_1=0 overrun cooldown toward start ECT 0xE310): writes complement-paired warm-RAM 0xE7C4/0xE7C5	high
+func	0d350e	sens_ect_cold_reset_flag	Cold-reset hook (0ddee4): sets cold-boot ECT reseed flag 0xFD74.5	high
+func	0d3512	sens_ect_iat_boot_init	Boot init (0dd90c): runs ECT/IAT circuit diags (0d2b24, 0d4a14), reads IAT (0d37a6) & ECT 32-pt NTC map 93896 (0xFD746, ADC 0xF916 -> 0xD280/0xE30E), falls back to modelled ECT 0xE7C4 or IAT/0xF1F6B on fault	high
+func	0d35f4	sens_ect_wakeup_init	KL15-on init (0ddb62): re-runs ECT/IAT circuit diags (0d2b24, 0d4a14) and updates ECT 0xE30E/0xD280 from ADC 0xF916 (map 93896) or modelled fallback	high
+func	0d3680	sens_ect_crank_start	Crank-start hook (0ddd88): latches start ECT 0xE310 & start IAT 0xE313, maps initial ECT model warmup offset (938be) and seeds model state 0xE314	high
+func	0d3722	sens_ect_stall_hook	Engine-stall hook (0ddcb2): resets substitute ECT model state 0xE314 = 0 and clears 0xFD74.4	high
+func	0d372e	sens_ect_run_start	Crank-to-run hook (0dde06): starts substitute ECT warmup model (0xE314 = 2)	high
+func	0d3736	sens_ect_run_to_crank	Run-to-crank hook (0dddec): resets substitute ECT model state 0xE314 = 0	high
+func	0d373e	sens_ect_adc_read	1 s (slot 0 of 0d394c) ECT NTC linearization: reads ADC 0xF916 -> 0xD282, 32-pt u16 map 93896 (0xFD746: 141.7 to -39.4 C) -> 0xD280/0xE30E; substitutes 0xE7C4/0xD28E on fault 0xE303	high
+func	0d37a6	sens_iat_adc_read	1 s (slot 5 of 0d394c) & boot (0d3512) IAT NTC linearization: reads mux ADC v_adc_mux -> 0xD284, 16-pt u8 map 9389e (0xFDA32: 142.5 to -48 C) -> raw 0xE312 & validated 0xE311 (latched to 0xE313 when stopped)	high
+func	0d37de	sens_ect_model_100ms	100 ms (0d2992) substitute ECT thermal model state machine (0xE314: 2=run warmup, 3/4/5=idle dwell, 6/7=overrun cooldown, 8=warmed): calls 0d33e6(1/0) with timers 0xF1EF6/8/A	high
+func	0d392a	sens_ect_warmram_verify	Warm-RAM check hook (0cdb20): verifies complement-paired modelled ECT bytes 0xE7C4/0xE7C5 via 09acd8	high
+func	0d3938	sens_slow_rr_boot_prime	Boot init (0dd90c): runs 0d394c 10 times consecutively to prime all slow sensor channels at power-up	high
+func	0d394c	sens_slow_100ms_rr	100 ms (0d2992) 10-slot (1 s effective) slow-sensor round-robin (0xF3FA: 0=ECT 0d373e+0cc53e, 2=0d8dfa+0a8474, 5=IAT 0d37a6, 6=0dc6a8+0c3176, 7=0a9460)	high
+func	0d399c	fuel_ti_to_ticks	10 ms/segment (0d3c3a/0d3ca2) injection pulsewidth converter: scales 0xD2A6 (4 us/LSB) by 0.75 -> 2.667 us T1 ticks in v_inj_pulse_req (0xF8DC); enables half-split 0xF8DE & 0xFDA2.8 above 0xA605	high
+func	0d3a0e	fuel_post_inj_ticks_10ms	10 ms (0d3c3a): scales cal 0xF2016 by 0.75 -> T1 ticks in 0xF8DA (or 0xFFFF during cranking 0xFD30.9 or 0xFD80.6)	high
+func	0d3a4a	fuel_rpm_cyl_cut_seg	Segment (task 0x09 0d273e) staged high-RPM selective cylinder fuel-cut: stage-1 4992 rpm (0xF1C8B, hyst 96) & stage-2 5792 rpm (0xF1C8D, hyst 96), looks up 4-cyl cut patterns 0xF57D8..0xF581C -> 0xFD74.6/.7/.8	high
+func	0d3b56	fuel_baro_fac_boot_init	Boot init (0dd90c): looks up barometric pressure fuel factor 0xE315 (map 938e2 vs 0xD0D8)	high
+func	0d3b68	fuel_baro_fac_10ms	10 ms (0d3c3a, when !running): updates barometric fuel factor 0xE315 (map 938e2 vs 0xD0D8)	high
+func	0d3b7a	fuel_afterstart_stall_clr	Engine-stall hook (0ddcb2): clears after-start enrichment flags 0xFD74.11/.12 and zeroes 0xD29A	high
+func	0d3b84	fuel_afterstart_init	Crank-to-run hook (0dde06): initializes after-start enrichment base 0xE316 from IAT x ECT 2D map (938ea MT / 938f6 AT) and sets 0xFD74.11	high
+func	0d3bba	fuel_afterstart_decay_seg	Segment (0d3ca2) after-start fuel enrichment decay: decays 0xD29A -> 0xD29C via 6x12 rev-count x ECT map (93902 MT / 9390e AT); clears 0xFD74.11 & sets 0xFD74.12 when done	high
+func	0d3c3a	fuel_task_10ms_coord	10 ms (task 0x0E 0d27fa) fuel calculation coordinator: soak (0d15f6/0d14e2), dead-time (0d3ce2), pre-run ti/EOI (0d3b68..0d4366), 20 ms divider (0xFD74.13), 0c4cf8/0c4d40, 0d3a0e	high
+func	0d3c8a	fuel_task_100ms_coord	100 ms (task 0x26 0d2992) fuel slow coordinator: calls 0aff82, per-cyl injector trim 0d480c, hot-soak vapor/restart detector 0d4228	high
+func	0d3c98	fuel_task_1s_coord	1 s (task 0x33 0d2a58) fuel warmup coordinator: calls 0c4556 and warmup factor lookup 0d49bc	high
+func	0d3ca2	fuel_task_seg_coord	Segment (task 0x0B 0d2776) synchronous fuel coordinator: calls 0c9c4e, warmup 0d49d6, 0dc790, hot-soak decay 0d4308, afterstart 0d3bba, 0d419e, 0c9a96, main ti 0d40ec, ticks 0d399c, EOI 0d4366	high
+func	0d3cd2	fuel_crank_first_tooth	Event-3 crank-sync hook (0ddf2e): computes crank-start hot-soak factors (0d41ae), cranking injection pulsewidth (0d46a4), and cranking EOI angle (0d457a)	high
+func	0d3ce2	fuel_inj_deadtime_10ms	10 ms (0d3c3a) injector dead-time lookup: 8x6 u16 map 0xFD9D2 (Vbat 0xE382 x Pdiff 0xD29E -> 0xF6DA, 247=0.988 ms @ 14 V), converts *0.75 -> v_inj_dead_time	high
+func	0d3d4e	inj_devctl_test_10ms	10 ms (task 0x2C 0d28f4) diagnostic injector actuator test handler: handles KWP test requests 0xCA94..0xCA9C in ECU mode 5 using inj_test_pulse, inj_force_closed, inj_force_open	high
+func	0d40ec	fuel_main_ti_calc	10 ms/segment (0d3c3a/0d3ca2) main injection pulsewidth calculation: rail-pressure corr (9391a -> 0xF6DE), scales fuel mass 0xD0FA by injector flow 0xF19DA (39934), clamps >= min_ti 0xF2000 (125) -> 0xD2A4/0xD2A6	high
+func	0d419a	fuel_hotsoak_stall_flag	Engine-stall hook (0ddcb2): latches engine-ran flag 0xFD76.9 for hot-soak detection	high
+func	0d419e	fuel_hotsoak_afterstart_end	Segment (0d3ca2): clears hot-soak active flag 0xFDF8.4 on rising edge of afterstart-done 0xFD74.12 (tracked in 0xFD76.5)	high
+func	0d41ae	fuel_hotsoak_crank_fac	Event-3 crank hook (0d3cd2): looks up hot-soak crank fuel multiplier 0xE31B (0xF80A0), 0xE31C (0xF7FF6) & IAT x ECT base 0xD2AC (0xF6088) when 0xFDF8.4 active	high
+func	0d4228	fuel_hotsoak_detect_100ms	100 ms (0d3c8a) hot-soak / vapor-lock detector: monitors KL15-off heat-soak timer 0xD2AE (0xF1ED6) and ECT/IAT rise above stop values 0xC284/0xC285 -> sets 0xFDF8.4	high
+func	0d4308	fuel_hotsoak_decay_seg	Segment (0d3ca2): decays hot-soak enrichment 0xD2AC by rev-count 0xC92C map 0xF6082 -> 0xD2AA when 0xFDF8.4 active	high
+func	0d4342	fuel_eoi_boot_init	Boot init (0dd90c): clears EOI flag 0xFD76.10 and zeroes crank EOI tooth offset 0xF556	high
+func	0d4366	fuel_eoi_angle_calc	10 ms/segment (0d3c3a/0d3ca2) End-Of-Injection (EOI) crank-angle calculator: base RPM x ti map 0xFC824 compensated by intake/exhaust VVT cam phases 0xCB92/0xCCA8 (map 0xFC86A) & cold rev corr 0xFC864, converts 0..100 -> 0..60 crank teeth	high
+func	0d457a	fuel_crank_eoi_calc	Event-3 crank hook (0d3cd2): computes cranking EOI target 0xD2B5 (map 0xFC8AA vs crank ti & RPM) -> crank tooth 0xF555 and offset 0xF556	high
+func	0d4692	fuel_ti_subseg_latch	30 degCA sub-segment (task 0x19 0d278c): latches main injection pulsewidth 0xD2A6 -> 0xD2B6	high
+func	0d469c	fuel_crank_prime_set	Crank-start hook (0ddd88): sets crank-prime multiplier flag 0xFD76.13	high
+func	0d46a0	fuel_crank_prime_clr	Crank-to-run hook (0dde06): clears crank-prime multiplier flag 0xFD76.13	high
+func	0d46a4	fuel_crank_ti_calc	Event-3 crank hook (0d3cd2) cranking fuel pulsewidth: 12-pt u16 map 93922 (0xFBB72 vs ECT) * prime 0xF1C09 * soak 0xE2EF * baro 0xE315 * hotsoak 0xE31B * flow 0xF19DA -> 0xD2B8 & T1 ticks 0xF8D8	high
+func	0d4740	fuel_bank_mask_boot_init	Boot init (0dd90c): initializes cylinder bank injector masks 0xF54F/0xF550 and bit indices 0xF551/0xF552 from 0xF1935/0xF1936, plus timing offsets 0xF54D/0xF54E	high
+func	0d47f2	fuel_cyl_trim_boot_init	Boot init (0dd90c): sets all 4 per-cylinder fuel trim multipliers 0xF8E0..0xF8E6 = 0x1000 (1.0x)	high
+func	0d480c	fuel_cyl_trim_100ms	100 ms (0d3c8a) per-cylinder fuel trim multiplier calc: applies diag/cal trim (0xF1FF4..0xF1FFC) and L2 reaction trims 0xCAE2..0xCAE8 (when v_mon_reaction_flags.4) -> 0xF8E0..0xF8E6	high
+func	0d4998	fuel_warmup_boot_init	Boot init (0dd90c): sets warmup fuel enrichment factor 0xD2C8 = 0x4000 (1.0x)	high
+func	0d49a2	fuel_warmup_stall_clr	Engine-stall hook (0ddcb2): clears warmup active/done flags 0xFD76.15 & 0xFD78.0 and resets 0xD2C8 = 0x4000	high
+func	0d49b0	fuel_warmup_run_start	Crank-to-run hook (0dde06): enables warmup enrichment 0xFD76.15 if not done (0xFD78.0) and calls 0d49bc	high
+func	0d49bc	fuel_warmup_ect_1s	1 s (0d3c98) & run-start (0d49b0): looks up warmup ECT factor 0xE31F from 12x8 ECT x start-ECT map 9392a (0xF8000) when 0xFD76.15 active	high
+func	0d49d6	fuel_warmup_seg_calc	Segment (0d3ca2): multiplies warmup ECT factor 0xE31F by 8x8 RPM x load map 93936 (0xF8060) + 0x4000 -> 0xD2C8; finishes (sets 0xFD78.0) when 0xD2C8 == 0x4000	high
+func	0d4a14	sens_iat_circuit_diag	100 ms (0d2992) & init (0d3512/0d35f4) IAT sensor circuit diag: checks mux ADC v_adc_mux against 0xF2006 (open) / 0xF200C (short), reports OBD fault 0x34, sets 0xFD78.1 & status 0xE321	high
+func	0d4ad0	sens_iat_circuit_inhibit	Helper (0d4a14): copies v_mon_flags_fd18.14 -> IAT circuit diag inhibit 0xFD78.2	high
+func	0d4ad6	fuel_cyl_wallfilm_to_ticks	Helper (0d4bd0/0d4d00): scales per-cyl wall-film fuel mass 0xD2CA[cyl] by rail corr 0xF6DE & flow 0xF19DA and *0.75 -> signed T1 delta ticks 0xF8EA[cyl]	high
+func	0d4bbe	fuel_wallfilm_boot_init	Boot init (0dd90c): wrapper calling fuel_wallfilm_reset_all (0d4d00)	high
+func	0d4bc4	fuel_wallfilm_stall_init	Engine-stall hook (0ddcb2): wrapper calling fuel_wallfilm_reset_all (0d4d00)	high
+func	0d4bca	fuel_wallfilm_crank_init	Run-to-crank hook (0dddec): wrapper calling fuel_wallfilm_reset_all (0d4d00)	high
+func	0d4bd0	fuel_cyl_wallfilm_seg	Segment (task 0x0B 0d2776) per-cylinder fuel-cut wall-wetting compensation (cyl 0..3): tracks fuel-cut mask 0xF54A, decays/recharges per-cyl puddle 0xD2D2[cyl] & extra mass 0xD2CA[cyl] (map 93942), calls 0d4ad6	high
+func	0d4d00	fuel_wallfilm_reset_all	Helper (0d4bbe/c4/ca): zeroes per-cyl wall-film arrays 0xD2CA[0..3] & 0xD2D2[0..3], updates 0xF8EA[0..3] via 0d4ad6, syncs 0xE322 = 0xF54A	high
+func	0d4d2e	cam_oil_temp_init	VVT init (0bcfd2): looks up VVT oil/solenoid temp 0xE326 from 10x10 oil-temp 0xE2D4 x ECT 0xE30E map 9394a (0xFDA82) (S75 cam_sol_temp_init 0ab43a)	high
+func	0d4d44	cam_oil_temp_1s	1 s VVT Q3 task (0bd132): updates 0xE326 (map 9394a), classifies into 16-bin axis 0xF5678 -> 0xE327, sets 0xFD78.3 on bin change	high
+func	0d4d80	cool_oil_temp_boot_init	Boot init (0dd90c): converts ECT 0xE30E (0.75 C - 48) -> oil temp 1 C - 40 in 0xE328/0xE329 & PT1 states 0xD2DA..0xD2DE, zeroes integrators 0xD2E2..0xD2F4	high
+func	0d4dde	cool_oil_temp_model_1s	1 s (task 0x33 0d2a58) engine oil temperature thermal model: 16-sample ECT delay ring 0xE32B..0xE33B, steady-state & heat-transfer maps 93956..93996 -> modelled oil temp 0xE328/0xE329	high
+func	0d5076	thr_adapt_boot_init	Boot init (0dd90c): samples initial TPS1/TPS2 ADC 0xD4EE/0xD4EA -> 0xD2F6/0xD2F8; if NVM unadapted (0xFD78.14 or 0xFDF8.5), loads default closed (0xF211C/E) & limp-home (0xF2130/2) stops into 0xE780..0xE78A	high
+func	0d5128	thr_adapt_cold_nvm_init	Cold-reset NVM default hook (0ddec8): loads default TPS1/TPS2 closed & limp-home stops (0xF211C/E, 0xF2130/2) into 0xE780..0xE78A, runs 0d5f4a	high
+func	0d5164	thr_adapt_warm_nvm_init	Warm-reset NVM init (0dde54): writes default lower stops 0xF211C/E to 0xE780/2, seeds limp-home 0xE4C8/A = 0xF2130/2, runs 0d5f4a	high
+func	0d5198	thr_adapt_warmram_ok	Warm-RAM valid hook (0ddf12): marks ETC NVM adaptation valid (sets 0xFD7A.12, clears 0xFD78.14 & 0xFD7A.13)	high
+func	0d51a0	thr_adapt_wakeup_init	KL15-on init (0ddb62): clears post-off timer 0xF406 & flags 0xFD78.11/0xFD7A.11, sets ETC learn state 0xD300 = 2	high
+func	0d51b4	thr_adapt_kl15_off	KL15-off hook (0ddc80): starts post-KL15-off ETC stop-learn countdown 0xF406 = 0xF1E63 (5 s BBC, 1 s BGA) or enables throttle PWM (io_thr_pwm_init) if running/adapting	high
+func	0d51de	thr_adapt_stall_hook	Engine-stall hook (0ddcb2): stops throttle PWM (io_thr_pwm_stop) if powerdown pending & not adapting, loads 0xF406 = 0xF1E63	high
+func	0d51fc	thr_adapt_postoff_1s	1 s (task 0x42 0d2aac): decrements post-KL15-off ETC stop-learn wait counter 0xF406; sets 0xFD7A.11 at 0	high
+func	0d5212	thr_adapt_sm_5ms	5 ms (task 0x1D 0d27b4) ETC adaptation, mechanical lower-stop & return-spring/limp-home learning state machine (0xD300): manages NVM stops 0xE780..0xE78C, reports fault 0x27, invokes dual-TPS diag 0d644c	high
+func	0d5dee	thr_tps_grad_10ms	10 ms (task 0x0E 0d27fa) throttle position 4-sample ring buffer (0xF3FB..0xF401) & 40 ms delta/sign calculator (0xE33C, 0xFD78.10); triggers 0ab47e every 4 passes	high
+func	0d5e50	thr_adapt_diag_reset	Diagnostic KWP ETC adaptation reset (called by 09b054): sets 0xFDF8.5 and resets NVM stops 0xE780..0xE78A to cal defaults 0xF211C/E & 0xF2130/2	high
+func	0d5e9c	thr_adapt_finish_cleanup	Helper (0d5212): commits limp-home opening 0xF6F2 -> 0xE78C, releases NVM lock via nvm_lock_dispatch(1), stops throttle PWM if KL15 off	high
+func	0d5ecc	thr_adapt_rollback	Helper (0d5212): restores saved stops 0xE4CC..0xE4D2 -> NVM 0xE784..0xE78A and applies lower-stop margin 0xF2128 -> 0xE780/2 when 0xFD7C.1 set	high
+func	0d5f4a	thr_limphome_angle_calc	Helper (0d5128/0d5164/0d5212): scales limp-home rest span (0xE4C8-0xE780, 0xE782-0xE4CA) by 0xF2060>>9 (clamp 0xF2058, fallback 0xF204C) -> NVM 0xE78C; updated in 7M51BGA	high
+func	0d6076	thr_stop_settle_init	Helper (0d5212): arms TPS1/TPS2 stop-settle tolerance window (param +/- 0xF212E), settle passes 0xF1E50, timeout 0xF1E9D	high
+func	0d60f0	thr_stop_settle_check	Helper (0d5212): 5 ms TPS1/TPS2 window settle check; sets 0xFD7A.14 when both sensors settled, or fault bits 0xFD78.7/.8 on timeout (returns busy in PSW.C)	high
+func	0d619a	thr_limphome_learn_init	Helper (0d5212): backs up NVM stops to 0xE4CC..0xE4D2, resets stops to defaults, arms limp-home stability window +/- 0xF2126	high
+func	0d6290	thr_limphome_learn_step	Helper (0d5212): 5 ms limp-home rest min/max tracker (0xD302..0xD308) verifying TPS1/TPS2 stability within band 0xF2120	high
+func	0d636e	thr_tps_diag_boot_init	Boot init (0dd90c): initializes TPS1/TPS2 min trackers 0xF6F4/0xF6F6 = 0x3FF and seeds 8-bit normalized TPS bytes 0xF409..0xF40C	high
+func	0d63ae	thr_tps_nvm_cold_reset	Cold-reset hook (0ddee4): zeroes triple-protected TPS fault counter 0xE7C6..0xE7C8 via 09aab2 and clears 0xFD7C.4..7	high
+func	0d63cc	thr_tps_diag_wakeup_init	KL15-on init (0ddb62): resets TPS fault counter 0xE7C6..0xE7C8, clears TPS diag flags 0xFD7C.4..15 & 0xFD7E.0..2, resets min/max trackers 0xF6F4..0xF6FC	high
+func	0d644c	thr_tps_diag_and_area_5ms	5 ms (0d5212) dual-TPS circuit/cross-plausibility/airflow-model diagnostic & normalization: checks TPS1/TPS2 bounds (0xF2114..0xF211A, BGA-updated), 16x16 angle-to-air map 0xFAB2A -> 0xF6FE vs MAF 0xD046, reports OBD faults 0x36..0x3D	high
+func	0d7156	thr_tps_warmram_verify	Warm-RAM check hook (0cdb20): verifies triple-protected TPS counter 0xE7C6..0xE7C8 via 09acbc	high
+func	0d7168	tq_antijerk_ctrl_10ms	10 ms (task 0x14 0d2894) active driveline anti-jerk controller: Luenberger RPM observer (0xD316:0xD314, gear inv-inertia 0xF5846, obs-fb 0xF58D4), 2nd-order IIR filter (0xF1A38..0xF1A40), per-gear 8x8 gain maps 0xF8C8A..0xF8E8A/0xF1250 -> spark torque damp 0xD318 (S75 0d23ee/0d2758)	high
+func	0d7834	tq_antijerk_100ms_tmr_cb	100 ms soft-timer 3 (0xF80C) callback: sets anti-jerk timer elapsed flag 0xFD7E.13	high
+func	0d7838	tq_antijerk_boot_init	Boot init (0dd90c): seeds observer RPM 0xD316 = v_rpm (0xD198) and fractional part 0xD314 = 0	high
+func	0d7846	tq_alt_load_enable_10ms	10 ms (task 0x12 0d2860) Smart Charge alternator load torque enable: checks v_mon_flags_fd18.15, fault 0xFD1A.9, and v_rpm != 0 -> sets 0xE340 & 0xFD80.2..4	high
+func	0d7878	tq_alt_load_calc_10ms	10 ms (task 0x30 0d2940) Smart Charge alternator torque load lookup: selects 8x6 u16 RPM x field-duty map 93a3c/93a48/93a54 (0xF632E/8E/EE) by alt type 0xE38C + offset 0xE414 -> 0xD338 & negative drag 0xD336	high
+func	0d7912	tq_esp_gearbox_boot_init	Boot init (0dd90c): initializes ESP gearbox loss/ratio state, trans oil temp 0xF70C = start ECT, nominal ratio 0xD33A = 0xFFFF, torque ceilings 0xD33C/0xD33E = 0x7FFF	high
+func	0d7978	tq_esp_gearbox_10ms	10 ms (task 0x30 0d2940) manual gearbox ratio detector (IB5 windows 0xF1DB6..0xF1DC8 -> 0xE341/0xD33A; VSS fac 0xF1A18 differs Focus/Morgan/Caterham), 1 s trans oil temp model 0xF70C, gearbox drag 0xD340, & ABS/ESP wheel->engine torque ceiling 0xD33E	high
+func	0d8168	tq_esp_gear_debounce_clr	Helper (0d7978): clears manual gear ratio debounce counters 0xE342..0xE346 except active candidate gear param_1 (1..5; 0 clears all)	high
+func	0d81a6	tq_cat_heat_reserve_100ms	100 ms (task 0x27 0d29d4) catalyst-heating torque reserve: when 0xFD24.12 active, looks up 8x8 RPM x torque reserve (93aac part-load 0xFE0E6 / 93ac4 idle 0xFE166) * decay map 93ab8, ramps 0xD356/0xD358 by 0xF2080/0xF2082	high
+func	0d82e4	at_tc_tq_boot_init	Boot init (0dd90c): arms 10 ms soft-timer 16 (0xF7F2 = 2 -> 20 ms) for AT torque-converter task 0x21	high
+func	0d82ec	at_tc_tq_20ms_tmr_cb	10 ms soft-timer 16 (0xF7F2) callback: pushes task 0x21 (0d8324) to Q2 ring 0xF456 and reloads 0xF7F2 = 2 (20 ms)	high
+func	0d8324	at_tc_tq_loss_task	Task 0x21 (20 ms idle / 40 ms off-idle Q2) AT hydrodynamic torque-converter drag model (0xD35C, proportional to N^2 * K(speed_ratio), 5-state P/N<->D/R ramp SM 0xE349); forces 0xD35C = 0 on manual (0xFDF4.3 == 0)	high
+ram	0d24a	v_air_thr_flow_map	u16 20x20 throttle air-mass map output (0d14a8, read by 0c7c3e)	high
+ram	0e2ef	v_fuel_soak_fac	u8 engine soak restart fuel enrichment factor centered at 0x80=1.0x (0d14e2)	high
+ram	0d24c	v_eng_soak_time	u16 latched engine-off soak time in seconds (0d15f6, read by 0d14e2/0d32c2)	high
+ram	0c284	v_ect_at_stop	u8 warm-RAM ECT latched at engine stall (0d15e4, 0.75 C - 48)	high
+ram	0c285	v_iat_at_stop	u8 warm-RAM IAT latched at engine stall (0d15e4, 0.75 C - 48)	high
+ram	0e2f3	v_cru_state	u8 cruise control state machine (0=OFF, 1=STANDBY, 2=ACTIVE, 3=OVERRIDE; 0d1bf6)	high
+ram	0e2f6	v_cru_sw_cmd	u8 decoded cruise steering-wheel button (0=none,1=SET+,2=SET-,3=RES,5=OFF,6=ON; 0d2124)	high
+ram	0e492	v_cru_vss_target	u16 cruise target vehicle speed in 0.01 km/h/LSB (3800..20000; 0d162e)	high
+ram	0e4a2	v_cru_vss_filt	u16 PT1-filtered vehicle speed for cruise in 0.01 km/h/LSB (0d1bf6)	high
+ram	0e4a8	v_cru_tq_out	u16 cruise PI controller output demand (0d1e7e)	high
+ram	0d24e	v_cru_tq_ceiling	u16 cruise available torque headroom ceiling (0d230c, read by 0d1e7e)	high
+ram	0e2ff	v_starter_state	u8 starter relay crank-inhibitor SM (0=READY, 1=CRANKING, 2=RUNNING, 3=LOCKOUT; 0d2458)	high
+ram	0d256	v_starter_exit_rpm	u16 starter crank-exit RPM threshold from 0xFBCB2 (1200..700 rpm; 0d23f6)	high
+ram	0d258	v_starter_hold_cnt	u16 starter crank-exit hold delay target (10 ms/LSB, 0xF73FE; 0d23f6)	high
+ram	0e303	v_ect_diag_st	u8 ECT circuit fault nibble (0=OK, 1=open/high, 2=short/low; 0d2b24)	high
+ram	0e304	v_ect_plaus_st	u8 ECT plausibility / thermostat fault nibble (0d2be0)	high
+ram	0d266	v_exh_manif_temp	u16 modelled exhaust manifold temperature (0d2cee)	high
+ram	0d260	v_cat_temp_model	u16 modelled catalyst brick temperature (0d2cee)	high
+ram	0d274	v_cat_cum_air	u16 cumulative air mass since start for exhaust/cat light-off (0d2cee)	high
+ram	0c36e	v_cat_temp_at_stop	u16 warm-RAM catalyst temperature latched at stall for soak cooldown (0d3386)	high
+ram	0e30e	v_ect	u8 validated engine coolant temperature (0.75 C - 48; 0d373e/0d3512)	high
+ram	0e310	v_ect_at_start	u8 ECT latched at crank start (0.75 C - 48; 0d3680)	high
+ram	0e311	v_iat	u8 validated intake air temperature (0.75 C - 48; 0d37a6)	high
+ram	0e313	v_iat_at_start	u8 IAT latched at start/standstill (0.75 C - 48; 0d37a6)	high
+ram	0e314	v_ect_model_state	u8 substitute ECT thermal model state (0=off,2=run,3..5=idle,6..7=overrun,8=warm; 0d37de)	high
+ram	0e7c4	v_ect_model_nvm	u8 complement-paired (with 0xE7C5) substitute modelled ECT (0d33e6)	high
+ram	0d2a6	v_fuel_ti_final	u16 final main injection pulsewidth in 4 us/LSB before tick scale (0d40ec, read by 0d399c)	high
+ram	0f6da	v_fuel_inj_deadtime	u16 injector voltage dead-time in 4 us/LSB (0d3ce2)	high
+ram	0d2b8	v_fuel_crank_ti	u16 cranking injection pulsewidth in 4 us/LSB (0d46a4)	high
+ram	0d2c8	v_fuel_warmup_fac	u16 warmup fuel enrichment factor (0x4000=1.0x; 0d49d6)	high
+ram	0e321	v_iat_diag_st	u8 IAT circuit fault nibble (0=OK, 1=open/high, 2=short/low; 0d4a14)	high
+ram	0e326	v_cam_oil_temp	u8 VVT cam solenoid / oil temperature estimate (0d4d2e/0d4d44)	high
+ram	0e328	v_oil_temp_model	u8 modelled engine oil temperature (1.0 C - 40; 0d4d80/0d4dde)	high
+ram	0d2f6	v_tps1_adc	u16 raw 10-bit ADC of TPS1 primary rising track (0xD4EE&0x3FF; 0d5076/0d644c)	high
+ram	0d2f8	v_tps2_adc	u16 raw 10-bit ADC of TPS2 secondary falling track (0xD4EA&0x3FF; 0d5076/0d644c)	high
+ram	0e780	v_thr_nvm_stop1_lo	u16 NVM adapted TPS1 closed mechanical stop ADC (default 0xF211C: 69 BBC / 42 BGA)	high
+ram	0e782	v_thr_nvm_stop2_lo	u16 NVM adapted TPS2 closed mechanical stop ADC (default 0xF211E: 946 BBC / 1010 BGA)	high
+ram	0e788	v_thr_nvm_lh1	u16 NVM adapted TPS1 limp-home rest ADC (default 0xF2130: 188 BBC / 167 BGA)	high
+ram	0e78a	v_thr_nvm_lh2	u16 NVM adapted TPS2 limp-home rest ADC (default 0xF2132: 827 BBC / 856 BGA)	high
+ram	0e78c	v_thr_nvm_lh_ang	u16 NVM adapted throttle limp-home opening angle (0d5f4a)	high
+ram	0d300	v_thr_adapt_state	u16 5 ms ETC adaptation & stop-learn state machine (0d5212)	high
+ram	0f6fe	v_thr_model_air	u16 predicted air charge from TPS angle via 16x16 map 0xFAB2A for TPS plausibility (0d644c)	high
+ram	0d318	v_tq_antijerk_out	s16 active driveline anti-jerk damping torque output (0d7168)	high
+ram	0d316	v_tq_antijerk_rpm_obs	u16 Luenberger observer modelled engine RPM integer part (0d7168)	high
+ram	0d338	v_tq_alt_load_pos	u16 Smart Charge alternator positive load torque (1/32 Nm; 0d7878)	high
+ram	0d336	v_tq_alt_load_neg	s16 Smart Charge alternator negative drag torque = -0xD338 (1/32 Nm; 0d7878)	high
+ram	0d33a	v_gbox_ratio_nom	u16 nominal detected IB5 gearbox ratio x100 (357/203/141/110/86; 0d7978)	high
+ram	0e341	v_gbox_gear_esp	u8 detected manual gear 0..5 inside ESP gearbox monitor (0d7978)	high
+ram	0d33e	v_tq_esp_lim_eng	s16 ABS/ESP wheel-torque request converted to engine indicated torque ceiling (0d7978)	high
+ram	0d340	v_tq_gbox_loss	s16 gearbox / AT torque-converter negative drag torque (0d7978)	high
+ram	0f70c	v_gbox_oil_temp	u16 modelled manual gearbox oil temperature (0d7978)	high
+ram	0d358	v_tq_cat_heat_res	s16 ramped catalyst-heating spark-retard torque reserve (0d81a6)	high
+ram	0d35c	v_at_tc_tq_loss	s16 AT hydrodynamic torque-converter drag torque (0 on MT; 0d8324)	high
+map	936f2	m_air_thr_flow_20x20	20x20 u16 throttle air-mass map desc (data 0xF6568, RPM 0xF51E0 x area 0xF56E6; 0d14a8; updated in 7M51BGA)	high
+cal	f6568	m_air_thr_flow_20x20_data	20x20 u16 (800 B) throttle air-mass table (0d14a8; differs in 7M51BGA for MY08.25 throttle body)	high
+cal	f56e6	c_air_thr_flow_y_axis	20 u16 throttle flow map y-axis (0d14a8; differs in 7M51BGA)	high
+cal	f21ec	c_cru_vss_min	u16 cruise minimum active speed = 3800 (38.00 km/h; 0d1bf6)	high
+cal	f21e4	c_cru_vss_max	u16 cruise maximum active speed = 20160 (201.60 km/h; 0d1bf6)	high
+cal	f2204	c_cru_set_vss_min	u16 cruise minimum set speed = 3800 (38.00 km/h; 0d1bf6)	high
+cal	f2202	c_cru_set_vss_max	u16 cruise maximum set speed = 20000 (200.00 km/h; 0d1bf6)	high
+cal	f22d3	c_cru_ovr_err_en	u8 cruise speed-overrun fault enable (0 BBC/MOR/BGA, 1 CAT; 0d1bf6)	high
+cal	f22d4	c_cru_und_err_en	u8 cruise speed-underrun fault enable (1 BBC/MOR/BGA, 0 CAT; 0d1bf6)	high
+cal	f73fe	m_starter_hold_delay_data	10 u16 starter crank-exit hold delay vs ECT (10 ms/LSB: 200..10 BBC, 200..100 CAT; 0d23b0/0d23f6)	high
+cal	f7412	m_starter_max_time_data	10 u8 starter max crank time vs ECT (all 30 s; 0d23b0/0d23f6)	high
+cal	fbcb2	m_starter_exit_rpm_data	10 u16 starter crank-exit RPM vs ECT (1200/846/700..700 rpm; 0d23f6)	high
+cal	f1dd6	c_starter_fb_adc_max	u16 starter relay feedback ADC fault threshold = 246 (fault 0x31; 0d2662)	high
+map	93776	m_cat_egt_base	8x8 u16 steady-state base EGT map desc (data 0xFD81E, RPM/32 x load; 0d31e8)	high
+map	937ce	m_cat_lightoff_air	8x6 u16 catalyst light-off cumulative air mass desc (data 0xF9E84, start ECT x IAT; 0d2cee; lower in CAT)	high
+cal	f9e84	m_cat_lightoff_air_data	8x6 u16 catalyst light-off cumulative air mass (BBC 11577..2592 vs CAT 7200..1800; 0d2cee)	high
+map	93896	m_sens_ect_ntc	32 u16 ECT NTC ADC-to-temp linearization desc (data 0xFD746, axis 0xF4A30: 141.7 to -39.4 C; 0d373e)	high
+cal	fd746	m_sens_ect_ntc_data	32 u16 ECT NTC temperature table (val/256*0.75-48 C; 0d373e)	high
+map	9389e	m_sens_iat_ntc	16 u8 IAT NTC ADC-to-temp linearization desc (data 0xFDA32, axis 0xF4C14: 142.5 to -48.0 C; 0d37a6)	high
+cal	fda32	m_sens_iat_ntc_data	16 u8 IAT NTC temperature table (0.75 C - 48; 0d37a6)	high
+cal	f1c8b	c_fuel_cut_rpm_stg1	u8 staged cylinder fuel-cut stage-1 RPM/32 = 156 (4992 rpm; 0d3a4a)	high
+cal	f1c8d	c_fuel_cut_rpm_stg2	u8 staged cylinder fuel-cut stage-2 RPM/32 = 181 (5792 rpm; 0d3a4a)	high
+cal	fd9d2	m_fuel_inj_deadtime_data	8x6 u16 injector dead-time map (Vbat 0xF4E2E x Pdiff 0xF4244; 247=0.988 ms @ 14 V; 0d3ce2)	high
+cal	f19da	c_fuel_inj_flow_fac	u16 injector flow-rate scaling constant = 39934 (0d40ec/0d46a4/0d4ad6)	high
+cal	f2000	c_fuel_inj_ti_min	u16 minimum injection pulsewidth = 125 (0.500 ms @ 4 us/LSB; 0d40ec)	high
+map	93922	m_fuel_crank_ti	12 u16 cranking fuel pulsewidth vs ECT desc (data 0xFBB72; 0d46a4)	high
+cal	fbb72	m_fuel_crank_ti_data	12 u16 cranking fuel pulsewidth table (20430 @ -20 C .. 2051 @ 60..105 C; 0d46a4)	high
+map	9394a	m_cam_oil_temp	10x10 u8 VVT oil/solenoid temp lookup desc (data 0xFDA82; 0d4d2e/0d4d44)	high
+cal	f211c	c_thr_stop1_lo_def	u16 default TPS1 closed stop ADC (69 BBC/MOR/CAT, 42 BGA MY08.25 throttle; 0d5076..0d619a)	high
+cal	f211e	c_thr_stop2_lo_def	u16 default TPS2 closed stop ADC (946 BBC/MOR/CAT, 1010 BGA MY08.25 throttle; 0d5076..0d619a)	high
+cal	f2130	c_thr_lh1_def	u16 default TPS1 limp-home rest ADC (188 BBC/MOR/CAT, 167 BGA; 0d5076..0d619a)	high
+cal	f2132	c_thr_lh2_def	u16 default TPS2 limp-home rest ADC (827 BBC/MOR/CAT, 856 BGA; 0d5076..0d619a)	high
+cal	f1e63	c_thr_postoff_delay_s	u8 post-KL15-off ETC stop-learn delay in seconds (5 BBC/MOR/CAT, 1 BGA; 0d51b4/0d51de)	high
+cal	f204c	c_thr_lh_ang_fallback	u16 ETC limp-home opening angle fallback (3839 BBC, 3565 BGA; 0d5212/0d5f4a)	high
+cal	f2058	c_thr_lh_ang_max	u16 ETC limp-home opening angle clamp max (54293 BBC, 49357 BGA; 0d5212/0d5f4a)	high
+cal	f2060	c_thr_adc_to_ang_scale	u16 ETC ADC-to-angle scale factor (31150 BBC, 28792 BGA; 0d5212/0d5f4a)	high
+cal	fab2a	m_thr_ang_to_air_16x16_data	16x16 u16 throttle angle to air-charge plausibility map (RPM/32 0xF4605 x angle 0xF4D04; 0d644c)	high
+cal	f1a38	c_antijerk_iir_b0	s16 active anti-jerk 2nd-order IIR coeff b0 = 671 / 16384 (0d7168)	high
+cal	f1a3a	c_antijerk_iir_b1	s16 active anti-jerk 2nd-order IIR coeff b1 = 2621 / 16384 (0d7168)	high
+cal	f1a3c	c_antijerk_iir_b2	s16 active anti-jerk 2nd-order IIR coeff b2 = 636 / 16384 (0d7168)	high
+cal	f1a3e	c_antijerk_iir_a1	s16 active anti-jerk 2nd-order IIR coeff a1 = -30966 / 16384 (0d7168)	high
+cal	f1a40	c_antijerk_iir_a2	s16 active anti-jerk 2nd-order IIR coeff a2 = 14695 / 16384 (0d7168)	high
+cal	f1d1e	c_antijerk_rpm_max	u16 active anti-jerk upper RPM enable = 7000 rpm (0d7168)	high
+cal	f1d20	c_antijerk_rpm_min	u16 active anti-jerk lower RPM enable = 700 rpm (0d7168)	high
+cal	f5846	m_antijerk_inv_inertia_mt	8 u16 manual inverse-inertia by gear 0..7 (34734,7602,2677,1311,786,393,393,0; 0d7168)	high
+map	939d6	m_antijerk_obs_fb_mt	8 u16 manual observer feedback gain by gear 0..7 desc (data 0xF58D4: 164..1638; 0d7168)	high
+cal	f8d0a	m_antijerk_gain_mt_g1	8x8 u16 manual active anti-jerk gain map gear 1 (flat 5449; 0d7168)	high
+cal	f1250	m_antijerk_gain_mt_g5	8x8 u16 manual active anti-jerk gain map gear 5+ (flat 3583; 0d7168)	high
+map	93a3c	m_tq_alt_load_0	8x6 u16 Smart Charge alternator load torque map 0 desc (data 0xF632E, RPM x duty; 0d7878)	high
+cal	f1a18	c_gbox_vss_rev_fac_alt	u16 fallback VSS tyre-rev factor (25800 Focus BBC/BGA, 44500 Morgan, 47300 Caterham; 0d7978)	high
+cal	f1db6	c_gbox_ratio_g1_hi	u16 IB5 gear-1 ratio upper bound x100 = 458 (0d7978; unchanged in MOR/CAT)	high
+cal	f1dc0	c_gbox_ratio_g1_lo	u16 IB5 gear-1 ratio lower bound x100 = 320 (0d7978; unchanged in MOR/CAT)	high
+cal	f20e8	c_gbox_ratio_g1_nom	u16 IB5 gear-1 nominal ratio x100 = 357 (g1..g5 = 357/203/141/110/86; 0d7978)	high
+map	93aac	m_tq_cat_heat_res_pl	8x8 u16 catalyst-heating torque reserve part-load desc (data 0xFE0E6, RPM x tq; 0d81a6)	high
+map	93ac4	m_tq_cat_heat_res_idle	8x8 u16 catalyst-heating torque reserve idle desc (data 0xFE166, RPM x tq; 0d81a6)	high

@@ -1,8 +1,9 @@
-// FUN_0bddf2 @ 0bddf2  (88 bytes)
+// obd_m06_rdy_o2_b1s1_res @ 0bddf2  (88 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Mode $06 readiness check (MID $01 TID $92/$93 O2 B1S1 response): tests 0xF68A bit 5 & [0x927C2]
+    */
 
-undefined2 FUN_0bddf2(void)
+undefined2 obd_m06_rdy_o2_b1s1_res(void)
 
 {
   ushort uVar1;
@@ -10,12 +11,12 @@ undefined2 FUN_0bddf2(void)
   char cVar3;
   undefined2 uVar4;
   
-  cVar3 = FUN_0afa92();
+  cVar3 = obd_readiness_compute();
   if (cVar3 == '\x01') {
     uVar4 = 3;
   }
   else {
-    uVar1 = DAT_00f68a;
+    uVar1 = v_obd_rdy_hi;
     if ((uVar1 & 0x20) == 0x20) {
       uVar4 = PSW;
       uVar1 = PSW;

@@ -1,29 +1,32 @@
-// FUN_0c1e28 @ 0c1e28  (74 bytes)
+// knk_retard_step_lookup @ 0c1e28  (74 bytes)
 
-void FUN_0c1e28(void)
+/* Looks up knock fast-retard step 0xE211 (0.375 degCA/LSB) from 16x12 maps 0x71F8 (0xF99B0, load
+   18..68) or 0x7204 (0xF9A70, load >=69), else 0xF1A8A (0) */
+
+void knk_retard_step_lookup(void)
 
 {
   undefined2 uVar1;
   byte bVar2;
   undefined1 uVar3;
   
-  bVar2 = DAT_00e254;
-  if (bVar2 < DAT_001ad6) {
-    DAT_00e211 = DAT_001a8a;
+  bVar2 = v_air_load_u8;
+  if (bVar2 < c_knk_step_lo_load_cut) {
+    v_knk_ret_step = c_knk_ret_step_default;
     return;
   }
-  bVar2 = DAT_00e254;
-  if (DAT_001ad7 <= bVar2) {
-    uVar3 = DAT_00e2c0;
-    uVar1 = DAT_00cdfc;
-    uVar3 = FUN_097a54(0x7204,uVar3,uVar1);
-    DAT_00e211 = uVar3;
+  bVar2 = v_air_load_u8;
+  if (c_knk_step_hi_load_cut <= bVar2) {
+    uVar3 = v_rpm_u8;
+    uVar1 = v_knk_excess_ratio;
+    uVar3 = lib_map2d_u8_x8y16(0x7204,uVar3,uVar1);
+    v_knk_ret_step = uVar3;
     return;
   }
-  uVar3 = DAT_00e2c0;
-  uVar1 = DAT_00cdfc;
-  uVar3 = FUN_097a54(0x71f8,uVar3,uVar1);
-  DAT_00e211 = uVar3;
+  uVar3 = v_rpm_u8;
+  uVar1 = v_knk_excess_ratio;
+  uVar3 = lib_map2d_u8_x8y16(0x71f8,uVar3,uVar1);
+  v_knk_ret_step = uVar3;
   return;
 }
 

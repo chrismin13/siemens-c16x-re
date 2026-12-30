@@ -1,6 +1,9 @@
-// FUN_09d1ee @ 09d1ee  (68 bytes)
+// ac_clutch_output_set @ 09d1ee  (68 bytes)
 
-void FUN_09d1ee(void)
+/* Drives A/C compressor clutch relay on v_odrvA_out.10 (0x400) & 0xFD9C.5 from 0xFD16.13 (or diag
+   override 0xCA86.7 -> 0xCAB8), mirrors engaged state into 0xFD14.15 */
+
+void ac_clutch_output_set(void)
 
 {
   ushort uVar1;
@@ -8,28 +11,28 @@ void FUN_09d1ee(void)
   
   uVar1 = DAT_00ca86;
   if ((uVar1 & 0x80) == 0) {
-    uVar1 = DAT_00fd16;
+    uVar1 = v_ac_ctrl_flags;
     if ((uVar1 & 0x2000) != 0) {
       uVar1 = DAT_00fd9c;
       DAT_00fd9c = uVar1 | 0x20;
       uVar1 = DAT_00fd9c;
       if ((uVar1 & 0x10) == 0) {
-        uVar1 = DAT_00fdc4;
-        DAT_00fdc4 = uVar1 | 0x400;
+        uVar1 = v_odrvA_out;
+        v_odrvA_out = uVar1 | 0x400;
       }
-      uVar1 = DAT_00fd14;
-      DAT_00fd14 = uVar1 | 0x8000;
+      uVar1 = v_tq_revlim_ac_flags;
+      v_tq_revlim_ac_flags = uVar1 | 0x8000;
       return;
     }
     uVar1 = DAT_00fd9c;
     DAT_00fd9c = uVar1 & 0xffdf;
     uVar1 = DAT_00fd9c;
     if ((uVar1 & 0x10) == 0) {
-      uVar1 = DAT_00fdc4;
-      DAT_00fdc4 = uVar1 & 0xfbff;
+      uVar1 = v_odrvA_out;
+      v_odrvA_out = uVar1 & 0xfbff;
     }
-    uVar1 = DAT_00fd14;
-    DAT_00fd14 = uVar1 & 0x7fff;
+    uVar1 = v_tq_revlim_ac_flags;
+    v_tq_revlim_ac_flags = uVar1 & 0x7fff;
     return;
   }
   sVar2 = DAT_00cab8;
@@ -38,22 +41,22 @@ void FUN_09d1ee(void)
     DAT_00fd9c = uVar1 | 0x20;
     uVar1 = DAT_00fd9c;
     if ((uVar1 & 0x10) == 0) {
-      uVar1 = DAT_00fdc4;
-      DAT_00fdc4 = uVar1 | 0x400;
+      uVar1 = v_odrvA_out;
+      v_odrvA_out = uVar1 | 0x400;
     }
-    uVar1 = DAT_00fd14;
-    DAT_00fd14 = uVar1 | 0x8000;
+    uVar1 = v_tq_revlim_ac_flags;
+    v_tq_revlim_ac_flags = uVar1 | 0x8000;
     return;
   }
   uVar1 = DAT_00fd9c;
   DAT_00fd9c = uVar1 & 0xffdf;
   uVar1 = DAT_00fd9c;
   if ((uVar1 & 0x10) == 0) {
-    uVar1 = DAT_00fdc4;
-    DAT_00fdc4 = uVar1 & 0xfbff;
+    uVar1 = v_odrvA_out;
+    v_odrvA_out = uVar1 & 0xfbff;
   }
-  uVar1 = DAT_00fd14;
-  DAT_00fd14 = uVar1 & 0x7fff;
+  uVar1 = v_tq_revlim_ac_flags;
+  v_tq_revlim_ac_flags = uVar1 & 0x7fff;
   return;
 }
 

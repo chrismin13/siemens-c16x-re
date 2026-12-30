@@ -1,18 +1,22 @@
-// FUN_0b1604 @ 0b1604  (94 bytes)
+// obd_fault_pass_reset_cnt @ 0b1604  (94 bytes)
 
-void FUN_0b1604(short param_1)
+/* Same as 0b15ae plus clears fail_cnt (+3)=0 before calling 0b050c(id,0) [unused] */
+
+void obd_fault_pass_reset_cnt(short param_1)
 
 {
   ushort uVar1;
   ushort uVar2;
   
-  uVar1 = DAT_00fd38;
+  uVar1 = v_ign_flags_a;
   if ((uVar1 & 4) == 0) {
     uVar2 = param_1 * 10 + 0x631c;
-    uVar1 = *(ushort *)(uint3)*(ushort *)(uint3)uVar2;
-    *(undefined1 *)(uint3)(*(short *)(uint3)uVar2 + 3) = 0;
-    *(ushort *)(uint3)*(ushort *)(uint3)uVar2 = uVar1 & 0xfce0;
-    FUN_0b050c(param_1,0);
+    uVar1 = *(ushort *)((uint3)(*(ushort *)((uint3)(uVar2 & 0x3fff) + 0xf0000) & 0x3fff) + 0xf0000);
+    *(undefined1 *)((uint3)(*(short *)((uint3)(uVar2 & 0x3fff) + 0xf0000) + 3U & 0x3fff) + 0xf0000)
+         = 0;
+    *(ushort *)((uint3)(*(ushort *)((uint3)(uVar2 & 0x3fff) + 0xf0000) & 0x3fff) + 0xf0000) =
+         uVar1 & 0xfce0;
+    obd_fault_slot_dispatch(param_1,0);
   }
   uVar1 = PSW;
   PSW = uVar1 & 0xffbf;

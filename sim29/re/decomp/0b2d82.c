@@ -1,6 +1,9 @@
-// FUN_0b2d82 @ 0b2d82  (858 bytes)
+// ign_cyl_angle_final_lo @ 0b2d82  (858 bytes)
 
-void FUN_0b2d82(void)
+/* Normal-running per-cylinder final spark angle (0d275c & 0b30dc <3040 rpm): base 0xE171 + knock
+   0xE1FA..FD + trims, clamp [0xE15E, max(0xE164,0xE15E)] (homolog S75 0dc0f0) */
+
+void ign_cyl_angle_final_lo(void)
 
 {
   byte bVar1;
@@ -14,69 +17,69 @@ void FUN_0b2d82(void)
   byte bVar9;
   undefined1 uVar10;
   undefined2 uVar11;
-  short local_a;
+  ushort local_a;
   
-  uVar2 = DAT_00fd38;
+  uVar2 = v_ign_flags_a;
   if ((uVar2 & 0x1000) == 0) {
-    bVar5 = DAT_00e164;
-    bVar8 = DAT_00e15e;
-    bVar9 = DAT_00e15e;
+    bVar5 = v_ign_tq_angle_cap;
+    bVar8 = v_ign_min_angle;
+    bVar9 = v_ign_min_angle;
     if (bVar5 == bVar9 || bVar5 < bVar8) {
-      uVar10 = DAT_00e15e;
+      uVar10 = v_ign_min_angle;
     }
     else {
-      uVar10 = DAT_00e164;
+      uVar10 = v_ign_tq_angle_cap;
     }
     DAT_00e14d = uVar10;
-    if (DAT_00226a == '\0') {
-      cVar3 = FUN_0984c2((short)DAT_001a82,(short)DAT_001a81);
-      cVar4 = DAT_00e1fa;
-      cVar4 = FUN_0984c2((short)cVar4,(short)cVar3);
-      uVar10 = DAT_00e171;
-      uVar10 = FUN_098516(uVar10,(short)cVar4);
+    if (c_ign_fixed_angle_en == '\0') {
+      cVar3 = lib_add_sat_s8((short)c_ign_ofs_cyl1,(short)c_ign_ofs_all);
+      cVar4 = v_knk_final_ret;
+      cVar4 = lib_add_sat_s8((short)cVar4,(short)cVar3);
+      uVar10 = v_ign_base_sum;
+      uVar10 = lib_add_u8_s8_sat_u8(uVar10,(short)cVar4);
       DAT_00e155 = uVar10;
-      bVar5 = DAT_00e15e;
+      bVar5 = v_ign_min_angle;
       bVar8 = DAT_00e155;
       bVar9 = DAT_00e155;
       if (bVar5 == bVar9 || bVar5 < bVar8) {
         bVar8 = DAT_00e155;
       }
       else {
-        bVar8 = DAT_00e15e;
+        bVar8 = v_ign_min_angle;
       }
       if (cVar3 == '\0') {
         bVar9 = DAT_00e14d;
         if (bVar9 <= bVar8) {
           bVar8 = DAT_00e14d;
         }
-        DAT_00e149 = bVar8;
+        v_ign_angle_cyl_int = bVar8;
       }
       else {
         uVar10 = DAT_00e155;
-        DAT_00e149 = uVar10;
+        v_ign_angle_cyl_int = uVar10;
       }
-      bVar8 = DAT_00e149;
-      bVar9 = DAT_00e149;
-      DAT_00f52f = ~bVar9;
-      uVar10 = DAT_00e149;
-      bVar9 = FUN_098516(uVar10,(short)DAT_00f533);
-      uVar10 = FUN_099064(~bVar9,5);
-      uVar11 = FUN_098c20(uVar10,0x9999);
-      DAT_00f534 = FUN_0989c6(uVar11,0x90);
-      cVar3 = FUN_0984c2((short)DAT_001a83,(short)DAT_001a81);
+      bVar8 = v_ign_angle_cyl_int;
+      bVar9 = v_ign_angle_cyl_int;
+      v_ign_angle_comp = ~bVar9;
+      uVar10 = v_ign_angle_cyl_int;
+      bVar9 = lib_add_u8_s8_sat_u8(uVar10,(short)DAT_00f533);
+      uVar10 = lib_sub_sat_u8(~bVar9,5);
+      uVar11 = lib_mul_u16_shr16(uVar10,0x9999);
+      v_ign_angle_cyl = lib_min_u16(uVar11,0x90);
+      cVar3 = lib_add_sat_s8((short)DAT_0f1a83,(short)c_ign_ofs_all);
       cVar4 = DAT_00e1fb;
-      cVar4 = FUN_0984c2((short)cVar4,(short)cVar3);
-      uVar10 = DAT_00e171;
-      uVar10 = FUN_098516(uVar10,(short)cVar4);
+      cVar4 = lib_add_sat_s8((short)cVar4,(short)cVar3);
+      uVar10 = v_ign_base_sum;
+      uVar10 = lib_add_u8_s8_sat_u8(uVar10,(short)cVar4);
       DAT_00e156 = uVar10;
-      bVar6 = DAT_00e15e;
+      bVar6 = v_ign_min_angle;
       bVar9 = DAT_00e156;
       bVar5 = DAT_00e156;
       if (bVar6 == bVar5 || bVar6 < bVar9) {
         bVar9 = DAT_00e156;
       }
       else {
-        bVar9 = DAT_00e15e;
+        bVar9 = v_ign_min_angle;
       }
       if (cVar3 == '\0') {
         bVar5 = DAT_00e14d;
@@ -93,24 +96,24 @@ void FUN_0b2d82(void)
       bVar5 = DAT_00e14a;
       DAT_00f530 = ~bVar5;
       uVar10 = DAT_00e14a;
-      bVar5 = FUN_098516(uVar10,(short)DAT_00f533);
-      uVar10 = FUN_099064(~bVar5,5);
-      uVar11 = FUN_098c20(uVar10,0x9999);
-      DAT_00f535 = FUN_0989c6(uVar11,0x90);
-      cVar3 = FUN_0984c2((short)DAT_001a84,(short)DAT_001a81);
+      bVar5 = lib_add_u8_s8_sat_u8(uVar10,(short)DAT_00f533);
+      uVar10 = lib_sub_sat_u8(~bVar5,5);
+      uVar11 = lib_mul_u16_shr16(uVar10,0x9999);
+      DAT_00f535 = lib_min_u16(uVar11,0x90);
+      cVar3 = lib_add_sat_s8((short)DAT_0f1a84,(short)c_ign_ofs_all);
       cVar4 = DAT_00e1fc;
-      cVar4 = FUN_0984c2((short)cVar4,(short)cVar3);
-      uVar10 = DAT_00e171;
-      uVar10 = FUN_098516(uVar10,(short)cVar4);
+      cVar4 = lib_add_sat_s8((short)cVar4,(short)cVar3);
+      uVar10 = v_ign_base_sum;
+      uVar10 = lib_add_u8_s8_sat_u8(uVar10,(short)cVar4);
       DAT_00e157 = uVar10;
-      bVar7 = DAT_00e15e;
+      bVar7 = v_ign_min_angle;
       bVar5 = DAT_00e157;
       bVar6 = DAT_00e157;
       if (bVar7 == bVar6 || bVar7 < bVar5) {
         bVar5 = DAT_00e157;
       }
       else {
-        bVar5 = DAT_00e15e;
+        bVar5 = v_ign_min_angle;
       }
       if (cVar3 == '\0') {
         bVar6 = DAT_00e14d;
@@ -127,24 +130,24 @@ void FUN_0b2d82(void)
       bVar6 = DAT_00e14b;
       DAT_00f531 = ~bVar6;
       uVar10 = DAT_00e14b;
-      bVar6 = FUN_098516(uVar10,(short)DAT_00f533);
-      uVar10 = FUN_099064(~bVar6,5);
-      uVar11 = FUN_098c20(uVar10,0x9999);
-      DAT_00f536 = FUN_0989c6(uVar11,0x90);
-      cVar3 = FUN_0984c2((short)DAT_001a85,(short)DAT_001a81);
+      bVar6 = lib_add_u8_s8_sat_u8(uVar10,(short)DAT_00f533);
+      uVar10 = lib_sub_sat_u8(~bVar6,5);
+      uVar11 = lib_mul_u16_shr16(uVar10,0x9999);
+      DAT_00f536 = lib_min_u16(uVar11,0x90);
+      cVar3 = lib_add_sat_s8((short)DAT_0f1a85,(short)c_ign_ofs_all);
       cVar4 = DAT_00e1fd;
-      cVar4 = FUN_0984c2((short)cVar4,(short)cVar3);
-      uVar10 = DAT_00e171;
-      uVar10 = FUN_098516(uVar10,(short)cVar4);
+      cVar4 = lib_add_sat_s8((short)cVar4,(short)cVar3);
+      uVar10 = v_ign_base_sum;
+      uVar10 = lib_add_u8_s8_sat_u8(uVar10,(short)cVar4);
       DAT_00e158 = uVar10;
-      bVar1 = DAT_00e15e;
+      bVar1 = v_ign_min_angle;
       bVar6 = DAT_00e158;
       bVar7 = DAT_00e158;
       if (bVar1 == bVar7 || bVar1 < bVar6) {
         bVar6 = DAT_00e158;
       }
       else {
-        bVar6 = DAT_00e15e;
+        bVar6 = v_ign_min_angle;
       }
       if (cVar3 == '\0') {
         bVar7 = DAT_00e14d;
@@ -161,30 +164,30 @@ void FUN_0b2d82(void)
       bVar7 = DAT_00e14c;
       DAT_00f532 = ~bVar7;
       uVar10 = DAT_00e14c;
-      bVar7 = FUN_098516(uVar10,(short)DAT_00f533);
-      uVar10 = FUN_099064(~bVar7,5);
-      uVar11 = FUN_098c20(uVar10,0x9999);
-      DAT_00f537 = FUN_0989c6(uVar11,0x90);
-      DAT_00e147 = (char)((ushort)bVar8 + (ushort)bVar9 + (ushort)bVar5 + (ushort)bVar6 >> 2);
+      bVar7 = lib_add_u8_s8_sat_u8(uVar10,(short)DAT_00f533);
+      uVar10 = lib_sub_sat_u8(~bVar7,5);
+      uVar11 = lib_mul_u16_shr16(uVar10,0x9999);
+      DAT_00f537 = lib_min_u16(uVar11,0x90);
+      v_ign_angle_mean = (char)((ushort)bVar8 + (ushort)bVar9 + (ushort)bVar5 + (ushort)bVar6 >> 2);
     }
     else {
-      uVar11 = FUN_0984de(DAT_001a8e,0);
-      bVar8 = FUN_098fac(uVar11);
+      uVar11 = lib_add_u16_s16_sat_u16(c_ign_fixed_angle,0);
+      bVar8 = lib_u16_to_u8_sat(uVar11);
       DAT_00e14b = bVar8;
       DAT_00e14a = bVar8;
-      DAT_00e149 = bVar8;
+      v_ign_angle_cyl_int = bVar8;
       DAT_00e14c = bVar8;
-      DAT_00e147 = bVar8;
+      v_ign_angle_mean = bVar8;
       local_a = 0;
       do {
-        *(byte *)(uint3)(ushort)((short)&DAT_00f52f + local_a) = ~bVar8;
-        bVar9 = FUN_098516(bVar8,(short)DAT_00f533);
-        uVar10 = FUN_099064(~bVar9,5);
-        uVar11 = FUN_098c20(uVar10,0x9999);
-        uVar10 = FUN_0989c6(uVar11,0x90);
-        *(undefined1 *)(uint3)(ushort)((short)&DAT_00f534 + local_a) = uVar10;
+        (&v_ign_angle_comp)[local_a] = ~bVar8;
+        bVar9 = lib_add_u8_s8_sat_u8(bVar8,(short)DAT_00f533);
+        uVar10 = lib_sub_sat_u8(~bVar9,5);
+        uVar11 = lib_mul_u16_shr16(uVar10,0x9999);
+        uVar10 = lib_min_u16(uVar11,0x90);
+        (&v_ign_angle_cyl)[local_a] = uVar10;
         local_a = local_a + 1;
-      } while (local_a < 4);
+      } while ((short)local_a < 4);
     }
   }
   return;

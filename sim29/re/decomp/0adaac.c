@@ -1,31 +1,34 @@
-// FUN_0adaac @ 0adaac  (88 bytes)
+// diag_io_ctrl_boot_init @ 0adaac  (88 bytes)
 
-void FUN_0adaac(void)
+/* Boot init: clears actuator control/test flags (0xFD32.12/13, 0xFD34.6..8) and resets all 0x92030
+   channel override words & active bits */
+
+void diag_io_ctrl_boot_init(void)
 
 {
-  short sVar1;
-  ushort uVar2;
-  byte bVar3;
+  ushort uVar1;
+  byte bVar2;
   
-  FUN_0ad4ba();
-  FUN_0ad382();
-  uVar2 = DAT_00fd34;
-  DAT_00fd34 = uVar2 | 0x40;
-  uVar2 = DAT_00fd34;
-  DAT_00fd34 = uVar2 & 0xff7f;
-  uVar2 = DAT_00fd34;
-  DAT_00fd34 = uVar2 & 0xfeff;
-  for (bVar3 = 0; bVar3 < DAT_00f3e9; bVar3 = bVar3 + 1) {
-    sVar1 = (ushort)bVar3 * 0x18;
-    if (*(short *)(uint3)(sVar1 + 0x6038U) == 0) {
-      *(undefined2 *)(uint3)*(ushort *)(uint3)(sVar1 + 0x6036) = 0;
+  diag_io_seq_flag_clr();
+  diag_io_ctrl_flag_clr();
+  uVar1 = v_mon_reaction_flags;
+  v_mon_reaction_flags = uVar1 | 0x40;
+  uVar1 = v_mon_reaction_flags;
+  v_mon_reaction_flags = uVar1 & 0xff7f;
+  uVar1 = v_mon_reaction_flags;
+  v_mon_reaction_flags = uVar1 & 0xfeff;
+  for (bVar2 = 0; bVar2 < DAT_00f3e9; bVar2 = bVar2 + 1) {
+    uVar1 = (ushort)bVar2 * 0x18;
+    if (*(short *)((uint3)(uVar1 + 0x6038 & 0x3fff) + 0xf0000) == 0) {
+      *(undefined2 *)((uint3)(*(ushort *)((uint3)uVar1 + 0x92036) & 0x3fff) + 0xf0000) = 0;
     }
     else {
-      *(undefined2 *)(uint3)*(ushort *)(uint3)(sVar1 + 0x6038U) =
-           *(undefined2 *)(uint3)*(ushort *)(uint3)(sVar1 + 0x6036);
+      *(undefined2 *)
+       ((uint3)(*(ushort *)((uint3)(uVar1 + 0x6038 & 0x3fff) + 0xf0000) & 0x3fff) + 0xf0000) =
+           *(undefined2 *)((uint3)(*(ushort *)((uint3)uVar1 + 0x92036) & 0x3fff) + 0xf0000);
     }
-    *(ushort *)(uint3)*(ushort *)(uint3)(sVar1 + 0x603c) =
-         *(ushort *)(uint3)*(ushort *)(uint3)(sVar1 + 0x603c) & 0xff7f;
+    *(ushort *)((uint3)(*(ushort *)((uint3)uVar1 + 0x9203c) & 0x3fff) + 0xf0000) =
+         *(ushort *)((uint3)(*(ushort *)((uint3)uVar1 + 0x9203c) & 0x3fff) + 0xf0000) & 0xff7f;
   }
   return;
 }

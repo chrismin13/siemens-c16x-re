@@ -1,8 +1,10 @@
-// FUN_0d5076 @ 0d5076  (178 bytes)
+// thr_adapt_boot_init @ 0d5076  (178 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Boot init (0dd90c): samples initial TPS1/TPS2 ADC 0xD4EE/0xD4EA -> 0xD2F6/0xD2F8; if NVM
+   unadapted (0xFD78.14 or 0xFDF8.5), loads default closed (0xF211C/E) & limp-home (0xF2130/2) stops
+   into 0xE780..0xE78A */
 
-void FUN_0d5076(void)
+void thr_adapt_boot_init(void)
 
 {
   ushort uVar1;
@@ -18,9 +20,9 @@ void FUN_0d5076(void)
   uVar1 = DAT_00fd7a;
   DAT_00fd7a = uVar1 | 0x40;
   uVar1 = DAT_00d4ee;
-  DAT_00d2f6 = uVar1 & 0x3ff;
+  v_tps1_adc = uVar1 & 0x3ff;
   uVar1 = DAT_00d4ea;
-  DAT_00d2f8 = uVar1 & 0x3ff;
+  v_tps2_adc = uVar1 & 0x3ff;
   uVar2 = PSW;
   uVar1 = PSW;
   uVar3 = PSW;
@@ -39,14 +41,14 @@ void FUN_0d5076(void)
     }
   }
   else {
-    FUN_09aa3e((short)&DAT_00e788,_DAT_002130);
-    FUN_09aa3e((short)&DAT_00e78a,_DAT_002132);
-    FUN_09aa3e((short)&DAT_00e784,_DAT_00211c);
-    FUN_09aa3e((short)&DAT_00e786,_DAT_00211e);
-    FUN_09aa3e((short)&DAT_00e780,_DAT_00211c);
-    FUN_09aa3e((short)&DAT_00e782,_DAT_00211e);
+    sys_ram_csum_write_u16(0xe788,c_thr_lh1_def);
+    sys_ram_csum_write_u16(0xe78a,c_thr_lh2_def);
+    sys_ram_csum_write_u16(0xe784,c_thr_stop1_lo_def);
+    sys_ram_csum_write_u16(0xe786,c_thr_stop2_lo_def);
+    sys_ram_csum_write_u16(0xe780,c_thr_stop1_lo_def);
+    sys_ram_csum_write_u16(0xe782,c_thr_stop2_lo_def);
   }
-  DAT_00d300 = 2;
+  v_thr_adapt_state = 2;
   DAT_00f6ec = 0;
   uVar1 = DAT_00f6e0;
   DAT_00f6e4 = uVar1 >> 2;

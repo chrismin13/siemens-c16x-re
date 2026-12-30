@@ -1,6 +1,9 @@
-// FUN_097624 @ 097624  (190 bytes)
+// lib_split2d_u8 @ 097624  (190 bytes)
 
-ushort FUN_097624(short param_1,ushort param_2)
+/* 2D byte data [idxA*0xF413+idxB] at (R12 off, R13 page), bilinear with fracs 0xF71A then 0xF718,
+   rounded; u8 */
+
+ushort lib_split2d_u8(short param_1,ushort param_2)
 
 {
   byte bVar1;
@@ -12,11 +15,11 @@ ushort FUN_097624(short param_1,ushort param_2)
   ushort uVar7;
   ushort uVar8;
   
-  uVar7 = (ushort)DAT_00f413;
-  uVar6 = param_1 + DAT_00f411 * uVar7 + (ushort)DAT_00f412;
-  uVar3 = DAT_00f71a;
+  uVar7 = (ushort)v_lib_axis_b_cnt;
+  uVar6 = param_1 + v_lib_axis_a_idx * uVar7 + (ushort)v_lib_axis_b_idx;
+  uVar3 = v_lib_axis_b_frac;
   if (uVar3 == 0) {
-    uVar4 = DAT_00f718;
+    uVar4 = v_lib_axis_a_frac;
     if (uVar4 == 0) {
       return (ushort)*(byte *)((uint3)uVar6 + (uint3)param_2 * 0x4000);
     }
@@ -42,7 +45,7 @@ ushort FUN_097624(short param_1,ushort param_2)
       iVar2 = (uint)uVar8 * (uint)uVar3;
       uVar8 = (ushort)(iVar2 + (uint)CONCAT12(bVar1,(short)iVar2) >> 0x10);
     }
-    uVar4 = DAT_00f718;
+    uVar4 = v_lib_axis_a_frac;
     if (uVar4 == 0) {
       return uVar8;
     }

@@ -1,6 +1,8 @@
-// FUN_098d34 @ 098d34  (16 bytes)
+// lib_mul_sat_u16 @ 098d34  (16 bytes)
 
-undefined2 FUN_098d34(ushort param_1,ushort param_2)
+/* u16 a * u16 b, clamp 0xFFFF */
+
+undefined2 lib_mul_sat_u16(ushort param_1,ushort param_2)
 
 {
   if (0xffff < (uint)param_1 * (uint)param_2) {

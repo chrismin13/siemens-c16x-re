@@ -1,10 +1,12 @@
-// FUN_0d2840 @ 0d2840  (10 bytes)
+// sys_task_10_10ms_air @ 0d2840  (10 bytes)
 
-void FUN_0d2840(void)
+/* Task 0x10 (10 ms Q1 air/pedal): 0c8960, 0cccea */
+
+void sys_task_10_10ms_air(void)
 
 {
-  FUN_0c8960();
-  FUN_0cccea();
+  air_charge_to_throttle();
+  thr_setpoint_select_10ms();
   return;
 }
 

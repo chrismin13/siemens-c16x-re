@@ -1,25 +1,27 @@
-// FUN_0e3126 @ 0e3126  (102 bytes)
+// io_adc_mux_step @ 0e3126  (102 bytes)
 
-void FUN_0e3126(void)
+/* 5 ms external 8:1 analog mux step (direct call from 099376): stores ADC ch6 (0xD4EC&0x3FF) into
+   v_adc_mux[seq[idx]], advances v_adc_mux_idx (0xF928) through prog_adc_mux_seq (0x902C0, 0x80
+   term), updates P3.12/P3.4/P2.8 (40 ms/ch; S75 094174) */
+
+void io_adc_mux_step(void)
 
 {
   byte bVar1;
   ushort uVar2;
   char cVar3;
   
-  bVar1 = DAT_00f928;
+  bVar1 = v_adc_mux_idx;
   uVar2 = DAT_00d4ec;
-  *(ushort *)
-   (uint3)((short)&DAT_00f914 + (ushort)*(byte *)(uint3)((short)&DAT_0042c0 + (ushort)bVar1) * 2) =
-       uVar2 & 0x3ff;
-  cVar3 = DAT_00f928;
-  DAT_00f928 = cVar3 + '\x01';
-  bVar1 = DAT_00f928;
-  if (*(char *)(uint3)((short)&DAT_0042c0 + (ushort)bVar1) == -0x80) {
-    DAT_00f928 = 0;
+  (&v_adc_mux)[*(byte *)((uint3)bVar1 + 0x902c0)] = uVar2 & 0x3ff;
+  cVar3 = v_adc_mux_idx;
+  v_adc_mux_idx = cVar3 + '\x01';
+  bVar1 = v_adc_mux_idx;
+  if (*(char *)((uint3)bVar1 + 0x902c0) == -0x80) {
+    v_adc_mux_idx = 0;
   }
-  bVar1 = DAT_00f928;
-  bVar1 = *(byte *)(uint3)((short)&DAT_0042c0 + (ushort)bVar1);
+  bVar1 = v_adc_mux_idx;
+  bVar1 = *(byte *)((uint3)bVar1 + 0x902c0);
   if ((bVar1 & 1) == 0) {
     uVar2 = P3;
     P3 = uVar2 & 0xefff;

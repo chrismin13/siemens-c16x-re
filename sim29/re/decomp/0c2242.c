@@ -1,28 +1,32 @@
-// FUN_0c2242 @ 0c2242  (130 bytes)
+// knk_noise_floor_filter @ 0c2242  (130 bytes)
 
-void FUN_0c2242(void)
+/* Updates per-cyl Q8.8 knock noise floor 0xCE04[cyl] via asymmetric PT1 (0xF1ADE up / 0xF1AE0 down)
+   or fixed step +0xF1AE2 during knock */
+
+void knk_noise_floor_filter(void)
 
 {
   byte bVar1;
   ushort uVar2;
   undefined2 uVar3;
   
-  uVar2 = DAT_00fd46;
+  uVar2 = v_knk_flags_a;
   if ((uVar2 & 0x800) == 0) {
-    uVar2 = (short)&DAT_00ce04 + (ushort)DAT_00f429 * 2;
-    bVar1 = DAT_001ade;
-    if ((ushort)*(byte *)(uint3)(DAT_00f429 + 0xe1ff) <=
-        (*(ushort *)(uint3)uVar2 >> 8) + (ushort)DAT_001ae4) {
-      bVar1 = DAT_001ae0;
+    uVar2 = (ushort)v_knk_cyl_idx * 2 + 0xce04;
+    bVar1 = c_knk_noise_pt1_up;
+    if ((ushort)*(byte *)((uint3)(v_knk_cyl_idx + 0xe1ff & 0x3fff) + 0xf0000) <=
+        (*(ushort *)((uint3)(uVar2 & 0x3fff) + 0xf0000) >> 8) + (ushort)DAT_0f1ae4) {
+      bVar1 = c_knk_noise_pt1_dn;
     }
-    uVar3 = FUN_098580(*(undefined2 *)(uint3)uVar2,
-                       (ushort)*(byte *)(uint3)(DAT_00f429 + 0xe1ff) << 8,(ushort)bVar1 << 8);
-    *(undefined2 *)(uint3)((short)&DAT_00ce04 + (ushort)DAT_00f429 * 2) = uVar3;
+    uVar3 = lib_lerp_u16(*(undefined2 *)((uint3)(uVar2 & 0x3fff) + 0xf0000),
+                         (ushort)*(byte *)((uint3)(v_knk_cyl_idx + 0xe1ff & 0x3fff) + 0xf0000) << 8,
+                         (ushort)bVar1 << 8);
+    (&v_knk_noise_floor)[v_knk_cyl_idx] = uVar3;
   }
   else {
-    uVar3 = FUN_09854e(*(undefined2 *)(uint3)((short)&DAT_00ce04 + (ushort)DAT_00f429 * 2),
-                       (ushort)DAT_001ae2 * 0x101);
-    *(undefined2 *)(uint3)((short)&DAT_00ce04 + (ushort)DAT_00f429 * 2) = uVar3;
+    uVar3 = lib_add_sat_u16((&v_knk_noise_floor)[v_knk_cyl_idx],(ushort)c_knk_noise_knk_step * 0x101
+                           );
+    (&v_knk_noise_floor)[v_knk_cyl_idx] = uVar3;
   }
   return;
 }

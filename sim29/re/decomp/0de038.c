@@ -1,25 +1,28 @@
-// FUN_0de038 @ 0de038  (106 bytes)
+// sys_evt10_cam_intake @ 0de038  (106 bytes)
 
-void FUN_0de038(void)
+/* OS event 10 (0x9074A): intake cam ISR event; calls 0bca1c & 0bca66, queues Q2 tasks 0x37 & 0x38
+    */
+
+void sys_evt10_cam_intake(void)
 
 {
   ushort uVar1;
   
-  FUN_0bca1c();
-  FUN_0bca66();
-  *(undefined1 *)(uint3)(DAT_00f433 - 0xbaa) = 0x37;
+  cam_alt_bank_sched();
+  cam_in_edge_decode();
+  *(undefined1 *)((uint3)DAT_00f433 + 0xf456) = 0x37;
   DAT_00f433 = DAT_00f433 + 1 & 0x7f;
-  if (DAT_00f433 == DAT_00f432) {
+  if (DAT_00f433 == v_sched_q2_head) {
     uVar1 = DAT_00fd96;
     DAT_00fd96 = uVar1 | 0x80;
-    DAT_00f432 = DAT_00f432 + 1 & 0x7f;
+    v_sched_q2_head = v_sched_q2_head + 1 & 0x7f;
   }
-  *(undefined1 *)(uint3)(DAT_00f433 - 0xbaa) = 0x38;
+  *(undefined1 *)((uint3)DAT_00f433 + 0xf456) = 0x38;
   DAT_00f433 = DAT_00f433 + 1 & 0x7f;
-  if (DAT_00f433 == DAT_00f432) {
+  if (DAT_00f433 == v_sched_q2_head) {
     uVar1 = DAT_00fd96;
     DAT_00fd96 = uVar1 | 0x80;
-    DAT_00f432 = DAT_00f432 + 1 & 0x7f;
+    v_sched_q2_head = v_sched_q2_head + 1 & 0x7f;
   }
   return;
 }

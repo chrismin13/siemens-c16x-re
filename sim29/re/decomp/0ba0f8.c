@@ -1,12 +1,15 @@
-// FUN_0ba0f8 @ 0ba0f8  (4 bytes)
+// cam_therm_adapt_tmr_cb @ 0ba0f8  (4 bytes)
 
-void FUN_0ba0f8(void)
+/* 100ms soft-timer 15 (0xF824) callback: sets thermal re-adaptation flag 0xFD40.3 (S75 twin 0bd410)
+    */
+
+void cam_therm_adapt_tmr_cb(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd40;
-  DAT_00fd40 = uVar1 | 8;
+  uVar1 = v_cam_flags_a;
+  v_cam_flags_a = uVar1 | 8;
   return;
 }
 

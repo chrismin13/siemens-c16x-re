@@ -1,12 +1,14 @@
-// FUN_09ad02 @ 09ad02  (16 bytes)
+// sys_ram_blk_csum_init @ 09ad02  (16 bytes)
 
-void FUN_09ad02(void)
+/* Initializes v_ram_blk_csum (0xE776) = 0x539C - byte_sum(0xE780..0xE79F) */
+
+void sys_ram_blk_csum_init(void)
 
 {
   short sVar1;
   
-  sVar1 = FUN_09add2();
-  DAT_00e776 = 0x539c - sVar1;
+  sVar1 = sys_ram_blk_sum();
+  v_ram_blk_csum = 0x539c - sVar1;
   return;
 }
 

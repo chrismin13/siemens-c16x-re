@@ -1,6 +1,8 @@
-// FUN_0b15aa @ 0b15aa  (2 bytes)
+// obd_hook_stub_0b15aa @ 0b15aa  (2 bytes)
 
-void FUN_0b15aa(void)
+/* Empty RETS hook called by 0b039e (1 s OBD task) */
+
+void obd_hook_stub_0b15aa(void)
 
 {
   return;

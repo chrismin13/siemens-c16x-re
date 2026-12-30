@@ -1,28 +1,31 @@
-// FUN_0c2d42 @ 0c2d42  (130 bytes)
+// knk_bg_ref_update_ch2 @ 0c2d42  (130 bytes)
 
-void FUN_0c2d42(void)
+/* Update sensor-2 per-cyl background noise floor v_knk_noise_floor[cyl] (0xCE04) via fast/slow PT1
+   lerp (0xF1ADF/0xF1AE1) or additive knock step 0xF1AE3 */
+
+void knk_bg_ref_update_ch2(void)
 
 {
   byte bVar1;
   ushort uVar2;
   undefined2 uVar3;
   
-  uVar2 = DAT_00fd48;
+  uVar2 = v_knk_flags_b;
   if ((uVar2 & 8) == 0) {
-    uVar2 = (short)&DAT_00ce04 + (ushort)DAT_00f429 * 2;
-    bVar1 = DAT_001adf;
-    if ((ushort)*(byte *)(uint3)(DAT_00f429 + 0xe1ff) <=
-        (*(ushort *)(uint3)uVar2 >> 8) + (ushort)DAT_001ae5) {
-      bVar1 = DAT_001ae1;
+    uVar2 = (ushort)v_knk_cyl_idx * 2 + 0xce04;
+    bVar1 = DAT_0f1adf;
+    if ((ushort)*(byte *)((uint3)(v_knk_cyl_idx + 0xe1ff & 0x3fff) + 0xf0000) <=
+        (*(ushort *)((uint3)(uVar2 & 0x3fff) + 0xf0000) >> 8) + (ushort)DAT_0f1ae5) {
+      bVar1 = DAT_0f1ae1;
     }
-    uVar3 = FUN_098580(*(undefined2 *)(uint3)uVar2,
-                       (ushort)*(byte *)(uint3)(DAT_00f429 + 0xe1ff) << 8,(ushort)bVar1 << 8);
-    *(undefined2 *)(uint3)((short)&DAT_00ce04 + (ushort)DAT_00f429 * 2) = uVar3;
+    uVar3 = lib_lerp_u16(*(undefined2 *)((uint3)(uVar2 & 0x3fff) + 0xf0000),
+                         (ushort)*(byte *)((uint3)(v_knk_cyl_idx + 0xe1ff & 0x3fff) + 0xf0000) << 8,
+                         (ushort)bVar1 << 8);
+    (&v_knk_noise_floor)[v_knk_cyl_idx] = uVar3;
   }
   else {
-    uVar3 = FUN_09854e(*(undefined2 *)(uint3)((short)&DAT_00ce04 + (ushort)DAT_00f429 * 2),
-                       (ushort)DAT_001ae3 * 0x101);
-    *(undefined2 *)(uint3)((short)&DAT_00ce04 + (ushort)DAT_00f429 * 2) = uVar3;
+    uVar3 = lib_add_sat_u16((&v_knk_noise_floor)[v_knk_cyl_idx],(ushort)DAT_0f1ae3 * 0x101);
+    (&v_knk_noise_floor)[v_knk_cyl_idx] = uVar3;
   }
   return;
 }

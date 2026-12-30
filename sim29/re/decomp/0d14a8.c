@@ -1,24 +1,26 @@
-// FUN_0d14a8 @ 0d14a8  (48 bytes)
+// air_thr_flow_map_seg @ 0d14a8  (48 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Segment 20x20 u16 throttle air-mass map lookup (desc 936f2, data 0xF6568, RPM 0xD198 x thr_area
+   0xF6E2 -> 0xD24A); adds s16 offset 0xF1826 when 0xFD7A.4; updated in 7M51BGA for MY08.25 throttle
+   body */
 
-void FUN_0d14a8(void)
+void air_thr_flow_map_seg(void)
 
 {
   undefined2 uVar1;
   ushort uVar2;
   undefined2 uVar3;
   
-  uVar3 = DAT_00d198;
+  uVar3 = v_rpm_u16;
   uVar1 = DAT_00f6e2;
-  uVar3 = FUN_09778e(0x76f2,uVar3,uVar1);
+  uVar3 = lib_map2d_u16_x16y16(0x76f2,uVar3,uVar1);
   uVar2 = DAT_00fd7a;
   if ((uVar2 & 0x10) == 0) {
-    DAT_00d24a = uVar3;
+    v_air_thr_flow_map = uVar3;
   }
   else {
-    uVar3 = FUN_0984de(uVar3,_DAT_001826);
-    DAT_00d24a = uVar3;
+    uVar3 = lib_add_u16_s16_sat_u16(uVar3,DAT_0f1826);
+    v_air_thr_flow_map = uVar3;
   }
   return;
 }

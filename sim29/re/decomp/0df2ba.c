@@ -1,8 +1,9 @@
-// FUN_0df2ba @ 0df2ba  (252 bytes)
+// nvm_flash_find_latest @ 0df2ba  (252 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* scans flash bank A (0x004000, 4 slots -> 0xF415) and bank B (0x006000, 4 slots -> 0xF419) via
+   0deef2, selects newest valid slot pointer into 0xF720:0xF722 */
 
-void FUN_0df2ba(void)
+void nvm_flash_find_latest(void)
 
 {
   ushort uVar1;
@@ -10,27 +11,27 @@ void FUN_0df2ba(void)
   undefined2 uVar3;
   ushort uVar4;
   
-  DAT_00f730 = _DAT_007800;
-  DAT_00f732 = _DAT_007802;
-  DAT_00f734 = _DAT_007ff8;
-  DAT_00f736 = _DAT_007ffa;
-  FUN_0deef2(0xf415,0x4000,0,4);
+  DAT_00f730 = DAT_007800;
+  DAT_00f732 = DAT_007802;
+  DAT_00f734 = DAT_007ff8;
+  DAT_00f736 = DAT_007ffa;
+  nvm_flash_bank_scan(0xf415,0x4000,0,4);
   uVar3 = DAT_00fd90;
   uVar4 = DAT_00fd90;
   uVar1 = DAT_00fd90;
   DAT_00fd90 = uVar1 & 0x7fff | ((uVar4 & 0x4000) >> 0xe) << 0xf;
-  FUN_0deef2(0xf419,0x6000,0,4);
+  nvm_flash_bank_scan(0xf419,0x6000,0,4);
   uVar4 = DAT_00fd90;
   if ((uVar4 & 0x800) == 0) {
     uVar4 = 0;
     do {
-      if ((*(byte *)(uint3)(uVar4 - 0xbeb) & 2) != 0) {
+      if (((&v_nvm_bank_a_stat)[uVar4] & 2) != 0) {
         uVar1 = DAT_00fd90;
         DAT_00fd90 = uVar1 | 0x800;
         uVar1 = uVar4 * 0x800 + 0x4000;
-        DAT_00f720 = uVar1 & 0x3fff;
+        v_nvm_latest_ptr = uVar1 & 0x3fff;
         DAT_00f722 = uVar1 >> 0xe;
-        uVar1 = DAT_00f728;
+        uVar1 = v_nvm_latest_seq;
         sVar2 = DAT_00f72a;
         DAT_00f72c = uVar1 + 1;
         DAT_00f72e = sVar2 + (ushort)(0xfffe < uVar1);
@@ -41,13 +42,13 @@ void FUN_0df2ba(void)
     if ((uVar4 & 0x800) == 0) {
       uVar4 = 0;
       do {
-        if ((*(byte *)(uint3)(uVar4 - 0xbe7) & 2) != 0) {
+        if (((&v_nvm_bank_b_stat)[uVar4] & 2) != 0) {
           uVar1 = DAT_00fd90;
           DAT_00fd90 = uVar1 | 0x800;
           uVar1 = uVar4 * 0x800 + 0x6000;
-          DAT_00f720 = uVar1 & 0x3fff;
+          v_nvm_latest_ptr = uVar1 & 0x3fff;
           DAT_00f722 = uVar1 >> 0xe;
-          uVar1 = DAT_00f728;
+          uVar1 = v_nvm_latest_seq;
           sVar2 = DAT_00f72a;
           DAT_00f72c = uVar1 + 1;
           DAT_00f72e = sVar2 + (ushort)(0xfffe < uVar1);

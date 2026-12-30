@@ -1,11 +1,14 @@
-// FUN_09f34a @ 09f34a  (14 bytes)
+// diag_hist_nvm_clear @ 09f34a  (14 bytes)
 
-void FUN_09f34a(void)
+/* NVM adapt-clear hook (0dde54): clears history counters/timestamps (09f49c), 4 snapshot slots
+   (09fc34), and synced DTC count 0xC204=0 */
+
+void diag_hist_nvm_clear(void)
 
 {
-  FUN_09f49c();
-  FUN_09fc34();
-  DAT_00c204 = 0;
+  diag_hist_counters_clear();
+  diag_hist_slots_clear_all();
+  v_nvm_hist_dtc_last = 0;
   return;
 }
 

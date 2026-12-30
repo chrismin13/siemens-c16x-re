@@ -1,12 +1,15 @@
-// FUN_09cbbc @ 09cbbc  (16 bytes)
+// ac_pulse_flag_clear @ 09cbbc  (16 bytes)
 
-void FUN_09cbbc(void)
+/* Clears triplicated A/C cold-start break-in pulse done flag 0xFDFE.1=0 with check bytes 0xE7A2=1,
+   0xE7A3=2 (called by 0ddee4) */
+
+void ac_pulse_flag_clear(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fdfe;
-  DAT_00fdfe = uVar1 & 0xfffd;
+  uVar1 = v_imm_sec_flags;
+  v_imm_sec_flags = uVar1 & 0xfffd;
   DAT_00e7a2 = 1;
   DAT_00e7a3 = 2;
   return;

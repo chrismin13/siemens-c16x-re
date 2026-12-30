@@ -1,12 +1,14 @@
-// FUN_0c644e @ 0c644e  (8 bytes)
+// lam_o2_dn_boot_clr @ 0c644e  (8 bytes)
 
-void FUN_0c644e(void)
+/* Boot init (0c4b02): clears downstream O2 ready flag 0xFDB0.0 & 0xCEDE=0 */
+
+void lam_o2_dn_boot_clr(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fdb0;
-  DAT_00fdb0 = uVar1 & 0xfffe;
+  uVar1 = v_lam_o2_flags;
+  v_lam_o2_flags = uVar1 & 0xfffe;
   DAT_00cede = 0;
   return;
 }

@@ -1,6 +1,10 @@
-// FUN_0a8a7e @ 0a8a7e  (1992 bytes)
+// diag_sec_seed_key_gen @ 0a8a7e  (1992 bytes)
 
-void FUN_0a8a7e(void)
+/* Called from 0a24a6 (UDS/KWP $27 SecurityAccess): generates 24-bit seed from T1*T1 (0xE080..82 or
+   0xE088..8A) and computes expected 24-bit key via 64-step LFSR (init 0xC541A9) into 0xE083..85 /
+   0xE08B..8D */
+
+void diag_sec_seed_key_gen(void)
 
 {
   bool bVar1;
@@ -40,9 +44,9 @@ void FUN_0a8a7e(void)
         local_18 = 1;
       }
     }
-    DAT_00e082 = *(undefined1 *)ZEXT23(&local_18);
-    DAT_00e081 = *(undefined1 *)(uint3)((short)&local_18 + 1);
-    DAT_00e080 = *(undefined1 *)ZEXT23(local_16);
+    DAT_00e082 = *(undefined1 *)((uint3)((ushort)&local_18 & 0x3fff) + 0xf0000);
+    DAT_00e081 = *(undefined1 *)((uint3)((short)&local_18 + 1U & 0x3fff) + 0xf0000);
+    v_diag_sec_seed_l1 = *(undefined1 *)((uint3)((ushort)local_16 & 0x3fff) + 0xf0000);
     local_10 = 0;
     uVar12 = 0x41a9;
     uVar13 = 0xc5;
@@ -159,7 +163,7 @@ void FUN_0a8a7e(void)
       local_e = local_e | (byte)((uVar9 & 1) << 3 - sVar11);
       sVar11 = sVar11 + 1;
     } while (sVar11 < 4);
-    DAT_00e083 = local_a;
+    v_diag_sec_key_l1 = local_a;
     DAT_00e084 = local_f;
     DAT_00e085 = local_e;
   }
@@ -179,9 +183,9 @@ void FUN_0a8a7e(void)
         local_18 = 1;
       }
     }
-    DAT_00e08a = *(undefined1 *)ZEXT23(&local_18);
-    DAT_00e089 = *(undefined1 *)(uint3)((short)&local_18 + 1);
-    DAT_00e088 = *(undefined1 *)ZEXT23(local_16);
+    DAT_00e08a = *(undefined1 *)((uint3)((ushort)&local_18 & 0x3fff) + 0xf0000);
+    DAT_00e089 = *(undefined1 *)((uint3)((short)&local_18 + 1U & 0x3fff) + 0xf0000);
+    v_diag_sec_seed_l2 = *(undefined1 *)((uint3)((ushort)local_16 & 0x3fff) + 0xf0000);
     local_10 = 0;
     uVar12 = 0x41a9;
     uVar13 = 0xc5;
@@ -298,7 +302,7 @@ void FUN_0a8a7e(void)
       local_e = local_e | (byte)((uVar9 & 1) << 3 - sVar11);
       sVar11 = sVar11 + 1;
     } while (sVar11 < 4);
-    DAT_00e08b = local_a;
+    v_diag_sec_key_l2 = local_a;
     DAT_00e08c = local_f;
     DAT_00e08d = local_e;
   }

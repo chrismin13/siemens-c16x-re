@@ -1,25 +1,28 @@
-// FUN_09adec @ 09adec  (54 bytes)
+// fuel_vid_trim_boot_init @ 09adec  (54 bytes)
 
-void FUN_09adec(void)
+/* Boot init (0dd90c): restores complement-paired start countdown 0xE000/0xE001 from KAM 0xC292,
+   reloads/steps if !v_mon_flags_fd5c.5, sets neutral crank/afterstart factors 0xE003=0xE004=0x80 */
+
+void fuel_vid_trim_boot_init(void)
 
 {
   undefined2 uVar1;
   undefined1 uVar2;
   ushort uVar3;
   
-  uVar1 = DAT_00c292;
+  uVar1 = v_fuel_vid_cnt_kam;
   DAT_00c880 = uVar1;
   uVar2 = DAT_00c880._1_1_;
-  DAT_00e000 = uVar2;
+  v_fuel_vid_cnt = uVar2;
   uVar2 = DAT_00c880._0_1_;
   DAT_00e001 = uVar2;
-  uVar3 = DAT_00fd5c;
+  uVar3 = v_mon_flags_fd5c;
   if ((uVar3 & 0x20) == 0) {
-    FUN_09af66();
-    FUN_09afaa();
+    fuel_vid_trim_cnt_reload();
+    fuel_vid_trim_cnt_step();
   }
-  DAT_00e003 = 0x80;
-  DAT_00e004 = 0x80;
+  v_fuel_vid_ast_fac = 0x80;
+  v_fuel_vid_crank_fac = 0x80;
   return;
 }
 

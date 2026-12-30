@@ -1,26 +1,27 @@
-// FUN_09f212 @ 09f212  (68 bytes)
+// air_baro_drift_tmr17_cb @ 09f212  (68 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 100 ms soft-timer 17 callback (0xF828): steps estimated baro 0xC8EE up/down by c_baro_drift_step
+   (0xF180C=1) within 0xF1802..0xF1800 and clears 0xFD1C.3 */
 
-void FUN_09f212(void)
+void air_baro_drift_tmr17_cb(void)
 
 {
   ushort uVar1;
   undefined2 uVar2;
   
-  if (DAT_00228e == '\0') {
-    uVar2 = DAT_00c8ee;
-    uVar2 = FUN_09854e(uVar2,_DAT_00180c);
+  if (c_baro_map_start_en == '\0') {
+    uVar2 = v_air_baro_raw;
+    uVar2 = lib_add_sat_u16(uVar2,DAT_0f180c);
   }
   else {
-    uVar2 = DAT_00c8ee;
-    uVar2 = FUN_09909e(uVar2,_DAT_00180c);
+    uVar2 = v_air_baro_raw;
+    uVar2 = lib_sub_sat_u16(uVar2,DAT_0f180c);
   }
-  uVar2 = FUN_098a20(uVar2,_DAT_001802,_DAT_001800);
-  DAT_00c8ee = uVar2;
+  uVar2 = lib_clamp_u16(uVar2,c_baro_min,c_baro_max);
+  v_air_baro_raw = uVar2;
   DAT_00c8f0 = uVar2;
-  uVar1 = DAT_00fd1c;
-  DAT_00fd1c = uVar1 & 0xfff7;
+  uVar1 = v_baro_hist_flags;
+  v_baro_hist_flags = uVar1 & 0xfff7;
   return;
 }
 

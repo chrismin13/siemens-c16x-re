@@ -1,6 +1,8 @@
-// FUN_0d2120 @ 0d2120  (4 bytes)
+// cru_sw_boot_init @ 0d2120  (4 bytes)
 
-void FUN_0d2120(void)
+/* Boot init (0dd90c): sets cruise switch OFF flag 0xFD6E.11 */
+
+void cru_sw_boot_init(void)
 
 {
   ushort uVar1;

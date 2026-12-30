@@ -1,6 +1,9 @@
-// FUN_0cd724 @ 0cd724  (28 bytes)
+// drv_vss_fault_flag_upd @ 0cd724  (28 bytes)
 
-void FUN_0cd724(void)
+/* Called by drv_vss_gear_calc (0dbfc6): updates VSS fault summary 0xFD5A.13 = 0xFD20.0 | 0xFD20.1
+   when 0xFDAA.12 set */
+
+void drv_vss_fault_flag_upd(void)
 
 {
   ushort uVar1;
@@ -18,10 +21,10 @@ void FUN_0cd724(void)
       uVar1 = PSW;
       PSW = uVar1 | 0x40;
     }
-    uVar2 = DAT_00fd5a;
+    uVar2 = v_mon_state_flags;
     uVar3 = PSW;
-    uVar1 = DAT_00fd5a;
-    DAT_00fd5a = uVar1 & 0xdfff | ((uVar3 & 0x40) >> 6) << 0xd;
+    uVar1 = v_mon_state_flags;
+    v_mon_state_flags = uVar1 & 0xdfff | ((uVar3 & 0x40) >> 6) << 0xd;
   }
   return;
 }

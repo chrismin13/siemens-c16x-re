@@ -1,6 +1,8 @@
-// FUN_098cda @ 098cda  (34 bytes)
+// lib_mul_u16_shrn_sat @ 098cda  (34 bytes)
 
-undefined4 FUN_098cda(ushort param_1,ushort param_2,short param_3)
+/* u16 a * u16 b >> n (n=R14 word), clamp 0xFFFF */
+
+undefined4 lib_mul_u16_shrn_sat(ushort param_1,ushort param_2,short param_3)
 
 {
   ushort uVar1;

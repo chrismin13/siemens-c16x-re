@@ -1,6 +1,8 @@
-// FUN_098af8 @ 098af8  (52 bytes)
+// lib_blend_u8_q5 @ 098af8  (52 bytes)
 
-short FUN_098af8(short param_1,short param_2,short param_3)
+/* u8 b + (u8 a - b) * s8 c / 32 toward zero, clamp 0..255 (c=32 -> a) */
+
+short lib_blend_u8_q5(short param_1,short param_2,short param_3)
 
 {
   char cVar1;

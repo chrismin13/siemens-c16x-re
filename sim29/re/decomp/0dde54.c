@@ -1,36 +1,39 @@
-// FUN_0dde54 @ 0dde54  (114 bytes)
+// sys_nvm_adapt_clear_hook @ 0dde54  (114 bytes)
 
-void FUN_0dde54(void)
+/* NVM/clear hook (via 0cd912): calls 28 adaptation/counter reset routines (incl.
+   tq_l1_softlim_cnt_clear 0da82a) on cold boot or clear */
+
+void sys_nvm_adapt_clear_hook(void)
 
 {
-  FUN_0ac3f0();
-  FUN_09d696();
-  FUN_0c82e0();
-  FUN_0c8f98();
-  FUN_09fed2();
-  FUN_0a0008();
-  FUN_0cbcf2();
-  FUN_0c9d10();
-  FUN_0cbcf2();
-  FUN_0cbca0();
-  FUN_0ce3ba();
-  FUN_0d5164();
-  FUN_0b6fb4();
-  FUN_0b0304();
-  FUN_09f34a();
-  FUN_0d2ca6();
-  FUN_0c4afc();
-  FUN_0c3d8c();
-  FUN_0a7a84();
-  FUN_0bd0e4();
-  FUN_0a0c88();
-  FUN_09e96a();
-  FUN_0da82a();
-  FUN_0d15d2();
-  FUN_0ce2b8();
-  FUN_0d3390();
-  FUN_09eeec();
-  FUN_09f37a();
+  sys_selftest_cnt_clr();
+  ac_equip_flag_clear();
+  air_adapt_nvm_clear();
+  air_maf_nvm_clear();
+  eng_time_nvm_clear();
+  gear_nvm_clear();
+  misf_flywheel_nvm_clear();
+  misf_adapt_nvm_clear();
+  misf_flywheel_nvm_clear();
+  misf_adapt_nvm_stub();
+  lam_trim_diag_nvm_clr();
+  thr_adapt_warm_nvm_init();
+  idle_adapt_clr_a();
+  obd_nvm_full_reset();
+  diag_hist_nvm_clear();
+  cat_temp_nvm_init();
+  lam_nvm_clear_group();
+  lam_adapt_nvm_clear();
+  cool_fan_exercise_nvm_clr();
+  cam_nvm_adapt_clear();
+  cam_crk_tooth_nvm_clear();
+  alt_temp_nvm_clear();
+  tq_l1_softlim_cnt_clear();
+  fuel_soak_temp_nvm_init();
+  cat_diag_nvm_clear();
+  cat_temp_warm_reset();
+  air_baro_nvm_clear();
+  diag_proc_fault_nvm_clr();
   return;
 }
 

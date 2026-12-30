@@ -1,6 +1,8 @@
-// FUN_0990c6 @ 0990c6  (28 bytes)
+// lib_sub_u16_s16_sat_s16 @ 0990c6  (28 bytes)
 
-short FUN_0990c6(short param_1,short param_2)
+/* u16 a - s16 b -> s16, clamp high 0x7FFF */
+
+short lib_sub_u16_s16_sat_s16(short param_1,short param_2)
 
 {
   byte bVar1;

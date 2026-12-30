@@ -1,6 +1,9 @@
-// FUN_0e3064 @ 0e3064  (32 bytes)
+// io_adc_stop @ 0e3064  (32 bytes)
 
-void FUN_0e3064(void)
+/* ADC & tick stop: disable CC26IC (ESFR 0xF174) and CCM6, ADCON=0 twice, ADCIC=0; called from
+   sys_hw_shutdown 0e9a18 (S75 094166) */
+
+void io_adc_stop(void)
 
 {
   ushort uVar1;

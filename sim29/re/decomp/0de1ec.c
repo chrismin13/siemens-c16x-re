@@ -1,9 +1,11 @@
-// FUN_0de1ec @ 0de1ec  (6 bytes)
+// sys_evt05_crk_cam_err @ 0de1ec  (6 bytes)
 
-void FUN_0de1ec(void)
+/* OS event 5 (0x9075E): crank/cam sync/error event; directly calls 0ab12c */
+
+void sys_evt05_crk_cam_err(void)
 
 {
-  FUN_0ab12c();
+  crk_diag_evt05_teeth();
   return;
 }
 

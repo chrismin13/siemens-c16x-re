@@ -1,21 +1,22 @@
-// FUN_0c9c4e @ 0c9c4e  (30 bytes)
+// fuel_base_mass_calc @ 0c9c4e  (30 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Segment (0d3ca2): computes stoichiometric base fuel mass 0xD102 = (v_air_charge 0xD046 *
+   cal[0xF1BE4] >> 16) >> 3 */
 
-void FUN_0c9c4e(void)
+void fuel_base_mass_calc(void)
 
 {
   undefined2 uVar1;
   ushort uVar2;
   
-  uVar2 = DAT_00fd30;
+  uVar2 = v_eng_state_flags;
   if ((uVar2 & 0x100) == 0) {
-    uVar1 = DAT_00d046;
-    uVar2 = FUN_098c20(uVar1,_DAT_001be4);
-    DAT_00d102 = uVar2 >> 3;
+    uVar1 = v_air_charge;
+    uVar2 = lib_mul_u16_shr16(uVar1,c_fuel_stoich_fac);
+    v_fuel_mass_base = uVar2 >> 3;
     return;
   }
-  DAT_00d102 = 0;
+  v_fuel_mass_base = 0;
   return;
 }
 

@@ -1,6 +1,9 @@
-// FUN_0ab73c @ 0ab73c  (120 bytes)
+// io_odrv_diag_task @ 0ab73c  (120 bytes)
 
-void FUN_0ab73c(void)
+/* Task 0x46 (Q2 event 1 / Q3 10 ms timer 3): iterates 11-entry output-driver diag callback table
+   0x91EDA (6 B/entry, counters 0xE0F9..E103) via sys_call_far_r4r5 */
+
+void io_odrv_diag_task(void)
 
 {
   ushort uVar1;
@@ -8,28 +11,31 @@ void FUN_0ab73c(void)
   byte bVar3;
   char cVar4;
   
-  uVar1 = DAT_00fd2c;
+  uVar1 = v_mon_flags_fd2c;
   if ((uVar1 & 0x4000) != 0) {
-    DAT_00e0f8 = 0;
-    uVar1 = DAT_00fd2c;
-    DAT_00fd2c = uVar1 & 0xbfff;
+    v_io_odrv_diag_idx = 0;
+    uVar1 = v_mon_flags_fd2c;
+    v_mon_flags_fd2c = uVar1 & 0xbfff;
   }
   do {
-    bVar3 = DAT_00e0f8;
+    bVar3 = v_io_odrv_diag_idx;
     if (10 < bVar3) break;
-    bVar3 = DAT_00e0f8;
+    bVar3 = v_io_odrv_diag_idx;
     sVar2 = (ushort)bVar3 * 6;
-    bVar3 = DAT_00e0f8;
-    uVar1 = (short)&UNK_00e0f9 + (ushort)bVar3;
-    *(char *)(uint3)uVar1 = *(char *)(uint3)uVar1 + '\x01';
-    if (*(char *)(uint3)uVar1 == *(char *)(uint3)(sVar2 + 0x5edb)) {
-      FUN_0df536();
-      *(undefined1 *)(uint3)uVar1 = 0;
+    bVar3 = v_io_odrv_diag_idx;
+    uVar1 = bVar3 + 0xe0f9;
+    *(char *)((uint3)(uVar1 & 0x3fff) + 0xf0000) =
+         *(char *)((uint3)(uVar1 & 0x3fff) + 0xf0000) + '\x01';
+    if (*(char *)((uint3)(uVar1 & 0x3fff) + 0xf0000) ==
+        *(char *)((uint3)(sVar2 + 0x5edbU & 0x3fff) + 0xf0000)) {
+      sys_call_far_r4r5();
+      *(undefined1 *)((uint3)(uVar1 & 0x3fff) + 0xf0000) = 0;
     }
-    cVar4 = DAT_00e0f8;
-    DAT_00e0f8 = cVar4 + '\x01';
-  } while (*(char *)(uint3)(sVar2 + 0x5eda) == *(char *)(uint3)(sVar2 + 0x5ee0));
-  bVar3 = DAT_00e0f8;
+    cVar4 = v_io_odrv_diag_idx;
+    v_io_odrv_diag_idx = cVar4 + '\x01';
+  } while (*(char *)((uint3)(sVar2 + 0x5edaU & 0x3fff) + 0xf0000) ==
+           *(char *)((uint3)(sVar2 + 0x5ee0U & 0x3fff) + 0xf0000));
+  bVar3 = v_io_odrv_diag_idx;
   if (10 < bVar3) {
     DAT_00f7d8 = 0;
   }

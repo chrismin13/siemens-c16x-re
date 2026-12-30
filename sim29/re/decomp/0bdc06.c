@@ -1,20 +1,22 @@
-// FUN_0bdc06 @ 0bdc06  (66 bytes)
+// obd_m06_rdy_hcat @ 0bdc06  (66 bytes)
 
-undefined2 FUN_0bdc06(void)
+/* Mode $06 readiness check: tests 0xF68A bit 1 (Heated Catalyst) [unused] */
+
+undefined2 obd_m06_rdy_hcat(void)
 
 {
   ushort uVar1;
   char cVar2;
   undefined2 uVar3;
   
-  cVar2 = FUN_0afa92();
+  cVar2 = obd_readiness_compute();
   if (cVar2 == '\x01') {
     uVar3 = 3;
   }
   else {
-    uVar1 = DAT_00f68a;
+    uVar1 = v_obd_rdy_hi;
     if ((uVar1 & 2) == 2) {
-      uVar1 = DAT_00f688;
+      uVar1 = v_obd_rdy_lo;
       if ((uVar1 & 2) == 2) {
         uVar3 = 1;
       }

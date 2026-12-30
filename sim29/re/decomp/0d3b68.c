@@ -1,13 +1,15 @@
-// FUN_0d3b68 @ 0d3b68  (18 bytes)
+// fuel_baro_fac_10ms @ 0d3b68  (18 bytes)
 
-void FUN_0d3b68(void)
+/* 10 ms (0d3c3a, when !running): updates barometric fuel factor 0xE315 (map 938e2 vs 0xD0D8) */
+
+void fuel_baro_fac_10ms(void)
 
 {
   undefined2 uVar1;
   undefined1 uVar2;
   
-  uVar1 = DAT_00d0d8;
-  uVar2 = FUN_098116(0x78e2,uVar1);
+  uVar1 = v_air_p_ambient;
+  uVar2 = lib_map1d_u8_x16(0x78e2,uVar1);
   DAT_00e315 = uVar2;
   return;
 }

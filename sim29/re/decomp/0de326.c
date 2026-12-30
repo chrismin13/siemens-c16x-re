@@ -1,6 +1,9 @@
-// FUN_0de326 @ 0de326  (26 bytes)
+// diag_ram_dl_addr_check @ 0de326  (26 bytes)
 
-undefined4 FUN_0de326(ushort param_1,short param_2)
+/* KWP flash-loader address check: returns 0 only if 32-bit upload address (R13:R12) == 0x00202000
+   (external RAM loader base) */
+
+undefined4 diag_ram_dl_addr_check(ushort param_1,short param_2)
 
 {
   short sVar1;

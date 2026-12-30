@@ -1,6 +1,9 @@
-// FUN_0e6fe8 @ 0e6fe8  (20 bytes)
+// io_thr_pwm_stop @ 0e6fe8  (20 bytes)
 
-void FUN_0e6fe8(void)
+/* Stop throttle H-bridge PWM0: clears PWMCON0/PWMCON1 ch0 bits, drives P7.0 & P6.5 low, clears
+   0xFD94.1, PW0=0 */
+
+void io_thr_pwm_stop(void)
 
 {
   ushort uVar1;

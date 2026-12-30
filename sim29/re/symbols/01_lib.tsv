@@ -24,6 +24,7 @@ func	097f66	lib_map2d_u8_x16y8	2D map via DPP1 descriptor R12 {data,x,y}: u8 dat
 func	09808a	lib_map1d_u16_x8	1D map via DPP1 descriptor R12 {data,x}: u16 data, u8 x (RL13); linear interp rounded	high
 func	098116	lib_map1d_u8_x16	1D map via DPP1 descriptor R12 {data,x}: u8 data, u16 x (R13); linear interp rounded	high
 func	0981a0	lib_map2d_u8_x16y16	2D map via DPP1 descriptor R12 {data,x,y}: u8 data, u16 x (R13), u16 y (R14); bilinear rounded	high
+func	0982c8	lib_step1d_u16_x16	1D step lookup: u16 data, u16 axis, x=R13 -> data[largest i with a[i]<=x]	high
 func	0982fc	lib_step1d_u8_x16	1D step lookup: u8 data, u16 axis, x=R13 -> data[largest i with a[i]<=x]	high
 func	098332	lib_step1d_u16_x8	1D step lookup: u16 data, u8 axis, x=RL13 -> data[largest i with a[i]<=x]	high
 func	09836c	lib_step1d_u8_x8	1D step lookup: u8 data, u8 axis, x=RL13 -> data[largest i with a[i]<=x]	high
@@ -58,6 +59,7 @@ func	09888e	lib_div_u32_u16_rnd_sat	round(u32 (R13:R12) / u16 R14) -> u16, clamp
 func	0988b6	lib_muldiv_s16_u16_s16_rnd_sat	round(s16 a * u16 b / s16 c) -> s16 saturated	high
 func	098924	lib_muldiv_u16_s16_u16_rnd_sat	round(u16 a * s16 b / u16 c) -> s16 saturated	high
 func	098980	lib_div_u32_u16_rnd_u32	round(u32 (R13:R12) / u16 R14) -> u32 R5:R4, clamp 0xFFFFFFFF	high
+func	0989b4	lib_limit_s16_signed	b>=0: min(a,b); b<0: max(a,b) (signed bound limit)	high
 func	0989c6	lib_min_u16	unsigned min(a,b)	high
 func	0989d2	lib_ratelim_up_s16	s16 rate limiter, rising only: min(target, prev+step)	high
 func	0989e8	lib_clamp_s16	clamp s16 x (R12) to [lo R13, hi R14]; hi tested first	high

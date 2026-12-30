@@ -1,8 +1,9 @@
-// FUN_0a4d32 @ 0a4d32  (186 bytes)
+// ac_press_diag_100ms @ 0a4d32  (186 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 100 ms (0d29d4): calls 09ff80; checks ACPS ADC mux ch7 (0xF922&0x3FF) against max 0xF17BC (1004)
+   / min 0xF17C0 (14) when A/C fitted & 0xF2225==1; debounces DTC 1 (0ae28c) -> 0xFD22.3 */
 
-ushort FUN_0a4d32(void)
+ushort ac_press_diag_100ms(void)
 
 {
   undefined2 uVar1;
@@ -11,29 +12,31 @@ ushort FUN_0a4d32(void)
   ushort uVar4;
   ushort uVar5;
   
-  FUN_09ff80();
-  uVar4 = DAT_00fd22;
-  if (((((uVar4 & 4) == 0) && (uVar4 = DAT_00fdf2, (uVar4 & 1) != 0)) &&
-      (uVar4 = DAT_00fdaa, (uVar4 & 0x4000) != 0)) && (DAT_002225 == '\x01')) {
+  obd_inh_ac_press_diag();
+  uVar4 = v_mon_flags_fd22;
+  if (((((uVar4 & 4) == 0) && (uVar4 = v_diag_hist_flags, (uVar4 & 1) != 0)) &&
+      (uVar4 = DAT_00fdaa, (uVar4 & 0x4000) != 0)) && (c_ac_tq_mode == '\x01')) {
     uVar5 = 0x10;
-    uVar4 = DAT_00f922;
-    if (_DAT_0017bc < (uVar4 & 0x3ff)) {
+    uVar4 = v_adc_ac_press;
+    if (c_ac_press_adc_max < (uVar4 & 0x3ff)) {
       uVar5 = 0x11;
     }
-    else if ((uVar4 & 0x3ff) < _DAT_0017c0) {
+    else if ((uVar4 & 0x3ff) < c_ac_press_adc_min) {
       uVar5 = 0x12;
     }
   }
   else {
     uVar5 = 0;
   }
-  *(ushort *)(uint3)_DAT_006326 = *(ushort *)(uint3)_DAT_006326 & 0xffef | (uVar5 >> 4) << 4;
+  *(ushort *)((uint3)(DAT_092326 & 0x3fff) + 0xf0000) =
+       *(ushort *)((uint3)(DAT_092326 & 0x3fff) + 0xf0000) & 0xffef | (uVar5 >> 4) << 4;
   if (uVar5 >> 4 == 0) {
-    uVar4 = *(ushort *)(uint3)_DAT_006326 >> 8 & 1;
+    uVar4 = *(ushort *)((uint3)(DAT_092326 & 0x3fff) + 0xf0000) >> 8 & 1;
   }
   else {
-    if (((*(ushort *)(uint3)_DAT_006326 & 0x200) == 0) || ((uVar5 & 0xf) != 0)) {
-      FUN_0ae28c(1,uVar5,DAT_001706,DAT_00175c,1);
+    if (((*(ushort *)((uint3)(DAT_092326 & 0x3fff) + 0xf0000) & 0x200) == 0) || ((uVar5 & 0xf) != 0)
+       ) {
+      obd_fault_report_deb(1,uVar5,DAT_0f1706,DAT_0f175c,1);
       uVar4 = PSW;
       cVar3 = (char)((uVar4 & 0x40) >> 6);
     }
@@ -46,10 +49,10 @@ ushort FUN_0a4d32(void)
   uVar5 = PSW;
   uVar2 = PSW;
   PSW = uVar2 & 0xffbf | ((uVar5 & 8) >> 3 ^ 1) << 6;
-  uVar1 = DAT_00fd22;
+  uVar1 = v_mon_flags_fd22;
   uVar2 = PSW;
-  uVar5 = DAT_00fd22;
-  DAT_00fd22 = uVar5 & 0xfff7 | ((uVar2 & 0x40) >> 6) << 3;
+  uVar5 = v_mon_flags_fd22;
+  v_mon_flags_fd22 = uVar5 & 0xfff7 | ((uVar2 & 0x40) >> 6) << 3;
   return uVar4;
 }
 

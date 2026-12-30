@@ -1,6 +1,9 @@
-// FUN_0b685e @ 0b685e  (70 bytes)
+// fuel_cut_ramp_seg_step @ 0b685e  (70 bytes)
 
-void FUN_0b685e(void)
+/* 4-segment fallback step sequencer (used when 0xF2254==0): steps 0xE17C 1..8 and looks up skip
+   index 0xE179 = step2d(0x92DAE, mode, step) */
+
+void fuel_cut_ramp_seg_step(void)
 
 {
   char cVar1;
@@ -20,17 +23,17 @@ void FUN_0b685e(void)
   }
   bVar2 = DAT_00e17c;
   if (8 < bVar2) {
-    uVar3 = DAT_00fd3a;
-    DAT_00fd3a = uVar3 & 0xfdff;
+    uVar3 = v_ign_flags_b;
+    v_ign_flags_b = uVar3 & 0xfdff;
     DAT_00e17c = 1;
     DAT_00e17f = 0;
     return;
   }
-  uVar3 = DAT_00fd3a;
-  DAT_00fd3a = uVar3 | 0x200;
-  uVar4 = DAT_00e17d;
-  uVar4 = FUN_0983a4(0x6dae,uVar4,bVar2);
-  DAT_00e179 = uVar4;
+  uVar3 = v_ign_flags_b;
+  v_ign_flags_b = uVar3 | 0x200;
+  uVar4 = v_fuel_cut_ramp_mode;
+  uVar4 = lib_step2d_u8_x8y8(0x6dae,uVar4,bVar2);
+  v_fuel_cut_ramp_idx = uVar4;
   return;
 }
 

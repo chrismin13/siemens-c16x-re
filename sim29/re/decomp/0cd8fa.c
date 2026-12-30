@@ -1,9 +1,12 @@
-// FUN_0cd8fa @ 0cd8fa  (14 bytes)
+// mon_limp_rpm_cap_verify @ 0cd8fa  (14 bytes)
 
-void FUN_0cd8fa(void)
+/* Called by nvm_warmram_verify_all (0cdb20): verifies complement pair 0xE7E0/0xE7E2 via
+   sys_pair16_check (09aa9e) */
+
+void mon_limp_rpm_cap_verify(void)
 
 {
-  FUN_09aa9e((short)&DAT_00e7e0,(short)&UNK_00e7e2);
+  sys_pair16_check(0xe7e0,0xe7e2);
   return;
 }
 

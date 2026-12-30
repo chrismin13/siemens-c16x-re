@@ -1,12 +1,15 @@
-// FUN_0c1dfe @ 0c1dfe  (16 bytes)
+// knk_adc_sample_read @ 0c1dfe  (16 bytes)
 
-void FUN_0c1dfe(void)
+/* Stores v_adc_knk_int >> 2 into current firing cylinder's knock integrator byte
+   0xE1FF[v_knk_cyl_idx] */
+
+void knk_adc_sample_read(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00f908;
-  *(char *)(uint3)(DAT_00f429 + 0xe1ff) = (char)(uVar1 >> 2);
+  uVar1 = v_adc_knk_int;
+  (&v_knk_int_cyl)[v_knk_cyl_idx] = (char)(uVar1 >> 2);
   return;
 }
 

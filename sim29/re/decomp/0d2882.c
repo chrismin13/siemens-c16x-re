@@ -1,12 +1,15 @@
-// FUN_0d2882 @ 0d2882  (18 bytes)
+// sys_task_13_10ms_ign_diag @ 0d2882  (18 bytes)
 
-void FUN_0d2882(void)
+/* Task 0x13 (10 ms Q1 ign & coil diag): 0aff9a, crank spark 0b2d08, spark eff 0b30dc, coil diag
+   eval 0e63e0 */
+
+void sys_task_13_10ms_ign_diag(void)
 
 {
-  FUN_0aff9a();
-  FUN_0b2d08();
-  FUN_0b30dc();
-  FUN_0e63e0();
+  ign_start_adv();
+  ign_cyl_angle_crank();
+  ign_task_spark_eff();
+  ign_coil_diag_eval();
   return;
 }
 

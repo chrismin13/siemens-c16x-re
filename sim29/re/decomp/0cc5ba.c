@@ -1,15 +1,19 @@
-// FUN_0cc5ba @ 0cc5ba  (30 bytes)
+// sys_wdm_qa_task @ 0cc5ba  (30 bytes)
 
-void FUN_0cc5ba(void)
+/* Task 0x48 (Level-3 WDM Q/A self-test, queued by sys_wdm_task 0e6ffc): runs
+   0cc60e->0cc75e->0cc92a->0cca52->0ccab0->0ccaf0->0ccb7c to compute expected answer 0xD4D6 (exact
+   1.0000 match to S75 0c7344) */
+
+void sys_wdm_qa_task(void)
 
 {
-  FUN_0cc60e();
-  FUN_0cc75e();
-  FUN_0cc92a();
-  FUN_0cca52();
-  FUN_0ccab0();
-  FUN_0ccaf0();
-  FUN_0ccb7c();
+  sys_wdm_qa_load_inputs();
+  sys_wdm_qa_perm_tq();
+  sys_wdm_qa_actual_tq();
+  sys_wdm_qa_tq_cmp();
+  sys_wdm_qa_cut_chk();
+  sys_wdm_qa_react();
+  sys_wdm_qa_pack_result();
   return;
 }
 

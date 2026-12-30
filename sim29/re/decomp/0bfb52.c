@@ -1,6 +1,9 @@
-// FUN_0bfb52 @ 0bfb52  (288 bytes)
+// knk_ic_cfg_bank1 @ 0bfb52  (288 bytes)
 
-void FUN_0bfb52(void)
+/* Configures knock IC integrator time (0xFA32C), bandpass (0xF59C0), gain (0bfd90), gain adapt
+   (0xE794 clamped [-15,+30] Focus / [-20,+20] Caterham) & window (bank 1) */
+
+void knk_ic_cfg_bank1(void)
 
 {
   short sVar1;
@@ -9,44 +12,44 @@ void FUN_0bfb52(void)
   undefined1 uVar4;
   byte bVar5;
   
-  sVar1 = DAT_00cdf8;
+  sVar1 = v_knk_gain_adapt_err;
   if (sVar1 != 0) {
     if (sVar1 < 1) {
-      cVar3 = FUN_09908c((short)*(char *)(uint3)((short)&DAT_00e794 + (ushort)DAT_00f429),1);
+      cVar3 = lib_sub_s8_u8_sat_s8((short)(char)(&v_knk_ic_gain_adapt)[v_knk_cyl_idx],1);
     }
     else {
-      cVar3 = FUN_0984a0(1,(short)*(char *)(uint3)((short)&DAT_00e794 + (ushort)DAT_00f429));
+      cVar3 = lib_add_u8_s8_sat_s8(1,(short)(char)(&v_knk_ic_gain_adapt)[v_knk_cyl_idx]);
     }
-    cVar3 = FUN_098a60((short)cVar3,(short)DAT_001ab6,(short)DAT_001ab4);
-    FUN_09aa26((short)&DAT_00e794 + (ushort)DAT_00f429,(short)cVar3);
+    cVar3 = lib_clamp_s8((short)cVar3,(short)c_knk_gain_adapt_min_b1,(short)c_knk_gain_adapt_max_b1)
+    ;
+    sys_ram_csum_write_u8(v_knk_cyl_idx + 0xe794,(short)cVar3);
   }
-  uVar4 = DAT_00e2c0;
-  FUN_0973ea(0x12e1,0x3d,uVar4);
-  uVar4 = FUN_0975ec(0x232c,0x3e);
+  uVar4 = v_rpm_u8;
+  lib_axis_set_a_u8(0x12e1,0x3d,uVar4);
+  uVar4 = lib_split1d_u8(0x232c,0x3e);
   DAT_00e23e = uVar4;
-  *(undefined1 *)(uint3)((short)&UNK_00e23a + (ushort)DAT_00f429) = uVar4;
+  (&v_knk_ic_int_cyl)[v_knk_cyl_idx] = uVar4;
   bVar5 = DAT_00e203;
-  DAT_00f4fc = *(undefined1 *)(uint3)((short)&UNK_00e23a + (ushort)bVar5);
+  v_knk_ic_int_active = (&v_knk_ic_int_cyl)[bVar5];
   DAT_00e23f = 1;
-  *(undefined1 *)(uint3)((short)&UNK_00e236 + (ushort)DAT_00f429) = 1;
+  (&UNK_00e236)[v_knk_cyl_idx] = 1;
   bVar5 = DAT_00e203;
-  DAT_00f4f9 = *(undefined1 *)(uint3)((short)&UNK_00e236 + (ushort)bVar5);
-  uVar4 = DAT_00e2c0;
-  FUN_097756(0x12f7,0x3d,uVar4);
-  bVar5 = FUN_097722((short)&DAT_0019c0,0x3d);
+  v_knk_ic_bank_sel = (&UNK_00e236)[bVar5];
+  uVar4 = v_rpm_u8;
+  lib_axis_idx_a_u8(0x12f7,0x3d,uVar4);
+  bVar5 = lib_split1d_step_u8((short)&DAT_0f19c0,0x3d);
   if (0x3e < bVar5) {
     bVar5 = 0x3f;
   }
-  *(byte *)(uint3)((short)&UNK_00e226 + (ushort)DAT_00f429) = bVar5;
+  (&v_knk_ic_bp_cyl)[v_knk_cyl_idx] = bVar5;
   bVar5 = DAT_00e203;
-  DAT_00f4fa = *(undefined1 *)(uint3)((short)&UNK_00e226 + (ushort)bVar5);
-  FUN_0bfd90();
-  *(undefined1 *)(uint3)((short)&DAT_00e22a + (ushort)DAT_00f429) = DAT_001af8;
-  *(undefined1 *)(uint3)((short)&DAT_00e22e + (ushort)DAT_00f429) = DAT_001af9;
+  v_knk_ic_bp_active = (&v_knk_ic_bp_cyl)[bVar5];
+  knk_ic_gain_lookup();
+  (&v_knk_win_start_cyl)[v_knk_cyl_idx] = c_knk_win_start;
+  (&v_knk_win_len_cyl)[v_knk_cyl_idx] = c_knk_win_len;
   bVar5 = DAT_00e203;
   bVar2 = DAT_00e203;
-  FUN_0e68b6(*(undefined1 *)(uint3)((short)&DAT_00e22a + (ushort)bVar5),
-             *(undefined1 *)(uint3)((short)&DAT_00e22e + (ushort)bVar2));
+  knk_window_angle_set((&v_knk_win_start_cyl)[bVar5],(&v_knk_win_len_cyl)[bVar2]);
   return;
 }
 

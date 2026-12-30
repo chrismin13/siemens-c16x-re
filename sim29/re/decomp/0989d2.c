@@ -1,6 +1,8 @@
-// FUN_0989d2 @ 0989d2  (22 bytes)
+// lib_ratelim_up_s16 @ 0989d2  (22 bytes)
 
-short FUN_0989d2(short param_1,short param_2,ushort param_3)
+/* s16 rate limiter, rising only: min(target, prev+step) */
+
+short lib_ratelim_up_s16(short param_1,short param_2,ushort param_3)
 
 {
   if ((param_2 < param_1) && (param_3 < (ushort)(param_1 - param_2))) {

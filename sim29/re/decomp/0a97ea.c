@@ -1,8 +1,9 @@
-// FUN_0a97ea @ 0a97ea  (380 bytes)
+// evap_biquad_filt_100ms @ 0a97ea  (380 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 100 ms (task 0x32 0d2a3e): 2nd-order digital biquad transport filter (coeff from 0xFCCFA) + PT1
+   (0xF1BBE/0xF1A4C) on manifold total air 0xC9E0 -> 0xC996 and purge vapor flow 0xC992 -> 0xC998 */
 
-void FUN_0a97ea(void)
+void evap_biquad_filt_100ms(void)
 
 {
   ushort uVar1;
@@ -14,47 +15,47 @@ void FUN_0a97ea(void)
   undefined2 uVar7;
   short sVar8;
   
-  uVar4 = DAT_00d04a;
-  FUN_09749e(0x1084,0x3d,uVar4);
-  uVar1 = FUN_0975b4(0xcfa,0x3f);
-  sVar2 = FUN_098794(uVar1 >> 1,uVar1 >> 1,0xc000);
+  uVar4 = v_air_cyl_flow;
+  lib_axis_set_a_u16(0x1084,0x3d,uVar4);
+  uVar1 = lib_split1d_u16(0xcfa,0x3f);
+  sVar2 = lib_muldiv_u16_rnd_sat(uVar1 >> 1,uVar1 >> 1,0xc000);
   sVar8 = (uVar1 >> 6) + sVar2 + 0x10;
-  uVar3 = FUN_098770((sVar2 + 0x10) - (uVar1 >> 6),sVar8);
-  uVar4 = FUN_098ffa(0x10,sVar2);
-  uVar5 = FUN_0986d2(uVar4,sVar8 * 2);
+  uVar3 = lib_div_shl16_rnd_sat((sVar2 + 0x10) - (uVar1 >> 6),sVar8);
+  uVar4 = lib_sub_u16_sat_s16(0x10,sVar2);
+  uVar5 = lib_div_s16_u16_rnd_l(uVar4,sVar8 * 2);
   uVar4 = DAT_00c9e0;
   uVar7 = DAT_00c9e4;
-  uVar4 = FUN_098ffa(uVar4,uVar7);
-  uVar6 = FUN_098cfc(uVar4,uVar3);
+  uVar4 = lib_sub_u16_sat_s16(uVar4,uVar7);
+  uVar6 = lib_mul_s16_u16_shr16(uVar4,uVar3);
   uVar7 = DAT_00c9e6;
   uVar4 = DAT_00c9e2;
-  uVar4 = FUN_098ffa(uVar7,uVar4);
-  uVar7 = FUN_098b44(uVar4,uVar5);
+  uVar4 = lib_sub_u16_sat_s16(uVar7,uVar4);
+  uVar7 = lib_mul_q14_sat(uVar4,uVar5);
   uVar4 = DAT_00c9e2;
   DAT_00c9e4 = uVar4;
-  uVar7 = FUN_0984b2(uVar6,uVar7);
+  uVar7 = lib_add_sat_s16(uVar6,uVar7);
   uVar4 = DAT_00c9e8;
-  uVar4 = FUN_0984de(uVar4,uVar7);
+  uVar4 = lib_add_u16_s16_sat_u16(uVar4,uVar7);
   DAT_00c9e2 = uVar4;
   uVar4 = DAT_00c9e6;
   DAT_00c9e8 = uVar4;
   uVar4 = DAT_00c9e0;
   DAT_00c9e6 = uVar4;
   uVar1 = DAT_00c990;
-  sVar8 = DAT_00d048;
+  sVar8 = v_air_thr_flow;
   DAT_00c9e0 = (uVar1 >> 8) + sVar8;
-  uVar4 = DAT_00c992;
+  uVar4 = v_evap_flow_raw;
   uVar7 = DAT_00c9ea;
-  uVar4 = FUN_098ffa(uVar4,uVar7);
-  sVar8 = FUN_098cfc(uVar4,uVar3);
+  uVar4 = lib_sub_u16_sat_s16(uVar4,uVar7);
+  sVar8 = lib_mul_s16_u16_shr16(uVar4,uVar3);
   uVar7 = DAT_00c9ec;
   uVar4 = DAT_00c99a;
-  uVar4 = FUN_098ffa(uVar7,uVar4);
-  sVar2 = FUN_098b44(uVar4,uVar5);
+  uVar4 = lib_sub_u16_sat_s16(uVar7,uVar4);
+  sVar2 = lib_mul_q14_sat(uVar4,uVar5);
   uVar4 = DAT_00c99a;
   DAT_00c9ea = uVar4;
   uVar1 = DAT_00c9ee;
-  uVar1 = FUN_0984de(uVar1 >> 1,(sVar8 >> 1) + (sVar2 >> 1));
+  uVar1 = lib_add_u16_s16_sat_u16(uVar1 >> 1,(sVar8 >> 1) + (sVar2 >> 1));
   DAT_00c99a = uVar1;
   if (uVar1 < 0x8000) {
     sVar8 = DAT_00c99a;
@@ -65,16 +66,16 @@ void FUN_0a97ea(void)
   }
   uVar4 = DAT_00c9ec;
   DAT_00c9ee = uVar4;
-  uVar4 = DAT_00c992;
+  uVar4 = v_evap_flow_raw;
   DAT_00c9ec = uVar4;
-  uVar4 = DAT_00c996;
+  uVar4 = v_evap_air_biquad;
   uVar7 = DAT_00c9e2;
-  uVar4 = FUN_098580(uVar4,uVar7,_DAT_001bbe);
-  DAT_00c996 = uVar4;
-  uVar4 = DAT_00c998;
+  uVar4 = lib_lerp_u16(uVar4,uVar7,DAT_0f1bbe);
+  v_evap_air_biquad = uVar4;
+  uVar4 = v_evap_vap_biquad;
   uVar7 = DAT_00c99a;
-  uVar4 = FUN_098580(uVar4,uVar7,_DAT_001a4c);
-  DAT_00c998 = uVar4;
+  uVar4 = lib_lerp_u16(uVar4,uVar7,DAT_0f1a4c);
+  v_evap_vap_biquad = uVar4;
   return;
 }
 

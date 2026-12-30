@@ -1,10 +1,13 @@
-// FUN_0e68b6 @ 0e68b6  (52 bytes)
+// knk_window_angle_set @ 0e68b6  (52 bytes)
 
-void FUN_0e68b6(ushort param_1,ushort param_2)
+/* Set knock window angles from R12 (start, 1 degCA) and R13 (width, 1 degCA): converts (x<<4)/10
+   into 36-1 1/16-tooth units (0.625 degCA/LSB) v_knk_win_start (0xF786) and 0xF788 */
+
+void knk_window_angle_set(ushort param_1,ushort param_2)
 
 {
-  DAT_00f786 = ((param_1 & 0xff) << 4) / 10;
-  DAT_00f788 = (((param_1 & 0xff) + (param_2 & 0xff)) * 0x10) / 10;
+  v_knk_win_start = ((param_1 & 0xff) << 4) / 10;
+  v_knk_win_end = (((param_1 & 0xff) + (param_2 & 0xff)) * 0x10) / 10;
   return;
 }
 

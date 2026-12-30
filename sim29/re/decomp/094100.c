@@ -1,48 +1,51 @@
-// FUN_094100 @ 094100  (74 bytes)
+// mon_ext_tq_init @ 094100  (74 bytes)
 
-void FUN_094100(void)
+/* clears AT/TCU ext torque-increase fault 0xFD22.0 (~0xFDEE.1), demand 0xE095, hold 0xE096, cnt
+   0xE097 (S75 0a5968) */
+
+void mon_ext_tq_init(void)
 
 {
   char cVar1;
   ushort uVar2;
   
-  uVar2 = DAT_00fd22;
-  DAT_00fd22 = uVar2 & 0xfffe;
-  uVar2 = DAT_00fdee;
-  DAT_00fdee = uVar2 | 2;
-  uVar2 = DAT_00fd22;
+  uVar2 = v_mon_flags_fd22;
+  v_mon_flags_fd22 = uVar2 & 0xfffe;
+  uVar2 = v_mon_cpl_bits_a;
+  v_mon_cpl_bits_a = uVar2 | 2;
+  uVar2 = v_mon_flags_fd22;
   if ((uVar2 & 1) != 0) {
-    uVar2 = DAT_00fd9a;
-    DAT_00fd9a = uVar2 | 0x80;
-    uVar2 = DAT_00fdf0;
-    DAT_00fdf0 = uVar2 & 0xbfff;
+    uVar2 = v_mon_wdm_flags;
+    v_mon_wdm_flags = uVar2 | 0x80;
+    uVar2 = v_mon_cpl_bits_b;
+    v_mon_cpl_bits_b = uVar2 & 0xbfff;
   }
-  DAT_00e096 = 0;
-  DAT_00e099 = 0xff;
-  cVar1 = DAT_00e096;
+  v_mon_ext_tq_hold = 0;
+  v_mon_ext_tq_hold_cpl = 0xff;
+  cVar1 = v_mon_ext_tq_hold;
   if (cVar1 != '\0') {
-    uVar2 = DAT_00fd9a;
-    DAT_00fd9a = uVar2 | 0x80;
-    uVar2 = DAT_00fdf0;
-    DAT_00fdf0 = uVar2 & 0xbfff;
+    uVar2 = v_mon_wdm_flags;
+    v_mon_wdm_flags = uVar2 | 0x80;
+    uVar2 = v_mon_cpl_bits_b;
+    v_mon_cpl_bits_b = uVar2 & 0xbfff;
   }
-  DAT_00e097 = 0;
-  DAT_00e09a = 0xff;
-  cVar1 = DAT_00e097;
+  v_mon_ext_tq_cnt = 0;
+  v_mon_ext_tq_cnt_cpl = 0xff;
+  cVar1 = v_mon_ext_tq_cnt;
   if (cVar1 != '\0') {
-    uVar2 = DAT_00fd9a;
-    DAT_00fd9a = uVar2 | 0x80;
-    uVar2 = DAT_00fdf0;
-    DAT_00fdf0 = uVar2 & 0xbfff;
+    uVar2 = v_mon_wdm_flags;
+    v_mon_wdm_flags = uVar2 | 0x80;
+    uVar2 = v_mon_cpl_bits_b;
+    v_mon_cpl_bits_b = uVar2 & 0xbfff;
   }
-  DAT_00e095 = 0;
-  DAT_00e098 = 0xff;
-  cVar1 = DAT_00e095;
+  v_mon_ext_tq_req = 0;
+  v_mon_ext_tq_req_cpl = 0xff;
+  cVar1 = v_mon_ext_tq_req;
   if (cVar1 != '\0') {
-    uVar2 = DAT_00fd9a;
-    DAT_00fd9a = uVar2 | 0x80;
-    uVar2 = DAT_00fdf0;
-    DAT_00fdf0 = uVar2 & 0xbfff;
+    uVar2 = v_mon_wdm_flags;
+    v_mon_wdm_flags = uVar2 | 0x80;
+    uVar2 = v_mon_cpl_bits_b;
+    v_mon_cpl_bits_b = uVar2 & 0xbfff;
   }
   return;
 }

@@ -1,30 +1,33 @@
-// FUN_0c87c4 @ 0c87c4  (96 bytes)
+// air_maf_lag_pi_gains_10ms @ 0c87c4  (96 bytes)
 
-void FUN_0c87c4(void)
+/* 10 ms (0c7d9a): computes MAF sensor PT1 lag 0xD09E from flow-indexed tau 0x934BA (0xFC8CA, fixes
+   S75 0c4c08 bug) & exp gain 0x934C2, plus area PI gains 0xD0A0/0xD0A2 (0x9348E/0x9349A) */
+
+void air_maf_lag_pi_gains_10ms(void)
 
 {
   ushort uVar1;
   undefined1 uVar2;
   undefined2 uVar3;
   
-  uVar3 = DAT_00d0da;
-  uVar3 = FUN_097dbc(0x74ba,uVar3);
+  uVar3 = v_air_maf_pi_ref;
+  uVar3 = lib_map1d_u16_x16(0x74ba,uVar3);
   uVar1 = DAT_00d0c6;
-  uVar3 = FUN_098770(uVar1 >> 1,uVar3);
+  uVar3 = lib_div_shl16_rnd_sat(uVar1 >> 1,uVar3);
   DAT_00d092 = uVar3;
-  uVar3 = FUN_097dbc(0x74c2,uVar3);
-  DAT_00d09e = uVar3;
+  uVar3 = lib_map1d_u16_x16(0x74c2,uVar3);
+  v_air_maf_lag_gain = uVar3;
   DAT_00d0a0 = 0;
   DAT_00d0a2 = 0;
-  uVar1 = DAT_00fd4e;
+  uVar1 = v_air_flags;
   if ((uVar1 & 0x800) != 0) {
-    uVar2 = DAT_00e2c0;
-    uVar3 = DAT_00d058;
-    uVar3 = FUN_097b7c(0x748e,uVar2,uVar3);
+    uVar2 = v_rpm_u8;
+    uVar3 = v_air_pratio;
+    uVar3 = lib_map2d_u16_x8y16(0x748e,uVar2,uVar3);
     DAT_00d0a0 = uVar3;
-    uVar2 = DAT_00e2c0;
-    uVar3 = DAT_00d058;
-    uVar3 = FUN_097b7c(0x749a,uVar2,uVar3);
+    uVar2 = v_rpm_u8;
+    uVar3 = v_air_pratio;
+    uVar3 = lib_map2d_u16_x8y16(0x749a,uVar2,uVar3);
     DAT_00d0a2 = uVar3;
   }
   return;

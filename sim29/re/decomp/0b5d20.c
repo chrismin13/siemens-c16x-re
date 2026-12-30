@@ -1,6 +1,9 @@
-// FUN_0b5d20 @ 0b5d20  (124 bytes)
+// imm_response_verify @ 0b5d20  (124 bytes)
 
-void FUN_0b5d20(void)
+/* Compare received 4-byte CAN response 0xF3DA..DD against expected 0xD7ED..EA; pass ->
+   0b5d9c/0b5c0e, fail -> 0b5b86 (0xD7FC=0x81) */
+
+void imm_response_verify(void)
 
 {
   ushort uVar1;
@@ -12,33 +15,33 @@ void FUN_0b5d20(void)
   cVar2 = DAT_00d7ed;
   if ((((DAT_00f3da == cVar2) && (cVar2 = DAT_00d7ec, DAT_00f3db == cVar2)) &&
       (cVar2 = DAT_00d7eb, DAT_00f3dc == cVar2)) && (cVar2 = DAT_00d7ea, DAT_00f3dd == cVar2)) {
-    uVar1 = DAT_00fdfe;
+    uVar1 = v_imm_sec_flags;
     if ((uVar1 & 0x20) != 0) {
-      uVar1 = DAT_00fdfe;
-      DAT_00fdfe = uVar1 & 0xffdf;
+      uVar1 = v_imm_sec_flags;
+      v_imm_sec_flags = uVar1 & 0xffdf;
       DAT_00e7b0 = 1;
       DAT_00e7b1 = 2;
-      FUN_0e82f0(1);
+      nvm_lock_dispatch(1);
     }
     DAT_00d7ff = 0;
-    FUN_0b5d9c();
-    FUN_0b5c0e();
+    imm_auth_pass_unlock();
+    imm_state_pass_enter();
     return;
   }
-  uVar1 = DAT_00d7c8;
-  DAT_00d7c8 = uVar1 | 8;
-  uVar1 = DAT_00fdec;
-  DAT_00fdec = uVar1 | 0x80;
-  uVar1 = DAT_00fdec;
-  DAT_00fdec = uVar1 | 0x800;
-  uVar1 = DAT_00fdfe;
+  uVar1 = v_imm_fault_mask;
+  v_imm_fault_mask = uVar1 | 8;
+  uVar1 = v_imm_ctrl_flags;
+  v_imm_ctrl_flags = uVar1 | 0x80;
+  uVar1 = v_imm_ctrl_flags;
+  v_imm_ctrl_flags = uVar1 | 0x800;
+  uVar1 = v_imm_sec_flags;
   if ((uVar1 & 0x20) == 0) {
-    DAT_00d7fc = 0x81;
-    FUN_0b5b86();
+    v_imm_status_code = 0x81;
+    imm_state_fail_enter();
     return;
   }
-  FUN_0b5d9c();
-  FUN_0b5c0e();
+  imm_auth_pass_unlock();
+  imm_state_pass_enter();
   return;
 }
 

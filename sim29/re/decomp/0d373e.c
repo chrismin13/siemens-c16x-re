@@ -1,6 +1,9 @@
-// FUN_0d373e @ 0d373e  (104 bytes)
+// sens_ect_adc_read @ 0d373e  (104 bytes)
 
-void FUN_0d373e(void)
+/* 1 s (slot 0 of 0d394c) ECT NTC linearization: reads ADC 0xF916 -> 0xD282, 32-pt u16 map 93896
+   (0xFD746: 141.7 to -39.4 C) -> 0xD280/0xE30E; substitutes 0xE7C4/0xD28E on fault 0xE303 */
+
+void sens_ect_adc_read(void)
 
 {
   char cVar1;
@@ -10,27 +13,27 @@ void FUN_0d373e(void)
   
   uVar3 = DAT_00f916;
   DAT_00d282 = uVar3 & 0x3ff;
-  uVar4 = FUN_097dbc(0x7896,uVar3 & 0x3ff);
+  uVar4 = lib_map1d_u16_x16(0x7896,uVar3 & 0x3ff);
   DAT_00e30f = (char)((ushort)uVar4 >> 8);
   uVar3 = DAT_00fd72;
   if (((uVar3 & 0x100) == 0) && (uVar3 = DAT_00fd72, (uVar3 & 0x200) == 0)) {
-    cVar1 = DAT_00e303;
-    if ((cVar1 == '\0') && (cVar1 = DAT_00e304, cVar1 == '\0')) {
+    cVar1 = v_ect_diag_st;
+    if ((cVar1 == '\0') && (cVar1 = v_ect_plaus_st, cVar1 == '\0')) {
       uVar2 = DAT_00e30f;
-      DAT_00e30e = uVar2;
+      v_ect = uVar2;
       DAT_00d280 = uVar4;
     }
   }
   else {
-    uVar2 = DAT_00e7c4;
-    DAT_00e30e = uVar2;
+    uVar2 = v_ect_model_nvm;
+    v_ect = uVar2;
     uVar4 = DAT_00d28e;
     DAT_00d280 = uVar4;
   }
-  uVar3 = DAT_00fd30;
+  uVar3 = v_eng_state_flags;
   if ((uVar3 & 0x100) != 0) {
-    uVar2 = DAT_00e30e;
-    DAT_00e310 = uVar2;
+    uVar2 = v_ect;
+    v_ect_at_start = uVar2;
   }
   return;
 }

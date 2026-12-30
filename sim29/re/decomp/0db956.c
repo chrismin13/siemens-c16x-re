@@ -1,8 +1,9 @@
-// FUN_0db956 @ 0db956  (196 bytes)
+// lam_o2_front_overrun_diag @ 0db956  (196 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 100 ms (via 0c4a30): upstream O2 sensor overrun-fuel-cut lean-drop plausibility check (0xFD30.13)
+   reporting DTC 0x48 via 0ae28c */
 
-void FUN_0db956(void)
+void lam_o2_front_overrun_diag(void)
 
 {
   short sVar1;
@@ -12,25 +13,28 @@ void FUN_0db956(void)
   ushort uVar5;
   
   uVar5 = 0;
-  sVar1 = DAT_00d008;
-  uVar2 = DAT_00fd8a;
-  if ((((((uVar2 & 0x200) == 0) && (uVar2 = DAT_00fdb2, (uVar2 & 0x100) != 0)) &&
-       (uVar2 = DAT_00fd4a, (uVar2 & 8) == 0)) &&
-      ((sVar3 = DAT_00d03a, sVar3 == 4 && (uVar2 = DAT_00fd30, (uVar2 & 0x2000) != 0)))) &&
-     ((uVar2 = DAT_00d034, _DAT_001b82 < uVar2 && (uVar2 < _DAT_001b78)))) {
-    if (_DAT_0021c8 < *(ushort *)(uint3)(sVar1 + 0x84)) {
+  sVar1 = v_lam_bank_ptr;
+  uVar2 = v_o2_vss_flags;
+  if ((((((uVar2 & 0x200) == 0) && (uVar2 = v_lam_sw_flags, (uVar2 & 0x100) != 0)) &&
+       (uVar2 = v_lam_flags_a, (uVar2 & 8) == 0)) &&
+      ((sVar3 = v_lam_htr1_state, sVar3 == 4 && (uVar2 = v_eng_state_flags, (uVar2 & 0x2000) != 0)))
+      ) && ((uVar2 = v_lam_cat_o2_dfco_int, DAT_0f1b82 < uVar2 && (uVar2 < DAT_0f1b78)))) {
+    if (DAT_0f21c8 < *(ushort *)((uint3)(sVar1 + 0x84U & 0x3fff) + 0xf0000)) {
       uVar5 = 0x18;
     }
     else {
       uVar5 = 0x10;
     }
   }
-  uVar2 = DAT_00fd4a;
+  uVar2 = v_lam_flags_a;
   if ((uVar2 & 8) == 0) {
-    *(ushort *)(uint3)_DAT_0065ec = *(ushort *)(uint3)_DAT_0065ec & 0xffef | (uVar5 >> 4) << 4;
+    *(ushort *)((uint3)((ushort)PTR_DAT_0925ec & 0x3fff) + 0xf0000) =
+         *(ushort *)((uint3)((ushort)PTR_DAT_0925ec & 0x3fff) + 0xf0000) & 0xffef |
+         (uVar5 >> 4) << 4;
     if ((uVar5 >> 4 != 0) &&
-       (((*(ushort *)(uint3)_DAT_0065ec & 0x200) == 0 || ((uVar5 & 0xf) != 0)))) {
-      FUN_0ae28c(0x48,uVar5,DAT_001756,DAT_0017ac,1);
+       (((*(ushort *)((uint3)((ushort)PTR_DAT_0925ec & 0x3fff) + 0xf0000) & 0x200) == 0 ||
+        ((uVar5 & 0xf) != 0)))) {
+      obd_fault_report_deb(0x48,uVar5,DAT_0f1756,DAT_0f17ac,1);
       uVar4 = PSW;
     }
     uVar4 = PSW;

@@ -1,6 +1,9 @@
-// FUN_0a1b56 @ 0a1b56  (130 bytes)
+// kwp_svc_2f_io_ctrl @ 0a1b56  (130 bytes)
 
-void FUN_0a1b56(void)
+/* KWP2000 $2F InputOutputControlByCommonIdentifier handler (0x91866[10]): scans 8-entry actuator
+   table 0x917BC (DIDs 0x0011..0x16E8) & dispatches to 0a24b4 */
+
+void kwp_svc_2f_io_ctrl(void)
 
 {
   char cVar1;
@@ -9,27 +12,27 @@ void FUN_0a1b56(void)
   byte bVar4;
   undefined2 local_4;
   
-  uVar3 = DAT_00c0fc;
+  uVar3 = v_kwp_msg_len;
   if (uVar3 < 4) {
-    DAT_00c061 = 0x12;
+    v_kwp_nrc = 0x12;
   }
   else {
-    sVar2 = DAT_00c0f6;
-    FUN_0a2960((short)&local_4 + 1,sVar2 + 1,2);
+    sVar2 = v_kwp_buf_ptr;
+    kwp_memcpy_rev((short)&local_4 + 1,sVar2 + 1,2);
     bVar4 = 0;
-    DAT_00c061 = 0xfe;
+    v_kwp_nrc = 0xfe;
     do {
-      if (*(short *)(uint3)((ushort)bVar4 * 10 + 0x57bc) == local_4) {
-        DAT_00c061 = 0xff;
-        FUN_0df536(bVar4);
+      if (*(short *)((uint3)((ushort)bVar4 * 10) + 0x917bc) == local_4) {
+        v_kwp_nrc = 0xff;
+        sys_call_far_r4r5(bVar4);
       }
       else {
         bVar4 = bVar4 + 1;
       }
-    } while ((bVar4 < 8) && (cVar1 = DAT_00c061, cVar1 == -2));
-    cVar1 = DAT_00c061;
+    } while ((bVar4 < 8) && (cVar1 = v_kwp_nrc, cVar1 == -2));
+    cVar1 = v_kwp_nrc;
     if (cVar1 == -2) {
-      DAT_00c061 = 0x31;
+      v_kwp_nrc = 0x31;
     }
   }
   return;

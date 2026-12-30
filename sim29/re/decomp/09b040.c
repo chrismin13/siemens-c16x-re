@@ -1,15 +1,18 @@
-// FUN_09b040 @ 09b040  (20 bytes)
+// sys_adapt_reset_trigger @ 09b040  (20 bytes)
 
-void FUN_09b040(void)
+/* Sets triplicated adaptation-reset flag 0xFDFE.0=1 (0xE7A0=2, 0xE7A1=3) and invokes
+   sys_adapt_reset_all 09b054 (called by 0d1460) */
+
+void sys_adapt_reset_trigger(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fdfe;
-  DAT_00fdfe = uVar1 | 1;
+  uVar1 = v_imm_sec_flags;
+  v_imm_sec_flags = uVar1 | 1;
   DAT_00e7a0 = 2;
   DAT_00e7a1 = 3;
-  FUN_09b054();
+  sys_adapt_reset_all();
   return;
 }
 

@@ -1,13 +1,15 @@
-// FUN_0e3e20 @ 0e3e20  (24 bytes)
+// can2_rx_timeout_init @ 0e3e20  (24 bytes)
 
-void FUN_0e3e20(void)
+/* Initializes CAN2 RX timeout bytes 0xE404..0xE405 to 0xFF (S75 09c2b8) */
+
+void can2_rx_timeout_init(void)
 
 {
   byte bVar1;
   
   bVar1 = 0;
   do {
-    *(undefined1 *)(uint3)((short)&DAT_00e404 + (ushort)bVar1) = 0xff;
+    (&DAT_00e404)[bVar1] = 0xff;
     bVar1 = bVar1 + 1;
   } while (bVar1 < 2);
   return;

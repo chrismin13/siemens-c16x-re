@@ -1,21 +1,26 @@
-// FUN_0b9318 @ 0b9318  (64 bytes)
+// cam_hold_adapt_nvm_clear @ 0b9318  (64 bytes)
 
-void FUN_0b9318(void)
+/* NVM clear: binds bank hold-duty table ptr (+0xBE -> 0xC2DE in / 0xC2FE ex) and seeds 16 words to
+   0x8000 (50%) */
+
+void cam_hold_adapt_nvm_clear(void)
 
 {
   short sVar1;
   byte bVar2;
   
-  sVar1 = DAT_00cdac;
-  if (sVar1 == (short)&DAT_00cb7e) {
-    Ram00cc3c = 0xc2de;
+  sVar1 = v_cam_struct_ptr;
+  if (sVar1 == -0x3482) {
+    uRam0f0c3c = 0xc2de;
   }
-  if (sVar1 == (short)&DAT_00cc94) {
-    Ram00cd52 = 0xc2fe;
+  if (sVar1 == -0x336c) {
+    uRam0f0d52 = 0xc2fe;
   }
   bVar2 = 0;
   do {
-    *(undefined2 *)(uint3)(*(short *)(uint3)(sVar1 + 0xbe) + (ushort)bVar2 * 2) = 0x8000;
+    *(undefined2 *)
+     ((uint3)(*(short *)((uint3)(sVar1 + 0xbeU & 0x3fff) + 0xf0000) + (ushort)bVar2 * 2 & 0x3fff) +
+     0xf0000) = 0x8000;
     bVar2 = bVar2 + 1;
   } while (bVar2 < 0x10);
   return;

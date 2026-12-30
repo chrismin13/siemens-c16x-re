@@ -1,8 +1,9 @@
-// FUN_0aa706 @ 0aa706  (314 bytes)
+// evap_vapor_conc_est @ 0aa706  (314 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Estimates canister hydrocarbon vapor concentration 0xCA1A and PT1-filtered 0xC9F0 (gain 0xCA1C)
+   from lambda PI excursion 0xC9F6=0xCA0A-0xC9F8 and purge/air ratio (0xC996/98/92) */
 
-void FUN_0aa706(void)
+void evap_vapor_conc_est(void)
 
 {
   short sVar1;
@@ -17,29 +18,29 @@ void FUN_0aa706(void)
   
   uVar6 = DAT_00ca0a;
   uVar7 = DAT_00c9f8;
-  uVar6 = FUN_09904a(uVar6,uVar7);
+  uVar6 = lib_sub_sat_s16(uVar6,uVar7);
   DAT_00c9f6 = uVar6;
-  uVar7 = DAT_00c996;
-  uVar7 = FUN_098cfc(uVar6,uVar7);
-  uVar6 = FUN_0986d2(uVar7,_DAT_001a5a);
+  uVar7 = v_evap_air_biquad;
+  uVar7 = lib_mul_s16_u16_shr16(uVar6,uVar7);
+  uVar6 = lib_div_s16_u16_rnd_l(uVar7,DAT_0f1a5a);
   DAT_00ca0e = uVar6;
   uVar7 = DAT_00c9fa;
-  uVar7 = FUN_0984de(uVar7,uVar6);
+  uVar7 = lib_add_u16_s16_sat_u16(uVar7,uVar6);
   DAT_00ca0c = uVar7;
-  uVar8 = DAT_00fd28;
-  if (((uVar8 & 0x20) != 0) && (sVar1 = DAT_00c984, _DAT_001d50 < sVar1)) {
-    uVar8 = DAT_00c998;
-    if (_DAT_001a4e < uVar8) {
+  uVar8 = v_fan_evap_flags_fd28;
+  if (((uVar8 & 0x20) != 0) && (sVar1 = v_evap_dp, DAT_0f1d50 < sVar1)) {
+    uVar8 = v_evap_vap_biquad;
+    if (DAT_0f1a4e < uVar8) {
       uVar7 = DAT_00ca0e;
-      uVar9 = FUN_0df60a();
+      uVar9 = lib_rt_div_s32();
       DAT_00ca16 = (short)uVar9;
       DAT_00ca18 = (short)((uint)uVar9 >> 0x10);
     }
-    uVar8 = DAT_00c992;
-    if (_DAT_001a4e < uVar8) {
+    uVar8 = v_evap_flow_raw;
+    if (DAT_0f1a4e < uVar8) {
       uVar7 = DAT_00c9fa;
-      uVar7 = DAT_00c992;
-      uVar9 = FUN_0df60a();
+      uVar7 = v_evap_flow_raw;
+      uVar9 = lib_rt_div_s32();
       DAT_00ca12 = (short)uVar9;
       DAT_00ca14 = (short)((uint)uVar9 >> 0x10);
     }
@@ -49,24 +50,24 @@ void FUN_0aa706(void)
     uVar8 = uVar2 + uVar3;
     sVar4 = DAT_00ca18;
     sVar1 = sVar1 + sVar4 + (ushort)CARRY2(uVar2,uVar3);
-    uVar7 = DAT_00ca1a;
+    uVar7 = v_evap_vapor_raw;
     if ((sVar1 < 0) || ((sVar1 < 1 && (uVar8 != 0xffff)))) {
       if ((sVar1 < 1) && ((sVar1 < 0 || (uVar8 == 0)))) {
-        DAT_00ca1a = 0;
+        v_evap_vapor_raw = 0;
       }
       else {
-        if (_DAT_001894 <= uVar8) {
-          uVar8 = _DAT_001894;
+        if (DAT_0f1894 <= uVar8) {
+          uVar8 = DAT_0f1894;
         }
-        DAT_00ca1a = uVar8;
+        v_evap_vapor_raw = uVar8;
       }
     }
     else {
-      DAT_00ca1a = _DAT_001894;
+      v_evap_vapor_raw = DAT_0f1894;
     }
-    uVar6 = DAT_00ca1a;
-    uVar8 = FUN_099070(uVar6,uVar7);
-    if (_DAT_001890 < uVar8) {
+    uVar6 = v_evap_vapor_raw;
+    uVar8 = lib_absdiff_u16(uVar6,uVar7);
+    if (DAT_0f1890 < uVar8) {
       uVar8 = PSW;
       PSW = uVar8 | 0x40;
     }
@@ -75,15 +76,15 @@ void FUN_0aa706(void)
       PSW = uVar8 & 0xffbf;
     }
     uVar2 = PSW;
-    uVar8 = DAT_00fd2a;
-    DAT_00fd2a = uVar8 & 0xff7f | ((uVar2 & 0x40) >> 6) << 7;
-    uVar8 = DAT_00c992;
-    if (_DAT_001a4e < uVar8) {
-      uVar7 = DAT_00c9f0;
-      uVar6 = DAT_00ca1a;
-      uVar5 = DAT_00ca1c;
-      uVar7 = FUN_098580(uVar7,uVar6,uVar5);
-      DAT_00c9f0 = uVar7;
+    uVar8 = v_evap_flags_fd2a;
+    v_evap_flags_fd2a = uVar8 & 0xff7f | ((uVar2 & 0x40) >> 6) << 7;
+    uVar8 = v_evap_flow_raw;
+    if (DAT_0f1a4e < uVar8) {
+      uVar7 = v_evap_vapor_conc;
+      uVar6 = v_evap_vapor_raw;
+      uVar5 = v_evap_vapor_gain;
+      uVar7 = lib_lerp_u16(uVar7,uVar6,uVar5);
+      v_evap_vapor_conc = uVar7;
     }
   }
   return;

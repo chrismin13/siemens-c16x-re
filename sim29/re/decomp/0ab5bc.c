@@ -1,9 +1,12 @@
-// FUN_0ab5bc @ 0ab5bc  (18 bytes)
+// odo_triple_check @ 0ab5bc  (18 bytes)
 
-void FUN_0ab5bc(void)
+/* Called from 0cdb20: validates/repairs triplicated rolling distance bytes 0xE7A6/E7A7/E7A8 via
+   09acbc */
+
+void odo_triple_check(void)
 
 {
-  FUN_09acbc((short)&DAT_00e7a6,(short)&UNK_00e7a7,(short)&UNK_00e7a8);
+  sys_triple8_check(0xe7a6,0xe7a7,0xe7a8);
   return;
 }
 

@@ -1,6 +1,9 @@
-// FUN_0b5b3c @ 0b5b3c  (74 bytes)
+// imm_challenge_build @ 0b5b3c  (74 bytes)
 
-void FUN_0b5b3c(void)
+/* Step PRNG (0b5f32), save seed 0xD7E2, compute 3-byte code 0xD7FB/FA/F9 via 0b5f58 from indexed
+   key pair */
+
+void imm_challenge_build(void)
 
 {
   undefined2 uVar1;
@@ -9,14 +12,14 @@ void FUN_0b5b3c(void)
   byte bVar4;
   undefined1 auStack_4 [2];
   
-  FUN_0b5f32();
-  uVar1 = DAT_00d7ca;
-  FUN_09aad2((short)&DAT_00d7e2,auStack_4,1);
+  imm_prng_step();
+  uVar1 = v_imm_prng_state;
+  nvm_eeprom_write_field(0xd7e2,auStack_4,1);
   uVar2 = DAT_00d7e2;
   bVar3 = DAT_00d7e4;
   bVar4 = DAT_00d7e4;
-  FUN_0b5f58(uVar2,*(undefined1 *)(uint3)((short)&DAT_00d7d0 + (bVar3 & 0x7f) * 2),
-             *(undefined1 *)(uint3)((bVar4 & 0x7f) * 2 + 0xd7cf));
+  imm_outcode_mix(uVar2,(&v_imm_paired_nvm)[(bVar3 & 0x7f) << 1],
+                  *(undefined1 *)((int3)&DAT_00d7ce + (uint3)((bVar4 & 0x7f) << 1) + 1));
   return;
 }
 

@@ -1,6 +1,9 @@
-// FUN_0e697e @ 0e697e  (30 bytes)
+// lib_hyst_u16 @ 0e697e  (30 bytes)
 
-undefined2 FUN_0e697e(ushort param_1,ushort param_2,ushort param_3,undefined2 param_4)
+/* Unsigned 16-bit hysteresis comparator: R12=val, R13=hi_thresh, R14=lo_thresh, R15=prev_state ->
+   returns new bool in R4 and PSW.C */
+
+undefined2 lib_hyst_u16(ushort param_1,ushort param_2,ushort param_3,undefined2 param_4)
 
 {
   undefined2 uVar1;

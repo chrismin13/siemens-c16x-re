@@ -1,11 +1,15 @@
-// FUN_0e61d6 @ 0e61d6  (72 bytes)
+// ign_hw_init @ 0e61d6  (72 bytes)
 
-void FUN_0e61d6(void)
+/* Wasted-spark 2-coil ignition HW init: sets CC12 (P2.12, coil 1/4) & CC13 (P2.13, coil 2/3) =
+   0xFFF, CC12IC=0x66, CC13IC=0x67, CC8IC=0x56, ESFR CC20IC=0x57, clears 0xF540..0xF541, sets
+   0xFD9E.5 (S75 095c02) */
+
+void ign_hw_init(void)
 
 {
   ushort uVar1;
   
-  DAT_00f540 = 0;
+  v_ign_queue_head = 0;
   DAT_00f541 = 0;
   uVar1 = DAT_00fd9e;
   DAT_00fd9e = uVar1 | 0x20;

@@ -1,6 +1,8 @@
-// FUN_0ddec6 @ 0ddec6  (2 bytes)
+// sys_nvm_hook_stub @ 0ddec6  (2 bytes)
 
-void FUN_0ddec6(void)
+/* empty stub (RETS) called from 0cd912 */
+
+void sys_nvm_hook_stub(void)
 
 {
   return;

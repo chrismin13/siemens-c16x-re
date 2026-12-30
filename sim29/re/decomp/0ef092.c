@@ -1,6 +1,9 @@
-// FUN_0ef092 @ 0ef092  (74 bytes)
+// io_isr_cc16_drv_diag @ 0ef092  (74 bytes)
 
-void FUN_0ef092(void)
+/* vec 0x30 CC16IC (bank 0xFC4E): output-driver IC fault-retry state machine (tbl 0x90C72, toggles
+   0xFDC4.{9,10,12,8} via SSC2 6-byte frame, event 1) */
+
+void io_isr_cc16_drv_diag(void)
 
 {
   ushort uVar1;
@@ -30,14 +33,14 @@ void FUN_0ef092(void)
     DAT_00f86a = 0;
     uVar1 = DAT_00f866;
     DAT_00f866 = uVar1 | 0xa855;
-    uVar3 = DAT_00fd04;
-    uVar1 = DAT_00fd00;
-    uVar4 = DAT_00fd04;
-    DAT_00fd04 = uVar4 & 0xfffd | uVar3 & 2 | uVar1 & 2;
-    uVar2 = DAT_00fd00;
-    uVar3 = DAT_00fd02;
-    uVar1 = DAT_00fd00;
-    DAT_00fd00 = uVar1 & 0xfffd | uVar3 & 2;
+    uVar3 = v_sched_evt_ovf;
+    uVar1 = v_os_event_pend;
+    uVar4 = v_sched_evt_ovf;
+    v_sched_evt_ovf = uVar4 & 0xfffd | uVar3 & 2 | uVar1 & 2;
+    uVar2 = v_os_event_pend;
+    uVar3 = v_sched_evt_en;
+    uVar1 = v_os_event_pend;
+    v_os_event_pend = uVar1 & 0xfffd | uVar3 & 2;
   }
   return;
 }

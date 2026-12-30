@@ -1,6 +1,9 @@
-// FUN_0bf942 @ 0bf942  (124 bytes)
+// obd_pid_mask_query_chk @ 0bf942  (124 bytes)
 
-byte FUN_0bf942(char param_1,short param_2,byte param_3)
+/* Scans requested PID/MID list: returns bit 0 if any multiple of 0x20 (supported-mask query), bit 1
+   if any non-0x20 item */
+
+byte obd_pid_mask_query_chk(char param_1,short param_2,byte param_3)
 
 {
   char cVar1;
@@ -11,7 +14,7 @@ byte FUN_0bf942(char param_1,short param_2,byte param_3)
   bVar3 = 0;
   bVar2 = 0;
   while (bVar4 = bVar2, bVar4 < param_3) {
-    cVar1 = *(char *)(uint3)(param_2 + (ushort)bVar4);
+    cVar1 = *(char *)((uint3)(param_2 + (ushort)bVar4 & 0x3fff) + 0xf0000);
     if (cVar1 == '\0') {
       bVar3 = bVar3 | 1;
     }

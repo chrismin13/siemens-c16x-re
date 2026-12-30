@@ -1,6 +1,9 @@
-// FUN_0c7d44 @ 0c7d44  (86 bytes)
+// air_density_adapt_100ms @ 0c7d44  (86 bytes)
 
-void FUN_0c7d44(void)
+/* 100 ms (0d2992): every 200 ms updates throttle temp factor 0xD04E (0xFB11A), manifold vol factor
+   0xD070 (0x93466), port temp model 0c9890, 0ac6c6; every 100 ms runs area adapt 0c8638 */
+
+void air_density_adapt_100ms(void)
 
 {
   byte bVar1;
@@ -9,24 +12,24 @@ void FUN_0c7d44(void)
   ushort uVar4;
   undefined2 uVar5;
   
-  uVar3 = DAT_00fd4c;
+  uVar3 = v_lam_flags_b;
   if ((uVar3 & 0x8000) != 0) {
-    uVar2 = DAT_00e26b;
-    FUN_0973ea(0xc74,0x3d,uVar2);
-    uVar5 = FUN_0975b4(0x311a,0x3e);
-    DAT_00d04e = uVar5;
-    uVar2 = DAT_00e2c0;
-    uVar5 = FUN_09808a(0x7466,uVar2);
-    bVar1 = DAT_00e26a;
-    uVar5 = FUN_098e68(uVar5,bVar1 + 300,9);
-    DAT_00d070 = uVar5;
-    FUN_0c9890();
-    FUN_0ac6c6();
+    uVar2 = v_air_port_temp_thr;
+    lib_axis_set_a_u8(0xc74,0x3d,uVar2);
+    uVar5 = lib_split1d_u16(0x311a,0x3e);
+    v_air_thr_temp_fac = uVar5;
+    uVar2 = v_rpm_u8;
+    uVar5 = lib_map1d_u16_x8(0x7466,uVar2);
+    bVar1 = v_air_port_temp_cyl;
+    uVar5 = lib_mul_u16_shrn_sat_b(uVar5,bVar1 + 300,9);
+    v_air_manif_vol_fac = uVar5;
+    air_port_temp_model();
+    air_dens_temp_corr();
   }
-  FUN_0c8638();
-  uVar3 = DAT_00fd4c;
-  uVar4 = DAT_00fd4c;
-  DAT_00fd4c = uVar4 & 0x7fff | (uVar3 >> 0xf ^ 1) << 0xf;
+  air_area_adapt_100ms();
+  uVar3 = v_lam_flags_b;
+  uVar4 = v_lam_flags_b;
+  v_lam_flags_b = uVar4 & 0x7fff | (uVar3 >> 0xf ^ 1) << 0xf;
   return;
 }
 

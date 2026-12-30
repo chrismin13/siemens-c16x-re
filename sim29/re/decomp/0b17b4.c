@@ -1,9 +1,11 @@
-// FUN_0b17b4 @ 0b17b4  (6 bytes)
+// obd_dtc_hook_thunk @ 0b17b4  (6 bytes)
 
-void FUN_0b17b4(void)
+/* Thin wrapper calling 0x0AFA92 (called by 0b036a) */
+
+void obd_dtc_hook_thunk(void)
 
 {
-  FUN_0afa92();
+  obd_readiness_compute();
   return;
 }
 

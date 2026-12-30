@@ -1,17 +1,20 @@
-// FUN_0a0c50 @ 0a0c50  (56 bytes)
+// io_main_rly_tmr21_cb @ 0a0c50  (56 bytes)
 
-void FUN_0a0c50(void)
+/* 10 ms soft-timer 21 callback (0xF7FC): reloads 13 (130 ms) and pushes task 0x3C (0a0af2) onto Q2
+    */
+
+void io_main_rly_tmr21_cb(void)
 
 {
   ushort uVar1;
   
   DAT_00f7fc = 0xd;
-  *(undefined1 *)(uint3)(DAT_00f433 - 0xbaa) = 0x3c;
+  *(undefined1 *)((uint3)DAT_00f433 + 0xf456) = 0x3c;
   DAT_00f433 = DAT_00f433 + 1 & 0x7f;
-  if (DAT_00f433 == DAT_00f432) {
+  if (DAT_00f433 == v_sched_q2_head) {
     uVar1 = DAT_00fd96;
     DAT_00fd96 = uVar1 | 0x80;
-    DAT_00f432 = DAT_00f432 + 1 & 0x7f;
+    v_sched_q2_head = v_sched_q2_head + 1 & 0x7f;
   }
   return;
 }

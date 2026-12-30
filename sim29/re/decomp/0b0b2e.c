@@ -1,6 +1,9 @@
-// FUN_0b0b2e @ 0b0b2e  (206 bytes)
+// obd_ff_precap_special @ 0b0b2e  (206 bytes)
 
-void FUN_0b0b2e(short param_1)
+/* Pre-captures freeze frame into staging buffer 0xC796..C7B4 if fault_id matches 0x92844 (0 =
+   unused in 7M51BBC) [unused] */
+
+void obd_ff_precap_special(short param_1)
 
 {
   bool bVar1;
@@ -12,31 +15,37 @@ void FUN_0b0b2e(short param_1)
   bVar1 = false;
   bVar4 = false;
   while ((!bVar1 && (!bVar4))) {
-    if (param_1 == sRam006844) {
-      FUN_0b11b0(param_1);
+    if (param_1 == DAT_092844) {
+      obd_ff_prep_runtime(param_1);
       uVar3 = 0;
-      uVar2 = (ushort)&DAT_00c79a;
+      uVar2 = 0xc79a;
       do {
-        *(undefined1 *)(uint3)uVar2 = *(undefined1 *)(uint3)*(ushort *)(uint3)(uVar3 * 2 + 0x680e);
+        *(undefined1 *)((uint3)(uVar2 & 0x3fff) + 0xf0000) =
+             *(undefined1 *)((uint3)(*(ushort *)((uint3)(uVar3 << 1) + 0x9280e) & 0x3fff) + 0xf0000)
+        ;
         uVar3 = uVar3 + 1;
         uVar2 = uVar2 + 1;
       } while (uVar3 < 9);
       uVar3 = 0;
-      uVar2 = (ushort)&DAT_00c7a3;
+      uVar2 = 0xc7a3;
       do {
-        *(undefined1 *)(uint3)uVar2 = *(undefined1 *)(uint3)*(ushort *)(uint3)(uVar3 * 2 + 0x6820);
+        *(undefined1 *)((uint3)(uVar2 & 0x3fff) + 0xf0000) =
+             *(undefined1 *)((uint3)(*(ushort *)((uint3)(uVar3 << 1) + 0x92820) & 0x3fff) + 0xf0000)
+        ;
         uVar3 = uVar3 + 1;
         uVar2 = uVar2 + 1;
       } while (uVar3 < 0x12);
       uVar3 = 0;
-      uVar2 = (ushort)&DAT_00c796;
+      uVar2 = 0xc796;
       do {
-        local_c = *(byte *)(uint3)(*(short *)(uint3)(param_1 * 10 + 0x631a) + 0xc + uVar3);
+        local_c = *(byte *)((uint3)(*(short *)((uint3)(ushort)(param_1 * 10) + 0x9231a) + 0xc +
+                                    uVar3 & 0x3fff) + 0xf0000);
         if (0x57 < local_c) {
           local_c = 0;
         }
-        *(undefined1 *)(uint3)uVar2 =
-             *(undefined1 *)(uint3)*(ushort *)(uint3)((ushort)local_c * 6 + 0x685a);
+        *(undefined1 *)((uint3)(uVar2 & 0x3fff) + 0xf0000) =
+             *(undefined1 *)
+              ((uint3)(*(ushort *)((uint3)((ushort)local_c * 6) + 0x9285a) & 0x3fff) + 0xf0000);
         uVar3 = uVar3 + 1;
         uVar2 = uVar2 + 1;
       } while (uVar3 < 4);

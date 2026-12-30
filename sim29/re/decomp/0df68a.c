@@ -1,6 +1,8 @@
-// FUN_0df68a @ 0df68a  (88 bytes)
+// lib_rt_div_u32_long @ 0df68a  (88 bytes)
 
-short FUN_0df68a(void)
+/* Tasking C166 runtime unsigned 32/32-bit shift-and-correct division helper for R11 != 0 */
+
+short lib_rt_div_u32_long(void)
 
 {
   uint uVar1;

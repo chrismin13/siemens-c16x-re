@@ -1,13 +1,16 @@
-// FUN_0a5e48 @ 0a5e48  (38 bytes)
+// can_tx_424_diag_stat @ 0a5e48  (38 bytes)
 
-void FUN_0a5e48(void)
+/* CAN1 TX 0x424 (100 ms, 8B, table 0x912D0[6]): packs single PCM diagnostic/status byte 0xC3D6 into
+   byte 2 (0xC93A), zeroing bytes 0-1 and 3-7 */
+
+void can_tx_424_diag_stat(void)
 
 {
   undefined1 uVar1;
   
   DAT_00c938 = 0;
   DAT_00c939 = 0;
-  uVar1 = DAT_00c3d6;
+  uVar1 = v_obd_calc_load;
   DAT_00c93a = uVar1;
   DAT_00c93b = 0;
   DAT_00c93c = 0;

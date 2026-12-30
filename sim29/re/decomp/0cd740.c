@@ -1,6 +1,9 @@
-// FUN_0cd740 @ 0cd740  (52 bytes)
+// drv_gear_mon_fault_upd @ 0cd740  (52 bytes)
 
-void FUN_0cd740(void)
+/* Called by drv_vss_gear_calc (0dbfc6): updates load/RPM/pedal monitor fault summary 0xFD5A.14 when
+   0xFDAA.12 set */
+
+void drv_gear_mon_fault_upd(void)
 
 {
   ushort uVar1;
@@ -9,11 +12,12 @@ void FUN_0cd740(void)
   
   uVar1 = DAT_00fdaa;
   if ((uVar1 & 0x1000) != 0) {
-    uVar1 = DAT_00fd52;
-    if (((((uVar1 & 0x10) == 0) && (uVar1 = DAT_00fd2c, (uVar1 & 0x40) == 0)) &&
-        (uVar1 = DAT_00fd18, (uVar1 & 0x4000) == 0)) &&
-       (((uVar1 = DAT_00fd5c, (uVar1 & 0x10) == 0 && (uVar1 = DAT_00fd52, (uVar1 & 4) == 0)) &&
-        (uVar1 = DAT_00fd88, (uVar1 & 0x80) == 0)))) {
+    uVar1 = v_mon_flags_fd52;
+    if (((((uVar1 & 0x10) == 0) && (uVar1 = v_mon_flags_fd2c, (uVar1 & 0x40) == 0)) &&
+        (uVar1 = v_mon_flags_fd18, (uVar1 & 0x4000) == 0)) &&
+       (((uVar1 = v_mon_flags_fd5c, (uVar1 & 0x10) == 0 &&
+         (uVar1 = v_mon_flags_fd52, (uVar1 & 4) == 0)) &&
+        (uVar1 = v_vid_o2_flags, (uVar1 & 0x80) == 0)))) {
       uVar1 = PSW;
       PSW = uVar1 & 0xffbf;
     }
@@ -21,10 +25,10 @@ void FUN_0cd740(void)
       uVar1 = PSW;
       PSW = uVar1 | 0x40;
     }
-    uVar2 = DAT_00fd5a;
+    uVar2 = v_mon_state_flags;
     uVar3 = PSW;
-    uVar1 = DAT_00fd5a;
-    DAT_00fd5a = uVar1 & 0xbfff | ((uVar3 & 0x40) >> 6) << 0xe;
+    uVar1 = v_mon_state_flags;
+    v_mon_state_flags = uVar1 & 0xbfff | ((uVar3 & 0x40) >> 6) << 0xe;
   }
   return;
 }

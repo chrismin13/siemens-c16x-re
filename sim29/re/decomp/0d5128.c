@@ -1,19 +1,20 @@
-// FUN_0d5128 @ 0d5128  (60 bytes)
+// thr_adapt_cold_nvm_init @ 0d5128  (60 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Cold-reset NVM default hook (0ddec8): loads default TPS1/TPS2 closed & limp-home stops
+   (0xF211C/E, 0xF2130/2) into 0xE780..0xE78A, runs 0d5f4a */
 
-void FUN_0d5128(void)
+void thr_adapt_cold_nvm_init(void)
 
 {
   ushort uVar1;
   
-  DAT_00e788 = _DAT_002130;
-  DAT_00e78a = _DAT_002132;
-  DAT_00e784 = _DAT_00211c;
-  DAT_00e786 = _DAT_00211e;
-  DAT_00e780 = _DAT_00211c;
-  DAT_00e782 = _DAT_00211e;
-  FUN_0d5f4a();
+  v_thr_nvm_lh1 = c_thr_lh1_def;
+  v_thr_nvm_lh2 = c_thr_lh2_def;
+  DAT_00e784 = c_thr_stop1_lo_def;
+  DAT_00e786 = c_thr_stop2_lo_def;
+  v_thr_nvm_stop1_lo = c_thr_stop1_lo_def;
+  v_thr_nvm_stop2_lo = c_thr_stop2_lo_def;
+  thr_limphome_angle_calc();
   uVar1 = DAT_00fd7a;
   if ((uVar1 & 0x1000) == 0) {
     uVar1 = DAT_00fd78;

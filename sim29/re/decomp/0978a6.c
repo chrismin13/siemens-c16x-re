@@ -1,6 +1,8 @@
-// FUN_0978a6 @ 0978a6  (292 bytes)
+// lib_map2d_u8_x8y8 @ 0978a6  (292 bytes)
 
-short FUN_0978a6(ushort param_1,ushort param_2,undefined2 param_3)
+/* 2D map via DPP1 descriptor R12 {data,x,y}: u8 data, u8 x (RL13), u8 y (RL14); bilinear rounded */
+
+short lib_map2d_u8_x8y8(ushort param_1,ushort param_2,undefined2 param_3)
 
 {
   byte *pbVar1;
@@ -19,11 +21,11 @@ short FUN_0978a6(ushort param_1,ushort param_2,undefined2 param_3)
   ushort uVar14;
   ushort uVar15;
   
-  uVar15 = *(ushort *)(uint3)(param_1 + 4);
-  uVar13 = *(ushort *)(uint3)(param_1 + 8);
-  uVar14 = *(ushort *)(uint3)(param_1 + 2);
-  DPP0 = *(undefined2 *)(uint3)(param_1 + 6);
-  pbVar1 = (byte *)(*(byte *)(uint3)uVar15 + uVar15);
+  uVar15 = *(ushort *)((uint3)(param_1 + 4 & 0x3fff) + 0xf0000);
+  uVar13 = *(ushort *)((uint3)(param_1 + 8 & 0x3fff) + 0xf0000);
+  uVar14 = *(ushort *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000);
+  DPP0 = *(undefined2 *)((uint3)(param_1 + 6 & 0x3fff) + 0xf0000);
+  pbVar1 = (byte *)(*(byte *)((uint3)(uVar15 & 0x3fff) + 0xf0000) + uVar15);
   pbVar2 = (byte *)(uVar15 + 1);
   bVar9 = (byte)param_2;
   pbVar8 = pbVar1;
@@ -34,16 +36,16 @@ short FUN_0978a6(ushort param_1,ushort param_2,undefined2 param_3)
       pbVar1 = pbVar8;
     } while (bVar9 < *pbVar8);
     if (bVar9 == *pbVar8) goto LAB_0978f6;
-    param_2 = (ushort)(byte)(*(char *)ZEXT23(pbVar7) - *pbVar8);
+    param_2 = (ushort)(byte)(*(char *)((uint3)((ushort)pbVar7 & 0x3fff) + 0xf0000) - *pbVar8);
     uVar15 = (ushort)(((uint)(byte)(bVar9 - *pbVar8) << 0x10) / (uint)param_2);
   }
   else {
 LAB_0978f6:
     uVar15 = 0;
   }
-  DPP0 = *(undefined2 *)(uint3)(param_1 + 10);
-  uVar4 = (ushort)*(byte *)(uint3)uVar13;
-  sVar3 = *(short *)(uint3)param_1 + ((short)pbVar8 - (short)pbVar2) * uVar4;
+  DPP0 = *(undefined2 *)((uint3)(param_1 + 10 & 0x3fff) + 0xf0000);
+  uVar4 = (ushort)*(byte *)((uint3)(uVar13 & 0x3fff) + 0xf0000);
+  sVar3 = *(short *)((uint3)(param_1 & 0x3fff) + 0xf0000) + ((short)pbVar8 - (short)pbVar2) * uVar4;
   pbVar2 = (byte *)(uVar4 + uVar13);
   pbVar1 = (byte *)(uVar13 + 1);
   bVar9 = (byte)param_3;
@@ -57,7 +59,7 @@ LAB_0978f6:
     pbVar8 = pbVar2;
     if (bVar9 == *pbVar2) goto LAB_097992;
     uVar5 = ((uint)(byte)(bVar9 - *pbVar2) << 0x10) /
-            (uint)(byte)(*(char *)ZEXT23(pbVar7) - *pbVar2);
+            (uint)(byte)(*(char *)((uint3)((ushort)pbVar7 & 0x3fff) + 0xf0000) - *pbVar2);
     DPP0 = 0x3c;
     pbVar2 = pbVar2 + (sVar3 - (short)pbVar1);
     uVar10 = CONCAT11(uVar11,*(undefined1 *)(ZEXT23(pbVar2) + (uint3)uVar14 * 0x4000));

@@ -1,38 +1,40 @@
-// FUN_0a6ac8 @ 0a6ac8  (60 bytes)
+// can_diag_en_10ms @ 0a6ac8  (60 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 10 ms (task 0x17 0d28e2): counts down 0xE0BD while RPM 0xD198 > c_can_diag_rpm_min 0xF1CF6 ->
+   0xFD24.5; enables CAN fault diag 0xFD24.3 when KL15 on (0xFD24.6), no bus-off (0xFDF4.8==0), and
+   0xFD24.5 */
 
-void FUN_0a6ac8(void)
+void can_diag_en_10ms(void)
 
 {
   ushort uVar1;
   char cVar2;
   
-  uVar1 = DAT_00d198;
-  if (_DAT_001cf6 < uVar1) {
-    cVar2 = DAT_00e0bd;
+  uVar1 = v_rpm_u16;
+  if (c_can_diag_rpm_min < uVar1) {
+    cVar2 = v_can_diag_delay;
     if (cVar2 == '\0') {
-      uVar1 = DAT_00fd24;
-      DAT_00fd24 = uVar1 | 0x20;
+      uVar1 = v_can_cat_flags_fd24;
+      v_can_cat_flags_fd24 = uVar1 | 0x20;
     }
     else {
-      DAT_00e0bd = cVar2 + -1;
+      v_can_diag_delay = cVar2 + -1;
     }
   }
   else {
-    DAT_00e0bd = DAT_001e3a;
-    uVar1 = DAT_00fd24;
-    DAT_00fd24 = uVar1 & 0xffdf;
+    v_can_diag_delay = c_can_diag_delay;
+    uVar1 = v_can_cat_flags_fd24;
+    v_can_cat_flags_fd24 = uVar1 & 0xffdf;
   }
-  uVar1 = DAT_00fd24;
-  if ((((uVar1 & 0x40) != 0) && (uVar1 = DAT_00fdf4, (uVar1 & 0x100) == 0)) &&
-     (uVar1 = DAT_00fd24, (uVar1 & 0x20) != 0)) {
-    uVar1 = DAT_00fd24;
-    DAT_00fd24 = uVar1 | 8;
+  uVar1 = v_can_cat_flags_fd24;
+  if ((((uVar1 & 0x40) != 0) && (uVar1 = v_sys_cfg_flags, (uVar1 & 0x100) == 0)) &&
+     (uVar1 = v_can_cat_flags_fd24, (uVar1 & 0x20) != 0)) {
+    uVar1 = v_can_cat_flags_fd24;
+    v_can_cat_flags_fd24 = uVar1 | 8;
     return;
   }
-  uVar1 = DAT_00fd24;
-  DAT_00fd24 = uVar1 & 0xfff7;
+  uVar1 = v_can_cat_flags_fd24;
+  v_can_cat_flags_fd24 = uVar1 & 0xfff7;
   return;
 }
 

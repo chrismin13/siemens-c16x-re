@@ -1,18 +1,21 @@
-// FUN_0e373a @ 0e373a  (32 bytes)
+// can2_hw_bus_status @ 0e373a  (32 bytes)
 
-ushort FUN_0e373a(short param_1)
+/* CAN2 bus-off status query: reads C2CSR (0xEE00) bit 15, writes 3 (bus-off) or 0 (ok) into [R12+2]
+    */
+
+ushort can2_hw_bus_status(short param_1)
 
 {
   ushort uVar1;
   
-  uVar1 = C2CSR;
-  if ((uVar1 & 0x8000) == 0) {
-    *(undefined1 *)(uint3)(param_1 + 2) = 0;
+  uVar1 = DAT_0f2e00 & 0x8000;
+  if (uVar1 == 0) {
+    *(undefined1 *)((uint3)(param_1 + 2U & 0x3fff) + 0xf0000) = 0;
   }
   else {
-    *(undefined1 *)(uint3)(param_1 + 2) = 3;
+    *(undefined1 *)((uint3)(param_1 + 2U & 0x3fff) + 0xf0000) = 3;
   }
-  return uVar1 & 0x8000;
+  return uVar1;
 }
 
 

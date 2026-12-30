@@ -1,12 +1,15 @@
-// FUN_0b97b6 @ 0b97b6  (26 bytes)
+// cam_park_nvm_reset @ 0b97b6  (26 bytes)
 
-void FUN_0b97b6(void)
+/* Resets persistent intake/exhaust learned park angles (0xC31E/0xC322) to cal park
+   (0xF1864/0xF1863) and offsets (0xC320/0xC324) to 0 */
+
+void cam_park_nvm_reset(void)
 
 {
-  DAT_00c31e = (ushort)DAT_001864;
-  DAT_00c320 = 0;
-  DAT_00c322 = (ushort)DAT_001863;
-  DAT_00c324 = 0;
+  v_cam_in_park_nvm = (ushort)c_cam_in_park;
+  v_cam_in_park_ofs_nvm = 0;
+  v_cam_ex_park_nvm = (ushort)c_cam_ex_park;
+  v_cam_ex_park_ofs_nvm = 0;
   return;
 }
 

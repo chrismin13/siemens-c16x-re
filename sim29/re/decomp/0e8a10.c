@@ -1,8 +1,9 @@
-// FUN_0e8a10 @ 0e8a10  (140 bytes)
+// io_ubatt_plaus_task @ 0e8a10  (140 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Task 0x2B (30 ms, Q2): checks KL15 supply 0xFB4E in [0xF2162..0xF2160], main-relay supply 0xFB50
+   in [0xF2166..0xF2164], and |0xFB4E-0xFB50| <= cal 0xF1940; sets supply fault flags 0xFD92.0..4 */
 
-void FUN_0e8a10(void)
+void io_ubatt_plaus_task(void)
 
 {
   short sVar1;
@@ -27,9 +28,9 @@ void FUN_0e8a10(void)
       DAT_00fd92 = uVar3 & 0xfffe;
     }
   }
-  uVar3 = DAT_00fd66;
-  if ((((uVar3 & 2) == 0) || (uVar3 = DAT_00fb4e, uVar3 <= _DAT_002162)) ||
-     (uVar3 = DAT_00fb4e, _DAT_002160 <= uVar3)) {
+  uVar3 = v_mon_ped_flags2;
+  if ((((uVar3 & 2) == 0) || (uVar3 = v_adc_kl15_avg, uVar3 <= c_ubatt_kl15_min)) ||
+     (uVar3 = v_adc_kl15_avg, c_ubatt_kl15_max <= uVar3)) {
     uVar3 = DAT_00fd92;
     DAT_00fd92 = uVar3 & 0xfffd;
     uVar3 = DAT_00fd92;
@@ -43,16 +44,16 @@ void FUN_0e8a10(void)
   }
   uVar3 = DAT_00fd92;
   DAT_00fd92 = uVar3 | 0x10;
-  uVar3 = DAT_00fb50;
-  if ((_DAT_002166 <= uVar3) && (uVar3 = DAT_00fb50, uVar3 <= _DAT_002164)) {
-    sVar1 = DAT_00fb4e;
-    sVar2 = DAT_00fb50;
-    uVar3 = FUN_0df434(sVar1 - sVar2);
-    if (uVar3 <= _DAT_001940) {
+  uVar3 = v_adc_mrel_avg;
+  if ((c_ubatt_mrel_min <= uVar3) && (uVar3 = v_adc_mrel_avg, uVar3 <= c_ubatt_mrel_max)) {
+    sVar1 = v_adc_kl15_avg;
+    sVar2 = v_adc_mrel_avg;
+    uVar3 = lib_abs_s16_rt(sVar1 - sVar2);
+    if (uVar3 <= c_ubatt_mrel_diff_max) {
       return;
     }
   }
-  DAT_00f424 = DAT_001e58;
+  DAT_00f424 = c_ubatt_plaus_deb;
   uVar3 = DAT_00fd92;
   if ((uVar3 & 2) == 0) {
     uVar3 = DAT_00fd92;

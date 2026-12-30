@@ -1,8 +1,8 @@
-// FUN_0aca6c @ 0aca6c  (22 bytes)
+// io_fpump_dtc_boot_chk @ 0aca6c  (22 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Boot init: latches active DTC 0x5D (0x926BE) bit 8 into 0xFD30.1 */
 
-ushort FUN_0aca6c(void)
+ushort io_fpump_dtc_boot_chk(void)
 
 {
   undefined2 uVar1;
@@ -13,11 +13,11 @@ ushort FUN_0aca6c(void)
   uVar2 = PSW;
   uVar3 = PSW;
   PSW = uVar3 & 0xffbf | ((uVar2 & 8) >> 3 ^ 1) << 6;
-  uVar1 = DAT_00fd30;
+  uVar1 = v_eng_state_flags;
   uVar3 = PSW;
-  uVar2 = DAT_00fd30;
-  DAT_00fd30 = uVar2 & 0xfffd | ((uVar3 & 0x40) >> 6) << 1;
-  return *(ushort *)(uint3)_DAT_0066be >> 8 & 1;
+  uVar2 = v_eng_state_flags;
+  v_eng_state_flags = uVar2 & 0xfffd | ((uVar3 & 0x40) >> 6) << 1;
+  return *(ushort *)((uint3)((ushort)PTR_DAT_0926be & 0x3fff) + 0xf0000) >> 8 & 1;
 }
 
 

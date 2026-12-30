@@ -1,6 +1,9 @@
-// FUN_0d8f4e @ 0d8f4e  (68 bytes)
+// tq_runup_floor_calc @ 0d8f4e  (68 bytes)
 
-void FUN_0d8f4e(void)
+/* 10 ms (task 0x11): while !0xFD82.1 (pre-run-up latch), computes start/run-up torque floor
+   v_tq_runup_floor (0xD38A) from 0x93B46(rpm_err,ECT)-0x8000, instant rise / PT1(0xF20BC) fall */
+
+void tq_runup_floor_calc(void)
 
 {
   short sVar1;
@@ -11,23 +14,23 @@ void FUN_0d8f4e(void)
   short sVar6;
   undefined2 uVar7;
   
-  uVar5 = DAT_00fd82;
+  uVar5 = v_tq_flags_b;
   if ((uVar5 & 2) == 0) {
-    sVar6 = DAT_00d1b6;
-    uVar4 = DAT_00e30e;
-    sVar6 = FUN_097c9a(0x7b46,sVar6 + -0x8000,uVar4);
+    sVar6 = v_idle_base_err;
+    uVar4 = v_ect;
+    sVar6 = lib_map2d_u16_x16y8(0x7b46,sVar6 + -0x8000,uVar4);
     sVar6 = sVar6 + -0x8000;
-    DAT_00d38e = sVar6;
-    sVar1 = DAT_00d38a;
-    sVar2 = DAT_00d38a;
+    v_tq_runup_floor_raw = sVar6;
+    sVar1 = v_tq_runup_floor;
+    sVar2 = v_tq_runup_floor;
     if (sVar6 - sVar2 < 0 == SBORROW2(sVar6,sVar1)) {
-      DAT_00d38a = sVar6;
+      v_tq_runup_floor = sVar6;
       return;
     }
-    uVar7 = DAT_00d38a;
-    uVar3 = DAT_00d38e;
-    uVar7 = FUN_0985e2(uVar7,uVar3,(ushort)DAT_0020bc << 8);
-    DAT_00d38a = uVar7;
+    uVar7 = v_tq_runup_floor;
+    uVar3 = v_tq_runup_floor_raw;
+    uVar7 = lib_lerp_s16(uVar7,uVar3,(ushort)c_tq_runup_fall_k << 8);
+    v_tq_runup_floor = uVar7;
   }
   return;
 }

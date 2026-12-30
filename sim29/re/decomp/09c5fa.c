@@ -1,12 +1,14 @@
-// FUN_09c5fa @ 09c5fa  (4 bytes)
+// cool_byp_diag_en_clr @ 09c5fa  (4 bytes)
 
-void FUN_09c5fa(void)
+/* Called by 09c4ec: clears coolant-bypass diagnostic inhibit flag 0xFD14.4 */
+
+void cool_byp_diag_en_clr(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd14;
-  DAT_00fd14 = uVar1 & 0xffef;
+  uVar1 = v_tq_revlim_ac_flags;
+  v_tq_revlim_ac_flags = uVar1 & 0xffef;
   return;
 }
 

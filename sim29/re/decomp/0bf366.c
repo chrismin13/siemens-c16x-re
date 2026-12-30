@@ -1,6 +1,9 @@
-// FUN_0bf366 @ 0bf366  (376 bytes)
+// obd_isotp_task @ 0bf366  (376 bytes)
 
-void FUN_0bf366(void)
+/* Task 0x40 (Q2): OBD-II ISO-TP service processor on CAN1 0x7E8 (API idx 0x19); sends 7F xx 78
+   ResponsePending every 4.0s while 0xE1EB!=0 */
+
+void obd_isotp_task(void)
 
 {
   short sVar1;
@@ -13,85 +16,83 @@ void FUN_0bf366(void)
   byte bVar8;
   byte local_4 [2];
   
-  cVar6 = DAT_00e1eb;
+  cVar6 = v_obd_pend_flag;
   if (cVar6 == '\0') {
-    uVar3 = DAT_00c0fc._0_1_;
+    uVar3 = v_kwp_msg_len._0_1_;
     DAT_00e1f8 = uVar3;
     for (bVar8 = 0; bVar7 = DAT_00e1f8, bVar8 < bVar7; bVar8 = bVar8 + 1) {
-      sVar1 = DAT_00c0f4;
-      *(undefined1 *)(uint3)((short)&DAT_00e1f0 + (ushort)bVar8) =
-           *(undefined1 *)(uint3)(sVar1 + (ushort)bVar8);
+      sVar1 = v_kwp_rx_ptr_sav;
+      (&v_obd_req_copy)[bVar8] = *(undefined1 *)((uint3)(sVar1 + (ushort)bVar8 & 0x3fff) + 0xf0000);
     }
     DAT_00e1f9 = 0;
     sVar1 = DAT_00c0fa;
-    sVar4 = DAT_00c0fc;
-    FUN_0bf9be(sVar1 - sVar4);
-    uVar2 = DAT_00c0f4;
-    uVar3 = DAT_00c0fc._0_1_;
-    FUN_0bf9c4(uVar2,uVar3,(short)&DAT_00c0f6,local_4);
-    DAT_00cdf2 = 400;
+    sVar4 = v_kwp_msg_len;
+    obd_resp_maxlen_set(sVar1 - sVar4);
+    uVar2 = v_kwp_rx_ptr_sav;
+    uVar3 = v_kwp_msg_len._0_1_;
+    obd_service_dispatch(uVar2,uVar3,0xc0f6,local_4);
+    v_obd_pend_tmr = 400;
   }
   else {
     for (bVar8 = 0; bVar7 = DAT_00e1f8, bVar8 < bVar7; bVar8 = bVar8 + 1) {
-      *(undefined1 *)(uint3)((short)&DAT_00c170 + (ushort)bVar8) =
-           *(undefined1 *)(uint3)((short)&DAT_00e1f0 + (ushort)bVar8);
+      (&v_kwp_tx_buf)[bVar8] = (&v_obd_req_copy)[bVar8];
     }
     bVar8 = DAT_00e1f8;
-    DAT_00c0fc = (ushort)bVar8;
-    DAT_00c0f6 = 0xc170;
-    DAT_00c0f4 = 0xc170;
-    FUN_0bf9c4((short)&DAT_00c170,(ushort)bVar8,(short)&DAT_00c0f6,local_4);
+    v_kwp_msg_len = (ushort)bVar8;
+    v_kwp_buf_ptr = 0xc170;
+    v_kwp_rx_ptr_sav = 0xc170;
+    obd_service_dispatch(0xc170,(ushort)bVar8,0xc0f6,local_4);
   }
-  cVar6 = DAT_00e1eb;
+  cVar6 = v_obd_pend_flag;
   if (cVar6 == '\0') {
-    DAT_00cdf2 = 0;
+    v_obd_pend_tmr = 0;
     if (local_4[0] == 0) {
-      DAT_00c102 = 0;
-      DAT_00c0f6 = 0xc170;
-      DAT_00c0f4 = 0xc170;
+      v_isotp_state = 0;
+      v_kwp_buf_ptr = 0xc170;
+      v_kwp_rx_ptr_sav = 0xc170;
     }
     else {
-      uVar2 = DAT_00c0f6;
-      DAT_00c0f4 = uVar2;
-      DAT_00c0fc = (ushort)local_4[0];
-      DAT_00c102 = 3;
+      uVar2 = v_kwp_buf_ptr;
+      v_kwp_rx_ptr_sav = uVar2;
+      v_kwp_msg_len = (ushort)local_4[0];
+      v_isotp_state = 3;
       DAT_00c934 = 0x15;
       DAT_00c936 = 0x19;
-      FUN_0e4200((short)&DAT_00c934);
+      can_api_request(0xc934);
     }
-    DAT_00e1ed = 0;
+    v_obd_isotp_busy = 0;
   }
   else {
-    uVar5 = DAT_00cdf2;
+    uVar5 = v_obd_pend_tmr;
     if (uVar5 < 400) {
-      DAT_00cdf2 = uVar5 + 1;
+      v_obd_pend_tmr = uVar5 + 1;
       DAT_00f804 = 1;
     }
     else {
-      DAT_00c0f6 = 0xc172;
-      DAT_00c0f4 = 0xc172;
+      v_kwp_buf_ptr = 0xc172;
+      v_kwp_rx_ptr_sav = 0xc172;
       DAT_00c172 = 0x7f;
-      uVar3 = DAT_00e1f0;
+      uVar3 = v_obd_req_copy;
       DAT_00c173 = uVar3;
       DAT_00c174 = 0x78;
-      DAT_00c0fc = 3;
-      DAT_00c102 = 3;
+      v_kwp_msg_len = 3;
+      v_isotp_state = 3;
       DAT_00c934 = 0x15;
       DAT_00c936 = 0x19;
-      FUN_0e4200((short)&DAT_00c934);
+      can_api_request(0xc934);
       DAT_00f804 = 1;
-      DAT_00cdf2 = 0;
+      v_obd_pend_tmr = 0;
     }
-    DAT_00e1ed = 1;
+    v_obd_isotp_busy = 1;
   }
   cVar6 = DAT_00e1f9;
   if (cVar6 == '\0') {
-    uVar5 = DAT_00fd06;
-    DAT_00fd06 = uVar5 | 0x800;
+    uVar5 = v_kwp_flags;
+    v_kwp_flags = uVar5 | 0x800;
   }
   else {
-    uVar5 = DAT_00fd06;
-    DAT_00fd06 = uVar5 & 0xf7ff;
+    uVar5 = v_kwp_flags;
+    v_kwp_flags = uVar5 & 0xf7ff;
     DAT_00e1f9 = 0;
   }
   return;

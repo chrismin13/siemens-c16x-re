@@ -1,4 +1,4 @@
-// FUN_0e7b28 @ 0e7b28  (240 bytes)
+// sys_wdm_answer_1 @ 0e7b28  (240 bytes)
 // decompile failed: Exception while decompiling 0e7b28: process: timeout
 
 /* ---- disassembly ----

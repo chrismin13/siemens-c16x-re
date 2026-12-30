@@ -1,13 +1,16 @@
-// FUN_094af0 @ 094af0  (72 bytes)
+// mon_freeze_nvram_clear @ 094af0  (72 bytes)
 
-void FUN_094af0(void)
+/* clears 5 complement-checked NVRAM heavy-fault freeze bytes 0xE7B4-0xE7B8 (~0xE7B9-0xE7BD) via
+   09aac4; called by 0ddee4 */
+
+void mon_freeze_nvram_clear(void)
 
 {
-  FUN_09aac4((short)&UNK_00e7b4,(short)&UNK_00e7b9,0);
-  FUN_09aac4((short)&UNK_00e7b5,(short)&UNK_00e7ba,0);
-  FUN_09aac4((short)&UNK_00e7b6,(short)&UNK_00e7bb,0);
-  FUN_09aac4((short)&UNK_00e7b7,(short)&UNK_00e7bc,0);
-  FUN_09aac4((short)&DAT_00e7b8,(short)&UNK_00e7bd,0);
+  sys_pair8_write(0xe7b4,0xe7b9,0);
+  sys_pair8_write(0xe7b5,0xe7ba,0);
+  sys_pair8_write(0xe7b6,0xe7bb,0);
+  sys_pair8_write(0xe7b7,0xe7bc,0);
+  sys_pair8_write(0xe7b8,0xe7bd,0);
   return;
 }
 

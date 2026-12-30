@@ -1,6 +1,8 @@
-// FUN_0df434 @ 0df434  (14 bytes)
+// lib_abs_s16_rt @ 0df434  (14 bytes)
 
-short FUN_0df434(short param_1)
+/* Tasking C166 runtime abs(s16 R12) -> R4 (exact S75 0dfe46) */
+
+short lib_abs_s16_rt(short param_1)
 
 {
   if (param_1 < 0) {

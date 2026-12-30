@@ -1,11 +1,13 @@
-// FUN_0e99ba @ 0e99ba  (16 bytes)
+// sys_wdm_spi_err_check_wrap @ 0e99ba  (16 bytes)
 
-void FUN_0e99ba(void)
+/* Wrapper calling sys_wdm_spi_err_check 0e7934 and returning PSW.C */
+
+void sys_wdm_spi_err_check_wrap(void)
 
 {
   ushort uVar1;
   
-  FUN_0e7934();
+  sys_wdm_spi_err_check();
   uVar1 = PSW;
   if ((uVar1 & 0x40) == 0) {
     uVar1 = PSW;

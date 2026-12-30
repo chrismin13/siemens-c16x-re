@@ -1,6 +1,10 @@
-// FUN_09c1dc @ 09c1dc  (206 bytes)
+// cool_byp_valve_100ms @ 09c1dc  (206 bytes)
 
-void FUN_09c1dc(void)
+/* 100 ms (task 0x51 0d2a86): controls coolant bypass/degas valve on v_odrvA_out.9 (0x200) during
+   start window [9102e..91026](v_ect_at_start) while 0xE067<=0xF1C84 and v_ect<=c_cool_byp_ect_max
+   (0xF1F39=0 -> disabled on Focus); supports diag override 0xCAA4.7 */
+
+void cool_byp_valve_100ms(void)
 
 {
   ushort uVar1;
@@ -13,102 +17,102 @@ void FUN_09c1dc(void)
   ushort uVar8;
   
   uVar1 = DAT_00caa4;
-  if (((uVar1 & 0x80) != 0) && (uVar1 = DAT_00fd30, (uVar1 & 0x100) != 0)) {
+  if (((uVar1 & 0x80) != 0) && (uVar1 = v_eng_state_flags, (uVar1 & 0x100) != 0)) {
     sVar2 = DAT_00cad8;
     if (sVar2 != 0) {
-      uVar1 = DAT_00fd12;
-      DAT_00fd12 = uVar1 | 0x40;
+      uVar1 = v_obd_byp_clutch_flags;
+      v_obd_byp_clutch_flags = uVar1 | 0x40;
       uVar1 = DAT_00fd9c;
       DAT_00fd9c = uVar1 | 0x80;
       uVar1 = DAT_00fd9c;
       if ((uVar1 & 0x40) != 0) {
         return;
       }
-      uVar1 = DAT_00fdc4;
-      DAT_00fdc4 = uVar1 | 0x200;
+      uVar1 = v_odrvA_out;
+      v_odrvA_out = uVar1 | 0x200;
       return;
     }
-    uVar1 = DAT_00fd12;
-    DAT_00fd12 = uVar1 & 0xffbf;
+    uVar1 = v_obd_byp_clutch_flags;
+    v_obd_byp_clutch_flags = uVar1 & 0xffbf;
     uVar1 = DAT_00fd9c;
     DAT_00fd9c = uVar1 & 0xff7f;
     uVar1 = DAT_00fd9c;
     if ((uVar1 & 0x40) != 0) {
       return;
     }
-    uVar1 = DAT_00fdc4;
-    DAT_00fdc4 = uVar1 & 0xfdff;
+    uVar1 = v_odrvA_out;
+    v_odrvA_out = uVar1 & 0xfdff;
     return;
   }
-  uVar1 = DAT_00fd30;
-  if (((uVar1 & 0x200) != 0) && (uVar1 = DAT_00fd12, (uVar1 & 0x200) == 0)) {
-    uVar1 = DAT_00fd12;
-    DAT_00fd12 = uVar1 | 0x400;
+  uVar1 = v_eng_state_flags;
+  if (((uVar1 & 0x200) != 0) && (uVar1 = v_obd_byp_clutch_flags, (uVar1 & 0x200) == 0)) {
+    uVar1 = v_obd_byp_clutch_flags;
+    v_obd_byp_clutch_flags = uVar1 | 0x400;
   }
-  uVar8 = DAT_00fd30;
-  uVar1 = DAT_00fd12;
-  DAT_00fd12 = uVar1 & 0xfdff | uVar8 & 0x200;
-  uVar1 = DAT_00fd12;
-  if (((uVar1 & 0x400) == 0) || (uVar1 = DAT_00fd12, (uVar1 & 0x100) != 0)) {
-    uVar1 = DAT_00fd12;
-    DAT_00fd12 = uVar1 & 0xfbff;
-    uVar1 = DAT_00fd12;
-    DAT_00fd12 = uVar1 & 0xfeff;
+  uVar8 = v_eng_state_flags;
+  uVar1 = v_obd_byp_clutch_flags;
+  v_obd_byp_clutch_flags = uVar1 & 0xfdff | uVar8 & 0x200;
+  uVar1 = v_obd_byp_clutch_flags;
+  if (((uVar1 & 0x400) == 0) || (uVar1 = v_obd_byp_clutch_flags, (uVar1 & 0x100) != 0)) {
+    uVar1 = v_obd_byp_clutch_flags;
+    v_obd_byp_clutch_flags = uVar1 & 0xfbff;
+    uVar1 = v_obd_byp_clutch_flags;
+    v_obd_byp_clutch_flags = uVar1 & 0xfeff;
     return;
   }
   uVar1 = DAT_00fd72;
   if ((uVar1 & 0x100) == 0) {
-    uVar5 = DAT_00e310;
-    uVar7 = FUN_09808a(0x5026,uVar5);
-    uVar1 = DAT_00c92a;
-    uVar8 = DAT_00c92a;
+    uVar5 = v_ect_at_start;
+    uVar7 = lib_map1d_u16_x8(0x5026,uVar5);
+    uVar1 = v_eng_run_time_100ms;
+    uVar8 = v_eng_run_time_100ms;
     if (uVar7 != uVar8 && uVar1 <= uVar7) {
-      uVar5 = DAT_00e310;
-      uVar8 = FUN_09808a(0x502e,uVar5);
-      uVar1 = DAT_00c92a;
+      uVar5 = v_ect_at_start;
+      uVar8 = lib_map1d_u16_x8(0x502e,uVar5);
+      uVar1 = v_eng_run_time_100ms;
       if (uVar8 < uVar1) {
-        uVar1 = DAT_00fd12;
-        DAT_00fd12 = uVar1 | 0x80;
+        uVar1 = v_obd_byp_clutch_flags;
+        v_obd_byp_clutch_flags = uVar1 | 0x80;
         goto LAB_09c24c;
       }
     }
   }
-  uVar1 = DAT_00fd12;
-  DAT_00fd12 = uVar1 & 0xff7f;
+  uVar1 = v_obd_byp_clutch_flags;
+  v_obd_byp_clutch_flags = uVar1 & 0xff7f;
 LAB_09c24c:
-  uVar1 = DAT_00fd12;
-  if ((((uVar1 & 0x80) == 0) || (bVar3 = DAT_00e067, DAT_001c84 < bVar3)) ||
-     (bVar3 = DAT_00e30e, DAT_001f39 < bVar3)) {
-    uVar1 = DAT_00fd12;
-    DAT_00fd12 = uVar1 & 0xffbf;
+  uVar1 = v_obd_byp_clutch_flags;
+  if ((((uVar1 & 0x80) == 0) || (bVar3 = v_cool_thst_rpm_filt, c_cool_byp_vss_max < bVar3)) ||
+     (bVar3 = v_ect, c_cool_byp_ect_max < bVar3)) {
+    uVar1 = v_obd_byp_clutch_flags;
+    v_obd_byp_clutch_flags = uVar1 & 0xffbf;
     uVar1 = DAT_00fd9c;
     DAT_00fd9c = uVar1 & 0xff7f;
     uVar1 = DAT_00fd9c;
     if ((uVar1 & 0x40) == 0) {
-      uVar1 = DAT_00fdc4;
-      DAT_00fdc4 = uVar1 & 0xfdff;
+      uVar1 = v_odrvA_out;
+      v_odrvA_out = uVar1 & 0xfdff;
       return;
     }
   }
   else {
-    uVar1 = DAT_00fd12;
+    uVar1 = v_obd_byp_clutch_flags;
     if ((uVar1 & 0x80) != 0) {
-      bVar6 = FUN_099064(DAT_001c84,DAT_001c79);
-      bVar3 = DAT_00e067;
-      bVar4 = DAT_00e067;
+      bVar6 = lib_sub_sat_u8(c_cool_byp_vss_max,DAT_0f1c79);
+      bVar3 = v_cool_thst_rpm_filt;
+      bVar4 = v_cool_thst_rpm_filt;
       if (bVar6 != bVar4 && bVar3 <= bVar6) {
-        bVar6 = FUN_099064(DAT_001f39,DAT_001f44);
-        bVar3 = DAT_00e30e;
-        bVar4 = DAT_00e30e;
+        bVar6 = lib_sub_sat_u8(c_cool_byp_ect_max,DAT_0f1f44);
+        bVar3 = v_ect;
+        bVar4 = v_ect;
         if (bVar6 != bVar4 && bVar3 <= bVar6) {
-          uVar1 = DAT_00fd12;
-          DAT_00fd12 = uVar1 | 0x40;
+          uVar1 = v_obd_byp_clutch_flags;
+          v_obd_byp_clutch_flags = uVar1 | 0x40;
           uVar1 = DAT_00fd9c;
           DAT_00fd9c = uVar1 | 0x80;
           uVar1 = DAT_00fd9c;
           if ((uVar1 & 0x40) == 0) {
-            uVar1 = DAT_00fdc4;
-            DAT_00fdc4 = uVar1 | 0x200;
+            uVar1 = v_odrvA_out;
+            v_odrvA_out = uVar1 | 0x200;
             return;
           }
         }

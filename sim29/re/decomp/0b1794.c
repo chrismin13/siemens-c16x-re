@@ -1,6 +1,8 @@
-// FUN_0b1794 @ 0b1794  (32 bytes)
+// obd_dtc_trip_arm_all @ 0b1794  (32 bytes)
 
-void FUN_0b1794(void)
+/* Set bit 6 on all 127 DTC status words (0x9231C[0..0x7E]) at driving-cycle / init boundary */
+
+void obd_dtc_trip_arm_all(void)
 
 {
   ushort uVar1;
@@ -8,8 +10,9 @@ void FUN_0b1794(void)
   
   uVar2 = 0;
   do {
-    uVar1 = *(ushort *)(uint3)(uVar2 * 10 + 0x631c);
-    *(ushort *)(uint3)uVar1 = *(ushort *)(uint3)uVar1 & 0xffbf | 0x40;
+    uVar1 = *(ushort *)((uint3)(uVar2 * 10) + 0x9231c);
+    *(ushort *)((uint3)(uVar1 & 0x3fff) + 0xf0000) =
+         *(ushort *)((uint3)(uVar1 & 0x3fff) + 0xf0000) & 0xffbf | 0x40;
     uVar2 = uVar2 + 1;
   } while (uVar2 < 0x7f);
   return;

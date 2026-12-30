@@ -1,0 +1,344 @@
+kind	addr	name	comment	confidence
+# === Functions: OBD-II Fault Manager, Similar Conditions, Readiness, MIL Counters & PID Scaler (0b1662..0b23d8, 24 funcs) ===
+func	0b1662	obd_dtc_trip_clr_one	Clear bit 6 (pending/trip latch) of single DTC status word at 0x9231C[R12] when OBD active (0xFD36.0 && !0xFD38.1) and MIL/eval permits	high
+func	0b16f6	obd_dtc_trip_clr_all	Scan all 127 DTC descriptors (0x9231C[0..0x7E]) and clear bit 6 when permitted and !0xFD38.1	high
+func	0b1794	obd_dtc_trip_arm_all	Set bit 6 on all 127 DTC status words (0x9231C[0..0x7E]) at driving-cycle / init boundary	high
+func	0b17b4	obd_dtc_hook_thunk	Thin wrapper calling 0x0AFA92 (called by 0b036a)	med
+func	0b17ba	obd_simcond_thresh_init	Copy similar-conditions thresholds 0xF1D3D/0xF1D3E into RAM 0xC3E3/0xC3E4	high
+func	0b17cc	obd_simcond_mil_sync	Sync MIL-active bit (0xC3EE[idx].11) into 10-byte similar-conditions record R12 (+7 bit 3) and reload heal counter 0xF191B for DTC R13	high
+func	0b182c	obd_simcond_reset_all	Clear cycle flags (& 0xE9) on all 5 similar-conditions records (0xC7D3..0xC7FB) and reset 4x 12-byte RPM/load min-max buckets (0xF698..0xF6C7)	high
+func	0b188e	obd_simcond_sync_all	When 0xF225A != 0, call obd_simcond_mil_sync for all 5 similar-conditions DTCs (0x72, 0x73, 0x79, 0x7A, 0x7B -> 0xC7CC..0xC7F4)	high
+func	0b18d4	obd_simcond_env_update	Update min/max RPM (0xD198) and load (0xC3D7) envelope in 12-byte similar-conditions bucket 0xF698[R12] per condition bits R13	high
+func	0b1992	obd_simcond_eval	Evaluate OBD-II similar-conditions RPM/load/temp match for record R13 against bucket R14 and update MIL-off healing flags & counters	high
+func	0b1c22	obd_simcond_bucket_clr	Reset single 12-byte RPM/load min-max bucket at 0xF698[R12] (min=0x1FE0/0xFF, max=0)	high
+func	0b1c68	obd_simcond_is_tracked	Check whether DTC index R12 appears in 5-entry similar-conditions table 0x92A6C; returns match bool in PSW.6	high
+func	0b1c90	obd_simcond_clear	Clear single similar-conditions record for DTC R12 (or all 5 records and 4 buckets when R12 == -1)	high
+func	0b1d70	obd_simcond_heal_chk	Evaluate whether similar-conditions DTC R12 may clear/heal using 0x92A6A, 0xC3EE, and 0xF0CD0; returns bool in PSW.6	high
+func	0b1e7c	obd_readiness_scan_step	Incremental scan (20 DTCs/call up to 127) over 0x9231A/0x9231E + 0xF0CBE updating OBD-II readiness bitmasks 0xC822/0xC823	high
+func	0b2048	obd_counters_reset_all	Reset all OBD-II time/distance/warmup counters (0xC818, 0xC816, 0xC7FE..0xC804, 0xC3E5..0xC3E8) and snapshot odometer via 0x0DF670	high
+func	0b20ba	obd_mil_counters_reset	Reset MIL-on time (0xC3E9, 0xC816), MIL-on distance (0xC7FE, base 0xC806/C808), and warmup countdown 0xC3E5 = 0xF190F	high
+func	0b20f0	obd_clr_dist_reset	Reset distance-since-DTC-clear (0xC800, base 0xC80A/C80C) and warmup countdown 0xC3E6 = 0xF190F	high
+func	0b211e	obd_aux_dist_reset	Reset secondary OBD distance counter (0xC802, base 0xC80E/C810) and warmup countdown 0xC3E7 = 0xF190F	high
+func	0b214c	obd_drive_cycle_end	End-of-drive-cycle decrement of warmup counters 0xC3E5..0xC3E7 (auto-clearing MIL/distance counters at 0) and clear 0xC81A/0xC81C	high
+func	0b21f4	obd_warmup_cnt_inc	Increment saturating u8 OBD warmup-cycle counter 0xC3E8 (max 255) and call 0x0B15A0	high
+func	0b220a	obd_readiness_step_wrap	Advance readiness scan state 0xC81C via 0x0B15A4 and invoke obd_readiness_scan_step while 0xC81E < 0x7F	high
+func	0b2226	obd_timers_dist_1s	1 s OBD-II counter task: integrate engine-run minutes 0xC818, MIL-on minutes 0xC816, and odometer deltas 0xC7FE/0xC800/0xC802/0xC804	high
+func	0b23d8	diag_pid_scale	Generic OBD/diagnostic PID linear scaler using 10-byte descriptor table 0x92AAA (u8/s8/u16/s16 sign, mul, div, offset)	high
+# === Functions: Ignition / Spark Advance Path, Dwell, Coil Temp & Wasted-Spark Diagnostics (0b25f6..0b45f8, 38 funcs) ===
+func	0b25f6	ign_diag_flags_clr_a	Clear ignition/knock diagnostic flags 0xFD38.7 and 0xFD38.8 (key-on init 0ddb62)	high
+func	0b25fc	ign_diag_flags_clr_b	Clear ignition/knock diagnostic flags 0xFD38.7 and 0xFD38.8 (cold init 0dd90c)	high
+func	0b2602	ign_mon_inhibit_eval	Evaluate fault/mode flags (cam, misfire, coil, CAN, DTCs 0x92740/754/682/68C) to set ignition/knock inhibit 0xFD38.7 and 0xFD38.8	high
+func	0b272c	ign_can_fault_init	Cold init (0dd90c) for DTC 0x1B (0x9242A): clear 0xE146/0xFD38.9, sync confirmed bit to 0xFD38.10, call 0x0AE4FC(0x1B,0,1)	high
+func	0b2754	ign_can_fault_diag_100ms	100 ms diagnostic (task 0x51 0d2a86) for DTC 0x1B (0x9242A): check 0xE0A7 == 0xFF when synced, call 0x0AE28C with 0xF1725/0xF177B	high
+func	0b2810	ign_cyl_angle_init	Cold init (0dd90c): seed cyl 1-4 angles 0xE149..0xE14C = 0xF1A89 (89 = +9.75 degBTDC), complements 0xF52F..32, ISR angles 0xF534..37, 0xCB0C = 0x8000	high
+func	0b2886	ign_afterstart_ramp_init	Crank-exit init (0dde06): latch after-start ramp angle 0xE154 = 0xE166 and look up ramp step 0xE153 = map(0x92D0C, ECT)	high
+func	0b28a0	ign_afterstart_ramp_clr	Clear after-start spark ramp active flag 0xFD38.12 (called by 0ddcb2)	high
+func	0b28a4	ign_cyl_angle_final	Segment task 0x0A (0d275c): cranking and after-start ramp-out per-cylinder final spark angle -> 0xE149..4C, ~0xF52F..32, 0xF534..37 (homolog S75 0dbc5e)	high
+func	0b2d08	ign_cyl_angle_crank	10 ms task 0x13 (0d2882): while cranking/stopped (0xFD30.8|.9), copy crank angle 0xE166 to 0xE149..4C, ~0xF52F..32, 0xF534..37 and set 0xFD38.12	high
+func	0b2d82	ign_cyl_angle_final_lo	Normal-running per-cylinder final spark angle (0d275c & 0b30dc <3040 rpm): base 0xE171 + knock 0xE1FA..FD + trims, clamp [0xE15E, max(0xE164,0xE15E)] (homolog S75 0dc0f0)	high
+func	0b30dc	ign_task_spark_eff	10 ms task 0x13 (0d2882) main ignition coordinator: opt/base/VCT/temp maps, retard limits, spark efficiencies 0xCB0C..12, tq-to-eff, dwell (homolog S75 0dc484)	high
+func	0b322a	ign_knk_retard_lim_init	Cold init (0dd90c): set knock-derived max retard ceiling 0xE15A = 0xFF	high
+func	0b3230	ign_knk_retard_lim	10 ms (0b30dc): when monitor active (0xFD5A.8) or 0xF226B != 0, compute 0xE15B = 0xE174 - 0xE171 - min(0xE1FA..FD), 0xE15A = max(0xE15B, 0xE16D)	high
+func	0b32be	ign_base_angle	10 ms (0b30dc): base spark map 0xF9562 (16x12 rpm x load) + lambda offset 0xF9622 (8 u8 - 0x80) -> 0xE15C (0.375 degCA/LSB, 63 = TDC)	high
+func	0b3336	ign_coil_devctl_test	10 ms Q2 task 0x2C (0d28f4): diagnostic wasted-spark coil actuator test calling ign_test_pulse(0/1) & ign_force_off(0/1) on 0xCA9E/CAA0 requests	high
+func	0b33ee	ign_coolant_ofs	1 s task 0x42 (0d2aac): coolant offset for max retard limit 0xE15F = map(0x92D14, ECT) - 0x80 (exact match S75 0aa1b2)	high
+func	0b3404	ign_retard_lim_calc	10 ms (0b30dc): max retard from opt 0xE162 = map(0x92D1C, rpm, load) - 0xE15F, cap by 0xE15A -> 0xE15D, latest angle floor 0xE15E = 0xE174 - 0xE15D (homolog S75 0aa1c8/0aa22e)	high
+func	0b3526	ign_opt_angle	10 ms (0b30dc): optimum (MBT+40) spark map 0xF9CB8 (16x12 rpm x load) + lambda offset 0xF9D78 (flat 0) -> 0xE163 (+40 headroom bias)	high
+func	0b359e	ign_tq_angle_init	Cold init (0dd90c): disable torque spark cap 0xE164 = 0xFF (homolog S75 0bac8a)	high
+func	0b35a4	ign_tq_to_eff	10 ms (0b30dc): required spark eff 0xE45E/0xCB16 = (0xD3E4>>1)/(0xD3BC*0xD386*0xD01E), latch 0xFD3A.6/.5, inverse eff 0x92D28 -> cap 0xE164 (homolog S75 0bac98)	high
+func	0b367a	ign_dwell_init	Cold init (0dd90c): init dwell 0xF6C8 = 0xE460 = 0xF1F8E (1250), coil temp 0xE169 = map(0x92D64, ECT, IAT), timer counts 0xF888/8A/8C = dwell*1.5	high
+func	0b3730	ign_coil_temp_1s	1 s Q2 task 0x3D: coil temperature model (90% ECT + 10% IAT + oil - VSS) -> 0xE169 (0..200, degC+40) and dwell factor 0xE168 = map(0x92D70, Ubatt, 0xE169)	high
+func	0b3802	ign_dwell_calc	10 ms (0b30dc): base dwell 0xE460 = map2d(0x92D48, Ubatt, rpm), min/max factors 0x92D54/92D5C (or crank 0xF22EC/ED, 0x92D7C), final 0xF6C8 & T1 ticks 0xF888/8A/8C	high
+func	0b3960	ign_exh_retard_init	Cold init (0dd90c): init exhaust-temp retard limit 0xE16C = 0xE16D = 0xFF	high
+func	0b396a	ign_exh_temp_retard_lim	1 s task 0x43 (0d2af2): exhaust-temp hysteresis 0xD25C -> 0xCB1A (0xF1FAA/FAC), max retard vs exh temp 0xE16D = map(0x92D84, 0xCB1A) (homolog S75 0bae42)	high
+func	0b39b2	ign_retard_eff_min	100 ms (0b30dc pass 0): 0xE16C = min(0xE15D, 0xE16D), 0xE16B = 0xE174 - 0xE16C, min-retard spark eff 0xCB18 = map(0x92D8C, 0xE16C) (homolog S75 0bae8a)	high
+func	0b39f4	ign_vct_corr_init	Cold init (0dd90c): set Ti-VCT spark-offset state 0xE170 = 1	high
+func	0b39fc	ign_vct_corr	10 ms (0b30dc): Ti-VCT active spark-advance offsets 0xE16E (base) & 0xE16F (opt) across 4 VCT modes (0xFD40.7/.1, 0xFD44.12), ECT-blended & slew-limited by 0xF1B48	high
+func	0b4040	ign_adv_sum_init	Cold init (0dd90c): init base spark advance sum 0xE171 = 0x3F (63 = TDC)	high
+func	0b404a	ign_adv_sum	10 ms (0b30dc): 0xE171 = clamp_u8(0xE15C [base] + s8(0xE175) [temp] + s8(0xE16E) [VCT]) (homolog S75 0b9be0)	high
+func	0b407a	ign_coil_dtc_init	Cold init (0dd90c): load coil diag thresholds 0xF88E..94 from 0xF1F90/92/1928/192A and sync confirmed coil DTC flags into 0xFDF6.3..8	high
+func	0b4108	ign_coil_diag_clr	Clear latched 2-coil primary fault status bits 0xF896..9A.0/.1 and 0xFD9E.8/.9 (called by 0ddcb2)	high
+func	0b412e	ign_coil_diag_dtc	Segment task 0x0A & 10 ms task 0x15: 2-coil wasted-spark primary/secondary fault evaluation (cyl->coil 0x92DA0), calls 0x0AE28C (0xF1726/27), updates 0xFDF6.5/.8 & 0xFD3A.7/.8	high
+func	0b4574	ign_opt_sum_init	Cold init (0dd90c): init optimum spark advance sum 0xE174 = 0x3F (63 = TDC)	high
+func	0b457e	ign_opt_sum	10 ms (0b30dc): 0xE174 = clamp_u8(0xE163 [opt] + s8(0xE176) [temp] + s8(0xE16F) [VCT]) (homolog S75 0ba124)	high
+func	0b45ae	ign_temp_corr_base	1 s task 0x42 (0d2aac): raw ECT x IAT spark temp corrections 0xE177 (opt, 0xF9DC0 - 0x80) and 0xE178 (base, 0xF962A - 0x80) (homolog S75 0aa0c6)	high
+func	0b45f8	ign_temp_corr_weight	20 ms (0b30dc even passes): weight 0xE177/0xE178 by rpm x load maps 0xF9E00 (opt pos), 0xF969A (base pos), 0xF966A (base neg) -> 0xE176/0xE175 (homolog S75 0aa110)	high
+# === Functions: Ford PATS Immobiliser (CAN Challenge-Response, Redundant Flags, NVM & Lockout Timers, 0b4680..0b67e2, 59 funcs) ===
+func	0b4680	imm_auth_fail_zero	PATS auth fail on 0x00 status: set 0xE7A9=0, set fault bit 0xD7C8.0 & 0xFDEC.11, 0xD7FC=0, enter fail state 0b5b86	high
+func	0b46a4	imm_rx_status_handle	Dispatch PATS CAN RX status byte 0xF3DA (0x7F -> state 2 challenge, 0x01 -> pending/retry, 0x00 -> auth fail)	high
+func	0b4710	imm_can_rx_dispatch	Main PATS CAN RX frame handler (called by 0a696c): decode 0xF3D9..0xF3DD and drive PATS auth state machine 0xD7F4 (states 0..5)	high
+func	0b4b5e	imm_can_tx_build_c6	Build 8-byte PATS CAN TX frame in 0xF3DF..E6 with opcode 0xC6 (init/ready query)	high
+func	0b4b84	imm_can_tx_build_c8	Build 8-byte PATS CAN TX frame in 0xF3DF..E6 with opcode 0xC8 (running re-verify request)	high
+func	0b4baa	imm_can_tx_build_09	Build PATS CAN TX frame opcode 0x09 (0xFF if R12==0, else key index 0xD7E4 + 3-byte code 0xD7FB/FA/F9)	high
+func	0b4bfa	imm_can_tx_build_07	Build PATS CAN TX frame opcode 0x07 containing 32-bit big-endian challenge (R13:R12)	high
+func	0b4c40	imm_can_tx_build_81	Build PATS CAN TX frame opcode 0x81 (auth pass status + reason 0xD7FC)	high
+func	0b4c6a	imm_can_tx_build_01	Build PATS CAN TX frame opcode 0x01 (auth fail status + reason 0xD7FC)	high
+func	0b4e24	imm_diag_outcode_verify	Diagnostic PATS incode verification service: require engine stopped (0xE2C0==0) & 0xD7DD=='U', check 2-byte response via 0b5f58 (else NRC 0x22)	high
+func	0b5022	imm_diag_outcode_req	Diagnostic PATS outcode request service: require 0xE2C0==0 & 0xD7DD=='3', step PRNG & fill 0xD7C4..C6 via 0b5f58	high
+func	0b523e	imm_sec_flags_init	Cold-boot init (0ddee4): initialize PATS security bits 0xFDFE.3..6, shadow pairs 0xE7AC..E7B3, and triple 0xE7A9..AB	high
+func	0b528a	imm_sec_integrity_chk	Periodic PATS integrity check (called by 0cdb20): verify shadow pairs 0xE7AC..E7B3 match 0xFDFE.3..6 and 0x09ACBC(0xE7A9..AB)	high
+func	0b537a	imm_dtc_report	Aggregate PATS fault word 0xD7C8 bits and report PATS DTC via 0x0AE4FC	high
+func	0b5404	imm_lockout_arm	Arm PATS security lockout timer 0xD7E5 = 0xF1964 (0xD7F8.0) and acquire NVM power-down lock (0xFDEC.3)	high
+func	0b542a	imm_retry_lockout_chk	Check PATS failed-attempt counter 0xD7E0 >= 2; arm retry delay 0xD7E6 = 0xF1967, lock NVM (0xFDEC.2), clear access state	high
+func	0b5476	imm_nvm_write_diag_vars	Persist 5 PATS diagnostic/lockout bytes 0xD7DD..0xD7E1 to NVM via 0x09AAD2	high
+func	0b54ce	imm_keyon_lockout_upd	Key-on lockout/retry update for 0xD7DD == 'U' or 0xAA (arms/releases 0xFDEC.3 NVM lock)	high
+func	0b5516	imm_postrun_lockout_upd	Post-run lockout check for 0xD7DD == 0xAA (arms lockout) or 'U' (clears access state)	high
+func	0b5546	imm_shutdown_lockout_clr	Power-down clear of timed-access lockout flag 0xD7F8.5 and access state when 0xD7DD == 'U'	high
+func	0b5570	imm_seed_step_save	Step PATS PRNG (0b5f32) and persist seed byte 0xD7E2 to NVM	high
+func	0b558e	imm_access_state_clr	Clear PATS timed-access flags (0xD7F7.1, 0xD7F8.1, 0xFDEC.1) and write 0xD7DD to NVM	high
+func	0b55b4	imm_vss_lockout_abort	Abort 0xAA PATS lockout when vehicle speed 0xE39E > 0xF2200, releasing NVM lock 0xFDEC.3	high
+func	0b55e2	imm_lockout_force_clr	Force-clear lockout flags 0xD7F8.0/.5 and NVM lock 0xFDEC.3 whenever 0xD7DD != '3'	high
+func	0b560e	imm_diag_session_reset	Reset PATS diagnostic session countdown 0xD7E8 = 6 (called by 0a2b54)	high
+func	0b5616	imm_1s_lockout_timers	1 s decrement of retry delay 0xD7E6 (0xD7F8.4) and timed-access lockout 0xD7E5 (0xD7F8.0), releasing NVM locks on expiry	high
+func	0b56b6	imm_1min_wait_timer	1 min decrement of PATS security wait timer 0xD7E7 (0xD7F8.5); transitions 0xD7DD & saves to NVM on expiry	high
+func	0b5708	imm_auth_reset	Reset PATS auth flags for new key cycle (0xE7A9=1, timeout 0xD7EF=0xF1955, arm fuel cut 0xFDFE.4 if paired 0xD7D0==1)	high
+func	0b576e	imm_nvm_factory_reset	Reset PATS NVM block (0xD7D0..0xD7E1), clear 0xC2C6..CA, and initialize key block via 0b5ad8 or 0b5e38 on 0xFD0A.9	high
+func	0b5854	imm_init_cold	Cold-reset PATS init (0dd90c): handle NVM init flags 0xFD0A.8/.9, check virgin marker 'j', run 0b5708/0b6140/0b54ce/0b661c	high
+func	0b5908	imm_init_keyon	Key-on PATS init (0ddb62): clear 0xFD22.10, run 0b5708 (normal) or 0b6686 (limp-restart 0xFDFE.5), then 0b54ce	high
+func	0b59a2	imm_postrun_handler	Key-off/post-run PATS handler (0ddc80): evaluate limp-restart 0b66d8, re-arm fuel cut 0xFDFE.4, update NVM & lockout 0b5516	high
+func	0b5ab0	imm_shutdown_handler	Power-down PATS handler (0ddd88): clear reverify flags if state 3 and call 0b5546	high
+func	0b5ace	imm_crank_recheck_arm	Crank/run hook (0ddcb2): when engine synced (0xFDAA.12), arm running re-verify timer via 0b67ba	high
+func	0b5ad8	imm_nvm_save_key_default	Write default 8-byte PATS key block 0xD7D1..0xD7D8 to NVM via 0x09AAD2	high
+func	0b5b2c	imm_tx_timer_arm	Arm PATS CAN TX scheduler (0xD7F6.2, 0xD7F5=2, 0xFDEC.10)	high
+func	0b5b3c	imm_challenge_build	Step PRNG (0b5f32), save seed 0xD7E2, compute 3-byte code 0xD7FB/FA/F9 via 0b5f58 from indexed key pair	high
+func	0b5b86	imm_state_fail_enter	Enter PATS state 4 (auth failed): assert fuel cut 0xFDFE.4, report DTC 0b537a, send CAN 0x01 (0b4c6a) on obj 0x18	high
+func	0b5be2	imm_reverify_send	Arm re-verify response window 0xD7FD = 0xF1969 (0xD7F7.0) and send CAN 0xC8 (0b4b84) on obj 0x18	high
+func	0b5c0e	imm_state_pass_enter	Enter PATS state 3 (auth passed): clear 0xFDFE.6, arm TX 0xFDEC.10, start 10 s limp counter if 0xFDFE.5 active	high
+func	0b5c48	imm_state_challenge_send	Enter PATS state 2: generate 32-bit challenge (0b5ec8), compute expected response (0b601c), transmit CAN 0x07 (0b4bfa)	high
+func	0b5d20	imm_response_verify	Compare received 4-byte CAN response 0xF3DA..DD against expected 0xD7ED..EA; pass -> 0b5d9c/0b5c0e, fail -> 0b5b86 (0xD7FC=0x81)	high
+func	0b5d9c	imm_auth_pass_unlock	Unlock fuel/start (clear 0xFDFE.4, call 0x09A69E), update NVM 0xD7D9/DA, transmit CAN 0x81 (0xD7FC=0x7F)	high
+func	0b5e38	imm_key_generate_save	Generate 8 random PATS key bytes via two 0b5ec8 calls and persist 0xD7D1..0xD7D8 to NVM	high
+func	0b5ec8	imm_rand32	Generate 32-bit pseudo-random word combining 0b5f32, timer T1, ADC 0xD4FC, 0xF916, and 0xE799	high
+func	0b5f32	imm_prng_step	Step 16-bit PATS PRNG state 0xD7CA using T1, 0xE799, and library PRNG 0x0DF4B4/0x0DF466	high
+func	0b5f58	imm_outcode_mix	3-byte bit-permutation / mixing transform writing 0xD7FB/0xD7FA/0xD7F9	high
+func	0b601c	imm_challenge_cipher	32-bit PATS challenge-response cipher using 8-byte key 0xD7D1..0xD7D8 -> expected response 0xD7EA..0xD7ED	high
+func	0b6140	imm_flags_init	Initialize PATS runtime flags 0xD7F6/F7/F8 and timers 0xD7EE=10, 0xD7E9=60 (re-arming 0xD7E6 if 0xD7E1==1)	high
+func	0b6184	imm_task_10ms_tx	10 ms Q2 task 0x30 (0d2940): periodic PATS CAN TX dispatcher sending state-appropriate frame on CAN obj 0x18	high
+func	0b6248	imm_task_100ms_timeout	100 ms Q2 task 0x27 (0d29d4): PATS auth timeout 0xD7EF, retry/fail transitions, and speed-abort check 0b55b4	high
+func	0b649c	imm_task_1s_timers	1 s Q3 task 0x43 (0d2af2): step reverify timeout 0b67e2, 10 s limp counter 0b678c, 60 s wait timer 0b56b6, lockout timers 0b5616	high
+func	0b64fe	imm_nvm_first_init	First-boot NVM initialization (0xFD0A.8) of all PATS NVM fields 0xD7D0..0xD7E2	high
+func	0b661c	imm_cold_limp_chk	Cold-boot evaluation of limp flag 0xFDFE.5 and sticky auth 0xE7A9==0x7F/0xFDFE.6, sending CAN 0xC6 if paired	high
+func	0b6686	imm_limp_keyon_allow	Key-on limp-restart allowance (0xFDFE.5 active): increment restart count 0xD7FF, temporarily clear fuel cut 0xFDFE.4, restart auth	high
+func	0b66d8	imm_limp_postrun_eval	Post-run evaluation of PATS limp-restart allowance (0xFDFE.5, 0xD7FF < 0xF191C, 0xD7FE) and NVM lock management	high
+func	0b678c	imm_limp_run_count_inc	Increment limp-mode run counter 0xD7FF (up to 0xF191C) every 10 s while in PATS state 3 with 0xFDFE.5 active	high
+func	0b67ba	imm_reverify_timer_arm	Arm running-engine PATS re-verify countdown 0xD7FD = 0xF196A (0xD7F8.2) when not in bypass state 5	high
+func	0b67e2	imm_reverify_timeout	1 s decrement of 0xD7FD; on expiry in state 3, assert fuel cut 0xFDFE.4 or trigger re-verify 0b5be2	high
+# === Functions: Staged Overrun Fuel-Cut Sequencer & Idle Speed Control (PID + Adaptation + D-Term, 0b685e..0b7b54, 15 funcs) ===
+func	0b685e	fuel_cut_ramp_seg_step	4-segment fallback step sequencer (used when 0xF2254==0): steps 0xE17C 1..8 and looks up skip index 0xE179 = step2d(0x92DAE, mode, step)	high
+func	0b68a4	fuel_cut_ramp_init	Cold init (0dd90c): initialize staged fuel-cut phase index 0xE17E = 1	high
+func	0b68ac	fuel_cut_ramp_hold_cb	10 ms soft-timer 17 (0xF7F4) callback: hold final staged cut step 0xE17A ticks, then load step 8 from 0x92DAE and clear ramp mode 0xE17D	high
+func	0b68f0	fuel_cut_ramp_step_cb	10 ms soft-timer 18 (0xF7F6) callback: advance phase 0xE17E (1..4), map via 0x92DD2 -> 0x92DAE -> 0xE179, reload hold from 0x92DBA/DC6	high
+func	0b69bc	fuel_cut_ramp_mgr	Segment task 0x08 (0d2714): overrun fuel-cut ramp state machine (mode 1=entry, 2=coast return, 3=pedal return) driving 0xE179 & timers 0xF7F4/F6	high
+func	0b6fb4	idle_adapt_clr_a	Clear all 9 NVM-backed idle-speed adaptation words 0xC2CC..0xC2DC (called by 0dde54)	high
+func	0b6fda	idle_adapt_100ms	100 ms Q2 task 0x27 (0d29d4): idle closed-loop adaptation (ECT window 0xF1F37..36, |err| < 0xF1C9C) integrating 0xCB24 into 0xC2CC..DC	high
+func	0b71b0	idle_adapt_clr_b	Clear all 9 NVM-backed idle-speed adaptation words 0xC2CC..0xC2DC (called by 09b054)	high
+func	0b71d6	idle_ctrl_init_cold	Cold init (0dd90c) wrapper calling idle_ctrl_flags_init (0b79bc)	high
+func	0b71dc	idle_ctrl_preseed	Seed idle I-term 0xCB24/0xCB40 from 0xF20BA (A/C off) or 0xF20B8 (A/C on 0xFD14.15), clear P-term 0xCB22, set 0xFD3C.12 (called by 0ddd88)	high
+func	0b7212	idle_pi_ctrl_10ms	10 ms task 0x11 (0d284a): idle speed PI controller reading five 12x8 u16 maps (0x92DDE/DF6/DEA/E02/E0E) over rpm_err x rpm_grad, gear/ECT/boost curves -> 0xCB44/46/22/24	high
+func	0b79b6	idle_ctrl_init_crank	Crank/stall init (0ddcb2) wrapper calling idle_ctrl_flags_init (0b79bc)	high
+func	0b79bc	idle_ctrl_flags_init	Set idle init flag 0xFD3C.11 and clear preseed latch 0xFD3C.12	high
+func	0b79c2	idle_ctrl_enable_state	Called by 0b7212: evaluate fault inhibit 0xFD3C.15 and idle entry/exit state machine 0xE184 (0=off, 1=post-crank, 2=active -> 0xFD3C.14)	high
+func	0b7b54	idle_d_term_10ms	10 ms task 0x11 (0d284a): idle derivative / anti-stall spark torque 0xCB52 from err - grad*map(0xFD4D0, rpm_sp) via curve 0xFE6F6	high
+# === Functions: Fuel-Cut Skip Patterns, Cylinder Disable Mask & Injector Output Diagnostics (0b7bf2..0b7e1e, 6 funcs) ===
+func	0b7bf2	fuel_cut_pattern_10ms	10 ms task 0x15 (0d28aa): call fuel_cut_pattern (0b7c06) when engine not synced/running (0xFD30.15 == 0)	high
+func	0b7bfc	fuel_cut_pattern_seg	Segment task 0x09 (0d273e): call fuel_cut_pattern (0b7c06) when engine running (0xFD30.15 == 1)	high
+func	0b7c06	fuel_cut_pattern	Write hardware cut mask 0xFDD2 (heavy reaction 0xFD6E.11, sync, overrun, 0xE007|0xE18E) and 4-bit skip pattern via 0x92E76 + nibble popcount 0x92E66 (homolog S75 0bb0dc)	high
+func	0b7d40	fuel_cyl_disable_mask	Segment task 0x09 & 10 ms task 0x15: OR clear-flood cut 0xE192 (pedal>217), crash/L2 0xE190, PATS 0xE18F (0xFDFE.4), failed coil pair 0xE191 (0xFDF6.5/.8), misfire 0xF6CA -> 0xE18E	high
+func	0b7dcc	inj_diag_init	Cold init (0dd90c): sync confirmed injector DTC bits from 0x926FA/704/70E/718 into 0xFD3E.8..11	high
+func	0b7e1e	inj_stage_diag	4-cylinder injector output-stage open/short-GND/short-Batt diagnostic (P0201-P0204): reads 0xF858..60 & 0xF54A, reports DTCs via 0x0AE28C (0xF1728/F177E)	high
+# === Functions: Dual Ti-VCT Target Scheduling, Enable State Machine & Cold/Warm Blend (0b8348..0b8e18, 11 funcs) ===
+func	0b8348	cam_bank_en_init	Cold init (0bcfd2): clear 0xCB58/0xCB5A and decode c_cam_config (0xF1862) into bank-disable flags 0xCB7E (intake) & 0xCC94 (exhaust)	high
+func	0b83ac	cam_start_init	Engine-start init (0bd074): load 100 ms post-start delay timer 0xF822 = step1d(0x92E7E, oil_temp), clear 0xFD40.0, load rev countdown 0xE197 = 0xF1DD8 (35)	high
+func	0b83ca	cam_stop_reset	Engine-stop reset (0bd082): clear VVT state 0xCB58, substate 0xCB5A, delay timer 0xF822, and timer-done flag 0xFD40.0	high
+func	0b83da	cam_ctrl_state	VVT coordinator (0bd1ea): dual Ti-VCT enable state machine 0xCB58 (0=wait, 1=parked/oil-hot, 2=active, 3=fault, 4=hold) checking oil temp 0x92E86 & Ubatt [98..157] (homolog S75 0bc236)	high
+func	0b85e0	cam_enable_timer_cb	100 ms soft-timer 14 (0xF822) callback: set post-start delay complete flag 0xFD40.0 (homolog S75 0bc46e)	high
+func	0b85e4	cam_tgt_init	Cold init (0bcfd2): call cam_cold_warm_blend (0b8d96) and seed intake targets 0xCC70..78 = 0xF1864 (213) and exhaust targets 0xCD86..8E = 0xF1863 (216)	high
+func	0b8632	cam_tgt_park	Force both Ti-VCT banks to park positions (intake 0xCC70..78 = 213, exhaust 0xCD86..8E = 216) and clear ramp-change timers 0xF7EE/F0 (0b86b6/0bd082)	high
+func	0b868c	cam_fullload_mode_chk	VVT coordinator (0bd1ea): set full-load flag 0xFD40.1 when pedal 0xE2D7 > step1d(0x92E8E, rpm) (230 = 90.2%); read mode 0xE198 = step1d(0x92E96, 0xE0E3) (match S75 0c15b6)	high
+func	0b86b6	cam_target_schedule	VVT coordinator (0bd1ea): intake (0xCC73) & exhaust (0xCD89) target schedule selecting idle 6x6 / full-load 16x1 / part-load 16x12 maps, cold/warm blend, slew limit, stroke clamp, PT1, park snap (homolog S75 0c15e0)	high
+func	0b8d96	cam_cold_warm_blend	1 s / init (0b85e4/0bd132): 4x 8x8 ECT x oil/start-ECT cold/warm blend maps (0xF7CB6/D36 -> intake 0xCC75/76, 0xF7C76/CF6 -> exhaust 0xCD8B/8C) (homolog S75 0c1cdc)	high
+func	0b8e18	cam_in_chg_timer_cb	10 ms soft-timer 14 (0xF7EE) callback: clear intake target-change latch 0xCC77 = 0	high
+# === Key RAM Variables (OBD, Spark Path, Dwell, PATS, Staged Cut, Idle PID, Injector Cut, Ti-VCT) ===
+ram	0c2cc	v_idle_adapt_base	s16 NVM-backed idle speed I-term adaptation (A/C off, base load; 0b6fda/0b6fb4)	high
+ram	0c2ce	v_idle_adapt_load	s16 NVM-backed idle speed I-term adaptation (load/drive active 0xFD1C.11; 0b6fda)	high
+ram	0c2d2	v_idle_adapt_acc	s32 NVM-backed idle adaptation accumulator (lo 0xC2D2, hi 0xC2D4; 0b6fda)	high
+ram	0c3e5	v_obd_mil_warmup_cnt	u8 OBD warmup-cycle countdown to clear MIL-on time/distance (reloaded from 0xF190F; 0b20ba/0b214c)	high
+ram	0c3e8	v_obd_warmup_cycles	u8 saturating count of OBD-II warmup cycles since DTC clear (0b2048/0b21f4)	high
+ram	0c7cc	v_obd_simcond_rec	5x 10-byte OBD-II similar-conditions tracking records for DTCs 0x72/73/79/7A/7B (0xC7CC..0xC7FD; 0b17cc/0b1992)	high
+ram	0c7fe	v_obd_dist_mil	u16 OBD-II distance travelled with MIL illuminated (0b20ba/0b2226)	high
+ram	0c800	v_obd_dist_since_clr	u16 OBD-II distance travelled since DTCs cleared (0b20f0/0b2226)	high
+ram	0c816	v_obd_time_mil_min	u16 OBD-II engine run time with MIL illuminated in minutes (0b20ba/0b2226)	high
+ram	0c818	v_obd_time_clr_min	u16 OBD-II engine run time since DTCs cleared in minutes (0b2048/0b2226)	high
+ram	0c822	v_obd_readiness_a	u8 OBD-II Mode $01 PID $01 readiness byte A (0b1e7c)	high
+ram	0c823	v_obd_readiness_b	u8 OBD-II Mode $01 PID $01 readiness byte B (0b1e7c)	high
+ram	0cb0c	v_ign_eff_final	u16 Q15 delivered spark torque efficiency (0x8000 = 1.0) at opt - mean final angle 0xE147 (0b30dc)	high
+ram	0cb0e	v_ign_eff_base	u16 Q15 base+knock spark torque efficiency at opt - (0xE171 + 0xE1FE) (0b30dc)	high
+ram	0cb10	v_ign_eff_retard_lim	u16 Q15 spark torque efficiency at maximum permitted retard 0xE15D (0b30dc)	high
+ram	0cb12	v_ign_eff_knk_filt	u16 Q15 spark torque efficiency with PT1-filtered knock offset 0xE151 (0b30dc)	high
+ram	0cb16	v_ign_eff_req	u16 Q15 required spark torque efficiency clipped <= 0x8000 (0b35a4)	high
+ram	0cb18	v_ign_eff_min_exh	u16 Q15 spark efficiency at min(0xE15D, 0xE16D) max/exh-temp retard (0b39b2)	high
+ram	0cb1a	v_ign_exh_temp_hyst	u16 hysteresis-filtered exhaust temperature for retard limit curve 0x92D84 (0b396a)	high
+ram	0cb22	v_idle_p_tq	s16 idle speed proportional torque command (0b71dc/0b7212)	high
+ram	0cb24	v_idle_i_tq	s16 idle speed integral torque command (0b71dc/0b7212 -> 0b6fda)	high
+ram	0cb44	v_idle_spark_tq	s16 idle speed fast spark-path torque share from 0x92DF6/0x92E02 (0b7212)	high
+ram	0cb46	v_idle_air_tq	s16 idle speed slow air-path torque share from 0x92DDE/0x92DEA (0b7212)	high
+ram	0cb52	v_idle_d_tq	s16 idle speed derivative / anti-stall spark torque from 0xFE6F6 (0b7b54)	high
+ram	0cb5a	v_cam_ctrl_substate	s16 Ti-VCT enable state transition/reason code (0b83da)	high
+ram	0cc73	v_cam_in_tgt_raw	u8 intake cam scheduled target angle before slew/PT1 (0.375 degCA/LSB, park 213; 0b86b6)	high
+ram	0cc75	v_cam_in_blend_idle	s8 intake cam idle cold/warm blend weight (0xF7CB6 - 0x80; 0b8d96)	high
+ram	0cc76	v_cam_in_blend_pl	s8 intake cam part/full-load cold/warm blend weight (0xF7D36 - 0x80; 0b8d96)	high
+ram	0cc77	v_cam_in_ramp_active	u8 intake cam target-change latch (cleared by 10 ms timer 14 cb 0b8e18; 0b86b6)	high
+ram	0cd89	v_cam_ex_tgt_raw	u8 exhaust cam scheduled target angle before slew/PT1 (0.375 degCA/LSB, park 216; 0b86b6)	high
+ram	0cd8b	v_cam_ex_blend_idle	s8 exhaust cam idle cold/warm blend weight (0xF7C76 - 0x80; 0b8d96)	high
+ram	0cd8c	v_cam_ex_blend_pl	s8 exhaust cam part/full-load cold/warm blend weight (0xF7CF6 - 0x80; 0b8d96)	high
+ram	0d7c8	v_imm_fault_mask	u16 Ford PATS immobiliser fault status word (0b4680/0b537a/0b5d20)	high
+ram	0d7ca	v_imm_prng_state	u16 PATS 16-bit PRNG state (0b5f32)	high
+ram	0d7d0	v_imm_paired_nvm	u8 NVM PATS paired flag (1=paired/active, 0=unpaired; 0b4710/0b576e/0b64fe)	high
+ram	0d7d1	v_imm_key_nvm	8-byte NVM PATS secret key block (0xD7D1..0xD7D8; 0b5ad8/0b5e38/0b601c)	high
+ram	0d7dd	v_imm_sec_mode_nvm	u8 NVM PATS diagnostic security mode ('3'=ready, 'U'=challenge sent, 0xAA=lockout; 0b4e24/0b5022)	high
+ram	0d7f4	v_imm_state	u8 PATS authentication state (0=init, 1=req, 2=challenge, 3=pass, 4=fail, 5=bypass; 0b4710/0b6184)	high
+ram	0d7fc	v_imm_status_code	u8 PATS CAN status/reason byte transmitted in opcodes 0x01/0x81 (0x7F=OK, 0x80/81/00=fail; 0b5b86/0b5d9c)	high
+ram	0e147	v_ign_angle_mean	u8 4-cylinder mean final spark angle (0.375 degCA/LSB, 63=TDC; 0b28a4/0b2d82 -> 0b30dc)	high
+ram	0e149	v_ign_angle_cyl_int	4x u8 internal per-cylinder final spark angles cyl 1..4 (0xE149..0xE14C, 0.375 degCA/LSB, 63=TDC; 0b28a4/0b2d82)	high
+ram	0e154	v_ign_afterstart_ang	u8 after-start spark ramp angle stepped down by 0xE153 each segment (0b2886/0b28a4)	high
+ram	0e15a	v_ign_knk_ret_ceil	u8 knock-derived maximum retard ceiling (0xFF=inactive; 0b3230 -> 0b3404)	high
+ram	0e15c	v_ign_base_map_out	u8 base spark map + lambda offset before temp & VCT offsets (0b32be -> 0b404a)	high
+ram	0e15d	v_ign_max_retard	u8 active maximum permitted spark retard from opt_stored (0b3404 -> 0b30dc/0b39b2)	high
+ram	0e15e	v_ign_min_angle	u8 latest (most retarded) allowed spark angle floor = 0xE174 - 0xE15D (0b3404 -> 0b2d82)	high
+ram	0e15f	v_ign_coolant_ofs	s8 coolant offset subtracted from max retard limit map 0x92D1C (0b33ee -> 0b3404)	high
+ram	0e163	v_ign_opt_map_out	u8 optimum (MBT+40) spark map + lambda offset before temp & VCT offsets (0b3526 -> 0b457e)	high
+ram	0e164	v_ign_tq_angle_cap	u8 torque-demanded spark angle ceiling (0xFF=no torque intervention; 0b35a4 -> 0b2d82)	high
+ram	0e165	v_ign_tq_retard	u8 torque-demanded retard from opt_stored via inverse efficiency curve 0x92D28 (0b35a4)	high
+ram	0e168	v_ign_dwell_temp_fac	u8 coil-temp & Ubatt dwell scale factor (128=1.0; 0b3730 -> 0b3802)	high
+ram	0e169	v_ign_coil_temp	u8 modelled ignition coil temperature (0..200, degC+40; 0b367a/0b3730)	high
+ram	0e16d	v_ign_exh_ret_lim	u8 exhaust-temperature maximum permitted spark retard (0b396a -> 0b39b2/0b3230)	high
+ram	0e16e	v_ign_vct_ofs_base	s8 slew-limited Ti-VCT spark advance offset added to base angle (0b39fc -> 0b404a)	high
+ram	0e16f	v_ign_vct_ofs_opt	s8 slew-limited Ti-VCT spark advance offset added to optimum angle (0b39fc -> 0b457e)	high
+ram	0e170	v_ign_vct_mode	u8 Ti-VCT spark-correction operating mode (1..4 from 0xFD40.1 & 0xFD44.12; 0b39fc)	high
+ram	0e171	v_ign_base_sum	u8 total base spark angle = base + temp + VCT (0.375 degCA/LSB, 63=TDC; 0b404a -> 0b2d82)	high
+ram	0e174	v_ign_opt_sum	u8 total optimum spark angle with +40 (+15.0 deg) headroom bias = opt + temp + VCT (0b457e -> 0b30dc/0b3404/0b35a4)	high
+ram	0e175	v_ign_temp_corr_base	s8 weighted ECT x IAT spark correction for base angle (0b45f8 -> 0b404a)	high
+ram	0e176	v_ign_temp_corr_opt	s8 weighted ECT x IAT spark correction for optimum angle (0b45f8 -> 0b457e)	high
+ram	0e179	v_fuel_cut_ramp_idx	u8 staged overrun fuel-cut skip-pattern index (0..4; 0b685e/0b68ac/0b68f0 -> 0b7c06)	high
+ram	0e17d	v_fuel_cut_ramp_mode	u8 staged fuel-cut ramp mode (0=idle, 1=into cut, 2=coast return, 3=pedal return; 0b69bc)	high
+ram	0e184	v_idle_ctrl_state	u8 idle speed controller enable state (0=inactive, 1=post-crank wait, 2=closed-loop active; 0b79c2)	high
+ram	0e187	v_inj_skip_idx	u8 active 4-bit skip-pattern index = max(0xE179, 0xE34F) (0..4; 0b7c06)	high
+ram	0e18e	v_inj_cyl_disable_mask	u8 combined cylinder disable nibble (clear-flood | crash | PATS | failed-coil-pair | misfire; 0b7d40 -> 0b7c06)	high
+ram	0e197	v_cam_start_rev_cnt	u8 startup crank-revolution countdown before Ti-VCT enables (init 35; 0b83ac/0b83da)	high
+ram	0e198	v_cam_mode_sel	u8 Ti-VCT target mode selector from 0x92E96 (flat 0 in 7M51BBC; 0b868c -> 0b86b6)	high
+ram	0e45e	v_ign_eff_req_raw	u16 unclipped required spark torque efficiency (0x8000 = 1.0; 0b35a4)	high
+ram	0e460	v_ign_dwell_base	u16 base ignition dwell before temp/crank/offset scaling (0b367a/0b3802)	high
+ram	0e7a9	v_imm_auth_triple	3-byte redundant PATS auth state triple (0xE7A9/EA/EB checked by 0x09ACBC in 0b528a)	high
+ram	0f52f	v_ign_angle_comp	4x u8 bitwise complements ~0xE149..~0xE14C of internal per-cylinder spark angles (0b2810/0b28a4/0b2d82)	high
+ram	0f6c8	v_ign_dwell_final	u16 final ignition dwell after coil-temp factor & offset 0xF1F8C (0b367a/0b3802)	high
+ram	0f888	v_ign_dwell_ticks	u16 final ignition dwell in timer ticks = 0xF6C8 * 1.5 (min 0xF88A, max 0xF88C; 0b367a/0b3802)	high
+ram	0fd38	v_ign_flags_a	u16 bit-addressable ignition/diag flags (.7/.8 mon inhibit, .9/.10 DTC 0x1B, .12 afterstart ramp, .13 final-path en, .14/.15 coil test; 0b25f6..0b3336)	high
+ram	0fd3a	v_ign_flags_b	u16 bit-addressable ignition/cut/idle flags (.1/.2 coil test, .5/.6 tq-cap latch, .7/.8 coil fault, .9..14 staged cut, .15 idle adapt en; 0b3336..0b6fda)	high
+ram	0fd3c	v_idle_flags	u16 bit-addressable idle controller flags (.0 ECT ok, .1 err ok, .11/.12 init/preseed, .13/.14 idle CL active, .15 fault inhibit; 0b6fda..0b79c2)	high
+ram	0fd3e	v_inj_cut_flags	u16 bit-addressable injector cut/diag flags (.4 any cut, .5 all-4 cut, .6 static cut, .7 clear-flood, .8..11 cyl 1-4 DTC confirmed; 0b7c06..0b7e1e)	high
+ram	0fdec	v_imm_ctrl_flags	u16 bit-addressable PATS control & NVM-lock flags (.2/.3 NVM lock, .10 CAN TX active, .11 auth fault; 0b4680..0b67e2)	high
+ram	0fdf6	v_ign_coil_fault_flags	u16 bit-addressable wasted-spark 2-coil fault flags (.3/.4/.5 coil A cyl 1/4, .6/.7/.8 coil B cyl 3/2; 0b407a/0b412e -> 0b7d40)	high
+ram	0fdfe	v_imm_sec_flags	u16 bit-addressable PATS security flags (.3 auth-state, .4 fuel-cut inhibit -> 0b7d40, .5 limp-restart, .6 sticky auth; 0b523e..0b67e2)	high
+# === Key Map Descriptors (0x92xxx, DPP1 0x6xxx) & Static Tables ===
+prog	92a6a	t_obd_simcond_cfg	5x 4-byte table mapping similar-conditions RAM records (0xC7CC..F4) to DTC indices (0x72, 0x73, 0x79, 0x7A, 0x7B; 0b1c68..0b1d70)	high
+map	92d04	m_ign_eff	16x u16 spark efficiency vs retard from opt_stored (0xFEEEC, x=0..40 -> 32768, 80 -> 29491 [90%], 120 -> 19857 [60.6%], 170 -> 0; 0b30dc)	high
+map	92d0c	m_ign_afterstart_step	8x u8 after-start spark ramp step per segment vs ECT (0xF9B30, flat 4 = 1.5 degCA/seg; 0b2886)	high
+map	92d14	m_ign_coolant_ofs	6x u8 coolant offset for max retard limit (0xF98CA, -0x80 = +20..0..-9..0 counts; 0b33ee)	high
+map	92d1c	m_ign_retard_lim	16x12 u8 max permitted spark retard from opt_stored vs rpm x load (0xF98D0, 79..161 counts; 0b3404)	high
+map	92d28	m_ign_retard_from_eff	16x u8 inverse spark efficiency curve (0xF99A0, eff 0..32768 -> retard 170..40..0 counts; 0b35a4)	high
+map	92d48	m_ign_dwell_base	8x8 u16 base ignition dwell vs Ubatt x rpm32 (0xFD786, 500..3450 ticks, 973 @ 14 V; 0b3802)	high
+map	92d54	m_ign_dwell_fac_min	8x u8 running min dwell scale vs rpm32 (0xFD80E, flat 102/128 = 0.80x; 0b3802)	high
+map	92d5c	m_ign_dwell_fac_max	8x u8 running max dwell scale vs rpm32 (0xFD806, flat 154/128 = 1.20x; 0b3802)	high
+map	92d64	m_ign_coil_temp_init	4x4 u8 initial coil temperature vs ECT x IAT (0xFCF6E, 0..170 = -40..+130 degC; 0b367a)	high
+map	92d70	m_ign_dwell_temp_fac	8x8 u8 dwell scale vs Ubatt x coil temp (0xF84CE, flat 128 = 1.00x in 7M51BBC; 0b3730)	high
+map	92d7c	m_ign_dwell_crank_fac	8x u8 cranking dwell scale vs Ubatt (0xFD816, flat 128 = 1.00x; 0b3802)	high
+map	92d84	m_ign_retard_max_exh	16x u8 max permitted spark retard vs exhaust temperature (0xF9990, 161 up to 11200, 147 at >=12800; 0b396a)	high
+map	92d8c	m_ign_eff_min_alias	16x u16 descriptor aliasing 0xFEEEC spark efficiency curve for min-retard efficiency (0b39b2)	high
+map	92d94	m_ign_vct_temp_w	8x8 u8 Ti-VCT spark-offset cold/warm blend weight vs ECT x 0xE310 (0xF848E, 192=cold <=50 C, 128=warm >=55 C; 0b39fc)	high
+prog	92da0	t_ign_cyl_to_coil	4-byte firing-order cylinder-to-wasted-spark-coil map [0, 1, 0, 1] (0b412e)	high
+map	92dae	m_fuel_cut_seq	3x8 u8 staged fuel-cut skip-index sequence (0xF5BFA: mode 1 [1,1,2,2,3,3,4,4], mode 2 [3,3,2,2,1,1,0,0], mode 3 all 0; 0b685e..0b69bc)	high
+map	92dba	m_fuel_cut_hold_a	8x8 u8 staged fuel-cut step hold time (normal) vs gear x rpm32 (0xFD518; 0b68f0/0b69bc)	high
+map	92dc6	m_fuel_cut_hold_b	8x8 u8 staged fuel-cut step hold time (alt/0xFDF4.3) vs 0xE063 x rpm32 (0xFD4D8; 0b68f0/0b69bc)	high
+map	92dd2	m_fuel_cut_stride	3x4 u8 staged fuel-cut phase-to-step index table (0xF5BE4: [1,3,5,7], [1,3,5,7], [2,4,4,4]; 0b68f0/0b69bc)	high
+map	92dde	m_idle_air_tq_a	12x8 u16 idle air-path torque map A vs rpm_err x rpm_grad (0xFBDDE, 0x8000-centred; 0b7212)	high
+map	92dea	m_idle_air_tq_b	12x8 u16 idle air-path torque map B vs rpm_err x rpm_grad (0xFBE9E, identical to A in 7M51BBC; 0b7212)	high
+map	92df6	m_idle_spark_tq_a	12x8 u16 idle spark-path torque map A vs rpm_err x rpm_grad (0xFC000, 0x8000-centred; 0b7212)	high
+map	92e02	m_idle_spark_tq_b	12x8 u16 idle spark-path torque map B vs rpm_err x rpm_grad (0xFC0C0, identical to A in 7M51BBC; 0b7212)	high
+map	92e0e	m_idle_i_step	12x8 u16 idle integral step map vs rpm_err x rpm_grad (0xFE4BA, 0x8000-centred; 0b7212)	high
+map	92e1a	m_idle_gear_fac_a	8x u16 gear-indexed idle P/D torque scaling A (0xF588C: [16384,16384,6554,3277,0,0,0,0] Q15; 0b7212)	high
+map	92e22	m_idle_gear_fac_b	8x u16 gear-indexed idle P/D torque scaling B (0xF589C, identical to A; 0b7212)	high
+map	92e2a	m_idle_i_ss_curve	12x u16 idle I-term steady-state step vs rpm_err +/-300 rpm (0xFE4A2; 0b7212)	high
+map	92e32	m_idle_flare_fac	8x8 u8 idle dashpot/flare scaling vs ECT x timer (0xF82F4; 0b7212)	high
+map	92e3e	m_idle_i_ect_fac	8x u16 idle I-term scaling vs ECT (0xF8354: 0.25x..0.35x Q15; 0b7212)	high
+map	92e46	m_idle_p_ect_fac	8x u16 idle P-term scaling vs ECT (0xF8344: 0.40x..1.00x Q15; 0b7212)	high
+map	92e4e	m_idle_boost_a	8x u16 post-start/load idle gain boost A (0xFBF5E: 1.5x for 5..200 ticks; 0b7212)	high
+map	92e56	m_idle_boost_b	8x u16 post-start/load idle gain boost B (0xFC180: 1.5x for 5..200 ticks; 0b7212)	high
+map	92e5e	m_idle_boost_c	8x u16 post-start/load idle gain boost C (0xF8334: flat 1.0x; 0b7212)	high
+prog	92e66	t_nibble_popcount	16-byte nibble popcount LUT [0,1,1,2,1,2,2,3,1,2,2,3,2,3,3,4] for injector cut count (0b7c06)	high
+map	92e7e	m_cam_start_delay	6x u8 Ti-VCT post-start delay (100 ms/LSB) vs oil temp (0xF5820: 5.0..2.0..4.0 s; 0b83ac)	high
+map	92e86	m_cam_oil_temp_max	6x u8 Ti-VCT upper oil-temp disable limit vs rpm32 (0xFDB06: 155..175 = 115..135 degC; 0b83da)	high
+map	92e8e	m_cam_fl_pedal_thr	16x u8 Ti-VCT full-load pedal threshold vs rpm (0xF5C1C: flat 230 = 90.2% pedal; 0b868c)	high
+map	92e96	m_cam_mode_sel	9x u8 Ti-VCT mode selector lookup (0xF57E8: flat 0; 0b868c)	high
+# === Key Calibration Data Tables (Split Maps & Scalars in 0xFxxxx) ===
+cal	f1862	c_cam_config	u8 Ti-VCT bank enable config = 0 (0=both enabled, 1=ex-only, 2=in-only, 8=both disabled; 0b8348)	high
+cal	f18d0	c_ign_knk_filt_k	u8 PT1 filter gain for knock spark efficiency 0xE151 (0 in 7M51BBC; 0b30dc)	high
+cal	f19aa	c_ign_eff_margin	u16 Q15 spark-efficiency torque-cap deadband normal = 1638 (5.0%; 0b35a4)	high
+cal	f19ac	c_ign_eff_margin_aj	u16 Q15 spark-efficiency torque-cap deadband anti-jerk = 1638 (5.0%; 0b35a4)	high
+cal	f19ae	c_ign_eff_margin_idle	u16 Q15 spark-efficiency torque-cap deadband idle CL = 0 (0.0%; 0b35a4)	high
+cal	f1a81	c_ign_ofs_all	s8 static global spark trim = 0 (nonzero bypasses min-angle floor & torque cap; 0b28a4/0b2d82)	high
+cal	f1a82	c_ign_ofs_cyl1	s8 static cyl 1 spark trim = 0 (cyl 2..4 at 0xF1A83..85; 0b28a4/0b2d82)	high
+cal	f1a89	c_ign_init_angle	u8 initial spark angle at cold reset = 89 (+9.75 degBTDC; 0b2810)	high
+cal	f1a8e	c_ign_fixed_angle	u8 fixed test spark angle = 63 (0.0 deg TDC, enabled by 0xF226A; 0b28a4/0b2d82)	high
+cal	f1b48	c_ign_vct_corr_slew	u8 slew rate limit for Ti-VCT spark-advance offsets 0xE16E/6F = 13 (4.875 degCA/10ms; 0b39fc)	high
+cal	f1d62	c_fuel_clearflood_ped	u8 cranking clear-flood injector-cut pedal threshold = 217 (85.1% pedal; 0b7d40)	high
+cal	f1dd8	c_cam_start_revs	u8 startup crank-revolution countdown before Ti-VCT enables = 35 (0b83ac)	high
+cal	f1f36	c_idle_adapt_ect_max	u8 max ECT for idle adaptation = 203 (104.25 degC in BBC; 211 = 110.25 degC in Caterham; 0b6fda)	high
+cal	f1f37	c_idle_adapt_ect_min	u8 min ECT for idle adaptation = 190 (94.5 degC in BBC; 196 = 99.0 degC in Caterham; 0b6fda)	high
+cal	f1f8c	c_ign_dwell_ofs	s16 additive ignition dwell offset = 0 (0b3802)	high
+cal	f1f8e	c_ign_dwell_init	u16 initial ignition dwell = 1250 ticks (0b367a)	high
+cal	f1f94	c_ign_dwell_ubatt_hi	u8 Ubatt threshold above which max-dwell factor is bypassed = 157 (~16.0 V; 0b3802)	high
+cal	f2020	c_cam_oil_temp_hyst	u8 Ti-VCT oil-temperature disable hysteresis = 2 degC (0b83da)	high
+cal	f2029	c_cam_oil_temp_min	u8 Ti-VCT minimum oil temperature = 30 (-10 degC; 0b83da)	high
+cal	f2149	c_cam_ubatt_max	u8 Ti-VCT maximum battery voltage = 157 (~16.0 V; 0b83da)	high
+cal	f2152	c_cam_ubatt_min	u8 Ti-VCT minimum battery voltage = 98 (~10.0 V; 0b83da)	high
+cal	f226a	c_ign_fixed_angle_en	u8 enable fixed test spark angle 0xF1A8E = 0 (normal running; 0b28a4/0b2d82)	high
+cal	f226c	c_ign_final_path_en	u8 enable crank/after-start final spark path 0xFD38.13 = 1 (0b2810)	high
+cal	f22c7	c_ign_tq_cap_dis	u8 disable torque-demanded spark angle cap = 0 (enabled; 0b35a4)	high
+cal	f22e2	c_ign_coil_temp_w_ect	u8 coil temp model ECT weight = 115/128 (90%; IAT 0xF22E3=13, oil 0xF22E4=1, VSS 0xF22E5=1; 0b3730)	high
+cal	f6b08	m_cam_ex_fl_cold_data	16x u8 exhaust cam full-load cold target vs rpm 800..6500 (216..181; 0b86b6)	high
+cal	f6b18	m_cam_in_fl_cold_data	16x u8 intake cam full-load cold target vs rpm 800..6500 (187..104..169; 0b86b6)	high
+cal	f6b28	m_cam_ex_idle_cold_data	6x6 u8 exhaust cam idle cold target vs rpm x load (flat park 216; 0b86b6)	high
+cal	f6b4c	m_cam_in_idle_cold_data	6x6 u8 intake cam idle cold target vs rpm x load (flat park 213; 0b86b6)	high
+cal	f6b70	m_cam_ex_pl_cold_data	16x12 u8 exhaust cam part-load cold target vs rpm 800..6500 x load (216..96, parked <2750 rpm; 0b86b6)	high
+cal	f6c30	m_cam_in_pl_cold_data	16x12 u8 intake cam part-load cold target vs rpm 800..6500 x load (213..104; 0b86b6)	high
+cal	f6cf0	m_cam_ex_fl_warm_data	16x u8 exhaust cam full-load warm target vs rpm 800..6500 (identical to cold 0xF6B08; 0b86b6)	high
+cal	f6d00	m_cam_in_fl_warm_data	16x u8 intake cam full-load warm target vs rpm 800..6500 (identical to cold 0xF6B18; 0b86b6)	high
+cal	f6d10	m_cam_ex_idle_warm_data	6x6 u8 exhaust cam idle warm target vs rpm x load (flat park 216; 0b86b6)	high
+cal	f6d34	m_cam_in_idle_warm_data	6x6 u8 intake cam idle warm target vs rpm x load (flat park 213; 0b86b6)	high
+cal	f6d58	m_cam_ex_pl_warm_data	16x12 u8 exhaust cam part-load warm target vs rpm 800..6500 x load (216..96 = up to 45 degCA retard/iEGR; 0b86b6)	high
+cal	f6e18	m_cam_in_pl_warm_data	16x12 u8 intake cam part-load warm target vs rpm 800..6500 x load (213..104 = up to 40.9 degCA adv; 0b86b6)	high
+cal	f7c76	m_cam_ex_blend_idle_data	8x8 u8 exhaust cam idle cold/warm blend weight vs ECT x 0xE310 (flat 128 = 100% warm; 0b8d96)	high
+cal	f7cb6	m_cam_in_blend_idle_data	8x8 u8 intake cam idle cold/warm blend weight vs ECT x 0xE310 (flat 128 = 100% warm; 0b8d96)	high
+cal	f7cf6	m_cam_ex_blend_pl_data	8x8 u8 exhaust cam part-load cold/warm blend weight vs ECT x 0xE310 (160=cold <=55 C, 128=warm >=58 C; 0b8d96)	high
+cal	f7d36	m_cam_in_blend_pl_data	8x8 u8 intake cam part-load cold/warm blend weight vs ECT x 0xE310 (flat 128 = 100% warm; 0b8d96)	high
+cal	f9562	m_ign_base_data	16x12 u8 base spark advance map vs rpm32 16..203 x load 9..92 (0.375 degCA/LSB, 63=TDC; Morgan -0.38..-2.25 deg mid-load; 0b32be)	high
+cal	f9622	m_ign_base_lam_data	8x u8 base spark lambda offset vs lambda 717..1229 (-0x80 = +21..+1..0 counts rich advance; 0b32be)	high
+cal	f962a	m_ign_temp_base_data	8x8 u8 raw ECT x IAT base spark temp correction (-0x80; Morgan up to -4.875 deg extra hot retard; 0b45ae)	high
+cal	f966a	m_ign_temp_w_neg_data	8x6 u8 negative base spark temp-correction weight vs rpm x load (Morgan +15 bytes stronger; 0b45f8)	high
+cal	f969a	m_ign_temp_w_pos_data	8x6 u8 positive base spark temp-correction weight vs rpm x load (0b45f8)	high
+cal	f96ca	m_ign_vct_cold_base_data	8x8 u8 Ti-VCT cold base spark offset vs rpm x load (-0x80; 0b39fc)	high
+cal	f970a	m_ign_vct_warm_base_data	16x12 u8 Ti-VCT warm base spark offset vs rpm x load (-0x80 = -12..+18 counts = -4.5..+6.75 deg; 0b39fc)	high
+cal	f97ca	m_ign_vct_cold_opt_data	8x8 u8 Ti-VCT cold optimum spark offset vs rpm x load (-0x80; 0b39fc)	high
+cal	f980a	m_ign_vct_warm_opt_data	16x12 u8 Ti-VCT warm optimum spark offset vs rpm x load (-0x80 = -3..+11 counts; 0b39fc)	high
+cal	f9b38	m_ign_vct_fl_base_data	8x8 u8 Ti-VCT full-load additive base spark offset vs rpm x pedal (-0x80; 0b39fc mode 3)	high
+cal	f9b78	m_ign_vct_fl_opt_data	8x8 u8 Ti-VCT full-load additive optimum spark offset vs rpm x pedal (-0x80; 0b39fc mode 3)	high
+cal	f9bb8	m_ign_vct_m4_base_data	8x8 u8 Ti-VCT mode-4 base spark offset vs rpm x pedal (-0x80; 0b39fc mode 4)	high
+cal	f9bf8	m_ign_vct_m4_opt_data	8x8 u8 Ti-VCT mode-4 optimum spark offset vs rpm x pedal (-0x80; 0b39fc mode 4)	high
+cal	f9c38	m_ign_vct_m2_base_data	8x8 u8 Ti-VCT mode-2 base spark offset vs rpm x pedal (-0x80; 0b39fc mode 2)	high
+cal	f9c78	m_ign_vct_m2_opt_data	8x8 u8 Ti-VCT mode-2 optimum spark offset vs rpm x pedal (-0x80; 0b39fc mode 2)	high
+cal	f9cb8	m_ign_opt_data	16x12 u8 optimum (MBT+40) spark advance map vs rpm32 16..203 x load 9..92 (0.375 degCA/LSB, 103=TDC; 0b3526)	high
+cal	f9d78	m_ign_opt_lam_data	8x u8 optimum spark lambda offset vs lambda (flat 128 = 0; 0b3526)	high
+cal	f9dc0	m_ign_temp_opt_data	8x8 u8 raw ECT x IAT optimum spark temp correction (-0x80; 0b45ae)	high
+cal	f9e00	m_ign_temp_w_opt_data	8x6 u8 positive optimum spark temp-correction weight vs rpm x load (0b45f8)	high
+cal	fd4d0	m_idle_d_gain_data	8x u8 idle derivative rpm-gradient gain vs rpm_sp (split 1D; 0b7b54)	high
+cal	fe6f6	m_idle_d_tq_data	8x u16 idle derivative / anti-stall spark torque vs filtered rpm error (split 1D, 0x8000-centred; 0b7b54)	high

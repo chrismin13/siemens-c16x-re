@@ -1,10 +1,12 @@
-// FUN_0e5ac2 @ 0e5ac2  (662 bytes)
+// can_nm_sm @ 0e5ac2  (662 bytes)
 
 /* WARNING: Removing unreachable block (ram,0x0e5b90) */
 /* WARNING: Removing unreachable block (ram,0x0e5b0a) */
 /* WARNING: Removing unreachable block (ram,0x0e5c96) */
+/* CAN1 bus-off / network management state machine (state 0xF9CE: 0 off, 0x20 on): manages TX queue
+   / bus-off recovery timer 0xF802 (task 0x22) and error counter 0xF574 */
 
-ushort FUN_0e5ac2(ushort param_1)
+ushort can_nm_sm(ushort param_1)
 
 {
   char cVar1;
@@ -15,12 +17,12 @@ ushort FUN_0e5ac2(ushort param_1)
   uVar4 = DAT_00f9ce;
   if (uVar4 == 0) {
     uVar4 = 0;
-    if (*(char *)(uint3)param_1 == '\x18') {
+    if (*(char *)((uint3)(param_1 & 0x3fff) + 0xf0000) == '\x18') {
       DAT_00f9d4 = 0xf575;
       uVar4 = DAT_00f9d4;
       sVar2 = DAT_00f9d4;
       DAT_00f9d4 = sVar2 + 1;
-      *(undefined1 *)(uint3)uVar4 = 0;
+      *(undefined1 *)((uint3)(uVar4 & 0x3fff) + 0xf0000) = 0;
       uVar4 = 0;
       DAT_00f9ce = 0x20;
     }
@@ -29,14 +31,14 @@ ushort FUN_0e5ac2(ushort param_1)
     }
   }
   else if (uVar4 == 0x20) {
-    cVar1 = *(char *)(uint3)param_1;
+    cVar1 = *(char *)((uint3)(param_1 & 0x3fff) + 0xf0000);
     uVar4 = 0;
     if (cVar1 == '\x19') {
       DAT_00f9ce = 0;
     }
     else if (cVar1 == '\x16') {
       uVar4 = 0;
-      if (*(char *)(uint3)(param_1 + 2) == '\0') {
+      if (*(char *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000) == '\0') {
         uVar4 = 0;
         DAT_00f9ce = 0x30;
       }
@@ -53,37 +55,38 @@ ushort FUN_0e5ac2(ushort param_1)
       uVar3 = DAT_00f9d4;
       sVar2 = DAT_00f9d4;
       DAT_00f9d4 = sVar2 + 1;
-      *(undefined1 *)(uint3)uVar3 = *(undefined1 *)(uint3)uVar4;
+      *(undefined1 *)((uint3)(uVar3 & 0x3fff) + 0xf0000) =
+           *(undefined1 *)((uint3)(uVar4 & 0x3fff) + 0xf0000);
     }
     else if (cVar1 == '\"') {
-      cVar1 = *(char *)(uint3)(param_1 + 2);
+      cVar1 = *(char *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000);
       uVar4 = 0;
       if (cVar1 == '\x03') {
-        FUN_0a70fc(3);
+        can_nm_busoff_cb(3);
         DAT_00f9d0 = 0x32;
-        uVar4 = FUN_0e4e46((short)&DAT_00f9d0);
+        uVar4 = can_drv_process(0xf9d0);
       }
       else if (cVar1 == '\0') {
-        uVar4 = FUN_0a70fc(0);
+        uVar4 = can_nm_busoff_cb(0);
       }
       else if (cVar1 == '\x02') {
-        uVar4 = FUN_0a70fc(2);
+        uVar4 = can_nm_busoff_cb(2);
       }
       else if (cVar1 == '\x01') {
-        uVar4 = FUN_0a70fc(1);
+        uVar4 = can_nm_busoff_cb(1);
       }
       else {
         DAT_00f574 = DAT_00f574 + '\x01';
       }
     }
     else if (cVar1 == '0') {
-      if (((ushort)*(byte *)(uint3)((short)&DAT_00f575 +
-                                   (ushort)(*(byte *)(uint3)(param_1 + 3) >> 3)) &
-          1 << (*(byte *)(uint3)(param_1 + 3) & 7)) == 0) {
+      if (((ushort)*(byte *)((uint3)(*(byte *)((uint3)(param_1 + 3 & 0x3fff) + 0xf0000) >> 3) +
+                            0xf575) & 1 << (*(byte *)((uint3)(param_1 + 3 & 0x3fff) + 0xf0000) & 7))
+          == 0) {
         uVar4 = 0;
       }
       else {
-        uVar4 = FUN_0a71a2();
+        uVar4 = can_nm_noop_cb();
       }
     }
     else {
@@ -91,14 +94,14 @@ ushort FUN_0e5ac2(ushort param_1)
     }
   }
   else if (uVar4 == 0x30) {
-    cVar1 = *(char *)(uint3)param_1;
+    cVar1 = *(char *)((uint3)(param_1 & 0x3fff) + 0xf0000);
     uVar4 = 0;
     if (cVar1 == '\x19') {
       DAT_00f9ce = 0;
     }
     else if (cVar1 == '\x16') {
       uVar4 = 0;
-      if (*(char *)(uint3)(param_1 + 2) == '\0') {
+      if (*(char *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000) == '\0') {
         uVar4 = 0;
         DAT_00f9ce = 0x20;
       }
@@ -115,49 +118,50 @@ ushort FUN_0e5ac2(ushort param_1)
       uVar3 = DAT_00f9d4;
       sVar2 = DAT_00f9d4;
       DAT_00f9d4 = sVar2 + 1;
-      *(undefined1 *)(uint3)uVar3 = *(undefined1 *)(uint3)uVar4;
+      *(undefined1 *)((uint3)(uVar3 & 0x3fff) + 0xf0000) =
+           *(undefined1 *)((uint3)(uVar4 & 0x3fff) + 0xf0000);
     }
     else if (cVar1 == '\"') {
-      cVar1 = *(char *)(uint3)(param_1 + 2);
+      cVar1 = *(char *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000);
       uVar4 = 0;
       if (cVar1 == '\x03') {
-        FUN_0a70fc(3);
+        can_nm_busoff_cb(3);
         DAT_00f9d0 = 0x29;
-        FUN_0e4e46((short)&DAT_00f9d0);
+        can_drv_process(0xf9d0);
         uVar4 = 0;
         DAT_00f802 = 10;
       }
       else if (cVar1 == '\0') {
-        uVar4 = FUN_0a70fc(0);
+        uVar4 = can_nm_busoff_cb(0);
       }
       else if (cVar1 == '\x02') {
-        uVar4 = FUN_0a70fc(2);
+        uVar4 = can_nm_busoff_cb(2);
       }
       else if (cVar1 == '\x01') {
-        uVar4 = FUN_0a70fc(1);
+        uVar4 = can_nm_busoff_cb(1);
       }
       else {
         DAT_00f574 = DAT_00f574 + '\x01';
       }
     }
     else if (cVar1 == '0') {
-      if (((ushort)*(byte *)(uint3)((short)&DAT_00f575 +
-                                   (ushort)(*(byte *)(uint3)(param_1 + 3) >> 3)) &
-          1 << (*(byte *)(uint3)(param_1 + 3) & 7)) == 0) {
+      if (((ushort)*(byte *)((uint3)(*(byte *)((uint3)(param_1 + 3 & 0x3fff) + 0xf0000) >> 3) +
+                            0xf575) & 1 << (*(byte *)((uint3)(param_1 + 3 & 0x3fff) + 0xf0000) & 7))
+          == 0) {
         uVar4 = 0;
       }
       else {
-        uVar4 = FUN_0a6e1e(*(undefined1 *)(uint3)(param_1 + 2));
+        uVar4 = can_nm_rx_ok_cb(*(undefined1 *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000));
       }
     }
     else if (cVar1 == '/') {
-      if (((ushort)*(byte *)(uint3)((short)&DAT_00f575 +
-                                   (ushort)(*(byte *)(uint3)(param_1 + 3) >> 3)) &
-          1 << (*(byte *)(uint3)(param_1 + 3) & 7)) == 0) {
+      if (((ushort)*(byte *)((uint3)(*(byte *)((uint3)(param_1 + 3 & 0x3fff) + 0xf0000) >> 3) +
+                            0xf575) & 1 << (*(byte *)((uint3)(param_1 + 3 & 0x3fff) + 0xf0000) & 7))
+          == 0) {
         uVar4 = 0;
       }
       else {
-        uVar4 = FUN_0a6b04(*(undefined1 *)(uint3)(param_1 + 2));
+        uVar4 = can_nm_rx_timeout_cb(*(undefined1 *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000));
       }
     }
     else {

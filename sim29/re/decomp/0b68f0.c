@@ -1,6 +1,9 @@
-// FUN_0b68f0 @ 0b68f0  (204 bytes)
+// fuel_cut_ramp_step_cb @ 0b68f0  (204 bytes)
 
-void FUN_0b68f0(void)
+/* 10 ms soft-timer 18 (0xF7F6) callback: advance phase 0xE17E (1..4), map via 0x92DD2 -> 0x92DAE ->
+   0xE179, reload hold from 0x92DBA/DC6 */
+
+void fuel_cut_ramp_step_cb(void)
 
 {
   byte bVar1;
@@ -9,39 +12,39 @@ void FUN_0b68f0(void)
   undefined1 uVar4;
   undefined1 uVar5;
   
-  cVar2 = DAT_00e17d;
+  cVar2 = v_fuel_cut_ramp_mode;
   if (cVar2 != '\0') {
     DAT_00e17f = 0;
     cVar2 = DAT_00e17a;
     if (cVar2 == '\0') {
       uVar5 = DAT_00e17e;
-      uVar4 = FUN_09853e(uVar5,1);
+      uVar4 = lib_add_sat_u8(uVar5,1);
       DAT_00e17e = uVar4;
-      uVar5 = DAT_00e17d;
-      uVar4 = FUN_0983a4(0x6dd2,uVar5,uVar4);
+      uVar5 = v_fuel_cut_ramp_mode;
+      uVar4 = lib_step2d_u8_x8y8(0x6dd2,uVar5,uVar4);
       DAT_00e17c = uVar4;
-      uVar5 = DAT_00e17d;
-      uVar5 = FUN_0983a4(0x6dae,uVar5,uVar4);
-      DAT_00e179 = uVar5;
-      uVar3 = DAT_00fd3a;
-      DAT_00fd3a = uVar3 & 0xf7ff;
+      uVar5 = v_fuel_cut_ramp_mode;
+      uVar5 = lib_step2d_u8_x8y8(0x6dae,uVar5,uVar4);
+      v_fuel_cut_ramp_idx = uVar5;
+      uVar3 = v_ign_flags_b;
+      v_ign_flags_b = uVar3 & 0xf7ff;
       cVar2 = DAT_00e17e;
       if (cVar2 != '\x04') {
-        uVar3 = DAT_00fd3a;
-        DAT_00fd3a = uVar3 | 0x800;
-        uVar3 = DAT_00fdf4;
+        uVar3 = v_ign_flags_b;
+        v_ign_flags_b = uVar3 | 0x800;
+        uVar3 = v_sys_cfg_flags;
         if ((uVar3 & 8) == 0) {
-          uVar5 = DAT_00e062;
-          uVar4 = DAT_00e2c0;
-          uVar5 = FUN_0978a6(0x6dba,uVar5,uVar4);
+          uVar5 = v_gear_mt;
+          uVar4 = v_rpm_u8;
+          uVar5 = lib_map2d_u8_x8y8(0x6dba,uVar5,uVar4);
           DAT_00e17b = uVar5;
         }
         else {
-          uVar3 = DAT_00fdf4;
-          if (((uVar3 & 8) == 0) || (DAT_0022a1 == '\0')) {
-            uVar5 = DAT_00e063;
-            uVar4 = DAT_00e2c0;
-            uVar5 = FUN_0978a6(0x6dc6,uVar5,uVar4);
+          uVar3 = v_sys_cfg_flags;
+          if (((uVar3 & 8) == 0) || (DAT_0f22a1 == '\0')) {
+            uVar5 = v_gear_at;
+            uVar4 = v_rpm_u8;
+            uVar5 = lib_map2d_u8_x8y8(0x6dc6,uVar5,uVar4);
             DAT_00e17b = uVar5;
           }
           else {
@@ -57,10 +60,10 @@ void FUN_0b68f0(void)
         DAT_00f7f6 = 1;
         return;
       }
-      uVar3 = DAT_00fd3a;
-      DAT_00fd3a = uVar3 & 0xfdff;
+      uVar3 = v_ign_flags_b;
+      v_ign_flags_b = uVar3 & 0xfdff;
       DAT_00e17e = 1;
-      DAT_00e17d = 0;
+      v_fuel_cut_ramp_mode = 0;
       DAT_00f7f6 = 0;
       return;
     }

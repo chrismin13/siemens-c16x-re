@@ -1,6 +1,8 @@
-// FUN_098f44 @ 098f44  (10 bytes)
+// lib_abs_s16 @ 098f44  (10 bytes)
 
-short FUN_098f44(short param_1)
+/* abs(s16) (0x8000 stays 0x8000) */
+
+short lib_abs_s16(short param_1)
 
 {
   if (param_1 < 0) {

@@ -1,6 +1,9 @@
-// FUN_0efd94 @ 0efd94  (50 bytes)
+// cam_in_trap76_pwm2_reload @ 0efd94  (50 bytes)
 
-void FUN_0efd94(void)
+/* vec 0x76 TRAP 0x76 (PWM2, bank 0xFCA0): reloads intake VVT solenoid PWM2 (PP2=0xFB60, PW2=0xFB5E,
+   prescaler 0xF5A9, sync 0xF5A8) */
+
+void cam_in_trap76_pwm2_reload(void)
 
 {
   undefined2 uVar1;
@@ -15,7 +18,7 @@ void FUN_0efd94(void)
     PT2 = 0;
     uVar1 = DAT_00fb60;
     DAT_00fe3c = uVar1;
-    uVar1 = DAT_00fb5e;
+    uVar1 = v_vvt_in_pwm2_duty;
     PW2 = uVar1;
     uVar1 = PW2;
     DAT_00fb5c = uVar1;

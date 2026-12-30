@@ -1,11 +1,13 @@
-// FUN_0d2932 @ 0d2932  (14 bytes)
+// sys_task_2f_10ms_cam_misc @ 0d2932  (14 bytes)
 
-void FUN_0d2932(void)
+/* Task 0x2F (10 ms Q2 cam flush & misc): 0ab5ce, 0ce3d8, cam_flush_enable_mgr 0bcd7e */
+
+void sys_task_2f_10ms_cam_misc(void)
 
 {
-  FUN_0ab5ce();
-  FUN_0ce3d8();
-  FUN_0bcd7e();
+  odo_dist_10ms();
+  lam_trim_diag_20ms();
+  cam_flush_enable_mgr();
   return;
 }
 

@@ -1,8 +1,10 @@
-// FUN_09e68e @ 09e68e  (308 bytes)
+// alt_com_volt_sm_30ms @ 09e68e  (308 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Task 0x4F (30 ms Q3 via timer 13 09e7c2) Smart Charge ALT_COM voltage target state machine
+   (0xE432: 1=crank delay 0xF2136, 2=post-start ramp 0xE42A, 3=idle load-shedding 09e7fa, 4=normal
+   target 0xE430=0xE02E<<2) -> 0xE428 */
 
-void FUN_09e68e(void)
+void alt_com_volt_sm_30ms(void)
 
 {
   ushort uVar1;
@@ -13,79 +15,79 @@ void FUN_09e68e(void)
   undefined2 uVar6;
   ushort uVar7;
   
-  bVar4 = DAT_00e02e;
-  DAT_00e430 = (ushort)bVar4 << 2;
-  uVar1 = DAT_00fd1a;
+  bVar4 = v_alt_volt_tgt_u8;
+  v_alt_com_tgt_u16 = (ushort)bVar4 << 2;
+  uVar1 = v_alt_ctrl_flags;
   if ((uVar1 & 1) != 0) {
-    uVar7 = _DAT_0017ec / 3;
-    uVar1 = DAT_00c92a;
-    uVar2 = DAT_00c92a;
+    uVar7 = DAT_0f17ec / 3;
+    uVar1 = v_eng_run_time_100ms;
+    uVar2 = v_eng_run_time_100ms;
     if (uVar7 == uVar2 || uVar7 < uVar1) {
-      uVar1 = DAT_00fd1a;
-      DAT_00fd1a = uVar1 & 0xfbff;
-      uVar7 = FUN_09854e(uVar7,_DAT_0017ee / 3);
-      uVar1 = DAT_00c92a;
-      uVar2 = DAT_00c92a;
+      uVar1 = v_alt_ctrl_flags;
+      v_alt_ctrl_flags = uVar1 & 0xfbff;
+      uVar7 = lib_add_sat_u16(uVar7,DAT_0f17ee / 3);
+      uVar1 = v_eng_run_time_100ms;
+      uVar2 = v_eng_run_time_100ms;
       if (uVar7 == uVar2 || uVar7 < uVar1) {
-        uVar1 = DAT_00fd30;
-        if (((uVar1 & 0x400) == 0) || (uVar1 = DAT_00fd1a, (uVar1 & 0x200) != 0)) {
-          uVar3 = DAT_00e026;
-          DAT_00e02b = uVar3;
-          uVar3 = DAT_00e026;
-          DAT_00e02c = uVar3;
-          DAT_00e432 = 4;
+        uVar1 = v_eng_state_flags;
+        if (((uVar1 & 0x400) == 0) || (uVar1 = v_alt_ctrl_flags, (uVar1 & 0x200) != 0)) {
+          uVar3 = v_alt_mon_duty_raw;
+          v_alt_shed_filt1 = uVar3;
+          uVar3 = v_alt_mon_duty_raw;
+          v_alt_shed_filt2 = uVar3;
+          v_alt_com_sm_state = 4;
         }
         else {
-          FUN_09e7fa();
-          DAT_00e432 = 3;
+          alt_com_load_shed_step();
+          v_alt_com_sm_state = 3;
         }
       }
       else {
-        uVar6 = DAT_00e430;
-        sVar5 = FUN_09909e(uVar6,_DAT_002138);
-        uVar6 = DAT_00e42a;
-        uVar6 = FUN_09854e((ushort)(sVar5 << 6) / _DAT_0017ee,uVar6);
-        bVar4 = DAT_00e02e;
-        uVar6 = FUN_0989c6(uVar6,(ushort)bVar4 << 8);
-        DAT_00e42a = uVar6;
-        DAT_00e432 = 2;
-        uVar1 = DAT_00fd30;
-        if (((uVar1 & 0x400) == 0) || (uVar1 = DAT_00fd1a, (uVar1 & 0x200) != 0)) {
-          uVar3 = DAT_00e026;
-          DAT_00e02b = uVar3;
-          uVar3 = DAT_00e026;
-          DAT_00e02c = uVar3;
+        uVar6 = v_alt_com_tgt_u16;
+        sVar5 = lib_sub_sat_u16(uVar6,c_alt_volt_ramp_start);
+        uVar6 = v_alt_com_ramp_acc;
+        uVar6 = lib_add_sat_u16((ushort)(sVar5 << 6) / DAT_0f17ee,uVar6);
+        bVar4 = v_alt_volt_tgt_u8;
+        uVar6 = lib_min_u16(uVar6,(ushort)bVar4 << 8);
+        v_alt_com_ramp_acc = uVar6;
+        v_alt_com_sm_state = 2;
+        uVar1 = v_eng_state_flags;
+        if (((uVar1 & 0x400) == 0) || (uVar1 = v_alt_ctrl_flags, (uVar1 & 0x200) != 0)) {
+          uVar3 = v_alt_mon_duty_raw;
+          v_alt_shed_filt1 = uVar3;
+          uVar3 = v_alt_mon_duty_raw;
+          v_alt_shed_filt2 = uVar3;
         }
         else {
-          FUN_09e7fa();
+          alt_com_load_shed_step();
         }
       }
     }
     else {
-      DAT_00e432 = 1;
-      uVar1 = DAT_00fd1a;
-      DAT_00fd1a = uVar1 | 0x400;
+      v_alt_com_sm_state = 1;
+      uVar1 = v_alt_ctrl_flags;
+      v_alt_ctrl_flags = uVar1 | 0x400;
       DAT_00e02d = 0;
     }
-    sVar5 = DAT_00e432;
+    sVar5 = v_alt_com_sm_state;
     if (sVar5 == 1) {
-      DAT_00e428 = _DAT_002136;
+      v_alt_com_volt_cmd = c_alt_volt_crank_off;
     }
     else if (sVar5 == 2) {
-      uVar1 = DAT_00e42a;
-      DAT_00e428 = uVar1 >> 6;
+      uVar1 = v_alt_com_ramp_acc;
+      v_alt_com_volt_cmd = uVar1 >> 6;
     }
     else if (sVar5 == 3) {
-      uVar6 = DAT_00e42c;
-      DAT_00e428 = uVar6;
+      uVar6 = v_alt_com_shed_cmd;
+      v_alt_com_volt_cmd = uVar6;
     }
     else if (sVar5 == 4) {
-      uVar6 = DAT_00e430;
-      DAT_00e428 = uVar6;
+      uVar6 = v_alt_com_tgt_u16;
+      v_alt_com_volt_cmd = uVar6;
     }
     else {
-      uVar6 = DAT_00e430;
-      DAT_00e428 = uVar6;
+      uVar6 = v_alt_com_tgt_u16;
+      v_alt_com_volt_cmd = uVar6;
     }
   }
   return;

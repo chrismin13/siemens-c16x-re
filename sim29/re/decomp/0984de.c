@@ -1,6 +1,8 @@
-// FUN_0984de @ 0984de  (20 bytes)
+// lib_add_u16_s16_sat_u16 @ 0984de  (20 bytes)
 
-short FUN_0984de(short param_1,ushort param_2)
+/* u16 a + s16 b -> u16, clamp 0..0xFFFF */
+
+short lib_add_u16_s16_sat_u16(short param_1,ushort param_2)
 
 {
   ushort uVar1;

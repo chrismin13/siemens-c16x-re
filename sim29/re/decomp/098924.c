@@ -1,6 +1,8 @@
-// FUN_098924 @ 098924  (90 bytes)
+// lib_muldiv_u16_s16_u16_rnd_sat @ 098924  (90 bytes)
 
-ushort FUN_098924(ushort param_1,ushort param_2,ushort param_3)
+/* round(u16 a * s16 b / u16 c) -> s16 saturated */
+
+ushort lib_muldiv_u16_s16_u16_rnd_sat(ushort param_1,ushort param_2,ushort param_3)
 
 {
   uint uVar1;

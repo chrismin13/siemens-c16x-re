@@ -1,9 +1,12 @@
-// FUN_0ab57c @ 0ab57c  (20 bytes)
+// odo_freeze_clear @ 0ab57c  (20 bytes)
 
-void FUN_0ab57c(void)
+/* NVM freeze-clear hook (0ddee4): clears triplicated CAN 0x420 rolling distance counter 0xE7A6..A8
+   = 0 */
+
+void odo_freeze_clear(void)
 
 {
-  FUN_09aab2((short)&DAT_00e7a6,(short)&UNK_00e7a7,(short)&UNK_00e7a8,0);
+  sys_triple8_write(0xe7a6,0xe7a7,0xe7a8,0);
   return;
 }
 

@@ -1,6 +1,9 @@
-// FUN_0d636e @ 0d636e  (64 bytes)
+// thr_tps_diag_boot_init @ 0d636e  (64 bytes)
 
-void FUN_0d636e(void)
+/* Boot init (0dd90c): initializes TPS1/TPS2 min trackers 0xF6F4/0xF6F6 = 0x3FF and seeds 8-bit
+   normalized TPS bytes 0xF409..0xF40C */
+
+void thr_tps_diag_boot_init(void)
 
 {
   undefined2 uVar1;
@@ -10,14 +13,14 @@ void FUN_0d636e(void)
   
   DAT_00f6f4 = 0x3ff;
   DAT_00f6f6 = 0x3ff;
-  uVar4 = DAT_00d2f6;
+  uVar4 = v_tps1_adc;
   DAT_00f409 = (undefined1)(uVar4 >> 2);
-  sVar2 = DAT_00d2f8;
+  sVar2 = v_tps2_adc;
   DAT_00f40b = (undefined1)(0x3ffU - sVar2 >> 2);
-  uVar1 = DAT_00d2f6;
-  uVar3 = DAT_00e780;
+  uVar1 = v_tps1_adc;
+  uVar3 = v_thr_nvm_stop1_lo;
   DAT_00f40a = DAT_00f409;
-  uVar4 = FUN_09909e(uVar1,uVar3);
+  uVar4 = lib_sub_sat_u16(uVar1,uVar3);
   DAT_00f40c = (char)(uVar4 >> 2);
   return;
 }

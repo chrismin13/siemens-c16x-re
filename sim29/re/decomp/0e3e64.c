@@ -1,20 +1,23 @@
-// FUN_0e3e64 @ 0e3e64  (44 bytes)
+// can2_nm_go_offline @ 0e3e64  (44 bytes)
 
-void FUN_0e3e64(void)
+/* CAN2 NM go-offline handler: sends 0x1E (stop) to can2_il_request, broadcasts 'n' (off),
+   increments offline counter 0xE408 via 0e3e90 if 0xFDAA.1 set, state 0xE6D4=0 (S75 09c2fa) */
+
+void can2_nm_go_offline(void)
 
 {
   ushort uVar1;
   
   DAT_00e6cc = 0x1e;
-  FUN_0e3216((short)&DAT_00e6cc);
-  FUN_0e3df0(0x6e);
+  can2_il_request(0xe6cc);
+  can2_mode_broadcast(0x6e);
   uVar1 = DAT_00fdaa;
   if ((uVar1 & 2) != 0) {
-    FUN_0e3e90((short)&DAT_00e408);
+    can2_sat_inc_u8(0xe408);
     uVar1 = DAT_00fdaa;
     DAT_00fdaa = uVar1 & 0xfffd;
   }
-  DAT_00e6d4 = 0;
+  v_can2_nm_state = 0;
   return;
 }
 

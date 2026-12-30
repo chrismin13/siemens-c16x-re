@@ -1,6 +1,9 @@
-// FUN_0a5e6e @ 0a5e6e  (180 bytes)
+// can_rx_190_ipc_status @ 0a5e6e  (180 bytes)
 
-void FUN_0a5e6e(void)
+/* CAN1 RX 0x190 (api[0]): unpacks IPC/BCM flags (0xC946 bits 1/2/3/6), 10-bit value 0xC94C, and
+   alive counter 0xE0A6 (mod 16); triggers can_diag_190_alive 0a71a4 */
+
+void can_rx_190_ipc_status(void)
 
 {
   undefined1 uVar1;
@@ -10,7 +13,7 @@ void FUN_0a5e6e(void)
   undefined2 uVar5;
   ushort uVar6;
   
-  uVar4 = DAT_00fdf4;
+  uVar4 = v_sys_cfg_flags;
   if ((uVar4 & 0x400) == 0) {
     uVar1 = DAT_00c938;
     uVar5 = PSW;
@@ -18,8 +21,8 @@ void FUN_0a5e6e(void)
     uVar6 = PSW;
     PSW = uVar6 & 0xffbf | ((uVar4 & 8) >> 3 ^ 1) << 6;
     uVar6 = PSW;
-    uVar4 = DAT_00c946;
-    DAT_00c946 = uVar4 & 0xfffd | ((uVar6 & 0x40) >> 6) << 1;
+    uVar4 = v_can_rx_flags_a;
+    v_can_rx_flags_a = uVar4 & 0xfffd | ((uVar6 & 0x40) >> 6) << 1;
     bVar2 = DAT_00c938;
     bVar3 = DAT_00c939;
     DAT_00c94c = (bVar2 & 3) << 8 | (ushort)bVar3;
@@ -29,22 +32,22 @@ void FUN_0a5e6e(void)
     uVar6 = PSW;
     PSW = uVar6 & 0xffbf | ((uVar4 & 8) >> 3 ^ 1) << 6;
     uVar6 = PSW;
-    uVar4 = DAT_00c946;
-    DAT_00c946 = uVar4 & 0xffbf | uVar6 & 0x40;
+    uVar4 = v_can_rx_flags_a;
+    v_can_rx_flags_a = uVar4 & 0xffbf | uVar6 & 0x40;
     uVar1 = DAT_00c93a;
     uVar5 = PSW;
     uVar4 = PSW;
     uVar6 = PSW;
     PSW = uVar6 & 0xffbf | ((uVar4 & 8) >> 3 ^ 1) << 6;
     uVar6 = PSW;
-    uVar4 = DAT_00c946;
-    DAT_00c946 = uVar4 & 0xfff7 | ((uVar6 & 0x40) >> 6) << 3;
+    uVar4 = v_can_rx_flags_a;
+    v_can_rx_flags_a = uVar4 & 0xfff7 | ((uVar6 & 0x40) >> 6) << 3;
     bVar2 = DAT_00c93d;
     DAT_00e0a6 = bVar2 & 0xf;
-    uVar4 = DAT_00c946;
-    DAT_00c946 = uVar4 | 4;
+    uVar4 = v_can_rx_flags_a;
+    v_can_rx_flags_a = uVar4 | 4;
   }
-  FUN_0a71a4();
+  can_diag_190_alive();
   return;
 }
 

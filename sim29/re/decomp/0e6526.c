@@ -1,17 +1,18 @@
-// FUN_0e6526 @ 0e6526  (58 bytes)
+// ign_coil_diag_cal_reload @ 0e6526  (58 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 1 s reload (called from task 0x42 0d2aac): copies coil diagnostic calibration scalars
+   0xF1F75..0xF1F86 into RAM 0xF546..0xF547 and 0xF8BE..0xF8C6 */
 
-void FUN_0e6526(void)
+void ign_coil_diag_cal_reload(void)
 
 {
-  DAT_00f547 = DAT_001f76;
-  DAT_00f546 = DAT_001f75;
-  DAT_00f8be = _DAT_001f86;
-  DAT_00f8c0 = _DAT_001f78;
-  DAT_00f8c2 = _DAT_001f7a;
-  DAT_00f8c4 = _DAT_001f7c;
-  DAT_00f8c6 = _DAT_001f7e;
+  DAT_00f547 = DAT_0f1f76;
+  DAT_00f546 = DAT_0f1f75;
+  DAT_00f8be = DAT_0f1f86;
+  DAT_00f8c0 = DAT_0f1f78;
+  DAT_00f8c2 = DAT_0f1f7a;
+  DAT_00f8c4 = DAT_0f1f7c;
+  DAT_00f8c6 = DAT_0f1f7e;
   return;
 }
 

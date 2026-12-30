@@ -1,8 +1,10 @@
-// FUN_0de55a @ 0de55a  (1626 bytes)
+// nvm_flash_blk_write @ 0de55a  (1626 bytes)
 
 /* WARNING: Removing unreachable block (ram,0x0de60c) */
+/* writes 2 KB learned-values/DTC flash record into dual 8 KB flash banks (0x004000 / 0x006000, 4
+   slots each) with CRC-16 (0dee80), seq++ (0xF728), and alternate-bank erase */
 
-void FUN_0de55a(ushort param_1,ushort param_2,ushort param_3,short param_4)
+void nvm_flash_blk_write(ushort param_1,ushort param_2,ushort param_3,short param_4)
 
 {
   ushort uVar1;
@@ -28,11 +30,11 @@ void FUN_0de55a(ushort param_1,ushort param_2,ushort param_3,short param_4)
   DAT_00fd90 = uVar7 & 0xdfff;
   uVar7 = DAT_00fd90;
   DAT_00fd90 = uVar7 & 0xefff;
-  DAT_00f728 = 0;
+  v_nvm_latest_seq = 0;
   DAT_00f72a = 0;
   DAT_00f72c = 0;
   DAT_00f72e = 0;
-  DAT_00f720 = 0;
+  v_nvm_latest_ptr = 0;
   DAT_00f722 = 0;
   local_16 = 0;
   DAT_00f724 = 0;
@@ -47,7 +49,7 @@ void FUN_0de55a(ushort param_1,ushort param_2,ushort param_3,short param_4)
   local_1c = 0;
   local_8 = param_1;
   do {
-    *(undefined1 *)(uint3)(local_1c - 0xbe3) =
+    *(undefined1 *)((uint3)local_1c + 0xf41d) =
          *(undefined1 *)((uint3)local_8 + (uint3)param_2 * 0x4000);
     local_1c = local_1c + 1;
     local_8 = local_8 + 1;
@@ -56,10 +58,10 @@ void FUN_0de55a(ushort param_1,ushort param_2,ushort param_3,short param_4)
   if ((uVar7 & 0x800) == 0) {
     WDTCON = 0x9201;
     __service_watchdog();
-    FUN_0df2ba();
+    nvm_flash_find_latest();
     uVar7 = DAT_00fd90;
     if ((uVar7 & 0x800) == 0) {
-      sVar4 = FUN_0deed6(0xf415,4);
+      sVar4 = nvm_slot_find_blank(0xf415,4);
       if (sVar4 == 4) {
         unaff_r8 = 0;
         unaff_r9 = 1;
@@ -74,11 +76,11 @@ void FUN_0de55a(ushort param_1,ushort param_2,ushort param_3,short param_4)
       }
     }
     else {
-      uVar7 = DAT_00f720;
+      uVar7 = v_nvm_latest_ptr;
       if (uVar7 < 0x2000) {
-        sVar4 = FUN_0deea2(0xf415,4);
+        sVar4 = nvm_slot_find_used(0xf415,4);
         if (sVar4 == 4) {
-          unaff_r8 = DAT_00f720;
+          unaff_r8 = v_nvm_latest_ptr;
           unaff_r9 = DAT_00f722;
           local_16 = *(short *)((uint3)(unaff_r8 + 0x7f2) + (uint3)unaff_r9 * 0x4000);
           if ((local_16 == 0x3c) || (uVar7 = DAT_00fd90, (uVar7 & 0x8000) != 0)) {
@@ -88,7 +90,7 @@ void FUN_0de55a(ushort param_1,ushort param_2,ushort param_3,short param_4)
             DAT_00fd90 = uVar7 | 0x2000;
           }
           else {
-            sVar4 = FUN_0deed6(0xf419,4);
+            sVar4 = nvm_slot_find_blank(0xf419,4);
             if (sVar4 == 4) {
               unaff_r8 = 0x2000;
               unaff_r9 = 1;
@@ -112,7 +114,7 @@ void FUN_0de55a(ushort param_1,ushort param_2,ushort param_3,short param_4)
           if (sVar4 != 0) {
             uVar7 = DAT_00fd90;
             if ((uVar7 & 0x8000) == 0) {
-              sVar4 = FUN_0deed6(0xf419,4);
+              sVar4 = nvm_slot_find_blank(0xf419,4);
               if (sVar4 != 4) {
                 uVar7 = DAT_00fd90;
                 DAT_00fd90 = uVar7 | 0x2000;
@@ -126,9 +128,9 @@ void FUN_0de55a(ushort param_1,ushort param_2,ushort param_3,short param_4)
         }
       }
       else {
-        sVar4 = FUN_0deea2(0xf419,4);
+        sVar4 = nvm_slot_find_used(0xf419,4);
         if (sVar4 == 4) {
-          unaff_r8 = DAT_00f720;
+          unaff_r8 = v_nvm_latest_ptr;
           unaff_r9 = DAT_00f722;
           local_16 = *(short *)((uint3)(unaff_r8 + 0x7f2) + (uint3)unaff_r9 * 0x4000);
           if ((local_16 == 0x3c) || (uVar7 = DAT_00fd90, (uVar7 & 0x4000) != 0)) {
@@ -138,7 +140,7 @@ void FUN_0de55a(ushort param_1,ushort param_2,ushort param_3,short param_4)
             DAT_00fd90 = uVar7 | 0x1000;
           }
           else {
-            sVar4 = FUN_0deed6(0xf415,4);
+            sVar4 = nvm_slot_find_blank(0xf415,4);
             if (sVar4 == 4) {
               unaff_r8 = 0;
               unaff_r9 = 1;
@@ -162,7 +164,7 @@ void FUN_0de55a(ushort param_1,ushort param_2,ushort param_3,short param_4)
           if (sVar4 != 0) {
             uVar7 = DAT_00fd90;
             if ((uVar7 & 0x4000) == 0) {
-              sVar4 = FUN_0deed6(0xf415,4);
+              sVar4 = nvm_slot_find_blank(0xf415,4);
               if (sVar4 != 4) {
                 uVar7 = DAT_00fd90;
                 DAT_00fd90 = uVar7 | 0x1000;
@@ -176,7 +178,7 @@ void FUN_0de55a(ushort param_1,ushort param_2,ushort param_3,short param_4)
         }
       }
     }
-    uVar1 = DAT_00f728;
+    uVar1 = v_nvm_latest_seq;
     sVar4 = DAT_00f72a;
     uVar2 = DAT_00f72c;
     uVar7 = uVar1 - uVar2;
@@ -185,17 +187,17 @@ void FUN_0de55a(ushort param_1,ushort param_2,ushort param_3,short param_4)
         (sVar4 - sVar6 != (ushort)(uVar1 < uVar2) || uVar7 >= 0x80)) {
       uVar5 = DAT_00f72c;
       uVar3 = DAT_00f72e;
-      DAT_00f728 = uVar5;
+      v_nvm_latest_seq = uVar5;
       DAT_00f72a = uVar3;
     }
-    sVar4 = DAT_00f728;
-    DAT_00f728 = sVar4 + 1;
+    sVar4 = v_nvm_latest_seq;
+    v_nvm_latest_seq = sVar4 + 1;
     sVar6 = DAT_00f72a;
     DAT_00f72a = (sVar6 + 1) - (ushort)(sVar4 != -1);
-    sVar4 = DAT_00f728;
+    sVar4 = v_nvm_latest_seq;
     sVar6 = DAT_00f72a;
     if (sVar6 + 1U == (ushort)(sVar4 != -1) && sVar4 == -1) {
-      DAT_00f728 = 0xfffe;
+      v_nvm_latest_seq = 0xfffe;
       DAT_00f72a = 0xffff;
     }
     DAT_00c048 = 0xca;
@@ -204,16 +206,16 @@ void FUN_0de55a(ushort param_1,ushort param_2,ushort param_3,short param_4)
     if ((uVar7 & 0x800) == 0) {
       if (local_16 != 0) {
         DAT_00c046 = 0x65;
-        FUN_0de4ee(unaff_r8 + 0x7f2 | unaff_r9 << 0xe,unaff_r9 >> 2,&local_1c,2);
+        nvm_flash_prog_call(unaff_r8 + 0x7f2 | unaff_r9 << 0xe,unaff_r9 >> 2,&local_1c,2);
         DAT_00c046 = 0x53;
       }
       uVar7 = DAT_00fd90;
       if ((uVar7 & 0x1000) == 0) {
         uVar7 = DAT_00fd90;
         if ((uVar7 & 0x2000) != 0) {
-          FUN_0de52e(0x6000,0);
-          FUN_0df3b6(0xf419,0x6000,0,4);
-          sVar4 = FUN_0deea2(0xf419,4);
+          nvm_flash_erase_call(0x6000,0);
+          nvm_flash_bank_blank_scan(0xf419,0x6000,0,4);
+          sVar4 = nvm_slot_find_used(0xf419,4);
           if (sVar4 == 4) {
             uVar7 = DAT_00fd90;
             DAT_00fd90 = uVar7 & 0xf7ff;
@@ -228,9 +230,9 @@ void FUN_0de55a(ushort param_1,ushort param_2,ushort param_3,short param_4)
         }
       }
       else {
-        FUN_0de52e(0x4000,0);
-        FUN_0df3b6(0xf415,0x4000,0,4);
-        sVar4 = FUN_0deea2(0xf415,4);
+        nvm_flash_erase_call(0x4000,0);
+        nvm_flash_bank_blank_scan(0xf415,0x4000,0,4);
+        sVar4 = nvm_slot_find_used(0xf415,4);
         if (sVar4 == 4) {
           uVar7 = DAT_00fd90;
           DAT_00fd90 = uVar7 & 0xf7ff;
@@ -252,42 +254,48 @@ void FUN_0de55a(ushort param_1,ushort param_2,ushort param_3,short param_4)
     if ((uVar7 & 0x800) != 0) {
       uVar7 = DAT_00fd90;
       DAT_00fd90 = uVar7 & 0xfbff;
-      FUN_0de4ee(unaff_r8 | unaff_r9 << 0xe,unaff_r9 >> 2,(short)&DAT_00f728,4);
-      uVar7 = DAT_00f728;
+      nvm_flash_prog_call(unaff_r8 | unaff_r9 << 0xe,unaff_r9 >> 2,0xf728,4);
+      uVar7 = v_nvm_latest_seq;
       sVar4 = DAT_00f72a;
       DAT_00f734 = -0x58ba - uVar7;
       DAT_00f736 = (0x5cb4 - sVar4) - (ushort)(0xa746 < uVar7);
-      FUN_0de4ee(unaff_r8 + 0x7f8 | unaff_r9 << 0xe,unaff_r9 >> 2,(short)&DAT_00f734,4);
-      FUN_0de4ee(unaff_r8 + 4 | unaff_r9 << 0xe,unaff_r9 >> 2,0xf41d,6);
-      DAT_00f720 = unaff_r8 + 0xc;
+      nvm_flash_prog_call(unaff_r8 + 0x7f8 | unaff_r9 << 0xe,unaff_r9 >> 2,0xf734,4);
+      nvm_flash_prog_call(unaff_r8 + 4 | unaff_r9 << 0xe,unaff_r9 >> 2,0xf41d,6);
+      v_nvm_latest_ptr = unaff_r8 + 0xc;
       DAT_00f722 = unaff_r9;
       local_1c = 0;
-      for (uVar7 = param_3; *(short *)(uint3)uVar7 != 0; uVar7 = uVar7 + 6) {
-        uVar1 = DAT_00f720;
+      uVar7 = param_3;
+      while (*(short *)((uint3)(uVar7 & 0x3fff) + 0xf0000) != 0) {
+        uVar1 = v_nvm_latest_ptr;
         uVar2 = DAT_00f722;
-        FUN_0de4ee(uVar1 | uVar2 << 0xe,uVar2 >> 2,*(undefined2 *)(uint3)uVar7,
-                   *(undefined2 *)(uint3)(uVar7 + 4));
-        sVar4 = DAT_00f720;
+        nvm_flash_prog_call(uVar1 | uVar2 << 0xe,uVar2 >> 2,
+                            *(undefined2 *)((uint3)(uVar7 & 0x3fff) + 0xf0000),
+                            *(undefined2 *)((uint3)(uVar7 + 4 & 0x3fff) + 0xf0000));
+        sVar4 = v_nvm_latest_ptr;
         uVar5 = DAT_00f722;
-        DAT_00f720 = sVar4 + *(short *)(uint3)(uVar7 + 4);
+        v_nvm_latest_ptr = sVar4 + *(short *)((uint3)(uVar7 + 4 & 0x3fff) + 0xf0000);
         DAT_00f722 = uVar5;
-        local_1c = local_1c + *(short *)(uint3)(uVar7 + 4);
+        local_1c = local_1c + *(short *)((uint3)(uVar7 + 4 & 0x3fff) + 0xf0000);
+        uVar7 = uVar7 + 6;
       }
-      DAT_00f720 = unaff_r8 + 0x7f4;
+      v_nvm_latest_ptr = unaff_r8 + 0x7f4;
       DAT_00f722 = unaff_r9;
       uVar7 = DAT_00fd90;
       if ((uVar7 & 0x400) == 0) {
-        FUN_0de4ee(unaff_r8 + 10 | unaff_r9 << 0xe,unaff_r9 >> 2,auStack_18,2);
+        nvm_flash_prog_call(unaff_r8 + 10 | unaff_r9 << 0xe,unaff_r9 >> 2,auStack_18,2);
       }
-      sVar4 = FUN_0dee80(0,unaff_r8,unaff_r9,local_1c + 0xc);
-      uVar5 = FUN_0dee80(0,0x3728,3,4);
-      uVar5 = FUN_0dee80(uVar5,0x341d,3,6);
-      sVar6 = FUN_0dee80(uVar5,(ushort)auStack_18 & 0x3fff,3,2);
-      for (; *(short *)(uint3)param_3 != 0; param_3 = param_3 + 6) {
-        uVar7 = *(ushort *)(uint3)((*(ushort *)(uint3)param_3 >> 0xe) * 2 - 0x200);
-        sVar6 = FUN_0dee80(sVar6,*(ushort *)(uint3)param_3 & 0x3fff,
-                           uVar7 & 0xfffc | ((uVar7 & 1) << 0xe | ((uVar7 & 2) >> 1) << 0xf) >> 0xe,
-                           *(undefined2 *)(uint3)(param_3 + 4));
+      sVar4 = lib_crc16_arc_far(0,unaff_r8,unaff_r9,local_1c + 0xc);
+      uVar5 = lib_crc16_arc_far(0,0x3728,3,4);
+      uVar5 = lib_crc16_arc_far(uVar5,0x341d,3,6);
+      sVar6 = lib_crc16_arc_far(uVar5,(ushort)auStack_18 & 0x3fff,3,2);
+      while (*(short *)((uint3)(param_3 & 0x3fff) + 0xf0000) != 0) {
+        uVar7 = *(ushort *)((uint3)(param_3 & 0x3fff) + 0xf0000);
+        uVar1 = *(ushort *)((uint3)((uVar7 >> 0xe) << 1) + 0xfe00);
+        sVar6 = lib_crc16_arc_far(sVar6,uVar7 & 0x3fff,
+                                  uVar1 & 0xfffc |
+                                  ((uVar1 & 1) << 0xe | ((uVar1 & 2) >> 1) << 0xf) >> 0xe,
+                                  *(undefined2 *)((uint3)(param_3 + 4 & 0x3fff) + 0xf0000));
+        param_3 = param_3 + 6;
       }
       if (sVar4 == sVar6) {
         uVar7 = DAT_00fd90;
@@ -310,23 +318,23 @@ void FUN_0de55a(ushort param_1,ushort param_2,ushort param_3,short param_4)
         DAT_00f724 = 0;
         DAT_00f726 = 0;
       }
-      FUN_0de4ee(unaff_r8 + 0x7fe | unaff_r9 << 0xe,unaff_r9 >> 2,local_1a,2);
-      FUN_0de4ee(unaff_r8 + 0x7f6 | unaff_r9 << 0xe,unaff_r9 >> 2,&local_1c,2);
+      nvm_flash_prog_call(unaff_r8 + 0x7fe | unaff_r9 << 0xe,unaff_r9 >> 2,local_1a,2);
+      nvm_flash_prog_call(unaff_r8 + 0x7f6 | unaff_r9 << 0xe,unaff_r9 >> 2,&local_1c,2);
       uVar7 = DAT_00fd90;
       if ((uVar7 & 0x2000) == 0) {
         uVar7 = DAT_00fd90;
         if ((uVar7 & 0x1000) != 0) {
-          FUN_0de4ee(&local_1c,2);
-          FUN_0de52e(0x4000,0);
+          nvm_flash_prog_call(&local_1c,2);
+          nvm_flash_erase_call(0x4000,0);
           DAT_00c046 = 0x65;
-          FUN_0de4ee(unaff_r8 + 0x7f2 | unaff_r9 << 0xe,unaff_r9 >> 2,&local_1c,2);
+          nvm_flash_prog_call(unaff_r8 + 0x7f2 | unaff_r9 << 0xe,unaff_r9 >> 2,&local_1c,2);
         }
       }
       else {
-        FUN_0de4ee(&local_1c,2);
-        FUN_0de52e(0x6000,0);
+        nvm_flash_prog_call(&local_1c,2);
+        nvm_flash_erase_call(0x6000,0);
         DAT_00c046 = 0x65;
-        FUN_0de4ee(unaff_r8 + 0x7f2 | unaff_r9 << 0xe,unaff_r9 >> 2,&local_1c,2);
+        nvm_flash_prog_call(unaff_r8 + 0x7f2 | unaff_r9 << 0xe,unaff_r9 >> 2,&local_1c,2);
       }
     }
     WDTCON = 0x9201;

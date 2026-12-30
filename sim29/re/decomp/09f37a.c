@@ -1,12 +1,14 @@
-// FUN_09f37a @ 09f37a  (4 bytes)
+// diag_proc_fault_nvm_clr @ 09f37a  (4 bytes)
 
-void FUN_09f37a(void)
+/* NVM adapt-clear hook (0dde54): clears ECM processor fault latch 0xFDF2.3 */
+
+void diag_proc_fault_nvm_clr(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fdf2;
-  DAT_00fdf2 = uVar1 & 0xfff7;
+  uVar1 = v_diag_hist_flags;
+  v_diag_hist_flags = uVar1 & 0xfff7;
   return;
 }
 

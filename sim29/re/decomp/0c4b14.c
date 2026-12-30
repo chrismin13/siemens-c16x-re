@@ -1,17 +1,21 @@
-// FUN_0c4b14 @ 0c4b14  (124 bytes)
+// lam_diag_inhibit_100ms @ 0c4b14  (124 bytes)
 
-void FUN_0c4b14(void)
+/* 100 ms (0d2992) aggregates sensor/MAF/TPS/L2/injector fault flags into lambda diagnostic inhibit
+   flag in 0xFD4A */
+
+void lam_diag_inhibit_100ms(void)
 
 {
   undefined2 uVar1;
   ushort uVar2;
   ushort uVar3;
   
-  uVar2 = DAT_00fdf4;
-  if (((((uVar2 & 0x2000) == 0) && (uVar2 = DAT_00fd50, (uVar2 & 0x100) == 0)) &&
-      (uVar2 = DAT_00fd52, (uVar2 & 0x10) == 0)) &&
-     (((uVar2 = DAT_00fd78, (uVar2 & 0x800) == 0 && (uVar2 = DAT_00fd2c, (uVar2 & 0x40) == 0)) &&
-      ((uVar2 = DAT_00fdf4, (uVar2 & 0x80) == 0 && (uVar2 = DAT_00fd72, (uVar2 & 0x100) == 0)))))) {
+  uVar2 = v_sys_cfg_flags;
+  if (((((uVar2 & 0x2000) == 0) && (uVar2 = v_air_maf_fault_flags, (uVar2 & 0x100) == 0)) &&
+      (uVar2 = v_mon_flags_fd52, (uVar2 & 0x10) == 0)) &&
+     (((uVar2 = DAT_00fd78, (uVar2 & 0x800) == 0 && (uVar2 = v_mon_flags_fd2c, (uVar2 & 0x40) == 0))
+      && ((uVar2 = v_sys_cfg_flags, (uVar2 & 0x80) == 0 &&
+          (uVar2 = DAT_00fd72, (uVar2 & 0x100) == 0)))))) {
     uVar2 = PSW;
     PSW = uVar2 & 0xffbf;
   }
@@ -20,12 +24,13 @@ void FUN_0c4b14(void)
     PSW = uVar2 | 0x40;
   }
   uVar2 = PSW;
-  if ((((uVar2 & 0x40) == 0) && (uVar2 = DAT_00fd5c, (uVar2 & 0x200) == 0)) &&
-     ((uVar2 = DAT_00fdf6, (uVar2 & 0x200) == 0 &&
-      ((((uVar2 = DAT_00fd88, (uVar2 & 0x4000) == 0 && (uVar2 = DAT_00fd5e, (uVar2 & 0x1000) == 0))
-        && (uVar2 = DAT_00fdf8, (uVar2 & 4) == 0)) &&
-       ((uVar2 = DAT_00fd5c, (uVar2 & 0x8000) == 0 && (uVar2 = DAT_00fd5e, (uVar2 & 0x800) == 0)))))
-      ))) {
+  if ((((uVar2 & 0x40) == 0) && (uVar2 = v_mon_flags_fd5c, (uVar2 & 0x200) == 0)) &&
+     ((uVar2 = v_ign_coil_fault_flags, (uVar2 & 0x200) == 0 &&
+      ((((uVar2 = v_vid_o2_flags, (uVar2 & 0x4000) == 0 &&
+         (uVar2 = v_obd_lam_psp_flags, (uVar2 & 0x1000) == 0)) &&
+        (uVar2 = DAT_00fdf8, (uVar2 & 4) == 0)) &&
+       ((uVar2 = v_mon_flags_fd5c, (uVar2 & 0x8000) == 0 &&
+        (uVar2 = v_obd_lam_psp_flags, (uVar2 & 0x800) == 0)))))))) {
     uVar2 = PSW;
     PSW = uVar2 & 0xffbf;
   }
@@ -33,10 +38,10 @@ void FUN_0c4b14(void)
     uVar2 = PSW;
     PSW = uVar2 | 0x40;
   }
-  uVar1 = DAT_00fd4a;
+  uVar1 = v_lam_flags_a;
   uVar3 = PSW;
-  uVar2 = DAT_00fd4a;
-  DAT_00fd4a = uVar2 & 0xffdf | ((uVar3 & 0x40) >> 6) << 5;
+  uVar2 = v_lam_flags_a;
+  v_lam_flags_a = uVar2 & 0xffdf | ((uVar3 & 0x40) >> 6) << 5;
   uVar1 = DAT_00cee0;
   DAT_00cee2 = uVar1;
   return;

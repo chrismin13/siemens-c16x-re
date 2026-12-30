@@ -1,12 +1,17 @@
-// FUN_0b94b6 @ 0b94b6  (14 bytes)
+// cam_drift_pos_init @ 0b94b6  (14 bytes)
 
-void FUN_0b94b6(ushort param_1)
+/* Seeds per-bank drift start angle (+0xCE) to bank park angle from param block (0x92ECE/0x92ED2;
+   S75 twin 0aa456) */
+
+void cam_drift_pos_init(ushort param_1)
 
 {
   short sVar1;
   
-  sVar1 = DAT_00cdac;
-  *(undefined1 *)(uint3)(sVar1 + 0xce) = *(undefined1 *)(uint3)*(ushort *)(uint3)param_1;
+  sVar1 = v_cam_struct_ptr;
+  *(undefined1 *)((uint3)(sVar1 + 0xceU & 0x3fff) + 0xf0000) =
+       *(undefined1 *)((uint3)(*(ushort *)((uint3)(param_1 & 0x3fff) + 0xf0000) & 0x3fff) + 0xf0000)
+  ;
   return;
 }
 

@@ -1,8 +1,9 @@
-// FUN_09f542 @ 09f542  (252 bytes)
+// diag_hist_ipc_loss_log @ 09f542  (252 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Called by CAN1 IPC RX handlers (0a6b04/0a6e1e): on DTC 0x0C (U0155) counter>0xF1DD0, increments
+   0xC205 & shifts distance/48 into 5-slot ring 0xC29A..0xC2A2 */
 
-void FUN_09f542(void)
+void diag_hist_ipc_loss_log(void)
 
 {
   short sVar1;
@@ -11,16 +12,16 @@ void FUN_09f542(void)
   undefined1 uVar4;
   undefined2 uVar5;
   
-  if (*(byte *)(uint3)(_DAT_006394 + 3) < DAT_001dd0) {
-    uVar3 = DAT_00fd1c;
-    DAT_00fd1c = uVar3 & 0xfeff;
+  if (*(byte *)((uint3)((short)PTR_DAT_092394 + 3U & 0x3fff) + 0xf0000) < DAT_0f1dd0) {
+    uVar3 = v_baro_hist_flags;
+    v_baro_hist_flags = uVar3 & 0xfeff;
     return;
   }
-  if ((DAT_001dd0 < *(byte *)(uint3)(_DAT_006394 + 3)) && (uVar3 = DAT_00fd1c, (uVar3 & 0x100) == 0)
-     ) {
-    uVar4 = DAT_00c205;
-    uVar4 = FUN_09853e(uVar4,1);
-    DAT_00c205 = uVar4;
+  if ((DAT_0f1dd0 < *(byte *)((uint3)((short)PTR_DAT_092394 + 3U & 0x3fff) + 0xf0000)) &&
+     (uVar3 = v_baro_hist_flags, (uVar3 & 0x100) == 0)) {
+    uVar4 = v_nvm_ipc_loss_cnt;
+    uVar4 = lib_add_sat_u8(uVar4,1);
+    v_nvm_ipc_loss_cnt = uVar4;
     sVar1 = DAT_00c2a2;
     if (sVar1 == 0) {
       sVar1 = DAT_00c2a0;
@@ -29,56 +30,56 @@ void FUN_09f542(void)
         if (sVar1 == 0) {
           sVar1 = DAT_00c29c;
           if (sVar1 == 0) {
-            sVar1 = DAT_00c29a;
+            sVar1 = v_nvm_ipc_loss_ring;
             if (sVar1 == 0) {
-              uVar5 = DAT_00c2b8;
-              uVar2 = DAT_00c2ba;
-              uVar5 = FUN_09888e(uVar5,uVar2,0x30);
-              DAT_00c29a = uVar5;
+              uVar5 = v_odo_total_lo;
+              uVar2 = v_odo_total_hi;
+              uVar5 = lib_div_u32_u16_rnd_sat(uVar5,uVar2,0x30);
+              v_nvm_ipc_loss_ring = uVar5;
             }
             else {
-              uVar5 = DAT_00c2b8;
-              uVar2 = DAT_00c2ba;
-              uVar5 = FUN_09888e(uVar5,uVar2,0x30);
+              uVar5 = v_odo_total_lo;
+              uVar2 = v_odo_total_hi;
+              uVar5 = lib_div_u32_u16_rnd_sat(uVar5,uVar2,0x30);
               DAT_00c29c = uVar5;
             }
           }
           else {
-            uVar5 = DAT_00c2b8;
-            uVar2 = DAT_00c2ba;
-            uVar5 = FUN_09888e(uVar5,uVar2,0x30);
+            uVar5 = v_odo_total_lo;
+            uVar2 = v_odo_total_hi;
+            uVar5 = lib_div_u32_u16_rnd_sat(uVar5,uVar2,0x30);
             DAT_00c29e = uVar5;
           }
         }
         else {
-          uVar5 = DAT_00c2b8;
-          uVar2 = DAT_00c2ba;
-          uVar5 = FUN_09888e(uVar5,uVar2,0x30);
+          uVar5 = v_odo_total_lo;
+          uVar2 = v_odo_total_hi;
+          uVar5 = lib_div_u32_u16_rnd_sat(uVar5,uVar2,0x30);
           DAT_00c2a0 = uVar5;
         }
       }
       else {
-        uVar5 = DAT_00c2b8;
-        uVar2 = DAT_00c2ba;
-        uVar5 = FUN_09888e(uVar5,uVar2,0x30);
+        uVar5 = v_odo_total_lo;
+        uVar2 = v_odo_total_hi;
+        uVar5 = lib_div_u32_u16_rnd_sat(uVar5,uVar2,0x30);
         DAT_00c2a2 = uVar5;
       }
     }
     else {
       uVar5 = DAT_00c29c;
-      DAT_00c29a = uVar5;
+      v_nvm_ipc_loss_ring = uVar5;
       uVar5 = DAT_00c29e;
       DAT_00c29c = uVar5;
       uVar5 = DAT_00c2a0;
       DAT_00c29e = uVar5;
       DAT_00c2a0 = sVar1;
-      uVar5 = DAT_00c2b8;
-      uVar2 = DAT_00c2ba;
-      uVar5 = FUN_09888e(uVar5,uVar2,0x30);
+      uVar5 = v_odo_total_lo;
+      uVar2 = v_odo_total_hi;
+      uVar5 = lib_div_u32_u16_rnd_sat(uVar5,uVar2,0x30);
       DAT_00c2a2 = uVar5;
     }
-    uVar3 = DAT_00fd1c;
-    DAT_00fd1c = uVar3 | 0x100;
+    uVar3 = v_baro_hist_flags;
+    v_baro_hist_flags = uVar3 | 0x100;
   }
   return;
 }

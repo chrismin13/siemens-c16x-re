@@ -1,6 +1,9 @@
-// FUN_0cf1d0 @ 0cf1d0  (70 bytes)
+// lam_o2_up_htr_diag_clr @ 0cf1d0  (70 bytes)
 
-void FUN_0cf1d0(void)
+/* Called by 0b1332 (OBD clear): clears upstream O2 heater diag state 0xCFF6..0xD002 and resets DTC
+   0x7D via 0ae4fc */
+
+void lam_o2_up_htr_diag_clr(void)
 
 {
   undefined2 uVar1;
@@ -14,12 +17,12 @@ void FUN_0cf1d0(void)
   DAT_00cff6 = 0;
   DAT_00cffe = 0;
   DAT_00d002 = 0;
-  FUN_0ae4fc(0x7d,0x90,1);
+  obd_fault_report_imm(0x7d,0x90,1);
   uVar1 = DAT_00fdf8;
   uVar3 = PSW;
   uVar2 = DAT_00fdf8;
   DAT_00fdf8 = uVar2 & 0xfffb | ((uVar3 & 0x40) >> 6) << 2;
-  FUN_0ae4fc(0x7d,0,1);
+  obd_fault_report_imm(0x7d,0,1);
   uVar1 = DAT_00fdf8;
   uVar3 = PSW;
   uVar2 = DAT_00fdf8;

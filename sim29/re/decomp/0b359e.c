@@ -1,9 +1,11 @@
-// FUN_0b359e @ 0b359e  (6 bytes)
+// ign_tq_angle_init @ 0b359e  (6 bytes)
 
-void FUN_0b359e(void)
+/* Cold init (0dd90c): disable torque spark cap 0xE164 = 0xFF (homolog S75 0bac8a) */
+
+void ign_tq_angle_init(void)
 
 {
-  DAT_00e164 = 0xff;
+  v_ign_tq_angle_cap = 0xff;
   return;
 }
 

@@ -1,6 +1,8 @@
-// FUN_098860 @ 098860  (46 bytes)
+// lib_div_s32_u16_rnd_u16 @ 098860  (46 bytes)
 
-short FUN_098860(undefined2 param_1,ushort param_2,ushort param_3)
+/* round(s32 (R13:R12) / u16 R14) -> u16 saturated [0..0xFFFF] (<0 -> 0) */
+
+short lib_div_s32_u16_rnd_u16(undefined2 param_1,ushort param_2,ushort param_3)
 
 {
   bool bVar1;

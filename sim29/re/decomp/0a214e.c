@@ -1,6 +1,9 @@
-// FUN_0a214e @ 0a214e  (98 bytes)
+// kwp_flash_entry_tmr10_cb @ 0a214e  (98 bytes)
 
-void FUN_0a214e(void)
+/* 10 ms soft-timer 10 callback (0xF7E6): waits for engine stopped & v_wdm_flash_st==2
+   (sys_wdm_flash_entry 0e775c), then enters bootloader via 0a26a6 (else NRC 0x22) */
+
+void kwp_flash_entry_tmr10_cb(void)
 
 {
   short sVar1;
@@ -8,30 +11,30 @@ void FUN_0a214e(void)
   undefined1 uVar3;
   char cVar4;
   
-  cVar4 = DAT_00e2c0;
-  if ((cVar4 == '\0') && (uVar2 = DAT_00fd30, (uVar2 & 0x100) != 0)) {
-    FUN_0e775c();
-    sVar1 = DAT_00c0ba;
+  cVar4 = v_rpm_u8;
+  if ((cVar4 == '\0') && (uVar2 = v_eng_state_flags, (uVar2 & 0x100) != 0)) {
+    sys_wdm_flash_entry();
+    sVar1 = v_wdm_flash_st;
     if (sVar1 == 2) {
-      FUN_0a26a6();
+      kwp_bootloader_jump();
       return;
     }
     DAT_00f7d0 = 1;
-    DAT_00c102 = 3;
-    DAT_00c061 = 0x22;
-    uVar2 = DAT_00c0f6;
+    v_isotp_state = 3;
+    v_kwp_nrc = 0x22;
+    uVar2 = v_kwp_buf_ptr;
     uVar3 = DAT_00c128;
-    *(undefined1 *)(uint3)uVar2 = uVar3;
-    FUN_0a2b54();
+    *(undefined1 *)((uint3)(uVar2 & 0x3fff) + 0xf0000) = uVar3;
+    kwp_resp_send();
     return;
   }
   DAT_00f7d0 = 1;
-  DAT_00c102 = 3;
-  uVar2 = DAT_00c0f6;
+  v_isotp_state = 3;
+  uVar2 = v_kwp_buf_ptr;
   uVar3 = DAT_00c128;
-  *(undefined1 *)(uint3)uVar2 = uVar3;
-  DAT_00c061 = 0x22;
-  FUN_0a2b54();
+  *(undefined1 *)((uint3)(uVar2 & 0x3fff) + 0xf0000) = uVar3;
+  v_kwp_nrc = 0x22;
+  kwp_resp_send();
   return;
 }
 

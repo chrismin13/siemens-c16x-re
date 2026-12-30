@@ -1,0 +1,420 @@
+kind	addr	name	comment	confidence
+# 14_0d8: 0x0D870E..0x0E2FFF — Core torque chain, pedal maps, load-change damping, coordinator, L1 soft-limiter,
+#         battery/VREF/VID/O2/VSS diagnostics, transient fuel compensation, lifecycle hooks, OS event dispatchers,
+#         flash-download trampoline, flash NVM block manager, and Tasking C166 runtime helpers (144 functions)
+#
+# === Functions (144/144 in 0x0D870E..0x0E2FFF) ===
+func	0d870e	ac_torque_load_and_reserve	10 ms (task 0x11): 4-state SM (0xE34E) computes A/C compressor load torque v_ac_tq_load (0xD364) and switch-on reserve v_ac_tq_res (0xD368) from maps 0x93AE6/AF2/AFE/B0A/B16	high
+func	0d8a7a	tq_idle_aux_reserve	10 ms Q2 (task 0x31): idle aux torque reserve v_tq_aux_res (0xD36E) = PT1(0xF18E2) of map 0x93B22(0xC9F0)-0x8000 while idle & 0xFD28.13 (disabled by c_tq_aux_res_dis 0xF22BF=1)	high
+func	0d8aba	tq_launch_reserve	10 ms (task 0x0F): manual standstill/launch torque reserve v_tq_launch_res (0xF716) = map 0x93B2A(rpm)-0x8000 below 10/11 km/h when 0xFD1C.13, decays by 0xF2084	high
+func	0d8b22	tq_gear_limit_init_boot	boot init (0dd90c): sets v_tq_gear_lim=0x7FFF, v_tq_rpm_grad_ofs=32000, v_tq_rpm_grad_filt=0	high
+func	0d8b38	tq_gear_limit_init_kl15	KL15-on init (0ddb62): sets v_tq_gear_lim=0x7FFF, v_tq_rpm_grad_ofs=32000, v_tq_rpm_grad_filt=0	high
+func	0d8b4e	tq_gear_limit_calc	10 ms (task 0x14): gear/over-rev torque cap v_tq_gear_lim (0xD370) in 1500..7500 rpm from MT map 0x93B32(rpm16,gear)-loss+J*dn/dt (caps g1=4640, >6000 rpm taper), fallback 0x93B3E, or AT 0xE0A2*160-loss	high
+func	0d8cac	tq_loss_start_temp	crank-start hook (0ddd88): cold-start friction add-on v_tq_loss_start (0xD37A) = split1d 0xFE956(start_ECT 0xE310)-0x8000 (S75 0d35e8)	high
+func	0d8cd2	tq_loss_calc	10 ms (task 0x12): calls tq_loss_aux_sum (0d8f92), sums v_tq_loss_raw (0xD382)=0xD37C+0xD390, clamps >= split2d 0xFE682(rpm16,ECT)-0x8000 -> v_tq_loss (0xD376), clamp flag 0xFD80.15 (S75 0d35fe)	high
+func	0d8d36	tq_loss_model	100 ms (task 0x27): decays cold-start loss 0xD37A via 0xFE94E when running, PT1(0xF18EC) base loss 0xFE7CE(rpm16,0xD04C)-0x8000 -> 0xD380, sums +0xD378+0xD37A+0xC2CC -> 0xD37C; latches 0xFD82.0 (S75 0d3634+0d376c)	high
+func	0d8dfa	tq_loss_coolant	slow slot (0d394c): coolant/oil friction loss v_tq_loss_ect (0xD378) = split2d 0xFE8CE(ECT 0xE30E, 0xE2D4)-0x8000 (S75 0d379a)	high
+func	0d8e30	tq_cyl_cut_eff_init	boot init (0dd90c): sets v_tq_cyl_cut_eff (0xD384) and v_tq_cyl_cut_req_eff (0xD388) to 0x8000 (1.0)	high
+func	0d8e42	tq_cyl_cut_stop_init	engine-stop hook (0ddcb2): clears v_tq_cyl_cut_act_eff (0xD386) and v_tq_cyl_cut_cnt (0xE34F)	high
+func	0d8e4c	tq_cyl_cut_request	10 ms (task 0x15): computes required cyl-cut efficiency v_tq_cyl_cut_req_eff (0xD388) and cut count v_tq_cyl_cut_cnt (0xE34F, 0..4) with hyst 0xF19B0 when L1 soft-lim (0xFD84.1) or 0xFD14.8/9 active (S75 0d3a22)	high
+func	0d8f0c	tq_cyl_cut_eff	segment (task 0x0A): counts active injector bits in 0xF54A&0xF, <<13 -> v_tq_cyl_cut_act_eff (0xD386; 4 cyl=0x8000) (S75 0d3c70)	high
+func	0d8f48	tq_runup_floor_init	boot init (0dd90c): clears v_tq_runup_floor (0xD38A)	high
+func	0d8f4e	tq_runup_floor_calc	10 ms (task 0x11): while !0xFD82.1 (pre-run-up latch), computes start/run-up torque floor v_tq_runup_floor (0xD38A) from 0x93B46(rpm_err,ECT)-0x8000, instant rise / PT1(0xF20BC) fall	high
+func	0d8f92	tq_loss_aux_sum	called by 0d8cd2: sums 5 aux loss torques (0xD364 A/C + 0xE4D6 + 0xE4D8 + 0xC8BA alt + 0xD336 fan/aux), clamps <=0 -> v_tq_loss_aux (0xD390)	high
+func	0d8ff2	tq_pedal_demand	10 ms (via 0d928e): PT1(0xF1A43) rpm -> 0xD396/0xE359; blends standstill 0xF9030 and moving 0xF9270 (shared pedal axis 0xF54CE) via v_tq_ped_blend (0xD394, 5/6 km/h, -6554/+360 per 10 ms) -> v_tq_ped_demand (0xD392, 0..32768)	high
+func	0d90a8	tq_max_calc	40 ms (via 0d928e): indicated max torque v_tq_max_ind (0xD39C) = 0xFEB4E(rpm,max_charge 0xD050); *c_tq_max_fac (0xF20D4=1.05) -> 0xD39A; +PT1(0xF18E6) loss 0xD3A0 -> net v_tq_max (0xD398) (S75 0cff9a)	high
+func	0d9114	tq_antistall_loss_init	boot init (0dd90c): seeds v_tq_antistall_loss_filt (0xD3B0) = v_tq_loss (0xD376)	high
+func	0d911e	tq_antistall_floor	20 ms idle / 40 ms part-load (via 0d928e): computes min/anti-stall floor v_tq_min (0xD3A2) from (0xD35C-0xD3B0)*k(0xF81C4)/4096+0xD35C+idle_I 0xCB24 vs loss+min_comb 0xFEAEE; latches run-up 0xFD82.1 (S75 0d0a98)	high
+func	0d928e	tq_demand_target_task	10 ms (task 0x12): schedules 0d911e (20/40 ms), 0d90a8 (40 ms), 0d8ff2 (10 ms); max-selects cruise 0xE4A8 & pedal 0xD392 -> 0xD3BA; computes net target 0xD3B2, ind target 0xD3B8, neutral floor 0xD3B4	high
+func	0d9374	tq_coord_defaults_init	boot init (0dd90c): seeds spare caps 0xE4DA/0xE4DC=0x7FDF, 0xE4E2=0x800, 0xE4E4=0x8000, sets 0xFD82.7 (S75 0d0c6c)	high
+func	0d9398	tq_start_ect_init	crank-start hook (0ddd88): v_tq_start_ect_val (0xE4D4) = map1d 0x93B52(ECT 0xE30E)	high
+func	0d93aa	tq_eff_init	boot init (0dd90c): sets combined efficiency v_tq_eff_comb (0xD3CE) = 0x8000 (1.0) (S75 0d1298)	high
+func	0d93b4	tq_actual_model	10 ms (task 0x14): indicated torque v_tq_act_ind (0xD3BC) = 0xFEB4E(rpm,pred_charge 0xD046); multiplies lambda/vol (0xD01C), cyl-cut (0xD384), ign eff (0xCB0E/10/12) -> 0xD3BE..0xD3D0 (S75 0d12a2)	high
+func	0d9492	tq_flag_fd82_8_init	boot init (0dd90c): copies c_tq_flag_fd82_8 (0xF22C6 != 0) into 0xFD82.8	high
+func	0d949e	tq_flag_fd82_8_1s	1 s Q3 (task 0x42): refreshes 0xFD82.8 from c_tq_flag_fd82_8 (0xF22C6 != 0)	high
+func	0d94aa	tq_loadchange_damping	10 ms (task 0x12): 3-zone tip-in/tip-out ramp state machine (0xD3DC: 0=steady, 1=tip-in, 2=tip-out; zone 0xD3DE 1..3) calling 0d988e; converts 0xD3D4->ind 0xD3D2; computes damping air reserve 0xD3D6 capped by 0xFE382	high
+func	0d988e	tq_loadchange_step	called by 0d94aa: steps v_tq_damped_net (0xD3D4) per zone 1..3 & dir 1/2 using 16 MT/AT 8x8 ramp-pass tables (0xFCAD6..0xFD1FE, rpm 0xF51B4 x gear 0xF4FBE/FA3); edge-resets anchor 0xD3DA on idle/overrun/grad	high
+func	0da1fc	tq_coord_lim_init	boot init (0dd90c): seeds v_tq_etc_fault_lim (0xD3F8)=0xF20DE (32767) and v_tq_etc_fault_cap (0xD416)=0xF20D6 (2560)	high
+func	0da20e	tq_coordinator	10 ms (task 0x14): updates ETC fault cap 0xD3F8, runs L1 soft-limiter 0da866 every 40 ms (0xE35C), arbitrates rev/gear/ESP/AT/L1/MSR/neutral limits -> spark-path 0xD3E0 & active source code 0xE35B (0..6)	high
+func	0da416	tq_to_air_and_spark	10 ms (task 0x15): computes fast spark torque request 0xD3E4 (with cat retard, idle D, anti-jerk 0xD312, window 0xF2094..A2), air reserve max-select 0xD3FC -> slow air torque 0xD3F4/0xD3F6 + idle P -> inverse map 0x93B5A -> charge setpoint 0xD3E2 (S75 0d0d0a)	high
+func	0da82a	tq_l1_softlim_cnt_clear	NVM/DTC clear hook (0dde54): zeros L1 soft-limiter intervention counter v_tq_l1_cnt (0xC370) (S75 0d0ec4)	high
+func	0da830	tq_l1_softlim_init_boot	boot init (0dd90c): initializes L1 soft-limiter outputs 0xD418/0xD41A/0xD422 = c_tq_l1_idle_lim (0xF20E4=32767)	high
+func	0da842	tq_l1_softlim_reset_kl15	KL15-on init (0ddb62): clears L1 soft-limiter flags 0xFD84.1..3, edge latches 0xE35D/E, hold 0xD426, resets limits 0xD418/1A/22 to 0xF20E4 (S75 0d0eca)	high
+func	0da866	tq_l1_soft_limiter	40 ms (via 0da20e): active L1 soft-limiter; bound 0xD41C=(v_mon_perm_tq_hi<<6)+(m_mon_tq_softlim_ofs_data 0xFF74E-0x8000); 2-pass debounce, 1.0 s hold (25), +64/40 ms recovery -> ign 0xD418 & air 0xD41A, counts in 0xC370 (S75 0d0ef2)	high
+func	0da99e	tq_tcu_ext_init	boot init (0dd90c): clears AT/TCU torque limits 0xD460/0xD464=0x7FFF, min reqs 0xD45E/0xD462=0, 0xD466=0, 0xFD84.13=0	high
+func	0da9be	tq_tcu_ext_intervention	10 ms (task 0x14): AT (0xFDF4.3) CAN TCU torque max/min conversion (0xC958/0xC956 -> 0xD460/64 & 0xD45E/62) plus net torque available/current 0xD468/0xD466 for CAN TX (S75 0d318e)	high
+func	0dabd0	sens_ubatt_init	boot init (0dd90c): seeds filtered battery voltage v_ubatt_filt (0xD46E=0x89D8, 0xE384=0x89 ~ 13.7 V)	high
+func	0dabe2	sens_ubatt_calc	10 ms (task 0x0E): scales v_adc_mrel_avg -> v_ubatt (0xE382) & v_adc_kl15_avg -> v_kl15_v (0xE383), PT1 -> 0xD46E/0xE384, updates voltage window flags 0xFD86.0..2 & KL15 flag 0xFDAA.12/.14	high
+func	0dacec	obd_ubatt_diag	100 ms (task 0x26): battery voltage high (>0xF2148) / low (<0xF2150) OBD monitor reporting DTC 0x3E via 0ae28c -> fault flag 0xFD86.3	high
+func	0dad9a	sens_vref_init_boot	boot init (0dd90c): resets VREF diag state (0db242), seeds divider 0xE389=1, runs initial 0dae54 sample	high
+func	0dadaa	sens_vref_nvram_clear	NVM clear hook (0ddee4): clears 5 complement-paired fault-latch bytes 0xE7C9..0xE7D2 (1/2 pairs) and flags 0xFDFE.10..14	high
+func	0dadf2	sens_vref_init_kl15	KL15-on init (0ddb62): resets VREF state (0db242), clears 0xE7C9..0xE7D2 & 0xFDFE.10..14, zeros VREF delta filters 0xE4EE/0xE4F0, runs 0dae54	high
+func	0dae54	sens_vref_diag	10 ms (task 0x0E, /0xF1F0E): monitors 5V sensor references VREF1 (0xF91A->0xD470) & VREF2 (0xF91C) range + step noise -> DTC 0x3F & 0x40 via 0ae28c	high
+func	0db130	sens_vref_nvram_check	boot warm-RAM check (0cdb20): verifies 5 pairs 0xE7C9..0xE7D2 against 0xFDFE.10..14 (b0-1==bit, b1==b0+1); PSW.USR0=1 on corruption	high
+func	0db242	sens_vref_state_reset	helper (0dad9a/0dadf2): clears VREF flags 0xFD86.4..13, resets min/max trackers 0xE385..0xE388, seeds 0xE4EA/0xE4EC from ADC mux 0xF91A/0xF91C	high
+func	0db280	sys_vid_init_boot	boot init (0dd90c): validates VID block (0db294) and decodes vehicle config (0db2d6)	high
+func	0db28a	sys_vid_init_kl15	KL15-on init (0ddb62): validates VID block (0db294) and decodes vehicle config (0db2d6)	high
+func	0db294	sys_vid_checksum_verify	validates 128-byte VID block at 0xF0050..0xF00CF: checks magic 0xF0065=='*' (0x2A) & !0xF223C -> 0xFD88.2, 16-bit word sum==0 -> 0xFD88.3	high
+func	0db2d6	sys_vid_config_decode	decodes VID (if 0xFD88.2&.3) or cal defaults (0xF18A4..B3, 0xF22DA..E1) into axle ratio 0xE4F4, tyre rev/VSS factor 0xE4F2, VSS source 0xE38E, cruise/AT/fan config bytes 0xE38A..0xE39B	high
+func	0db584	obd_vid_diag_boot	boot init (0dd90c): wrapper calling obd_vid_diag_report (0db590)	high
+func	0db58a	obd_vid_diag_kl15	KL15-on init (0ddb62): wrapper calling obd_vid_diag_report (0db590)	high
+func	0db590	obd_vid_diag_report	reports VID configuration/checksum OBD fault DTC 0x41 via 0ae4fc (0x72 missing, 0x71 bad sum, 0xB0 valid) when c_vid_enable (0xF225C) != 0	high
+func	0db5e6	lam_o2_front_diag_a	100 ms (via 0c4a30, bank ptr 0xD008): upstream O2 sensor dynamic/response/bias checks reporting DTCs 0x45, 0x46, 0x47 via 0ae28c	high
+func	0db956	lam_o2_front_overrun_diag	100 ms (via 0c4a30): upstream O2 sensor overrun-fuel-cut lean-drop plausibility check (0xFD30.13) reporting DTC 0x48 via 0ae28c	high
+func	0dba1a	lam_o2_front_amp_diag	1 s (via 0c4a30): upstream O2 sensor peak-to-peak amplitude check (sub_sat(max,min) < 0xF2190) reporting DTC 0x49 via 0ae28c	high
+func	0dbb3e	lam_o2_rear_diag	100 ms (via 0c49ce, bank ptr 0xD008): downstream O2 sensor stuck/lean/rich/activity checks reporting DTCs 0x42, 0x43, 0x44 via 0ae28c	high
+func	0dbe86	lam_o2_front_diag_en	100 ms (via 0c4a30): updates upstream O2 diag inhibit flags 0xFD8A.5..9 from running/KL15/fault status	high
+func	0dbecc	lam_o2_rear_diag_en	100 ms (via 0c49ce): updates downstream O2 diag inhibit flags 0xFD8A.10..12 from running/KL15/fault status	high
+func	0dbf0e	lam_o2_diag_init_kl15	KL15-on init (0ddb62): sets O2 diag inhibit bits 0xFD8A.5..9 and clears 0xFD8A.10..12	high
+func	0dbf20	drv_vss_init	boot init (0dd90c): computes VSS pulse scale 0xE4FA from tyre rev/VSS factor 0xE4F2; selects VSS source 0xE3A0 (2=CC17 pulse 0xFD8A.14 [Morgan/Caterham], 5=CAN ABS 0xFD8A.15 [Focus], 7=0xFD8C.0)	high
+func	0dbfc6	drv_vss_gear_calc	10 ms (task 0x11): computes vehicle speed v_vss_kmh (0xE39E) & hi-res 0xD476 from CC17 period sum or CAN ABS wheel speeds, calculates MT gear v_gear_mt (0xE062), runs VSS OBD DTCs 0x4A..0x4D	high
+func	0dc67e	fuel_tc_init_boot	boot init (0dd90c): resets transient fuel state 0xE3A4=0, enables cam-phase TC 0xFD8E.5 if c_fuel_tc_cam_en (0xF22D9)!=0, calls 0dccaa & 0dccf2	high
+func	0dc69a	fuel_tc_stop_reset	engine-stop hook (0ddcb2): resets transient fuel state 0xE3A4=0 and calls 0dccaa & 0dccf2	high
+func	0dc6a8	fuel_tc_ect_params	slow slot (0d394c) & 0dc790: updates 4 ECT-dependent wall-film base decay/gain parameters 0xE3AB..0xE3AE from split1d tables (axis 0xF5607)	high
+func	0dc6fa	fuel_tc_timers_100ms	100 ms (task 0x27): increments transient fuel hold/post-cut timers 0xE3AF, 0xE3B2, 0xE3B5 -> flags 0xFD8C.13, 0xFD8E.7/.9	high
+func	0dc746	fuel_tc_timers_1s	1 s Q3 (task 0x43): increments transient fuel post-start timers 0xE3B0, 0xE3B3, 0xE3B6 while running -> flags 0xFD8C.13, 0xFD8E.7/.9	high
+func	0dc790	fuel_transient_comp	segment (via 0d3ca2): 7-state wall-film transient fuel compensation SM (0xE3A4=0..6); orchestrates delta calc (0dcd2e/ce), idle/tip-out check (0dce70), gain/decay lookup (0dcf12/0dd248), async filter (0dd5e8), wall-film integrator (0dd620)	high
+func	0dccaa	fuel_tc_state_zero	helper (0dc67e/9a/790): clears wall-film states 0xD47C..0xD4A8, resets decay factors to 0xFFFF, clears 0xFD8C.12 (S75 0d4738)	high
+func	0dccf2	fuel_tc_timers_reset	helper (0dc67e/9a): reloads tip-out suppression counters 0xE3A7/0xE3A8 from 0xF2220/21, resets timer counters 0xE3AF..0xE3B6 and flags 0xFD8C/0xFD8E	high
+func	0dcd2e	fuel_tc_load_delta	called by 0dc790: computes signed fuel/load step 0xD492 = 0xD102 - 0xD498 with asymmetric pos/neg deadbands (0xFB3D2/0xFB352) and post-cut lean-step mask 0xE3A7	high
+func	0dcdce	fuel_tc_cam_delta	called by 0dc790: when 0xFD8E.5 enabled (Caterham), computes intake/exhaust Ti-VCT cam-angle step terms 0xD4A0 (0xCB92) & 0xD4A8 (0xCCA8) with deadbands 0xFB462/0xFB452	high
+func	0dce70	fuel_tc_idle_detect	called by 0dc790: detects idle RPM oscillation/recovery during idle (0xFD30.10) using 0xD1B0 and ECT tables 0xFEED6/0xFEEE4 -> 0xFD8C.12/.14/.15	high
+func	0dcf12	fuel_tc_params_lookup	called by 0dc790: looks up fast & slow wall-film decay (0xD488/0xD48A) and gain (0xD48C/0xD48E) vs ECT, rpm, load (0xD046), direction (0xFD8C.11), and mode param_1	high
+func	0dd248	fuel_tc_cam_params_lookup	called by 0dc790: when 0xFD8E.5 enabled, looks up intake & exhaust cam transient wall-film decay (0xD49C/0xD4A4) and gain (0xD49E/0xD4A6) vs ECT and mode	high
+func	0dd5e8	fuel_tc_async_filter	called by 0dc790: recursive filter 0xD490 = 0xD490*0xF1BEB + 0xD494*0xF1BEA -> tip-in async enrichment term 0xD482 = -0xD490 when 0xFD8C.11	high
+func	0dd620	fuel_tc_wallfilm_integrate	called by 0dc790: integrates fast (0xD480) and slow (0xD47E) wall-film exponential branches (plus optional cam branches) into total transient fuel correction 0xD47C	high
+func	0dd90c	sys_boot_init_all	boot hook (via 0ddf18): master power-up initializer calling ~98 subsystem *_init_boot routines (incl. mon_init, tq_*, sens_*, sys_vid_*, drv_vss_*, fuel_tc_*)	high
+func	0ddb62	sys_kl15_on_init_all	KL15-on hook (via 09a416): calls ~56 subsystem *_init_kl15 routines on ignition key-on (incl. mon_init, tq_gear_limit, tq_l1_softlim_reset, sens_vref, sys_vid, lam_o2_diag)	high
+func	0ddc80	sys_kl15_off_hook	KL15-off hook (via 09a416): calls 12 subsystem shutdown/save routines when ignition switches off (0xFDAA.12 == 0)	high
+func	0ddcb2	sys_eng_stop_hook	engine-stop hook (via 09a416): calls ~55 subsystem stop/reset routines when cranking/running ends (incl. tq_cyl_cut_stop_init 0d8e42, fuel_tc_stop_reset 0dc69a)	high
+func	0ddd88	sys_crank_start_hook	crank-start hook (via 09a416): calls 23 subsystem start routines on first crank sync (incl. tq_loss_start_temp 0d8cac, tq_start_ect_init 0d9398)	high
+func	0ddde6	sys_seg_hook_0c8c34	segment hook (via task 0x08 0d2714): thin wrapper calling 0c8c34	high
+func	0dddec	sys_eng_run_exit_hook	mode hook (via 0acd88 cases 2/3): calls 6 subsystem routines on engine mode transition out of idle/part-load	high
+func	0dde06	sys_start_to_run_hook	mode hook (via 0acd88 case 1): calls 19 subsystem routines when cranking completes and engine enters idle/part-load (0xFD30.15 set)	high
+func	0dde54	sys_nvm_adapt_clear_hook	NVM/clear hook (via 0cd912): calls 28 adaptation/counter reset routines (incl. tq_l1_softlim_cnt_clear 0da82a) on cold boot or clear	high
+func	0ddec6	sys_nvm_hook_stub	empty stub (RETS) called from 0cd912	high
+func	0ddec8	sys_nvm_dtc_clear_hook	NVM/clear hook (via 0cd912/0ddede): calls 5 diagnostic/fault-memory reset routines (0c12a8, 0bfb22, 0d5128, 09f358, 0cd908)	high
+func	0ddede	sys_nvm_dtc_clear_wrap	thin wrapper (via 0cd912) calling sys_nvm_dtc_clear_hook (0ddec8)	high
+func	0ddee4	sys_nvm_freeze_clear_hook	NVM/clear hook (via 0cd912): calls 11 NVRAM/freeze clear routines (incl. sens_vref_nvram_clear 0dadaa, mon_freeze_nvram_clear 094af0)	high
+func	0ddf12	sys_nvm_post_restore_hook	NVM hook (via 0cd912): thin wrapper calling 0d5198	high
+func	0ddf18	sys_app_boot_init	boot hook (via sys_main 0e9882): runs NVM/warm-RAM restore (0cd912), 0ab7b8, 0a7a1c, 099b12, then master boot init sys_boot_init_all (0dd90c)	high
+func	0ddf2e	sys_evt03_crk_first_tooth	OS event 3 (0x90766): crank 1st-tooth/stall event; directly calls 0d3cd2 & 0ac876	high
+func	0ddf38	sys_evt14_crk_segment	OS event 14 (0x9073A): 180 CA crank segment event; queues Q1 tasks 0x08, 0x09, 0x0A, 0x0B (plus 0x07 CCP if dev mode & 0xF1C11==0)	high
+func	0de032	sys_evt02_can1	OS event 2 (0x9076A): CAN1 ISR event; calls can_event_task (0e41b6)	high
+func	0de038	sys_evt10_cam_intake	OS event 10 (0x9074A): intake cam ISR event; calls 0bca1c & 0bca66, queues Q2 tasks 0x37 & 0x38	high
+func	0de0a2	sys_evt09_cam_exhaust	OS event 9 (0x9074E): exhaust cam ISR event; calls 0bcb06, queues Q2 task 0x39	high
+func	0de0d8	sys_evt11_knock_win	OS event 11 (0x90746): knock/PWM ISR event; queues Q1 task 0x0C (0c12e2)	high
+func	0de108	sys_evt15_crk_subseg30	OS event 15 (0x90736): 30 CA misfire sub-segment event; queues Q1 task 0x19 (plus 0x07 CCP if dev mode & 0xF1C11==1)	high
+func	0de17a	sys_evt01_odrv_retry	OS event 1 (0x9076E): output-driver retry ISR event; sets 0xFD2C.14, arms 10 ms timer 3 (0xF7D8=1), queues Q2 task 0x46 (0ab73c)	high
+func	0de1b4	sys_evt12_tick_1ms	OS event 12 (0x90742): 1 ms sys_tick_isr event; if !0xFD2C.5, queues Q2 task 0x49 (0ab30c) and sets 0xFD2C.5	high
+func	0de1ec	sys_evt05_crk_cam_err	OS event 5 (0x9075E): crank/cam sync/error event; directly calls 0ab12c	high
+func	0de1f2	sys_evt00_sw_misc	OS event 0 (0x90772): software event; directly calls 0ce566	high
+func	0de1fa	sys_evt06_crk_gap_sync	OS event 6 (0x9075A): crank gap/sync event; directly calls 09ff36 & 0a0d48	high
+func	0de204	sys_evt07_crk_rev_phase	OS event 7 (0x90756): per-rev phase event; queues Q1 tasks 0x1B & 0x1C (plus 0x07 CCP if dev mode & 0xF1C11==2)	high
+func	0de2a6	sys_evt04_ccp_comm	OS event 4 (0x90762): CAN2 CCP RX/TX callback event; queues Q1 task 0x05 (0a49ba)	high
+func	0de2d6	sys_evt08_can2	OS event 8 (0x90752): CAN2 ISR event; queues Q1 task 0x06 (can2_event_task 0e320c)	high
+func	0de306	diag_flash_precond_check	KWP flash-download precondition check: returns 0 only if engine stopped (0xFD30.8), rpm==0 (0xD198), and vss==0 (0xE39E)	high
+func	0de326	diag_ram_dl_addr_check	KWP flash-loader address check: returns 0 only if 32-bit upload address (R13:R12) == 0x00202000 (external RAM loader base)	high
+func	0de340	diag_ram_dl_write	KWP flash-loader RAM writer: copies R15 bytes from [R14] into external RAM 0x202000..0x208000 using ADDRSEL2=0x2003 with IEN masked	high
+func	0de3ac	diag_ram_dl_exec	KWP flash-loader trampoline: verifies stopped + 4-byte magic at 0x202014 vs 0x93BCA + CRC-16 (0de442), calls sys_hw_shutdown (0e9a18), sets DPP0=0x80 and jumps to 0x202018	high
+func	0de442	diag_ram_dl_crc16	bit-by-bit reflected CRC-16 (poly 0xA001, seed 0x202014) over uploaded RAM loader range [0x202004..0x202008] with SRVWDT	high
+func	0de4ec	sys_vec00_reset_stub	2-byte RETI target of vector-mirror slot 0x00 (0x99174); bootloader owns hardware reset and enters application via 0x90200 -> sys_main (0e9882)	high
+func	0de4ee	nvm_flash_prog_call	invokes bootloader flash-program service at far [0x00020E:0x000210] via sys_call_far_r4r5 (0df536) with 0xC04A=0x20 and args in 0xC090..0xC096	high
+func	0de52e	nvm_flash_erase_call	invokes bootloader flash-erase service at far [0x00020A:0x00020C] via sys_call_far_r4r5 (0df536) with 0xC04A=0x20 and args in 0xC090..0xC092	high
+func	0de55a	nvm_flash_blk_write	writes 2 KB learned-values/DTC flash record into dual 8 KB flash banks (0x004000 / 0x006000, 4 slots each) with CRC-16 (0dee80), seq++ (0xF728), and alternate-bank erase	high
+func	0debb4	nvm_flash_blk_restore	boot restore (via 0cd912): scans both 4-slot flash banks via 0df2ba and copies newest valid 2 KB learned-values record into RAM	high
+func	0dee80	lib_crc16_arc_far	table-driven reflected CRC-16/ARC over far buffer (R12=init, R13=off, R14=page, R15=len) using prog_crc16_arc_table at 0x90C9E (DPP1/EXTP 0x24)	high
+func	0deea2	nvm_slot_find_used	returns index (0..R13-1) of first non-blank flash slot (bit 0 clear) in status byte array [R12]	high
+func	0deebe	nvm_flash_blank_check_thunk	2-byte jump thunk into nvm_flash_blank_check (0deec4)	high
+func	0deec4	nvm_flash_blank_check	checks if R14 bytes at far (R13:R12) are all 0xFFFF; returns remaining non-zero byte count (0 = completely blank)	high
+func	0deed6	nvm_slot_find_blank	returns index (0..R13-1) of first blank flash slot (bit 0 set) in status byte array [R12]	high
+func	0deef2	nvm_flash_bank_scan	scans R15 x 2 KB slots in flash bank (R14:R13), checks blankness (0deebe) and CRC-16 (0dee80) at +0x7F6/+0x7FE, tracks newest valid slot & seq 0xF728:2A	high
+func	0df2ba	nvm_flash_find_latest	scans flash bank A (0x004000, 4 slots -> 0xF415) and bank B (0x006000, 4 slots -> 0xF419) via 0deef2, selects newest valid slot pointer into 0xF720:0xF722	high
+func	0df3b6	nvm_flash_bank_blank_scan	scans R15 x 2 KB flash slots starting at (R14:R13) for all-0xFFFF blank status -> bit 0 of byte array [R12]	high
+func	0df434	lib_abs_s16_rt	Tasking C166 runtime abs(s16 R12) -> R4 (exact S75 0dfe46)	high
+func	0df442	lib_memcpy_near	Tasking C166 runtime memcpy(near dst R12, near src R13, u16 n R14) -> dst R4	high
+func	0df466	lib_rand	ANSI C LCG PRNG: v_rand_seed (0xF71C:1E) = seed*1103515245 + 12345; returns (seed >> 16) % 32768	high
+func	0df4b4	lib_srand	seeds PRNG v_rand_seed (0xF71C = R12, 0xF71E = 0)	high
+func	0df4c2	lib_rt_mul_i32_mem	Tasking C166 runtime in-place 32-bit multiply: *(i32*)R4 *= R11:R10 via 0df5ea	high
+func	0df4d6	lib_rt_div_s32_mem	Tasking C166 runtime in-place signed 32-bit divide: *(s32*)R4 /= R11:R10 via 0df60a	high
+func	0df4ea	lib_rt_ashr_s32_mem	Tasking C166 runtime in-place signed 32-bit arithmetic right shift: *(s32*)R4 >>= R10	high
+func	0df52c	lib_rt_wordcopy_near	Tasking C166 runtime struct word-copy: copies R3 words from [R4+] to [R10+]	high
+func	0df536	sys_call_far_r4r5	indirect far-call trampoline: push r5; push r4; rets (jumps to seg R5 : off R4)	high
+func	0df53c	lib_rt_memcpy_far_to_near	Tasking C166 runtime copy R15 bytes from far (page R14 : off R13) to near R12 (temporarily swaps DPP0/DPP2)	high
+func	0df57c	lib_rt_memcpy_huge_to_near	Tasking C166 runtime copy R15 bytes from huge (seg R14 : off R13) across 16 KB page boundaries to near R12	high
+func	0df5d4	lib_rt_near_to_huge_ptr	Tasking C166 runtime converts 16-bit near pointer R4 via DPP table (0xFE00) to huge pointer R5:R4	high
+func	0df5ea	lib_rt_mul_32x32	Tasking C166 runtime 32x32->32-bit multiply: R5:R4 = R5:R4 * R11:R10	high
+func	0df60a	lib_rt_div_s32	Tasking C166 runtime signed 32/32-bit divide: R5:R4 = R5:R4 / R11:R10 (calls 0df68a if |divisor|>=65536)	high
+func	0df670	lib_rt_div_u32	Tasking C166 runtime unsigned 32/32-bit divide: R5:R4 = R5:R4 / R11:R10 (fast path DIVLU when R11==0, else 0df68a)	high
+func	0df68a	lib_rt_div_u32_long	Tasking C166 runtime unsigned 32/32-bit shift-and-correct division helper for R11 != 0	high
+func	0df6e2	lib_rt_mod_s32	Tasking C166 runtime signed 32%32-bit modulo: R5:R4 = R5:R4 % R11:R10	high
+#
+# === Key RAM variables written/central in 0x0D870E..0x0E2FFF (zero overlap with 01/02/03/13) ===
+ram	0c370	v_tq_l1_cnt	u16 counter of L1 soft-limiter (0da866) interventions (cleared by 0da82a)	high
+ram	0d364	v_ac_tq_load	s16 A/C compressor load torque (negative=drag, 1/32 Nm; written by 0d870e, summed in 0d8f92)	high
+ram	0d366	v_ac_tq_timer	u16 A/C torque ramp-in/out 10 ms pass counter (0d870e)	high
+ram	0d368	v_ac_tq_res	s16 A/C switch-on air torque reserve (0d870e -> 0da416 reserve max-select)	high
+ram	0d36a	v_ac_tq_trans	s16 A/C transient add-on torque term in temp mode (0d870e)	high
+ram	0d36c	v_ac_tq_steady	s16 latched steady A/C compressor load torque for ramp-out (0d870e)	high
+ram	0d36e	v_tq_aux_res	s16 idle aux torque reserve (0d8a7a -> 0da416 reserve max-select)	high
+ram	0d370	v_tq_gear_lim	s16 gearbox / over-rev torque limit (0d8b4e -> 0da20e coordinator)	high
+ram	0d372	v_tq_rpm_grad_filt	s16 PT1-filtered RPM gradient (0xE2C1<<7) for inertia compensation in 0d8b4e	high
+ram	0d374	v_tq_rpm_grad_ofs	u16 offset-shifted RPM gradient (0xD372 + 32000, 0d8b4e)	high
+ram	0d376	v_tq_loss	s16 total engine friction + pumping + aux loss torque (negative, 1/32 Nm; 0d8cd2; checked by L2 096c1c)	high
+ram	0d378	v_tq_loss_ect	s16 coolant/oil-temperature friction loss torque (0d8dfa -> 0d8d36)	high
+ram	0d37a	v_tq_loss_start	s16 cold-start friction add-on loss torque (init 0d8cac, decayed in 0d8d36)	high
+ram	0d37c	v_tq_loss_eng	s16 engine-internal loss torque = base PT1 + ECT + start + 0xC2CC (0d8d36 -> 0d8cd2)	high
+ram	0d37e	v_tq_loss_base_lo	u16 low word of 32-bit PT1 state for base friction/pumping loss (0d8d36)	high
+ram	0d380	v_tq_loss_base	s16 high word (output) of PT1 base friction/pumping loss (0d8d36)	high
+ram	0d382	v_tq_loss_raw	s16 unclamped total loss torque = 0xD37C + 0xD390 before floor clamp (0d8cd2)	high
+ram	0d384	v_tq_cyl_cut_eff	u16 active cylinder-cut torque efficiency factor (0x8000=1.0; init 0d8e30, read by 0d93b4)	high
+ram	0d386	v_tq_cyl_cut_act_eff	u16 realized cylinder-cut efficiency from injector mask 0xF54A (0..4 << 13, 0d8f0c)	high
+ram	0d388	v_tq_cyl_cut_req_eff	u16 requested cylinder-cut efficiency (0..0x8000, 0d8e4c)	high
+ram	0d38a	v_tq_runup_floor	s16 pre-run-up start torque floor (0d8f4e -> 0d911e before 0xFD82.1 latch)	high
+ram	0d38e	v_tq_runup_floor_raw	s16 raw lookup of run-up floor map 0x93B46 before fall PT1 (0d8f4e)	high
+ram	0d390	v_tq_loss_aux	s16 summed auxiliary load losses <=0 (A/C + alt + fan/aux, 0d8f92 -> 0d8cd2)	high
+ram	0d392	v_tq_ped_demand	u16 speed-blended driver pedal torque demand (0..32768 = 0..100%; 0d8ff2 -> 0d928e)	high
+ram	0d394	v_tq_ped_blend	u16 standstill(0) to moving(65535) pedal map blend factor (0d8ff2)	high
+ram	0d396	v_tq_ped_rpm_filt	u16 PT1-filtered RPM x256 for moving pedal map lookup (0d8ff2)	high
+ram	0d398	v_tq_max	s16 net maximum torque = 0xD39A + filtered loss 0xD3A0 (0d90a8; checked by L2 096d64)	high
+ram	0d39a	v_tq_max_scaled	s16 scaled indicated max torque = 0xD39C * c_tq_max_fac (0d90a8; cap in 0da416)	high
+ram	0d39c	v_tq_max_ind	s16 raw indicated max torque from 0xFEB4E(rpm, max_charge) (0d90a8)	high
+ram	0d39e	v_tq_loss_max_lo	u16 low word of 32-bit PT1 loss filter for v_tq_max (0d90a8)	high
+ram	0d3a0	v_tq_loss_max	s16 filtered loss torque added to v_tq_max_scaled (0d90a8)	high
+ram	0d3a2	v_tq_min	s16 bottom-of-pedal min/anti-stall net torque floor (0d911e -> 0d928e; checked by L2 096eac)	high
+ram	0d3a4	v_tq_antistall_k	s16 signed anti-stall ratio gain k (/4096, from 0xF81C4 - 0x8000, >=-4096; 0d911e)	high
+ram	0d3a6	v_tq_antistall_net	s16 anti-stall floor term = (0xD35C-0xD3B0)*k/4096 + 0xD35C + idle_I (0d911e)	high
+ram	0d3a8	v_tq_min_cand	s16 max(v_tq_antistall_net, v_tq_min_comb_net) candidate floor (0d911e)	high
+ram	0d3aa	v_tq_min_comb_ind	u16 indicated min combustion torque from 0xFEAEE(rpm,ECT) (0d911e; all 0 stock)	high
+ram	0d3ac	v_tq_min_comb_net	s16 net min combustion torque = v_tq_loss + v_tq_min_comb_ind (0d911e)	high
+ram	0d3ae	v_tq_antistall_loss_lo	u16 low word of 32-bit PT1 loss filter in anti-stall floor (0d911e)	high
+ram	0d3b0	v_tq_antistall_loss	s16 filtered loss torque in anti-stall floor (0d911e, init 0d9114)	high
+ram	0d3b2	v_tq_target_net	s16 undamped net torque target = 0xD3A2 + (0xD398-0xD3A2)*0xD3BA/32768 (0d928e -> 0d94aa)	high
+ram	0d3b4	v_tq_neutral_floor	s16 indicated min torque floor when drivetrain disengaged (!0xFD1C.12), else 0 (0d928e -> 0da20e/0da416)	high
+ram	0d3b6	v_tq_demand_raw	u16 max(v_tq_ped_demand, v_cruise_demand 0xE4A8) before 0x8000 clamp (0d928e)	high
+ram	0d3b8	v_tq_target_ind	s16 undamped indicated torque target = max(0xD3B2 - v_tq_loss, 0) (0d928e)	high
+ram	0d3ba	v_tq_demand_lim	u16 clamped torque demand min(0xD3B6, 0x8000) (0..100%; 0d928e)	high
+ram	0d3bc	v_tq_act_ind	s16 optimal-spark indicated torque from present air charge 0xFEB4E(rpm, 0xD046) (0d93b4)	high
+ram	0d3be	v_tq_act_curr	s16 current realized indicated torque = 0xD3BC * lam_eff * cyl_cut_eff * ign_eff (0d93b4 -> 0da416)	high
+ram	0d3c0	v_tq_act_opt_ign	s16 indicated torque at optimal spark (with lam & cyl-cut eff, 0d93b4 -> 0da416)	high
+ram	0d3c2	v_tq_act_lam	s16 indicated torque with lambda/vol eff only (0d93b4)	high
+ram	0d3c4	v_tq_act_no_cylcut	s16 indicated torque with ign & lam eff, before cyl-cut (0d93b4 -> L1 soft-lim 0da866 & cyl-cut 0d8e4c)	high
+ram	0d3c6	v_tq_act_ign	s16 indicated torque with ign eff only (0d93b4)	high
+ram	0d3c8	v_tq_act_cylcut	s16 indicated torque with cyl-cut eff only (0d93b4)	high
+ram	0d3ca	v_tq_act_ign_cylcut	s16 indicated torque with ign & cyl-cut eff (0d93b4)	high
+ram	0d3cc	v_tq_act_min_ign	s16 indicated torque at min-spark eff 0xCB10 with lam eff (0d93b4 -> 0d8e4c)	high
+ram	0d3ce	v_tq_eff_comb	u16 combined torque efficiency = ign_eff * lam_eff * cyl_cut_eff (0d93b4, init 0d93aa)	high
+ram	0d3d0	v_tq_eff_air	u16 air-path efficiency = ign_base_eff(0xCB12) * lam_eff * cyl_cut_eff (0d93b4 -> 0da416)	high
+ram	0d3d2	v_tq_damped_ind	s16 load-change damped indicated torque = max(0xD3D4 + |v_tq_loss|, 0) (0d94aa -> 0da20e/0da416)	high
+ram	0d3d4	v_tq_damped_net	s16 load-change damped net torque (0d94aa/0d988e)	high
+ram	0d3d6	v_tq_damp_res	s16 damping torque air reserve = min(max(0xD3B2-0xD3D4,0), 0xFE382) while 0xFD82.9 (0d94aa -> 0da416)	high
+ram	0d3d8	v_tq_damp_step	s16 per-10ms torque step computed in 0d988e	high
+ram	0d3da	v_tq_damp_anchor	s16 ramp start anchor net torque for step division (0d94aa/0d988e)	high
+ram	0d3dc	v_tq_damp_dir	s16 load-change damping state/direction: 0=steady, 1=tip-in, 2=tip-out (0d94aa/0d988e)	high
+ram	0d3de	v_tq_damp_zone	s16 load-change damping zone: 1, 2, or 3 (0d94aa/0d988e)	high
+ram	0d3e0	v_tq_coord_ign	s16 coordinated fast/spark-path indicated torque request (0da20e -> 0da416)	high
+ram	0d3e2	v_tq_air_charge_sp	u16 target air-charge setpoint from inverse torque map 0x93B5A(rpm, 0xD3F0) (0da416)	high
+ram	0d3e4	v_tq_spark_req	s16 final fast spark-path torque request sent to spark-efficiency calc (0da416; also read by 0d8e4c)	high
+ram	0d3e6	v_tq_air_ind_clamped	s16 air-path indicated torque after min-ind-tq floor 0xD3F2 (0da416)	high
+ram	0d3e8	v_tq_min_ign_avail	s16 minimum torque achievable by spark retard alone = 0xD3C0 * 0xCB10 (0da416; sets 0xFD82.15)	high
+ram	0d3ea	v_tq_spark_ratio_req	s16 un-intervened spark torque request = 0xD3D2 * 0xD3BE / 0xD3F4 (0da416)	high
+ram	0d3ec	v_tq_air_ind_raw	s16 air-path indicated torque before min floor = (0xD3F6+idle_P)/2 / 0xD3D0 (0da416)	high
+ram	0d3ee	v_tq_spark_lim	s16 min(0xD3E0, 0xD408) coordinated spark-path torque ceiling (0da416)	high
+ram	0d3f0	v_tq_air_ind_pos	u16 max(0xD3E6, 0) indicated torque input to inverse map 0x93B5A (0da416)	high
+ram	0d3f2	v_tq_min_ind_floor	u16 min indicated air-path torque from 0x93B66/72/7E/8A(rpm, ECT) (0da416)	high
+ram	0d3f4	v_tq_air_res_req	s16 indicated torque target including active air reserves (0da416)	high
+ram	0d3f6	v_tq_coord_air	s16 coordinated slow/air-path indicated torque after ESP/AT/L1/MSR/neutral limits (0da416)	high
+ram	0d3f8	v_tq_etc_fault_lim	u16 speed-dependent ETC degraded-mode torque cap (2560/4480 or 32767 when normal; 0da20e)	high
+ram	0d3fa	v_tq_stat_lim_min	s16 min(rev_lim 0xC8BE, gear_lim 0xD370, 0xE4DA, 0xE4DC, 0xD3F8) static torque cap (0da20e -> 0da416)	high
+ram	0d3fc	v_tq_res_max	s16 max of 8 torque reserves (idle, damp, aux, 0xD38C, alt, 0xC8B8, A/C, launch; 0da416)	high
+ram	0d3fe	v_tq_ign_min_arb	s16 min-arbitrated spark-path request before neutral floor (0da20e)	high
+ram	0d400	v_tq_ign_floor_arb	s16 max(0xD3FE, neutral_floor 0xD3B4) (0da20e)	high
+ram	0d402	v_tq_min_req_max	s16 max(TCU_min 0xD45E, MSR_min 0xE4E0) external torque-increase request (0da20e)	high
+ram	0d408	v_tq_act_cat	s16 present-air torque minus optional cat-heating retard 0xD358 (0da416)	high
+ram	0d40a	v_tq_damped_plus_res	s16 v_tq_damped_ind + v_tq_res_max (0da416)	high
+ram	0d40c	v_tq_air_min_spark	s16 minimum air torque to preserve spark-retard authority (0da416)	high
+ram	0d40e	v_tq_air_res_net	s16 net torque with air reserve = 0xD3F4 + v_tq_loss (0da416)	high
+ram	0d410	v_tq_spark_fast_req	s16 fast spark torque request = max(0xD3EE + idle_D 0xCB28 + anti_jerk 0xD312, 0) (0da416)	high
+ram	0d412	v_tq_air_max_arb	s16 min(0xD3F4, ESP_slow 0xD33E, TCU_slow 0xD464) (0da416)	high
+ram	0d414	v_tq_etc_prev	u16 previous-pass torque 0xC8D2 for ETC fault rate-limiter (0da20e)	high
+ram	0d416	v_tq_etc_fault_cap	u16 latched speed-dependent ETC fault torque ceiling 2560/4480 (0da20e, init 0da1fc)	high
+ram	0d418	v_tq_l1_ign_lim	s16 L1 soft-limiter ignition-path torque ceiling (0da866 -> 0da20e)	high
+ram	0d41a	v_tq_l1_air_lim	s16 L1 soft-limiter air-path torque ceiling after rate-limit down (0da866 -> 0da416)	high
+ram	0d41c	v_tq_l1_bound	s16 L1 soft-limiter threshold = (v_mon_perm_tq_hi<<6) + (0xFF74E - 0x8000) (0da866)	high
+ram	0d41e	v_tq_l1_ofs	s16 signed L1 soft-limiter margin offset from 0xFF74E (0da866)	high
+ram	0d420	v_tq_l1_target	s16 L1 soft-limiter target ceiling (0xD41C active, 0xF20E4=32767 inactive; 0da866)	high
+ram	0d422	v_tq_l1_ramped	s16 L1 soft-limiter up-ramped ceiling (+64/40 ms; 0da866)	high
+ram	0d424	v_tq_l1_air_raw	s16 L1 soft-limiter pre-down-ramp air ceiling (0da866)	high
+ram	0d426	v_tq_l1_hold_cnt	u16 L1 soft-limiter release hold counter (reloaded from 0xF1F0A=25 = 1.0 s; 0da866)	high
+ram	0d45e	v_tq_tcu_min_ign	s16 AT/TCU minimum spark-path torque increase request (0da9be -> 0da20e; checked by L2 09414a)	high
+ram	0d460	v_tq_tcu_max_ign	s16 AT/TCU maximum spark-path torque reduction limit (0da9be -> 0da20e)	high
+ram	0d462	v_tq_tcu_min_air	s16 AT/TCU minimum air-path torque increase request (0da9be -> 0da416; checked by L2 09414a)	high
+ram	0d464	v_tq_tcu_max_air	s16 AT/TCU maximum air-path torque reduction limit (0da9be -> 0da416)	high
+ram	0d466	v_tq_can_net_curr	s16 clamped current net torque for CAN TX (0da9be)	high
+ram	0d468	v_tq_can_net_max	s16 clamped max available net torque for CAN TX (0da9be)	high
+ram	0d46e	v_ubatt_filt	u16 PT1-filtered battery voltage x256 (0dabe2, init 0dabd0=0x89D8)	high
+ram	0d470	v_adc_vref1	u16 10-bit sensor 5V reference #1 sample from 0xF91A (0dae54)	high
+ram	0d476	v_vss_raw_16	u16 high-resolution vehicle speed from CC17 pulse period (0dbfc6)	high
+ram	0d47c	v_fuel_tc_corr	s16 total transient (wall-film) fuel compensation correction (0dc790/0dd620)	high
+ram	0d47e	v_fuel_tc_slow	s16 slow wall-film branch state (0dd620)	high
+ram	0d480	v_fuel_tc_fast	s16 fast wall-film branch state (0dd620)	high
+ram	0d482	v_fuel_tc_async	s16 asynchronous tip-in fuel compensation term (0dd5e8)	high
+ram	0d492	v_fuel_tc_delta	s16 deadbanded per-segment fuel/load step (0dcd2e)	high
+ram	0e062	v_gear_mt	u8 calculated manual transmission gear (0=neutral/clutch, 1..5; written by 0dbfc6, read by 0d8b4e/0d94aa/0d988e)	high
+ram	0e063	v_gear_at	u8 automatic transmission gear index (read by 0d94aa/0d988e when 0xFDF4.3)	high
+ram	0e34e	v_ac_tq_state	u8 A/C torque state machine: 0=off, 1=ramp-in, 2=steady, 3=ramp-out (0d870e)	high
+ram	0e34f	v_tq_cyl_cut_cnt	u8 requested number of cylinders to cut (0..4; 0d8e4c, cleared 0d8e42)	high
+ram	0e359	v_tq_ped_rpm_u8	u8 rounded high byte of filtered RPM for moving pedal map (0d8ff2)	high
+ram	0e35a	v_tq_damp_passes	u8 active load-change damping ramp pass count (10 ms ticks; 0d988e)	high
+ram	0e35b	v_tq_coord_src	u8 active torque coordinator source code: 0=driver/floor, 1=L1, 2=static_lim, 3=TCU_min, 4=TCU_max, 5=MSR_min, 6=ESP_max (0da20e)	high
+ram	0e35c	v_tq_l1_presc	u8 40 ms prescaler (reload 3) for L1 soft-limiter 0da866 inside 10 ms 0da20e	high
+ram	0e35d	v_tq_l1_act_prev	u8 previous-pass L1 active bit for rising-edge counter 0xC370 (0da866)	high
+ram	0e35e	v_tq_l1_trip_prev	u8 previous-pass L1 exceed bit for 2-pass debounce (0da866)	high
+ram	0e382	v_ubatt	u8 battery voltage from main-relay ADC (0.1 V/LSB approx, 0dabe2, 0dacec)	high
+ram	0e383	v_kl15_v	u8 ignition KL15 voltage from KL15 ADC (0dabe2)	high
+ram	0e384	v_ubatt_filt_u8	u8 rounded high byte of filtered battery voltage (0dabe2, init 0dabd0=0x89)	high
+ram	0e38e	v_vid_vss_src	u8 VSS source config byte from VID/defaults (0xF22DD: 1=CAN ABS Focus, 0=CC17 pulse Morgan/Caterham; 0db2d6 -> 0dbf20)	high
+ram	0e392	v_vid_magic	u8 copy of VID magic byte 0xF0065 ('*'=0x2A valid; 0db294)	high
+ram	0e39e	v_vss_kmh	u8 vehicle speed in km/h (written by 0dbfc6; read by 0d8ff2 pedal blend, 0d8aba launch res, 0da20e, 0de306/ac)	high
+ram	0e3a0	v_vss_mode	u8 resolved VSS input mode (2=CC17 pulse, 5=CAN ABS, 7=alt; 0dbf20)	high
+ram	0e3a4	v_fuel_tc_state	u8 transient fuel compensation state machine (0..6; 0dc790)	high
+ram	0e4f2	v_vid_vss_rev_fac	u16 tyre rev / VSS pulse factor from VID or 0xF18A6 (25850 Focus, 41750 Morgan, 47300 Caterham; 0db2d6 -> 0dbf20)	high
+ram	0e4f4	v_vid_axle_ratio	u16 axle ratio x100 from VID or 0xF18A4 (406=4.06 Focus/Caterham, 373=3.73 Morgan; 0db2d6)	high
+ram	0e4fa	v_vss_pulse_scale	u16 computed CC17 pulse-to-speed scale constant (0dbf20 -> 0dbfc6)	high
+ram	0f415	v_nvm_bank_a_stat	u8[4] flash NVM bank A (0x004000) 4-slot blank/valid status flags (0df2ba/0deef2)	high
+ram	0f419	v_nvm_bank_b_stat	u8[4] flash NVM bank B (0x006000) 4-slot blank/valid status flags (0df2ba/0deef2)	high
+ram	0f716	v_tq_launch_res	s16 manual standstill/launch torque reserve (0d8aba -> 0da416 reserve max-select)	high
+ram	0f71c	v_rand_seed	u32 ANSI C LCG PRNG state (0df466/0df4b4)	high
+ram	0f720	v_nvm_latest_ptr	u32 far pointer (off, page) to newest valid 2 KB flash NVM slot (0df2ba/0debb4/0de55a)	high
+ram	0f728	v_nvm_latest_seq	u32 sequence number of newest valid flash NVM record (0deef2/0df2ba/0de55a)	high
+ram	0fd80	v_tq_flags_a	bit-word: .12=A/C res latch, .13=A/C temp mode, .14=launch res active, .15=loss floor clamped (0d870e/0d8aba/0d8cd2)	high
+ram	0fd82	v_tq_flags_b	bit-word: .0=loss valid, .1=run-up latch, .2=antistall div2, .3=antistall PT1 init, .4=cruise>ped, .5=40ms div, .6=20ms div, .7=ign-coord en, .8=cal F22C6, .9=damp active, .10=damp fast, .11/.12=damp idle/or edge, .13=ign coord active, .14=min-req dom, .15=spark at min	high
+ram	0fd86	v_sens_pwr_flags	bit-word: .0-.2=Ubatt windows, .3=DTC 0x3E Ubatt fault, .4-.15=VREF1/2 diag flags (0dabe2/0dacec/0dae54)	high
+ram	0fd88	v_vid_o2_flags	bit-word: .2=VID magic valid, .3=VID sum ok, .5=VID config bit, .7=VID DTC, .10-.11=O2 diag flags (0db294/0db2d6/0db590/0db5e6)	high
+ram	0fd8a	v_o2_vss_flags	bit-word: .5-.12=O2 diag inhibit flags, .14=VSS CC17 pulse mode, .15=VSS CAN ABS mode (0dbe86/cc/0dbf0e/20)	high
+ram	0fd8c	v_vss_tc_flags	bit-word: .0=VSS alt mode, .6/.7=CC17 pulse valid/hi-speed, .8=VSS diag en, .11=TC tip-in dir, .12/.13/.14/.15=fuel_tc flags (0dbf20/c6/0dc6fa..0dce70)	high
+ram	0fd8e	v_fuel_tc_flags	bit-word: .2/.3=TC timer enables, .4=post-cut dec, .5=cam TC en, .6=cam dir, .7/.9=TC timer done (0dc67e..0dd248)	high
+#
+# === Map Descriptors (0x93AE6..0x93BA2, DPP1=0x24) ===
+map	93ae6	m_ac_tq_press	desc -> 0xFE5DA (u16, rpm 0xF5314 x A/C press 0xF4C0D; offset 0x8000): A/C load torque (0d870e)	high
+map	93af2	m_ac_tq_temp	desc -> 0xFE57A (u16, rpm 0xF5314 x temp 0xF4EEC; offset 0x8000): A/C load torque temp mode (0d870e)	high
+map	93afe	m_ac_tq_ramp_in	desc -> 0xF8F92 (u8, rpm 0xF5314 x time 0xF54F6): A/C engagement ramp-in factor /128 (0d870e)	high
+map	93b0a	m_ac_tq_ramp_out	desc -> 0xF8F62 (u8, rpm 0xF5314 x time 0xF54E4): A/C disengagement ramp-out factor /128 (0d870e)	high
+map	93b16	m_ac_tq_trans	desc -> 0xFE622 (u16, rpm 0xF5314 x temp 0xF4EEC; offset 0x8000): A/C transient add-on torque (0d870e)	high
+map	93b22	m_tq_aux_res	desc -> 0xFE1E6 (1D u16, x16 0xF4106; offset 0x8000): idle aux reserve torque (0d8a7a)	high
+map	93b2a	m_tq_launch_res	desc -> 0xFE1F6 (1D u16, rpm 0xF4674; offset 0x8000): manual launch torque reserve (0d8aba)	high
+map	93b32	m_tq_gear_limit_mt	desc -> 0xFE786 (6x6 u16, rpm16 0xF547A x gear 0xF4289): MT gear torque cap (g1=4640, >6000 rpm taper; 0d8b4e)	high
+map	93b3e	m_tq_gear_limit_fb	desc -> 0xFE6EA (1D u16, rpm16 0xF547A): fallback gear torque cap when 0xC946.8 set (0d8b4e)	high
+map	93b46	m_tq_runup_floor	desc -> 0xFE706 (8x8 u16, rpm_err 0xF470A x ECT 0xF4A08; offset 0x8000): pre-run-up start torque floor (0d8f4e)	high
+map	93b52	m_tq_start_ect	desc -> 0xFBA52 (1D u16, ECT 0xF4AD8): crank-start ECT torque parameter (0d9398)	high
+map	93b5a	m_tq_inv_air_charge	desc -> 0xFB15E (u16, rpm 0xF5249 x ind_tq 0xF4E00): inverse torque model -> air-charge setpoint 0xD3E2 (0da416; S75 0x922A0)	high
+map	93b66	m_tq_min_ind_mt_diseng	desc -> 0xFEA2E (12x4 u16, rpm 0xF531B x ECT 0xF55BC): min indicated air-path torque MT disengaged (Morgan lowered warm low-rpm; 0da416)	high
+map	93b72	m_tq_min_ind_mt_eng	desc -> 0xFEA8E (12x4 u16, rpm 0xF531B x ECT 0xF55BC): min indicated air-path torque MT engaged (Focus flat 769..904; Morgan lowered 90C to 634..684; 0da416)	high
+map	93b7e	m_tq_min_ind_at_diseng	desc -> 0xFE96E (12x4 u16, rpm 0xF531B x ECT 0xF55BC): min indicated air-path torque AT disengaged (0da416)	high
+map	93b8a	m_tq_min_ind_at_eng	desc -> 0xFE9CE (12x4 u16, rpm 0xF531B x ECT 0xF55BC): min indicated air-path torque AT engaged (0da416)	high
+map	93ba2	m_fuel_tc_min_delta	desc -> 0xFB34A (1D u16, ECT 0xF5610): transient fuel compensation exit threshold (0dc790)	high
+#
+# === Key Calibration Scalars, Axes, and Split-Map Data (0xF0050..0xFEB4E) ===
+cal	f0065	c_vid_magic	u8 in-cal VID block (0xF0050..0xF00CF) active magic byte ('*'=0x2A; 0xFF in factory service dumps; 0db294)	high
+cal	f18a4	c_vid_def_axle_ratio	u16 default axle ratio x100 when VID blank (406=4.06 Focus/Caterham, 373=3.73 Morgan; 0db2d6)	high
+cal	f18a6	c_vid_def_vss_rev_fac	u16 default tyre rev / VSS pulse factor when VID blank (25850 Focus, 41750 Morgan, 47300 Caterham; 0db2d6)	high
+cal	f18e2	c_tq_aux_res_k	u8 PT1 filter gain <<8 for idle aux reserve 0xD36E (0d8a7a)	high
+cal	f18e6	c_tq_loss_max_k	u16 PT1 gain for loss torque inside v_tq_max (16384; 0d90a8)	high
+cal	f18e8	c_tq_antistall_loss_k	u16 PT1 gain for loss torque inside anti-stall floor (6554; 0d911e)	high
+cal	f18ec	c_tq_loss_base_k	u8 PT1 gain <<8 for base friction/pumping loss (0d8d36)	high
+cal	f19b0	c_tq_cylcut_eff_hyst	u16 hysteresis on cylinder-cut count increase (3277 = 10%; 0d8e4c)	high
+cal	f19de	c_tq_ped_blend_dn	u16 pedal blend step/10 ms toward standstill (6554 = 0.10 s full blend; 0d8ff2)	high
+cal	f19e2	c_tq_ped_blend_up	u16 pedal blend step/10 ms toward moving (360 = 1.82 s full blend; 0d8ff2)	high
+cal	f1a43	c_tq_ped_rpm_k	u8 PT1 gain <<8 for moving pedal map RPM input (255 = unfiltered; 0d8ff2)	high
+cal	f1bd0	c_tq_gear_lim_rpm_hi	u16 upper RPM threshold for gear torque limit (7500 rpm; 0d8b4e)	high
+cal	f1c0a	c_tq_gear_lim_rpm_lo	u16 lower RPM threshold for gear torque limit (1500 rpm; 0d8b4e)	high
+cal	f1cba	c_tq_runup_err_hi	s16 upper RPM-error threshold for run-up latch 0xFD82.1 (-150 rpm; 0d911e)	high
+cal	f1cbc	c_tq_runup_err_lo	s16 forced RPM-error threshold for run-up latch 0xFD82.1 (-300 rpm; 0d911e)	high
+cal	f1ccf	c_tq_damp_z2_tipin_grad	s8 RPM gradient threshold for fast tip-in Z2 ramp (-125; 0d988e)	high
+cal	f1cd0	c_tq_damp_z1_idle_grad	s8 RPM gradient threshold for early tip-in Z1 idle abort (-128; 0d94aa)	high
+cal	f1cd1	c_tq_damp_z2_tipout_grad	s8 RPM gradient threshold for fast tip-out Z2 ramp (+125; 0d988e)	high
+cal	f1f0a	c_tq_l1_hold_passes	u16 L1 soft-limiter release hold in 40 ms passes (25 = 1.0 s; 0da866)	high
+cal	f2084	c_tq_launch_res_decay	u16 launch reserve decay step per 10 ms (1; 0d8aba)	high
+cal	f20b2	c_tq_l1_ramp_dn	s16 L1 soft-limiter air-path ramp-down rate per 40 ms (32767 = instant; 0da866)	high
+cal	f20b4	c_tq_l1_ramp_up	s16 L1 soft-limiter recovery ramp-up rate per 40 ms (64; 0da866)	high
+cal	f20bc	c_tq_runup_fall_k	u8 PT1 fall gain <<8 for pre-run-up floor 0xD38A (128; 0d8f4e)	high
+cal	f20c6	c_tq_damp_deadband	u16 load-change damping deadband on |target - damped| (0; 0d94aa)	high
+cal	f20c8	c_tq_damp_tipin_z12	s16 tip-in damping zone 1/2 net torque threshold (1792 = 56 Nm; 0d94aa/0d988e)	high
+cal	f20ca	c_tq_damp_tipin_z23	s16 tip-in damping zone 2/3 net torque threshold (1920 = 60 Nm; 0d94aa/0d988e)	high
+cal	f20ce	c_tq_spark_min_hyst	s16 hysteresis on spark-at-min flag 0xFD82.15 (128 = 4 Nm; 0da416)	high
+cal	f20d4	c_tq_max_fac	u16 max torque headroom factor /32768 (34406 = 1.05x; 0d90a8, 0da9be)	high
+cal	f20d6	c_tq_etc_fault_lim_hi	u16 ETC degraded-mode torque cap above 20 km/h (2560 = 80 Nm; 0da20e)	high
+cal	f20d8	c_tq_etc_fault_lim_lo	u16 ETC degraded-mode torque cap below 15 km/h (4480 = 140 Nm; 0da20e)	high
+cal	f20da	c_tq_etc_fault_vss_hi	u8 speed threshold for high-speed ETC fault cap (20 km/h; 0da20e)	high
+cal	f20db	c_tq_etc_fault_vss_lo	u8 speed threshold for low-speed ETC fault cap (15 km/h; 0da20e)	high
+cal	f20dc	c_tq_etc_fault_rate	u16 max torque increase per 10 ms in ETC degraded mode (192; 0da20e)	high
+cal	f20de	c_tq_etc_normal_lim	u16 normal-mode (no ETC fault) torque cap (32767 = unlimited; 0da20e)	high
+cal	f20e4	c_tq_l1_idle_lim	s16 L1 soft-limiter inactive ceiling (32767 = unlimited; 0da830/42/66)	high
+cal	f20e6	c_tq_test_fixed	s16 fixed torque request when c_tq_test_mode (0xF22CF) != 0 (0; 0da416)	high
+cal	f21d7	c_tq_launch_res_vss_off	u8 launch reserve upper speed disable threshold (11 km/h; 0d8aba)	high
+cal	f21d8	c_tq_launch_res_vss_on	u8 launch reserve lower speed enable threshold (10 km/h; 0d8aba)	high
+cal	f2214	c_tq_ped_vss_hi	u8 speed threshold above which pedal blends toward moving map (5 km/h; 0d8ff2)	high
+cal	f2216	c_tq_ped_vss_lo	u8 speed threshold below which pedal blends toward standstill map (6 km/h; 0d8ff2)	high
+cal	f2225	c_ac_tq_mode	u8 A/C torque model select (0=pressure map 0x93AE6, 1=temp maps 0x93AF2/B16; stock 1; 0d870e)	high
+cal	f223c	c_vid_ignore	u8 bypass VID block check (0=use VID Focus/Morgan, 1=ignore Caterham; 0db294)	high
+cal	f2244	c_tq_cat_retard_en	u8 enable catalyst-heating spark retard subtraction 0xD358 in 0da416 (stock 0)	high
+cal	f225c	c_vid_enable	u8 enable VID-override & DTC 0x41 reporting (1 Focus, 0 Morgan/Caterham; 0db2d6/0db590)	high
+cal	f2274	c_tq_overrun_keep_floor	u8 1=overrun keeps anti-stall floor 0xD3A8, 0=overrun uses v_tq_loss (stock 1; 0d911e)	high
+cal	f22bf	c_tq_aux_res_dis	u8 disable idle aux torque reserve 0d8a7a (stock 1 = disabled)	high
+cal	f22c4	c_tq_ign_force_coord	u8 force coordinated fast spark request 0xD410 (1 Focus/Morgan, 0 Caterham; 0da416)	high
+cal	f22c5	c_tq_ign_veto_coord	u8 veto coordinated fast spark request (0 Focus/Morgan, 1 Caterham; 0da416)	high
+cal	f22c6	c_tq_flag_fd82_8	u8 torque-path enable flag copied to 0xFD82.8 (1 Focus/Morgan, 0 Caterham; 0d9492/9e)	high
+cal	f22c8	c_tq_l1_softlim_dis	u8 disable L1 soft-limiter trigger (0 = ENABLED in stock Focus/Morgan/Caterham!; 0da866)	high
+cal	f22c9	c_tq_l1_ign_lim_dis	u8 disable L1 soft-limiter ignition ceiling 0xD418 (0=active Focus/Morgan, 1=off Caterham; 0da866)	high
+cal	f22cb	c_tq_l1_air_lim_dis	u8 disable L1 soft-limiter air ceiling 0xD41A (0=active Focus/Morgan/Caterham; 0da866)	high
+cal	f22cd	c_tq_damp_bypass	u8 bypass load-change damping (0=active Focus/Morgan, 1=bypassed Caterham cable throttle; 0d94aa)	high
+cal	f22cf	c_tq_test_mode	u8 bypass ETC torque-to-air/spark coordination with fixed 0xF20E6 (0 Focus/Morgan, 1 Caterham cable throttle; 0da416)	high
+cal	f22d9	c_fuel_tc_cam_en	u8 enable Ti-VCT cam-phase transient fuel compensation (0 Focus/Morgan, 255 Caterham; 0dc67e)	high
+cal	f22dd	c_vid_def_vss_src	u8 default VSS source when VID blank (1=CAN ABS Focus, 0=CC17 pulse Morgan/Caterham; 0db2d6)	high
+cal	f4511	ax_tq_ped_standstill_rpm	u8[16] RPM/32 axis for standstill pedal map 0xF9030 (512..6496 rpm; 0d8ff2)	high
+cal	f4577	ax_tq_l1_softlim_rpm	u8[4] RPM/32 axis for L1 soft-limiter offset 0xFF74E ([40,41,94,125] = 1280..4000 rpm; 0da866)	high
+cal	f458c	ax_tq_ped_moving_rpm	u8[16] RPM/32 axis for moving pedal map 0xF9270 (512..6496 rpm; 0d8ff2)	high
+cal	f47e6	ax_tq_antistall_ratio	u16[8] rpm/idle_target ratio axis (/8192) for anti-stall k map 0xF81C4 (0.29..2.00; 0d911e)	high
+cal	f4818	ax_tq_damp_res_rpm	u8[8] RPM/32 axis for damping reserve cap 0xFE382 (704..4992 rpm; 0d94aa)	high
+cal	f4e1a	ax_tq_l1_softlim_perm	u8[4] permitted-torque axis for L1 soft-limiter offset 0xFF74E ([12,13,25,75]; 0da866)	high
+cal	f4fa3	ax_tq_damp_gear_at	u8[8] AT gear axis for load-change damping tables (0d94aa/0d988e)	high
+cal	f4fbe	ax_tq_damp_gear_mt	u8[8] MT gear axis (0..7) for load-change damping tables (0d94aa/0d988e)	high
+cal	f501e	ax_tq_ind_charge	u16[12] air-charge axis for max/actual indicated torque map 0xFEB4E (0d90a8/0d93b4)	high
+cal	f51b4	ax_tq_damp_rpm	u8[8] RPM/32 axis (1216..4992 rpm) for all 16 load-change damping pass tables (0d988e)	high
+cal	f5249	ax_tq_ind_rpm	u8[16] RPM/32 axis for indicated torque map 0xFEB4E and inverse map 0x93B5A (0d90a8/0d93b4/0da416)	high
+cal	f531b	ax_tq_min_rpm	u8[12] RPM/32 axis (512..6496 rpm) for min combustion 0xFEAEE & min ind 0x93B66..8A	high
+cal	f54ce	ax_tq_ped_y	u8[16] shared pedal-position axis for 0xF9030 & 0xF9270 (Focus 0..135=52.9% max; Morgan stretched to 0..244=95.7% max!; 0d8ff2)	high
+cal	f55bc	ax_tq_min_ect	u8[4] ECT axis (0, 39.8, 69.8, 90.0 C) for min combustion 0xFEAEE & min ind 0x93B66..8A	high
+cal	f5ec2	m_tq_damp_tipout_z12_at_data	u16[8] AT tip-out zone 1/2 net torque threshold vs gear (0d94aa/0d988e)	high
+cal	f5ed2	m_tq_damp_tipout_z12_mt_data	s16[8] MT tip-out zone 1/2 net torque threshold vs gear (-416..-368; 0d94aa/0d988e)	high
+cal	f5ee2	m_tq_damp_tipout_z23_at_data	u16[8] AT tip-out zone 2/3 net torque threshold vs gear (0d94aa/0d988e)	high
+cal	f5ef2	m_tq_damp_tipout_z23_mt_data	s16[8] MT tip-out zone 2/3 net torque threshold vs gear (+64..+112; 0d94aa/0d988e)	high
+cal	f81c4	m_tq_antistall_k_data	u16[8] anti-stall ratio factor k (offset 0x8000, /4096) vs 0xF47E6 (+2.69..0..-1.0; 0d911e)	high
+cal	f9030	m_tq_pedal_standstill_data	16x16 u16 standstill pedal torque demand map (0..32768; rpm 0xF4511 x pedal 0xF54CE; identical data BBC/MGN, stretched via 0xF54CE in MGN; 0d8ff2)	high
+cal	f9270	m_tq_pedal_moving_data	16x16 u16 moving pedal torque demand map (0..32768; rpm 0xF458C x pedal 0xF54CE; 301 bytes reshaped in Morgan 8U1LAB!; 0d8ff2)	high
+cal	fcad6	m_tq_damp_to_z1_at_data	8x8 u8 AT tip-out Z1/Z2fast ramp passes (10 ms/pass; 0d988e)	high
+cal	fcb16	m_tq_damp_to_z1_mt_data	8x8 u8 MT tip-out Z1/Z2fast ramp passes (Focus g1 255..67, g2 150..25, g3-5 110..25; Morgan 8U1LAB HALVED every cell 128..13!; 0d988e)	high
+cal	fcb56	m_tq_damp_to_z2_at_data	8x8 u8 AT tip-out Z2 normal ramp passes (0d988e)	high
+cal	fcb96	m_tq_damp_to_z2_mt_data	8x8 u8 MT tip-out Z2 normal ramp passes (Focus g1 190..20, g2 186..12, g3 125..10, g4-5 99..9; Morgan 8U1LAB HALVED every cell 95..5!; 0d988e)	high
+cal	fcbd6	m_tq_damp_to_z3_at_data	8x8 u8 AT tip-out Z3 ramp passes (0d988e)	high
+cal	fcc16	m_tq_damp_to_z3_mt_data	8x8 u8 MT tip-out Z3 ramp passes (3 everywhere, 20 @1216 g1-2; 0d988e)	high
+cal	fcc56	m_tq_damp_to_z1_idle_at_data	8x8 u8 AT tip-out Z1 idle ramp passes (0d988e)	high
+cal	fcc96	m_tq_damp_to_z1_idle_mt_data	8x8 u8 MT tip-out Z1 idle ramp passes (all 0 = instant; 0d988e)	high
+cal	fcf7e	m_tq_damp_ti_z1_at_data	8x8 u8 AT tip-in Z1 normal ramp passes (0d988e)	high
+cal	fcfbe	m_tq_damp_ti_z1_mt_data	8x8 u8 MT tip-in Z1 normal ramp passes (g0 0, g1 33..27, g2-5 27 = 0.27 s; 0d988e)	high
+cal	fcffe	m_tq_damp_ti_z2_at_data	8x8 u8 AT tip-in Z2 normal ramp passes (0d988e)	high
+cal	fd03e	m_tq_damp_ti_z2_mt_data	8x8 u8 MT tip-in Z2 normal ramp passes (all 0 = instant; 0d988e)	high
+cal	fd07e	m_tq_damp_ti_z3_at_data	8x8 u8 AT tip-in Z2fast/Z3 ramp passes (0d988e)	high
+cal	fd0be	m_tq_damp_ti_z3_mt_data	8x8 u8 MT tip-in Z2fast/Z3 ramp passes (all 0 = instant; 0d988e)	high
+cal	fd0fe	m_tq_damp_ti_z1_idle_at_data	8x8 u8 AT tip-in Z1 idle ramp passes (0d988e)	high
+cal	fd13e	m_tq_damp_ti_z1_idle_mt_data	8x8 u8 MT tip-in Z1 idle ramp passes (g0 0, g1 33..27, g2-5 27; 0d988e)	high
+cal	fd17e	m_tq_damp_ti_z1_or_at_data	8x8 u8 AT tip-in Z1 overrun ramp passes (0d988e)	high
+cal	fd1be	m_tq_damp_ti_z1_or_mt_data	8x8 u8 MT tip-in Z1 overrun ramp passes (g0 0, g1 33..27, g2-5 27; 0d988e)	high
+cal	fe382	m_tq_damp_res_cap_data	u16[8] damping torque air reserve cap vs rpm 0xF4818 (flat 480 = 15 Nm; 0d94aa)	high
+cal	fe682	m_tq_loss_floor_data	u16 2D loss torque lower bound (offset 0x8000; rpm16 0xF480A x ECT 0xF4B9A; 0d8cd2)	high
+cal	fe7ce	m_tq_loss_base_data	u16 2D base friction+pumping loss torque (offset 0x8000; rpm16 0xF5192 x 0xD04C 0xF43B0; 0d8d36)	high
+cal	fe8ce	m_tq_loss_ect_data	u16 2D coolant/oil friction loss torque (offset 0x8000; ECT 0xF4A21 x 0xE2D4 0xF4C7D; 0d8dfa)	high
+cal	fe94e	m_tq_loss_start_decay_data	u16 1D cold-start loss decay step/100 ms (offset 0x8000; start_ECT 0xF4B87; 0d8d36)	high
+cal	fe956	m_tq_loss_start_data	u16 1D cold-start initial friction loss add-on (offset 0x8000; start_ECT 0xF4B3A; 0d8cac)	high
+cal	feaee	m_tq_min_comb_data	12x4 u16 min combustion indicated torque (rpm 0xF531B x ECT 0xF55BC; all 0 stock; 0d911e)	high
+cal	feb4e	m_tq_ind_from_charge_data	16x12 u16 indicated torque from air charge (rpm 0xF5249 x charge 0xF501E; shared by 0d90a8 max & 0d93b4 actual; S75 0x7E2DC)	high

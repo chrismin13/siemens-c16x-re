@@ -1,6 +1,9 @@
-// FUN_0e625e @ 0e625e  (174 bytes)
+// ign_test_pulse @ 0e625e  (174 bytes)
 
-void FUN_0e625e(byte param_1)
+/* Single wasted-spark coil test pulse: R12=0 (CC12/P2.12) or 1 (CC13/P2.13), sets dwell 0x5B2 T1
+   ticks (3.89 ms @ 375 kHz) when engine stopped (0xFDD4.10==0) (S75 095d32) */
+
+void ign_test_pulse(byte param_1)
 
 {
   short sVar1;
@@ -8,9 +11,9 @@ void FUN_0e625e(byte param_1)
   undefined2 uVar3;
   short sVar4;
   
-  uVar2 = DAT_00fdd4;
+  uVar2 = v_crk_sync_flags;
   if ((uVar2 & 0x400) == 0) {
-    *(undefined1 *)(uint3)((short)&DAT_00f53a + (ushort)param_1) = 0x12;
+    (&v_ign_coil14_state)[param_1] = 0x12;
     if (param_1 == 0) {
       __atomic(1);
       uVar2 = CC12IC;

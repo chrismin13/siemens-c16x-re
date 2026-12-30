@@ -1,16 +1,18 @@
-// FUN_0e3ae2 @ 0e3ae2  (26 bytes)
+// can2_msgstate_clear @ 0e3ae2  (26 bytes)
 
-void FUN_0e3ae2(void)
+/* Clears CAN2 5 message states 0xE3FB[5] and v_can2_drv_state 0xE54A=0 (S75 09bf4e) */
+
+void can2_msgstate_clear(void)
 
 {
   byte bVar1;
   
   bVar1 = 0;
   do {
-    *(undefined1 *)(uint3)((short)&DAT_00e3fb + (ushort)bVar1) = 0;
+    (&DAT_00e3fb)[bVar1] = 0;
     bVar1 = bVar1 + 1;
   } while (bVar1 < 5);
-  DAT_00e54a = 0;
+  v_can2_drv_state = 0;
   return;
 }
 

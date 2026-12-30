@@ -1,9 +1,11 @@
-// FUN_0d0442 @ 0d0442  (6 bytes)
+// sens_pedal_diag_boot_init @ 0d0442  (6 bytes)
 
-void FUN_0d0442(void)
+/* Boot init (0dd90c): wrapper calling sens_pedal_diag_reset (0d09b6) */
+
+void sens_pedal_diag_boot_init(void)
 
 {
-  FUN_0d09b6();
+  sens_pedal_diag_reset();
   return;
 }
 

@@ -1,6 +1,8 @@
-// FUN_0985b8 @ 0985b8  (42 bytes)
+// lib_pt1_hl32 @ 0985b8  (42 bytes)
 
-int FUN_0985b8(ushort param_1,short param_2,short param_3,ushort param_4)
+/* PT1 with 32-bit state (R13:R12, hi=s16 value, lo=frac), x=R14, k=R15; x==hi -> lo=0x8000 */
+
+int lib_pt1_hl32(ushort param_1,short param_2,short param_3,ushort param_4)
 
 {
   ushort uVar1;

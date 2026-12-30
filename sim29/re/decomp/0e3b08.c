@@ -1,19 +1,22 @@
-// FUN_0e3b08 @ 0e3b08  (32 bytes)
+// can2_nm_init @ 0e3b08  (32 bytes)
 
-void FUN_0e3b08(void)
+/* CAN2 network manager init: clears states 0xE6D0/0xE6D2/0xE6D4, 0xFDAA.0, error counters
+   0xE401..0xE403, calls can2_buf_reset_entry 0e3ec8 (S75 09bf70) */
+
+void can2_nm_init(void)
 
 {
   ushort uVar1;
   
   DAT_00e6d0 = 0;
   DAT_00e6d2 = 0;
-  DAT_00e6d4 = 0;
+  v_can2_nm_state = 0;
   uVar1 = DAT_00fdaa;
   DAT_00fdaa = uVar1 & 0xfffe;
   DAT_00e403 = 0;
   DAT_00e402 = 0;
   DAT_00e401 = 0;
-  FUN_0e3ec8();
+  can2_buf_reset_entry();
   return;
 }
 

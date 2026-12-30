@@ -1,6 +1,10 @@
-// FUN_0c9890 @ 0c9890  (496 bytes)
+// air_port_temp_model @ 0c9890  (496 bytes)
 
-void FUN_0c9890(void)
+/* 200 ms (0c7d44, 496B): models throttle-body (0xE26B) and cylinder-port (0xE26A) air temperatures
+   from IAT (0xE311), ECT (0xE30E), and VVT/exhaust heat (0xFDA42) via 4x 8x8 weight maps
+   (0xF85C8..0xF8688) and PT1 filters (0xF0F2C/0xF0F34) */
+
+void air_port_temp_model(void)
 
 {
   undefined2 uVar1;
@@ -13,43 +17,43 @@ void FUN_0c9890(void)
   ushort uVar8;
   short sVar9;
   
-  uVar6 = DAT_00e30e;
-  uVar2 = DAT_00e311;
-  bVar3 = FUN_099064(uVar6,uVar2);
+  uVar6 = v_ect;
+  uVar2 = v_iat;
+  bVar3 = lib_sub_sat_u8(uVar6,uVar2);
   if (0x7f < bVar3) {
     bVar3 = 0x7f;
   }
-  uVar6 = DAT_00e311;
-  bVar4 = FUN_099064(uVar6,0x40);
+  uVar6 = v_iat;
+  bVar4 = lib_sub_sat_u8(uVar6,0x40);
   if (0x7f < bVar4) {
     bVar4 = 0x7f;
   }
-  if (DAT_0022a5 == '\0') {
+  if ((char)PTR_DAT_0f22a5 == '\0') {
     DAT_00e26e = bVar4;
   }
   else {
     DAT_00e26e = bVar3;
   }
-  if (DAT_0022a4 == '\0') {
+  if (DAT_0f22a4 == '\0') {
     DAT_00e26f = bVar4;
   }
   else {
     DAT_00e26f = bVar3;
   }
   uVar6 = DAT_00cc90;
-  FUN_0973ea(0xf32,0x3d,uVar6);
+  lib_axis_set_a_u8(0xf32,0x3d,uVar6);
   sVar9 = DAT_00cb74;
-  FUN_097440(0xe84,0x3d,sVar9 + 0x136);
-  cVar5 = FUN_097624((short)&DAT_001a42,0x3f);
+  lib_axis_set_b_u16(0xe84,0x3d,sVar9 + 0x136);
+  cVar5 = lib_split2d_u8((short)&DAT_0f1a42,0x3f);
   DAT_00e270 = cVar5 + -0x80;
-  uVar1 = DAT_00d058;
-  FUN_09749e(0xac0,0x3c,uVar1);
-  uVar6 = DAT_00e2c0;
-  FUN_09738c(0x129f,0x3d,uVar6);
-  uVar7 = FUN_097624(0x648,0x3e);
+  uVar1 = v_air_pratio;
+  lib_axis_set_a_u16(0xac0,0x3c,uVar1);
+  uVar6 = v_rpm_u8;
+  lib_axis_set_b_u8(0x129f,0x3d,uVar6);
+  uVar7 = lib_split2d_u8(0x648,0x3e);
   bVar3 = DAT_00e26e;
-  bVar4 = DAT_00e311;
-  uVar8 = FUN_097624(0x688,0x3e);
+  bVar4 = v_iat;
+  uVar8 = lib_split2d_u8(0x688,0x3e);
   cVar5 = DAT_00e270;
   sVar9 = ((short)(((uVar7 & 0xff) - 0x80) * (ushort)bVar3) >> 6) + (ushort)bVar4 +
           ((short)(((uVar8 & 0xff) - 0x80) * (short)cVar5) >> 6);
@@ -64,10 +68,10 @@ void FUN_0c9890(void)
   else {
     DAT_00e26d = 0xfe;
   }
-  uVar7 = FUN_097624(0x5c8,0x3e);
+  uVar7 = lib_split2d_u8(0x5c8,0x3e);
   bVar3 = DAT_00e26f;
-  bVar4 = DAT_00e311;
-  uVar8 = FUN_097624(0x608,0x3e);
+  bVar4 = v_iat;
+  uVar8 = lib_split2d_u8(0x608,0x3e);
   cVar5 = DAT_00e270;
   sVar9 = ((short)(((uVar7 & 0xff) - 0x80) * (ushort)bVar3) >> 6) + (ushort)bVar4 +
           ((short)(((uVar8 & 0xff) - 0x80) * (short)cVar5) >> 6);
@@ -84,7 +88,7 @@ void FUN_0c9890(void)
   }
   cVar5 = DAT_00e271;
   if (cVar5 == '\0') {
-    DAT_00e271 = DAT_001e49;
+    DAT_00e271 = DAT_0f1e49;
   }
   else {
     cVar5 = DAT_00e271;
@@ -92,18 +96,18 @@ void FUN_0c9890(void)
   }
   cVar5 = DAT_00e271;
   if (cVar5 == '\0') {
-    uVar6 = DAT_00e2c0;
-    FUN_0973ea(0x129f,0x3d,uVar6);
-    sVar9 = FUN_0975ec(0xf34,0x3c);
-    uVar6 = DAT_00e26b;
+    uVar6 = v_rpm_u8;
+    lib_axis_set_a_u8(0x129f,0x3d,uVar6);
+    sVar9 = lib_split1d_u8(0xf34,0x3c);
+    uVar6 = v_air_port_temp_thr;
     uVar2 = DAT_00e26d;
-    uVar6 = FUN_098580(uVar6,uVar2,sVar9 << 8);
-    DAT_00e26b = uVar6;
-    sVar9 = FUN_0975ec(0xf2c,0x3c);
-    uVar6 = DAT_00e26a;
+    uVar6 = lib_lerp_u16(uVar6,uVar2,sVar9 << 8);
+    v_air_port_temp_thr = uVar6;
+    sVar9 = lib_split1d_u8(0xf2c,0x3c);
+    uVar6 = v_air_port_temp_cyl;
     uVar2 = DAT_00e26c;
-    uVar6 = FUN_098580(uVar6,uVar2,sVar9 << 8);
-    DAT_00e26a = uVar6;
+    uVar6 = lib_lerp_u16(uVar6,uVar2,sVar9 << 8);
+    v_air_port_temp_cyl = uVar6;
   }
   return;
 }

@@ -1,6 +1,8 @@
-// FUN_0b4b5e @ 0b4b5e  (38 bytes)
+// imm_can_tx_build_c6 @ 0b4b5e  (38 bytes)
 
-void FUN_0b4b5e(void)
+/* Build 8-byte PATS CAN TX frame in 0xF3DF..E6 with opcode 0xC6 (init/ready query) */
+
+void imm_can_tx_build_c6(void)
 
 {
   DAT_00f3df = 0xc6;

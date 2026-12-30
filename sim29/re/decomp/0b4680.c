@@ -1,17 +1,20 @@
-// FUN_0b4680 @ 0b4680  (36 bytes)
+// imm_auth_fail_zero @ 0b4680  (36 bytes)
 
-void FUN_0b4680(void)
+/* PATS auth fail on 0x00 status: set 0xE7A9=0, set fault bit 0xD7C8.0 & 0xFDEC.11, 0xD7FC=0, enter
+   fail state 0b5b86 */
+
+void imm_auth_fail_zero(void)
 
 {
   ushort uVar1;
   
-  FUN_09aab2((short)&DAT_00e7a9,(short)&UNK_00e7aa,(short)&UNK_00e7ab,0);
-  uVar1 = DAT_00d7c8;
-  DAT_00d7c8 = uVar1 | 1;
-  uVar1 = DAT_00fdec;
-  DAT_00fdec = uVar1 | 0x800;
-  DAT_00d7fc = 0;
-  FUN_0b5b86();
+  sys_triple8_write(0xe7a9,0xe7aa,0xe7ab,0);
+  uVar1 = v_imm_fault_mask;
+  v_imm_fault_mask = uVar1 | 1;
+  uVar1 = v_imm_ctrl_flags;
+  v_imm_ctrl_flags = uVar1 | 0x800;
+  v_imm_status_code = 0;
+  imm_state_fail_enter();
   return;
 }
 

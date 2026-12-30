@@ -1,16 +1,19 @@
-// FUN_0b036a @ 0b036a  (34 bytes)
+// obd_dc_end_group @ 0b036a  (34 bytes)
 
-void FUN_0b036a(void)
+/* Called by 0afc48 on driving-cycle end: runs simcond end (0b188e), 0b0000 (heal/age), 0b0c10
+   (MIL), warmup clear (0b214c), 0addac, 0b0c08 & readiness hook (0b17b4) */
+
+void obd_dc_end_group(void)
 
 {
-  FUN_0b188e();
-  FUN_0b159c();
-  FUN_0b0000();
-  FUN_0b0c10();
-  FUN_0b214c();
-  FUN_0addac();
-  FUN_0b0c08();
-  FUN_0b17b4();
+  obd_simcond_sync_all();
+  obd_hook_stub_0b159c();
+  obd_dc_end_heal_slots();
+  obd_mil_sm_eval();
+  obd_drive_cycle_end();
+  obd_fault_dc_reset_all();
+  obd_mil_dc_end_clr();
+  obd_dtc_hook_thunk();
   return;
 }
 

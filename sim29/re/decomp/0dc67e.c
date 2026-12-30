@@ -1,17 +1,20 @@
-// FUN_0dc67e @ 0dc67e  (28 bytes)
+// fuel_tc_init_boot @ 0dc67e  (28 bytes)
 
-void FUN_0dc67e(void)
+/* boot init (0dd90c): resets transient fuel state 0xE3A4=0, enables cam-phase TC 0xFD8E.5 if
+   c_fuel_tc_cam_en (0xF22D9)!=0, calls 0dccaa & 0dccf2 */
+
+void fuel_tc_init_boot(void)
 
 {
   ushort uVar1;
   
-  DAT_00e3a4 = 0;
-  if (DAT_0f22d9 != '\0') {
-    uVar1 = DAT_00fd8e;
-    DAT_00fd8e = uVar1 | 0x20;
+  v_fuel_tc_state = 0;
+  if (c_fuel_tc_cam_en != '\0') {
+    uVar1 = v_fuel_tc_flags;
+    v_fuel_tc_flags = uVar1 | 0x20;
   }
-  FUN_0dccaa();
-  FUN_0dccf2();
+  fuel_tc_state_zero();
+  fuel_tc_timers_reset();
   return;
 }
 

@@ -1,6 +1,8 @@
-// FUN_0b5b2c @ 0b5b2c  (16 bytes)
+// imm_tx_timer_arm @ 0b5b2c  (16 bytes)
 
-void FUN_0b5b2c(void)
+/* Arm PATS CAN TX scheduler (0xD7F6.2, 0xD7F5=2, 0xFDEC.10) */
+
+void imm_tx_timer_arm(void)
 
 {
   byte bVar1;
@@ -9,8 +11,8 @@ void FUN_0b5b2c(void)
   bVar1 = DAT_00d7f6;
   DAT_00d7f6 = bVar1 | 4;
   DAT_00d7f5 = 2;
-  uVar2 = DAT_00fdec;
-  DAT_00fdec = uVar2 | 0x400;
+  uVar2 = v_imm_ctrl_flags;
+  v_imm_ctrl_flags = uVar2 | 0x400;
   return;
 }
 

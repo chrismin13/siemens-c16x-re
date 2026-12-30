@@ -1,21 +1,22 @@
-// FUN_0c6462 @ 0c6462  (100 bytes)
+// lam_o2_dn_crank_init @ 0c6462  (100 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Crank init (0c4aea): seeds downstream O2 ADC envelopes (0xCEE6..0xCEEE), clears 6-sample slope
+   ring 0xCEFA[0..5], arms 100 ms timer 8 (0xF816=1) */
 
-void FUN_0c6462(void)
+void lam_o2_dn_crank_init(void)
 
 {
   ushort uVar1;
   byte bVar2;
   
-  uVar1 = DAT_00fdb0;
-  DAT_00fdb0 = uVar1 & 0xfffe;
+  uVar1 = v_lam_o2_flags;
+  v_lam_o2_flags = uVar1 & 0xfffe;
   DAT_00cede = 0;
-  DAT_00ceea = _DAT_0021a2 << 6;
-  DAT_00ceec = _DAT_0021a4 << 6;
-  DAT_00cee6 = _DAT_0021a2;
-  DAT_00cee8 = _DAT_0021a4;
-  DAT_00ceee = _DAT_0021ae;
+  DAT_00ceea = DAT_0f21a2 << 6;
+  DAT_00ceec = DAT_0f21a4 << 6;
+  DAT_00cee6 = DAT_0f21a2;
+  DAT_00cee8 = DAT_0f21a4;
+  DAT_00ceee = DAT_0f21ae;
   DAT_00cf08 = 0;
   DAT_00cf06 = 0;
   DAT_00cef4 = 0;
@@ -23,7 +24,7 @@ void FUN_0c6462(void)
   DAT_00cef0 = 0;
   bVar2 = 0;
   do {
-    *(undefined2 *)(uint3)((short)&DAT_00cefa + (ushort)bVar2 * 2) = 0;
+    (&DAT_00cefa)[bVar2] = 0;
     bVar2 = bVar2 + 1;
   } while (bVar2 < 6);
   DAT_00f816 = 1;

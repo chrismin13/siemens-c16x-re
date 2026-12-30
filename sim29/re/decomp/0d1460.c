@@ -1,6 +1,10 @@
-// FUN_0d1460 @ 0d1460  (72 bytes)
+// sys_powerdown_hooks @ 0d1460  (72 bytes)
 
-void FUN_0d1460(void)
+/* ECU power-down shutdown dispatcher called from task 0x18 (0d1318) before main relay off; invokes
+   11 subsystem save/shutdown hooks (0a7a56/099b1c gated on dev flag 0xFD96.9, 09b040 on 0xFDFE.0)
+    */
+
+void sys_powerdown_hooks(void)
 
 {
   undefined2 uVar1;
@@ -8,23 +12,23 @@ void FUN_0d1460(void)
   
   uVar1 = DAT_00fd96;
   if (((byte)((ushort)uVar1 >> 8) & 2) == 2) {
-    FUN_0a7a56();
+    cool_fan_nvm_powerdown();
   }
-  FUN_0c8378();
-  FUN_0a6a9c();
-  FUN_0a4e68();
-  FUN_0b0398();
-  FUN_0a09de();
-  uVar2 = DAT_00fdfe;
+  air_adapt_powerdown_save();
+  can_nm_powerdown();
+  can_app_powerdown();
+  obd_powerdown_hook();
+  io_main_rly_powerdown();
+  uVar2 = v_imm_sec_flags;
   if ((uVar2 & 1) != 0) {
-    FUN_09b040();
+    sys_adapt_reset_trigger();
   }
-  FUN_0cdac4(0);
-  FUN_0a21be();
-  FUN_09ad56();
+  nvm_powerdown_save_mgr(0);
+  kwp_sec_lockout_powerdown();
+  sys_warm_ram_clear();
   uVar1 = DAT_00fd96;
   if (((byte)((ushort)uVar1 >> 8) & 2) == 2) {
-    FUN_099b1c();
+    nvm_cal_vid_flush();
   }
   return;
 }

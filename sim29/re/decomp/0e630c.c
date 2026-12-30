@@ -1,6 +1,9 @@
-// FUN_0e630c @ 0e630c  (52 bytes)
+// ign_force_off @ 0e630c  (52 bytes)
 
-void FUN_0e630c(char param_1)
+/* Force wasted-spark coil R12 (0=CC12/P2.12, 1=CC13/P2.13) off: disables CCxIC, CCM3 mode 0, drives
+   pin low (S75 095e76) */
+
+void ign_force_off(char param_1)
 
 {
   ushort uVar1;

@@ -1,6 +1,9 @@
-// FUN_0a4be2 @ 0a4be2  (134 bytes)
+// ccp_addr_perm_check @ 0a4be2  (134 bytes)
 
-undefined2 FUN_0a4be2(ushort param_1,ushort param_2,ushort param_3,short param_4)
+/* Validates 24-bit CCP address range (R13:R12, len R14, write=R15) against ROM tables 0x91A24 (7
+   read) / 0x919FC (4 write); returns perm byte (0xBC denied) and sets 0xFD20.13 */
+
+undefined2 ccp_addr_perm_check(ushort param_1,ushort param_2,ushort param_3,short param_4)
 
 {
   ushort uVar1;
@@ -19,7 +22,7 @@ undefined2 FUN_0a4be2(ushort param_1,ushort param_2,ushort param_3,short param_4
   }
   else {
     sVar7 = 4;
-    uVar8 = (ushort)&DAT_0059fc;
+    uVar8 = 0x59fc;
   }
   uVar6 = 0xbc;
   do {
@@ -28,20 +31,20 @@ undefined2 FUN_0a4be2(ushort param_1,ushort param_2,ushort param_3,short param_4
 LAB_0a4c5e:
       return CONCAT11(uVar5,uVar6);
     }
-    in_r4 = *(ushort *)(uint3)uVar8;
-    if (*(ushort *)(uint3)(uVar8 + 2) <= param_2 &&
-        (param_2 != *(ushort *)(uint3)(uVar8 + 2) || in_r4 <= param_1)) {
-      in_r4 = *(ushort *)(uint3)(uVar8 + 4);
-      uVar1 = *(ushort *)(uint3)(uVar8 + 6);
+    in_r4 = *(ushort *)((uint3)(uVar8 & 0x3fff) + 0xf0000);
+    uVar1 = *(ushort *)((uint3)(uVar8 + 2 & 0x3fff) + 0xf0000);
+    if (uVar1 <= param_2 && (param_2 != uVar1 || in_r4 <= param_1)) {
+      in_r4 = *(ushort *)((uint3)(uVar8 + 4 & 0x3fff) + 0xf0000);
+      uVar1 = *(ushort *)((uint3)(uVar8 + 6 & 0x3fff) + 0xf0000);
       if (param_2 - uVar1 == (ushort)(param_1 < in_r4) && param_1 == in_r4 ||
           (param_2 < uVar1 || param_2 == uVar1 && param_1 < in_r4)) {
-        in_r4 = *(ushort *)(uint3)(uVar8 + 4);
-        uVar1 = *(ushort *)(uint3)(uVar8 + 6);
+        in_r4 = *(ushort *)((uint3)(uVar8 + 4 & 0x3fff) + 0xf0000);
+        uVar1 = *(ushort *)((uint3)(uVar8 + 6 & 0x3fff) + 0xf0000);
         uVar2 = (param_1 + param_3) - 1;
         uVar3 = (param_2 + CARRY2(param_1,param_3)) - (ushort)(param_1 + param_3 == 0);
         if (uVar3 - uVar1 == (ushort)(uVar2 < in_r4) && uVar2 == in_r4 ||
             (uVar3 < uVar1 || uVar3 == uVar1 && uVar2 < in_r4)) {
-          uVar6 = *(undefined1 *)(uint3)(uVar8 + 8);
+          uVar6 = *(undefined1 *)((uint3)(uVar8 + 8 & 0x3fff) + 0xf0000);
           uVar5 = (undefined1)(in_r4 >> 8);
           uVar4 = PSW;
           uVar8 = PSW;

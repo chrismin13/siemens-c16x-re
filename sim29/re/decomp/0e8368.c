@@ -1,6 +1,9 @@
-// FUN_0e8368 @ 0e8368  (52 bytes)
+// io_kl15_adc_check @ 0e8368  (52 bytes)
 
-bool FUN_0e8368(void)
+/* Takes 8 single ADC conversions (busy-wait ADCON.8), averages >>3, returns 1 if mean < 0xB1 (KL15
+   low) else 0 */
+
+bool io_kl15_adc_check(void)
 
 {
   ushort uVar1;

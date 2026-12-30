@@ -1,20 +1,31 @@
-// FUN_0addac @ 0addac  (64 bytes)
+// obd_fault_dc_reset_all @ 0addac  (64 bytes)
 
-void FUN_0addac(void)
+/* Driving-cycle end reset (called by 0b036a): clears test-done/latched/healed bits (5,9,10) &
+   test_cnt (+2) across all 127 fault status records 0x92316[0..126] */
+
+void obd_fault_dc_reset_all(void)
 
 {
   ushort uVar1;
   ushort uVar2;
+  ushort uVar3;
   
-  uVar2 = 0;
+  uVar3 = 0;
   do {
-    uVar1 = uVar2 * 10 + 0x631c;
-    *(ushort *)(uint3)*(ushort *)(uint3)uVar1 = *(ushort *)(uint3)*(ushort *)(uint3)uVar1 & 0xffdf;
-    *(ushort *)(uint3)*(ushort *)(uint3)uVar1 = *(ushort *)(uint3)*(ushort *)(uint3)uVar1 & 0xfbff;
-    *(ushort *)(uint3)*(ushort *)(uint3)uVar1 = *(ushort *)(uint3)*(ushort *)(uint3)uVar1 & 0xfdff;
-    *(undefined1 *)(uint3)(*(short *)(uint3)uVar1 + 2) = 0;
-    uVar2 = uVar2 + 1;
-  } while (uVar2 < 0x7f);
+    uVar2 = uVar3 * 10 + 0x631c;
+    uVar1 = *(ushort *)((uint3)(uVar2 & 0x3fff) + 0xf0000);
+    *(ushort *)((uint3)(uVar1 & 0x3fff) + 0xf0000) =
+         *(ushort *)((uint3)(uVar1 & 0x3fff) + 0xf0000) & 0xffdf;
+    uVar1 = *(ushort *)((uint3)(uVar2 & 0x3fff) + 0xf0000);
+    *(ushort *)((uint3)(uVar1 & 0x3fff) + 0xf0000) =
+         *(ushort *)((uint3)(uVar1 & 0x3fff) + 0xf0000) & 0xfbff;
+    uVar1 = *(ushort *)((uint3)(uVar2 & 0x3fff) + 0xf0000);
+    *(ushort *)((uint3)(uVar1 & 0x3fff) + 0xf0000) =
+         *(ushort *)((uint3)(uVar1 & 0x3fff) + 0xf0000) & 0xfdff;
+    *(undefined1 *)((uint3)(*(short *)((uint3)(uVar2 & 0x3fff) + 0xf0000) + 2U & 0x3fff) + 0xf0000)
+         = 0;
+    uVar3 = uVar3 + 1;
+  } while (uVar3 < 0x7f);
   return;
 }
 

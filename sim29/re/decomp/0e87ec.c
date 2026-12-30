@@ -1,6 +1,9 @@
-// FUN_0e87ec @ 0e87ec  (164 bytes)
+// sys_time32_elapsed_us @ 0e87ec  (164 bytes)
 
-undefined4 FUN_0e87ec(ushort param_1)
+/* Elapsed microseconds since stored 32-bit T1 timestamp at [R12]: reads current timestamp via
+   0e8890, scales delta by 0x2AAA/4096 (2.6665 us/tick), saturates to 0xFFFFFFFF (S75 0965ac) */
+
+undefined4 sys_time32_elapsed_us(ushort param_1)
 
 {
   ushort uVar1;
@@ -10,12 +13,13 @@ undefined4 FUN_0e87ec(ushort param_1)
   short sVar5;
   short sVar6;
   
-  uVar1 = *(ushort *)(uint3)param_1;
-  sVar5 = *(short *)(uint3)(param_1 + 2);
-  FUN_0e8890(param_1);
-  uVar3 = (uint)(*(ushort *)(uint3)param_1 - uVar1) * 0x2aaa;
-  uVar4 = (uint)((*(short *)(uint3)(param_1 + 2) - sVar5) -
-                (ushort)(*(ushort *)(uint3)param_1 < uVar1)) * 0x2aaa + (uVar3 >> 0x10);
+  uVar1 = *(ushort *)((uint3)(param_1 & 0x3fff) + 0xf0000);
+  sVar5 = *(short *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000);
+  sys_time32_read(param_1);
+  uVar2 = *(ushort *)((uint3)(param_1 & 0x3fff) + 0xf0000);
+  uVar3 = (uint)(uVar2 - uVar1) * 0x2aaa;
+  uVar4 = (uint)((*(short *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000) - sVar5) -
+                (ushort)(uVar2 < uVar1)) * 0x2aaa + (uVar3 >> 0x10);
   uVar1 = (ushort)uVar4;
   if (uVar4 < 0x40000000) {
     uVar2 = (ushort)uVar3 >> 0xe;

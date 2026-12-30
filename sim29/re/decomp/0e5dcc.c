@@ -1,49 +1,50 @@
-// FUN_0e5dcc @ 0e5dcc  (240 bytes)
+// crk_capture_init @ 0e5dcc  (240 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Crank/cam capture HW init: clears sync/tooth flags 0xFDD4/0xFDA6/0xFDA8, triggers TRAP #0x60
+   (0x000180) to reset angle ISR, configures T0/T6/T7/CC15/cam capture (S75 0942c8) */
 
-void FUN_0e5dcc(void)
+void crk_capture_init(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fdd4;
-  DAT_00fdd4 = uVar1 & 0xffdf;
-  uVar1 = DAT_00fdd4;
-  DAT_00fdd4 = uVar1 & 0xffbf;
-  uVar1 = DAT_00fdd4;
-  DAT_00fdd4 = uVar1 & 0xfbff;
-  uVar1 = DAT_00fdd4;
-  DAT_00fdd4 = uVar1 & 0xff7f;
-  uVar1 = DAT_00fdd4;
-  DAT_00fdd4 = uVar1 & 0xfeff;
-  uVar1 = DAT_00fdd4;
-  DAT_00fdd4 = uVar1 & 0xfdff;
-  uVar1 = DAT_00fda6;
-  DAT_00fda6 = uVar1 & 0x7fff;
+  uVar1 = v_crk_sync_flags;
+  v_crk_sync_flags = uVar1 & 0xffdf;
+  uVar1 = v_crk_sync_flags;
+  v_crk_sync_flags = uVar1 & 0xffbf;
+  uVar1 = v_crk_sync_flags;
+  v_crk_sync_flags = uVar1 & 0xfbff;
+  uVar1 = v_crk_sync_flags;
+  v_crk_sync_flags = uVar1 & 0xff7f;
+  uVar1 = v_crk_sync_flags;
+  v_crk_sync_flags = uVar1 & 0xfeff;
+  uVar1 = v_crk_sync_flags;
+  v_crk_sync_flags = uVar1 & 0xfdff;
+  uVar1 = v_cam_crk_flags;
+  v_cam_crk_flags = uVar1 & 0x7fff;
   DAT_00f56b = 0;
-  uVar1 = DAT_00fda6;
-  DAT_00fda6 = uVar1 & 0xf7ff;
-  uVar1 = DAT_00fda6;
-  DAT_00fda6 = uVar1 & 0xfdff;
+  uVar1 = v_cam_crk_flags;
+  v_cam_crk_flags = uVar1 & 0xf7ff;
+  uVar1 = v_cam_crk_flags;
+  v_cam_crk_flags = uVar1 & 0xfdff;
   uVar1 = DAT_00fda8;
   DAT_00fda8 = uVar1 & 0xfffb;
   DAT_00f56f = 0;
   DAT_00f572 = 0;
   uVar1 = DAT_00fda8;
   DAT_00fda8 = uVar1 & 0xfffe;
-  func_0x000180();
-  uVar1 = DAT_00fdd4;
-  DAT_00fdd4 = uVar1 & 0xfffe;
-  uVar1 = DAT_00fdd4;
-  DAT_00fdd4 = uVar1 & 0xdfff;
-  uVar1 = DAT_00fdd4;
-  DAT_00fdd4 = uVar1 & 0xfffb;
-  uVar1 = DAT_00fdd4;
-  DAT_00fdd4 = uVar1 | 0x10;
+  FUN_000180();
+  uVar1 = v_crk_sync_flags;
+  v_crk_sync_flags = uVar1 & 0xfffe;
+  uVar1 = v_crk_sync_flags;
+  v_crk_sync_flags = uVar1 & 0xdfff;
+  uVar1 = v_crk_sync_flags;
+  v_crk_sync_flags = uVar1 & 0xfffb;
+  uVar1 = v_crk_sync_flags;
+  v_crk_sync_flags = uVar1 | 0x10;
   DAT_00f996 = 9;
-  DAT_00f988 = _DAT_001e0e;
-  uVar1 = DAT_00fda6;
+  DAT_00f988 = DAT_0f1e0e;
+  uVar1 = v_cam_crk_flags;
   if ((uVar1 & 0x400) == 0) {
     DAT_00fce4 = 0xfe9e;
     DAT_00fce6 = 0xd50a;
@@ -86,8 +87,8 @@ void FUN_0e5dcc(void)
   CC1IC = 6;
   uVar1 = T78CON;
   T78CON = uVar1 | 0x40;
-  uVar1 = DAT_00fda6;
-  DAT_00fda6 = uVar1 & 0xfff7;
+  uVar1 = v_cam_crk_flags;
+  v_cam_crk_flags = uVar1 & 0xfff7;
   uVar1 = CCM7;
   CCM7 = uVar1 & 0xff4f | 0xf0;
   CC6IC = 0x6c;

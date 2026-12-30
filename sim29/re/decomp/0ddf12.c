@@ -1,9 +1,11 @@
-// FUN_0ddf12 @ 0ddf12  (6 bytes)
+// sys_nvm_post_restore_hook @ 0ddf12  (6 bytes)
 
-void FUN_0ddf12(void)
+/* NVM hook (via 0cd912): thin wrapper calling 0d5198 */
+
+void sys_nvm_post_restore_hook(void)
 
 {
-  FUN_0d5198();
+  thr_adapt_warmram_ok();
   return;
 }
 

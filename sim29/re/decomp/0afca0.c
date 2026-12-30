@@ -1,12 +1,13 @@
-// FUN_0afca0 @ 0afca0  (292 bytes)
+// obd_slot_latch_sym @ 0afca0  (292 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Latches active symptom nibble (or misfire cylinder masks 0xC886..8A -> 0xC64A..4E) & computes
+   primary DTC code into slot +0x00 (called by 0b0634) */
 
-void FUN_0afca0(ushort param_1)
+void obd_slot_latch_sym(ushort param_1)
 
 {
   short sVar1;
-  short sVar2;
+  ushort uVar2;
   ushort uVar3;
   bool bVar4;
   ushort uVar5;
@@ -14,30 +15,30 @@ void FUN_0afca0(ushort param_1)
   undefined2 uVar7;
   
   uVar3 = 0;
-  sVar2 = (param_1 & 0xff) * 10;
-  sVar1 = *(short *)(uint3)(ushort)((short)&DAT_00c3ec + sVar2);
+  uVar2 = (param_1 & 0xff) * 10;
+  sVar1 = *(short *)((int3)&DAT_00c3ec + (uint3)uVar2);
   uVar6 = 0;
   if (((sVar1 == 0x79) || (sVar1 == 0x7a)) || (sVar1 == 0x7b)) {
     if (sVar1 == 0x79) {
-      uVar3 = DAT_00c886;
-      DAT_00c64a = uVar3;
+      uVar3 = v_misf_cat_cyl_mask;
+      v_obd_misf_cyl_conf = uVar3;
     }
     else if (sVar1 == 0x7a) {
-      uVar3 = DAT_00c888;
+      uVar3 = v_misf_em1_cyl_mask;
       DAT_00c64c = uVar3;
     }
     else if (sVar1 == 0x7b) {
-      uVar3 = DAT_00c88a;
+      uVar3 = v_misf_em2_cyl_mask;
       DAT_00c64e = uVar3;
     }
     bVar4 = false;
-    uVar7 = _DAT_000d18;
-    if (((uVar3 & 0x1000) == 0) && (uVar7 = _DAT_000d16, (uVar3 & 0x2000) == 0)) {
+    uVar7 = PTR_DAT_0f0d18._0_2_;
+    if (((uVar3 & 0x1000) == 0) && (uVar7 = DAT_0f0d16, (uVar3 & 0x2000) == 0)) {
       uVar5 = 0;
       do {
-        if (((1 << uVar5 & uVar3) != 0) && (uVar6 = _DAT_000d16, !bVar4)) {
+        if (((1 << uVar5 & uVar3) != 0) && (uVar6 = DAT_0f0d16, !bVar4)) {
           bVar4 = true;
-          uVar6 = *(undefined2 *)(uint3)(uVar5 * 2 + 0xd0e);
+          uVar6 = *(undefined2 *)((uint3)(uVar5 << 1) + 0xf0d0e);
         }
         uVar5 = uVar5 + 1;
         uVar7 = uVar6;
@@ -45,18 +46,23 @@ void FUN_0afca0(ushort param_1)
     }
   }
   else {
-    uVar3 = *(ushort *)(uint3)*(ushort *)(uint3)(sVar1 * 10 + 0x631c);
-    uVar5 = (short)&DAT_00c3ee + sVar2;
-    *(ushort *)(uint3)uVar5 = *(ushort *)(uint3)uVar5 & 0xfff | uVar3 << 0xc;
+    uVar3 = *(ushort *)
+             ((uint3)(*(ushort *)((uint3)(ushort)(sVar1 * 10) + 0x9231c) & 0x3fff) + 0xf0000);
+    *(ushort *)((uint3)(uVar2 + 0xc3ee & 0x3fff) + 0xf0000) =
+         *(ushort *)((uint3)(uVar2 + 0xc3ee & 0x3fff) + 0xf0000) & 0xfff | uVar3 << 0xc;
     bVar4 = false;
     uVar5 = 0;
     do {
       if ((1 << uVar5 & uVar3 & 0xf) != 0) {
         if (bVar4) {
-          uVar6 = *(undefined2 *)(uint3)(*(short *)(uint3)(sVar1 * 10 + 0x631a) + 8);
+          uVar6 = *(undefined2 *)
+                   ((uint3)(*(short *)((uint3)(ushort)(sVar1 * 10) + 0x9231a) + 8U & 0x3fff) +
+                   0xf0000);
         }
         else {
-          uVar6 = *(undefined2 *)(uint3)(*(short *)(uint3)(sVar1 * 10 + 0x631a) + uVar5 * 2);
+          uVar6 = *(undefined2 *)
+                   ((uint3)(*(short *)((uint3)(ushort)(sVar1 * 10) + 0x9231a) + uVar5 * 2 & 0x3fff)
+                   + 0xf0000);
           bVar4 = true;
         }
       }
@@ -64,7 +70,7 @@ void FUN_0afca0(ushort param_1)
       uVar7 = uVar6;
     } while (uVar5 < 4);
   }
-  *(undefined2 *)(uint3)(ushort)((short)&DAT_00c3ea + sVar2) = uVar7;
+  *(undefined2 *)(&v_obd_dtc_slots + uVar2) = uVar7;
   return;
 }
 

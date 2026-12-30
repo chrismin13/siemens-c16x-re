@@ -1,8 +1,9 @@
-// FUN_0ce36e @ 0ce36e  (38 bytes)
+// lam_trim_diag_boot_init @ 0ce36e  (38 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Boot init (0dd90c): resets fuel-trim diag counters 0xD1DE/E0=0, timers 0xD1E2/E4=0xF1EF2, clears
+   DTC 0x72 via 0b15ae -> 0xFD5C.9 */
 
-void FUN_0ce36e(void)
+void lam_trim_diag_boot_init(void)
 
 {
   undefined2 uVar1;
@@ -11,13 +12,13 @@ void FUN_0ce36e(void)
   
   DAT_00d1de = 0;
   DAT_00d1e0 = 0;
-  DAT_00d1e2 = _DAT_001ef2;
-  DAT_00d1e4 = _DAT_001ef2;
-  FUN_0b15ae(0x72);
-  uVar1 = DAT_00fd5c;
+  DAT_00d1e2 = DAT_0f1ef2;
+  DAT_00d1e4 = DAT_0f1ef2;
+  obd_fault_pass_reset(0x72);
+  uVar1 = v_mon_flags_fd5c;
   uVar3 = PSW;
-  uVar2 = DAT_00fd5c;
-  DAT_00fd5c = uVar2 & 0xfdff | ((uVar3 & 0x40) >> 6) << 9;
+  uVar2 = v_mon_flags_fd5c;
+  v_mon_flags_fd5c = uVar2 & 0xfdff | ((uVar3 & 0x40) >> 6) << 9;
   return;
 }
 

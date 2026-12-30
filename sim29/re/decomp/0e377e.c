@@ -1,6 +1,9 @@
-// FUN_0e377e @ 0e377e  (86 bytes)
+// can2_hw_tx_ind @ 0e377e  (86 bytes)
 
-ushort FUN_0e377e(short param_1)
+/* CAN2 TX complete handler: pops pending TX bit via 0e375a, notifies can2_drv_api 0e32ee with code
+   0x10, clears pending flag bit 0 when empty */
+
+ushort can2_hw_tx_ind(short param_1)
 
 {
   ushort uVar1;
@@ -8,16 +11,17 @@ ushort FUN_0e377e(short param_1)
   ushort uVar3;
   
   DAT_00e504 = 0x10;
-  bVar2 = FUN_0e375a(param_1 + 4);
-  DAT_00e506 = *(undefined2 *)(uint3)((short)&DAT_00e51a + (ushort)bVar2 * 2);
+  bVar2 = can2_msgobj_int_ack(param_1 + 4);
+  DAT_00e506 = (&DAT_00e51a)[bVar2];
   DAT_00e508 = 3;
-  FUN_0e32ee((short)&DAT_00e504);
+  can2_drv_api(0xe504);
   uVar3 = CC11IC;
   CC11IC = uVar3 & 0xffbf;
-  uVar3 = *(ushort *)(uint3)(param_1 + 4);
+  uVar3 = *(ushort *)((uint3)(param_1 + 4U & 0x3fff) + 0xf0000);
   if (uVar3 == 0) {
     uVar3 = param_1 + 2;
-    *(byte *)(uint3)uVar3 = *(byte *)(uint3)uVar3 & 0xfe;
+    *(byte *)((uint3)(uVar3 & 0x3fff) + 0xf0000) =
+         *(byte *)((uint3)(uVar3 & 0x3fff) + 0xf0000) & 0xfe;
   }
   uVar1 = CC11IC;
   CC11IC = uVar1 | 0x40;

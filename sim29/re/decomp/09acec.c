@@ -1,14 +1,17 @@
-// FUN_09acec @ 09acec  (22 bytes)
+// sys_ram_blk_csum_check @ 09acec  (22 bytes)
 
-void FUN_09acec(void)
+/* Checks byte sum of 0xE780..0xE79F (09add2) + v_ram_blk_csum (0xE776) == 0x539C; sets PSW.C=1 on
+   mismatch */
+
+void sys_ram_blk_csum_check(void)
 
 {
   short sVar1;
   ushort uVar2;
   short sVar3;
   
-  sVar3 = FUN_09add2();
-  sVar1 = DAT_00e776;
+  sVar3 = sys_ram_blk_sum();
+  sVar1 = v_ram_blk_csum;
   if (sVar3 + sVar1 != 0x539c) {
     uVar2 = PSW;
     PSW = uVar2 | 0x40;

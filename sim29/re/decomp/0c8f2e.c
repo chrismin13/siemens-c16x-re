@@ -1,19 +1,22 @@
-// FUN_0c8f2e @ 0c8f2e  (26 bytes)
+// air_maf_ref_select @ 0c8f2e  (26 bytes)
 
-void FUN_0c8f2e(void)
+/* Segment (0c7c3e): selects filtered MAF 0xD0E6 (when PI enabled 0xFD4E.11) or tracks lagged
+   modelled flow 0xD08A -> 0xD0DA/0xD0DC */
+
+void air_maf_ref_select(void)
 
 {
   ushort uVar1;
   undefined2 uVar2;
   
-  uVar1 = DAT_00fd4e;
+  uVar1 = v_air_flags;
   if ((uVar1 & 0x800) == 0) {
-    uVar2 = DAT_00d08a;
+    uVar2 = v_air_thr_flow_lag;
   }
   else {
-    uVar2 = DAT_00d0e6;
+    uVar2 = v_air_maf_filt;
   }
-  DAT_00d0da = uVar2;
+  v_air_maf_pi_ref = uVar2;
   DAT_00d0dc = uVar2;
   return;
 }

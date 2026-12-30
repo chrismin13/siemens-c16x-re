@@ -1,19 +1,22 @@
-// FUN_09fc26 @ 09fc26  (14 bytes)
+// diag_hist_slots_reset_idx @ 09fc26  (14 bytes)
 
-void FUN_09fc26(void)
+/* Helper (09f286): resets history slot SM 0xC2AE=0 and clears slot valid flags 0xFDF2.15 &
+   0xFDF4.0..2 after crossing initial distance threshold */
+
+void diag_hist_slots_reset_idx(void)
 
 {
   ushort uVar1;
   
-  DAT_00c2ae = 0;
-  uVar1 = DAT_00fdf2;
-  DAT_00fdf2 = uVar1 & 0x7fff;
-  uVar1 = DAT_00fdf4;
-  DAT_00fdf4 = uVar1 & 0xfffe;
-  uVar1 = DAT_00fdf4;
-  DAT_00fdf4 = uVar1 & 0xfffd;
-  uVar1 = DAT_00fdf4;
-  DAT_00fdf4 = uVar1 & 0xfffb;
+  v_nvm_hist_sm_state = 0;
+  uVar1 = v_diag_hist_flags;
+  v_diag_hist_flags = uVar1 & 0x7fff;
+  uVar1 = v_sys_cfg_flags;
+  v_sys_cfg_flags = uVar1 & 0xfffe;
+  uVar1 = v_sys_cfg_flags;
+  v_sys_cfg_flags = uVar1 & 0xfffd;
+  uVar1 = v_sys_cfg_flags;
+  v_sys_cfg_flags = uVar1 & 0xfffb;
   return;
 }
 

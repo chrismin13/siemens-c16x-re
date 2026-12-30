@@ -1,6 +1,8 @@
-// FUN_0df536 @ 0df536  (6 bytes)
+// sys_call_far_r4r5 @ 0df536  (6 bytes)
 
-void FUN_0df536(void)
+/* indirect far-call trampoline: push r5; push r4; rets (jumps to seg R5 : off R4) */
+
+void sys_call_far_r4r5(void)
 
 {
   return;

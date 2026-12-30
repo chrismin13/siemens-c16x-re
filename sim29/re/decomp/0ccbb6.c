@@ -1,8 +1,9 @@
-// FUN_0ccbb6 @ 0ccbb6  (296 bytes)
+// thr_track_diag_5ms @ 0ccbb6  (296 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Task 0x1D (5 ms ETC): compares |0xF5B6-0x8000| vs 1D map 0x935E4(0xF3FB) (tightened in 7M51BGA
+   1000 Hz TB) over 0xF1F00, reports DTC 0x28 via 0ae28c and sets 0xFD5A.4 */
 
-void FUN_0ccbb6(void)
+void thr_track_diag_5ms(void)
 
 {
   ushort uVar1;
@@ -12,71 +13,75 @@ void FUN_0ccbb6(void)
   ushort uVar5;
   byte bVar6;
   
-  uVar1 = DAT_00fd0e;
-  if (((uVar1 & 0x20) == 0) || (uVar1 = DAT_00fd0e, (uVar1 & 0x40) == 0)) {
+  uVar1 = v_thr_misf_flags;
+  if (((uVar1 & 0x20) == 0) || (uVar1 = v_thr_misf_flags, (uVar1 & 0x40) == 0)) {
     bVar6 = 0;
     uVar1 = DAT_00ca80;
     if (((uVar1 & 0x80) == 0) &&
-       (((((uVar1 = DAT_00fd30, (uVar1 & 0x100) != 0 || (uVar1 = DAT_00fdaa, (uVar1 & 0x4000) == 0))
-          || (uVar1 = DAT_00fd5a, (uVar1 & 0x100) != 0)) ||
+       (((((uVar1 = v_eng_state_flags, (uVar1 & 0x100) != 0 ||
+           (uVar1 = DAT_00fdaa, (uVar1 & 0x4000) == 0)) ||
+          (uVar1 = v_mon_state_flags, (uVar1 & 0x100) != 0)) ||
          ((uVar1 = DAT_00fd7a, (uVar1 & 0x200) != 0 || (uVar1 = DAT_00fd78, (uVar1 & 0x800) != 0))))
-        || ((uVar1 = DAT_00fd92, (uVar1 & 0x4000) != 0 || (uVar1 = DAT_00fd0e, (uVar1 & 0x400) != 0)
-            ))))) {
-      DAT_00f6d2 = _DAT_001f00;
+        || ((uVar1 = DAT_00fd92, (uVar1 & 0x4000) != 0 ||
+            (uVar1 = v_thr_misf_flags, (uVar1 & 0x400) != 0)))))) {
+      v_thr_track_deb_tmr = c_thr_track_deb;
     }
     else {
       bVar6 = 0x10;
-      uVar1 = _DAT_00f5b6 + 0x8000;
-      uVar4 = FUN_09808a(0x75e4,DAT_00f3fb);
+      uVar1 = v_thr_pid_err + 0x8000;
+      uVar4 = lib_map1d_u16_x8(0x75e4,DAT_00f3fb);
       uVar5 = uVar1;
       if ((short)uVar1 < 0) {
         uVar5 = -uVar1;
       }
       if (uVar4 < uVar5) {
         if ((short)uVar1 < 0) {
-          uVar1 = DAT_00fd5a;
+          uVar1 = v_mon_state_flags;
           if ((uVar1 & 0x20) != 0) {
-            DAT_00f6d2 = _DAT_001f00;
-            uVar1 = DAT_00fd5a;
-            DAT_00fd5a = uVar1 & 0xffdf;
+            v_thr_track_deb_tmr = c_thr_track_deb;
+            uVar1 = v_mon_state_flags;
+            v_mon_state_flags = uVar1 & 0xffdf;
           }
         }
         else {
-          uVar1 = DAT_00fd5a;
+          uVar1 = v_mon_state_flags;
           if ((uVar1 & 0x20) == 0) {
-            DAT_00f6d2 = _DAT_001f00;
-            uVar1 = DAT_00fd5a;
-            DAT_00fd5a = uVar1 | 0x20;
+            v_thr_track_deb_tmr = c_thr_track_deb;
+            uVar1 = v_mon_state_flags;
+            v_mon_state_flags = uVar1 | 0x20;
           }
         }
-        sVar2 = DAT_00f6d2;
+        sVar2 = v_thr_track_deb_tmr;
         if (sVar2 == 0) {
           bVar6 = 0x11;
         }
         else {
-          sVar2 = DAT_00f6d2;
-          DAT_00f6d2 = sVar2 + -1;
+          sVar2 = v_thr_track_deb_tmr;
+          v_thr_track_deb_tmr = sVar2 + -1;
         }
       }
       else {
-        DAT_00f6d2 = _DAT_001f00;
+        v_thr_track_deb_tmr = c_thr_track_deb;
         bVar6 = 0x10;
       }
     }
     sVar2 = (short)(bVar6 & 0x10) >> 4;
-    *(ushort *)(uint3)_DAT_0064ac = *(ushort *)(uint3)_DAT_0064ac & 0xffef | sVar2 << 4;
-    if ((sVar2 != 0) && (((*(ushort *)(uint3)_DAT_0064ac & 0x200) == 0 || ((bVar6 & 0xf) != 0)))) {
-      FUN_0ae28c(0x28,bVar6,DAT_001737,DAT_00178d,1);
+    *(ushort *)((uint3)((ushort)PTR_DAT_0924ac & 0x3fff) + 0xf0000) =
+         *(ushort *)((uint3)((ushort)PTR_DAT_0924ac & 0x3fff) + 0xf0000) & 0xffef | sVar2 << 4;
+    if ((sVar2 != 0) &&
+       (((*(ushort *)((uint3)((ushort)PTR_DAT_0924ac & 0x3fff) + 0xf0000) & 0x200) == 0 ||
+        ((bVar6 & 0xf) != 0)))) {
+      obd_fault_report_deb(0x28,bVar6,DAT_0f1737,DAT_0f178d,1);
       uVar3 = PSW;
     }
     uVar3 = PSW;
     uVar1 = PSW;
     uVar5 = PSW;
     PSW = uVar5 & 0xffbf | ((uVar1 & 8) >> 3 ^ 1) << 6;
-    uVar3 = DAT_00fd5a;
+    uVar3 = v_mon_state_flags;
     uVar5 = PSW;
-    uVar1 = DAT_00fd5a;
-    DAT_00fd5a = uVar1 & 0xffef | ((uVar5 & 0x40) >> 6) << 4;
+    uVar1 = v_mon_state_flags;
+    v_mon_state_flags = uVar1 & 0xffef | ((uVar5 & 0x40) >> 6) << 4;
   }
   return;
 }

@@ -1,46 +1,51 @@
-// FUN_0b97d0 @ 0b97d0  (162 bytes)
+// cam_struct_init @ 0b97d0  (162 bytes)
 
-void FUN_0b97d0(ushort param_1)
+/* Initializes phaser struct park/offset pointers (0xC31E..0xC324), clears filters, seeds actual &
+   target angles to park (0x92EEE/0x92EF2; S75 twin 0bca82) */
+
+void cam_struct_init(ushort param_1)
 
 {
   undefined1 uVar1;
   ushort uVar2;
-  undefined2 uVar3;
+  short sVar3;
   short sVar4;
-  short sVar5;
-  short sVar6;
   
-  sVar6 = DAT_00cdac;
-  sVar5 = DAT_00cdaa;
-  if (sVar6 == (short)&DAT_00cb7e) {
-    Ram00cb88 = 0xc31e;
-    Ram00cb8e = 0xc320;
-    uVar3 = DAT_00c320;
-    Ram00cb90 = uVar3;
+  sVar4 = v_cam_struct_ptr;
+  sVar3 = v_cam_param_ptr;
+  if (sVar4 == -0x3482) {
+    uRam0f0b88 = 0xc31e;
+    uRam0f0b8e = 0xc320;
+    uRam0f0b90 = v_cam_in_park_ofs_nvm;
   }
-  if (sVar6 == (short)&DAT_00cc94) {
-    Ram00cc9e = 0xc322;
-    Ram00cca4 = 0xc324;
-    sVar4 = DAT_00c324;
-    Ram00cca6 = -sVar4;
+  if (sVar4 == -0x336c) {
+    uRam0f0c9e = 0xc322;
+    uRam0f0ca4 = 0xc324;
+    sRam0f0ca6 = v_cam_ex_park_ofs_nvm;
+    sRam0f0ca6 = -sRam0f0ca6;
   }
-  *(undefined1 *)(uint3)(sVar6 + 0x1e) = 0;
-  uVar2 = sVar6 + 0xe;
-  *(ushort *)(uint3)uVar2 =
-       (ushort)*(byte *)(uint3)*(ushort *)(uint3)param_1 -
-       (ushort)*(byte *)(uint3)(*(short *)(uint3)(sVar6 + 10) + 1);
-  if (sVar5 == (short)&DAT_00cc6c) {
-    *(undefined2 *)(uint3)(sVar6 + 0xc) = *(undefined2 *)(uint3)uVar2;
+  *(undefined1 *)((uint3)(sVar4 + 0x1eU & 0x3fff) + 0xf0000) = 0;
+  uVar2 = sVar4 + 0xe;
+  *(ushort *)((uint3)(uVar2 & 0x3fff) + 0xf0000) =
+       (ushort)*(byte *)((uint3)(*(ushort *)((uint3)(param_1 & 0x3fff) + 0xf0000) & 0x3fff) +
+                        0xf0000) -
+       (ushort)*(byte *)((uint3)(*(short *)((uint3)(sVar4 + 10U & 0x3fff) + 0xf0000) + 1U & 0x3fff)
+                        + 0xf0000);
+  if (sVar3 == -0x3394) {
+    *(undefined2 *)((uint3)(sVar4 + 0xcU & 0x3fff) + 0xf0000) =
+         *(undefined2 *)((uint3)(uVar2 & 0x3fff) + 0xf0000);
   }
-  if (sVar5 == (short)&DAT_00cd82) {
-    *(short *)(uint3)(sVar6 + 0xc) = -*(short *)(uint3)uVar2;
+  if (sVar3 == -0x327e) {
+    *(short *)((uint3)(sVar4 + 0xcU & 0x3fff) + 0xf0000) =
+         -*(short *)((uint3)(uVar2 & 0x3fff) + 0xf0000);
   }
-  uVar1 = *(undefined1 *)(uint3)*(ushort *)(uint3)param_1;
-  *(undefined1 *)(uint3)(sVar5 + 0x25) = uVar1;
-  *(undefined1 *)(uint3)(sVar5 + 0x24) = uVar1;
-  *(undefined1 *)(uint3)(sVar6 + 0x17) = uVar1;
-  *(undefined1 *)(uint3)(sVar6 + 0x16) = uVar1;
-  *(undefined1 *)(uint3)(sVar6 + 0x14) = uVar1;
+  uVar1 = *(undefined1 *)
+           ((uint3)(*(ushort *)((uint3)(param_1 & 0x3fff) + 0xf0000) & 0x3fff) + 0xf0000);
+  *(undefined1 *)((uint3)(sVar3 + 0x25U & 0x3fff) + 0xf0000) = uVar1;
+  *(undefined1 *)((uint3)(sVar3 + 0x24U & 0x3fff) + 0xf0000) = uVar1;
+  *(undefined1 *)((uint3)(sVar4 + 0x17U & 0x3fff) + 0xf0000) = uVar1;
+  *(undefined1 *)((uint3)(sVar4 + 0x16U & 0x3fff) + 0xf0000) = uVar1;
+  *(undefined1 *)((uint3)(sVar4 + 0x14U & 0x3fff) + 0xf0000) = uVar1;
   DAT_00e19c = 0x40;
   return;
 }

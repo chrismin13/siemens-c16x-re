@@ -1,15 +1,17 @@
-// FUN_0c9a80 @ 0c9a80  (22 bytes)
+// air_port_temp_init @ 0c9a80  (22 bytes)
 
-void FUN_0c9a80(void)
+/* Boot init (0c988a): initializes modelled port air temperatures 0xE26A..0xE26D = IAT (0xE311) */
+
+void air_port_temp_init(void)
 
 {
   undefined1 uVar1;
   
-  uVar1 = DAT_00e311;
+  uVar1 = v_iat;
   DAT_00e26d = uVar1;
-  DAT_00e26b = uVar1;
+  v_air_port_temp_thr = uVar1;
   DAT_00e26c = uVar1;
-  DAT_00e26a = uVar1;
+  v_air_port_temp_cyl = uVar1;
   return;
 }
 

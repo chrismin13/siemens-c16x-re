@@ -1,8 +1,9 @@
-// FUN_0b367a @ 0b367a  (182 bytes)
+// ign_dwell_init @ 0b367a  (182 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Cold init (0dd90c): init dwell 0xF6C8 = 0xE460 = 0xF1F8E (1250), coil temp 0xE169 = map(0x92D64,
+   ECT, IAT), timer counts 0xF888/8A/8C = dwell*1.5 */
 
-ushort FUN_0b367a(void)
+ushort ign_dwell_init(void)
 
 {
   undefined1 uVar1;
@@ -10,33 +11,34 @@ ushort FUN_0b367a(void)
   undefined1 uVar3;
   ushort uVar4;
   
-  DAT_00f6c8 = _DAT_001f8e;
-  DAT_00e460 = _DAT_001f8e;
+  v_ign_dwell_final = c_ign_dwell_init;
+  v_ign_dwell_base = c_ign_dwell_init;
   DAT_00e167 = 0x80;
-  uVar3 = DAT_00e30e;
-  uVar1 = DAT_00e311;
-  uVar3 = FUN_0978a6(0x6d64,uVar3,uVar1);
-  DAT_00e169 = uVar3;
+  uVar3 = v_ect;
+  uVar1 = v_iat;
+  uVar3 = lib_map2d_u8_x8y8(0x6d64,uVar3,uVar1);
+  v_ign_coil_temp = uVar3;
   uVar4 = 0x80;
-  DAT_00e168 = 0x80;
-  uVar2 = DAT_00f6c8;
+  v_ign_dwell_temp_fac = 0x80;
+  uVar2 = v_ign_dwell_final;
   if (uVar2 < 0xaaaa) {
     uVar4 = uVar2 / 0xaaab;
-    DAT_00f888 = (ushort)((uint)uVar2 * 0xc000) >> 0xf | (short)((uint)uVar2 * 0xc000 >> 0x10) << 1;
+    v_ign_dwell_ticks =
+         (ushort)((uint)uVar2 * 0xc000) >> 0xf | (short)((uint)uVar2 * 0xc000 >> 0x10) << 1;
   }
   else {
-    DAT_00f888 = 0xffff;
+    v_ign_dwell_ticks = 0xffff;
   }
-  if (0xaaa9 < _DAT_001f8e) {
+  if (0xaaa9 < c_ign_dwell_init) {
     DAT_00f88a = 0xffff;
     DAT_00f88c = 0xffff;
     return uVar4;
   }
-  DAT_00f88a = (ushort)((uint)_DAT_001f8e * 0xc000) >> 0xf |
-               (short)((uint)_DAT_001f8e * 0xc000 >> 0x10) << 1;
-  DAT_00f88c = (ushort)((uint)_DAT_001f8e * 0xc000) >> 0xf |
-               (short)((uint)_DAT_001f8e * 0xc000 >> 0x10) << 1;
-  return _DAT_001f8e / 0xaaab;
+  DAT_00f88a = (ushort)((uint)c_ign_dwell_init * 0xc000) >> 0xf |
+               (short)((uint)c_ign_dwell_init * 0xc000 >> 0x10) << 1;
+  DAT_00f88c = (ushort)((uint)c_ign_dwell_init * 0xc000) >> 0xf |
+               (short)((uint)c_ign_dwell_init * 0xc000 >> 0x10) << 1;
+  return c_ign_dwell_init / 0xaaab;
 }
 
 

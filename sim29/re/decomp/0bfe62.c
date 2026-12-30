@@ -1,6 +1,9 @@
-// FUN_0bfe62 @ 0bfe62  (196 bytes)
+// lam_tgt_base_calc @ 0bfe62  (196 bytes)
 
-void FUN_0bfe62(void)
+/* 20ms (from 0d3c3a): computes base target lambda 0xD010/0xD00E (1024=lambda 1.0) from
+   non-idle/idle maps (0xFA954/0xFA8D4) + start-ECT map (0xFA854) */
+
+void lam_tgt_base_calc(void)
 
 {
   undefined2 uVar1;
@@ -9,35 +12,35 @@ void FUN_0bfe62(void)
   short sVar4;
   ushort uVar5;
   
-  uVar5 = DAT_00fd24;
+  uVar5 = v_can_cat_flags_fd24;
   if ((uVar5 & 0x800) != 0) {
-    uVar5 = DAT_00fd30;
+    uVar5 = v_eng_state_flags;
     if ((uVar5 & 0x400) == 0) {
-      sVar4 = DAT_00d3f6;
-      FUN_09749e(0xda0,0x3d,sVar4 + -0x8000);
-      uVar2 = DAT_00e2c0;
-      FUN_09738c(0x560,0x3d,uVar2);
-      uVar3 = FUN_0974f2(0x2954,0x3e);
+      sVar4 = v_tq_coord_air;
+      lib_axis_set_a_u16(0xda0,0x3d,sVar4 + -0x8000);
+      uVar2 = v_rpm_u8;
+      lib_axis_set_b_u8(0x560,0x3d,uVar2);
+      uVar3 = lib_split2d_u16(0x2954,0x3e);
     }
     else {
-      sVar4 = DAT_00d3f6;
-      FUN_09749e(0xd8e,0x3d,sVar4 + -0x8000);
-      uVar2 = DAT_00e2c0;
-      FUN_09738c(0x557,0x3d,uVar2);
-      uVar3 = FUN_0974f2(0x28d4,0x3e);
+      sVar4 = v_tq_coord_air;
+      lib_axis_set_a_u16(0xd8e,0x3d,sVar4 + -0x8000);
+      uVar2 = v_rpm_u8;
+      lib_axis_set_b_u8(0x557,0x3d,uVar2);
+      uVar3 = lib_split2d_u16(0x28d4,0x3e);
     }
-    uVar1 = DAT_00c92a;
-    FUN_09749e(0x954,0x3d,uVar1);
-    uVar2 = DAT_00e30e;
-    FUN_09738c(0xa11,0x3d,uVar2);
-    sVar4 = FUN_0974f2(0x2854,0x3e);
-    uVar5 = FUN_0984de(uVar3,sVar4 + -0x8000);
+    uVar1 = v_eng_run_time_100ms;
+    lib_axis_set_a_u16(0x954,0x3d,uVar1);
+    uVar2 = v_ect;
+    lib_axis_set_b_u8(0xa11,0x3d,uVar2);
+    sVar4 = lib_split2d_u16(0x2854,0x3e);
+    uVar5 = lib_add_u16_s16_sat_u16(uVar3,sVar4 + -0x8000);
     if (0x7fff < uVar5) {
       uVar5 = 0x7fff;
     }
-    DAT_00d010 = uVar5;
-    uVar3 = DAT_00d010;
-    DAT_00d00e = uVar3;
+    v_lam_tgt_base = uVar5;
+    uVar3 = v_lam_tgt_base;
+    v_lam_tgt_sp = uVar3;
   }
   return;
 }

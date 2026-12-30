@@ -1,23 +1,25 @@
-// FUN_09ff56 @ 09ff56  (42 bytes)
+// obd_inh_ubatt_diag @ 09ff56  (42 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Inhibit helper (obd_ubatt_diag 0dacec): sets 0xFD22.1 if 0xFD18.14, main-relay fault 0xFD20.0/.1,
+   0xE069!=0, or DTC 0x21 (0x92466) active */
 
-void FUN_09ff56(void)
+void obd_inh_ubatt_diag(void)
 
 {
   char cVar1;
   ushort uVar2;
   
-  uVar2 = DAT_00fd18;
+  uVar2 = v_mon_flags_fd18;
   if (((((uVar2 & 0x4000) == 0) && (uVar2 = DAT_00fd20, (uVar2 & 1) == 0)) &&
       (uVar2 = DAT_00fd20, (uVar2 & 2) == 0)) &&
-     ((cVar1 = DAT_00e069, cVar1 == '\0' && ((*(ushort *)(uint3)_DAT_006466 & 0xf) == 0)))) {
-    uVar2 = DAT_00fd22;
-    DAT_00fd22 = uVar2 & 0xfffd;
+     ((cVar1 = v_main_rly_odrv_st, cVar1 == '\0' &&
+      ((*(ushort *)((uint3)((ushort)PTR_DAT_092466 & 0x3fff) + 0xf0000) & 0xf) == 0)))) {
+    uVar2 = v_mon_flags_fd22;
+    v_mon_flags_fd22 = uVar2 & 0xfffd;
     return;
   }
-  uVar2 = DAT_00fd22;
-  DAT_00fd22 = uVar2 | 2;
+  uVar2 = v_mon_flags_fd22;
+  v_mon_flags_fd22 = uVar2 | 2;
   return;
 }
 

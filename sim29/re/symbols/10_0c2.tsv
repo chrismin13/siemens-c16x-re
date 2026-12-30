@@ -1,0 +1,329 @@
+kind	addr	name	comment	confidence
+# 10_0c2: 0x0C2372..0x0CBC9F — Knock ch2, Closed-loop Lambda/O2/Heaters/LTFT, MAF+Dual-VVT Air-Charge & Inverse Throttle, Base Fuel Mass, Misfire Detection (179 functions)
+# ---- Functions (179) ----
+func	0c2372	knk_retard_adapt_ch1	Sensor-1 per-cyl knock retard (0xE216), consecutive knock count (0xE212), recovery timer (0xCE10), and NVM learned retard (0xE790 via 09aa26) gated by v_knk_flags_a.11 & v_knk_rpm_grad_filt	high
+func	0c261c	knk_eval_ch2	Sensor-2 per-cyl knock evaluation (1830B twin of 0c1556 when v_knk_flags_a.3..6=1); integrator diag 0xCE20/0xCE22, knock detect v_knk_flags_b.3, calls 0c2d42/0c2dc4/0c2e72	high
+func	0c2d42	knk_bg_ref_update_ch2	Update sensor-2 per-cyl background noise floor v_knk_noise_floor[cyl] (0xCE04) via fast/slow PT1 lerp (0xF1ADF/0xF1AE1) or additive knock step 0xF1AE3	high
+func	0c2dc4	knk_gain_err_calc_ch2	Compute sensor-2 knock reference gain error v_knk_gain_adapt_err (0xCDF8) vs target 0xF1AA2 outside deadband 0xF1AAE under steady RPM/load/ECT window	high
+func	0c2e72	knk_retard_adapt_ch2	Sensor-2 twin of 0c2372: updates per-cyl knock retard 0xE216, recovery timers 0xCE10/0xCE18, hold timers 0xCE24/0xCE26, and NVM learned retard 0xE790	high
+func	0c3108	lam_pi_ctrl_reset	Reset lambda PI controller flags (0xFDAE, v_knk_flags_b.7/.8), bank-1 struct fields 0xCE28..0xCE82, and osc trims 0xC32A/0xC32C if 0xF227F!=0 (boot 0c4b02 / stall 0c4ad8)	high
+func	0c3176	lam_cl_ect_enable_check	100 ms (0d394c) check ECT 0xE30E vs start-ECT closed-loop enable curves 0x9326C/0x93274 -> set 0xFD48.7/.8	high
+func	0c31be	lam_pi_ctrl_task	10 ms closed-loop lambda PI coordinator (task 0x1F 0c4a30); sets PI bounds, dispatches 0c3360 (CL) or 0c39dc (OL), runs switch-edge checks 0c542c/0c53d2/0c3a08, publishes 0xCE2C/0xCE30/0xCE32	high
+func	0c32e2	lam_adapt_task	20 ms LTFT adaptation wrapper (task 0x1F 0c4a30); calls 0c3dc6 and subtracts applied step [0xCE28+0x28] from PI integrator [0xCE28+0x46..0x4C] for bumpless handoff	high
+func	0c3360	lam_pi_ctrl_core	1660B closed-loop lambda PI core: asymmetric lean/rich switching delays (0xFD1FE..0xFD3FD 8x8 u16), P-jumps & I-ramps (0xFA694..0xFA853), calls 0c3a80/0c3afc & 0c3b78/0c3c82	high
+func	0c39dc	lam_pi_openloop_reset	Clear lambda PI integrator, delay counters, and oscillation enable flags when open-loop (0xFDAE.0=0)	high
+func	0c3a08	lam_pi_osc_adapt_enable	Check steady ECT/RPM/load window (0xF1F47, 0xF1C7D..E, 0xF1B9E..F) and debounce switching-period adaptation enable 0xFDB6.10/.11	high
+func	0c3a80	lam_pi_i_gain_rich_calc	Scale rich-direction lambda I-gain (0xD006) by adapted half-period asymmetry 0xC32C vs target 0xE242	high
+func	0c3afc	lam_pi_i_gain_lean_calc	Scale lean-direction lambda I-gain (0xD004) by adapted half-period asymmetry 0xC32A vs target 0xE242	high
+func	0c3b78	lam_pi_period_adapt_rich	Adapt rich-half switching period trim 0xC32C vs target 0xE242 using 8x8 gain map 0x93258 (0xFD3FE)	high
+func	0c3c82	lam_pi_period_adapt_lean	Adapt lean-half switching period trim 0xC32A vs target 0xE242 using 8x8 gain map 0x93258 (0xFD3FE)	high
+func	0c3d8c	lam_adapt_nvm_clear	Cold/NVM reset (0dde54): clear LTFT NVM accumulators 0xCE3E, 0xCE48, 0xCE4A, 0xCE54	high
+func	0c3d9e	lam_adapt_crank_init	Crank init (0ddd88): reset LTFT active flags 0xFDB6.0/.1, 0xFD48.10 and accumulators 0xCE40..0xCE52, 0xD00A	high
+func	0c3dc6	lam_adapt_core	1916B long-term fuel trim (LTFT) engine: learns idle additive (0xCE3A/0xCE3E) & part-load mult (0xCE46/0xCE48/0xCE4A) trims via 5x5 maps 0x9327C/0x93288 & 6-pt curves 0x93294/0x9329C	high
+func	0c4542	lam_cat_prot_boot_init	Boot init (0dd90c): initialize catalyst protection lambda target 0xD012 = cal[0xF1B30]	high
+func	0c454c	lam_cat_prot_run_init	Start-to-run init (0dde06): initialize catalyst protection lambda target 0xD012 = cal[0xF1B30]	high
+func	0c4556	lam_cat_prot_1s_task	1 s (0d3c98) catalyst & exhaust over-temperature fuel enrichment: monitors 5 thermal channels (0xD266 cat, 0xD260 exh, 0xD26C, 0xD270) vs hysteresis & map 0x932DC -> outputs 0xD012	high
+func	0c48e0	lam_kl15_off_wrap	KL15-off hook (0ddc80) jumping to lam_nvm_save (0c4c70)	high
+func	0c48e6	lam_5ms_sched_div	5 ms hook in task 0x1D (0d27b4); toggles 0xFD4A.3 (10 ms divider), snapshots 0xFDAE..0xFDB6 into bank-1 struct 0xCE28 (0xD008=0xCE28), queues Q1 tasks 0x1E (0c49ce) & 0x1F (0c4a30)	high
+func	0c49ce	lam_task_1e_diag_trim	Task 0x1E (10 ms Q1): runs downstream O2 sample (0c64c6) & diag (0c5d5c) at 10 ms, cat O2 purge (0c5590) at 20 ms, post-cat trim (0c4e74) & filters (0c4f3e) at 100 ms, 1 s diag enables (0c751a, 0c573c)	high
+func	0c4a30	lam_task_1f_ctrl_adapt	Task 0x1F (10 ms Q1): runs upstream O2 sample (0c75fe), switch eval (0c79e6), CL gate (0c549e), upstream O2 diag (0c577c), PI ctrl (0c31be) at 10 ms; LTFT (0c4b90, 0c32e2) at 20 ms; updates 20/100/1000 ms dividers 0xE243..0xE245	high
+func	0c4ad8	lam_stall_reset_group	Stall/stop hook (0ddcb2): calls 0c3108, 0c75a4, 0c68c4, 0c6456	high
+func	0c4aea	lam_crank_init_group	Crank hook (0ddd88): calls 0c752a, 0c68f6, 0c50fc, 0c6462	high
+func	0c4afc	lam_nvm_clear_group	Cold/NVM reset hook (0dde54): calls lam_postcat_nvm_clear (0c50ea)	high
+func	0c4b02	lam_boot_init_group	Boot hook (0dd90c): calls 0c4c2c, 0c644e, 0c3108, 0c68f6	high
+func	0c4b14	lam_diag_inhibit_100ms	100 ms (0d2992) aggregates sensor/MAF/TPS/L2/injector fault flags into lambda diagnostic inhibit flag in 0xFD4A	high
+func	0c4b90	lam_adapt_enable_check	20 ms (0c4a30) evaluates fault inhibit 0xFD4A.4 and IAT/load/ECT/pulsation window (0xF1C06..8, 0xF1BEC) -> sets LTFT enable 0xFDAE.1	high
+func	0c4c2c	lam_nvm_restore	Boot init (0c4b02): restores LTFT, post-cat trim, and O2/cat learned bytes from warm-RAM/NVM mirror 0xC32E..0xC338 & 0xC27E..0xC27F into 0xCE3E..0xCF8C	high
+func	0c4c70	lam_nvm_save	KL15-off (0c48e0): blends post-cat trim via 0c50d4 and saves 0xCE3E..0xCF8C back into warm-RAM/NVM mirror 0xC32E..0xC338 & 0xC27E..0xC27F	high
+func	0c4cb6	lam_nvm_diag_clear	Diagnostic reset (09b054): clears LTFT & post-cat trim NVM variables 0xCE3E..0xCE98 and 0xC32E..0xC338	high
+func	0c4ce0	lam_base_fac_boot_init	Boot init (0dd90c): sets unity factors 0xD01C = 0xD01E = 0x8000	high
+func	0c4cf2	lam_dfco_enrich_stall_clr	Stall hook (0ddcb2): zeroes DFCO recovery lambda offset 0xD020	high
+func	0c4cf8	lam_dfco_enrich_calc	10 ms (0d3c3a): computes DFCO/overrun recovery lambda offset 0xD020 from ECT curve 0x93300 (0xFAA84) when 0xFD3E.6 active	high
+func	0c4d18	lam_target_boot_init	Boot init (0dd90c): sets target lambda 0xD022 = 0xD024 = 0x400 (lambda 1.000) & stoich bit 0xD02A.0 = 1	high
+func	0c4d2c	lam_target_stall_init	Stall init (0ddcb2): resets target lambda 0xD022 = 0xD024 = 0x400 (lambda 1.000) & 0xD02A.0 = 1	high
+func	0c4d40	lam_target_coord	10 ms (0d3c3a): coordinates final target lambda 0xD022/0xD02C from base 0xD00C, cat prot 0xD012, full-load 0xD00E, DFCO 0xD020, post-cat offset 0xCEA8, with ramp & stoich flags 0xD02A.0/.1	high
+func	0c4e56	lam_o2_dn_ref_stall_sync	Stall hook (0ddcb2): copies downstream O2 reference 0xCEE2 -> 0xCEE4; inferred: reference latch	med
+func	0c4e60	lam_o2_dn_ref_boot_sync	Boot hook (0dd90c): copies downstream O2 reference 0xCEE2 -> 0xCEE4; inferred: reference latch	med
+func	0c4e6a	lam_o2_dn_ref_kl15_sync	KL15-on hook (0ddb62): copies downstream O2 reference 0xCEE2 -> 0xCEE4; inferred: reference latch	med
+func	0c4e74	lam_postcat_trim_task	100 ms (0c49ce) post-cat (downstream O2) trim coordinator: checks CL + downstream O2 ready (0xFDB0.0) + exh temp 0xD262, dispatches 0c5128 (active) or 0c53c4 (hold)	high
+func	0c4f3e	lam_stat_filter_100ms	100 ms (0c49ce) PT1 filters lambda PI mean (0xCE9A), RPM (0xD030), and air charge (0xD032) for post-cat & catalyst monitors	high
+func	0c50d4	lam_postcat_nvm_blend	Blends current post-cat trim 0xCE8A into long-term NVM value 0xCE88 via lib_lerp_s16(..., 0xF18CC) at KL15-off (0c4c70)	high
+func	0c50ea	lam_postcat_nvm_clear	Cold/NVM reset (0c4afc): clears post-cat trim state 0xCE88, 0xCE94, 0xCE96, sets 0xCE98 = 0xFFFF	high
+func	0c50fc	lam_postcat_crank_init	Crank init (0c4aea): reloads post-cat limit 0xCE98 from 0x9331C(0xCF78), seeds 0xCE96 = 0xCE8A = 0xCE88, clears 0xCE84.0/0xFDB2.0	high
+func	0c5128	lam_postcat_trim_core	668B post-cat PI/adaptive lambda bias controller: compares filtered downstream O2 [0xCE28+0xBC] vs target map 0x93308, trims 0xCE8A/0xCE96 via curves 0x93314..0x9335C	high
+func	0c53c4	lam_postcat_trim_hold	Resets post-cat integrator [0xCE28+0x6A] and active flags 0xFDB2.3/.5/.6 when inhibited (0xFDB4.13)	high
+func	0c53d2	lam_steady_rpm_load_check	Checks RPM (0xE472) & load (0xE249) stability within 0xF1CBE/0xF1B68 -> sets steady flag 0xFD4A.7 (called on PI switch in 0c31be)	high
+func	0c542c	lam_pi_steady_check	Checks lambda PI mean stability |PI - prev| < 0xF1B18 -> sets 0xFDAE.5 (called on PI switch in 0c31be)	high
+func	0c546e	lam_steady_flags_ol_clr	10 ms (0c4a30): clears 0xFD4A.7 & 0xFDAE.5 when open-loop (0xFDAE.0=0)	high
+func	0c5478	lam_steady_flags_boot_clr	Boot init (0dd90c): clears 0xFD4A.7 & 0xFDAE.5	high
+func	0c547e	lam_kl15_on_flag_clr	KL15-on (0ddb62): clears CL & O2-ready flags 0xFDAE.0, 0xFDB0.4/.5, 0xCE28.0, 0xCF0A.4/.5	high
+func	0c549e	lam_cl_enable_coord	10 ms (0c4a30): coordinates closed-loop enable (0xFDAE.0), fault/DFCO inhibit (0xFDB0.5), and post-DFCO delay timer ([0xCE28+0x32], curve 0x93370)	high
+func	0c5590	lam_cat_o2_purge_20ms	20 ms (0c49ce): integrates airflow into catalyst O2 load 0xD034 during DFCO (0xFD30.13) and commands post-DFCO rich catalyst clearing ([+0x7E]/[+0x80], 0xFDB4.14, maps 0x93378/0x93380/0x93388)	high
+func	0c572e	lam_bank_boot_flag_set	Boot init (0dd90c): sets bank-1 status bit 0xCE28.8; inferred: initial bank status	med
+func	0c573c	lam_cat_purge_inhibit_1s	1 s (0c49ce): sets catalyst-clearing inhibit 0xFDAE.9 on sensor faults or RPM > 0xF1CDD	high
+func	0c577c	lam_o2_up_diag_task	10 ms (0c4a30, 1308B): upstream O2 sensor response / aging diagnostic state machine ([0xCE28+0xE4]), evaluates slope & voltage envelope ([+0x84..0x9A]) vs curves 0xFA47E/0xFA486	high
+func	0c5c98	lam_o2_up_diag_crank_init	Crank init (0ddd88): resets upstream O2 diagnostic state/counters 0xCF0A..0xCF2A, 0xCF4E, 0xF55D..0xF55E	high
+func	0c5cfa	lam_o2_up_diag_boot_init	Boot init (0dd90c): resets upstream O2 diagnostic state/counters (identical to 0c5c98)	high
+func	0c5d5c	lam_o2_dn_diag_task	10 ms (0c49ce, 1324B): downstream O2 sensor response / aging diagnostic state machine ([0xCE28+0x104]), evaluates downstream slope & envelope ([+0xB8..0xCC]) vs curves 0xFA46E/0xFA476	high
+func	0c6288	lam_o2_dn_diag_crank_init	Crank init (0ddd88): resets downstream O2 diagnostic state/counters 0xCF2C..0xCF50, 0xF561..0xF562	high
+func	0c62ee	lam_o2_dn_diag_boot_init	Boot init (0dd90c): resets downstream O2 diagnostic state/counters (identical to 0c6288)	high
+func	0c6354	lam_o2_diag_arb_boot_init	Boot init (0dd90c): initializes O2 diagnostic time-multiplex arbiter (0xE24A=1, 0xE24B=0xF1EE4, 0xFD4A.8=0/.9=1)	high
+func	0c6370	lam_o2_diag_arb_crank_init	Crank init (0ddd88): re-initializes O2 diagnostic time-multiplex arbiter (identical to 0c6354)	high
+func	0c638c	lam_o2_diag_arb_100ms	100 ms (0d2992): time-multiplexes upstream (0xFD4A.8, 0xE24A=1) vs downstream (0xFD4A.9, 0xE24A=4) O2 response diagnostics when 0xF229F!=0	high
+func	0c644e	lam_o2_dn_boot_clr	Boot init (0c4b02): clears downstream O2 ready flag 0xFDB0.0 & 0xCEDE=0	high
+func	0c6456	lam_o2_dn_stall_clr	Stall init (0c4ad8): clears 0xFDB0.0, 0xCEDE=0, stops 100 ms timer 8 (0xF816=0)	high
+func	0c6462	lam_o2_dn_crank_init	Crank init (0c4aea): seeds downstream O2 ADC envelopes (0xCEE6..0xCEEE), clears 6-sample slope ring 0xCEFA[0..5], arms 100 ms timer 8 (0xF816=1)	high
+func	0c64c6	lam_o2_dn_sample_task	10 ms (0c49ce, 706B): samples downstream O2 ADC ch9 (0xD4F2 & 0x3FF), maintains 6-sample slope ring 0xCEFA[0..5] and rich/lean voltage envelopes [0xCE28+0xC2/+0xC4]	high
+func	0c6788	lam_o2_dn_ready_task	Task 0x41 (100 ms Q2 via timer 8 0c67f4): evaluates downstream O2 voltage/heater-state (0xCF52==4)/exh-temp readiness -> sets 0xFDB0.0 & 0xCEDE.0	high
+func	0c67f4	lam_o2_dn_ready_tmr_cb	100 ms soft-timer 8 callback (0xF816): re-arms 0xF816=1 and queues Q2 task 0x41 (0c6788)	high
+func	0c682c	lam_o2_dn_ready_rst_100ms	100 ms (0d29d4): clears downstream O2 debounce counter 0xE24C & 0xFD4A.13 if 0xFD4A.14 set while unready	high
+func	0c6842	lam_o2_dn_ready_deb_1s	1 s (0d2aac): debounces downstream O2 ready + heated (0xCF52==4) for cal[0xF1E47] s -> sets 0xFD4A.13	high
+func	0c6882	lam_htr1_run_init	Start-to-run init (0dde06): initializes upstream O2 heater 1 preheat duty (0x933A0/0x933AC), state 0xD03A=1, arms 10 ms timer 7 (0xF7E0=1)	high
+func	0c68c4	lam_htr1_stall_off	Stall init (0c4ad8): clears upstream O2 heater 1 state 0xD03A..0xD040 and sets v_lam_htr1_duty = 0	high
+func	0c68f6	lam_htr1_zero_duty	Boot/crank (0c4aea/0c4b02): zeroes upstream O2 heater 1 duty 0xD03E=0xD03C=0 and v_lam_htr1_duty = 0	high
+func	0c6918	lam_htr1_ctrl_1s	1 s (0d2a58, 592B): upstream O2 heater 1 state machine (0xD03A: 0=off, 1..3=dewpoint/preheat ramp, 4=heated), calls 0c6c26 & 0c6bb2	high
+func	0c6b68	lam_htr1_duty_task	Task 0x50 (Q3 via 10 ms timer 7 0c6b6e): calls lam_htr1_duty_calc (0c6bb2)	high
+func	0c6b6e	lam_htr1_preheat_tmr_cb	10 ms soft-timer 7 callback (0xF7E0): decrements 0xE250, re-arms 0xF7E0=1, queues Q3 task 0x50 (0c6b68)	high
+func	0c6bb2	lam_htr1_duty_calc	Computes upstream O2 heater 1 PWM duty 0xD03C with V_eff^2/v_ubatt^2 compensation -> writes v_lam_htr1_duty (0xF7C0)	high
+func	0c6c26	lam_htr1_enable_check	Evaluates upstream O2 heater 1 dewpoint/exhaust-temp/KL15 enable conditions (0xCABA, 0xCA88, 0xCA8A) for 0c6918	high
+func	0c6dfe	lam_htr1_diag_cb	Upstream O2 heater 1 electrical/smart-driver diagnostic (table ref 0x91EFA); checks 0xF860.0/0xF858.0, reports DTC 0x68 via 0ae28c	high
+func	0c6f46	lam_htr2_run_init	Start-to-run init (0dde06): initializes downstream O2 heater 2 dewpoint energy (0x933DE), preheat duty (0x933EA/0x933FE), state 0xCF52=1, 1 s divider 0xE251=100	high
+func	0c6fa8	lam_htr2_crank_off	Crank init (0ddd88): sets downstream O2 heater 2 state 0xCF52=0 and zeroes v_lam_htr2_duty (0xF7C2)	high
+func	0c6fdc	lam_htr2_boot_init	Boot init (0dd90c): clears 0xFD4C.5 & dewpoint accumulator 0xCF5A=0	high
+func	0c6fe4	lam_htr2_task_10ms	10 ms (0d2940): runs 1 s divider (0xE251) for 0c7078 + 0c7110 (heater 2 state machine) and calls 0c745a (heater 2 PWM duty)	high
+func	0c7078	lam_htr2_enable_check	Evaluates downstream O2 heater 2 dewpoint/enable flags (0xCABA.1, 0xCA88, 0xCA8C, 0xF2284)	high
+func	0c7110	lam_htr2_ctrl_1s	1 s (0c6fe4, 842B): downstream O2 heater 2 state machine (0xCF52=[0xCE28+0x12A]: 0=off, 1..3=dewpoint/ramp, 4=heated, 5=overvolt cut) using map 0x933F2	high
+func	0c745a	lam_htr2_duty_calc	Computes downstream O2 heater 2 PWM duty 0xCF54 with V_eff^2/v_ubatt^2 compensation -> writes v_lam_htr2_duty (0xF7C2)	high
+func	0c750a	lam_o2_up_diag_en_1s	1 s (0c4a30): mirrors v_mon_flags_fd5c.12 into upstream O2 diag enable 0xFD4C.8 when KL15 on	high
+func	0c751a	lam_o2_dn_diag_en_1s	1 s (0c49ce): mirrors v_mon_flags_fd5c.12 into downstream O2 diag enable 0xFD4C.9 when KL15 on	high
+func	0c752a	lam_o2_up_crank_init	Crank init (0c4aea/0ddd88): seeds upstream O2 ADC envelopes (0xCEB4..0xCEBC), clears switching counters & 6-sample slope ring 0xCEC6[0..5]	high
+func	0c759e	lam_o2_up_boot_init	Boot init (0dd90c): zeroes upstream exhaust transport delay 0xE253	high
+func	0c75a4	lam_o2_up_stall_init	Stall init (0c4ad8/0ddcb2): clears upstream O2 ready flags 0xFDB2.8/.11, 0xCEAA, stops 100 ms timers 5/6/7 (0xF810..0xF814)	high
+func	0c75be	lam_o2_up_run_init	Start-to-run init (0dde06): loads start-ECT O2 readiness delays (0x9342A -> timer 7 0xF814, 0x93432 -> 0xD042 + timer 5 0xF810)	high
+func	0c75fe	lam_o2_up_sample_task	10 ms (0c4a30, 674B): samples upstream O2 ADC ch10 (0xD4F4 & 0x3FF), maintains 6-sample slope ring 0xCEC6[0..5] and rich/lean voltage envelopes [0xCE28+0x90/+0x92]	high
+func	0c78a0	lam_o2_up_ready_task	Task 0x47 (100 ms Q3 via timer 6 0c79ae): evaluates upstream O2 voltage/temp/heater readiness -> 0xFDB2.8/.11 & 0xCEAA.8/.11	high
+func	0c79ae	lam_o2_up_ready_tmr_cb	100 ms soft-timer 6 callback (0xF812): re-arms 0xF812=1 and queues Q3 task 0x47 (0c78a0)	high
+func	0c79e6	lam_o2_up_switch_eval	10 ms (0c4a30): evaluates upstream O2 rich/lean switching (0xFDB2.9/.10), counts lean/rich half-periods (0xCEAE/0xCEAF), calls 0c7b74	high
+func	0c7afa	lam_o2_up_ready_tmo_cb	100 ms soft-timer 5 callback (0xF810): decrements 0xD042, sets forced-ready flag 0xFD4C.11 on expiry	high
+func	0c7b18	lam_o2_up_start_dly_cb	100 ms soft-timer 7 callback (0xF814): sets start-delay done 0xFD4C.10 and arms timer 6 (0xF812=1)	high
+func	0c7b22	lam_o2_up_exh_delay_100ms	100 ms Q3 (0d2a86): looks up exhaust gas transport delay 0xE253 from 8x8 map 0x9341E (0xFC8F2, RPM x air charge)	high
+func	0c7b40	lam_o2_up_hyst_boot_init	Boot init (0dd90c): clears upstream O2 hysteresis switch state 0xCED6..0xCEDC	high
+func	0c7b5a	lam_o2_up_hyst_crank_init	Crank init (0ddd88): clears upstream O2 hysteresis switch state 0xCED6..0xCEDC	high
+func	0c7b74	lam_o2_up_hyst_switch	Optional airflow-delayed rich/lean hysteresis switch (0xFDB6.12/.14, delay curves 0x9343A/0x93442, gated by 0xF22D1)	high
+func	0c7c32	air_model_stall_init_wrap	Stall hook (0ddcb2) calling air_model_init (0c7dd4)	high
+func	0c7c38	air_model_boot_init_wrap	Boot hook (0dd90c) calling air_model_init (0c7dd4)	high
+func	0c7c3e	air_model_seg_task	180 degCA segment group B (0d273e): runs MAF-closed manifold-filling + Dual-VVT VE forward model, selects predicted (0xD06A) vs inst (0xD04A, <400 segs) vs direct MAF (0xD0E6) -> cylinder charge 0xD046 (hi byte 0xE254), max charge 0xD050, rel load 0xD052	high
+func	0c7d3a	air_ve_mode_init_1s	1 s (0d2aac) & init (0c7dd4): calls 0ac614 (VE refresh) and 0c8ee6 (0xE259=1)	high
+func	0c7d44	air_density_adapt_100ms	100 ms (0d2992): every 200 ms updates throttle temp factor 0xD04E (0xFB11A), manifold vol factor 0xD070 (0x93466), port temp model 0c9890, 0ac6c6; every 100 ms runs area adapt 0c8638	high
+func	0c7d9a	air_model_10ms_task	10 ms (0d27fa): updates prediction lead 0xE255 (0xFC190), resets 0xD05C=0xD0D8 at stall, runs 0c8d38 (flags/pulsation), 0c87c4 (MAF lag & PI gains), 0c8eee (upstream pressure)	high
+func	0c7dd4	air_model_init	Boot/stall init (0c7c32/0c7c38): calls 0c7d3a & 0c8302, seeds manifold pressure 0xD05C=0xD05E=0xD0D8, clears rate & seg count 0xD064=0, computes initial crank charge 0xD04C	high
+func	0c7e2e	air_pratio_psi_calc	Segment (0c7c3e): bounds modelled pressure 0xD06C/0xD06E around MAF-implied MAP 0xD05E, computes ratio 0xD05A, looks up throttle outflow psi intercept/slope 0xD054/0xD056 (0xFAD2A/0xFAE2A)	high
+func	0c7f3e	air_manifold_pres_step	Segment (0c7c3e): implicit trapezoidal integration step updating modelled manifold pressure 0xD05C and pressure ratio 0xD058=0xD05C/0xD0D6 (twin of Simtec 75 0c5480)	high
+func	0c813a	air_maf_implied_map_calc	Segment (0c7c3e): computes virtual steady manifold pressure implied by filtered MAF + Dual-VVT VE: 0xD05E = (0xD0E6 + 0xD0A4) * 2048 / 0xD0A6	high
+func	0c8162	air_cyl_step_and_pred	Segment (0c7c3e): computes instantaneous cylinder flow 0xD04A & charge 0xD04C, throttle flow 0xD048, dp/dt 0xD062, and lead-predicted manifold pressure 0xD060 (lead 0xE255)	high
+func	0c827a	air_cyl_flow_calc	Evaluates linear VE cylinder airflow flow = (p * slope 0xD0A6 >> 11) - offset 0xD0A4 + 0xD0EC (clamped u16)	high
+func	0c82e0	air_adapt_nvm_clear	Cold/NVM reset (0dde54): zeroes additive/multiplicative throttle-area trims 0xC33A..0xC33E, 0xD084..0xD088, reloads 0xC280=0xF18FC	high
+func	0c8302	air_baro_and_ect_init	Init (0c7dd4): seeds ambient 0xD0D8=0xC8EA (unless 0xF2230), clears area PI filt 0xD082, computes start-soak ECT delta 0xE256	high
+func	0c8378	air_adapt_powerdown_save	Power-down (0d1460): blends additive (0xC33A), long-term idle (0xC33C), and multiplicative (0xC33E) throttle-area trims with previous key-cycle snapshots 0xD084..0xD088	high
+func	0c83de	air_adapt_boot_snapshot	Boot init (0dd90c): snapshots NVM area trims 0xC33A/0xC33E/0xC33C into 0xD084/0xD086/0xD088	high
+func	0c83f8	air_maf_model_err_calc	Segment (0c7c3e): lags modelled throttle airflow 0xD048 by MAF time constant 0xD09E -> 0xD08A/0xD094, computes MAF-model error 0xD08C = 0xD0DA - 0xD08A	high
+func	0c8432	air_area_pi_ctrl	Segment (0c7c3e, 518B): MAF-driven throttle-area PI controller (0xD098 P + 0xD080 I -> 0xD07E) & effective throttle area 0xD07C = A_thr*(1+(PI+w*mult)/32768)+add	high
+func	0c8638	air_area_adapt_100ms	100 ms (0c7d44): transfers filtered area PI integral 0xD082 into NVM additive trim 0xC33A (idle/low-ratio window) and multiplicative trim 0xC33E (part-load window)	high
+func	0c87c4	air_maf_lag_pi_gains_10ms	10 ms (0c7d9a): computes MAF sensor PT1 lag 0xD09E from flow-indexed tau 0x934BA (0xFC8CA, fixes S75 0c4c08 bug) & exp gain 0x934C2, plus area PI gains 0xD0A0/0xD0A2 (0x9348E/0x9349A)	high
+func	0c8824	air_pi_int_filter	10 ms (0c8d38): PT1-filters area PI integral 0xD080 -> 0xD082 (cal 0xF18C9)	high
+func	0c8844	air_adapt_diag_clear	Diagnostic reset (09b054): clears NVM throttle-area trims 0xC33A..0xC340 & 0xC280	high
+func	0c885a	air_pi_int_step_scale	Helper for 0c8432: scales integral step err*(ki*dt_seg>>16)>>shift with +/-1 minimum nonzero step	high
+func	0c88b4	air_ve_dual_vvt_update	Segment (0c7c3e): calls 0ac636 (Dual-VVT VE table lookup) and applies pressure-ratio/temp/wall corrections 0xD0C2/0xD0C4 -> final VE offset 0xD0A4 & slope 0xD0A6	high
+func	0c895a	air_thr_sp_kl15_clr	KL15-on (0ddb62): zeroes inverse-model throttle angle setpoint 0xD0AA	high
+func	0c8960	air_charge_to_throttle	10 ms task 0x10 (0d2840, 724B): inverse air-path model turning v_tq_air_charge_sp (0xD3E2) into throttle setpoint 0xD0AA via psi (0xFAD2A/0xFAE2A), near-WOT area boost 0xD0A8 (0xFDB6E), area PT1 (0xF7102), 20x20 inverse map 0xFDD86, WOT clamp 0xFE0A6 (or override 0xF206C when 0xF22BE=1 on Caterham)	high
+func	0c8c34	air_thr_rate_reset	Segment start hook (0ddde6): zeroes throttle rate 0xD0CA = 0xD0D2 = 0	high
+func	0c8c3e	air_vol_corr_boot_init	Boot init (0dd90c): initializes manifold volume/wall-correction filter state 0xE25A, 0xD0C2..0xD0D0, 0xE259=1	high
+func	0c8c62	air_thr_rate_stall_clr	Stall hook (0ddcb2): clears throttle-rate init flag 0xFD4E.13	high
+func	0c8c66	air_manif_vol_corr_calc	Segment (0c7c3e): computes manifold volume factor 0xD0C2 (0xF0F82 RPMxpratio * 0xF1042 RPMxIAT_K), dynamic wall offset 0xD0C4 (0x934CA * ECT 0x934D6), and scaled segment time 0xD0C6	high
+func	0c8d38	air_model_flags_10ms	10 ms (0c7d9a, 430B): runs pulsation detect 0c9060, sets PI enable 0xFD4E.11, adapt enable 0xFD4E.12, fault inhibit 0xFD4E.7, calls 0c8824, updates flow gradient 0xD0CC/0xD0CE & throttle rate 0xD0CA	high
+func	0c8ee6	air_model_mode_set	Sets air model mode 0xE259 = 1 (called by 0c7d3a)	high
+func	0c8eee	air_upstream_pres_10ms	10 ms (0c7d9a): loads ambient baro 0xD0D8 = 0xC8EA (unless 0xF2230) and subtracts intake drop curve 0x934EE (0xF6454) -> upstream throttle pressure 0xD0D6	high
+func	0c8f2e	air_maf_ref_select	Segment (0c7c3e): selects filtered MAF 0xD0E6 (when PI enabled 0xFD4E.11) or tracks lagged modelled flow 0xD08A -> 0xD0DA/0xD0DC	high
+func	0c8f48	air_charge_filt_deriv	Segment (0c7c3e): computes charge derivative 0xD0DE = 0xD046 - 0xD0E4, asymmetric PT1 filtered charge 0xD0E0 (instant track on rise > 0xF1BAA), and deficit 0xD0E2	high
+func	0c8f98	air_maf_nvm_clear	Cold/NVM reset (0dde54): clears 0xC342 = 0	high
+func	0c8f9e	air_maf_boot_init	Boot init (0dd90c): seeds raw MAF 0xD0E8 from 0xF764 or fallback 0xD0F2 (0xFD50.9)	high
+func	0c8fb6	air_maf_seg_task	180 degCA segment group A (0d2714): applies 20x20 pulsation correction 0x934FE (0xFAF46, RPMxTPS) to MAF 0xF764 (or fallback 0xD0F2 on 0xFD50.9), PT1-filters via 8x5 map 0x9350A (0xFB136) -> 0xD0E6, computes peak-to-peak pulsation 0xD0EE	high
+func	0c9060	air_pulsation_detect	10 ms (0c8d38): detects MAF pulsation from amplitude 0xD0EE vs RPM curve 0x934F6 (0xFB12A, flag 0xFD4E.15) or two RPM x load x VVT-cam (0xCB92/0xCCA8) resonance windows -> sets 0xFD4E.14	high
+func	0c91a0	air_maf_diag_boot_init	Boot init (0dd90c): initializes MAF diagnostic steady timers 0xD0F6/0xD0F8 and syncs fault flags 0xFD50.0..5	high
+func	0c922a	air_maf_diag_10ms	10 ms (0d27fa, 1358B): diagnoses MAF (0xF764) & area trims (0xC33A/0xC33E) across 6 DTCs (0x4E..0x53); on MAF fault 0xFD50.8 synthesizes fallback airflow 0xD0F2 from 20x20 u8 map 0xF142A (386/400B diff in 7M51BGA) or 20-pt limp curve 0xF1416	high
+func	0c9778	air_maf_diag_kl15_init	KL15-on (0ddb62): refreshes MAF diagnostic fault flags 0xFD50.0..5 from DTC status table	high
+func	0c97f2	air_maf_fault_coord_10ms	10 ms (0d27fa): coordinates MAF/TPS/pedal/baro fault inhibit matrix (0xFD50.11..15, v_mon_flags_fd52.1) and sets MAF fallback substitution flags 0xFD50.8..10	high
+func	0c988a	air_port_temp_boot_wrap	Boot hook (0dd90c) calling air_port_temp_init (0c9a80)	high
+func	0c9890	air_port_temp_model	200 ms (0c7d44, 496B): models throttle-body (0xE26B) and cylinder-port (0xE26A) air temperatures from IAT (0xE311), ECT (0xE30E), and VVT/exhaust heat (0xFDA42) via 4x 8x8 weight maps (0xF85C8..0xF8688) and PT1 filters (0xF0F2C/0xF0F34)	high
+func	0c9a80	air_port_temp_init	Boot init (0c988a): initializes modelled port air temperatures 0xE26A..0xE26D = IAT (0xE311)	high
+func	0c9a96	fuel_mass_calc	10 ms (0d3c3a) & segment (0d3ca2, 440B): computes final cylinder fuel mass 0xD0FA/0xD100 from base stoich 0xD102, target lambda 0xD022, PI 0xCE2C, enrichment 0xD2C8/0xD29C, add LTFT 0xCE3A, wall-film v_fuel_tc_corr (0xD47C), EVAP 0xC98C, mult LTFT 0xCE46, and 12x16 trim map 0xFB472 (flat 1.0000); uses crank mass 0xD106 during cranking	high
+func	0c9c4e	fuel_base_mass_calc	Segment (0d3ca2): computes stoichiometric base fuel mass 0xD102 = (v_air_charge 0xD046 * cal[0xF1BE4] >> 16) >> 3	high
+func	0c9c6c	fuel_crank_mass_calc	10 ms (0d3c3a): computes cranking fuel mass 0xD106 from 4x12 RPMxECT maps 0x93532/0x9353E (0xFB772/0xFB7D2, selected by 0xFDF4.3) * crank-rev decay 0x9354A/0x93556	high
+func	0c9cd0	misf_boot_init	Boot init (0dd90c): calls 0cb5a6, 0cb51a, 0cb5d0, 0cb612, zeroes rev counter 0xD164, loads 0xE478=0xF1CEC	high
+func	0c9cee	misf_kl15_init	KL15-on (0ddb62): calls misf_qual_reset (0cb612)	high
+func	0c9cf4	misf_rev_cnt_clear	Zeroes misfire engine-rev counter 0xD164 (called by 0b1332)	high
+func	0c9cfa	misf_stall_reset	Stall hook (0ddcb2): resets misfire pipelines (0cb5a6, 0cb51a, 0cb5d0, 0cb612) and clears 0xE273=0	high
+func	0c9d10	misf_adapt_nvm_clear	Cold/NVM reset (0dde54): clears flywheel segment-error NVM adaptation 0xC344..0xC34C, accumulators 0xD128..0xD132, flags 0xFDF6.11/.12, and lifetime rev counter 0xC350:0xC352	high
+func	0c9d54	misf_adapt_diag_clear	Diag reset (09b054) & sub-seg fault (0cbd00): clears flywheel segment-error adaptation & rev counters (identical to 0c9d10)	high
+func	0c9d98	misf_30deg_subseg_task	30 degCA sub-segment task 0x19 (0d278c): calls 0cbebc, sums 6x 30 degCA periods 0xD16A[0..5]>>4 -> 0xD110, shifts history, computes instantaneous segment RPM 0xD108 = min(0x7270E0/0xD110, 0x1FE0)	high
+func	0c9e4e	misf_detect_task	Per-rev task 0x1B (0d279e, 5784B): core misfire detector — DFCO flywheel segment-error adaptation (0xC344/0xC348), angular decel/roughness LU, rough-road correlation filter (0xD150[0..3]), RPM threshold maps (0xFC782/0xFAB06/0xF7E64/0xF9510), cylinder attribution 0xE273 & rev counters 0xD164/0xC350	high
+func	0cb4e6	misf_blank_tmr_cb	10 ms soft-timer 8 callback (0xF7E2): decrements misfire transient blanking timers 0xE278/0xE279 every 50 ms (reloads 0xF7E2=5)	high
+func	0cb51a	misf_adapt_state_reset	Resets flywheel adaptation & roughness filter state (0xD10C..0xD13C, 0xE274=1, v_mon_flags_fd52.6/.7/.10/.11) and reloads 0xD12A/0xD132 from NVM 0xC344/0xC348	high
+func	0cb5a6	misf_seg_hist_clear	Clears 30 degCA segment period, speed, and load history shift registers 0xD108..0xD11A, 0xD140..0xD142	high
+func	0cb5d0	misf_roughroad_reset	Clears 4-segment roughness history 0xD150[0..3], peak/window accumulators 0xD144..0xD14E, and flags 0xFD54.2..5, v_mon_flags_fd52.12..15	high
+func	0cb612	misf_qual_reset	Resets misfire qualification state 0xE27A=1, 0xE273=0, 0xD162=0, blanking timer 0xF7E2=0, and flags 0xFD54.7..10, v_mon_flags_fd52.8/.9	high
+func	0cb64e	misf_test_pattern_inject	Segment group B (0d273e, 650B): factory calibration misfire injector (gated by 0xF229D, 0 on Focus/Morgan, 1 on Caterham with cuts off); reads 16x16 pattern 0x93568 (0xF5C40) and calls 0cb90c/0cb952	high
+func	0cb8d8	misf_test_boot_init	Boot init (0dd90c): clears test misfire injector state 0xF3F2, 0xF6CA..0xF6D0, 0xFD54.11/.12	high
+func	0cb8f2	misf_test_stall_init	Stall init (0ddcb2): clears test misfire injector state (identical to 0cb8d8)	high
+func	0cb90c	misf_test_fuel_cut_set	Sets per-cylinder fuel-cut mask 0xF6CA from shift register 0xF6D0 when 0xF227C!=0 (called by 0cb64e)	high
+func	0cb952	misf_test_ign_cut_set	Sets per-cylinder wasted-spark ignition-cut masks 0xF6CC/0xF6CE from 0xF6D0 when 0xF226D!=0 (called by 0cb64e)	high
+func	0cb9ce	misf_cat_damage_eval	Per-rev task 0x1B (0d279e, 450B): weights detected misfire (0xE273, 0xD166) via cat-damage maps 0xF7E40/0xF7E6D/0xF7E91 & 6x6 map 0x93574 (0xFBB8A), checks cat temp 0xD266 (0xF1FA4), sets DTC enable flags 0xFD54.14/.15, 0xFD56.0..2/.7	high
+func	0cbb90	misf_dtc_report	Per-rev task 0x1B (0d279e): reports emission, catalyst-damaging, low-fuel/multi-cyl misfire DTCs 0x79..0x7C via 0ae4fc and latches status in 0xFD56.3..6	high
+func	0cbc7e	misf_dtc_kl15_clear	KL15-on (0ddb62): clears misfire enable flags 0xFD54.14/.15, 0xFD56.0 and resets DTCs 0x79..0x7B via 0ae63c	high
+# ---- Key RAM Variables ----
+ram	0c32a	v_lam_osc_trim_lean	s16 warm-RAM adapted lean-half lambda switching period trim (0c3c82, 0c3afc)	high
+ram	0c32c	v_lam_osc_trim_rich	s16 warm-RAM adapted rich-half lambda switching period trim (0c3b78, 0c3a80)	high
+ram	0c32e	v_lam_ltft_mult_a_nvm	s16 warm-RAM/NVM backup of LTFT multiplicative trim A (0xCE48, restored 0c4c2c / saved 0c4c70)	high
+ram	0c330	v_lam_ltft_mult_b_nvm	s16 warm-RAM/NVM backup of LTFT multiplicative trim B (0xCE4A, restored 0c4c2c / saved 0c4c70)	high
+ram	0c334	v_lam_ltft_add_nvm	s16 warm-RAM/NVM backup of LTFT idle additive trim (0xCE3E, restored 0c4c2c / saved 0c4c70)	high
+ram	0c336	v_lam_postcat_trim_nvm	s16 warm-RAM/NVM backup of long-term post-cat trim (0xCE88, blended 0c50d4, restored 0c4c2c / saved 0c4c70)	high
+ram	0c33a	v_air_area_add_nvm	s16 warm-RAM/NVM additive throttle-area adaptation trim (0c8638, 0c8432, 0c8960, 0c8378)	high
+ram	0c33c	v_air_area_add_lt_nvm	s16 warm-RAM/NVM slow long-term additive throttle-area trim (0c8378)	high
+ram	0c33e	v_air_area_mult_nvm	s16 warm-RAM/NVM multiplicative throttle-area adaptation trim (0c8638, 0c8432, 0c922a)	high
+ram	0c340	v_air_area_mult_w	s16 pressure-ratio weighted multiplicative area trim (0c8432, 0c8960)	high
+ram	0c344	v_misf_fw_adapt_a_nvm	2x s16 warm-RAM/NVM flywheel 180 degCA segment-error adaptation table A (0c9e4e, 0cb51a, 0c9d10)	high
+ram	0c348	v_misf_fw_adapt_b_nvm	2x s16 warm-RAM/NVM flywheel 180 degCA segment-error adaptation table B (0c9e4e, 0cb51a, 0c9d10)	high
+ram	0c350	v_misf_rev_cnt_32	u32 warm-RAM lifetime engine revolution counter (0xC350:0xC352, incremented per rev in 0c9e4e)	high
+ram	0ce20	v_knk_ch2_diag_filt	u16 sensor-2 knock integrator PT1 diagnostic baseline (0c261c)	high
+ram	0ce22	v_knk_ch2_diag_diff	u16 sensor-2 knock integrator abs diff from baseline (0c261c)	high
+ram	0ce28	v_lam_bank1_struct	Bank-1 closed-loop lambda / O2 / heater state struct (0xCE28..0xCF7B, pointed to by v_lam_bank_ptr 0xD008)	high
+ram	0ce2c	v_lam_pi_out	s16 active closed-loop lambda PI fuel trim output (0xCE28+0x04, written 0c31be, read 0c9a96)	high
+ram	0ce3a	v_lam_ltft_add	s16 active idle additive long-term fuel trim (0c3dc6, read 0c9a96)	high
+ram	0ce46	v_lam_ltft_mult	s16 active part-load multiplicative long-term fuel trim (0c3dc6, read 0c9a96)	high
+ram	0ce88	v_lam_postcat_trim_lt	s16 long-term post-cat (downstream O2) lambda trim (0c50d4, 0c4c2c, 0c4c70)	high
+ram	0ce8a	v_lam_postcat_trim	s16 active post-cat (downstream O2) lambda trim (0c5128, 0c50d4)	high
+ram	0cf52	v_lam_htr2_state	u16 downstream O2 heater 2 state machine (0xCE28+0x12A: 0=off, 1..3=preheat, 4=heated, 5=overvolt; 0c7110, 0c5d5c, 0c6788)	high
+ram	0cf54	v_lam_htr2_pct	u8 downstream O2 heater 2 PWM duty byte scaled to v_lam_htr2_duty (0c745a)	high
+ram	0d008	v_lam_bank_ptr	u16 active lambda bank struct pointer (=0xCE28, set every 5 ms by 0c48e6)	high
+ram	0d012	v_lam_cat_prot_tgt	u16 catalyst/exhaust over-temperature protection lambda target (0c4556, read 0c4d40)	high
+ram	0d020	v_lam_dfco_enrich	u16 DFCO/overrun recovery lambda enrichment offset (0c4cf8, read 0c4d40)	high
+ram	0d022	v_lam_target	u16 final coordinated target lambda (1024=lambda 1.000; 0c4d40, read 0c9a96)	high
+ram	0d034	v_lam_cat_o2_dfco_int	u16 integrated airflow during DFCO for catalyst O2 saturation & post-DFCO rich clearing (0c5590)	high
+ram	0d03a	v_lam_htr1_state	u16 upstream O2 heater 1 state machine (0=off, 1..3=preheat, 4=heated; 0c6918, 0c577c, 0c6dfe)	high
+ram	0d03c	v_lam_htr1_pct	u8 upstream O2 heater 1 PWM duty byte scaled to v_lam_htr1_duty (0c6bb2)	high
+ram	0d046	v_air_charge	u16 predicted cylinder air charge (flow*0xC000/(4*RPM), hi byte 0xE254; 0c7c3e, read 0c9a96/0c9c4e/0c3360)	high
+ram	0d048	v_air_thr_flow	u16 modelled throttle airflow entering manifold (0c8162, lagged in 0c83f8 for MAF PI)	high
+ram	0d04a	v_air_cyl_flow	u16 instantaneous modelled cylinder airflow at current modelled pressure 0xD05C (0c8162, 0c7c3e)	high
+ram	0d04e	v_air_thr_temp_fac	u16 throttle airflow density/temperature factor from 0xFB11A(port temp 0xE26B) (0c7d44, 0c7f3e, 0c8960)	high
+ram	0d050	v_air_charge_max	u16 maximum possible cylinder air charge at current RPM/baro/port temp (0c7c3e)	high
+ram	0d052	v_air_rel_load	u16 relative cylinder load = (v_air_charge>>1)/v_air_charge_max (0c7c3e)	high
+ram	0d054	v_air_psi_intercept	u16 throttle outflow psi(pratio) piecewise intercept b from 0xFAD2A (0c7e2e, 0c7f3e, 0c8162)	high
+ram	0d056	v_air_psi_slope	u16 throttle outflow psi(pratio) piecewise slope m from 0xFAE2A (0c7e2e, 0c7f3e, 0c8162)	high
+ram	0d058	v_air_pratio	u16 modelled manifold pressure ratio p_man / p_up (0xD05C / 0xD0D6; 0c7f3e, 0c8960, 0c87c4)	high
+ram	0d05c	v_air_map_model	u16 modelled dynamic intake manifold pressure (0c7f3e, 0c8162, 0c7e2e; no physical MAP sensor on SIM29)	high
+ram	0d05e	v_air_map_maf_implied	u16 virtual steady manifold pressure implied by filtered MAF + Dual-VVT VE (0c813a, bounds 0c7e2e)	high
+ram	0d060	v_air_map_pred	u16 lead-predicted manifold pressure at intake-valve closing (0c8162, fed to 0c827a in 0c7c3e)	high
+ram	0d062	v_air_map_dpdt	s16 modelled manifold pressure rate of change dp/dt (0c8162, 0c7f3e, 0c7e2e)	high
+ram	0d064	v_air_seg_cnt	u16 saturating 180 degCA engine segment counter since start (0c7c3e, switches 0xD04A->0xD06A at 400)	high
+ram	0d06a	v_air_cyl_flow_pred	u16 lead-predicted cylinder airflow at 0xD060 (0c7c3e)	high
+ram	0d070	v_air_manif_vol_fac	u16 manifold filling gas-constant/volume factor (0x93466 * (port_temp+300); 0c7d44, 0c7f3e, 0c8162)	high
+ram	0d07c	v_air_area_eff	u16 effective throttle area after PI & additive/mult trims (0c8432, 0c7f3e)	high
+ram	0d07e	v_air_pi_out	s16 MAF-driven throttle-area PI total output P+I (0c8432)	high
+ram	0d080	v_air_pi_int	s16 MAF-driven throttle-area PI integral term (0c8432, 0c8638, 0c8824)	high
+ram	0d082	v_air_pi_int_filt	s16 PT1-filtered throttle-area PI integral (0c8824, 0c8638, 0c8960)	high
+ram	0d08a	v_air_thr_flow_lag	u16 modelled throttle airflow lagged by MAF time constant 0xD09E (0c83f8)	high
+ram	0d08c	v_air_maf_err	s16 MAF PI error = measured MAF (0xD0DA) - lagged modelled throttle flow (0xD08A) (0c83f8, 0c8432)	high
+ram	0d09e	v_air_maf_lag_gain	u16 MAF sensor PT1 exponential lag gain from 0x934BA/0x934C2 (0c87c4, 0c83f8)	high
+ram	0d0a4	v_air_ve_offset	u16 final Dual-VVT VE line offset after pressure/temp/wall corrections (0c88b4, 0c827a, 0c813a, 0c8960)	high
+ram	0d0a6	v_air_ve_slope	u16 final Dual-VVT VE line slope after pressure/temp/vol corrections (0c88b4, 0c827a, 0c813a, 0c8960)	high
+ram	0d0a8	v_thr_wot_area_boost	u16 near-WOT extra throttle area feedforward from 8x18 map 0xFDB6E (0c8960)	high
+ram	0d0aa	v_thr_ang_sp	u16 final inverse-model throttle angle setpoint (0c8960)	high
+ram	0d0ac	v_thr_area_req_raw	u16 inverse-model raw desired throttle area before WOT boost & PT1 (0c8960)	high
+ram	0d0bc	v_thr_area_req_filt	u16 PT1-filtered desired throttle area via curve 0xF7102 (0c8960)	high
+ram	0d0be	v_thr_ang_raw	u16 raw throttle angle from 20x20 inverse map 0xFDD86 (0c8960)	high
+ram	0d0c0	v_thr_ang_wot_lim	u16 max/WOT throttle angle clamp from 8x8 map 0xFE0A6 (0c8960)	high
+ram	0d0c2	v_air_manif_vol_corr	u16 RPM x pratio x IAT_K manifold volume correction factor (0c8c66, 0c88b4)	high
+ram	0d0ca	v_air_thr_rate	s16 filtered throttle angle rate of change (0c8d38, read 0c8fb6/0c8432/0c922a)	high
+ram	0d0d6	v_air_p_upstream	u16 upstream throttle pressure = ambient 0xD0D8 - intake drop 0x934EE (0c8eee, 0c7f3e, 0c8960)	high
+ram	0d0d8	v_air_p_ambient	u16 ambient/barometric pressure copy from 0xC8EA (0c8eee, 0c8302, 0c7c3e)	high
+ram	0d0da	v_air_maf_pi_ref	u16 active MAF reference feeding PI error 0c83f8 (filtered MAF 0xD0E6 or 0xD08A; 0c8f2e)	high
+ram	0d0de	v_air_charge_deriv	s16 segment-to-segment cylinder charge derivative 0xD046 - 0xD0E4 (0c8f48, read 0c12e2/0c9060)	high
+ram	0d0e0	v_air_charge_filt	u16 asymmetric PT1-filtered cylinder charge (0c8f48, cousin of Simtec 75 D6EC)	high
+ram	0d0e6	v_air_maf_filt	u16 pulsation-corrected PT1-filtered MAF airflow (0c8fb6, read 0c813a/0c8f2e/0c7c3e)	high
+ram	0d0ee	v_air_maf_puls_amp	u16 per-stroke peak-to-peak MAF pulsation amplitude (0c8fb6, read 0c9060)	high
+ram	0d0f2	v_air_maf_fallback	u16 MAF-fault fallback airflow synthesized from 20x20 map 0xF142A or 20-pt 0xF1416 (0c922a, read 0c8fb6)	high
+ram	0d0fa	v_fuel_mass_final	u16 final cylinder fuel mass request after lambda, LTFT, wall-film, and EVAP (0c9a96)	high
+ram	0d102	v_fuel_mass_base	u16 stoichiometric base cylinder fuel mass from v_air_charge * cal[0xF1BE4] (0c9c4e, read 0c9a96)	high
+ram	0d106	v_fuel_mass_crank	u16 cranking cylinder fuel mass from 4x12 maps 0x93532/0x9353E (0c9c6c, read 0c9a96)	high
+ram	0d108	v_misf_seg_rpm	u16 instantaneous 180 degCA segment RPM from 6x 30 degCA sum 0xD110 (capped 0x1FE0=8160; 0c9d98, 0c9e4e)	high
+ram	0d110	v_misf_seg_per	u16 180 degCA misfire segment period = sum(0xD16A[0..5]) >> 4 (0c9d98, 0c9e4e)	high
+ram	0d150	v_misf_rough_hist	4x s16 4-segment roughness history ring for rough-road discrimination (0c9e4e, 0cb5d0)	high
+ram	0d164	v_misf_rev_cnt	u16 misfire engine-revolution counter since init/clear (0c9e4e, 0c9cd0, 0c9cf4)	high
+ram	0d166	v_misf_cat_dmg_wt	u16 weighted catalyst-damage misfire severity score (0cb9ce)	high
+ram	0e243	v_lam_div_20ms	u8 20 ms sub-divider (reload 1) inside 10 ms lambda task 0x1F (0c4a30, 0c49ce)	high
+ram	0e244	v_lam_div_100ms	u8 100 ms sub-divider (reload 9) inside 10 ms lambda task 0x1F (0c4a30, 0c49ce)	high
+ram	0e245	v_lam_div_1s	u8 1 s sub-divider (reload 99) inside 10 ms lambda task 0x1F (0c4a30, 0c49ce)	high
+ram	0e254	v_air_load_u8	u8 high byte of cylinder air charge v_air_charge (0xD047), load axis for spark/knock/fuel/L2 (0c7c3e)	high
+ram	0e255	v_air_pred_lead	u8 manifold pressure prediction lead in 1/32 segments from 0xFC190 (0c7d9a, 0c8162)	high
+ram	0e25c	v_air_maf_puls_corr	u8 MAF pulsation correction factor (128=1.00) from 20x20 map 0xFAF46 (0c8fb6)	high
+ram	0e26a	v_air_port_temp_cyl	u8 modelled intake cylinder-port air temperature (0c9890, 0c7d44, 0c7c3e)	high
+ram	0e26b	v_air_port_temp_thr	u8 modelled throttle-body air temperature (0c9890, 0c7d44)	high
+ram	0e273	v_misf_det_level	u8 qualified misfire event flag/level feeding catalyst-damage evaluation 0cb9ce (0c9e4e)	high
+ram	0fd4a	v_lam_flags_a	u16 bit-addressable lambda flags: .3=5ms->10ms div, .4=adapt inh, .7=steady RPM/load, .8/.9=O2 up/dn diag arb, .13=dn O2 ready deb (0c48e6..0c6842)	high
+ram	0fd4c	v_lam_flags_b	u16 bit-addressable O2 heater & air-model flags: .5=htr2 init, .8/.9=up/dn O2 diag en, .10/.11=up O2 start/tmo, .15=200ms toggle (0c6918..0c7d44)	high
+ram	0fd4e	v_air_flags	u16 bit-addressable air-model flags: .0=unchoked/max-pratio, .1/.2=add/mult adapt active, .6=WOT boost inh, .7=fault inh, .11=MAF PI en, .12=adapt en, .14/.15=pulsation (0c8162..0c9060)	high
+ram	0fd50	v_air_maf_fault_flags	u16 bit-addressable MAF diagnostic & substitution flags: .0..5=DTC 0x4E..0x53 active, .6=fallback active, .8..10=MAF subst en, .11..15=diag inhibits (0c922a, 0c97f2, 0c8fb6)	high
+ram	0fd54	v_misf_flags_a	u16 bit-addressable misfire flags: .2..5=rough-road, .7..10=qual, .11..13=test injector, .14/.15=DTC 0x79/0x7A en (0c9e4e, 0cb64e, 0cb9ce, 0cbb90)	high
+ram	0fd56	v_misf_flags_b	u16 bit-addressable misfire DTC flags: .0=DTC 0x7B en, .1=cat hot, .2=cat dmg, .3..6=DTC 0x79..0x7C status, .7=low-fuel/multi-cyl (0cb9ce, 0cbb90)	high
+ram	0fdae	v_lam_cl_flags	u16 bit-addressable closed-loop lambda flags: .0=CL active, .1=LTFT en, .5=PI steady, .7=rich/lean bias, .9=cat purge inh, .10=post-DFCO ready (0c31be, 0c4b90, 0c549e)	high
+ram	0fdb0	v_lam_o2_flags	u16 bit-addressable O2 readiness & diag flags: .0=dn O2 ready, .5=CL fault/DFCO inh, .6..14=up/dn O2 response diag states (0c577c, 0c5d5c, 0c6788)	high
+ram	0fdb2	v_lam_sw_flags	u16 bit-addressable upstream O2 switch & post-cat trim flags: .3..6=post-cat active, .8=up O2 ready, .9=rich/lean state, .10=switch edge (0c3360, 0c5128, 0c78a0, 0c79e6)	high
+ram	0fdb4	v_lam_purge_flags	u16 bit-addressable catalyst O2 purge flags: .12=prev DFCO, .13=post-cat inh, .14=cat O2 clearing active, .15=DFCO latched (0c5590, 0c4e74)	high
+ram	0fdb6	v_lam_adapt_flags	u16 bit-addressable LTFT & osc-adapt flags: .0..3=LTFT step handoff, .6=prev rich/lean, .10/.11=osc adapt en, .12/.14=hyst switch (0c32e2, 0c3a08, 0c7b74)	high
+# ---- Key Maps & Descriptors ----
+map	93258	m_lam_osc_adapt_gain	8x8 u8 (RPM x charge) lambda switching-period adaptation gain map, data 0xFD3FE (0c3b78, 0c3c82)	high
+map	9327c	m_lam_ltft_gain_a	5x5 u8 LTFT adaptation gain map A, data 0xFB312 (0c3dc6)	high
+map	93288	m_lam_ltft_gain_b	5x5 u8 LTFT adaptation gain map B, data 0xFB331 (0c3dc6)	high
+map	932dc	m_lam_cat_prot_base	8x8 u16 (RPM x load) catalyst protection base lambda map, data 0xFA9D4 (0c4556)	high
+map	93300	m_lam_dfco_enrich	8 u16 (ECT) DFCO recovery lambda offset curve, data 0xFAA84 (0c4cf8)	high
+map	93308	m_lam_postcat_tgt	8x8 u16 post-cat (downstream O2) voltage target map (0c5128)	high
+map	9341e	m_lam_exh_delay	8x8 u8 (RPM x charge) exhaust gas transport delay map, data 0xFC8F2 (0c7b22)	high
+map	9344a	m_air_charge_max_2d	8x8 u8 (RPM x port temp) max cylinder charge factor map, data 0xF1188 (0c7c3e)	high
+map	93456	m_air_charge_max_baro	6 u8 (baro) max cylinder charge baro factor curve, data 0xF1102 (0c7c3e)	high
+map	9345e	m_air_charge_max_rpm	20 u8 (RPM) max cylinder charge RPM base curve, data 0xFB106 (0c7c3e)	high
+map	93466	m_air_manif_vol_rpm	6 u16 (RPM) manifold volume gas-constant curve, data 0xFC2A0 (0c7d44)	high
+map	9348e	m_air_pi_kp	2D u16 (RPM x pratio) MAF-driven throttle-area PI proportional gain map (0c87c4)	high
+map	9349a	m_air_pi_ki	2D u16 (RPM x pratio) MAF-driven throttle-area PI integral gain map (0c87c4)	high
+map	934ba	m_air_maf_lag_tau	4 u16 (flow 0xF0AAC=[640,1920,3200,9600]) MAF sensor lag time constant [25000,22000,17000,15000] us, data 0xFC8CA (0c87c4; fixes S75 0c4c08 bug)	high
+map	934c2	m_air_maf_lag_pt1	6 u16 MAF lag exponential PT1 gain curve 65536*(1-exp(-x)), data 0xF711E (0c87c4)	high
+map	934ca	m_air_manif_wall_ofs	5x7 u16 (RPM x flow grad) manifold dynamic wall offset map, data 0xF0F3C (0c8c66)	high
+map	934ee	m_air_intake_pdrop	4 u16 (flow [3200..12800]) intake-tract pressure drop [0,181,482,965], data 0xF6454 (0c8eee)	high
+map	934f6	m_air_puls_thr	6 u16 (RPM) MAF pulsation detection amplitude threshold curve, data 0xFB12A (0c9060)	high
+map	934fe	m_air_maf_puls_corr	20x20 u8 (RPM 0xF51E0 x TPS 0xF56E6) MAF pulsation correction map (128=1.00; 72B diff 7M51BGA, 13B diff Caterham), data 0xFAF46 (0c8fb6)	high
+map	9350a	m_air_maf_filt_gain	8x5 u8 (RPM x thr rate) MAF PT1 filter gain map, data 0xFB136 (0c8fb6)	high
+map	93532	m_fuel_crank_a	4x12 u16 (RPM x ECT) cranking fuel mass map A, data 0xFB772 (0c9c6c)	high
+map	9353e	m_fuel_crank_b	4x12 u16 (RPM x ECT) cranking fuel mass map B (0xFDF4.3=1), data 0xFB7D2 (0c9c6c)	high
+map	93568	m_misf_test_pattern	16x16 u8 factory calibration misfire-injection pattern table (all 1s = no cut), data 0xF5C40 (0cb64e)	high
+map	93574	m_misf_cat_dmg_2d	6x6 u8 (RPM x load) misfire catalyst-damage weighting map, data 0xFBB8A (0cb9ce)	high
+# ---- Key Split Maps & Calibration Scalars ----
+cal	f0f82	m_air_vol_pratio_data	12x8 u16 split map (RPM 0xF51C6 x pratio 0xF485C) manifold volume pressure-ratio factor (0c8c66)	high
+cal	f1042	m_air_vol_temp_data	12x8 u16 split map (RPM 0xF51C6 x IAT_K 0xF4E60) manifold volume temperature factor (0c8c66)	high
+cal	f1416	m_air_maf_limp_data	20 u8 split curve (RPM 0xF51E0) MAF+TPS double-fault limp airflow (14/20B diff in 7M51BGA; 0c922a)	high
+cal	f142a	m_air_maf_fallback_data	20x20 u8 split map (TPS 0xF56E6 x RPM 0xF51E0) MAF-fault fallback airflow (386/400B changed in 7M51BGA for revised throttle body + fixes row15/col17 192 typo; 0c922a)	high
+cal	f1916	c_air_pred_seg_min	u16 segment count threshold (400 = 200 rev) switching from inst flow 0xD04A to predicted flow 0xD06A (0c7c3e)	high
+cal	f1918	c_air_model_seg_min	u16 segment count threshold (0) enabling modelled flow over direct MAF 0xD0E6 (0c7c3e)	high
+cal	f1b52	c_air_maf_fallback_scale	u16 scaling factor (3200) for MAF-fault fallback map 0xF142A/0xF1416 (0c922a)	high
+cal	f1be4	c_fuel_stoich_fac	u16 stoichiometric air-charge-to-fuel-mass factor (36157; 0c9c4e)	high
+cal	f225d	c_air_maf_direct_en	u8 switch (0=use dynamic manifold model 0xD06A/0xD04A, 1=use direct filtered MAF 0xD0E6; 0 in all variants; 0c7c3e)	high
+cal	f229d	c_misf_test_inj_en	u8 factory misfire-injector enable (0 on Focus/Morgan, 1 on Caterham 7U1LBA with cuts 0xF227C/0xF226D=0; 0cb64e)	high
+cal	f22be	c_thr_sp_override_en	u8 throttle setpoint override switch (0 on ETC Focus/Morgan, 1 on cable-throttle Caterham 7U1LBA -> forces 0xD0AA=0xF206C; 0c8960)	high
+cal	f40a0	m_thr_area_axis	20 u16 throttle area axis for 20x20 inverse map 0xFDD86 (re-spaced in 7M51BGA for revised throttle body; 0c8960)	high
+cal	f51e0	m_air_rpm_20_axis	20 u16 RPM axis [200..6800] shared by 0xFAF46, 0xF142A, 0xF1416, 0xFDD86, 0xFB106 (0c8fb6, 0c922a, 0c8960, 0c7c3e)	high
+cal	f7102	m_thr_area_pt1_data	8 u8 split curve (pratio 0xF487C) desired throttle-area PT1 gain [253,253,253,77,51,37,26,26] (much faster <0.50 than S75 [166..5]; 0c8960)	high
+cal	fad2a	m_air_psi_intercept_data	16x8 u16 split map (pratio 0xF5492 x temp 0xF4F32) throttle outflow psi(pratio) intercept b (0c7e2e, 0c8960)	high
+cal	fae2a	m_air_psi_slope_data	16x8 u16 split map (pratio 0xF5492 x temp 0xF4F32) throttle outflow psi(pratio) slope m (0c7e2e, 0c8960)	high
+cal	fb472	m_fuel_base_trim_data	12x16 u16 split map (charge 0xF4370 x RPM 0xF44E4) base fuel/VE trim factor (flat 32768=1.0000 in all 4 variants; 0c9a96)	high
+cal	fc190	m_air_pred_lead_data	6 u8 split curve (RPM 0xF461C [704..4000]) manifold pressure prediction lead [96,96,87,64,64,64] = 3.0..2.0 segs (~1.6x S75; 0c7d9a)	high
+cal	fdb6e	m_thr_wot_boost_data	8x18 u16 split map (load ratio 0xF4F6C x RPM 0xF5454) near-WOT (>0.965) extra throttle area boost [13503..2237] (0c8960)	high
+cal	fdd86	m_thr_inv_area_ang_data	20x20 u16 split map (RPM 0xF51E0 x area 0xF40A0) inverse throttle area -> angle (723/800B changed in 7M51BGA; 0c8960)	high
+cal	fe0a6	m_thr_wot_ang_lim_data	8x8 u16 split map (RPM x charge sp) max/WOT throttle angle clamp (64/128B changed in 7M51BGA; 0c8960)	high

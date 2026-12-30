@@ -1,26 +1,29 @@
-// FUN_0c4c2c @ 0c4c2c  (68 bytes)
+// lam_nvm_restore @ 0c4c2c  (68 bytes)
 
-void FUN_0c4c2c(void)
+/* Boot init (0c4b02): restores LTFT, post-cat trim, and O2/cat learned bytes from warm-RAM/NVM
+   mirror 0xC32E..0xC338 & 0xC27E..0xC27F into 0xCE3E..0xCF8C */
+
+void lam_nvm_restore(void)
 
 {
   undefined1 uVar1;
   undefined2 uVar2;
   ushort uVar3;
   
-  uVar2 = DAT_00c32e;
+  uVar2 = v_lam_ltft_mult_a_nvm;
   DAT_00ce48 = uVar2;
-  uVar2 = DAT_00c330;
+  uVar2 = v_lam_ltft_mult_b_nvm;
   DAT_00ce4a = uVar2;
   uVar2 = DAT_00c332;
   DAT_00ce54 = uVar2;
-  uVar2 = DAT_00c334;
+  uVar2 = v_lam_ltft_add_nvm;
   DAT_00ce3e = uVar2;
-  uVar2 = DAT_00c336;
-  DAT_00ce88 = uVar2;
+  uVar2 = v_lam_postcat_trim_nvm;
+  v_lam_postcat_trim_lt = uVar2;
   uVar2 = DAT_00c338;
   DAT_00ce98 = uVar2;
-  uVar3 = DAT_00fd4a;
-  DAT_00fd4a = uVar3 | 0x20;
+  uVar3 = v_lam_flags_a;
+  v_lam_flags_a = uVar3 | 0x20;
   uVar1 = DAT_00c27e;
   DAT_00cf78 = uVar1;
   uVar1 = DAT_00c27f;

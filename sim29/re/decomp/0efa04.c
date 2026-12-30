@@ -1,6 +1,9 @@
-// FUN_0efa04 @ 0efa04  (98 bytes)
+// io_isr_cc30_pwm @ 0efa04  (98 bytes)
 
-void FUN_0efa04(void)
+/* vec 0x45 CC30IC (P7.6, bank 0xFC82): variable-period soft PWM on P7.6 via T8 (period 0xF7B8, on
+   0xF7BA, lock 0xFD94.15, toggle 0xFD96.0); unknown: load on P7.6 */
+
+void io_isr_cc30_pwm(void)
 
 {
   short sVar1;

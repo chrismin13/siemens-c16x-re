@@ -1,6 +1,9 @@
-// FUN_0a157a @ 0a157a  (444 bytes)
+// kwp_svc_22_read_did @ 0a157a  (444 bytes)
 
-void FUN_0a157a(void)
+/* KWP2000 $22 ReadDataByCommonIdentifier handler (0x91866[6]): scans 111-entry DID table 0x91444
+   (SCALE via 0b23d8/0x92AAA, FUNC far call, or MEM far copy 0df57c), returns $62 */
+
+void kwp_svc_22_read_did(void)
 
 {
   char cVar1;
@@ -15,66 +18,73 @@ void FUN_0a157a(void)
   ushort local_e;
   undefined1 local_c [4];
   
-  sVar3 = DAT_00c0f6;
-  FUN_0a2960((short)&local_12 + 1,sVar3 + 1,2);
+  sVar3 = v_kwp_buf_ptr;
+  kwp_memcpy_rev((short)&local_12 + 1,sVar3 + 1,2);
   bVar6 = 0;
-  uVar7 = (ushort)&DAT_005444;
-  DAT_00c061 = 0xfe;
+  uVar7 = 0x5444;
+  v_kwp_nrc = 0xfe;
   do {
-    if (*(short *)(uint3)uVar7 == local_12) {
-      bVar5 = *(byte *)(uint3)(uVar7 + 3);
-      if ((*(byte *)(uint3)(uVar7 + 2) & 0x80) == 0x80) {
-        bVar2 = *(byte *)(uint3)(uVar7 + 2) & 0x3f;
-        cVar1 = *(char *)(uint3)((ushort)bVar2 * 10 + 0x6aaa);
+    if (*(short *)((uint3)(uVar7 & 0x3fff) + 0xf0000) == local_12) {
+      bVar5 = *(byte *)((uint3)(uVar7 + 3 & 0x3fff) + 0xf0000);
+      if ((*(byte *)((uint3)(uVar7 + 2 & 0x3fff) + 0xf0000) & 0x80) == 0x80) {
+        bVar2 = *(byte *)((uint3)(uVar7 + 2 & 0x3fff) + 0xf0000) & 0x3f;
+        cVar1 = *(char *)((uint3)((ushort)bVar2 * 10) + 0x92aaa);
         if (cVar1 == '\0') {
-          local_e = (ushort)*(byte *)(uint3)*(ushort *)(uint3)(uVar7 + 4);
+          local_e = (ushort)*(byte *)((uint3)(*(ushort *)((uint3)(uVar7 + 4 & 0x3fff) + 0xf0000) &
+                                             0x3fff) + 0xf0000);
         }
         else if (cVar1 == '\x01') {
-          local_e = (ushort)*(byte *)(uint3)*(ushort *)(uint3)(uVar7 + 4);
+          local_e = (ushort)*(byte *)((uint3)(*(ushort *)((uint3)(uVar7 + 4 & 0x3fff) + 0xf0000) &
+                                             0x3fff) + 0xf0000);
         }
         else if (cVar1 == '\x02') {
-          local_e = *(ushort *)(uint3)*(ushort *)(uint3)(uVar7 + 4);
+          local_e = *(ushort *)
+                     ((uint3)(*(ushort *)((uint3)(uVar7 + 4 & 0x3fff) + 0xf0000) & 0x3fff) + 0xf0000
+                     );
         }
         else if (cVar1 == '\x03') {
-          local_e = *(ushort *)(uint3)*(ushort *)(uint3)(uVar7 + 4);
+          local_e = *(ushort *)
+                     ((uint3)(*(ushort *)((uint3)(uVar7 + 4 & 0x3fff) + 0xf0000) & 0x3fff) + 0xf0000
+                     );
         }
-        FUN_0b23d8(local_e,local_c,bVar2);
+        diag_pid_scale(local_e,local_c,bVar2);
         local_12 = 0;
       }
-      else if ((*(byte *)(uint3)(uVar7 + 2) & 0x40) == 0x40) {
-        local_12 = FUN_0df536();
+      else if ((*(byte *)((uint3)(uVar7 + 2 & 0x3fff) + 0xf0000) & 0x40) == 0x40) {
+        local_12 = sys_call_far_r4r5();
       }
       else {
-        FUN_0df57c(&local_12,*(undefined2 *)(uint3)(uVar7 + 4),*(undefined2 *)(uint3)(uVar7 + 6),
-                   bVar5 & 0x7f);
+        lib_rt_memcpy_huge_to_near
+                  (&local_12,*(undefined2 *)((uint3)(uVar7 + 4 & 0x3fff) + 0xf0000),
+                   *(undefined2 *)((uint3)(uVar7 + 6 & 0x3fff) + 0xf0000),bVar5 & 0x7f);
       }
-      cVar1 = DAT_00c061;
+      cVar1 = v_kwp_nrc;
       if (cVar1 != '\"') {
-        DAT_00c170 = 0x62;
-        sVar3 = DAT_00c0f6;
-        FUN_0df442((short)&DAT_00c171,sVar3 + 1,2);
+        v_kwp_tx_buf = 0x62;
+        sVar3 = v_kwp_buf_ptr;
+        lib_memcpy_near(0xc171,sVar3 + 1,2);
         if ((bVar5 & 0x80) == 0) {
-          FUN_0a2960((short)&DAT_00c172 + (ushort)bVar5,&local_12,bVar5);
+          kwp_memcpy_rev(bVar5 + 0xc172,&local_12,bVar5);
         }
         else {
           bVar5 = bVar5 & 0x7f;
-          uVar8 = FUN_0df5d4((short)&DAT_00c173);
-          FUN_0df57c((short)uVar8,(short)((uint)uVar8 >> 0x10),bVar5);
+          uVar8 = lib_rt_near_to_huge_ptr(0xc173);
+          lib_rt_memcpy_huge_to_near((short)uVar8,(short)((uint)uVar8 >> 0x10),bVar5);
         }
-        DAT_00c10e = bVar5 + 3;
-        DAT_00c061 = 0xff;
-        uVar4 = DAT_00fd06;
-        DAT_00fd06 = uVar4 | 0x20;
+        v_kwp_tx_len = bVar5 + 3;
+        v_kwp_nrc = 0xff;
+        uVar4 = v_kwp_flags;
+        v_kwp_flags = uVar4 | 0x20;
       }
     }
     else {
       bVar6 = bVar6 + 1;
       uVar7 = uVar7 + 8;
     }
-  } while ((bVar6 < 0x6f) && (cVar1 = DAT_00c061, cVar1 == -2));
-  cVar1 = DAT_00c061;
+  } while ((bVar6 < 0x6f) && (cVar1 = v_kwp_nrc, cVar1 == -2));
+  cVar1 = v_kwp_nrc;
   if (cVar1 == -2) {
-    DAT_00c061 = 0x31;
+    v_kwp_nrc = 0x31;
   }
   return;
 }

@@ -1,43 +1,47 @@
-// FUN_0bb51c @ 0bb51c  (114 bytes)
+// cam_fault_flags_merge @ 0bb51c  (114 bytes)
 
-void FUN_0bb51c(void)
+/* 100ms merges solenoid, cam-sensor, crank & torque-monitor faults into 0xFD40.14/.15 and 0xFD42.0
+   (S75 twin 0be89a) */
+
+void cam_fault_flags_merge(void)
 
 {
   char cVar1;
   ushort uVar2;
   
-  uVar2 = DAT_00fd5c;
+  uVar2 = v_mon_flags_fd5c;
   if ((uVar2 & 0x1000) == 0) {
-    uVar2 = DAT_00fd40;
-    DAT_00fd40 = uVar2 & 0x7fff;
-    uVar2 = DAT_00fd42;
-    DAT_00fd42 = uVar2 & 0xfffe;
+    uVar2 = v_cam_flags_a;
+    v_cam_flags_a = uVar2 & 0x7fff;
+    uVar2 = v_cam_flags_b;
+    v_cam_flags_b = uVar2 & 0xfffe;
   }
   else {
-    uVar2 = DAT_00fd40;
-    DAT_00fd40 = uVar2 | 0x8000;
-    uVar2 = DAT_00fd42;
-    DAT_00fd42 = uVar2 | 1;
+    uVar2 = v_cam_flags_a;
+    v_cam_flags_a = uVar2 | 0x8000;
+    uVar2 = v_cam_flags_b;
+    v_cam_flags_b = uVar2 | 1;
   }
-  uVar2 = DAT_00fd2c;
-  if ((((((((uVar2 & 0x40) == 0) && (uVar2 = DAT_00fdf4, (uVar2 & 0x80) == 0)) &&
+  uVar2 = v_mon_flags_fd2c;
+  if ((((((((uVar2 & 0x40) == 0) && (uVar2 = v_sys_cfg_flags, (uVar2 & 0x80) == 0)) &&
          (cVar1 = DAT_00cc60, cVar1 == '\0')) &&
         ((cVar1 = DAT_00cd76, cVar1 == '\0' && (cVar1 = DAT_00cc61, cVar1 == '\0')))) &&
        ((cVar1 = DAT_00cd77, cVar1 == '\0' &&
         ((cVar1 = DAT_00cc67, cVar1 == '\0' && (cVar1 = DAT_00cd7d, cVar1 == '\0')))))) &&
-      (uVar2 = DAT_00fd40, (uVar2 & 0x1000) == 0)) &&
-     ((((uVar2 = DAT_00fd40, (uVar2 & 0x2000) == 0 && (uVar2 = DAT_00fd72, (uVar2 & 0x100) == 0)) &&
-       (uVar2 = DAT_00fd72, (uVar2 & 0x200) == 0)) &&
-      (((uVar2 = DAT_00fd50, (uVar2 & 0x100) == 0 && (uVar2 = DAT_00fd52, (uVar2 & 0x10) == 0)) &&
-       ((uVar2 = DAT_00fd52, (uVar2 & 4) == 0 &&
-        ((uVar2 = DAT_00fd84, (uVar2 & 0x10) == 0 && (uVar2 = DAT_00fd8c, (uVar2 & 0x10) == 0)))))))
-      ))) {
-    uVar2 = DAT_00fd40;
-    DAT_00fd40 = uVar2 & 0xbfff;
+      (uVar2 = v_cam_flags_a, (uVar2 & 0x1000) == 0)) &&
+     ((((uVar2 = v_cam_flags_a, (uVar2 & 0x2000) == 0 && (uVar2 = DAT_00fd72, (uVar2 & 0x100) == 0))
+       && (uVar2 = DAT_00fd72, (uVar2 & 0x200) == 0)) &&
+      (((uVar2 = v_air_maf_fault_flags, (uVar2 & 0x100) == 0 &&
+        (uVar2 = v_mon_flags_fd52, (uVar2 & 0x10) == 0)) &&
+       ((uVar2 = v_mon_flags_fd52, (uVar2 & 4) == 0 &&
+        ((uVar2 = v_mon_tq_flags, (uVar2 & 0x10) == 0 &&
+         (uVar2 = v_vss_tc_flags, (uVar2 & 0x10) == 0)))))))))) {
+    uVar2 = v_cam_flags_a;
+    v_cam_flags_a = uVar2 & 0xbfff;
     return;
   }
-  uVar2 = DAT_00fd40;
-  DAT_00fd40 = uVar2 | 0x4000;
+  uVar2 = v_cam_flags_a;
+  v_cam_flags_a = uVar2 | 0x4000;
   return;
 }
 

@@ -1,11 +1,15 @@
-// FUN_09f31c @ 09f31c  (46 bytes)
+// diag_hist_lid_read_wrap @ 09f31c  (46 bytes)
 
-undefined1 FUN_09f31c(undefined1 param_1,undefined1 param_2,undefined2 param_3,undefined2 param_4)
+/* Wrapper called by KWP $21 handler (0a2426): forwards LID read request to diag_hist_lid_read
+   (09fc80) */
+
+undefined1
+diag_hist_lid_read_wrap(undefined1 param_1,undefined1 param_2,undefined2 param_3,undefined2 param_4)
 
 {
   undefined1 uVar1;
   
-  uVar1 = FUN_09fc80(param_1,param_2,param_3,param_4);
+  uVar1 = diag_hist_lid_read(param_1,param_2,param_3,param_4);
   return uVar1;
 }
 

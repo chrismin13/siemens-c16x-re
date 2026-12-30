@@ -1,6 +1,9 @@
-// FUN_0db130 @ 0db130  (274 bytes)
+// sens_vref_nvram_check @ 0db130  (274 bytes)
 
-void FUN_0db130(void)
+/* boot warm-RAM check (0cdb20): verifies 5 pairs 0xE7C9..0xE7D2 against 0xFDFE.10..14 (b0-1==bit,
+   b1==b0+1); PSW.USR0=1 on corruption */
+
+void sens_vref_nvram_check(void)
 
 {
   byte bVar1;
@@ -8,49 +11,49 @@ void FUN_0db130(void)
   ushort uVar3;
   
   bVar1 = DAT_00e7c9;
-  uVar3 = DAT_00fdfe;
+  uVar3 = v_imm_sec_flags;
   if (bVar1 - 1 == (uVar3 & 0x400) >> 10) {
     bVar1 = DAT_00e7c9;
     bVar2 = DAT_00e7ca;
     if (bVar1 + 1 == (ushort)bVar2) {
       bVar1 = DAT_00e7ca;
-      uVar3 = DAT_00fdfe;
+      uVar3 = v_imm_sec_flags;
       if (bVar1 - 2 == (uVar3 & 0x400) >> 10) {
         bVar1 = DAT_00e7cb;
-        uVar3 = DAT_00fdfe;
+        uVar3 = v_imm_sec_flags;
         if (bVar1 - 1 == (uVar3 & 0x800) >> 0xb) {
           bVar1 = DAT_00e7cb;
           bVar2 = DAT_00e7cc;
           if (bVar1 + 1 == (ushort)bVar2) {
             bVar1 = DAT_00e7cc;
-            uVar3 = DAT_00fdfe;
+            uVar3 = v_imm_sec_flags;
             if (bVar1 - 2 == (uVar3 & 0x800) >> 0xb) {
               bVar1 = DAT_00e7cd;
-              uVar3 = DAT_00fdfe;
+              uVar3 = v_imm_sec_flags;
               if (bVar1 - 1 == (uVar3 & 0x1000) >> 0xc) {
                 bVar1 = DAT_00e7cd;
                 bVar2 = DAT_00e7ce;
                 if (bVar1 + 1 == (ushort)bVar2) {
                   bVar1 = DAT_00e7ce;
-                  uVar3 = DAT_00fdfe;
+                  uVar3 = v_imm_sec_flags;
                   if (bVar1 - 2 == (uVar3 & 0x1000) >> 0xc) {
                     bVar1 = DAT_00e7cf;
-                    uVar3 = DAT_00fdfe;
+                    uVar3 = v_imm_sec_flags;
                     if (bVar1 - 1 == (uVar3 & 0x2000) >> 0xd) {
                       bVar1 = DAT_00e7cf;
                       bVar2 = DAT_00e7d0;
                       if (bVar1 + 1 == (ushort)bVar2) {
                         bVar1 = DAT_00e7d0;
-                        uVar3 = DAT_00fdfe;
+                        uVar3 = v_imm_sec_flags;
                         if (bVar1 - 2 == (uVar3 & 0x2000) >> 0xd) {
                           bVar1 = DAT_00e7d1;
-                          uVar3 = DAT_00fdfe;
+                          uVar3 = v_imm_sec_flags;
                           if (bVar1 - 1 == (uVar3 & 0x4000) >> 0xe) {
                             bVar1 = DAT_00e7d1;
                             bVar2 = DAT_00e7d2;
                             if (bVar1 + 1 == (ushort)bVar2) {
                               bVar1 = DAT_00e7d2;
-                              uVar3 = DAT_00fdfe;
+                              uVar3 = v_imm_sec_flags;
                               if (bVar1 - 2 == (uVar3 & 0x4000) >> 0xe) {
                                 uVar3 = PSW;
                                 PSW = uVar3 & 0xffbf;

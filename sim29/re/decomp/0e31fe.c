@@ -1,11 +1,14 @@
-// FUN_0e31fe @ 0e31fe  (14 bytes)
+// can2_init @ 0e31fe  (14 bytes)
 
-void FUN_0e31fe(void)
+/* CAN2 (0xEE00, CCP dev bus) boot init: calls can2_msgstate_clear 0e3ae2, can2_obj_init 0e3a94,
+   can2_nm_init 0e3b08 (S75 09b75c) */
+
+void can2_init(void)
 
 {
-  FUN_0e3ae2();
-  FUN_0e3a94();
-  FUN_0e3b08();
+  can2_msgstate_clear();
+  can2_obj_init();
+  can2_nm_init();
   return;
 }
 

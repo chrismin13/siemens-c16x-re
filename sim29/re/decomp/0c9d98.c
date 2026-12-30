@@ -1,55 +1,57 @@
-// FUN_0c9d98 @ 0c9d98  (182 bytes)
+// misf_30deg_subseg_task @ 0c9d98  (182 bytes)
 
-void FUN_0c9d98(void)
+/* 30 degCA sub-segment task 0x19 (0d278c): calls 0cbebc, sums 6x 30 degCA periods 0xD16A[0..5]>>4
+   -> 0xD110, shifts history, computes instantaneous segment RPM 0xD108 = min(0x7270E0/0xD110,
+   0x1FE0) */
+
+void misf_30deg_subseg_task(void)
 
 {
   bool bVar1;
-  ushort uVar2;
-  undefined2 uVar3;
-  ushort uVar4;
-  byte bVar5;
-  short sVar6;
+  undefined2 uVar2;
+  ushort uVar3;
+  byte bVar4;
+  short sVar5;
   
-  uVar4 = DAT_00fdd4;
-  if ((uVar4 & 0x200) == 0) {
-    FUN_0cb5a6();
+  uVar3 = v_crk_sync_flags;
+  if ((uVar3 & 0x200) == 0) {
+    misf_seg_hist_clear();
   }
   else {
-    uVar3 = DAT_00d142;
-    DAT_00d114 = uVar3;
-    uVar3 = DAT_00d112;
-    DAT_00d142 = uVar3;
-    uVar3 = DAT_00d140;
-    DAT_00d112 = uVar3;
-    uVar3 = DAT_00d17e;
-    DAT_00d140 = uVar3;
-    FUN_0cbebc();
-    uVar3 = DAT_00d116;
-    DAT_00d118 = uVar3;
-    uVar3 = DAT_00d110;
-    DAT_00d116 = uVar3;
-    uVar4 = DAT_00d16a;
-    sVar6 = 0;
-    bVar5 = 1;
+    uVar2 = DAT_00d142;
+    DAT_00d114 = uVar2;
+    uVar2 = DAT_00d112;
+    DAT_00d142 = uVar2;
+    uVar2 = DAT_00d140;
+    DAT_00d112 = uVar2;
+    uVar2 = v_misf_load_norm;
+    DAT_00d140 = uVar2;
+    misf_subseg_prep_thresholds();
+    uVar2 = DAT_00d116;
+    DAT_00d118 = uVar2;
+    uVar2 = v_misf_seg_per;
+    DAT_00d116 = uVar2;
+    uVar3 = v_misf_30deg_scaled;
+    sVar5 = 0;
+    bVar4 = 1;
     do {
-      uVar2 = *(ushort *)(uint3)((short)&DAT_00d16a + (ushort)bVar5 * 2);
-      bVar1 = CARRY2(uVar4,uVar2);
-      uVar4 = uVar4 + uVar2;
-      sVar6 = sVar6 + (ushort)bVar1;
-      bVar5 = bVar5 + 1;
-    } while (bVar5 < 6);
-    uVar4 = uVar4 >> 4 | sVar6 * 0x1000;
-    DAT_00d110 = uVar4;
-    uVar3 = DAT_00d11a;
-    DAT_00d10a = uVar3;
-    uVar3 = DAT_00d108;
-    DAT_00d11a = uVar3;
-    uVar4 = FUN_09888e(0x70e0,0x72,uVar4);
-    if (uVar4 < 0x1fe1) {
-      DAT_00d108 = uVar4;
+      bVar1 = CARRY2(uVar3,(&v_misf_30deg_scaled)[bVar4]);
+      uVar3 = uVar3 + (&v_misf_30deg_scaled)[bVar4];
+      sVar5 = sVar5 + (ushort)bVar1;
+      bVar4 = bVar4 + 1;
+    } while (bVar4 < 6);
+    uVar3 = uVar3 >> 4 | sVar5 * 0x1000;
+    v_misf_seg_per = uVar3;
+    uVar2 = DAT_00d11a;
+    DAT_00d10a = uVar2;
+    uVar2 = v_misf_seg_rpm;
+    DAT_00d11a = uVar2;
+    uVar3 = lib_div_u32_u16_rnd_sat(0x70e0,0x72,uVar3);
+    if (uVar3 < 0x1fe1) {
+      v_misf_seg_rpm = uVar3;
     }
     else {
-      DAT_00d108 = 0x1fe0;
+      v_misf_seg_rpm = 0x1fe0;
     }
   }
   return;

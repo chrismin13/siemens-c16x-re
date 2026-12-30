@@ -1,24 +1,28 @@
-// FUN_0b01e0 @ 0b01e0  (292 bytes)
+// obd_slot_mil_inc_eval @ 0b01e0  (292 bytes)
 
-void FUN_0b01e0(ushort param_1)
+/* Advances slot MIL maturation counter (+8) by 0xF0CCE step up to 0xF0CCF threshold -> sets
+   confirmed/MIL bits 0x280 (checks simcond 0b1c68 if 0xF225A!=0) */
+
+void obd_slot_mil_inc_eval(ushort param_1)
 
 {
   ushort uVar1;
   short sVar2;
   ushort uVar3;
-  short sVar4;
+  ushort uVar4;
   ushort uVar5;
   ushort local_e;
   
-  sVar4 = (param_1 & 0xff) * 10;
-  sVar2 = *(short *)(uint3)(ushort)((short)&DAT_00c3ec + sVar4);
-  uVar5 = *(ushort *)(uint3)*(ushort *)(uint3)(sVar2 * 10 + 0x631c);
-  uVar1 = *(ushort *)(uint3)(ushort)((short)&DAT_00c3ee + sVar4);
+  uVar4 = (param_1 & 0xff) * 10;
+  sVar2 = *(short *)((int3)&DAT_00c3ec + (uint3)uVar4);
+  uVar5 = *(ushort *)
+           ((uint3)(*(ushort *)((uint3)(ushort)(sVar2 * 10) + 0x9231c) & 0x3fff) + 0xf0000);
+  uVar1 = *(ushort *)((uint3)(uVar4 + 0xc3ee & 0x3fff) + 0xf0000);
   local_e = uVar1;
-  if (((((uVar5 & 0x100) != 0) && ((uVar5 & 0x20) != 0)) && (uVar5 = DAT_00fd36, (uVar5 & 1) != 0))
-     && ((uVar1 & 0x800) == 0)) {
-    if (DAT_00225a != '\0') {
-      FUN_0b1c68(sVar2,param_1);
+  if (((((uVar5 & 0x100) != 0) && ((uVar5 & 0x20) != 0)) &&
+      (uVar5 = v_obd_dc_mil_flags, (uVar5 & 1) != 0)) && ((uVar1 & 0x800) == 0)) {
+    if (c_obd_simcond_en != '\0') {
+      obd_simcond_is_tracked(sVar2,param_1);
       uVar5 = PSW;
       local_e = uVar1 & 0xf7ff | 0x800;
       if ((uVar5 & 0x40) != 0) goto LAB_0b02dc;
@@ -26,28 +30,30 @@ void FUN_0b01e0(ushort param_1)
     local_e = uVar1 & 0xf6ff | 0x800;
     if ((uVar1 & 0x80) == 0) {
       uVar3 = sVar2 * 10 + 0x631a;
-      uVar5 = (ushort)*(byte *)(uint3)(ushort)((short)&DAT_00c3f2 + sVar4) +
-              (ushort)*(byte *)(uint3)(((short)(*(byte *)(uint3)(*(short *)(uint3)uVar3 + 0x10) &
-                                               0xf0) >> 4) * 4 + 0xcce);
-      uVar3 = (ushort)*(byte *)(uint3)(((short)(*(byte *)(uint3)(*(short *)(uint3)uVar3 + 0x10) &
-                                               0xf0) >> 4) * 4 + 0xccf);
+      uVar5 = (ushort)*(byte *)((uint3)(uVar4 + 0xc3f2 & 0x3fff) + 0xf0000) +
+              (ushort)*(byte *)((uint3)(ushort)(((short)(*(byte *)((uint3)(*(short *)((uint3)(uVar3 
+                                                  & 0x3fff) + 0xf0000) + 0x10U & 0x3fff) + 0xf0000)
+                                                  & 0xf0) >> 4) << 2) + 0xf0cce);
+      uVar3 = (ushort)*(byte *)((uint3)(ushort)(((short)(*(byte *)((uint3)(*(short *)((uint3)(uVar3 
+                                                  & 0x3fff) + 0xf0000) + 0x10U & 0x3fff) + 0xf0000)
+                                                  & 0xf0) >> 4) << 2) + 0xf0ccf);
       if (uVar3 <= uVar5) {
         local_e = uVar1 & 0xf47f | 0xa80;
         uVar5 = uVar3;
       }
     }
     else {
-      uVar5 = (ushort)*(byte *)(uint3)(((short)(*(byte *)(uint3)(*(short *)(uint3)(sVar2 * 10 +
-                                                                                  0x631a) + 0x10) &
-                                               0xf0) >> 4) * 4 + 0xccf);
+      uVar5 = (ushort)*(byte *)((uint3)(ushort)(((short)(*(byte *)((uint3)(*(short *)((uint3)(ushort
+                                                  )(sVar2 * 10) + 0x9231a) + 0x10U & 0x3fff) +
+                                                  0xf0000) & 0xf0) >> 4) << 2) + 0xf0ccf);
     }
-    *(char *)(uint3)(ushort)((short)&DAT_00c3f2 + sVar4) = (char)uVar5;
+    *(char *)((uint3)(uVar4 + 0xc3f2 & 0x3fff) + 0xf0000) = (char)uVar5;
   }
 LAB_0b02dc:
   if (((local_e & 0x200) != 0) || ((local_e & 0x100) != 0)) {
     local_e = local_e & 0xfbff;
   }
-  *(ushort *)(uint3)(ushort)((short)&DAT_00c3ee + sVar4) = local_e;
+  *(ushort *)((uint3)(uVar4 + 0xc3ee & 0x3fff) + 0xf0000) = local_e;
   return;
 }
 

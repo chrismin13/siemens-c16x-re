@@ -1,12 +1,14 @@
-// FUN_09ef44 @ 09ef44  (4 bytes)
+// air_baro_tmr16_cb @ 09ef44  (4 bytes)
 
-void FUN_09ef44(void)
+/* 100 ms soft-timer 16 callback (0xF826): sets post-stop baro sampling ready flag 0xFD1C.1 */
+
+void air_baro_tmr16_cb(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd1c;
-  DAT_00fd1c = uVar1 | 2;
+  uVar1 = v_baro_hist_flags;
+  v_baro_hist_flags = uVar1 | 2;
   return;
 }
 

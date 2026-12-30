@@ -1,6 +1,8 @@
-// FUN_0e7c18 @ 0e7c18  (436 bytes)
+// sys_wdm_answer_2 @ 0e7c18  (436 bytes)
 
-short FUN_0e7c18(ushort param_1)
+/* WDM CPU-instruction & Q/A test function 2 (exact 1.0000 match to S75 09a676) */
+
+short sys_wdm_answer_2(ushort param_1)
 
 {
   ushort uVar1;

@@ -1,12 +1,15 @@
-// FUN_0d278c @ 0d278c  (18 bytes)
+// sys_task_19_misf_subseg @ 0d278c  (18 bytes)
 
-void FUN_0d278c(void)
+/* Task 0x19 (30 degCA misfire sub-segment Q1): 0cbd00, 0c9d98, 0cd5d0, inj pulsewidth latch 0d4692
+    */
+
+void sys_task_19_misf_subseg(void)
 
 {
-  FUN_0cbd00();
-  FUN_0c9d98();
-  FUN_0cd5d0();
-  FUN_0d4692();
+  misf_subseg_scale_and_dtc30();
+  misf_30deg_subseg_task();
+  idle_rpm_err_subseg();
+  fuel_ti_subseg_latch();
   return;
 }
 

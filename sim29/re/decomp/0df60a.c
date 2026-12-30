@@ -1,6 +1,9 @@
-// FUN_0df60a @ 0df60a  (102 bytes)
+// lib_rt_div_s32 @ 0df60a  (102 bytes)
 
-short FUN_0df60a(void)
+/* Tasking C166 runtime signed 32/32-bit divide: R5:R4 = R5:R4 / R11:R10 (calls 0df68a if
+   |divisor|>=65536) */
+
+short lib_rt_div_s32(void)
 
 {
   bool bVar1;
@@ -28,7 +31,7 @@ short FUN_0df60a(void)
     uVar4 = CONCAT22(in_r5 / in_r10,(short)(CONCAT22(in_r5 % in_r10,in_r4) / (uint)in_r10));
   }
   else {
-    uVar4 = FUN_0df68a();
+    uVar4 = lib_rt_div_u32_long();
   }
   sVar3 = (short)((uint)uVar4 >> 0x10);
   if (bVar1) {

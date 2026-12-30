@@ -1,9 +1,11 @@
-// FUN_0de032 @ 0de032  (6 bytes)
+// sys_evt02_can1 @ 0de032  (6 bytes)
 
-void FUN_0de032(void)
+/* OS event 2 (0x9076A): CAN1 ISR event; calls can_event_task (0e41b6) */
+
+void sys_evt02_can1(void)
 
 {
-  FUN_0e41b6();
+  can_event_task();
   return;
 }
 

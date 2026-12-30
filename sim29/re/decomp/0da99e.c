@@ -1,17 +1,20 @@
-// FUN_0da99e @ 0da99e  (32 bytes)
+// tq_tcu_ext_init @ 0da99e  (32 bytes)
 
-void FUN_0da99e(void)
+/* boot init (0dd90c): clears AT/TCU torque limits 0xD460/0xD464=0x7FFF, min reqs 0xD45E/0xD462=0,
+   0xD466=0, 0xFD84.13=0 */
+
+void tq_tcu_ext_init(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd84;
-  DAT_00fd84 = uVar1 & 0xdfff;
-  DAT_00d45e = 0;
-  DAT_00d460 = 0x7fff;
-  DAT_00d462 = 0;
-  DAT_00d464 = 0x7fff;
-  DAT_00d466 = 0;
+  uVar1 = v_mon_tq_flags;
+  v_mon_tq_flags = uVar1 & 0xdfff;
+  v_tq_tcu_min_ign = 0;
+  v_tq_tcu_max_ign = 0x7fff;
+  v_tq_tcu_min_air = 0;
+  v_tq_tcu_max_air = 0x7fff;
+  v_tq_can_net_curr = 0;
   return;
 }
 

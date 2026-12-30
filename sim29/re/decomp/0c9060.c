@@ -1,8 +1,9 @@
-// FUN_0c9060 @ 0c9060  (320 bytes)
+// air_pulsation_detect @ 0c9060  (320 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 10 ms (0c8d38): detects MAF pulsation from amplitude 0xD0EE vs RPM curve 0x934F6 (0xFB12A, flag
+   0xFD4E.15) or two RPM x load x VVT-cam (0xCB92/0xCCA8) resonance windows -> sets 0xFD4E.14 */
 
-void FUN_0c9060(void)
+void air_pulsation_detect(void)
 
 {
   byte bVar1;
@@ -14,23 +15,23 @@ void FUN_0c9060(void)
   ushort uVar7;
   ushort uVar8;
   
-  bVar1 = DAT_00e2c0;
-  if (((bVar1 < DAT_001cf4) && (DAT_00205a < DAT_00f3fb)) &&
-     (uVar8 = DAT_00fd50, (uVar8 & 0x100) == 0)) {
-    uVar6 = FUN_09808a(0x74f6,bVar1);
-    uVar8 = DAT_00fd4e;
+  bVar1 = v_rpm_u8;
+  if (((bVar1 < DAT_0f1cf4) && (DAT_0f205a < DAT_00f3fb)) &&
+     (uVar8 = v_air_maf_fault_flags, (uVar8 & 0x100) == 0)) {
+    uVar6 = lib_map1d_u16_x8(0x74f6,bVar1);
+    uVar8 = v_air_flags;
     if ((uVar8 & 0x8000) == 0) {
-      uVar2 = DAT_00d0de;
-      uVar8 = FUN_098f44(uVar2);
-      if ((uVar8 < _DAT_001b60) && (uVar8 = DAT_00d0ee, uVar6 < uVar8)) {
+      uVar2 = v_air_charge_deriv;
+      uVar8 = lib_abs_s16(uVar2);
+      if ((uVar8 < DAT_0f1b60) && (uVar8 = v_air_maf_puls_amp, uVar6 < uVar8)) {
         bVar1 = DAT_00e25b;
-        if (bVar1 < DAT_001908) {
+        if (bVar1 < DAT_0f1908) {
           cVar3 = DAT_00e25b;
           DAT_00e25b = cVar3 + '\x01';
         }
         else {
-          uVar8 = DAT_00fd4e;
-          DAT_00fd4e = uVar8 | 0x8000;
+          uVar8 = v_air_flags;
+          v_air_flags = uVar8 | 0x8000;
           DAT_00e25b = 0;
         }
       }
@@ -39,21 +40,21 @@ void FUN_0c9060(void)
       }
     }
     else {
-      uVar7 = FUN_09909e(uVar6,_DAT_001bbc);
-      uVar8 = DAT_00d0ee;
-      uVar6 = DAT_00d0ee;
+      uVar7 = lib_sub_sat_u16(uVar6,DAT_0f1bbc);
+      uVar8 = v_air_maf_puls_amp;
+      uVar6 = v_air_maf_puls_amp;
       if (uVar7 == uVar6 || uVar7 < uVar8) {
         DAT_00e25b = 0;
       }
       else {
         bVar1 = DAT_00e25b;
-        if (bVar1 < DAT_001908) {
+        if (bVar1 < DAT_0f1908) {
           cVar3 = DAT_00e25b;
           DAT_00e25b = cVar3 + '\x01';
         }
         else {
-          uVar8 = DAT_00fd4e;
-          DAT_00fd4e = uVar8 & 0x7fff;
+          uVar8 = v_air_flags;
+          v_air_flags = uVar8 & 0x7fff;
           DAT_00e25b = 0;
         }
       }
@@ -61,30 +62,32 @@ void FUN_0c9060(void)
   }
   else {
     DAT_00e25b = 0;
-    uVar8 = DAT_00fd4e;
-    DAT_00fd4e = uVar8 & 0x7fff;
+    uVar8 = v_air_flags;
+    v_air_flags = uVar8 & 0x7fff;
   }
-  uVar8 = DAT_00d198;
-  if (((_DAT_001d0a < uVar8) && (uVar8 < _DAT_001d08)) &&
-     ((uVar8 = DAT_00d046, _DAT_001bb6 < uVar8 &&
-      ((((uVar8 < _DAT_001bb4 && (bVar1 = DAT_00cb92, DAT_00185f < bVar1)) && (bVar1 < DAT_00185e))
-       && ((bVar1 = DAT_00cca8, bVar1 < DAT_00184f && (DAT_00184e < bVar1)))))))) {
+  uVar8 = v_rpm_u16;
+  if (((DAT_0f1d0a < uVar8) && (uVar8 < DAT_0f1d08)) &&
+     ((uVar8 = v_air_charge, DAT_0f1bb6 < uVar8 &&
+      ((((uVar8 < DAT_0f1bb4 && (bVar1 = v_cam_in_angle_act, DAT_0f185f < bVar1)) &&
+        (bVar1 < DAT_0f185e)) &&
+       ((bVar1 = v_cam_ex_angle_act, bVar1 < DAT_0f184f && (DAT_0f184e < bVar1)))))))) {
     bVar4 = true;
   }
   else {
     bVar4 = false;
   }
-  uVar8 = DAT_00d198;
-  if ((((_DAT_001d0e < uVar8) && (uVar8 < _DAT_001d0c)) &&
-      ((uVar8 = DAT_00d046, _DAT_001bba < uVar8 &&
-       (((uVar8 < _DAT_001bb8 && (bVar1 = DAT_00cb92, DAT_001861 < bVar1)) && (bVar1 < DAT_001860)))
-       ))) && ((bVar1 = DAT_00cca8, bVar1 < DAT_001851 && (DAT_001850 < bVar1)))) {
+  uVar8 = v_rpm_u16;
+  if ((((DAT_0f1d0e < uVar8) && (uVar8 < DAT_0f1d0c)) &&
+      ((uVar8 = v_air_charge, DAT_0f1bba < uVar8 &&
+       (((uVar8 < DAT_0f1bb8 && (bVar1 = v_cam_in_angle_act, DAT_0f1861 < bVar1)) &&
+        (bVar1 < DAT_0f1860)))))) &&
+     ((bVar1 = v_cam_ex_angle_act, bVar1 < DAT_0f1851 && (DAT_0f1850 < bVar1)))) {
     bVar5 = true;
   }
   else {
     bVar5 = false;
   }
-  uVar8 = DAT_00fd4e;
+  uVar8 = v_air_flags;
   if ((((uVar8 & 0x8000) != 0) || (bVar4)) || (bVar5)) {
     uVar8 = PSW;
     PSW = uVar8 | 0x40;
@@ -93,10 +96,10 @@ void FUN_0c9060(void)
     uVar8 = PSW;
     PSW = uVar8 & 0xffbf;
   }
-  uVar2 = DAT_00fd4e;
+  uVar2 = v_air_flags;
   uVar6 = PSW;
-  uVar8 = DAT_00fd4e;
-  DAT_00fd4e = uVar8 & 0xbfff | ((uVar6 & 0x40) >> 6) << 0xe;
+  uVar8 = v_air_flags;
+  v_air_flags = uVar8 & 0xbfff | ((uVar6 & 0x40) >> 6) << 0xe;
   return;
 }
 

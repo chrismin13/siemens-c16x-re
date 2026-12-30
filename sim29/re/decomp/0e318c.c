@@ -1,12 +1,15 @@
-// FUN_0e318c @ 0e318c  (16 bytes)
+// io_adc_inject_req @ 0e318c  (16 bytes)
 
-void FUN_0e318c(ushort param_1)
+/* Queue injected ADC conversion mask R12 into v_adc_inj_req (0xF924); atomically sets 0xFDA4.7 and
+   triggers ADEIC.IR (0xFF9A.7) if idle */
+
+void io_adc_inject_req(ushort param_1)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00f924;
-  DAT_00f924 = uVar1 | param_1;
+  uVar1 = v_adc_inj_req;
+  v_adc_inj_req = uVar1 | param_1;
   __atomic(3);
   uVar1 = DAT_00fda4;
   if ((uVar1 & 0x80) == 0) {

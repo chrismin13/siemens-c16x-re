@@ -1,10 +1,12 @@
-// FUN_0ddf2e @ 0ddf2e  (10 bytes)
+// sys_evt03_crk_first_tooth @ 0ddf2e  (10 bytes)
 
-void FUN_0ddf2e(void)
+/* OS event 3 (0x90766): crank 1st-tooth/stall event; directly calls 0d3cd2 & 0ac876 */
+
+void sys_evt03_crk_first_tooth(void)
 
 {
-  FUN_0d3cd2();
-  FUN_0ac876();
+  fuel_crank_first_tooth();
+  io_fpump_sm_task();
   return;
 }
 

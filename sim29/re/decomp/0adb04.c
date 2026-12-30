@@ -1,19 +1,22 @@
-// FUN_0adb04 @ 0adb04  (58 bytes)
+// diag_io_ctrl_kl15_init @ 0adb04  (58 bytes)
 
-void FUN_0adb04(void)
+/* KL15 init: resets all 0x92030 actuator channel target words to default/zero */
+
+void diag_io_ctrl_kl15_init(void)
 
 {
-  short sVar1;
+  ushort uVar1;
   byte bVar2;
   
   for (bVar2 = 0; bVar2 < DAT_00f3e9; bVar2 = bVar2 + 1) {
-    sVar1 = (ushort)bVar2 * 0x18;
-    if (*(short *)(uint3)(sVar1 + 0x6038U) == 0) {
-      *(undefined2 *)(uint3)*(ushort *)(uint3)(sVar1 + 0x6036) = 0;
+    uVar1 = (ushort)bVar2 * 0x18;
+    if (*(short *)((uint3)(uVar1 + 0x6038 & 0x3fff) + 0xf0000) == 0) {
+      *(undefined2 *)((uint3)(*(ushort *)((uint3)uVar1 + 0x92036) & 0x3fff) + 0xf0000) = 0;
     }
     else {
-      *(undefined2 *)(uint3)*(ushort *)(uint3)(sVar1 + 0x6038U) =
-           *(undefined2 *)(uint3)*(ushort *)(uint3)(sVar1 + 0x6036);
+      *(undefined2 *)
+       ((uint3)(*(ushort *)((uint3)(uVar1 + 0x6038 & 0x3fff) + 0xf0000) & 0x3fff) + 0xf0000) =
+           *(undefined2 *)((uint3)(*(ushort *)((uint3)uVar1 + 0x92036) & 0x3fff) + 0xf0000);
     }
   }
   return;

@@ -1,6 +1,9 @@
-// FUN_0c827a @ 0c827a  (102 bytes)
+// air_cyl_flow_calc @ 0c827a  (102 bytes)
 
-undefined2 FUN_0c827a(undefined2 param_1)
+/* Evaluates linear VE cylinder airflow flow = (p * slope 0xD0A6 >> 11) - offset 0xD0A4 + 0xD0EC
+   (clamped u16) */
+
+undefined2 air_cyl_flow_calc(undefined2 param_1)
 
 {
   short sVar1;
@@ -9,12 +12,12 @@ undefined2 FUN_0c827a(undefined2 param_1)
   undefined4 uVar4;
   int iVar5;
   
-  uVar3 = DAT_00d0a6;
-  uVar2 = FUN_098e68(param_1,uVar3,0xb);
-  uVar3 = DAT_00d0a4;
-  uVar4 = FUN_0990ec(uVar2,0,uVar3,0);
+  uVar3 = v_air_ve_slope;
+  uVar2 = lib_mul_u16_shrn_sat_b(param_1,uVar3,0xb);
+  uVar3 = v_air_ve_offset;
+  uVar4 = lib_sub_sat_s32(uVar2,0,uVar3,0);
   sVar1 = DAT_00d0ec;
-  iVar5 = FUN_098480((short)uVar4,(short)((uint)uVar4 >> 0x10),sVar1 >> 0xf);
+  iVar5 = lib_add_sat_s32((short)uVar4,(short)((uint)uVar4 >> 0x10),sVar1 >> 0xf);
   uVar3 = (undefined2)iVar5;
   if ((iVar5 < 0) || (iVar5 < 0x10000)) {
     if ((iVar5 < 0x10000) && (iVar5 < 0)) {

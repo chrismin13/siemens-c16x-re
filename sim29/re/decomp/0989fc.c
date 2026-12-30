@@ -1,6 +1,8 @@
-// FUN_0989fc @ 0989fc  (36 bytes)
+// lib_ratelim_s16 @ 0989fc  (36 bytes)
 
-short FUN_0989fc(short param_1,short param_2,ushort param_3)
+/* s16 rate limiter: target R12 limited to prev R13 +/- step R14 */
+
+short lib_ratelim_s16(short param_1,short param_2,ushort param_3)
 
 {
   if (param_2 < param_1) {

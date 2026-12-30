@@ -1,20 +1,21 @@
-// FUN_0d5e50 @ 0d5e50  (76 bytes)
+// thr_adapt_diag_reset @ 0d5e50  (76 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Diagnostic KWP ETC adaptation reset (called by 09b054): sets 0xFDF8.5 and resets NVM stops
+   0xE780..0xE78A to cal defaults 0xF211C/E & 0xF2130/2 */
 
-void FUN_0d5e50(void)
+void thr_adapt_diag_reset(void)
 
 {
   ushort uVar1;
   
   uVar1 = DAT_00fdf8;
   DAT_00fdf8 = uVar1 | 0x20;
-  FUN_09aa3e((short)&DAT_00e784,_DAT_00211c);
-  FUN_09aa3e((short)&DAT_00e786,_DAT_00211e);
-  FUN_09aa3e((short)&DAT_00e780,_DAT_00211c);
-  FUN_09aa3e((short)&DAT_00e782,_DAT_00211e);
-  FUN_09aa3e((short)&DAT_00e788,_DAT_002130);
-  FUN_09aa3e((short)&DAT_00e78a,_DAT_002132);
+  sys_ram_csum_write_u16(0xe784,c_thr_stop1_lo_def);
+  sys_ram_csum_write_u16(0xe786,c_thr_stop2_lo_def);
+  sys_ram_csum_write_u16(0xe780,c_thr_stop1_lo_def);
+  sys_ram_csum_write_u16(0xe782,c_thr_stop2_lo_def);
+  sys_ram_csum_write_u16(0xe788,c_thr_lh1_def);
+  sys_ram_csum_write_u16(0xe78a,c_thr_lh2_def);
   return;
 }
 

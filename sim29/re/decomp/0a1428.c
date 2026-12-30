@@ -1,6 +1,9 @@
-// FUN_0a1428 @ 0a1428  (176 bytes)
+// kwp_svc_18_read_dtcs @ 0a1428  (176 bytes)
 
-void FUN_0a1428(void)
+/* KWP2000 $18 ReadDiagnosticTroubleCodesByStatus handler (0x91866[4]): accepts status=0x00 &
+   group=0xFF00, packs DTC list via 0a2f36 into $58 response at 0xC170 */
+
+void kwp_svc_18_read_dtcs(void)
 
 {
   short sVar1;
@@ -9,35 +12,35 @@ void FUN_0a1428(void)
   undefined1 local_8 [2];
   undefined2 local_6;
   
-  sVar1 = DAT_00c0f6;
-  if (*(char *)(uint3)(sVar1 + 1) == '\0') {
-    FUN_0a2960((short)&local_6 + 1,sVar1 + 2,2);
+  sVar1 = v_kwp_buf_ptr;
+  if (*(char *)((uint3)(sVar1 + 1U & 0x3fff) + 0xf0000) == '\0') {
+    kwp_memcpy_rev((short)&local_6 + 1,sVar1 + 2,2);
     if (local_6 == -0x100) {
-      cVar3 = FUN_0a2f36(0x86,local_8,(short)&DAT_00c172);
+      cVar3 = kwp_dtc_list_pack(0x86,local_8,0xc172);
       if (cVar3 == '\x01') {
         DAT_00c171 = 0;
-        uVar2 = DAT_00fd06;
-        DAT_00fd06 = uVar2 | 0x20;
-        DAT_00c170 = 0x58;
-        DAT_00c10e = 2;
+        uVar2 = v_kwp_flags;
+        v_kwp_flags = uVar2 | 0x20;
+        v_kwp_tx_buf = 0x58;
+        v_kwp_tx_len = 2;
       }
       else if (cVar3 == '\0') {
         DAT_00c171 = 0;
-        uVar2 = DAT_00fd06;
-        DAT_00fd06 = uVar2 | 0x20;
-        DAT_00c170 = 0x58;
-        DAT_00c10e = 2;
+        uVar2 = v_kwp_flags;
+        v_kwp_flags = uVar2 | 0x20;
+        v_kwp_tx_buf = 0x58;
+        v_kwp_tx_len = 2;
       }
       else {
-        DAT_00c061 = 0x31;
+        v_kwp_nrc = 0x31;
       }
     }
     else {
-      DAT_00c061 = 0x31;
+      v_kwp_nrc = 0x31;
     }
   }
   else {
-    DAT_00c061 = 0x12;
+    v_kwp_nrc = 0x12;
   }
   return;
 }

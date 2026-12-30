@@ -1,12 +1,14 @@
-// FUN_0a6964 @ 0a6964  (8 bytes)
+// can_rx_flag_set_init @ 0a6964  (8 bytes)
 
-void FUN_0a6964(void)
+/* Sets CAN RX initialization flag bit 0xC948.3 (called from 0a6a04 and 0a6a30) */
+
+void can_rx_flag_set_init(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00c948;
-  DAT_00c948 = uVar1 | 8;
+  uVar1 = v_can_rx_flags_b;
+  v_can_rx_flags_b = uVar1 | 8;
   return;
 }
 

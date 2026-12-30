@@ -1,6 +1,10 @@
-// FUN_0e9a18 @ 0e9a18  (208 bytes)
+// sys_hw_shutdown @ 0e9a18  (208 bytes)
 
-void FUN_0e9a18(void)
+/* Boot-table entry 0x90210: safe HW shutdown (disables cal-RAM window,
+   inj/ign/crk/PWM/PW1..3/knock/ADC/tick, resets ports, drops main relay 0xFDC4.8 via 0e6bf4, waits
+   2 ms, clears PSW.IEN, calls 09a3cc, inverts 0xE776) (S75 097aea) */
+
+void sys_hw_shutdown(void)
 
 {
   ushort uVar1;
@@ -15,10 +19,10 @@ void FUN_0e9a18(void)
   }
   uVar1 = DAT_00fd96;
   DAT_00fd96 = uVar1 & 0xf7ff;
-  FUN_0e6634();
-  FUN_0e621e();
-  FUN_0e5ebc();
-  FUN_0e859c();
+  inj_hw_off();
+  ign_hw_off();
+  crk_capture_stop();
+  io_pwm_stop();
   uVar1 = PWMCON0;
   PWMCON0 = uVar1 & 0xddfd;
   uVar1 = PWMCON1;
@@ -61,9 +65,9 @@ void FUN_0e9a18(void)
   PWMCON1 = uVar1 & 0xff77;
   uVar1 = P7;
   P7 = uVar1 | 8;
-  FUN_0e68ac();
-  FUN_0e3064();
-  FUN_0e69c4();
+  knk_window_hw_stop();
+  io_adc_stop();
+  io_port_init();
   sVar3 = T1;
   do {
     sVar4 = T1;
@@ -72,22 +76,22 @@ void FUN_0e9a18(void)
   DAT_00fd9c = uVar1 & 0xfff7;
   uVar1 = DAT_00fd9c;
   if ((uVar1 & 4) == 0) {
-    uVar1 = DAT_00fdc4;
-    DAT_00fdc4 = uVar1 & 0xfeff;
+    uVar1 = v_odrvA_out;
+    v_odrvA_out = uVar1 & 0xfeff;
   }
-  uVar2 = DAT_00fdc4;
-  FUN_0e6bf4(uVar2);
+  uVar2 = v_odrvA_out;
+  io_odrvA_cfg_send(uVar2);
   sVar3 = T1;
   do {
-    uVar1 = DAT_00fdbc;
+    uVar1 = v_ssc_job_flags;
     if ((uVar1 & 0x2000) == 0) break;
     sVar4 = T1;
   } while ((ushort)(sVar4 - sVar3) < 0x2ee);
   uVar1 = PSW;
   PSW = uVar1 & 0xf7ff;
-  FUN_09a3cc();
-  uVar1 = DAT_00e776;
-  DAT_00e776 = ~uVar1;
+  sys_rst_fallback_clear();
+  uVar1 = v_ram_blk_csum;
+  v_ram_blk_csum = ~uVar1;
   return;
 }
 

@@ -1,9 +1,11 @@
-// FUN_0d7156 @ 0d7156  (18 bytes)
+// thr_tps_warmram_verify @ 0d7156  (18 bytes)
 
-void FUN_0d7156(void)
+/* Warm-RAM check hook (0cdb20): verifies triple-protected TPS counter 0xE7C6..0xE7C8 via 09acbc */
+
+void thr_tps_warmram_verify(void)
 
 {
-  FUN_09acbc((short)&DAT_00e7c6,(short)&UNK_00e7c7,(short)&UNK_00e7c8);
+  sys_triple8_check(0xe7c6,0xe7c7,0xe7c8);
   return;
 }
 

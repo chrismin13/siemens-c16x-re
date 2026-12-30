@@ -1,12 +1,14 @@
-// FUN_0c8844 @ 0c8844  (22 bytes)
+// air_adapt_diag_clear @ 0c8844  (22 bytes)
 
-void FUN_0c8844(void)
+/* Diagnostic reset (09b054): clears NVM throttle-area trims 0xC33A..0xC340 & 0xC280 */
+
+void air_adapt_diag_clear(void)
 
 {
-  DAT_00c33a = 0;
-  DAT_00c33c = 0;
-  DAT_00c33e = 0;
-  DAT_00c340 = 0;
+  v_air_area_add_nvm = 0;
+  v_air_area_add_lt_nvm = 0;
+  v_air_area_mult_nvm = 0;
+  v_air_area_mult_w = 0;
   DAT_00c280 = 0;
   return;
 }

@@ -1,17 +1,19 @@
-// FUN_0acd2e @ 0acd2e  (56 bytes)
+// eng_tmr28_100ms_cb @ 0acd2e  (56 bytes)
 
-void FUN_0acd2e(void)
+/* 100 ms timer 2 callback (0xF80A): reloads 0xF80A=1 (100 ms) and queues Q1 task 0x28 (0acd66) */
+
+void eng_tmr28_100ms_cb(void)
 
 {
   ushort uVar1;
   
   DAT_00f80a = 1;
-  *(undefined1 *)(uint3)(DAT_00f431 - 0xbca) = 0x28;
+  *(undefined1 *)((uint3)DAT_00f431 + 0xf436) = 0x28;
   DAT_00f431 = DAT_00f431 + 1 & 0x1f;
-  if (DAT_00f431 == DAT_00f430) {
+  if (DAT_00f431 == v_sched_q1_head) {
     uVar1 = DAT_00fd96;
     DAT_00fd96 = uVar1 | 0x40;
-    DAT_00f430 = DAT_00f430 + 1 & 0x1f;
+    v_sched_q1_head = v_sched_q1_head + 1 & 0x1f;
   }
   return;
 }

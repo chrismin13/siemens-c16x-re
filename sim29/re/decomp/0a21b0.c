@@ -1,9 +1,12 @@
-// FUN_0a21b0 @ 0a21b0  (10 bytes)
+// kwp_session_exit_hook @ 0a21b0  (10 bytes)
 
-void FUN_0a21b0(void)
+/* 1 ms timer 3 callback (0xF7D0) & session-timeout cleanup (0a2c94/0a2cc6): calls 09a3cc to restore
+   normal mode after diagnostic session exit */
+
+void kwp_session_exit_hook(void)
 
 {
-  FUN_09a3cc();
+  sys_rst_fallback_clear();
   __software_reset();
   return;
 }

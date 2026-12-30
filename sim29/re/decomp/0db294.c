@@ -1,40 +1,43 @@
-// FUN_0db294 @ 0db294  (66 bytes)
+// sys_vid_checksum_verify @ 0db294  (66 bytes)
 
-void FUN_0db294(void)
+/* validates 128-byte VID block at 0xF0050..0xF00CF: checks magic 0xF0065=='*' (0x2A) & !0xF223C ->
+   0xFD88.2, 16-bit word sum==0 -> 0xFD88.3 */
+
+void sys_vid_checksum_verify(void)
 
 {
-  short *psVar1;
+  ushort uVar1;
   byte bVar2;
   short sVar3;
   ushort uVar4;
   
-  DAT_00e392 = DAT_000065;
-  if ((DAT_000065 == '*') && (DAT_00223c == '\0')) {
-    uVar4 = DAT_00fd88;
-    DAT_00fd88 = uVar4 | 4;
+  v_vid_magic = c_vid_magic;
+  if ((c_vid_magic == '*') && (c_vid_ignore == '\0')) {
+    uVar4 = v_vid_o2_flags;
+    v_vid_o2_flags = uVar4 | 4;
     uVar4 = 0x50;
     sVar3 = 0;
     bVar2 = 0;
     do {
-      psVar1 = (short *)(uint3)uVar4;
+      uVar1 = uVar4 & 0x3fff;
       uVar4 = uVar4 + 2;
-      sVar3 = sVar3 + *psVar1;
+      sVar3 = sVar3 + *(short *)((uint3)uVar1 + 0xf0000);
       bVar2 = bVar2 + 2;
     } while (bVar2 < 0x80);
     if (sVar3 == 0) {
-      uVar4 = DAT_00fd88;
-      DAT_00fd88 = uVar4 | 8;
+      uVar4 = v_vid_o2_flags;
+      v_vid_o2_flags = uVar4 | 8;
     }
     else {
-      uVar4 = DAT_00fd88;
-      DAT_00fd88 = uVar4 & 0xfff7;
+      uVar4 = v_vid_o2_flags;
+      v_vid_o2_flags = uVar4 & 0xfff7;
     }
   }
   else {
-    uVar4 = DAT_00fd88;
-    DAT_00fd88 = uVar4 & 0xfffb;
-    uVar4 = DAT_00fd88;
-    DAT_00fd88 = uVar4 & 0xfff7;
+    uVar4 = v_vid_o2_flags;
+    v_vid_o2_flags = uVar4 & 0xfffb;
+    uVar4 = v_vid_o2_flags;
+    v_vid_o2_flags = uVar4 & 0xfff7;
   }
   return;
 }

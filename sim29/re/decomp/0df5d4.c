@@ -1,12 +1,15 @@
-// FUN_0df5d4 @ 0df5d4  (22 bytes)
+// lib_rt_near_to_huge_ptr @ 0df5d4  (22 bytes)
 
-undefined4 FUN_0df5d4(void)
+/* Tasking C166 runtime converts 16-bit near pointer R4 via DPP table (0xFE00) to huge pointer R5:R4
+    */
+
+undefined4 lib_rt_near_to_huge_ptr(void)
 
 {
   ushort uVar1;
   ushort in_r4;
   
-  uVar1 = *(ushort *)(uint3)((in_r4 >> 0xe) * 2 - 0x200);
+  uVar1 = *(ushort *)((uint3)((in_r4 >> 0xe) << 1) + 0xfe00);
   return CONCAT22(uVar1 >> 2,in_r4 & 0x3fff | (uVar1 & 1) << 0xe | ((uVar1 & 2) >> 1) << 0xf);
 }
 

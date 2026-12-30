@@ -1,14 +1,16 @@
-// FUN_09add2 @ 09add2  (24 bytes)
+// sys_ram_blk_sum @ 09add2  (24 bytes)
 
-short FUN_09add2(void)
+/* Computes 16-bit unsigned byte sum over protected warm-RAM block 0xE780..0xE79F */
+
+short sys_ram_blk_sum(void)
 
 {
   short sVar1;
   ushort uVar2;
   
   sVar1 = 0;
-  for (uVar2 = (ushort)&DAT_00e780; uVar2 < (ushort)&DAT_00e7a0; uVar2 = uVar2 + 1) {
-    sVar1 = sVar1 + (ushort)*(byte *)(uint3)uVar2;
+  for (uVar2 = 0xe780; uVar2 < 0xe7a0; uVar2 = uVar2 + 1) {
+    sVar1 = sVar1 + (ushort)*(byte *)((uint3)(uVar2 & 0x3fff) + 0xf0000);
   }
   return sVar1;
 }

@@ -1,6 +1,9 @@
-// FUN_0b3404 @ 0b3404  (290 bytes)
+// ign_retard_lim_calc @ 0b3404  (290 bytes)
 
-void FUN_0b3404(void)
+/* 10 ms (0b30dc): max retard from opt 0xE162 = map(0x92D1C, rpm, load) - 0xE15F, cap by 0xE15A ->
+   0xE15D, latest angle floor 0xE15E = 0xE174 - 0xE15D (homolog S75 0aa1c8/0aa22e) */
+
+void ign_retard_lim_calc(void)
 
 {
   byte bVar1;
@@ -11,29 +14,29 @@ void FUN_0b3404(void)
   undefined1 uVar6;
   ushort uVar7;
   
-  uVar7 = DAT_00fd3a;
+  uVar7 = v_ign_flags_b;
   if ((uVar7 & 0x10) == 0) {
-    bVar5 = DAT_00e164;
-    bVar1 = DAT_00e15e;
+    bVar5 = v_ign_tq_angle_cap;
+    bVar1 = v_ign_min_angle;
     if (bVar5 < bVar1) {
-      uVar7 = DAT_00fd3a;
+      uVar7 = v_ign_flags_b;
       if ((uVar7 & 8) == 0) {
-        uVar7 = DAT_00fd3a;
-        DAT_00fd3a = uVar7 | 8;
-        DAT_00e160 = DAT_001a88;
+        uVar7 = v_ign_flags_b;
+        v_ign_flags_b = uVar7 | 8;
+        DAT_00e160 = DAT_0f1a88;
       }
       cVar4 = DAT_00e160;
       if (cVar4 == '\0') {
         bVar1 = DAT_00e161;
-        if (DAT_001a86 < bVar1) {
+        if (DAT_0f1a86 < bVar1) {
           cVar4 = DAT_00e161;
-          DAT_00e161 = cVar4 - DAT_001a86;
+          DAT_00e161 = cVar4 - DAT_0f1a86;
         }
         else {
           DAT_00e161 = 0;
-          DAT_00e160 = DAT_001a87;
-          uVar7 = DAT_00fd3a;
-          DAT_00fd3a = uVar7 | 0x10;
+          DAT_00e160 = DAT_0f1a87;
+          uVar7 = v_ign_flags_b;
+          v_ign_flags_b = uVar7 | 0x10;
         }
       }
       else {
@@ -42,11 +45,11 @@ void FUN_0b3404(void)
     }
     else {
       DAT_00e161 = 0;
-      uVar7 = DAT_00fd3a;
+      uVar7 = v_ign_flags_b;
       if (((uVar7 & 8) != 0) && (cVar4 = DAT_00e160, cVar4 == '\0')) {
-        DAT_00e160 = DAT_001a87;
-        uVar7 = DAT_00fd3a;
-        DAT_00fd3a = uVar7 | 0x10;
+        DAT_00e160 = DAT_0f1a87;
+        uVar7 = v_ign_flags_b;
+        v_ign_flags_b = uVar7 | 0x10;
       }
     }
   }
@@ -54,29 +57,29 @@ void FUN_0b3404(void)
     DAT_00e161 = 0;
     cVar4 = DAT_00e160;
     if (cVar4 == '\0') {
-      uVar7 = DAT_00fd3a;
-      DAT_00fd3a = uVar7 & 0xffef;
-      uVar7 = DAT_00fd3a;
-      DAT_00fd3a = uVar7 & 0xfff7;
+      uVar7 = v_ign_flags_b;
+      v_ign_flags_b = uVar7 & 0xffef;
+      uVar7 = v_ign_flags_b;
+      v_ign_flags_b = uVar7 & 0xfff7;
     }
   }
-  uVar3 = DAT_00e2c0;
-  uVar6 = DAT_00d046._1_1_;
-  uVar7 = FUN_0978a6(0x6d1c,uVar3,uVar6);
-  cVar4 = DAT_00e15f;
+  uVar3 = v_rpm_u8;
+  uVar6 = v_air_charge._1_1_;
+  uVar7 = lib_map2d_u8_x8y8(0x6d1c,uVar3,uVar6);
+  cVar4 = v_ign_coolant_ofs;
   if ((short)((uVar7 & 0xff) - (short)cVar4) < 0x100) {
-    uVar3 = DAT_00e2c0;
-    uVar6 = DAT_00d046._1_1_;
-    uVar7 = FUN_0978a6(0x6d1c,uVar3,uVar6);
-    cVar4 = DAT_00e15f;
+    uVar3 = v_rpm_u8;
+    uVar6 = v_air_charge._1_1_;
+    uVar7 = lib_map2d_u8_x8y8(0x6d1c,uVar3,uVar6);
+    cVar4 = v_ign_coolant_ofs;
     if ((short)(uVar7 & 0xff) < (short)cVar4) {
       cVar4 = '\0';
     }
     else {
-      uVar3 = DAT_00e2c0;
-      uVar6 = DAT_00d046._1_1_;
-      cVar4 = FUN_0978a6(0x6d1c,uVar3,uVar6);
-      cVar2 = DAT_00e15f;
+      uVar3 = v_rpm_u8;
+      uVar6 = v_air_charge._1_1_;
+      cVar4 = lib_map2d_u8_x8y8(0x6d1c,uVar3,uVar6);
+      cVar2 = v_ign_coolant_ofs;
       cVar4 = cVar4 - cVar2;
     }
   }
@@ -85,20 +88,20 @@ void FUN_0b3404(void)
   }
   DAT_00e162 = cVar4;
   uVar6 = DAT_00e161;
-  bVar5 = FUN_09853e(cVar4,uVar6);
-  bVar1 = DAT_00e15a;
+  bVar5 = lib_add_sat_u8(cVar4,uVar6);
+  bVar1 = v_ign_knk_ret_ceil;
   if (bVar5 < bVar1) {
     uVar3 = DAT_00e162;
     uVar6 = DAT_00e161;
-    uVar6 = FUN_09853e(uVar3,uVar6);
+    uVar6 = lib_add_sat_u8(uVar3,uVar6);
   }
   else {
-    uVar6 = DAT_00e15a;
+    uVar6 = v_ign_knk_ret_ceil;
   }
-  DAT_00e15d = uVar6;
-  uVar3 = DAT_00e174;
-  uVar6 = FUN_099064(uVar3,uVar6);
-  DAT_00e15e = uVar6;
+  v_ign_max_retard = uVar6;
+  uVar3 = v_ign_opt_sum;
+  uVar6 = lib_sub_sat_u8(uVar3,uVar6);
+  v_ign_min_angle = uVar6;
   cVar4 = DAT_00e160;
   if (cVar4 != '\0') {
     DAT_00e160 = cVar4 + -1;

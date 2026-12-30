@@ -1,38 +1,41 @@
-// FUN_0a26ce @ 0a26ce  (144 bytes)
+// kwp_rid_02_selftest_start @ 0a26ce  (144 bytes)
 
-void FUN_0a26ce(void)
+/* KWP $31 RID 0x02 (Ford KOEO/KOER self-test) start handler (table 0x9131C[3]): starts test via
+   0ad4be(0, arg), sets active flag 0xFD06.7 & 1 s poll timer 0xF832=1 */
+
+void kwp_rid_02_selftest_start(void)
 
 {
   byte bVar1;
   ushort uVar2;
   char cVar3;
   
-  bVar1 = DAT_00c940;
-  cVar3 = FUN_0ad4be(0,*(undefined1 *)(uint3)((ushort)bVar1 * 0xe + 0x531d));
+  bVar1 = v_kwp_rid_idx;
+  cVar3 = diag_io_seq_test_svc(0,*(undefined1 *)((uint3)((ushort)bVar1 * 0xe) + 0x9131d));
   if (cVar3 == '\x03') {
-    uVar2 = DAT_00fd06;
-    DAT_00fd06 = uVar2 | 0x80;
-    DAT_00c170 = 0x71;
-    bVar1 = DAT_00c940;
-    DAT_00c171 = *(undefined1 *)(uint3)((ushort)bVar1 * 0xe + 0x531c);
-    DAT_00c10e = 2;
-    uVar2 = DAT_00fd06;
-    DAT_00fd06 = uVar2 | 0x20;
-    DAT_00c061 = 0xff;
+    uVar2 = v_kwp_flags;
+    v_kwp_flags = uVar2 | 0x80;
+    v_kwp_tx_buf = 0x71;
+    bVar1 = v_kwp_rid_idx;
+    DAT_00c171 = *(undefined1 *)((uint3)((ushort)bVar1 * 0xe) + 0x9131c);
+    v_kwp_tx_len = 2;
+    uVar2 = v_kwp_flags;
+    v_kwp_flags = uVar2 | 0x20;
+    v_kwp_nrc = 0xff;
     DAT_00f832 = 1;
   }
   else if (cVar3 == '\x02') {
-    DAT_00c945 = 0;
-    DAT_00c170 = 0x71;
-    bVar1 = DAT_00c940;
-    DAT_00c171 = *(undefined1 *)(uint3)((ushort)bVar1 * 0xe + 0x531c);
-    DAT_00c10e = 2;
-    uVar2 = DAT_00fd06;
-    DAT_00fd06 = uVar2 | 0x20;
-    DAT_00c061 = 0xff;
+    v_kwp_rid_result = 0;
+    v_kwp_tx_buf = 0x71;
+    bVar1 = v_kwp_rid_idx;
+    DAT_00c171 = *(undefined1 *)((uint3)((ushort)bVar1 * 0xe) + 0x9131c);
+    v_kwp_tx_len = 2;
+    uVar2 = v_kwp_flags;
+    v_kwp_flags = uVar2 | 0x20;
+    v_kwp_nrc = 0xff;
   }
   else {
-    DAT_00c061 = 0x22;
+    v_kwp_nrc = 0x22;
   }
   return;
 }

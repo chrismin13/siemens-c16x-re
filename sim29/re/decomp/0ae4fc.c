@@ -1,6 +1,10 @@
-// FUN_0ae4fc @ 0ae4fc  (300 bytes)
+// obd_fault_report_imm @ 0ae4fc  (300 bytes)
 
-ushort FUN_0ae4fc(short param_1,ushort param_2,undefined2 param_3)
+/* Immediate (non-debounced) OBD fault reporter (22+ callers; S75 counterpart 0b6f98): updates
+   status word via 0x92316[id], sets active/tested bits directly, calls 0b050c, returns active bit
+   in PSW.C */
+
+ushort obd_fault_report_imm(short param_1,ushort param_2,undefined2 param_3)
 
 {
   ushort uVar1;
@@ -10,33 +14,34 @@ ushort FUN_0ae4fc(short param_1,ushort param_2,undefined2 param_3)
   ushort uVar5;
   
   uVar1 = param_1 * 10 + 0x631c;
-  DAT_00f680 = *(undefined2 *)(uint3)*(ushort *)(uint3)uVar1;
-  uVar2 = DAT_00fd38;
+  v_obd_cur_status =
+       *(undefined2 *)((uint3)(*(ushort *)((uint3)(uVar1 & 0x3fff) + 0xf0000) & 0x3fff) + 0xf0000);
+  uVar2 = v_ign_flags_a;
   if ((uVar2 & 4) == 0) {
     if ((param_2 & 0x10) == 0) {
-      uVar2 = DAT_00f680;
-      DAT_00f680 = uVar2 & 0xffef;
+      uVar2 = v_obd_cur_status;
+      v_obd_cur_status = uVar2 & 0xffef;
     }
     else {
-      uVar2 = DAT_00f680;
-      if ((((uVar2 & 0x10) == 0) && (uVar2 = DAT_00f680, (uVar2 & 0x80) != 0)) &&
-         (uVar2 = DAT_00f680, (uVar2 & 0x400) == 0)) {
-        FUN_0b159a(param_1,param_3);
-        uVar2 = DAT_00f680;
-        DAT_00f680 = uVar2 | 0x400;
+      uVar2 = v_obd_cur_status;
+      if ((((uVar2 & 0x10) == 0) && (uVar2 = v_obd_cur_status, (uVar2 & 0x80) != 0)) &&
+         (uVar2 = v_obd_cur_status, (uVar2 & 0x400) == 0)) {
+        obd_hook_stub_0b159a(param_1,param_3);
+        uVar2 = v_obd_cur_status;
+        v_obd_cur_status = uVar2 | 0x400;
       }
-      uVar2 = DAT_00f680;
-      DAT_00f680 = uVar2 | 0x10;
-      uVar2 = DAT_00f680;
-      DAT_00f680 = uVar2 & 0xfff0 | param_2 & 0xf;
+      uVar2 = v_obd_cur_status;
+      v_obd_cur_status = uVar2 | 0x10;
+      uVar2 = v_obd_cur_status;
+      v_obd_cur_status = uVar2 & 0xfff0 | param_2 & 0xf;
     }
     DAT_00f687 = 0;
-    if (((param_2 & 0x20) != 0) && (uVar2 = DAT_00f680, (uVar2 & 0x20) == 0)) {
-      uVar2 = DAT_00f680;
-      DAT_00f680 = uVar2 | 0x20;
-      uVar2 = DAT_00f680;
+    if (((param_2 & 0x20) != 0) && (uVar2 = v_obd_cur_status, (uVar2 & 0x20) == 0)) {
+      uVar2 = v_obd_cur_status;
+      v_obd_cur_status = uVar2 | 0x20;
+      uVar2 = v_obd_cur_status;
       if ((uVar2 & 0x100) != 0) {
-        uVar2 = DAT_00f680;
+        uVar2 = v_obd_cur_status;
         if ((uVar2 & 0x80) == 0) {
           DAT_00f687 = 2;
         }
@@ -47,28 +52,30 @@ ushort FUN_0ae4fc(short param_1,ushort param_2,undefined2 param_3)
     }
     if ((param_2 & 0x40) == 0) {
       if ((param_2 & 0x80) != 0) {
-        uVar2 = DAT_00f680;
-        DAT_00f680 = uVar2 & 0xfeff;
+        uVar2 = v_obd_cur_status;
+        v_obd_cur_status = uVar2 & 0xfeff;
       }
     }
     else {
-      uVar2 = DAT_00f680;
+      uVar2 = v_obd_cur_status;
       if ((uVar2 & 0x100) == 0) {
         DAT_00f687 = 2;
-        uVar2 = DAT_00f680;
-        DAT_00f680 = uVar2 | 0x100;
+        uVar2 = v_obd_cur_status;
+        v_obd_cur_status = uVar2 | 0x100;
       }
     }
-    uVar3 = DAT_00f680;
-    *(undefined2 *)(uint3)*(ushort *)(uint3)uVar1 = uVar3;
+    uVar3 = v_obd_cur_status;
+    *(undefined2 *)((uint3)(*(ushort *)((uint3)(uVar1 & 0x3fff) + 0xf0000) & 0x3fff) + 0xf0000) =
+         uVar3;
     uVar4 = DAT_00f687;
-    FUN_0b050c(param_1,uVar4);
+    obd_fault_slot_dispatch(param_1,uVar4);
   }
   else {
-    *(ushort *)(uint3)*(ushort *)(uint3)uVar1 =
-         *(ushort *)(uint3)*(ushort *)(uint3)uVar1 & 0xfff0 | param_2 & 0xf;
+    uVar1 = *(ushort *)((uint3)(uVar1 & 0x3fff) + 0xf0000);
+    *(ushort *)((uint3)(uVar1 & 0x3fff) + 0xf0000) =
+         *(ushort *)((uint3)(uVar1 & 0x3fff) + 0xf0000) & 0xfff0 | param_2 & 0xf;
   }
-  uVar1 = DAT_00f680;
+  uVar1 = v_obd_cur_status;
   uVar3 = PSW;
   uVar2 = PSW;
   uVar5 = PSW;

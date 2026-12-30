@@ -1,28 +1,33 @@
-// FUN_0cf46e @ 0cf46e  (178 bytes)
+// lam_o2_up_resp_inhibit_10ms @ 0cf46e  (178 bytes)
 
-void FUN_0cf46e(void)
+/* Task 0x0F (10 ms): sets/clears upstream O2 slow-response diag inhibit bit 0xCF9A.4 from
+   engine/sensor/misfire/O2 fault flags */
+
+void lam_o2_up_resp_inhibit_10ms(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd30;
+  uVar1 = v_eng_state_flags;
   if (((uVar1 & 0x8000) == 0) || (uVar1 = DAT_00fdaa, (uVar1 & 0x1000) == 0)) {
     uVar1 = DAT_00cf9a;
     DAT_00cf9a = uVar1 | 0x10;
   }
   else {
-    uVar1 = DAT_00fd5a;
+    uVar1 = v_mon_state_flags;
     if ((((((uVar1 & 0x100) == 0) &&
           ((((uVar1 = DAT_00fd72, (uVar1 & 0x100) == 0 && (uVar1 = DAT_00fd72, (uVar1 & 0x200) == 0)
-             ) && (uVar1 = DAT_00fd52, (uVar1 & 0x10) == 0)) &&
-           ((uVar1 = DAT_00fd50, (uVar1 & 0x100) == 0 && (uVar1 = DAT_00fd2c, (uVar1 & 0x40) == 0)))
-           ))) && (uVar1 = DAT_00fdf4, (uVar1 & 0x80) == 0)) &&
-        (((uVar1 = DAT_00fd40, (uVar1 & 0x4000) == 0 && (uVar1 = DAT_00fd56, (uVar1 & 0x10) == 0))
-         && ((uVar1 = DAT_00fd56, (uVar1 & 8) == 0 &&
-             (((uVar1 = DAT_00fd56, (uVar1 & 0x20) == 0 &&
-               (uVar1 = DAT_00fdf4, (uVar1 & 0x2000) == 0)) &&
-              (uVar1 = DAT_00c946, (uVar1 & 0x10) == 0)))))))) &&
-       (uVar1 = DAT_00fd30, (uVar1 & 0x400) == 0)) {
+             ) && (uVar1 = v_mon_flags_fd52, (uVar1 & 0x10) == 0)) &&
+           ((uVar1 = v_air_maf_fault_flags, (uVar1 & 0x100) == 0 &&
+            (uVar1 = v_mon_flags_fd2c, (uVar1 & 0x40) == 0)))))) &&
+         (uVar1 = v_sys_cfg_flags, (uVar1 & 0x80) == 0)) &&
+        (((uVar1 = v_cam_flags_a, (uVar1 & 0x4000) == 0 &&
+          (uVar1 = v_misf_flags_b, (uVar1 & 0x10) == 0)) &&
+         ((uVar1 = v_misf_flags_b, (uVar1 & 8) == 0 &&
+          (((uVar1 = v_misf_flags_b, (uVar1 & 0x20) == 0 &&
+            (uVar1 = v_sys_cfg_flags, (uVar1 & 0x2000) == 0)) &&
+           (uVar1 = v_can_rx_flags_a, (uVar1 & 0x10) == 0)))))))) &&
+       (uVar1 = v_eng_state_flags, (uVar1 & 0x400) == 0)) {
       uVar1 = PSW;
       PSW = uVar1 & 0xffbf;
     }
@@ -33,8 +38,8 @@ void FUN_0cf46e(void)
     uVar1 = PSW;
     if (((((uVar1 & 0x40) == 0) && (uVar1 = DAT_00fdf8, (uVar1 & 0x40) == 0)) &&
         ((uVar1 = DAT_00fdf8, (uVar1 & 0x80) == 0 &&
-         ((uVar1 = DAT_00fd5c, (uVar1 & 0x200) == 0 && (uVar1 = DAT_00fdf8, (uVar1 & 8) == 0))))))
-       && (uVar1 = DAT_00ce28, (uVar1 & 1) != 0)) {
+         ((uVar1 = v_mon_flags_fd5c, (uVar1 & 0x200) == 0 && (uVar1 = DAT_00fdf8, (uVar1 & 8) == 0))
+         )))) && (uVar1 = v_lam_bank1_struct, (uVar1 & 1) != 0)) {
       uVar1 = DAT_00cf9a;
       DAT_00cf9a = uVar1 & 0xffef;
     }

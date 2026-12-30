@@ -1,9 +1,11 @@
-// FUN_0cc75e @ 0cc75e  (460 bytes)
+// sys_wdm_qa_perm_tq @ 0cc75e  (460 bytes)
 
 /* WARNING: Removing unreachable block (ram,0x0cc8ea) */
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Level-3 WDM Q/A self-test permitted-torque model (copy of mon_perm_tq 0970d2): uses DO-NOT-EDIT
+   maps 0x935A0/0x935AC and scalars 0xF2215/17, 0xF19E0/E4, 0xF1F0C, 0xF1A44..48 -> 0xE484/0xE29B
+   (S75 0c7516) */
 
-void FUN_0cc75e(void)
+void sys_wdm_qa_perm_tq(void)
 
 {
   byte bVar1;
@@ -20,41 +22,41 @@ void FUN_0cc75e(void)
   int iVar12;
   ushort local_a;
   
-  uVar5 = DAT_00fdb8;
+  uVar5 = v_wdm_qa_flags_a;
   if ((uVar5 & 1) != 0) {
     uVar2 = DAT_00e290;
-    uVar4 = DAT_00e28e;
-    uVar5 = FUN_0978a6(0x75ac,uVar2,uVar4);
+    uVar4 = v_wdm_qa_pedal;
+    uVar5 = lib_map2d_u8_x8y8(0x75ac,uVar2,uVar4);
     uVar2 = DAT_00e290;
-    uVar4 = DAT_00e28e;
-    uVar6 = FUN_0978a6(0x75a0,uVar2,uVar4);
+    uVar4 = v_wdm_qa_pedal;
+    uVar6 = lib_map2d_u8_x8y8(0x75a0,uVar2,uVar4);
     uVar4 = DAT_00e299;
     bVar1 = DAT_00e298;
-    if (DAT_002215 < bVar1) {
-      uVar4 = FUN_09853e(uVar4,DAT_0019e4);
+    if (c_wdm_qa_vss_hi < bVar1) {
+      uVar4 = lib_add_sat_u8(uVar4,c_wdm_qa_blend_up);
     }
     bVar1 = DAT_00e298;
-    if (bVar1 < DAT_002217) {
-      uVar4 = FUN_099064(uVar4,DAT_0019e0);
+    if (bVar1 < c_wdm_qa_vss_lo) {
+      uVar4 = lib_sub_sat_u8(uVar4,c_wdm_qa_blend_dn);
     }
-    sVar7 = FUN_098e22((uVar5 & 0xff) - (uVar6 & 0xff),uVar4);
-    uVar5 = FUN_0989e8(sVar7 + (uVar6 & 0xff),0,0xff);
+    sVar7 = lib_mul_s16_u8_shr8((uVar5 & 0xff) - (uVar6 & 0xff),uVar4);
+    uVar5 = lib_clamp_s16(sVar7 + (uVar6 & 0xff),0,0xff);
     local_a._0_1_ = (byte)uVar5;
     bVar1 = DAT_00e28f;
     if (uVar5 <= bVar1) {
       local_a._0_1_ = bVar1;
     }
-    DAT_00e29b = (byte)local_a;
+    v_wdm_qa_dem_raw = (byte)local_a;
     uVar9 = DAT_00e480;
     uVar8 = DAT_00e47e;
-    uVar8 = FUN_09904a(uVar9,uVar8);
-    uVar9 = FUN_098ab8(uVar8,(byte)local_a);
+    uVar8 = lib_sub_sat_s16(uVar9,uVar8);
+    uVar9 = lib_mul_s16_u8_shr7_sat(uVar8,(byte)local_a);
     uVar8 = DAT_00e47e;
-    uVar9 = FUN_0984b2(uVar9,uVar8);
+    uVar9 = lib_add_sat_s16(uVar9,uVar8);
     uVar8 = DAT_00e482;
-    uVar9 = FUN_0984b2(uVar9,uVar8);
+    uVar9 = lib_add_sat_s16(uVar9,uVar8);
     uVar8 = DAT_00e47c;
-    local_a = FUN_09904a(uVar9,uVar8);
+    local_a = lib_sub_sat_s16(uVar9,uVar8);
     sVar7 = DAT_00e47a;
     sVar3 = DAT_00e47a;
     if ((short)(local_a - sVar3) < 0 != SBORROW2(local_a,sVar7)) {
@@ -69,15 +71,16 @@ void FUN_0cc75e(void)
     else {
       local_a = 0xff;
     }
-    uVar5 = DAT_00e484;
+    uVar5 = v_wdm_qa_perm_tq;
     if (local_a * 0x100 < uVar5) {
       cVar10 = DAT_00e291;
       if (cVar10 == '\0') {
         uVar2 = DAT_00e29a;
-        iVar11 = FUN_0df5ea();
-        iVar12 = FUN_0df5ea((short)iVar11,(short)((uint)iVar11 >> 0x10));
-        iVar11 = FUN_0df5ea((short)(iVar11 + iVar12),(short)((uint)(iVar11 + iVar12) >> 0x10));
-        iVar11 = FUN_0990ec((short)(iVar11 >> 8),(short)((uint)(iVar11 >> 8) >> 0x10));
+        iVar11 = lib_rt_mul_32x32();
+        iVar12 = lib_rt_mul_32x32((short)iVar11,(short)((uint)iVar11 >> 0x10));
+        iVar11 = lib_rt_mul_32x32((short)(iVar11 + iVar12),(short)((uint)(iVar11 + iVar12) >> 0x10))
+        ;
+        iVar11 = lib_sub_sat_s32((short)(iVar11 >> 8),(short)((uint)(iVar11 >> 8) >> 0x10));
         iVar11 = iVar11 >> 6;
         uVar5 = (ushort)iVar11;
         if (iVar11 < 1) {
@@ -94,9 +97,9 @@ void FUN_0cc75e(void)
     }
     else {
       uVar5 = local_a << 8;
-      cVar10 = DAT_001f0c;
+      cVar10 = c_wdm_qa_hold_lim;
     }
-    DAT_00e484 = uVar5;
+    v_wdm_qa_perm_tq = uVar5;
     DAT_00e29a = (byte)local_a;
     DAT_00e291 = cVar10;
     DAT_00e299 = uVar4;

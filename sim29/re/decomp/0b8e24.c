@@ -1,14 +1,16 @@
-// FUN_0b8e24 @ 0b8e24  (24 bytes)
+// cam_adapt_init @ 0b8e24  (24 bytes)
 
-void FUN_0b8e24(void)
+/* Power-on init of per-bank cam hold-duty adaptation flags (+0xB8/+0xB9=1, +0xAE=0xFFFF) */
+
+void cam_adapt_init(void)
 
 {
   short sVar1;
   
-  sVar1 = DAT_00cdac;
-  *(undefined1 *)(uint3)(sVar1 + 0xb9) = 1;
-  *(undefined1 *)(uint3)(sVar1 + 0xb8) = 1;
-  *(undefined2 *)(uint3)(sVar1 + 0xae) = 0xffff;
+  sVar1 = v_cam_struct_ptr;
+  *(undefined1 *)((uint3)(sVar1 + 0xb9U & 0x3fff) + 0xf0000) = 1;
+  *(undefined1 *)((uint3)(sVar1 + 0xb8U & 0x3fff) + 0xf0000) = 1;
+  *(undefined2 *)((uint3)(sVar1 + 0xaeU & 0x3fff) + 0xf0000) = 0xffff;
   return;
 }
 

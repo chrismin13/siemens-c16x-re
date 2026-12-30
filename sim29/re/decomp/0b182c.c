@@ -1,9 +1,12 @@
-// FUN_0b182c @ 0b182c  (98 bytes)
+// obd_simcond_reset_all @ 0b182c  (98 bytes)
 
-void FUN_0b182c(void)
+/* Clear cycle flags (& 0xE9) on all 5 similar-conditions records (0xC7D3..0xC7FB) and reset 4x
+   12-byte RPM/load min-max buckets (0xF698..0xF6C7) */
+
+void obd_simcond_reset_all(void)
 
 {
-  short sVar1;
+  ushort uVar1;
   byte bVar2;
   ushort uVar3;
   
@@ -19,15 +22,15 @@ void FUN_0b182c(void)
   DAT_00c7fb = bVar2 & 0xe9;
   uVar3 = 0;
   do {
-    sVar1 = uVar3 * 0xc;
-    *(undefined2 *)(uint3)(ushort)((short)&DAT_00f6a2 + sVar1) = 0;
-    *(undefined2 *)(uint3)(ushort)((short)&DAT_00f6a0 + sVar1) = 0x1fe0;
-    *(undefined1 *)(uint3)(ushort)((short)&DAT_00f69f + sVar1) = 0;
-    *(undefined1 *)(uint3)(ushort)((short)&DAT_00f69e + sVar1) = 0xff;
-    *(undefined2 *)(uint3)(ushort)((short)&DAT_00f69c + sVar1) = 0;
-    *(undefined2 *)(uint3)(ushort)((short)&DAT_00f69a + sVar1) = 0x1fe0;
-    *(undefined1 *)(uint3)(ushort)((short)&DAT_00f699 + sVar1) = 0;
-    *(undefined1 *)(uint3)(ushort)((short)&DAT_00f698 + sVar1) = 0xff;
+    uVar1 = uVar3 * 0xc;
+    *(undefined2 *)((int3)&DAT_00f6a2 + (uint3)uVar1) = 0;
+    *(undefined2 *)((int3)&DAT_00f6a0 + (uint3)uVar1) = 0x1fe0;
+    (&DAT_00f69f)[uVar1] = 0;
+    (&DAT_00f69e)[uVar1] = 0xff;
+    *(undefined2 *)((int3)&DAT_00f69c + (uint3)uVar1) = 0;
+    *(undefined2 *)((int3)&DAT_00f69a + (uint3)uVar1) = 0x1fe0;
+    (&DAT_00f699)[uVar1] = 0;
+    (&DAT_00f698)[uVar1] = 0xff;
     uVar3 = uVar3 + 1;
   } while (uVar3 < 4);
   return;

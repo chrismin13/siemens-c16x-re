@@ -1,19 +1,22 @@
-// FUN_09d1ae @ 09d1ae  (64 bytes)
+// ac_pulse_timer_cb @ 09d1ae  (64 bytes)
 
-void FUN_09d1ae(void)
+/* 10 ms soft-timer 1 callback (0xF7D4, table 0x9078C): while 0xE019!=0 queues task 0x2A (09d19e)
+   into Q2 and reloads 0xF7D4=2 (20 ms) */
+
+void ac_pulse_timer_cb(void)
 
 {
   char cVar1;
   ushort uVar2;
   
-  cVar1 = DAT_00e019;
+  cVar1 = v_ac_pulse_tick_cnt;
   if (cVar1 != '\0') {
-    *(undefined1 *)(uint3)(DAT_00f433 - 0xbaa) = 0x2a;
+    *(undefined1 *)((uint3)DAT_00f433 + 0xf456) = 0x2a;
     DAT_00f433 = DAT_00f433 + 1 & 0x7f;
-    if (DAT_00f433 == DAT_00f432) {
+    if (DAT_00f433 == v_sched_q2_head) {
       uVar2 = DAT_00fd96;
       DAT_00fd96 = uVar2 | 0x80;
-      DAT_00f432 = DAT_00f432 + 1 & 0x7f;
+      v_sched_q2_head = v_sched_q2_head + 1 & 0x7f;
     }
     DAT_00f7d4 = 2;
   }

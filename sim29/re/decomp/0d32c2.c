@@ -1,6 +1,9 @@
-// FUN_0d32c2 @ 0d32c2  (196 bytes)
+// cat_soak_cooldown_calc @ 0d32c2  (196 bytes)
 
-void FUN_0d32c2(void)
+/* Crank-to-run hook (0dde06): decays stored catalyst temp 0xC36E toward ambient 0xE02F over soak
+   time 0xD24C (map 93872 -> 0xD27E) and looks up soak factors 0xE30B/0xE30C (maps 9387e/9388a) */
+
+void cat_soak_cooldown_calc(void)
 
 {
   ushort uVar1;
@@ -11,25 +14,25 @@ void FUN_0d32c2(void)
   undefined2 uVar6;
   int iVar7;
   
-  uVar3 = DAT_00d24c;
-  uVar6 = DAT_00c36e;
-  uVar5 = FUN_0981a0(0x787e,uVar3,uVar6);
+  uVar3 = v_eng_soak_time;
+  uVar6 = v_cat_temp_at_stop;
+  uVar5 = lib_map2d_u8_x16y16(0x787e,uVar3,uVar6);
   DAT_00e30b = uVar5;
-  uVar3 = DAT_00d24c;
-  uVar6 = DAT_00c36e;
-  uVar5 = FUN_0981a0(0x788a,uVar3,uVar6);
+  uVar3 = v_eng_soak_time;
+  uVar6 = v_cat_temp_at_stop;
+  uVar5 = lib_map2d_u8_x16y16(0x788a,uVar3,uVar6);
   DAT_00e30c = uVar5;
-  bVar4 = DAT_00e02f;
-  uVar1 = (short)&DAT_00f400 + (ushort)bVar4 * 0x30;
-  uVar2 = DAT_00c36e;
-  uVar5 = DAT_00e02f;
-  uVar6 = DAT_00d24c;
-  uVar6 = FUN_097b7c(0x7872,uVar5,uVar6);
-  iVar7 = FUN_098d44((short)&DAT_00f7be + (uVar2 - uVar1),
-                     (-(ushort)(uVar2 < uVar1) - ((short)uVar1 >> 0xf)) -
-                     (ushort)(uVar2 - uVar1 < 0x842),uVar6);
+  bVar4 = v_amb_temp;
+  uVar1 = (ushort)bVar4 * 0x30 - 0xc00;
+  uVar2 = v_cat_temp_at_stop;
+  uVar5 = v_amb_temp;
+  uVar6 = v_eng_soak_time;
+  uVar6 = lib_map2d_u16_x8y16(0x7872,uVar5,uVar6);
+  iVar7 = lib_mul_s32_u16_sat((uVar2 - uVar1) - 0x842,
+                              (-(ushort)(uVar2 < uVar1) - ((short)uVar1 >> 0xf)) -
+                              (ushort)(uVar2 - uVar1 < 0x842),uVar6);
   iVar7 = (iVar7 >> 0xd) + 0x842;
-  iVar7 = FUN_098480((short)iVar7,(short)((uint)iVar7 >> 0x10),(short)uVar1 >> 0xf);
+  iVar7 = lib_add_sat_s32((short)iVar7,(short)((uint)iVar7 >> 0x10),(short)uVar1 >> 0xf);
   if ((iVar7 < 0x10000) && (iVar7 < 0)) {
     DAT_00d27e = 0;
   }

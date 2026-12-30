@@ -1,11 +1,13 @@
-// FUN_0cff58 @ 0cff58  (10 bytes)
+// cool_oil_temp_copy_1s @ 0cff58  (10 bytes)
 
-void FUN_0cff58(void)
+/* Task 0x43 (1 s Q3): copies v_oil_temp_model (0xE328) -> 0xE2D4 */
+
+void cool_oil_temp_copy_1s(void)
 
 {
   undefined1 uVar1;
   
-  uVar1 = DAT_00e328;
+  uVar1 = v_oil_temp_model;
   DAT_00e2d4 = uVar1;
   return;
 }

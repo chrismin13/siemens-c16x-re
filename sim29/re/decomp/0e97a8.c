@@ -1,9 +1,12 @@
-// FUN_0e97a8 @ 0e97a8  (8 bytes)
+// nvm_eeprom_verify_task @ 0e97a8  (8 bytes)
 
-void FUN_0e97a8(void)
+/* Task 0x01 (Q3, every 60 s): calls nvm_eeprom_sm_event(8) 0e97ba to trigger background EEPROM CRC
+   verification */
+
+void nvm_eeprom_verify_task(void)
 
 {
-  FUN_0e97ba(8);
+  nvm_eeprom_sm_event(8);
   return;
 }
 

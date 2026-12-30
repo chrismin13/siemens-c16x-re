@@ -1,14 +1,16 @@
-// FUN_0cbcf2 @ 0cbcf2  (14 bytes)
+// misf_flywheel_nvm_clear @ 0cbcf2  (14 bytes)
 
-void FUN_0cbcf2(void)
+/* NVM adapt clear (0dde54): clears 0xC354=0, sets unadapted flag 0xE798=1 and 0xFDF6.13 */
+
+void misf_flywheel_nvm_clear(void)
 
 {
   ushort uVar1;
   
   DAT_00c354 = 0;
-  DAT_00e798 = 1;
-  uVar1 = DAT_00fdf6;
-  DAT_00fdf6 = uVar1 | 0x2000;
+  v_misf_flywheel_unadapt = 1;
+  uVar1 = v_ign_coil_fault_flags;
+  v_ign_coil_fault_flags = uVar1 | 0x2000;
   return;
 }
 

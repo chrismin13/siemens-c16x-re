@@ -1,6 +1,9 @@
-// FUN_0cb5d0 @ 0cb5d0  (66 bytes)
+// misf_roughroad_reset @ 0cb5d0  (66 bytes)
 
-void FUN_0cb5d0(void)
+/* Clears 4-segment roughness history 0xD150[0..3], peak/window accumulators 0xD144..0xD14E, and
+   flags 0xFD54.2..5, v_mon_flags_fd52.12..15 */
+
+void misf_roughroad_reset(void)
 
 {
   ushort uVar1;
@@ -10,29 +13,29 @@ void FUN_0cb5d0(void)
   DAT_00d146 = 0;
   bVar2 = 0;
   do {
-    *(undefined2 *)(uint3)((short)&DAT_00d150 + (ushort)bVar2 * 2) = 0;
+    (&v_misf_rough_hist)[bVar2] = 0;
     bVar2 = bVar2 + 1;
   } while (bVar2 < 4);
   DAT_00d148 = 0;
   DAT_00d14a = 0;
   DAT_00d14e = 0;
   DAT_00d14c = 0;
-  uVar1 = DAT_00fd54;
-  DAT_00fd54 = uVar1 & 0xffef;
-  uVar1 = DAT_00fd54;
-  DAT_00fd54 = uVar1 & 0xfff7;
-  uVar1 = DAT_00fd54;
-  DAT_00fd54 = uVar1 & 0xfffb;
-  uVar1 = DAT_00fd52;
-  DAT_00fd52 = uVar1 & 0xefff;
-  uVar1 = DAT_00fd52;
-  DAT_00fd52 = uVar1 & 0x7fff;
-  uVar1 = DAT_00fd52;
-  DAT_00fd52 = uVar1 & 0xbfff;
-  uVar1 = DAT_00fd52;
-  DAT_00fd52 = uVar1 & 0xdfff;
-  uVar1 = DAT_00fd54;
-  DAT_00fd54 = uVar1 & 0xffdf;
+  uVar1 = v_misf_flags_a;
+  v_misf_flags_a = uVar1 & 0xffef;
+  uVar1 = v_misf_flags_a;
+  v_misf_flags_a = uVar1 & 0xfff7;
+  uVar1 = v_misf_flags_a;
+  v_misf_flags_a = uVar1 & 0xfffb;
+  uVar1 = v_mon_flags_fd52;
+  v_mon_flags_fd52 = uVar1 & 0xefff;
+  uVar1 = v_mon_flags_fd52;
+  v_mon_flags_fd52 = uVar1 & 0x7fff;
+  uVar1 = v_mon_flags_fd52;
+  v_mon_flags_fd52 = uVar1 & 0xbfff;
+  uVar1 = v_mon_flags_fd52;
+  v_mon_flags_fd52 = uVar1 & 0xdfff;
+  uVar1 = v_misf_flags_a;
+  v_misf_flags_a = uVar1 & 0xffdf;
   return;
 }
 

@@ -1,15 +1,18 @@
-// FUN_0b678c @ 0b678c  (46 bytes)
+// imm_limp_run_count_inc @ 0b678c  (46 bytes)
 
-void FUN_0b678c(void)
+/* Increment limp-mode run counter 0xD7FF (up to 0xF191C) every 10 s while in PATS state 3 with
+   0xFDFE.5 active */
+
+void imm_limp_run_count_inc(void)
 
 {
   char cVar1;
   byte bVar2;
   ushort uVar3;
   
-  cVar1 = DAT_00d7f4;
-  if (((cVar1 == '\x03') && (bVar2 = DAT_00d7ff, bVar2 < DAT_00191c)) &&
-     (uVar3 = DAT_00fdfe, (char)((uVar3 & 0x20) >> 5) == '\x01')) {
+  cVar1 = v_imm_state;
+  if (((cVar1 == '\x03') && (bVar2 = DAT_00d7ff, bVar2 < DAT_0f191c)) &&
+     (uVar3 = v_imm_sec_flags, (char)((uVar3 & 0x20) >> 5) == '\x01')) {
     DAT_00d7ff = bVar2 + 1;
     return;
   }

@@ -1,19 +1,21 @@
-// FUN_0a26a6 @ 0a26a6  (40 bytes)
+// kwp_bootloader_jump @ 0a26a6  (40 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Bootloader entry helper (0a214e): stops S3 timer, calls sys_hw_shutdown (0e99de),
+   sys_cold_counters_reset (0e99e8), sys_warm_reset_init (0e9a18), sets 0xFD06.4 & jumps via 0df536
+    */
 
-void FUN_0a26a6(void)
+void kwp_bootloader_jump(void)
 
 {
   ushort uVar1;
   
   DAT_00f818 = 0;
-  FUN_0e9a18();
-  FUN_0e99de();
-  FUN_0e99e8();
-  uVar1 = DAT_00fd06;
-  DAT_00fd06 = uVar1 | 0x10;
-  FUN_0df536();
+  sys_hw_shutdown();
+  sys_cold_counters_reset();
+  sys_warm_reset_init();
+  uVar1 = v_kwp_flags;
+  v_kwp_flags = uVar1 | 0x10;
+  sys_call_far_r4r5();
   return;
 }
 

@@ -1,6 +1,9 @@
-// FUN_0d243c @ 0d243c  (28 bytes)
+// io_starter_maxtime_1s @ 0d243c  (28 bytes)
 
-void FUN_0d243c(void)
+/* 1 s (task 0x33 0d2a58) starter max-crank timer: decrements 0xE301 when 0xFD72.0 active; at 0 sets
+   0xFD70.12 (timeout lockout) */
+
+void io_starter_maxtime_1s(void)
 
 {
   undefined1 uVar1;
@@ -10,7 +13,7 @@ void FUN_0d243c(void)
   uVar2 = DAT_00fd72;
   if ((uVar2 & 1) != 0) {
     uVar1 = DAT_00e301;
-    cVar3 = FUN_099064(uVar1,1);
+    cVar3 = lib_sub_sat_u8(uVar1,1);
     DAT_00e301 = cVar3;
     if (cVar3 == '\0') {
       uVar2 = DAT_00fd70;

@@ -1,39 +1,42 @@
-// FUN_0ac70e @ 0ac70e  (90 bytes)
+// io_fpump_boot_init @ 0ac70e  (90 bytes)
 
-void FUN_0ac70e(void)
+/* Boot init: resets fuel-pump SM 0xE113=0, turns on relay output v_odrvA_out.12, queues Q1 task
+   0x44 (0ac876), loads feedback timers 0xE114/15 */
+
+void io_fpump_boot_init(void)
 
 {
   ushort uVar1;
   
-  DAT_00e113 = 0;
-  uVar1 = DAT_00fd2e;
-  DAT_00fd2e = uVar1 & 0xf7ff;
-  uVar1 = DAT_00fd2e;
-  DAT_00fd2e = uVar1 & 0xefff;
-  uVar1 = DAT_00fd2e;
-  DAT_00fd2e = uVar1 | 0x2000;
-  uVar1 = DAT_00fd2e;
-  DAT_00fd2e = uVar1 | 0x4000;
+  v_io_fpump_state = 0;
+  uVar1 = v_thst_fpump_flags;
+  v_thst_fpump_flags = uVar1 & 0xf7ff;
+  uVar1 = v_thst_fpump_flags;
+  v_thst_fpump_flags = uVar1 & 0xefff;
+  uVar1 = v_thst_fpump_flags;
+  v_thst_fpump_flags = uVar1 | 0x2000;
+  uVar1 = v_thst_fpump_flags;
+  v_thst_fpump_flags = uVar1 | 0x4000;
   uVar1 = DAT_00fd9c;
   DAT_00fd9c = uVar1 | 0x2000;
   uVar1 = DAT_00fd9c;
   if ((uVar1 & 0x1000) == 0) {
-    uVar1 = DAT_00fdc4;
-    DAT_00fdc4 = uVar1 | 0x1000;
+    uVar1 = v_odrvA_out;
+    v_odrvA_out = uVar1 | 0x1000;
   }
-  uVar1 = DAT_00fd2e;
-  DAT_00fd2e = uVar1 | 0x200;
-  *(undefined1 *)(uint3)(DAT_00f431 - 0xbca) = 0x44;
+  uVar1 = v_thst_fpump_flags;
+  v_thst_fpump_flags = uVar1 | 0x200;
+  *(undefined1 *)((uint3)DAT_00f431 + 0xf436) = 0x44;
   DAT_00f431 = DAT_00f431 + 1 & 0x1f;
-  if (DAT_00f431 == DAT_00f430) {
+  if (DAT_00f431 == v_sched_q1_head) {
     uVar1 = DAT_00fd96;
     DAT_00fd96 = uVar1 | 0x40;
-    DAT_00f430 = DAT_00f430 + 1 & 0x1f;
+    v_sched_q1_head = v_sched_q1_head + 1 & 0x1f;
   }
-  uVar1 = DAT_00fd2e;
-  DAT_00fd2e = uVar1 & 0xfbff;
-  DAT_00e114 = DAT_001960;
-  DAT_00e115 = DAT_001956;
+  uVar1 = v_thst_fpump_flags;
+  v_thst_fpump_flags = uVar1 & 0xfbff;
+  DAT_00e114 = c_fpump_fb_on_deb;
+  DAT_00e115 = c_fpump_fb_off_deb;
   return;
 }
 

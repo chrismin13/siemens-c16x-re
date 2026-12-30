@@ -1,14 +1,17 @@
-// FUN_0a4ecc @ 0a4ecc  (132 bytes)
+// can_tx_send_frame @ 0a4ecc  (132 bytes)
 
-void FUN_0a4ecc(byte param_1)
+/* Sends CAN1 TX frame for API index R12 via can_api_request 0e4200 (code 0x14, DLC from
+   0x904C6+idx*18+5); for idx 0x18 (ID 0x040 PATS TX) copies 0xF3DF..0xF3E6 unless 0xFD22.10 set */
+
+void can_tx_send_frame(byte param_1)
 
 {
   ushort uVar1;
   
   DAT_00c934 = 0x14;
-  DAT_00c937 = *(undefined1 *)(uint3)((ushort)param_1 * 0x12 + 0x44cb);
+  DAT_00c937 = *(undefined1 *)((uint3)((ushort)param_1 * 0x12 + 0x44cb & 0x3fff) + 0xf0000);
   DAT_00c936 = param_1;
-  if ((param_1 == 0x18) && (uVar1 = DAT_00fd22, (uVar1 & 0x400) == 0)) {
+  if ((param_1 == 0x18) && (uVar1 = v_mon_flags_fd22, (uVar1 & 0x400) == 0)) {
     DAT_00c938 = DAT_00f3df;
     DAT_00c939 = DAT_00f3e0;
     DAT_00c93a = DAT_00f3e1;
@@ -18,7 +21,7 @@ void FUN_0a4ecc(byte param_1)
     DAT_00c93e = DAT_00f3e5;
     DAT_00c93f = DAT_00f3e6;
   }
-  FUN_0e4200((short)&DAT_00c934);
+  can_api_request(0xc934);
   return;
 }
 

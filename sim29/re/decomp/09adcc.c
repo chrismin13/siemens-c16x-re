@@ -1,6 +1,8 @@
-// FUN_09adcc @ 09adcc  (6 bytes)
+// sys_srst @ 09adcc  (6 bytes)
 
-void FUN_09adcc(void)
+/* Executes C167 SRST software reset */
+
+void sys_srst(void)
 
 {
   __software_reset();

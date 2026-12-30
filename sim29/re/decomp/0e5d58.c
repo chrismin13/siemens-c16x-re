@@ -1,15 +1,19 @@
-// FUN_0e5d58 @ 0e5d58  (48 bytes)
+// can_rx_flag_set @ 0e5d58  (48 bytes)
 
-void FUN_0e5d58(ushort param_1)
+/* Sets received-frame flag bit in 0xF9CA bitfield for CAN1 API message index R12 via map table
+   0x906B8 */
+
+void can_rx_flag_set(ushort param_1)
 
 {
   byte bVar1;
   ushort uVar2;
   
-  bVar1 = *(byte *)(uint3)((param_1 & 0xff) + 0x46b8);
+  bVar1 = *(byte *)((uint3)(param_1 & 0xff) + 0x906b8);
   if (bVar1 != 0xff) {
-    uVar2 = (short)&DAT_00f9ca + (ushort)(bVar1 >> 3);
-    *(byte *)(uint3)uVar2 = *(byte *)(uint3)uVar2 | (byte)(1 << (ushort)(bVar1 & 7));
+    uVar2 = (bVar1 >> 3) - 0x636;
+    *(byte *)((uint3)(uVar2 & 0x3fff) + 0xf0000) =
+         *(byte *)((uint3)(uVar2 & 0x3fff) + 0xf0000) | (byte)(1 << (ushort)(bVar1 & 7));
   }
   return;
 }

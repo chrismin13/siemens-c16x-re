@@ -1,6 +1,9 @@
-// FUN_0db590 @ 0db590  (86 bytes)
+// obd_vid_diag_report @ 0db590  (86 bytes)
 
-void FUN_0db590(void)
+/* reports VID configuration/checksum OBD fault DTC 0x41 via 0ae4fc (0x72 missing, 0x71 bad sum,
+   0xB0 valid) when c_vid_enable (0xF225C) != 0 */
+
+void obd_vid_diag_report(void)
 
 {
   ushort uVar1;
@@ -11,21 +14,21 @@ void FUN_0db590(void)
   uVar2 = PSW;
   PSW = uVar2 & 0xffbf | ((uVar1 & 8) >> 3 ^ 1) << 6;
   uVar2 = PSW;
-  uVar1 = DAT_00fd88;
-  DAT_00fd88 = uVar1 & 0xff7f | ((uVar2 & 0x40) >> 6) << 7;
-  if (DAT_00225c == '\0') {
+  uVar1 = v_vid_o2_flags;
+  v_vid_o2_flags = uVar1 & 0xff7f | ((uVar2 & 0x40) >> 6) << 7;
+  if (c_vid_enable == '\0') {
     uVar3 = 0;
   }
   else {
     uVar3 = 0x20;
-    uVar1 = DAT_00fd88;
+    uVar1 = v_vid_o2_flags;
     if ((uVar1 & 0x80) == 0) {
-      uVar1 = DAT_00fd88;
+      uVar1 = v_vid_o2_flags;
       if ((uVar1 & 4) == 0) {
         uVar3 = 0x72;
       }
       else {
-        uVar1 = DAT_00fd88;
+        uVar1 = v_vid_o2_flags;
         if ((uVar1 & 8) == 0) {
           uVar3 = 0x71;
         }
@@ -35,11 +38,11 @@ void FUN_0db590(void)
       }
     }
   }
-  FUN_0ae4fc(0x41,uVar3,1);
-  uVar3 = DAT_00fd88;
+  obd_fault_report_imm(0x41,uVar3,1);
+  uVar3 = v_vid_o2_flags;
   uVar2 = PSW;
-  uVar1 = DAT_00fd88;
-  DAT_00fd88 = uVar1 & 0xff7f | ((uVar2 & 0x40) >> 6) << 7;
+  uVar1 = v_vid_o2_flags;
+  v_vid_o2_flags = uVar1 & 0xff7f | ((uVar2 & 0x40) >> 6) << 7;
   return;
 }
 

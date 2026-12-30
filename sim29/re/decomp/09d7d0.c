@@ -1,6 +1,9 @@
-// FUN_09d7d0 @ 09d7d0  (42 bytes)
+// ac_amb_temp_filt_1s @ 09d7d0  (42 bytes)
 
-void FUN_09d7d0(void)
+/* 1 s (task 0x43 0d2af2): blends ambient temp 0xE02F & v_iat 0xE311 with weight 0xF18C6 ->
+   v_ac_amb_temp (0xE01C) while engine running */
+
+void ac_amb_temp_filt_1s(void)
 
 {
   undefined1 uVar1;
@@ -8,14 +11,14 @@ void FUN_09d7d0(void)
   ushort uVar3;
   char cVar4;
   
-  uVar3 = DAT_00fd30;
+  uVar3 = v_eng_state_flags;
   if ((uVar3 & 0x100) == 0) {
-    uVar1 = DAT_00e02f;
-    uVar2 = DAT_00e311;
-    cVar4 = FUN_098580(uVar1,uVar2,(ushort)DAT_0018c6 << 8);
-    DAT_00e01c = cVar4;
+    uVar1 = v_amb_temp;
+    uVar2 = v_iat;
+    cVar4 = lib_lerp_u16(uVar1,uVar2,(ushort)DAT_0f18c6 << 8);
+    v_ac_amb_temp = cVar4;
     if (cVar4 == -1) {
-      DAT_00e01c = 0xfe;
+      v_ac_amb_temp = 0xfe;
     }
   }
   return;

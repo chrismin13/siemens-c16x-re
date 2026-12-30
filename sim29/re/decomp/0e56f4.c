@@ -1,16 +1,19 @@
-// FUN_0e56f4 @ 0e56f4  (50 bytes)
+// can_isotp_timeout_cb @ 0e56f4  (50 bytes)
 
-void FUN_0e56f4(void)
+/* 10 ms soft-timer 9 callback (0xF7E4, table 0x907AC): queues task 0x4B (can_isotp_timeout_task
+   0e5726) into Q3 (S75 0994a2) */
+
+void can_isotp_timeout_cb(void)
 
 {
   ushort uVar1;
   
-  *(undefined1 *)(uint3)(DAT_00f435 - 0xb2a) = 0x4b;
+  *(undefined1 *)((uint3)DAT_00f435 + 0xf4d6) = 0x4b;
   DAT_00f435 = DAT_00f435 + 1 & 0x1f;
-  if (DAT_00f435 == DAT_00f434) {
+  if (DAT_00f435 == v_sched_q3_head) {
     uVar1 = DAT_00fd96;
     DAT_00fd96 = uVar1 | 0x100;
-    DAT_00f434 = DAT_00f434 + 1 & 0x1f;
+    v_sched_q3_head = v_sched_q3_head + 1 & 0x1f;
   }
   return;
 }

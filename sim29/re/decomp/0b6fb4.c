@@ -1,12 +1,14 @@
-// FUN_0b6fb4 @ 0b6fb4  (38 bytes)
+// idle_adapt_clr_a @ 0b6fb4  (38 bytes)
 
-void FUN_0b6fb4(void)
+/* Clear all 9 NVM-backed idle-speed adaptation words 0xC2CC..0xC2DC (called by 0dde54) */
+
+void idle_adapt_clr_a(void)
 
 {
-  DAT_00c2cc = 0;
-  DAT_00c2d2 = 0;
+  v_idle_adapt_base = 0;
+  v_idle_adapt_acc = 0;
   DAT_00c2d4 = 0;
-  DAT_00c2ce = 0;
+  v_idle_adapt_load = 0;
   DAT_00c2d6 = 0;
   DAT_00c2d8 = 0;
   DAT_00c2da = 0;

@@ -1,10 +1,12 @@
-// FUN_0e9a02 @ 0e9a02  (10 bytes)
+// sys_warm_counters_reset @ 0e9a02  (10 bytes)
 
-void FUN_0e9a02(void)
+/* Warm-start coil diagnostic reset: calls 09a3da and ign_coil_diag_accum_reset 0e6514 */
+
+void sys_warm_counters_reset(void)
 
 {
-  FUN_09a3da();
-  FUN_0e6514();
+  sys_rst_log_clear();
+  ign_coil_diag_accum_reset();
   return;
 }
 

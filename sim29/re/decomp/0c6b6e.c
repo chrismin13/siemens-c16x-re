@@ -1,6 +1,9 @@
-// FUN_0c6b6e @ 0c6b6e  (68 bytes)
+// lam_htr1_preheat_tmr_cb @ 0c6b6e  (68 bytes)
 
-void FUN_0c6b6e(void)
+/* 10 ms soft-timer 7 callback (0xF7E0): decrements 0xE250, re-arms 0xF7E0=1, queues Q3 task 0x50
+   (0c6b68) */
+
+void lam_htr1_preheat_tmr_cb(void)
 
 {
   char cVar1;
@@ -12,12 +15,12 @@ void FUN_0c6b6e(void)
   DAT_00e250 = cVar2 + -1;
   if (cVar1 != '\0') {
     DAT_00f7e0 = 1;
-    *(undefined1 *)(uint3)(DAT_00f435 - 0xb2a) = 0x50;
+    *(undefined1 *)((uint3)DAT_00f435 + 0xf4d6) = 0x50;
     DAT_00f435 = DAT_00f435 + 1 & 0x1f;
-    if (DAT_00f435 == DAT_00f434) {
+    if (DAT_00f435 == v_sched_q3_head) {
       uVar3 = DAT_00fd96;
       DAT_00fd96 = uVar3 | 0x100;
-      DAT_00f434 = DAT_00f434 + 1 & 0x1f;
+      v_sched_q3_head = v_sched_q3_head + 1 & 0x1f;
     }
   }
   return;

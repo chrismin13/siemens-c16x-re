@@ -1,25 +1,26 @@
-// FUN_0a4b4a @ 0a4b4a  (38 bytes)
+// ccp_task_04_daq_drain @ 0a4b4a  (38 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Task 0x04 (Q1 CCP TX-complete drain): uses PRIOR on pending mask DPP2 0xB84E to resume
+   highest-priority unfinished DAQ list via 0a4a26, clearing its bit when complete */
 
-void FUN_0a4b4a(void)
+void ccp_task_04_daq_drain(void)
 
 {
   char cVar1;
   short sVar2;
   
-  if (_DAT_00b84e != 0) {
+  if (DAT_0ff84e != 0) {
     sVar2 = 0;
-    if (_DAT_00b84e != 0) {
-      sVar2 = LZCOUNT(_DAT_00b84e);
+    if (DAT_0ff84e != 0) {
+      sVar2 = LZCOUNT(DAT_0ff84e);
     }
-    cVar1 = FUN_0a4a26(sVar2);
+    cVar1 = ccp_daq_list_send(sVar2);
     if (cVar1 != '\0') {
       sVar2 = 0;
-      if (_DAT_00b84e != 0) {
-        sVar2 = LZCOUNT(_DAT_00b84e);
+      if (DAT_0ff84e != 0) {
+        sVar2 = LZCOUNT(DAT_0ff84e);
       }
-      _DAT_00b84e = _DAT_00b84e & ~(0x8000U >> sVar2);
+      DAT_0ff84e = DAT_0ff84e & ~(0x8000U >> sVar2);
     }
   }
   return;

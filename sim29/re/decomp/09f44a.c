@@ -1,6 +1,9 @@
-// FUN_09f44a @ 09f44a  (82 bytes)
+// diag_runtime_min_1s @ 09f44a  (82 bytes)
 
-void FUN_09f44a(void)
+/* 1 s Q3 (task 0x42 0d2aac) ECU total runtime minute counter: counts 60 s in 0xE061 then increments
+   dual-redundant 32-bit minute counter 0xE76E:0xE770 (mirror 0xE772:0xE774 via 09aa76) */
+
+void diag_runtime_min_1s(void)
 
 {
   undefined2 uVar1;
@@ -9,23 +12,23 @@ void FUN_09f44a(void)
   ushort uVar4;
   short sVar5;
   
-  bVar2 = DAT_00e061;
+  bVar2 = v_diag_rt_sec_cnt;
   if (bVar2 < 0x3c) {
-    cVar3 = DAT_00e061;
-    DAT_00e061 = cVar3 + '\x01';
+    cVar3 = v_diag_rt_sec_cnt;
+    v_diag_rt_sec_cnt = cVar3 + '\x01';
     return;
   }
-  uVar4 = DAT_00e76e;
-  sVar5 = DAT_00e770;
+  uVar4 = Ram00e76e;
+  sVar5 = Ram00e770;
   DAT_00c926 = uVar4;
   DAT_00c928 = sVar5;
   DAT_00c926 = uVar4 + 1;
   DAT_00c928 = sVar5 + (ushort)(0xfffe < uVar4);
   uVar1 = DAT_00c928;
-  FUN_09aa76((short)&DAT_00e770,(short)&UNK_00e774,uVar1);
+  sys_pair16_write(0xe770,0xe774,uVar1);
   uVar1 = DAT_00c926;
-  FUN_09aa76((short)&DAT_00e76e,(short)&UNK_00e772,uVar1);
-  DAT_00e061 = 0;
+  sys_pair16_write(0xe76e,0xe772,uVar1);
+  v_diag_rt_sec_cnt = 0;
   return;
 }
 

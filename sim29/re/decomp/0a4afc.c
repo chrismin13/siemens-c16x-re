@@ -1,17 +1,18 @@
-// FUN_0a4afc @ 0a4afc  (78 bytes)
+// ccp_task_24_100ms_daq @ 0a4afc  (78 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Task 0x24 (100 ms Q2 CCP DAQ, dev mode): sends 1 ODT per tick for DAQ list 5 (DPP2 0xBF60, desc
+   0x91C88 -> 0xBB78) via can2_daq_queue_send 0e3f5c, wrapping next_odt */
 
-void FUN_0a4afc(void)
+void ccp_task_24_100ms_daq(void)
 
 {
-  if (DAT_00bf60 == '\x01') {
-    FUN_0e3f5c(_DAT_005c88 + (ushort)DAT_00bf62 * 0x10,5,1);
-    if ((ushort)DAT_00bf61 < DAT_00bf62 + 1) {
-      DAT_00bf62 = 0;
+  if (c_mon_ped_blend_vss_lo == '\x01') {
+    can2_daq_queue_send(DAT_091c88 + (ushort)c_mon_cal_end * 0x10,5,1);
+    if ((ushort)c_mon_pad_f3f61 < c_mon_cal_end + 1) {
+      c_mon_cal_end = 0;
     }
     else {
-      DAT_00bf62 = DAT_00bf62 + 1;
+      c_mon_cal_end = c_mon_cal_end + 1;
     }
   }
   return;

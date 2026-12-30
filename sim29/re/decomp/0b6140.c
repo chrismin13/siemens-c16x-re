@@ -1,26 +1,29 @@
-// FUN_0b6140 @ 0b6140  (68 bytes)
+// imm_flags_init @ 0b6140  (68 bytes)
 
-void FUN_0b6140(void)
+/* Initialize PATS runtime flags 0xD7F6/F7/F8 and timers 0xD7EE=10, 0xD7E9=60 (re-arming 0xD7E6 if
+   0xD7E1==1) */
+
+void imm_flags_init(void)
 
 {
   char cVar1;
   byte bVar2;
   ushort uVar3;
   
-  uVar3 = DAT_00fdec;
-  DAT_00fdec = uVar3 & 0xfbff;
+  uVar3 = v_imm_ctrl_flags;
+  v_imm_ctrl_flags = uVar3 & 0xfbff;
   DAT_00d7f6 = 0;
   DAT_00d7f7 = 0;
   cVar1 = DAT_00d7e1;
   if (cVar1 == '\x01') {
-    DAT_00d7e6 = DAT_001967;
+    DAT_00d7e6 = DAT_0f1967;
     bVar2 = DAT_00d7f8;
     DAT_00d7f8 = bVar2 | 0x10;
-    uVar3 = DAT_00fdec;
+    uVar3 = v_imm_ctrl_flags;
     if ((uVar3 & 4) == 0) {
-      uVar3 = DAT_00fdec;
-      DAT_00fdec = uVar3 | 4;
-      FUN_0e82f0(0);
+      uVar3 = v_imm_ctrl_flags;
+      v_imm_ctrl_flags = uVar3 | 4;
+      nvm_lock_dispatch(0);
     }
   }
   else {

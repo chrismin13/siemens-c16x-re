@@ -1,8 +1,9 @@
-// FUN_0a78ae @ 0a78ae  (148 bytes)
+// cat_heat_factor_100ms @ 0a78ae  (148 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 100 ms (task 0x51 0d2a86): computes cat-heat factor 0xE0C1 (0..255) from cat temp 0xD262 (exit
+   >0xF1FBE -> 0xFD26.1, map 0x91D1E/0xF86EC); for AT scales by 8x8 maps 0x91D26/0x91D32 */
 
-void FUN_0a78ae(void)
+void cat_heat_factor_100ms(void)
 
 {
   ushort uVar1;
@@ -10,49 +11,49 @@ void FUN_0a78ae(void)
   undefined1 uVar3;
   undefined1 uVar4;
   
-  uVar1 = DAT_00fd24;
+  uVar1 = v_can_cat_flags_fd24;
   if ((uVar1 & 0x1000) != 0) {
     uVar1 = DAT_00d262;
-    if (_DAT_001fbe < uVar1) {
-      uVar1 = DAT_00fd26;
-      DAT_00fd26 = uVar1 | 2;
+    if (c_cat_heat_temp_exit < uVar1) {
+      uVar1 = v_fan_flags_fd26;
+      v_fan_flags_fd26 = uVar1 | 2;
       uVar4 = 0;
     }
     else {
       uVar1 = DAT_00d262;
-      if ((_DAT_001fbc < uVar1) && (uVar1 < _DAT_001fbe)) {
-        uVar4 = FUN_098116(0x5d1e,uVar1);
+      if ((DAT_0f1fbc < uVar1) && (uVar1 < c_cat_heat_temp_exit)) {
+        uVar4 = lib_map1d_u8_x16(0x5d1e,uVar1);
       }
       else {
         uVar4 = 0xff;
       }
-      uVar1 = DAT_00fd26;
-      DAT_00fd26 = uVar1 & 0xfffd;
+      uVar1 = v_fan_flags_fd26;
+      v_fan_flags_fd26 = uVar1 & 0xfffd;
     }
-    uVar1 = DAT_00fd0e;
-    if (((uVar1 & 1) == 0) || (DAT_002231 != '\0')) {
-      uVar1 = DAT_00fdf4;
+    uVar1 = v_thr_misf_flags;
+    if (((uVar1 & 1) == 0) || (DAT_0f2231 != '\0')) {
+      uVar1 = v_sys_cfg_flags;
       if ((uVar1 & 8) == 0) {
-        DAT_00e0c1 = uVar4;
+        v_cat_heat_fac = uVar4;
       }
       else {
-        uVar1 = DAT_00fd30;
+        uVar1 = v_eng_state_flags;
         if ((uVar1 & 0x400) == 0) {
-          uVar3 = DAT_00e2c0;
-          uVar2 = DAT_00d3d2;
-          uVar3 = FUN_097a54(0x5d32,uVar3,uVar2);
+          uVar3 = v_rpm_u8;
+          uVar2 = v_tq_damped_ind;
+          uVar3 = lib_map2d_u8_x8y16(0x5d32,uVar3,uVar2);
         }
         else {
-          uVar3 = DAT_00e2c0;
-          uVar2 = DAT_00d3d2;
-          uVar3 = FUN_097a54(0x5d26,uVar3,uVar2);
+          uVar3 = v_rpm_u8;
+          uVar2 = v_tq_damped_ind;
+          uVar3 = lib_map2d_u8_x8y16(0x5d26,uVar3,uVar2);
         }
-        uVar4 = FUN_098bdc(uVar4,uVar3);
-        DAT_00e0c1 = uVar4;
+        uVar4 = lib_mul_u8_shr7_sat(uVar4,uVar3);
+        v_cat_heat_fac = uVar4;
       }
     }
     else {
-      DAT_00e0c1 = 0;
+      v_cat_heat_fac = 0;
     }
   }
   return;

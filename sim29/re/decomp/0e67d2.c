@@ -1,11 +1,14 @@
-// FUN_0e67d2 @ 0e67d2  (106 bytes)
+// inj_force_closed @ 0e67d2  (106 bytes)
 
-void FUN_0e67d2(byte param_1)
+/* Force injector R12 (0..3 -> CC5/CC6/CC1/CC4) closed: disables CCxIC, CCM mode 0, drives P2.x high
+   if state==0x0E (S75 096182) */
+
+void inj_force_closed(byte param_1)
 
 {
   ushort uVar1;
   
-  if (*(char *)(uint3)((short)&DAT_00f557 + (ushort)param_1) == '\x0e') {
+  if ((&v_inj_cyl_state)[param_1] == '\x0e') {
     if (param_1 == 0) {
       CC5IC = 0;
       uVar1 = CCM1;

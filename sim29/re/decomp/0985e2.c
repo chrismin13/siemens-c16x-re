@@ -1,6 +1,8 @@
-// FUN_0985e2 @ 0985e2  (56 bytes)
+// lib_lerp_s16 @ 0985e2  (56 bytes)
 
-short FUN_0985e2(short param_1,short param_2,ushort param_3)
+/* s16 a + round((b-a)*f/65536), at least 1 LSB toward b when (b-a)*f != 0; PT1 step */
+
+short lib_lerp_s16(short param_1,short param_2,ushort param_3)
 
 {
   int iVar1;

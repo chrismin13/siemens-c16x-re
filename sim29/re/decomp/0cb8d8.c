@@ -1,15 +1,17 @@
-// FUN_0cb8d8 @ 0cb8d8  (26 bytes)
+// misf_test_boot_init @ 0cb8d8  (26 bytes)
 
-void FUN_0cb8d8(void)
+/* Boot init (0dd90c): clears test misfire injector state 0xF3F2, 0xF6CA..0xF6D0, 0xFD54.11/.12 */
+
+void misf_test_boot_init(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd54;
-  DAT_00fd54 = uVar1 & 0xefff;
+  uVar1 = v_misf_flags_a;
+  v_misf_flags_a = uVar1 & 0xefff;
   DAT_00f3f2 = 0;
-  uVar1 = DAT_00fd54;
-  DAT_00fd54 = uVar1 & 0xf7ff;
+  uVar1 = v_misf_flags_a;
+  v_misf_flags_a = uVar1 & 0xf7ff;
   DAT_00f6cc = 0;
   DAT_00f6ce = 0;
   DAT_00f6ca = 0;

@@ -1,6 +1,8 @@
-// FUN_09fffe @ 09fffe  (2 bytes)
+// sys_empty_stub_rets @ 09fffe  (2 bytes)
 
-void FUN_09fffe(void)
+/* Shared empty stub (RETS; referenced by 0x90204 & 0x90218..0x90220) */
+
+void sys_empty_stub_rets(void)
 
 {
   return;

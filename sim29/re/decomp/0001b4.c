@@ -1,0 +1,14 @@
+// FUN_0001b4 @ 0001b4  (1 bytes)
+
+/* WARNING: Control flow encountered bad instruction data */
+
+void FUN_0001b4(void)
+
+{
+                    /* WARNING: Bad instruction - Truncating control flow here */
+  halt_baddata();
+}
+
+
+/* ---- disassembly ----
+*/

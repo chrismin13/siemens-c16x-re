@@ -1,6 +1,10 @@
-// FUN_0e6ab2 @ 0e6ab2  (322 bytes)
+// io_odrvA_frame @ 0e6ab2  (322 bytes)
 
-void FUN_0e6ab2(ushort param_1)
+/* Builds & queues SPI TX frame (0xF518..0xF525) for primary 16-ch smart low-side driver ASIC: cmd
+   0x90 + 4 output nibbles (0x2x..0x5x from R12), every 100 frames appends config
+   0xDF/0xCF/0xEF/0xFF, kicks SSCTIC (S75 09466c) */
+
+void io_odrvA_frame(ushort param_1)
 
 {
   byte bVar1;
@@ -18,7 +22,7 @@ void FUN_0e6ab2(ushort param_1)
   bVar1 = (byte)(param_1 >> 8);
   DAT_00f51b = bVar1 & 0xf | 0x40;
   DAT_00f51c = bVar1 >> 4 | 0x50;
-  uVar3 = DAT_00fd9a;
+  uVar3 = v_mon_wdm_flags;
   if ((char)((uVar3 & 4) >> 2) == '\x01') {
     DAT_00f51d = DAT_00f508 >> 4 | 0xa0;
     DAT_00f51e = 0xb0;
@@ -46,10 +50,10 @@ void FUN_0e6ab2(ushort param_1)
     DAT_00f520 = 0xb0;
     DAT_00f525 = 9;
   }
-  uVar3 = DAT_00fdbc;
-  DAT_00fdbc = uVar3 & 0xffdf;
-  uVar3 = DAT_00fdbc;
-  DAT_00fdbc = uVar3 | 0x2000;
+  uVar3 = v_ssc_job_flags;
+  v_ssc_job_flags = uVar3 & 0xffdf;
+  uVar3 = v_ssc_job_flags;
+  v_ssc_job_flags = uVar3 | 0x2000;
   __atomic(2);
   uVar3 = DAT_00fd98;
   if ((uVar3 & 0x800) == 0) {

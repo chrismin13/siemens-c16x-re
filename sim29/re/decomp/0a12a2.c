@@ -1,6 +1,9 @@
-// FUN_0a12a2 @ 0a12a2  (306 bytes)
+// kwp_svc_12_read_ff @ 0a12a2  (306 bytes)
 
-void FUN_0a12a2(void)
+/* KWP2000 $12 ReadFreezeFrameData handler (0x91866[2]): parses 16-bit DTC, validates via 0a32de,
+   reads freeze-frame via 0af610 and builds positive response $52 at 0xC170 */
+
+void kwp_svc_12_read_ff(void)
 
 {
   undefined1 uVar1;
@@ -11,61 +14,62 @@ void FUN_0a12a2(void)
   byte local_8 [2];
   undefined2 local_6;
   
-  sVar2 = DAT_00c0f6;
-  if (*(char *)(uint3)(sVar2 + 2) == '\x04') {
-    sVar3 = DAT_00c0fc;
+  sVar2 = v_kwp_buf_ptr;
+  if (*(char *)((uint3)(sVar2 + 2U & 0x3fff) + 0xf0000) == '\x04') {
+    sVar3 = v_kwp_msg_len;
     if (sVar3 == 5) {
-      if ((*(char *)(uint3)(sVar2 + 1U) == '\0') || (*(char *)(uint3)(sVar2 + 1U) == -1)) {
-        sVar2 = DAT_00c0f6;
-        FUN_0a2960((short)&local_6 + 1,sVar2 + 3,2);
-        sVar2 = DAT_00c0f6;
-        uVar1 = *(undefined1 *)(uint3)(sVar2 + 1);
-        cVar5 = FUN_0a32de(local_6,0x83,local_8,(short)&DAT_00c170);
+      if ((*(char *)((uint3)(sVar2 + 1U & 0x3fff) + 0xf0000) == '\0') ||
+         (*(char *)((uint3)(sVar2 + 1U & 0x3fff) + 0xf0000) == -1)) {
+        sVar2 = v_kwp_buf_ptr;
+        kwp_memcpy_rev((short)&local_6 + 1,sVar2 + 3,2);
+        sVar2 = v_kwp_buf_ptr;
+        uVar1 = *(undefined1 *)((uint3)(sVar2 + 1U & 0x3fff) + 0xf0000);
+        cVar5 = kwp_ff_dtc_lookup(local_6,0x83,local_8,0xc170);
         if (cVar5 == '\x01') {
-          cVar5 = FUN_0af610(1,2,uVar1,local_6,0x83,local_8,(short)&DAT_00c170);
+          cVar5 = obd_ff_read_svc(1,2,uVar1,local_6,0x83,local_8,0xc170);
           if (cVar5 == '\x01') {
-            uVar4 = DAT_00fd06;
-            DAT_00fd06 = uVar4 | 0x20;
-            *(undefined1 *)(uint3)((short)&DAT_00c170 + (ushort)local_8[0]) = 4;
-            FUN_0a2960((short)&DAT_00c172 + (ushort)local_8[0],&local_6,2);
+            uVar4 = v_kwp_flags;
+            v_kwp_flags = uVar4 | 0x20;
+            (&v_kwp_tx_buf)[local_8[0]] = 4;
+            kwp_memcpy_rev(local_8[0] + 0xc172,&local_6,2);
             DAT_00c171 = 0;
-            DAT_00c170 = 0x52;
-            DAT_00c10e = local_8[0] + 3;
+            v_kwp_tx_buf = 0x52;
+            v_kwp_tx_len = local_8[0] + 3;
           }
           else {
-            DAT_00c061 = 0x31;
+            v_kwp_nrc = 0x31;
           }
         }
         else {
-          DAT_00c061 = 0x31;
+          v_kwp_nrc = 0x31;
         }
       }
       else {
-        DAT_00c061 = 0x31;
+        v_kwp_nrc = 0x31;
       }
     }
     else {
-      DAT_00c061 = 0x12;
+      v_kwp_nrc = 0x12;
     }
   }
   else {
-    sVar2 = DAT_00c0f6;
-    if (*(char *)(uint3)(sVar2 + 2) == '\0') {
-      sVar2 = DAT_00c0fc;
+    sVar2 = v_kwp_buf_ptr;
+    if (*(char *)((uint3)(sVar2 + 2U & 0x3fff) + 0xf0000) == '\0') {
+      sVar2 = v_kwp_msg_len;
       if (sVar2 == 3) {
-        DAT_00c061 = 0x31;
+        v_kwp_nrc = 0x31;
       }
       else {
-        DAT_00c061 = 0x12;
+        v_kwp_nrc = 0x12;
       }
     }
     else {
-      sVar2 = DAT_00c0fc;
+      sVar2 = v_kwp_msg_len;
       if ((sVar2 == 5) || (sVar2 == 3)) {
-        DAT_00c061 = 0x31;
+        v_kwp_nrc = 0x31;
       }
       else {
-        DAT_00c061 = 0x12;
+        v_kwp_nrc = 0x12;
       }
     }
   }

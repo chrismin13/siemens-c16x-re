@@ -1,16 +1,19 @@
-// FUN_0a275e @ 0a275e  (50 bytes)
+// kwp_selftest_tmr3_cb @ 0a275e  (50 bytes)
 
-void FUN_0a275e(void)
+/* 1 s soft-timer 3 callback (0xF832): pushes task 0x4C (0a2790, KWP self-test 1 s poller) onto Q3
+    */
+
+void kwp_selftest_tmr3_cb(void)
 
 {
   ushort uVar1;
   
-  *(undefined1 *)(uint3)(DAT_00f435 - 0xb2a) = 0x4c;
+  *(undefined1 *)((uint3)DAT_00f435 + 0xf4d6) = 0x4c;
   DAT_00f435 = DAT_00f435 + 1 & 0x1f;
-  if (DAT_00f435 == DAT_00f434) {
+  if (DAT_00f435 == v_sched_q3_head) {
     uVar1 = DAT_00fd96;
     DAT_00fd96 = uVar1 | 0x100;
-    DAT_00f434 = DAT_00f434 + 1 & 0x1f;
+    v_sched_q3_head = v_sched_q3_head + 1 & 0x1f;
   }
   return;
 }

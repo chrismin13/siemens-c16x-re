@@ -1,6 +1,9 @@
-// FUN_0a2efc @ 0a2efc  (30 bytes)
+// kwp_did_c925_o2_cl @ 0a2efc  (30 bytes)
 
-byte FUN_0a2efc(void)
+/* KWP $22 DID 0xC925 getter (table 0x91444[106]): packs upstream/downstream O2 closed-loop status
+   flags from 0xCEAA.8 (bit0) & 0xCEDE.0 (bit1) */
+
+byte kwp_did_c925_o2_cl(void)
 
 {
   undefined2 uVar1;

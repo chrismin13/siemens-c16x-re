@@ -1,11 +1,14 @@
-// FUN_0d3c8a @ 0d3c8a  (14 bytes)
+// fuel_task_100ms_coord @ 0d3c8a  (14 bytes)
 
-void FUN_0d3c8a(void)
+/* 100 ms (task 0x26 0d2992) fuel slow coordinator: calls 0aff82, per-cyl injector trim 0d480c,
+   hot-soak vapor/restart detector 0d4228 */
+
+void fuel_task_100ms_coord(void)
 
 {
-  FUN_0aff82();
-  FUN_0d480c();
-  FUN_0d4228();
+  fuel_baro_aux_100ms();
+  fuel_cyl_trim_100ms();
+  fuel_hotsoak_detect_100ms();
   return;
 }
 

@@ -1,8 +1,10 @@
-// FUN_0d8ff2 @ 0d8ff2  (182 bytes)
+// tq_pedal_demand @ 0d8ff2  (182 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 10 ms (via 0d928e): PT1(0xF1A43) rpm -> 0xD396/0xE359; blends standstill 0xF9030 and moving
+   0xF9270 (shared pedal axis 0xF54CE) via v_tq_ped_blend (0xD394, 5/6 km/h, -6554/+360 per 10 ms)
+   -> v_tq_ped_demand (0xD392, 0..32768) */
 
-void FUN_0d8ff2(void)
+void tq_pedal_demand(void)
 
 {
   byte bVar1;
@@ -12,35 +14,35 @@ void FUN_0d8ff2(void)
   undefined2 uVar5;
   undefined2 uVar6;
   
-  uVar4 = DAT_00d396;
-  bVar1 = DAT_00e2c0;
-  sVar3 = FUN_098580(uVar4,(ushort)bVar1 << 8,(ushort)DAT_001a43 << 8);
-  DAT_00d396 = sVar3;
-  DAT_00e359 = (char)(sVar3 + 0x80U >> 8);
-  FUN_0973ea(0x58c,0x3d,sVar3 + 0x80U >> 8);
-  uVar2 = DAT_00e2d7;
-  FUN_09738c(0x14ce,0x3d,uVar2);
-  uVar4 = FUN_0974f2(0x1270,0x3e);
-  uVar2 = DAT_00e2c0;
-  FUN_0973ea(0x511,0x3d,uVar2);
-  bVar1 = DAT_00e39e;
-  if (bVar1 < DAT_002216) {
-    uVar5 = DAT_00d394;
-    uVar5 = FUN_09909e(uVar5,_DAT_0019de);
-    DAT_00d394 = uVar5;
+  uVar4 = v_tq_ped_rpm_filt;
+  bVar1 = v_rpm_u8;
+  sVar3 = lib_lerp_u16(uVar4,(ushort)bVar1 << 8,(ushort)c_tq_ped_rpm_k << 8);
+  v_tq_ped_rpm_filt = sVar3;
+  v_tq_ped_rpm_u8 = (char)(sVar3 + 0x80U >> 8);
+  lib_axis_set_a_u8(0x58c,0x3d,sVar3 + 0x80U >> 8);
+  uVar2 = v_pedal_u8;
+  lib_axis_set_b_u8(0x14ce,0x3d,uVar2);
+  uVar4 = lib_split2d_u16(0x1270,0x3e);
+  uVar2 = v_rpm_u8;
+  lib_axis_set_a_u8(0x511,0x3d,uVar2);
+  bVar1 = v_vss_kmh;
+  if (bVar1 < c_tq_ped_vss_lo) {
+    uVar5 = v_tq_ped_blend;
+    uVar5 = lib_sub_sat_u16(uVar5,c_tq_ped_blend_dn);
+    v_tq_ped_blend = uVar5;
   }
   else {
-    bVar1 = DAT_00e39e;
-    if (DAT_002214 < bVar1) {
-      uVar5 = DAT_00d394;
-      uVar5 = FUN_09854e(uVar5,_DAT_0019e2);
-      DAT_00d394 = uVar5;
+    bVar1 = v_vss_kmh;
+    if (c_tq_ped_vss_hi < bVar1) {
+      uVar5 = v_tq_ped_blend;
+      uVar5 = lib_add_sat_u16(uVar5,c_tq_ped_blend_up);
+      v_tq_ped_blend = uVar5;
     }
   }
-  uVar6 = FUN_0974f2(0x1030,0x3e);
-  uVar5 = DAT_00d394;
-  uVar4 = FUN_098580(uVar6,uVar4,uVar5);
-  DAT_00d392 = uVar4;
+  uVar6 = lib_split2d_u16(0x1030,0x3e);
+  uVar5 = v_tq_ped_blend;
+  uVar4 = lib_lerp_u16(uVar6,uVar4,uVar5);
+  v_tq_ped_demand = uVar4;
   return;
 }
 

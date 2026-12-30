@@ -1,12 +1,13 @@
-// FUN_0da1fc @ 0da1fc  (18 bytes)
+// tq_coord_lim_init @ 0da1fc  (18 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* boot init (0dd90c): seeds v_tq_etc_fault_lim (0xD3F8)=0xF20DE (32767) and v_tq_etc_fault_cap
+   (0xD416)=0xF20D6 (2560) */
 
-void FUN_0da1fc(void)
+void tq_coord_lim_init(void)
 
 {
-  DAT_00d3f8 = _DAT_0020de;
-  DAT_00d416 = _DAT_0020d6;
+  v_tq_etc_fault_lim = c_tq_etc_normal_lim;
+  v_tq_etc_fault_cap = c_tq_etc_fault_lim_hi;
   return;
 }
 

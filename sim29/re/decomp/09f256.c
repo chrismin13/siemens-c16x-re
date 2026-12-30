@@ -1,6 +1,9 @@
-// FUN_09f256 @ 09f256  (48 bytes)
+// diag_hist_on_dtc_clear @ 09f256  (48 bytes)
 
-undefined1 FUN_09f256(undefined2 param_1)
+/* Called by obd_mode04_post_clear (0c0004): syncs 0xC204=v_dtc_cnt (0xC3D0), advances history slot
+   SM 09fac2 with clear flag 0xFD1C.5, increments DTC-clear counter 0xC203 */
+
+undefined1 diag_hist_on_dtc_clear(undefined2 param_1)
 
 {
   char cVar1;
@@ -9,21 +12,21 @@ undefined1 FUN_09f256(undefined2 param_1)
   undefined1 uVar4;
   
   uVar4 = 2;
-  uVar2 = DAT_00c3d0;
-  DAT_00c204 = uVar2;
+  uVar2 = v_obd_dtc_slot_cnt;
+  v_nvm_hist_dtc_last = uVar2;
   if ((char)param_1 == '\x01') {
-    uVar3 = DAT_00fd1c;
-    DAT_00fd1c = uVar3 | 0x20;
-    FUN_09fac2(param_1);
-    cVar1 = DAT_00c203;
-    DAT_00c203 = cVar1 + '\x01';
-    uVar3 = DAT_00fd1c;
+    uVar3 = v_baro_hist_flags;
+    v_baro_hist_flags = uVar3 | 0x20;
+    diag_hist_slot_sm(param_1);
+    cVar1 = v_nvm_hist_clr_cnt;
+    v_nvm_hist_clr_cnt = cVar1 + '\x01';
+    uVar3 = v_baro_hist_flags;
     if ((uVar3 & 0x20) == 0) {
       uVar4 = 1;
     }
     else {
-      uVar3 = DAT_00fd1c;
-      DAT_00fd1c = uVar3 & 0xffdf;
+      uVar3 = v_baro_hist_flags;
+      v_baro_hist_flags = uVar3 & 0xffdf;
     }
   }
   return uVar4;

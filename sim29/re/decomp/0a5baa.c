@@ -1,6 +1,10 @@
-// FUN_0a5baa @ 0a5baa  (232 bytes)
+// can_tx_4f1_cfg_b @ 0a5baa  (232 bytes)
 
-void FUN_0a5baa(void)
+/* CAN1 TX 0x4F1 (1000 ms, 8B, table 0x912D0[9]): broadcasts PCM config/variant ID B
+   (0xF1880/81/8A/8B), final-drive/tire factor 0xE4F8*100/1024, and fuel/ratio byte 0xE0AA from
+   0xE4F2 */
+
+void can_tx_4f1_cfg_b(void)
 
 {
   byte bVar1;
@@ -16,9 +20,9 @@ void FUN_0a5baa(void)
   uVar4 = PSW;
   PSW = uVar4 & 0xffbf | ((uVar7 & 8) >> 3 ^ 1) << 6;
   uVar7 = PSW;
-  cVar5 = DAT_001880;
+  cVar5 = DAT_0f1880;
   if ((uVar7 & 0x40) == 0) {
-    cVar5 = DAT_001881;
+    cVar5 = DAT_0f1881;
   }
   bVar6 = DAT_00c938;
   DAT_00c938 = bVar6 | cVar5 << 6;
@@ -26,9 +30,9 @@ void FUN_0a5baa(void)
   uVar4 = PSW;
   PSW = uVar4 & 0xffbf | ((uVar7 & 8) >> 3 ^ 1) << 6;
   uVar7 = PSW;
-  bVar6 = DAT_00188a;
+  bVar6 = DAT_0f188a;
   if ((uVar7 & 0x40) == 0) {
-    bVar6 = DAT_00188b;
+    bVar6 = DAT_0f188b;
   }
   bVar1 = DAT_00c938;
   DAT_00c938 = bVar1 | bVar6 & 0xf;
@@ -42,13 +46,13 @@ void FUN_0a5baa(void)
   DAT_00c93b = 0;
   DAT_00c93c = 0;
   DAT_00c93d = 100;
-  uVar7 = DAT_00e4f2;
+  uVar7 = v_vid_vss_rev_fac;
   if (uVar7 < 0x3744) {
     DAT_00e0aa = 0xfe;
   }
   else {
-    uVar3 = DAT_00e4f2;
-    uVar7 = FUN_0df60a();
+    uVar3 = v_vid_vss_rev_fac;
+    uVar7 = lib_rt_div_s32();
     if (uVar7 < 0x65) {
       DAT_00e0aa = 0;
     }

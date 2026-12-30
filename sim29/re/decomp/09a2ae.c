@@ -1,6 +1,10 @@
-// FUN_09a2ae @ 09a2ae  (286 bytes)
+// sys_rst_reason_eval @ 09a2ae  (286 bytes)
 
-void FUN_09a2ae(void)
+/* Boot reset-reason logger (called by sys_main 0e9882): checks offset-paired v_sys_rst_reason
+   0xE7F4/0xE7F6 (or fallback 0xE7F8/0xE7FA) in [0xC1F8..0xC1FF], snapshots task/context into
+   0xC288..0xC28A & 0xC374..0xC37C, increments counter, resets markers */
+
+void sys_rst_reason_eval(void)
 
 {
   ushort uVar1;
@@ -9,11 +13,10 @@ void FUN_09a2ae(void)
   undefined2 uVar4;
   ushort uVar5;
   
-  FUN_09aa9e((short)&DAT_00e7f4,(short)&DAT_00e7f6);
+  sys_pair16_check(0xe7f4,0xe7f6);
   uVar1 = PSW;
-  if ((((uVar1 & 0x40) == 0) && (uVar1 = DAT_00e7f4, (ushort)&UNK_00c1f7 < uVar1)) &&
-     (uVar1 < (ushort)&DAT_00c200)) {
-    uVar3 = DAT_00e7d5;
+  if ((((uVar1 & 0x40) == 0) && (uVar1 = v_sys_rst_reason, 0xc1f7 < uVar1)) && (uVar1 < 0xc200)) {
+    uVar3 = v_sched_cur_task;
     DAT_00c28a = uVar3;
     uVar4 = DAT_00f72c;
     DAT_00c37a = uVar4;
@@ -33,20 +36,21 @@ void FUN_09a2ae(void)
       uVar4 = DAT_00e7fc;
       DAT_00c376 = uVar4;
     }
-    uVar1 = DAT_00e7f4;
-    if (*(char *)(uint3)uVar1 != -1) {
-      *(char *)(uint3)uVar1 = *(char *)(uint3)uVar1 + '\x01';
+    uVar1 = v_sys_rst_reason;
+    if (*(char *)((uint3)(uVar1 & 0x3fff) + 0xf0000) != -1) {
+      *(char *)((uint3)(uVar1 & 0x3fff) + 0xf0000) =
+           *(char *)((uint3)(uVar1 & 0x3fff) + 0xf0000) + '\x01';
     }
   }
   else {
     uVar1 = DAT_00c0b6;
     if ((uVar1 & 1) == 0) {
-      FUN_09aa9e((short)&DAT_00e7f8,(short)&DAT_00e7fa);
+      sys_pair16_check(0xe7f8,0xe7fa);
       uVar1 = PSW;
-      if ((((uVar1 & 0x40) != 0) || (uVar1 = DAT_00e7f8, uVar1 < (ushort)&DAT_00c1f8)) ||
+      if ((((uVar1 & 0x40) != 0) || (uVar1 = v_sys_rst_fallback, uVar1 < 0xc1f8)) ||
          (0xc1ff < uVar1)) goto LAB_09a396;
     }
-    uVar3 = DAT_00e7d5;
+    uVar3 = v_sched_cur_task;
     DAT_00c28a = uVar3;
     uVar4 = DAT_00f72c;
     DAT_00c37a = uVar4;
@@ -56,19 +60,19 @@ void FUN_09a2ae(void)
     DAT_00c289 = uVar3;
     uVar3 = DAT_00e7d3;
     DAT_00c288 = uVar3;
-    uVar1 = DAT_00e7f8;
-    if (*(char *)(uint3)uVar1 != -1) {
+    uVar1 = v_sys_rst_fallback;
+    if (*(char *)((uint3)(uVar1 & 0x3fff) + 0xf0000) != -1) {
       cVar2 = DAT_00c1fe;
       DAT_00c1fe = cVar2 + '\x01';
     }
   }
 LAB_09a396:
-  DAT_00e7f4 = 0;
+  v_sys_rst_reason = 0;
   DAT_00e7f6 = 0;
-  FUN_09aa76((short)&DAT_00e7f8,(short)&DAT_00e7fa,(short)&DAT_00c1fe);
+  sys_pair16_write(0xe7f8,0xe7fa,0xc1fe);
   DAT_00e7f0 = 0;
   DAT_00e7f2 = 0;
-  DAT_00e7d5 = 0xff;
+  v_sched_cur_task = 0xff;
   DAT_00e7e4 = 0;
   DAT_00e7d4 = 0xff;
   DAT_00e7d3 = 0;

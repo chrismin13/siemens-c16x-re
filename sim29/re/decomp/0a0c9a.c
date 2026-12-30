@@ -1,8 +1,10 @@
-// FUN_0a0c9a @ 0a0c9a  (74 bytes)
+// cam_crk_diag_boot_init @ 0a0c9a  (74 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Boot init (0dd90c): loads intake cam tooth refs 0xE06B/C from NVM 0xC27B/C, nominal window
+   0xE06F/70/71 from 0xF185C/D/0xF1846, fast-deb count 0xE06A, and refreshes 0xFD20.7 from DTC 0x08
+    */
 
-ushort FUN_0a0c9a(void)
+ushort cam_crk_diag_boot_init(void)
 
 {
   undefined1 uVar1;
@@ -10,14 +12,14 @@ ushort FUN_0a0c9a(void)
   ushort uVar3;
   ushort uVar4;
   
-  DAT_00e06a = (DAT_001765 >> 1) + 1;
-  uVar1 = DAT_00c27b;
-  DAT_00e06b = uVar1;
-  uVar1 = DAT_00c27c;
-  DAT_00e06c = uVar1;
-  DAT_00e06f = DAT_00185c;
-  DAT_00e070 = DAT_00185d;
-  DAT_00e071 = DAT_001846;
+  v_cam_in_fast_deb = (DAT_0f1765 >> 1) + 1;
+  uVar1 = v_nvm_cam_in_tooth0;
+  v_cam_in_tooth0 = uVar1;
+  uVar1 = v_nvm_cam_in_tooth1;
+  v_cam_in_tooth1 = uVar1;
+  DAT_00e06f = c_cam_in_tooth_nom0;
+  DAT_00e070 = c_cam_in_tooth_nom1;
+  DAT_00e071 = DAT_0f1846;
   uVar2 = PSW;
   uVar3 = PSW;
   uVar4 = PSW;
@@ -26,7 +28,7 @@ ushort FUN_0a0c9a(void)
   uVar4 = PSW;
   uVar3 = DAT_00fd20;
   DAT_00fd20 = uVar3 & 0xff7f | ((uVar4 & 0x40) >> 6) << 7;
-  return *(ushort *)(uint3)_DAT_00636c >> 8 & 1;
+  return *(ushort *)((uint3)((ushort)PTR_DAT_09236c & 0x3fff) + 0xf0000) >> 8 & 1;
 }
 
 

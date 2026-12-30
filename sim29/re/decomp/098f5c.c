@@ -1,6 +1,8 @@
-// FUN_098f5c @ 098f5c  (22 bytes)
+// lib_s16_to_s8_sat @ 098f5c  (22 bytes)
 
-short FUN_098f5c(short param_1)
+/* s16 -> s8, clamp -128..127 */
+
+short lib_s16_to_s8_sat(short param_1)
 
 {
   ushort uVar1;

@@ -1,6 +1,9 @@
-// FUN_0b5616 @ 0b5616  (160 bytes)
+// imm_1s_lockout_timers @ 0b5616  (160 bytes)
 
-void FUN_0b5616(void)
+/* 1 s decrement of retry delay 0xD7E6 (0xD7F8.4) and timed-access lockout 0xD7E5 (0xD7F8.0),
+   releasing NVM locks on expiry */
+
+void imm_1s_lockout_timers(void)
 
 {
   char cVar1;
@@ -16,14 +19,14 @@ void FUN_0b5616(void)
     if (cVar1 == '\0') {
       bVar2 = DAT_00d7f8;
       DAT_00d7f8 = bVar2 & 0xef;
-      cVar1 = DAT_00d7dd;
+      cVar1 = v_imm_sec_mode_nvm;
       if (cVar1 == '3') {
-        FUN_09aad2((short)&DAT_00d7e1,auStack_2,1);
-        uVar3 = DAT_00fdec;
+        nvm_eeprom_write_field(0xd7e1,auStack_2,1);
+        uVar3 = v_imm_ctrl_flags;
         if ((uVar3 & 4) != 0) {
-          uVar3 = DAT_00fdec;
-          DAT_00fdec = uVar3 & 0xfffb;
-          FUN_0e82f0(1);
+          uVar3 = v_imm_ctrl_flags;
+          v_imm_ctrl_flags = uVar3 & 0xfffb;
+          nvm_lock_dispatch(1);
         }
       }
     }
@@ -36,13 +39,13 @@ void FUN_0b5616(void)
     if (cVar1 == '\0') {
       bVar2 = DAT_00d7f8;
       DAT_00d7f8 = bVar2 & 0xfe;
-      uVar3 = DAT_00fdec;
+      uVar3 = v_imm_ctrl_flags;
       if ((uVar3 & 8) != 0) {
-        uVar3 = DAT_00fdec;
-        DAT_00fdec = uVar3 & 0xfff7;
-        FUN_0e82f0(1);
+        uVar3 = v_imm_ctrl_flags;
+        v_imm_ctrl_flags = uVar3 & 0xfff7;
+        nvm_lock_dispatch(1);
       }
-      FUN_0b558e();
+      imm_access_state_clr();
     }
   }
   bVar2 = DAT_00d7f8;
@@ -51,7 +54,7 @@ void FUN_0b5616(void)
     if (cVar1 == '\0') {
       bVar2 = DAT_00d7f8;
       DAT_00d7f8 = bVar2 & 0xfd;
-      FUN_0b55e2();
+      imm_lockout_force_clr();
     }
     else {
       cVar1 = DAT_00d7e8;

@@ -1,59 +1,60 @@
-// FUN_0b3230 @ 0b3230  (142 bytes)
+// ign_knk_retard_lim @ 0b3230  (142 bytes)
 
-void FUN_0b3230(void)
+/* 10 ms (0b30dc): when monitor active (0xFD5A.8) or 0xF226B != 0, compute 0xE15B = 0xE174 - 0xE171
+   - min(0xE1FA..FD), 0xE15A = max(0xE15B, 0xE16D) */
+
+void ign_knk_retard_lim(void)
 
 {
-  char *pcVar1;
+  byte bVar1;
   byte bVar2;
-  byte bVar3;
-  undefined1 uVar4;
-  ushort uVar5;
-  undefined1 uVar6;
-  undefined2 uVar7;
-  short sVar8;
-  char cVar9;
-  byte bVar10;
+  undefined1 uVar3;
+  ushort uVar4;
+  undefined1 uVar5;
+  undefined2 uVar6;
+  short sVar7;
+  char cVar8;
+  byte bVar9;
   
-  uVar5 = DAT_00fd5a;
-  if (((uVar5 & 0x100) == 0) && (DAT_00226b == '\0')) {
-    DAT_00e15a = 0xff;
+  uVar4 = v_mon_state_flags;
+  if (((uVar4 & 0x100) == 0) && (DAT_0f226b == '\0')) {
+    v_ign_knk_ret_ceil = 0xff;
   }
   else {
-    cVar9 = '\x7f';
-    bVar10 = 0;
+    cVar8 = '\x7f';
+    bVar9 = 0;
     do {
-      pcVar1 = (char *)((short)&DAT_00e1fa + (ushort)bVar10);
-      if (*pcVar1 <= cVar9) {
-        cVar9 = *(char *)ZEXT23(pcVar1);
+      if (*(char *)(bVar9 + 0xe1fa) <= cVar8) {
+        cVar8 = *(char *)((uint3)(bVar9 + 0xe1fa & 0x3fff) + 0xf0000);
       }
-      bVar10 = bVar10 + 1;
-    } while (bVar10 < 4);
-    uVar4 = DAT_00e174;
-    uVar6 = DAT_00e171;
-    uVar7 = FUN_098ffa(uVar4,uVar6);
-    sVar8 = FUN_09904a(uVar7,(short)cVar9);
-    if (sVar8 < 0x100) {
-      if (sVar8 < 0) {
-        uVar6 = 0;
+      bVar9 = bVar9 + 1;
+    } while (bVar9 < 4);
+    uVar3 = v_ign_opt_sum;
+    uVar5 = v_ign_base_sum;
+    uVar6 = lib_sub_u16_sat_s16(uVar3,uVar5);
+    sVar7 = lib_sub_sat_s16(uVar6,(short)cVar8);
+    if (sVar7 < 0x100) {
+      if (sVar7 < 0) {
+        uVar5 = 0;
       }
       else {
-        uVar6 = (undefined1)sVar8;
+        uVar5 = (undefined1)sVar7;
       }
     }
     else {
-      uVar6 = 0xff;
+      uVar5 = 0xff;
     }
-    DAT_00e15b = uVar6;
-    bVar3 = DAT_00e16d;
-    bVar10 = DAT_00e15b;
-    bVar2 = DAT_00e15b;
-    if (bVar3 == bVar2 || bVar3 < bVar10) {
-      uVar6 = DAT_00e15b;
+    DAT_00e15b = uVar5;
+    bVar2 = v_ign_exh_ret_lim;
+    bVar9 = DAT_00e15b;
+    bVar1 = DAT_00e15b;
+    if (bVar2 == bVar1 || bVar2 < bVar9) {
+      uVar5 = DAT_00e15b;
     }
     else {
-      uVar6 = DAT_00e16d;
+      uVar5 = v_ign_exh_ret_lim;
     }
-    DAT_00e15a = uVar6;
+    v_ign_knk_ret_ceil = uVar5;
   }
   return;
 }

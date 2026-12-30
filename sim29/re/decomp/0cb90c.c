@@ -1,6 +1,9 @@
-// FUN_0cb90c @ 0cb90c  (70 bytes)
+// misf_test_fuel_cut_set @ 0cb90c  (70 bytes)
 
-void FUN_0cb90c(ushort param_1)
+/* Sets per-cylinder fuel-cut mask 0xF6CA from shift register 0xF6D0 when 0xF227C!=0 (called by
+   0cb64e) */
+
+void misf_test_fuel_cut_set(ushort param_1)
 
 {
   ushort uVar1;
@@ -10,7 +13,7 @@ void FUN_0cb90c(ushort param_1)
   if (sVar2 < 0) {
     sVar2 = sVar2 + 4;
   }
-  if (DAT_00227c != '\0') {
+  if (DAT_0f227c != '\0') {
     uVar1 = DAT_00f6d0;
     if ((1 << (param_1 & 0xff) & uVar1) != 0) {
       uVar1 = DAT_00f6ca;

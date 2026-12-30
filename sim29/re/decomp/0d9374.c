@@ -1,6 +1,9 @@
-// FUN_0d9374 @ 0d9374  (36 bytes)
+// tq_coord_defaults_init @ 0d9374  (36 bytes)
 
-void FUN_0d9374(void)
+/* boot init (0dd90c): seeds spare caps 0xE4DA/0xE4DC=0x7FDF, 0xE4E2=0x800, 0xE4E4=0x8000, sets
+   0xFD82.7 (S75 0d0c6c) */
+
+void tq_coord_defaults_init(void)
 
 {
   ushort uVar1;
@@ -8,8 +11,8 @@ void FUN_0d9374(void)
   DAT_00e4dc = 0x7fdf;
   DAT_00e4da = 0x7fdf;
   DAT_00e4e2 = 0x800;
-  uVar1 = DAT_00fd82;
-  DAT_00fd82 = uVar1 | 0x80;
+  uVar1 = v_tq_flags_b;
+  v_tq_flags_b = uVar1 | 0x80;
   DAT_00e4e4 = 0x8000;
   return;
 }

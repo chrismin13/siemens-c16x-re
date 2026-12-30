@@ -1,24 +1,28 @@
-// FUN_0b1662 @ 0b1662  (148 bytes)
+// obd_dtc_trip_clr_one @ 0b1662  (148 bytes)
 
-void FUN_0b1662(short param_1)
+/* Clear bit 6 (pending/trip latch) of single DTC status word at 0x9231C[R12] when OBD active
+   (0xFD36.0 && !0xFD38.1) and MIL/eval permits */
+
+void obd_dtc_trip_clr_one(short param_1)
 
 {
   ushort uVar1;
   byte bVar2;
   ushort local_8;
   
-  uVar1 = DAT_00fd36;
-  if ((((uVar1 & 1) != 0) && (uVar1 = DAT_00fd38, (uVar1 & 2) == 0)) &&
-     (local_8 = *(ushort *)(uint3)*(ushort *)(uint3)(param_1 * 10 + 0x631c), (local_8 & 0x20) != 0))
-  {
+  uVar1 = v_obd_dc_mil_flags;
+  if ((((uVar1 & 1) != 0) && (uVar1 = v_ign_flags_a, (uVar1 & 2) == 0)) &&
+     (local_8 = *(ushort *)
+                 ((uint3)(*(ushort *)((uint3)(param_1 * 10 + 0x631cU & 0x3fff) + 0xf0000) & 0x3fff)
+                 + 0xf0000), (local_8 & 0x20) != 0)) {
     if ((local_8 & 0x80) == 0) {
       if ((local_8 & 0x100) == 0) {
         local_8 = local_8 & 0xffbf;
       }
     }
     else {
-      bVar2 = FUN_0b04e2(param_1);
-      uVar1 = *(ushort *)(uint3)((short)&DAT_00c3ee + (ushort)bVar2 * 10);
+      bVar2 = obd_slot_find_by_id(param_1);
+      uVar1 = *(ushort *)((uint3)((ushort)bVar2 * 10 + 0xc3ee & 0x3fff) + 0xf0000);
       if ((uVar1 & 0x800) == 0) {
         local_8 = local_8 & 0xffbf;
       }
@@ -26,7 +30,8 @@ void FUN_0b1662(short param_1)
         local_8 = local_8 & 0xffbf;
       }
     }
-    *(ushort *)(uint3)*(ushort *)(uint3)(param_1 * 10 + 0x631c) = local_8;
+    *(ushort *)((uint3)(*(ushort *)((uint3)(ushort)(param_1 * 10) + 0x9231c) & 0x3fff) + 0xf0000) =
+         local_8;
   }
   return;
 }

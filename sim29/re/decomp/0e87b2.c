@@ -1,6 +1,9 @@
-// FUN_0e87b2 @ 0e87b2  (38 bytes)
+// sys_timer_init @ 0e87b2  (38 bytes)
 
-void FUN_0e87b2(void)
+/* Init T1 & T8 free-running time bases: stops both, clears T1 & ESFR T8, sets T1IC=0x74 & ESFR
+   T8IC=0x75, starts both at fcpu/64 (T1I=T8I=3 -> 375 kHz = 2.667 us/tick @ 24 MHz) (S75 096566) */
+
+void sys_timer_init(void)
 
 {
   ushort uVar1;

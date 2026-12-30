@@ -1,6 +1,9 @@
-// FUN_0e6110 @ 0e6110  (44 bytes)
+// nvm_eeprom_read_word @ 0e6110  (44 bytes)
 
-void FUN_0e6110(ushort param_1)
+/* Microwire 93C86 SPI EEPROM 16-bit READ: checks addr R12 < 0x400, builds cmd 0x1800|R12 in 0xFB4A,
+   sets 0xFDAA.5/6 and 0xFDBC.8, kicks SSCTIC (result returns in 0xFB48) */
+
+void nvm_eeprom_read_word(ushort param_1)
 
 {
   ushort uVar1;
@@ -14,14 +17,14 @@ void FUN_0e6110(ushort param_1)
   DAT_00fb4c = 0;
   uVar1 = DAT_00fdaa;
   DAT_00fdaa = uVar1 | 0x20;
-  uVar1 = DAT_00fdbc;
-  DAT_00fdbc = uVar1 & 0xfffe;
+  uVar1 = v_ssc_job_flags;
+  v_ssc_job_flags = uVar1 & 0xfffe;
   uVar1 = DAT_00fdaa;
   DAT_00fdaa = uVar1 & 0xff7f;
   uVar1 = DAT_00fdaa;
   DAT_00fdaa = uVar1 | 0x40;
-  uVar1 = DAT_00fdbc;
-  DAT_00fdbc = uVar1 | 0x100;
+  uVar1 = v_ssc_job_flags;
+  v_ssc_job_flags = uVar1 | 0x100;
   __atomic(2);
   uVar1 = DAT_00fd98;
   if ((uVar1 & 0x800) == 0) {

@@ -1,14 +1,17 @@
-// FUN_0bcf42 @ 0bcf42  (22 bytes)
+// cam_flush_1s_tick @ 0bcf42  (22 bytes)
 
-void FUN_0bcf42(void)
+/* 1s Q3 (task 0x42 0d2aac): saturating 1s increment of 0xCB78 when flush active flag 0xFD44.2 is
+   set */
+
+void cam_flush_1s_tick(void)
 
 {
   short sVar1;
   ushort uVar2;
   
-  uVar2 = DAT_00fd44;
-  if (((uVar2 & 4) != 0) && (sVar1 = DAT_00cb78, sVar1 != -1)) {
-    DAT_00cb78 = sVar1 + 1;
+  uVar2 = v_cam_flags_c;
+  if (((uVar2 & 4) != 0) && (sVar1 = v_cam_flush_1s_cnt, sVar1 != -1)) {
+    v_cam_flush_1s_cnt = sVar1 + 1;
   }
   return;
 }

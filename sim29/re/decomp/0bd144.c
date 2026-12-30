@@ -1,25 +1,28 @@
-// FUN_0bd144 @ 0bd144  (66 bytes)
+// cam_task_10ms @ 0bd144  (66 bytes)
 
-void FUN_0bd144(void)
+/* Task 0x3A (10ms Q2): increments 0xCDAE tick, calls cam_pwm_idle_hold (0bc636) for both banks and
+   cam_ex_park_unstick (0bcb84) for exhaust (S75 twin 0c0ba2) */
+
+void cam_task_10ms(void)
 
 {
   char cVar1;
   short sVar2;
   
-  sVar2 = DAT_00cdae;
-  DAT_00cdae = sVar2 + 1;
-  cVar1 = DAT_00cb7e;
+  sVar2 = v_cam_tick_10ms;
+  v_cam_tick_10ms = sVar2 + 1;
+  cVar1 = v_cam_in_struct;
   if (cVar1 == '\0') {
-    DAT_00cdaa = 0xcc6c;
-    DAT_00cdac = 0xcb7e;
-    FUN_0bc636();
+    v_cam_param_ptr = 0xcc6c;
+    v_cam_struct_ptr = 0xcb7e;
+    cam_pwm_idle_hold();
   }
-  cVar1 = DAT_00cc94;
+  cVar1 = v_cam_ex_struct;
   if (cVar1 == '\0') {
-    DAT_00cdaa = 0xcd82;
-    DAT_00cdac = 0xcc94;
-    FUN_0bcb84();
-    FUN_0bc636();
+    v_cam_param_ptr = 0xcd82;
+    v_cam_struct_ptr = 0xcc94;
+    cam_ex_park_unstick();
+    cam_pwm_idle_hold();
   }
   return;
 }

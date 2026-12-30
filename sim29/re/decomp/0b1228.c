@@ -1,11 +1,14 @@
-// FUN_0b1228 @ 0b1228  (14 bytes)
+// obd_clr_extra_hooks @ 0b1228  (14 bytes)
 
-void FUN_0b1228(void)
+/* Called by 0b03dc on full DTC clear: calls 0ceb1c, sys_qovf_cnt_clr (0ac608) & clears OBD fuel
+   system status 0xE248=0 */
+
+void obd_clr_extra_hooks(void)
 
 {
-  FUN_0ceb1c();
-  FUN_0ac608();
-  DAT_00e248 = 0;
+  lam_o2_down_resp_clear_cb();
+  sys_qovf_cnt_clr();
+  v_obd_fuel_sys_stat = 0;
   return;
 }
 

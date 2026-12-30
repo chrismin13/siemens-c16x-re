@@ -1,6 +1,9 @@
-// FUN_0d8168 @ 0d8168  (62 bytes)
+// tq_esp_gear_debounce_clr @ 0d8168  (62 bytes)
 
-void FUN_0d8168(short param_1)
+/* Helper (0d7978): clears manual gear ratio debounce counters 0xE342..0xE346 except active
+   candidate gear param_1 (1..5; 0 clears all) */
+
+void tq_esp_gear_debounce_clr(short param_1)
 
 {
   if ((param_1 == 0) || (param_1 != 1)) {

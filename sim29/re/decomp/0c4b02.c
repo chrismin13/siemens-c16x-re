@@ -1,12 +1,14 @@
-// FUN_0c4b02 @ 0c4b02  (18 bytes)
+// lam_boot_init_group @ 0c4b02  (18 bytes)
 
-void FUN_0c4b02(void)
+/* Boot hook (0dd90c): calls 0c4c2c, 0c644e, 0c3108, 0c68f6 */
+
+void lam_boot_init_group(void)
 
 {
-  FUN_0c4c2c();
-  FUN_0c644e();
-  FUN_0c3108();
-  FUN_0c68f6();
+  lam_nvm_restore();
+  lam_o2_dn_boot_clr();
+  lam_pi_ctrl_reset();
+  lam_htr1_zero_duty();
   return;
 }
 

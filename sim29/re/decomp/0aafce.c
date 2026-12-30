@@ -1,6 +1,10 @@
-// FUN_0aafce @ 0aafce  (176 bytes)
+// crk_diag_boot_init @ 0aafce  (176 bytes)
 
-void FUN_0aafce(void)
+/* Boot init (0dd90c): loads 4 CKP DTC states into 0xFD2C.2/.3/.4 & 0xFDF4.14, updates combined
+   fault 0xFD2C.6 & limp flag v_cam_crk_flags.10 (0xF225E), requests first ADC ch13 inject (0x4000),
+   clears 0xCA36..3A */
+
+void crk_diag_boot_init(void)
 
 {
   ushort uVar1;
@@ -11,29 +15,30 @@ void FUN_0aafce(void)
   uVar3 = PSW;
   PSW = uVar3 & 0xffbf | ((uVar1 & 8) >> 3 ^ 1) << 6;
   uVar3 = PSW;
-  uVar1 = DAT_00fd2c;
-  DAT_00fd2c = uVar1 & 0xfffb | ((uVar3 & 0x40) >> 6) << 2;
+  uVar1 = v_mon_flags_fd2c;
+  v_mon_flags_fd2c = uVar1 & 0xfffb | ((uVar3 & 0x40) >> 6) << 2;
   uVar1 = PSW;
   uVar3 = PSW;
   PSW = uVar3 & 0xffbf | ((uVar1 & 8) >> 3 ^ 1) << 6;
   uVar3 = PSW;
-  uVar1 = DAT_00fd2c;
-  DAT_00fd2c = uVar1 & 0xfff7 | ((uVar3 & 0x40) >> 6) << 3;
+  uVar1 = v_mon_flags_fd2c;
+  v_mon_flags_fd2c = uVar1 & 0xfff7 | ((uVar3 & 0x40) >> 6) << 3;
   uVar1 = PSW;
   uVar3 = PSW;
   PSW = uVar3 & 0xffbf | ((uVar1 & 8) >> 3 ^ 1) << 6;
   uVar3 = PSW;
-  uVar1 = DAT_00fd2c;
-  DAT_00fd2c = uVar1 & 0xffef | ((uVar3 & 0x40) >> 6) << 4;
+  uVar1 = v_mon_flags_fd2c;
+  v_mon_flags_fd2c = uVar1 & 0xffef | ((uVar3 & 0x40) >> 6) << 4;
   uVar1 = PSW;
   uVar3 = PSW;
   PSW = uVar3 & 0xffbf | ((uVar1 & 8) >> 3 ^ 1) << 6;
   uVar3 = PSW;
-  uVar1 = DAT_00fdf4;
-  DAT_00fdf4 = uVar1 & 0xbfff | ((uVar3 & 0x40) >> 6) << 0xe;
-  uVar1 = DAT_00fd2c;
-  if (((((uVar1 & 0x10) == 0) && (uVar1 = DAT_00fd2c, (uVar1 & 8) == 0)) &&
-      (uVar1 = DAT_00fd2c, (uVar1 & 4) == 0)) && (uVar1 = DAT_00fdf4, (uVar1 & 0x4000) == 0)) {
+  uVar1 = v_sys_cfg_flags;
+  v_sys_cfg_flags = uVar1 & 0xbfff | ((uVar3 & 0x40) >> 6) << 0xe;
+  uVar1 = v_mon_flags_fd2c;
+  if (((((uVar1 & 0x10) == 0) && (uVar1 = v_mon_flags_fd2c, (uVar1 & 8) == 0)) &&
+      (uVar1 = v_mon_flags_fd2c, (uVar1 & 4) == 0)) &&
+     (uVar1 = v_sys_cfg_flags, (uVar1 & 0x4000) == 0)) {
     uVar1 = PSW;
     PSW = uVar1 & 0xffbf;
   }
@@ -42,10 +47,11 @@ void FUN_0aafce(void)
     PSW = uVar1 | 0x40;
   }
   uVar3 = PSW;
-  uVar1 = DAT_00fd2c;
-  DAT_00fd2c = uVar1 & 0xffbf | uVar3 & 0x40;
-  uVar1 = DAT_00fd2c;
-  if ((((uVar1 & 0x10) == 0) && (uVar1 = DAT_00fd2c, (uVar1 & 4) == 0)) || (DAT_00225e != '\0')) {
+  uVar1 = v_mon_flags_fd2c;
+  v_mon_flags_fd2c = uVar1 & 0xffbf | uVar3 & 0x40;
+  uVar1 = v_mon_flags_fd2c;
+  if ((((uVar1 & 0x10) == 0) && (uVar1 = v_mon_flags_fd2c, (uVar1 & 4) == 0)) ||
+     (c_ckp_limp_bypass != '\0')) {
     uVar1 = PSW;
     PSW = uVar1 & 0xffbf;
   }
@@ -53,15 +59,15 @@ void FUN_0aafce(void)
     uVar1 = PSW;
     PSW = uVar1 | 0x40;
   }
-  uVar2 = DAT_00fda6;
+  uVar2 = v_cam_crk_flags;
   uVar3 = PSW;
-  uVar1 = DAT_00fda6;
-  DAT_00fda6 = uVar1 & 0xfbff | ((uVar3 & 0x40) >> 6) << 10;
-  FUN_0e318c(0x4000);
-  DAT_00e0f1 = 0;
-  DAT_00ca36 = 0;
-  DAT_00ca3a = 0;
-  DAT_00ca38 = 0x3ff;
+  uVar1 = v_cam_crk_flags;
+  v_cam_crk_flags = uVar1 & 0xfbff | ((uVar3 & 0x40) >> 6) << 10;
+  io_adc_inject_req(0x4000);
+  v_ckp_adc_cnt = 0;
+  v_ckp_adc_max = 0;
+  v_ckp_adc_pp = 0;
+  v_ckp_adc_min = 0x3ff;
   return;
 }
 

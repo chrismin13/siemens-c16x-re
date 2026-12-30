@@ -1,13 +1,15 @@
-// FUN_0c12a8 @ 0c12a8  (16 bytes)
+// knk_adapt_nvm_zero @ 0c12a8  (16 bytes)
 
-void FUN_0c12a8(void)
+/* NVM cold-init hook (0ddec8): zeroes 4-cyl knock retard adaptation array 0xE790[0..3] */
+
+void knk_adapt_nvm_zero(void)
 
 {
   ushort uVar1;
   
   uVar1 = 0;
   do {
-    *(undefined1 *)(uint3)((short)&DAT_00e790 + uVar1) = 0;
+    (&v_knk_adapt_ret)[uVar1] = 0;
     uVar1 = uVar1 + 1;
   } while (uVar1 < 4);
   return;

@@ -1,18 +1,21 @@
-// FUN_0ac80a @ 0ac80a  (52 bytes)
+// io_fpump_prime_tmr_cb @ 0ac80a  (52 bytes)
 
-void FUN_0ac80a(void)
+/* 10 ms timer 0 callback (0xF7D2): sets prime-timeout bit 0xFD2E.11 and queues Q1 task 0x44
+   (0ac876) */
+
+void io_fpump_prime_tmr_cb(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd2e;
-  DAT_00fd2e = uVar1 | 0x800;
-  *(undefined1 *)(uint3)(DAT_00f431 - 0xbca) = 0x44;
+  uVar1 = v_thst_fpump_flags;
+  v_thst_fpump_flags = uVar1 | 0x800;
+  *(undefined1 *)((uint3)DAT_00f431 + 0xf436) = 0x44;
   DAT_00f431 = DAT_00f431 + 1 & 0x1f;
-  if (DAT_00f431 == DAT_00f430) {
+  if (DAT_00f431 == v_sched_q1_head) {
     uVar1 = DAT_00fd96;
     DAT_00fd96 = uVar1 | 0x40;
-    DAT_00f430 = DAT_00f430 + 1 & 0x1f;
+    v_sched_q1_head = v_sched_q1_head + 1 & 0x1f;
   }
   return;
 }

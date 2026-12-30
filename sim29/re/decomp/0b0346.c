@@ -1,17 +1,20 @@
-// FUN_0b0346 @ 0b0346  (36 bytes)
+// obd_dc_start_slots @ 0b0346  (36 bytes)
 
-void FUN_0b0346(void)
+/* Called by 0afc38 on driving-cycle start: updates all active slots via 0b01e0, clears trip bits
+   (0b16f6), resets simcond (0b182c) & stub 0b15ac */
+
+void obd_dc_start_slots(void)
 
 {
   byte bVar1;
   byte bVar2;
   
-  for (bVar2 = 0; bVar1 = DAT_00c3d0, bVar2 < bVar1; bVar2 = bVar2 + 1) {
-    FUN_0b01e0(bVar2);
+  for (bVar2 = 0; bVar1 = v_obd_dtc_slot_cnt, bVar2 < bVar1; bVar2 = bVar2 + 1) {
+    obd_slot_mil_inc_eval(bVar2);
   }
-  FUN_0b16f6();
-  FUN_0b182c();
-  FUN_0b15ac();
+  obd_dtc_trip_clr_all();
+  obd_simcond_reset_all();
+  obd_hook_stub_0b15ac();
   return;
 }
 

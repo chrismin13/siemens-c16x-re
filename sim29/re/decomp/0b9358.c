@@ -1,16 +1,19 @@
-// FUN_0b9358 @ 0b9358  (34 bytes)
+// cam_hold_adapt_ptr_init @ 0b9358  (34 bytes)
 
-void FUN_0b9358(void)
+/* Power-on init: binds bank hold-duty table ptr (+0xBE -> 0xC2DE in / 0xC2FE ex; S75 twin 0aa346)
+    */
+
+void cam_hold_adapt_ptr_init(void)
 
 {
   short sVar1;
   
-  sVar1 = DAT_00cdac;
-  if (sVar1 == (short)&DAT_00cb7e) {
-    Ram00cc3c = 0xc2de;
+  sVar1 = v_cam_struct_ptr;
+  if (sVar1 == -0x3482) {
+    uRam0f0c3c = 0xc2de;
   }
-  if (sVar1 == (short)&DAT_00cc94) {
-    Ram00cd52 = 0xc2fe;
+  if (sVar1 == -0x336c) {
+    uRam0f0d52 = 0xc2fe;
   }
   return;
 }

@@ -1,15 +1,18 @@
-// FUN_0c82e0 @ 0c82e0  (34 bytes)
+// air_adapt_nvm_clear @ 0c82e0  (34 bytes)
 
-void FUN_0c82e0(void)
+/* Cold/NVM reset (0dde54): zeroes additive/multiplicative throttle-area trims 0xC33A..0xC33E,
+   0xD084..0xD088, reloads 0xC280=0xF18FC */
+
+void air_adapt_nvm_clear(void)
 
 {
-  DAT_00c33a = 0;
+  v_air_area_add_nvm = 0;
   DAT_00d084 = 0;
-  DAT_00c33e = 0;
+  v_air_area_mult_nvm = 0;
   DAT_00d086 = 0;
-  DAT_00c33c = 0;
+  v_air_area_add_lt_nvm = 0;
   DAT_00d088 = 0;
-  DAT_00c280 = DAT_0018fc;
+  DAT_00c280 = DAT_0f18fc;
   return;
 }
 

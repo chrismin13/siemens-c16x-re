@@ -1,6 +1,9 @@
-// FUN_0e82aa @ 0e82aa  (64 bytes)
+// io_cc28_app1_init @ 0e82aa  (64 bytes)
 
-void FUN_0e82aa(void)
+/* Init CC28 (P7.4) Ford APP1 accelerator-pedal PWM capture on T8 (edge polarity from P7.4 ->
+   CCM7[3:0]=0xA/0x9, ESFR CC28IC=0x60), clears 0xF42B and snapshots T8 into 0xF790/0xF78E */
+
+void io_cc28_app1_init(void)
 
 {
   undefined2 uVar1;

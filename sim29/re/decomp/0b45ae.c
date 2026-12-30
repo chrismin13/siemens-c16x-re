@@ -1,18 +1,21 @@
-// FUN_0b45ae @ 0b45ae  (74 bytes)
+// ign_temp_corr_base @ 0b45ae  (74 bytes)
 
-void FUN_0b45ae(void)
+/* 1 s task 0x42 (0d2aac): raw ECT x IAT spark temp corrections 0xE177 (opt, 0xF9DC0 - 0x80) and
+   0xE178 (base, 0xF962A - 0x80) (homolog S75 0aa0c6) */
+
+void ign_temp_corr_base(void)
 
 {
   undefined1 uVar1;
   char cVar2;
   
-  uVar1 = DAT_00e30e;
-  FUN_0973ea(0x15ca,0x3d,uVar1);
-  uVar1 = DAT_00e311;
-  FUN_09738c(0x1666,0x3d,uVar1);
-  cVar2 = FUN_097624((short)&DAT_001dc0,0x3e);
+  uVar1 = v_ect;
+  lib_axis_set_a_u8(0x15ca,0x3d,uVar1);
+  uVar1 = v_iat;
+  lib_axis_set_b_u8(0x1666,0x3d,uVar1);
+  cVar2 = lib_split2d_u8((short)&c_gbox_ratio_g1_lo,0x3e);
   DAT_00e177 = cVar2 + -0x80;
-  cVar2 = FUN_097624(0x162a,0x3e);
+  cVar2 = lib_split2d_u8(0x162a,0x3e);
   DAT_00e178 = cVar2 + -0x80;
   return;
 }

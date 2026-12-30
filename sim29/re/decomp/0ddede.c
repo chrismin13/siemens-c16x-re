@@ -1,9 +1,11 @@
-// FUN_0ddede @ 0ddede  (6 bytes)
+// sys_nvm_dtc_clear_wrap @ 0ddede  (6 bytes)
 
-void FUN_0ddede(void)
+/* thin wrapper (via 0cd912) calling sys_nvm_dtc_clear_hook (0ddec8) */
+
+void sys_nvm_dtc_clear_wrap(void)
 
 {
-  FUN_0ddec8();
+  sys_nvm_dtc_clear_hook();
   return;
 }
 

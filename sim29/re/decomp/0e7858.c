@@ -1,6 +1,9 @@
-// FUN_0e7858 @ 0e7858  (38 bytes)
+// sys_wdm_answer_idx @ 0e7858  (38 bytes)
 
-ushort FUN_0e7858(short param_1)
+/* Looks up 16-bit WDM question word R12 in 10-entry table at cal 0xF57BC (page 0x3D); returns index
+   0..9 or 0xFF (S75 09a3da) */
+
+ushort sys_wdm_answer_idx(short param_1)
 
 {
   short sVar1;
@@ -9,7 +12,7 @@ ushort FUN_0e7858(short param_1)
   uVar2 = 0;
   do {
     sVar1 = uVar2 * 2;
-    if (param_1 == *(short *)((uint3)((short)&DAT_0017bc + sVar1 & 0x3fff) + 0xf4000)) {
+    if (param_1 == *(short *)((uint3)((short)&c_ac_press_adc_max + sVar1 & 0x3fff) + 0xf4000)) {
       return uVar2;
     }
     uVar2 = uVar2 + 1;

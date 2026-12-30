@@ -1,6 +1,9 @@
-// FUN_09ee8e @ 09ee8e  (32 bytes)
+// amb_temp_can_edge_10ms @ 09ee8e  (32 bytes)
 
-ushort FUN_09ee8e(void)
+/* 10 ms Q2 (task 0x30 0d2940): detects rising edge of CAN ignition/status bit 0xC946.0 into
+   0xFD1C.0 and latches state in 0xFD1A.15 */
+
+ushort amb_temp_can_edge_10ms(void)
 
 {
   ushort uVar1;
@@ -8,20 +11,20 @@ ushort FUN_09ee8e(void)
   ushort uVar3;
   ushort uVar4;
   
-  uVar1 = DAT_00fd1a;
-  if (((uVar1 & 0x8000) == 0) && (uVar1 = DAT_00c946, (uVar1 & 1) != 0)) {
-    uVar1 = DAT_00fd1c;
-    DAT_00fd1c = uVar1 | 1;
+  uVar1 = v_alt_ctrl_flags;
+  if (((uVar1 & 0x8000) == 0) && (uVar1 = v_can_rx_flags_a, (uVar1 & 1) != 0)) {
+    uVar1 = v_baro_hist_flags;
+    v_baro_hist_flags = uVar1 | 1;
   }
-  uVar1 = DAT_00c946;
+  uVar1 = v_can_rx_flags_a;
   uVar2 = PSW;
   uVar3 = PSW;
   uVar4 = PSW;
   PSW = uVar4 & 0xffbf | ((uVar3 & 8) >> 3 ^ 1) << 6;
-  uVar2 = DAT_00fd1a;
+  uVar2 = v_alt_ctrl_flags;
   uVar4 = PSW;
-  uVar3 = DAT_00fd1a;
-  DAT_00fd1a = uVar3 & 0x7fff | ((uVar4 & 0x40) >> 6) << 0xf;
+  uVar3 = v_alt_ctrl_flags;
+  v_alt_ctrl_flags = uVar3 & 0x7fff | ((uVar4 & 0x40) >> 6) << 0xf;
   return uVar1 & 1;
 }
 

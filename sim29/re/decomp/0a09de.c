@@ -1,12 +1,15 @@
-// FUN_0a09de @ 0a09de  (4 bytes)
+// io_main_rly_powerdown @ 0a09de  (4 bytes)
 
-void FUN_0a09de(void)
+/* Power-down hook (sys_powerdown_hooks 0d1460): sets clean-powerdown flag 0xFDF4.6 so next boot can
+   detect stuck-closed main relay */
+
+void io_main_rly_powerdown(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fdf4;
-  DAT_00fdf4 = uVar1 | 0x40;
+  uVar1 = v_sys_cfg_flags;
+  v_sys_cfg_flags = uVar1 | 0x40;
   return;
 }
 

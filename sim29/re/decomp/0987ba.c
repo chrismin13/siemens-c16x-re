@@ -1,6 +1,8 @@
-// FUN_0987ba @ 0987ba  (62 bytes)
+// lib_muldiv_s16_u16_s16_sat_u16 @ 0987ba  (62 bytes)
 
-short FUN_0987ba(ushort param_1,ushort param_2,ushort param_3)
+/* round(s16 a * u16 b / s16 c) -> u16 saturated [0..0xFFFF] */
+
+short lib_muldiv_s16_u16_s16_sat_u16(ushort param_1,ushort param_2,ushort param_3)
 
 {
   bool bVar1;

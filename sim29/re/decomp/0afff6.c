@@ -1,6 +1,8 @@
-// FUN_0afff6 @ 0afff6  (2 bytes)
+// fuel_10ms_stub @ 0afff6  (2 bytes)
 
-void FUN_0afff6(void)
+/* Empty RETS stub called by fuel_task_10ms_coord */
+
+void fuel_10ms_stub(void)
 
 {
   return;

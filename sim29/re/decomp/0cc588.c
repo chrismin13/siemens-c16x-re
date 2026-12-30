@@ -1,6 +1,8 @@
-// FUN_0cc588 @ 0cc588  (6 bytes)
+// misf_flywheel_cnt_diag_clr @ 0cc588  (6 bytes)
 
-void FUN_0cc588(void)
+/* Called by sys_adapt_reset_all (09b054): clears flywheel adaptation cycle counter 0xC354=0 */
+
+void misf_flywheel_cnt_diag_clr(void)
 
 {
   DAT_00c354 = 0;

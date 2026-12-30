@@ -1,13 +1,16 @@
-// FUN_0df442 @ 0df442  (36 bytes)
+// lib_memcpy_near @ 0df442  (36 bytes)
 
-ushort FUN_0df442(ushort param_1,ushort param_2,short param_3)
+/* Tasking C166 runtime memcpy(near dst R12, near src R13, u16 n R14) -> dst R4 */
+
+ushort lib_memcpy_near(ushort param_1,ushort param_2,short param_3)
 
 {
   ushort uVar1;
   
   uVar1 = param_1;
   for (; param_3 != 0; param_3 = param_3 + -1) {
-    *(undefined1 *)(uint3)uVar1 = *(undefined1 *)(uint3)param_2;
+    *(undefined1 *)((uint3)(uVar1 & 0x3fff) + 0xf0000) =
+         *(undefined1 *)((uint3)(param_2 & 0x3fff) + 0xf0000);
     param_2 = param_2 + 1;
     uVar1 = uVar1 + 1;
   }

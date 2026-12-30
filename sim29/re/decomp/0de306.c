@@ -1,6 +1,9 @@
-// FUN_0de306 @ 0de306  (32 bytes)
+// diag_flash_precond_check @ 0de306  (32 bytes)
 
-undefined1 FUN_0de306(void)
+/* KWP flash-download precondition check: returns 0 only if engine stopped (0xFD30.8), rpm==0
+   (0xD198), and vss==0 (0xE39E) */
+
+undefined1 diag_flash_precond_check(void)
 
 {
   short sVar1;
@@ -9,9 +12,9 @@ undefined1 FUN_0de306(void)
   undefined1 uVar4;
   
   uVar4 = 0;
-  uVar3 = DAT_00fd30;
-  if ((((uVar3 & 0x100) == 0) || (sVar1 = DAT_00d198, sVar1 != 0)) ||
-     (cVar2 = DAT_00e39e, cVar2 != '\0')) {
+  uVar3 = v_eng_state_flags;
+  if ((((uVar3 & 0x100) == 0) || (sVar1 = v_rpm_u16, sVar1 != 0)) ||
+     (cVar2 = v_vss_kmh, cVar2 != '\0')) {
     uVar4 = 1;
   }
   return uVar4;

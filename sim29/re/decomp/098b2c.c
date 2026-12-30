@@ -1,6 +1,8 @@
-// FUN_098b2c @ 098b2c  (24 bytes)
+// lib_mul_s8_u8_shr8 @ 098b2c  (24 bytes)
 
-char FUN_098b2c(ushort param_1)
+/* s8 a * u8 b >> 8 toward zero -> s8 */
+
+char lib_mul_s8_u8_shr8(ushort param_1)
 
 {
   char cVar1;

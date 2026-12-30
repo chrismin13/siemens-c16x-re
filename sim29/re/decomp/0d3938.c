@@ -1,13 +1,16 @@
-// FUN_0d3938 @ 0d3938  (20 bytes)
+// sens_slow_rr_boot_prime @ 0d3938  (20 bytes)
 
-void FUN_0d3938(void)
+/* Boot init (0dd90c): runs 0d394c 10 times consecutively to prime all slow sensor channels at
+   power-up */
+
+void sens_slow_rr_boot_prime(void)
 
 {
   ushort uVar1;
   
   uVar1 = 0;
   do {
-    FUN_0d394c();
+    sens_slow_100ms_rr();
     uVar1 = uVar1 + 1;
   } while (uVar1 < 10);
   return;

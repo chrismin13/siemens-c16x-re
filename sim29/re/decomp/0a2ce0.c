@@ -1,35 +1,39 @@
-// FUN_0a2ce0 @ 0a2ce0  (118 bytes)
+// kwp_b1_c905_inj_cut @ 0a2ce0  (118 bytes)
 
-void FUN_0a2ce0(void)
+/* KWP $B1 sub-ID 0xC905 handler (table 0x9180C[7]): toggles individual cylinder (0..3) injector cut
+   test via 0ad386(0/1, 0x18, cyl) tracked in mask 0xE091 */
+
+void kwp_b1_c905_inj_cut(void)
 
 {
   ushort uVar1;
   byte bVar2;
   char cVar3;
   
-  uVar1 = DAT_00c0f6;
-  if (*(byte *)(uint3)uVar1 < 4) {
-    bVar2 = DAT_00e091;
-    if ((bVar2 >> (ushort)*(byte *)(uint3)uVar1 & 1) == 0) {
-      cVar3 = FUN_0ad386(0,0x18,*(undefined1 *)(uint3)uVar1);
-      uVar1 = DAT_00c0f6;
-      bVar2 = DAT_00e091;
-      DAT_00e091 = bVar2 | (byte)(1 << (ushort)*(byte *)(uint3)uVar1);
+  uVar1 = v_kwp_buf_ptr;
+  if (*(byte *)((uint3)(uVar1 & 0x3fff) + 0xf0000) < 4) {
+    bVar2 = v_kwp_inj_cut_mask;
+    if ((bVar2 >> (ushort)*(byte *)((uint3)(uVar1 & 0x3fff) + 0xf0000) & 1) == 0) {
+      cVar3 = diag_io_ctrl_svc(0,0x18,*(undefined1 *)((uint3)(uVar1 & 0x3fff) + 0xf0000));
+      uVar1 = v_kwp_buf_ptr;
+      bVar2 = v_kwp_inj_cut_mask;
+      v_kwp_inj_cut_mask = bVar2 | (byte)(1 << (ushort)*(byte *)((uint3)(uVar1 & 0x3fff) + 0xf0000))
+      ;
     }
     else {
-      uVar1 = DAT_00c0f6;
-      cVar3 = FUN_0ad386(1,0x18,*(undefined1 *)(uint3)uVar1);
-      DAT_00e091 = 0;
+      uVar1 = v_kwp_buf_ptr;
+      cVar3 = diag_io_ctrl_svc(1,0x18,*(undefined1 *)((uint3)(uVar1 & 0x3fff) + 0xf0000));
+      v_kwp_inj_cut_mask = 0;
     }
     if (cVar3 == '\x03') {
-      DAT_00c061 = 0;
+      v_kwp_nrc = 0;
     }
     else {
-      DAT_00c061 = 0x22;
+      v_kwp_nrc = 0x22;
     }
   }
   else {
-    DAT_00c061 = 0x22;
+    v_kwp_nrc = 0x22;
   }
   return;
 }

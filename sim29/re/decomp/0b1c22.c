@@ -1,17 +1,19 @@
-// FUN_0b1c22 @ 0b1c22  (70 bytes)
+// obd_simcond_bucket_clr @ 0b1c22  (70 bytes)
 
-void FUN_0b1c22(short param_1)
+/* Reset single 12-byte RPM/load min-max bucket at 0xF698[R12] (min=0x1FE0/0xFF, max=0) */
+
+void obd_simcond_bucket_clr(short param_1)
 
 {
   param_1 = param_1 * 0xc;
-  *(undefined1 *)(uint3)(ushort)((short)&DAT_00f69f + param_1) = 0;
-  *(undefined1 *)(uint3)(ushort)((short)&DAT_00f69e + param_1) = 0xff;
-  *(undefined2 *)(uint3)(ushort)((short)&DAT_00f6a2 + param_1) = 0;
-  *(undefined2 *)(uint3)(ushort)((short)&DAT_00f6a0 + param_1) = 0x1fe0;
-  *(undefined1 *)(uint3)(ushort)((short)&DAT_00f699 + param_1) = 0;
-  *(undefined1 *)(uint3)(ushort)((short)&DAT_00f698 + param_1) = 0xff;
-  *(undefined2 *)(uint3)(ushort)((short)&DAT_00f69c + param_1) = 0;
-  *(undefined2 *)(uint3)(ushort)((short)&DAT_00f69a + param_1) = 0x1fe0;
+  *(undefined1 *)((uint3)((short)&m_mon_ign_opt_data + param_1 & 0x3fff) + 0xf0000) = 0;
+  *(undefined1 *)((uint3)(param_1 - 0x962U & 0x3fff) + 0xf0000) = 0xff;
+  *(undefined2 *)((uint3)(param_1 - 0x95eU & 0x3fff) + 0xf0000) = 0;
+  *(undefined2 *)((uint3)(param_1 - 0x960U & 0x3fff) + 0xf0000) = 0x1fe0;
+  *(undefined1 *)((uint3)(param_1 - 0x967U & 0x3fff) + 0xf0000) = 0;
+  *(undefined1 *)((uint3)(param_1 - 0x968U & 0x3fff) + 0xf0000) = 0xff;
+  *(undefined2 *)((uint3)(param_1 - 0x964U & 0x3fff) + 0xf0000) = 0;
+  *(undefined2 *)((uint3)(param_1 - 0x966U & 0x3fff) + 0xf0000) = 0x1fe0;
   return;
 }
 

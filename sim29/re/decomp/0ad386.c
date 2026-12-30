@@ -1,6 +1,9 @@
-// FUN_0ad386 @ 0ad386  (308 bytes)
+// diag_io_ctrl_svc @ 0ad386  (308 bytes)
 
-undefined2 FUN_0ad386(char param_1,ushort param_2,undefined2 param_3)
+/* KWP Service $30 InputOutputControl handler (called by 0a24b4/0a2ce0): start/stop/abort actuator
+   overrides in 24 B table 0x92030 (count 0xF3E9) */
+
+undefined2 diag_io_ctrl_svc(char param_1,ushort param_2,undefined2 param_3)
 
 {
   ushort uVar1;
@@ -14,28 +17,31 @@ undefined2 FUN_0ad386(char param_1,ushort param_2,undefined2 param_3)
   if (param_2 < uVar2) {
     if (param_1 == '\0') {
       uVar5 = param_2 * 0x18 + 0x603c;
-      uVar2 = *(ushort *)(uint3)uVar5;
-      if ((*(ushort *)(uint3)uVar2 & 0x20) == 0) {
+      uVar2 = *(ushort *)((uint3)(uVar5 & 0x3fff) + 0xf0000);
+      if ((*(ushort *)((uint3)(uVar2 & 0x3fff) + 0xf0000) & 0x20) == 0) {
         uVar1 = DAT_00fdaa;
         if ((uVar1 & 0x4000) == 0) {
           uVar3 = 0;
         }
         else {
-          *(ushort *)(uint3)*(ushort *)(uint3)uVar5 =
-               *(ushort *)(uint3)*(ushort *)(uint3)uVar5 & 0xffdf | 0x20;
-          uVar2 = *(ushort *)(uint3)uVar5;
-          *(ushort *)(uint3)uVar2 = *(ushort *)(uint3)uVar2 & 0xffef | 0x10;
+          uVar2 = *(ushort *)((uint3)(uVar5 & 0x3fff) + 0xf0000);
+          *(ushort *)((uint3)(uVar2 & 0x3fff) + 0xf0000) =
+               *(ushort *)((uint3)(uVar2 & 0x3fff) + 0xf0000) & 0xffdf | 0x20;
+          uVar2 = *(ushort *)((uint3)(uVar5 & 0x3fff) + 0xf0000);
+          *(ushort *)((uint3)(uVar2 & 0x3fff) + 0xf0000) =
+               *(ushort *)((uint3)(uVar2 & 0x3fff) + 0xf0000) & 0xffef | 0x10;
           uVar3 = 3;
-          uVar5 = DAT_00fd32;
-          DAT_00fd32 = uVar5 | 0x1000;
+          uVar5 = v_eng_wot_io_flags;
+          v_eng_wot_io_flags = uVar5 | 0x1000;
         }
       }
       else {
-        uVar2 = *(ushort *)(uint3)uVar5;
-        *(ushort *)(uint3)uVar2 = *(ushort *)(uint3)uVar2 & 0xffef | 0x10;
+        uVar2 = *(ushort *)((uint3)(uVar5 & 0x3fff) + 0xf0000);
+        *(ushort *)((uint3)(uVar2 & 0x3fff) + 0xf0000) =
+             *(ushort *)((uint3)(uVar2 & 0x3fff) + 0xf0000) & 0xffef | 0x10;
         uVar3 = 3;
-        uVar5 = DAT_00fd32;
-        DAT_00fd32 = uVar5 | 0x1000;
+        uVar5 = v_eng_wot_io_flags;
+        v_eng_wot_io_flags = uVar5 | 0x1000;
       }
     }
     else if (param_1 == '\x02') {
@@ -43,20 +49,23 @@ undefined2 FUN_0ad386(char param_1,ushort param_2,undefined2 param_3)
       if ((uVar2 & 0x4000) == 0) {
         for (uVar5 = 0; uVar2 = (ushort)DAT_00f3e9, uVar5 < uVar2; uVar5 = uVar5 + 1) {
           uVar1 = uVar5 * 0x18 + 0x603c;
-          uVar2 = *(ushort *)(uint3)uVar1;
-          *(ushort *)(uint3)uVar2 = *(ushort *)(uint3)uVar2 & 0xffdf;
-          uVar2 = *(ushort *)(uint3)uVar1;
-          *(ushort *)(uint3)uVar2 = *(ushort *)(uint3)uVar2 & 0xffef;
+          uVar2 = *(ushort *)((uint3)(uVar1 & 0x3fff) + 0xf0000);
+          *(ushort *)((uint3)(uVar2 & 0x3fff) + 0xf0000) =
+               *(ushort *)((uint3)(uVar2 & 0x3fff) + 0xf0000) & 0xffdf;
+          uVar2 = *(ushort *)((uint3)(uVar1 & 0x3fff) + 0xf0000);
+          *(ushort *)((uint3)(uVar2 & 0x3fff) + 0xf0000) =
+               *(ushort *)((uint3)(uVar2 & 0x3fff) + 0xf0000) & 0xffef;
         }
         uVar3 = 3;
-        uVar5 = DAT_00fd32;
-        DAT_00fd32 = uVar5 | 0x1000;
+        uVar5 = v_eng_wot_io_flags;
+        v_eng_wot_io_flags = uVar5 | 0x1000;
       }
       else {
         uVar5 = 0;
         bVar4 = true;
         while ((uVar2 = (ushort)DAT_00f3e9, uVar5 < uVar2 && (bVar4))) {
-          if ((*(ushort *)(uint3)*(ushort *)(uint3)(uVar5 * 0x18 + 0x603c) & 0x20) != 0) {
+          if ((*(ushort *)((uint3)(*(ushort *)((uint3)(uVar5 * 0x18) + 0x9203c) & 0x3fff) + 0xf0000)
+              & 0x20) != 0) {
             bVar4 = false;
           }
           uVar5 = uVar5 + 1;
@@ -71,22 +80,25 @@ undefined2 FUN_0ad386(char param_1,ushort param_2,undefined2 param_3)
     }
     else if (param_1 == '\x01') {
       uVar5 = param_2 * 0x18 + 0x603c;
-      uVar2 = *(ushort *)(uint3)uVar5;
-      if ((*(ushort *)(uint3)uVar2 & 0x20) == 0) {
+      uVar2 = *(ushort *)((uint3)(uVar5 & 0x3fff) + 0xf0000);
+      if ((*(ushort *)((uint3)(uVar2 & 0x3fff) + 0xf0000) & 0x20) == 0) {
         uVar3 = 0;
       }
       else {
-        *(ushort *)(uint3)*(ushort *)(uint3)uVar5 =
-             *(ushort *)(uint3)*(ushort *)(uint3)uVar5 & 0xffdf;
-        uVar2 = *(ushort *)(uint3)uVar5;
-        *(ushort *)(uint3)uVar2 = *(ushort *)(uint3)uVar2 & 0xffef;
+        uVar2 = *(ushort *)((uint3)(uVar5 & 0x3fff) + 0xf0000);
+        *(ushort *)((uint3)(uVar2 & 0x3fff) + 0xf0000) =
+             *(ushort *)((uint3)(uVar2 & 0x3fff) + 0xf0000) & 0xffdf;
+        uVar2 = *(ushort *)((uint3)(uVar5 & 0x3fff) + 0xf0000);
+        *(ushort *)((uint3)(uVar2 & 0x3fff) + 0xf0000) =
+             *(ushort *)((uint3)(uVar2 & 0x3fff) + 0xf0000) & 0xffef;
         uVar3 = 3;
-        uVar5 = DAT_00fd32;
-        DAT_00fd32 = uVar5 | 0x1000;
+        uVar5 = v_eng_wot_io_flags;
+        v_eng_wot_io_flags = uVar5 | 0x1000;
       }
     }
     else {
-      uVar2 = *(ushort *)(uint3)*(ushort *)(uint3)(param_2 * 0x18 + 0x603c);
+      uVar2 = *(ushort *)
+               ((uint3)(*(ushort *)((uint3)(param_2 * 0x18) + 0x9203c) & 0x3fff) + 0xf0000);
       if ((uVar2 & 0x20) == 0) {
         uVar3 = 0;
       }

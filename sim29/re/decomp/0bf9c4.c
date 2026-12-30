@@ -1,6 +1,8 @@
-// FUN_0bf9c4 @ 0bf9c4  (184 bytes)
+// obd_service_dispatch @ 0bf9c4  (344 bytes)
 
-void FUN_0bf9c4(undefined2 param_1,byte param_2,ushort param_3,ushort param_4)
+/* Top-level OBD-II Mode $01/$02/$03/$04/$06/$07/$09 router called by obd_isotp_task (0bf366) */
+
+void obd_service_dispatch(undefined2 param_1,byte param_2,ushort param_3,ushort param_4)
 
 {
   undefined2 uVar1;
@@ -13,45 +15,76 @@ void FUN_0bf9c4(undefined2 param_1,byte param_2,ushort param_3,ushort param_4)
   char cVar8;
   
   bVar7 = false;
-  DAT_00cdf4 = param_1;
-  DAT_00e1ee = param_2;
-  sVar2 = DAT_00cdf4;
-  bVar5 = DAT_00e1ee;
-  DAT_00cdf6 = sVar2 + (ushort)bVar5;
-  DAT_00e1ef = 0;
+  v_obd_req_ptr = param_1;
+  v_obd_req_len = param_2;
+  sVar2 = v_obd_req_ptr;
+  bVar5 = v_obd_req_len;
+  v_obd_out_ptr = sVar2 + (ushort)bVar5;
+  v_obd_out_len = 0;
   if (param_2 < 3) {
     bVar7 = true;
   }
   else {
-    uVar3 = DAT_00cdf4;
-    cVar8 = FUN_0bf942(*(undefined1 *)(uint3)uVar3,uVar3 + 1,param_2 - 1,param_1);
+    uVar3 = v_obd_req_ptr;
+    cVar8 = obd_pid_mask_query_chk
+                      (*(undefined1 *)((uint3)(uVar3 & 0x3fff) + 0xf0000),uVar3 + 1,param_2 - 1,
+                       param_1);
     if (cVar8 == '\x01') {
       bVar7 = true;
     }
     else if ((cVar8 == '\x02') &&
-            ((uVar3 = DAT_00cdf4, *(char *)(uint3)uVar3 == '\x01' ||
-             (*(char *)(uint3)uVar3 == '\x02')))) {
-      uVar1 = DAT_00cdf0;
-      uVar4 = DAT_00cdf4;
-      uVar6 = DAT_00e1ee;
-      FUN_0be0d2(uVar4,uVar6,(short)&DAT_00cdf6,(short)&DAT_00e1ef,uVar1);
+            ((uVar3 = v_obd_req_ptr, *(char *)((uint3)(uVar3 & 0x3fff) + 0xf0000) == '\x01' ||
+             (*(char *)((uint3)(uVar3 & 0x3fff) + 0xf0000) == '\x02')))) {
+      uVar1 = v_obd_resp_maxlen;
+      uVar4 = v_obd_req_ptr;
+      uVar6 = v_obd_req_len;
+      obd_modes_01_04_07_proc(uVar4,uVar6,0xcdf6,0xe1ef,uVar1);
     }
   }
   if (bVar7) {
-    uVar3 = DAT_00cdf4;
-    if ((byte)(*(char *)(uint3)uVar3 - 1U) < 9) {
-                    /* WARNING: Could not emulate address calculation at 0x0bfa5e */
-                    /* WARNING: Treating indirect jump as call */
-      (*(code *)((uint3)*(ushort *)
-                         ((ushort)(byte)(*(char *)(uint3)uVar3 - 1U) * 2 + 0x71ce & 0x3fff) |
-                0xb0000))();
-      return;
+    uVar3 = v_obd_req_ptr;
+    switch(*(undefined1 *)((uint3)(uVar3 & 0x3fff) + 0xf0000)) {
+    case 1:
+      uVar1 = v_obd_resp_maxlen;
+      uVar4 = v_obd_req_ptr;
+      uVar6 = v_obd_req_len;
+      obd_modes_01_04_07_proc(uVar4,uVar6,0xcdf6,0xe1ef,uVar1);
+      break;
+    case 2:
+      uVar1 = v_obd_resp_maxlen;
+      uVar4 = v_obd_req_ptr;
+      uVar6 = v_obd_req_len;
+      obd_modes_01_04_07_proc(uVar4,uVar6,0xcdf6,0xe1ef,uVar1);
+      break;
+    case 3:
+      uVar1 = v_obd_resp_maxlen;
+      uVar4 = v_obd_req_ptr;
+      uVar6 = v_obd_req_len;
+      obd_modes_01_04_07_proc(uVar4,uVar6,0xcdf6,0xe1ef,uVar1);
+      break;
+    case 4:
+      uVar1 = v_obd_resp_maxlen;
+      uVar4 = v_obd_req_ptr;
+      uVar6 = v_obd_req_len;
+      obd_modes_01_04_07_proc(uVar4,uVar6,0xcdf6,0xe1ef,uVar1);
+      break;
+    case 6:
+      obd_mode06_proc();
+      break;
+    case 7:
+      uVar1 = v_obd_resp_maxlen;
+      uVar4 = v_obd_req_ptr;
+      uVar6 = v_obd_req_len;
+      obd_modes_01_04_07_proc(uVar4,uVar6,0xcdf6,0xe1ef,uVar1);
+      break;
+    case 9:
+      obd_mode09_proc();
     }
   }
-  uVar1 = DAT_00cdf6;
-  *(undefined2 *)(uint3)param_3 = uVar1;
-  uVar6 = DAT_00e1ef;
-  *(undefined1 *)(uint3)param_4 = uVar6;
+  uVar1 = v_obd_out_ptr;
+  *(undefined2 *)((uint3)(param_3 & 0x3fff) + 0xf0000) = uVar1;
+  uVar6 = v_obd_out_len;
+  *(undefined1 *)((uint3)(param_4 & 0x3fff) + 0xf0000) = uVar6;
   return;
 }
 
@@ -117,8 +150,56 @@ void FUN_0bf9c4(undefined2 param_1,byte param_2,ushort param_3,ushort param_4)
 0bfa58  shl r5,#0x1
 0bfa5a  add r5,#0x71ce
 0bfa5e  mov r5,[r5]
-0bfa60  jmpi cc_UC,[r5]
-0bfb02  LAB_0bfb02: mov r4,0xcdf6
+0bfa60  switchD: jmpi cc_UC,[r5]
+0bfa62  caseD_3: mov r4,0xcdf0
+0bfa66  mov [-r0],r4
+0bfa68  mov r12,0xcdf4
+0bfa6c  movbz r13,0xe1ee
+0bfa70  mov r14,#0xcdf6
+0bfa74  mov r15,#0xe1ef
+0bfa78  calls 0x0be0d2
+0bfa7c  add r0,#0x2
+0bfa7e  jmpr cc_UC,0x0bfb02
+0bfa80  caseD_4: mov r4,0xcdf0
+0bfa84  mov [-r0],r4
+0bfa86  mov r12,0xcdf4
+0bfa8a  movbz r13,0xe1ee
+0bfa8e  mov r14,#0xcdf6
+0bfa92  mov r15,#0xe1ef
+0bfa96  calls 0x0be0d2
+0bfa9a  add r0,#0x2
+0bfa9c  jmpr cc_UC,0x0bfb02
+0bfa9e  caseD_6: calls 0x0bf51c
+0bfaa2  jmpr cc_UC,0x0bfb02
+0bfaa4  caseD_7: mov r4,0xcdf0
+0bfaa8  mov [-r0],r4
+0bfaaa  mov r12,0xcdf4
+0bfaae  movbz r13,0xe1ee
+0bfab2  mov r14,#0xcdf6
+0bfab6  mov r15,#0xe1ef
+0bfaba  calls 0x0be0d2
+0bfabe  add r0,#0x2
+0bfac0  jmpr cc_UC,0x0bfb02
+0bfac2  caseD_9: calls 0x0bf890
+0bfac6  jmpr cc_UC,0x0bfb02
+0bfac8  caseD_1: mov r4,0xcdf0
+0bfacc  mov [-r0],r4
+0bface  mov r12,0xcdf4
+0bfad2  movbz r13,0xe1ee
+0bfad6  mov r14,#0xcdf6
+0bfada  mov r15,#0xe1ef
+0bfade  calls 0x0be0d2
+0bfae2  add r0,#0x2
+0bfae4  jmpr cc_UC,0x0bfb02
+0bfae6  caseD_2: mov r4,0xcdf0
+0bfaea  mov [-r0],r4
+0bfaec  mov r12,0xcdf4
+0bfaf0  movbz r13,0xe1ee
+0bfaf4  mov r14,#0xcdf6
+0bfaf8  mov r15,#0xe1ef
+0bfafc  calls 0x0be0d2
+0bfb00  add r0,#0x2
+0bfb02  caseD_5: mov r4,0xcdf6
 0bfb06  mov r5,[r0+#0x6]
 0bfb0a  mov [r5],r4
 0bfb0c  mov r4,[r0+#0x8]

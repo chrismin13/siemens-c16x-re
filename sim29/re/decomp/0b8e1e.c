@@ -1,9 +1,11 @@
-// FUN_0b8e1e @ 0b8e1e  (6 bytes)
+// cam_ex_ramp_tmr_cb @ 0b8e1e  (6 bytes)
 
-void FUN_0b8e1e(void)
+/* 10ms soft-timer 15 (0xF7F0) callback: clears exhaust target ramp latch 0xCD8D */
+
+void cam_ex_ramp_tmr_cb(void)
 
 {
-  DAT_00cd8d = 0;
+  v_cam_ex_ramp_active = 0;
   return;
 }
 

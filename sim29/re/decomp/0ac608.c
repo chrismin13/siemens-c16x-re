@@ -1,6 +1,8 @@
-// FUN_0ac608 @ 0ac608  (6 bytes)
+// sys_qovf_cnt_clr @ 0ac608  (6 bytes)
 
-void FUN_0ac608(void)
+/* Clears queue overflow counter 0xC2C4=0 (called by 0b1228 on DTC clear) */
+
+void sys_qovf_cnt_clr(void)
 
 {
   DAT_00c2c4 = 0;

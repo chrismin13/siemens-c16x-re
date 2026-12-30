@@ -1,12 +1,15 @@
-// FUN_09fe2c @ 09fe2c  (28 bytes)
+// diag_hist_memcpy_u8 @ 09fe2c  (28 bytes)
 
-void FUN_09fe2c(ushort param_1,byte param_2,short param_3)
+/* Byte-copy helper (09fc80): copies param_2 bytes from linear RAM ptr param_1 to param_3 */
+
+void diag_hist_memcpy_u8(ushort param_1,byte param_2,short param_3)
 
 {
   byte bVar1;
   
   for (bVar1 = 0; bVar1 < param_2; bVar1 = bVar1 + 1) {
-    *(undefined1 *)(uint3)(param_3 + (ushort)bVar1) = *(undefined1 *)(uint3)param_1;
+    *(undefined1 *)((uint3)(param_3 + (ushort)bVar1 & 0x3fff) + 0xf0000) =
+         *(undefined1 *)((uint3)(param_1 & 0x3fff) + 0xf0000);
     param_1 = param_1 + 1;
   }
   return;

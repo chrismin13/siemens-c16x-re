@@ -1,45 +1,48 @@
-// FUN_0dc6fa @ 0dc6fa  (76 bytes)
+// fuel_tc_timers_100ms @ 0dc6fa  (76 bytes)
 
-void FUN_0dc6fa(void)
+/* 100 ms (task 0x27): increments transient fuel hold/post-cut timers 0xE3AF, 0xE3B2, 0xE3B5 ->
+   flags 0xFD8C.13, 0xFD8E.7/.9 */
+
+void fuel_tc_timers_100ms(void)
 
 {
   byte bVar1;
   char cVar2;
   ushort uVar3;
   
-  uVar3 = DAT_00fd8e;
+  uVar3 = v_fuel_tc_flags;
   if ((uVar3 & 4) != 0) {
-    uVar3 = DAT_00fd8c;
+    uVar3 = v_vss_tc_flags;
     if ((uVar3 & 0x2000) == 0) {
       bVar1 = DAT_00e3af;
-      if (bVar1 < DAT_00221e) {
+      if (bVar1 < DAT_0f221e) {
         cVar2 = DAT_00e3af;
         DAT_00e3af = cVar2 + '\x01';
       }
       else {
-        uVar3 = DAT_00fd8c;
-        DAT_00fd8c = uVar3 | 0x2000;
+        uVar3 = v_vss_tc_flags;
+        v_vss_tc_flags = uVar3 | 0x2000;
       }
     }
-    uVar3 = DAT_00fd8e;
+    uVar3 = v_fuel_tc_flags;
     if ((uVar3 & 0x80) == 0) {
       bVar1 = DAT_00e3b2;
-      if (bVar1 < DAT_00221f) {
+      if (bVar1 < DAT_0f221f) {
         cVar2 = DAT_00e3b2;
         DAT_00e3b2 = cVar2 + '\x01';
       }
       else {
-        uVar3 = DAT_00fd8e;
-        DAT_00fd8e = uVar3 | 0x80;
+        uVar3 = v_fuel_tc_flags;
+        v_fuel_tc_flags = uVar3 | 0x80;
       }
     }
   }
-  uVar3 = DAT_00fd8e;
-  if (((uVar3 & 8) != 0) && (uVar3 = DAT_00fd8e, (uVar3 & 0x200) == 0)) {
+  uVar3 = v_fuel_tc_flags;
+  if (((uVar3 & 8) != 0) && (uVar3 = v_fuel_tc_flags, (uVar3 & 0x200) == 0)) {
     bVar1 = DAT_00e3b5;
-    if (DAT_00221d <= bVar1) {
-      uVar3 = DAT_00fd8e;
-      DAT_00fd8e = uVar3 | 0x200;
+    if (DAT_0f221d <= bVar1) {
+      uVar3 = v_fuel_tc_flags;
+      v_fuel_tc_flags = uVar3 | 0x200;
       return;
     }
     cVar2 = DAT_00e3b5;

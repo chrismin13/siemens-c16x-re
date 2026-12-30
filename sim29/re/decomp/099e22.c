@@ -1,8 +1,10 @@
-// FUN_099e22 @ 099e22  (330 bytes)
+// nvm_vid_ram_to_flash @ 099e22  (330 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Packs 9 ext-RAM VID/adaptation regions from prog_vid_copy_table (0x91C8E, 1814 B < 0x7F1) into
+   flash 0x0FF804+ and writes length/neg-length header at 0x0FF800..0x0FF803 via bootloader
+   flash-program API 0x0020E, then restores overlay via 099c12 */
 
-void FUN_099e22(void)
+void nvm_vid_ram_to_flash(void)
 
 {
   bool bVar1;
@@ -17,29 +19,33 @@ void FUN_099e22(void)
   __atomic(3);
   ADDRSEL2 = 0x504;
   DPP2 = 0x417;
-  for (uVar4 = (ushort)&DAT_005c8e; *(short *)(uint3)uVar4 != 0; uVar4 = uVar4 + 4) {
-    local_c = local_c + *(short *)(uint3)(uVar4 + 2);
+  uVar4 = 0x5c8e;
+  while (*(short *)((uint3)(uVar4 & 0x3fff) + 0xf0000) != 0) {
+    local_c = local_c + *(short *)((uint3)(uVar4 + 2 & 0x3fff) + 0xf0000);
+    uVar4 = uVar4 + 4;
   }
   if (local_c + 4U < 0x7f1) {
     DAT_00c046 = 0x53;
     DAT_00c047 = 0xac;
     DAT_00c048 = 0xca;
     DAT_00c049 = 0x35;
-    uVar4 = (ushort)&DAT_00f804;
+    uVar5 = 0x5c8e;
+    uVar4 = (ushort)&DAT_0ff804;
     sVar3 = 0xf;
-    for (uVar5 = (ushort)&DAT_005c8e; *(short *)(uint3)uVar5 != 0; uVar5 = uVar5 + 4) {
+    while (*(short *)((uint3)(uVar5 & 0x3fff) + 0xf0000) != 0) {
       DAT_00c090 = uVar4;
       DAT_00c092 = sVar3;
-      DAT_00c096 = *(undefined2 *)(uint3)(uVar5 + 2);
-      DAT_00c094 = *(undefined2 *)(uint3)uVar5;
+      DAT_00c096 = *(undefined2 *)((uint3)(uVar5 + 2 & 0x3fff) + 0xf0000);
+      DAT_00c094 = *(undefined2 *)((uint3)(uVar5 & 0x3fff) + 0xf0000);
       DAT_00c04a = 0x20;
-      FUN_0df536();
+      sys_call_far_r4r5();
       uVar2 = DAT_00fd0a;
       if ((uVar2 & 1) == 0) break;
-      uVar2 = *(ushort *)(uint3)(uVar5 + 2);
+      uVar2 = *(ushort *)((uint3)(uVar5 + 2 & 0x3fff) + 0xf0000);
       bVar1 = CARRY2(uVar4,uVar2);
       uVar4 = uVar4 + uVar2;
       sVar3 = sVar3 + (ushort)bVar1;
+      uVar5 = uVar5 + 4;
     }
     uVar4 = DAT_00fd0a;
     if ((uVar4 & 1) != 0) {
@@ -48,20 +54,20 @@ void FUN_099e22(void)
       DAT_00c096 = 2;
       DAT_00c094 = &local_c;
       DAT_00c04a = 0x20;
-      FUN_0df536();
+      sys_call_far_r4r5();
       DAT_00c090 = 0xf802;
       DAT_00c092 = 0xf;
       DAT_00c096 = 2;
       DAT_00c094 = auStack_a;
       DAT_00c04a = 0x20;
-      FUN_0df536();
+      sys_call_far_r4r5();
     }
     DAT_00c049 = 0;
     DAT_00c048 = 0;
     DAT_00c047 = 0;
     DAT_00c046 = 0;
   }
-  FUN_099c12();
+  nvm_vid_overlay_restore();
   return;
 }
 

@@ -1,34 +1,38 @@
-// FUN_0999a4 @ 0999a4  (194 bytes)
+// sys_bg_crc_task @ 0999a4  (194 bytes)
 
-void FUN_0999a4(void)
+/* Idle-loop hook from sys_scheduler 09a92c: steps 3-region CRC-16/ARC 099f6c while
+   0xC088&0x18C6!=0; once boot+prog+cal complete checks v_calram_sig 0xC051/52 (0x69 prod requires
+   all 3 valid, 0xA5 dev skips cal CRC), flags 0xC088.15 & v_mon_wdm_flags.5 on mismatch */
+
+void sys_bg_crc_task(void)
 
 {
   char cVar1;
   ushort uVar2;
   
-  uVar2 = DAT_00c088;
+  uVar2 = v_crc_flags;
   if ((uVar2 & 0x18c6) != 0) {
-    FUN_099f6c();
-    uVar2 = DAT_00c088;
-    if ((((uVar2 & 0x2000) != 0) && (uVar2 = DAT_00c088, (uVar2 & 0x100) != 0)) &&
-       (uVar2 = DAT_00c088, (uVar2 & 8) != 0)) {
-      FUN_09acd8((short)&DAT_00c051,(short)&UNK_00c052);
+    sys_bg_crc_step();
+    uVar2 = v_crc_flags;
+    if ((((uVar2 & 0x2000) != 0) && (uVar2 = v_crc_flags, (uVar2 & 0x100) != 0)) &&
+       (uVar2 = v_crc_flags, (uVar2 & 8) != 0)) {
+      sys_pair8_check(0xc051,0xc052);
       uVar2 = PSW;
       if ((uVar2 & 0x40) == 0) {
-        cVar1 = DAT_00c051;
+        cVar1 = v_calram_sig;
         if (cVar1 == 'i') {
-          uVar2 = DAT_00c088;
-          if ((((uVar2 & 0x400) == 0) || (uVar2 = DAT_00c088, (uVar2 & 0x20) == 0)) ||
-             (uVar2 = DAT_00c088, (uVar2 & 1) == 0)) {
-            uVar2 = DAT_00c088;
-            DAT_00c088 = uVar2 | 0x8000;
-            uVar2 = DAT_00fd9a;
-            DAT_00fd9a = uVar2 | 0x20;
+          uVar2 = v_crc_flags;
+          if ((((uVar2 & 0x400) == 0) || (uVar2 = v_crc_flags, (uVar2 & 0x20) == 0)) ||
+             (uVar2 = v_crc_flags, (uVar2 & 1) == 0)) {
+            uVar2 = v_crc_flags;
+            v_crc_flags = uVar2 | 0x8000;
+            uVar2 = v_mon_wdm_flags;
+            v_mon_wdm_flags = uVar2 | 0x20;
             return;
           }
         }
         else {
-          cVar1 = DAT_00c051;
+          cVar1 = v_calram_sig;
           if (cVar1 != -0x5b) {
             uVar2 = DAT_00c0b6;
             DAT_00c0b6 = uVar2 | 4;
@@ -36,12 +40,12 @@ void FUN_0999a4(void)
             DAT_00c0b8 = uVar2 | 4;
             return;
           }
-          uVar2 = DAT_00c088;
-          if (((uVar2 & 0x400) == 0) || (uVar2 = DAT_00c088, (uVar2 & 0x20) == 0)) {
-            uVar2 = DAT_00c088;
-            DAT_00c088 = uVar2 | 0x8000;
-            uVar2 = DAT_00fd9a;
-            DAT_00fd9a = uVar2 | 0x20;
+          uVar2 = v_crc_flags;
+          if (((uVar2 & 0x400) == 0) || (uVar2 = v_crc_flags, (uVar2 & 0x20) == 0)) {
+            uVar2 = v_crc_flags;
+            v_crc_flags = uVar2 | 0x8000;
+            uVar2 = v_mon_wdm_flags;
+            v_mon_wdm_flags = uVar2 | 0x20;
             return;
           }
         }

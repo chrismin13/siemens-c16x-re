@@ -1,12 +1,14 @@
-// FUN_0ad4ba @ 0ad4ba  (4 bytes)
+// diag_io_seq_flag_clr @ 0ad4ba  (4 bytes)
 
-void FUN_0ad4ba(void)
+/* Clears KWP sequential output test flag 0xFD32.13 (called by 0adaac) */
+
+void diag_io_seq_flag_clr(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd34;
-  DAT_00fd34 = uVar1 & 0xfffe;
+  uVar1 = v_mon_reaction_flags;
+  v_mon_reaction_flags = uVar1 & 0xfffe;
   return;
 }
 

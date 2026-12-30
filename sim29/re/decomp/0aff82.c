@@ -1,14 +1,14 @@
-// FUN_0aff82 @ 0aff82  (22 bytes)
+// fuel_baro_aux_100ms @ 0aff82  (22 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 100 ms fuel coord hook: computes 0xCB08 = ((0xF1A5C>>1) + (v_air_p_ambient>>1)) >> 4 */
 
-void FUN_0aff82(void)
+void fuel_baro_aux_100ms(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00d0d8;
-  DAT_00cb08 = (_DAT_001a5c >> 1) + (uVar1 >> 1) >> 4;
+  uVar1 = v_air_p_ambient;
+  DAT_00cb08 = (DAT_0f1a5c >> 1) + (uVar1 >> 1) >> 4;
   return;
 }
 

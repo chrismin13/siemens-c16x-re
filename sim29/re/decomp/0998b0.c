@@ -1,44 +1,46 @@
-// FUN_0998b0 @ 0998b0  (242 bytes)
+// sys_sched_slot_1s @ 0998b0  (242 bytes)
 
-void FUN_0998b0(void)
+/* 1 s scheduler slot (called by 09a6d2): queues Q2 (0x3D,0x33) & Q3 (0x42,0x43,0x52) */
+
+void sys_sched_slot_1s(void)
 
 {
   ushort uVar1;
   
-  *(undefined1 *)(uint3)(DAT_00f433 - 0xbaa) = 0x3d;
+  *(undefined1 *)((uint3)DAT_00f433 + 0xf456) = 0x3d;
   DAT_00f433 = DAT_00f433 + 1 & 0x7f;
-  if (DAT_00f433 == DAT_00f432) {
+  if (DAT_00f433 == v_sched_q2_head) {
     uVar1 = DAT_00fd96;
     DAT_00fd96 = uVar1 | 0x80;
-    DAT_00f432 = DAT_00f432 + 1 & 0x7f;
+    v_sched_q2_head = v_sched_q2_head + 1 & 0x7f;
   }
-  *(undefined1 *)(uint3)(DAT_00f433 - 0xbaa) = 0x33;
+  *(undefined1 *)((uint3)DAT_00f433 + 0xf456) = 0x33;
   DAT_00f433 = DAT_00f433 + 1 & 0x7f;
-  if (DAT_00f433 == DAT_00f432) {
+  if (DAT_00f433 == v_sched_q2_head) {
     uVar1 = DAT_00fd96;
     DAT_00fd96 = uVar1 | 0x80;
-    DAT_00f432 = DAT_00f432 + 1 & 0x7f;
+    v_sched_q2_head = v_sched_q2_head + 1 & 0x7f;
   }
-  *(undefined1 *)(uint3)(DAT_00f435 - 0xb2a) = 0x42;
+  *(undefined1 *)((uint3)DAT_00f435 + 0xf4d6) = 0x42;
   DAT_00f435 = DAT_00f435 + 1 & 0x1f;
-  if (DAT_00f435 == DAT_00f434) {
+  if (DAT_00f435 == v_sched_q3_head) {
     uVar1 = DAT_00fd96;
     DAT_00fd96 = uVar1 | 0x100;
-    DAT_00f434 = DAT_00f434 + 1 & 0x1f;
+    v_sched_q3_head = v_sched_q3_head + 1 & 0x1f;
   }
-  *(undefined1 *)(uint3)(DAT_00f435 - 0xb2a) = 0x43;
+  *(undefined1 *)((uint3)DAT_00f435 + 0xf4d6) = 0x43;
   DAT_00f435 = DAT_00f435 + 1 & 0x1f;
-  if (DAT_00f435 == DAT_00f434) {
+  if (DAT_00f435 == v_sched_q3_head) {
     uVar1 = DAT_00fd96;
     DAT_00fd96 = uVar1 | 0x100;
-    DAT_00f434 = DAT_00f434 + 1 & 0x1f;
+    v_sched_q3_head = v_sched_q3_head + 1 & 0x1f;
   }
-  *(undefined1 *)(uint3)(DAT_00f435 - 0xb2a) = 0x52;
+  *(undefined1 *)((uint3)DAT_00f435 + 0xf4d6) = 0x52;
   DAT_00f435 = DAT_00f435 + 1 & 0x1f;
-  if (DAT_00f435 == DAT_00f434) {
+  if (DAT_00f435 == v_sched_q3_head) {
     uVar1 = DAT_00fd96;
     DAT_00fd96 = uVar1 | 0x100;
-    DAT_00f434 = DAT_00f434 + 1 & 0x1f;
+    v_sched_q3_head = v_sched_q3_head + 1 & 0x1f;
   }
   return;
 }

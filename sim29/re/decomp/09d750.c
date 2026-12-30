@@ -1,8 +1,10 @@
-// FUN_09d750 @ 09d750  (128 bytes)
+// ac_press_sensor_100ms @ 09d750  (128 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 100 ms (task 0x27 0d29d4): reads A/C pressure sensor v_adc_mux[7] (0xF922->0xC8E8), range-checks
+   [0xF17C0..0xF17BC], linearises via 910e4 with 1-sample spike filter (>0xF17B7) -> v_ac_press
+   (0xE01B) */
 
-void FUN_09d750(void)
+void ac_press_sensor_100ms(void)
 
 {
   ushort uVar1;
@@ -10,43 +12,43 @@ void FUN_09d750(void)
   undefined1 uVar3;
   byte bVar4;
   
-  uVar1 = DAT_00f922;
-  DAT_00c8e8 = uVar1 & 0x3ff;
-  uVar1 = DAT_00fdf2;
-  if (((uVar1 & 1) == 0) || (DAT_002225 == '\0')) {
-    DAT_00e01b = 0;
+  uVar1 = v_adc_ac_press;
+  v_ac_press_adc = uVar1 & 0x3ff;
+  uVar1 = v_diag_hist_flags;
+  if (((uVar1 & 1) == 0) || (c_ac_tq_mode == '\0')) {
+    v_ac_press = 0;
   }
   else {
-    uVar1 = DAT_00c8e8;
-    if ((_DAT_0017c0 < uVar1) && (uVar1 < _DAT_0017bc)) {
-      uVar3 = FUN_098116(0x50e4,uVar1);
-      uVar2 = DAT_00e01b;
-      bVar4 = FUN_0990e2(uVar2,uVar3);
-      if (DAT_0017b7 < bVar4) {
-        uVar1 = DAT_00fd18;
+    uVar1 = v_ac_press_adc;
+    if ((c_ac_press_adc_min < uVar1) && (uVar1 < c_ac_press_adc_max)) {
+      uVar3 = lib_map1d_u8_x16(0x50e4,uVar1);
+      uVar2 = v_ac_press;
+      bVar4 = lib_absdiff_u8(uVar2,uVar3);
+      if (DAT_0f17b7 < bVar4) {
+        uVar1 = v_mon_flags_fd18;
         if ((uVar1 & 0x200) == 0) {
-          uVar1 = DAT_00fd18;
-          DAT_00fd18 = uVar1 | 0x200;
+          uVar1 = v_mon_flags_fd18;
+          v_mon_flags_fd18 = uVar1 | 0x200;
           uVar2 = DAT_00e020;
-          DAT_00e01b = uVar2;
+          v_ac_press = uVar2;
         }
         else {
-          uVar1 = DAT_00fd18;
-          DAT_00fd18 = uVar1 & 0xfdff;
-          DAT_00e01b = uVar3;
+          uVar1 = v_mon_flags_fd18;
+          v_mon_flags_fd18 = uVar1 & 0xfdff;
+          v_ac_press = uVar3;
         }
       }
       else {
-        uVar1 = DAT_00fd18;
-        DAT_00fd18 = uVar1 & 0xfdff;
-        DAT_00e01b = uVar3;
+        uVar1 = v_mon_flags_fd18;
+        v_mon_flags_fd18 = uVar1 & 0xfdff;
+        v_ac_press = uVar3;
       }
     }
     else {
-      DAT_00e01b = DAT_0017c2;
+      v_ac_press = DAT_0f17c2;
     }
   }
-  uVar2 = DAT_00e01b;
+  uVar2 = v_ac_press;
   DAT_00e020 = uVar2;
   return;
 }

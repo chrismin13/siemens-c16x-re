@@ -1,6 +1,9 @@
-// FUN_0cb952 @ 0cb952  (124 bytes)
+// misf_test_ign_cut_set @ 0cb952  (124 bytes)
 
-void FUN_0cb952(ushort param_1)
+/* Sets per-cylinder wasted-spark ignition-cut masks 0xF6CC/0xF6CE from 0xF6D0 when 0xF226D!=0
+   (called by 0cb64e) */
+
+void misf_test_ign_cut_set(ushort param_1)
 
 {
   ushort uVar1;
@@ -11,7 +14,7 @@ void FUN_0cb952(ushort param_1)
   for (sVar3 = (ushort)DAT_00f3f3 - (param_1 & 0xff); sVar3 < 0; sVar3 = sVar3 + 4) {
   }
   uVar4 = 1 << sVar3;
-  if (DAT_00226d == '\0') {
+  if (DAT_0f226d == '\0') {
     DAT_00f6ce = 0;
     DAT_00f6cc = 0;
   }
@@ -38,9 +41,9 @@ void FUN_0cb952(ushort param_1)
       DAT_00f6cc = uVar1 | uVar4;
     }
   }
-  uVar4 = DAT_00fdcc;
+  uVar4 = v_ign_coil_cut_lat;
   sVar3 = DAT_00f6cc;
-  DAT_00fdcc = uVar4 & 0xff | sVar3 << 8;
+  v_ign_coil_cut_lat = uVar4 & 0xff | sVar3 << 8;
   return;
 }
 

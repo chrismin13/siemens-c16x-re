@@ -1,8 +1,9 @@
-// FUN_0a09e2 @ 0a09e2  (272 bytes)
+// io_main_rly_odrv_diag_cb @ 0a09e2  (272 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Smart-driver SPI diagnostic callback for Main Relay output (bit 1 of 0xF858..0xF860): reports DTC
+   0x69 (P0685/6/7) via 0ae28c -> 0xFD20.0 & 0xE069 */
 
-void FUN_0a09e2(void)
+void io_main_rly_odrv_diag_cb(void)
 
 {
   short sVar1;
@@ -11,12 +12,12 @@ void FUN_0a09e2(void)
   ushort uVar4;
   byte bVar5;
   
-  FUN_09ff28();
+  obd_inh_main_rly_drv();
   uVar2 = DAT_00f860;
   if ((uVar2 & 2) == 0) {
     uVar2 = DAT_00fd20;
     if ((((uVar2 & 0x20) == 0) && (uVar2 = DAT_00fdaa, (uVar2 & 0x4000) != 0)) &&
-       ((uVar2 = DAT_00fd66, (uVar2 & 2) != 0 || (uVar2 = DAT_00f85e, (uVar2 & 2) != 0)))) {
+       ((uVar2 = v_mon_ped_flags2, (uVar2 & 2) != 0 || (uVar2 = DAT_00f85e, (uVar2 & 2) != 0)))) {
       bVar5 = 0x10;
       uVar2 = DAT_00f85e;
       if ((uVar2 & 2) != 0) {
@@ -52,9 +53,12 @@ void FUN_0a09e2(void)
     bVar5 = 0;
   }
   sVar1 = (short)(bVar5 & 0x10) >> 4;
-  *(ushort *)(uint3)_DAT_006736 = *(ushort *)(uint3)_DAT_006736 & 0xffef | sVar1 << 4;
-  if ((sVar1 != 0) && (((*(ushort *)(uint3)_DAT_006736 & 0x200) == 0 || ((bVar5 & 0xf) != 0)))) {
-    FUN_0ae28c(0x69,bVar5,DAT_001731,DAT_001787,1);
+  *(ushort *)((uint3)((ushort)PTR_DAT_092736 & 0x3fff) + 0xf0000) =
+       *(ushort *)((uint3)((ushort)PTR_DAT_092736 & 0x3fff) + 0xf0000) & 0xffef | sVar1 << 4;
+  if ((sVar1 != 0) &&
+     (((*(ushort *)((uint3)((ushort)PTR_DAT_092736 & 0x3fff) + 0xf0000) & 0x200) == 0 ||
+      ((bVar5 & 0xf) != 0)))) {
+    obd_fault_report_deb(0x69,bVar5,DAT_0f1731,DAT_0f1787,1);
     uVar3 = PSW;
   }
   uVar3 = PSW;
@@ -65,7 +69,8 @@ void FUN_0a09e2(void)
   uVar4 = PSW;
   uVar2 = DAT_00fd20;
   DAT_00fd20 = uVar2 & 0xfffe | (uVar4 & 0x40) >> 6;
-  DAT_00e069 = (byte)*(undefined2 *)(uint3)_DAT_006736 & 0xf;
+  v_main_rly_odrv_st =
+       (byte)*(undefined2 *)((uint3)((ushort)PTR_DAT_092736 & 0x3fff) + 0xf0000) & 0xf;
   return;
 }
 

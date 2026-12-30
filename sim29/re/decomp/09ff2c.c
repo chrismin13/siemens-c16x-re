@@ -1,6 +1,8 @@
-// FUN_09ff2c @ 09ff2c  (6 bytes)
+// obd_inh_main_rly_mon @ 09ff2c  (6 bytes)
 
-void FUN_09ff2c(void)
+/* Inhibit helper (0a0af2): copies 0xFD18.14 into main-relay monitor inhibit 0xFD20.6 */
+
+void obd_inh_main_rly_mon(void)
 
 {
   ushort uVar1;
@@ -8,7 +10,7 @@ void FUN_09ff2c(void)
   ushort uVar3;
   
   uVar2 = DAT_00fd20;
-  uVar1 = DAT_00fd18;
+  uVar1 = v_mon_flags_fd18;
   uVar3 = DAT_00fd20;
   DAT_00fd20 = uVar3 & 0xffbf | ((uVar1 & 0x4000) >> 0xe) << 6;
   return;

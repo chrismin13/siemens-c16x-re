@@ -1,26 +1,29 @@
-// FUN_0d2940 @ 0d2940  (64 bytes)
+// sys_task_30_10ms_esp_imm @ 0d2940  (64 bytes)
 
-void FUN_0d2940(void)
+/* Task 0x30 (10 ms Q2 alt/ESP/immo/diag): 09ddba, alt torque 0d7878, 09cb54, ESP gearbox 0d7978,
+   0ad5d4, 0d1410, 0ce988, 0c6fe4, immo TX 0b6184, 09d7fa, 09d844, 09c07e, 09ee8e */
+
+void sys_task_30_10ms_esp_imm(void)
 
 {
   undefined2 uVar1;
   
-  FUN_09ddba();
-  FUN_0d7878();
-  FUN_09cb54();
-  FUN_0d7978();
-  FUN_0ad5d4();
-  FUN_0d1410();
-  FUN_0ce988();
-  FUN_0c6fe4();
-  uVar1 = DAT_00fdec;
+  alt_field_load_10ms();
+  tq_alt_load_calc_10ms();
+  tq_net_calc_10ms();
+  tq_esp_gearbox_10ms();
+  diag_io_ctrl_10ms();
+  io_main_relay_devctl_10ms();
+  lam_o2_down_resp_20ms();
+  lam_htr2_task_10ms();
+  uVar1 = v_imm_ctrl_flags;
   if (((byte)((ushort)uVar1 >> 8) & 4) == 4) {
-    FUN_0b6184();
+    imm_task_10ms_tx();
   }
-  FUN_09d7fa();
-  FUN_09d844();
-  FUN_09c07e();
-  FUN_09ee8e();
+  ac_press_delta_40ms();
+  ac_torque_idx_20ms();
+  obd_ubatt_low_inhibit_10ms();
+  amb_temp_can_edge_10ms();
   return;
 }
 

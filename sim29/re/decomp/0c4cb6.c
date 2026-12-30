@@ -1,18 +1,21 @@
-// FUN_0c4cb6 @ 0c4cb6  (42 bytes)
+// lam_nvm_diag_clear @ 0c4cb6  (42 bytes)
 
-void FUN_0c4cb6(void)
+/* Diagnostic reset (09b054): clears LTFT & post-cat trim NVM variables 0xCE3E..0xCE98 and
+   0xC32E..0xC338 */
+
+void lam_nvm_diag_clear(void)
 
 {
-  DAT_00ce88 = 0;
+  v_lam_postcat_trim_lt = 0;
   DAT_00ce98 = 0xffff;
-  DAT_00c336 = 0;
+  v_lam_postcat_trim_nvm = 0;
   DAT_00c338 = 0xffff;
   DAT_00ce3e = 0;
   DAT_00ce48 = 0;
   DAT_00ce4a = 0;
-  DAT_00c334 = 0;
-  DAT_00c32e = 0;
-  DAT_00c330 = 0;
+  v_lam_ltft_add_nvm = 0;
+  v_lam_ltft_mult_a_nvm = 0;
+  v_lam_ltft_mult_b_nvm = 0;
   return;
 }
 

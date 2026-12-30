@@ -1,8 +1,9 @@
-// FUN_0b79c2 @ 0b79c2  (402 bytes)
+// idle_ctrl_enable_state @ 0b79c2  (402 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Called by 0b7212: evaluate fault inhibit 0xFD3C.15 and idle entry/exit state machine 0xE184
+   (0=off, 1=post-crank, 2=active -> 0xFD3C.14) */
 
-void FUN_0b79c2(void)
+void idle_ctrl_enable_state(void)
 
 {
   ushort uVar1;
@@ -15,11 +16,14 @@ void FUN_0b79c2(void)
   
   uVar1 = DAT_00fd78;
   if ((((((uVar1 & 2) == 0) && (uVar1 = DAT_00fd72, (uVar1 & 0x100) == 0)) &&
-       (uVar1 = DAT_00fd52, (uVar1 & 0x10) == 0)) &&
-      ((uVar1 = DAT_00fd50, (uVar1 & 0x100) == 0 && (uVar1 = DAT_00fd3a, (uVar1 & 0x100) == 0)))) &&
-     ((((uVar1 = DAT_00fd8c, (uVar1 & 0x10) == 0 &&
-        ((uVar1 = DAT_00fd5a, (uVar1 & 0x100) == 0 && (uVar1 = DAT_00fd28, (uVar1 & 1) == 0)))) &&
-       (uVar1 = DAT_00fd28, (uVar1 & 2) == 0)) && (uVar1 = DAT_00fdf4, (uVar1 & 0x100) == 0)))) {
+       (uVar1 = v_mon_flags_fd52, (uVar1 & 0x10) == 0)) &&
+      ((uVar1 = v_air_maf_fault_flags, (uVar1 & 0x100) == 0 &&
+       (uVar1 = v_ign_flags_b, (uVar1 & 0x100) == 0)))) &&
+     ((((uVar1 = v_vss_tc_flags, (uVar1 & 0x10) == 0 &&
+        ((uVar1 = v_mon_state_flags, (uVar1 & 0x100) == 0 &&
+         (uVar1 = v_fan_evap_flags_fd28, (uVar1 & 1) == 0)))) &&
+       (uVar1 = v_fan_evap_flags_fd28, (uVar1 & 2) == 0)) &&
+      (uVar1 = v_sys_cfg_flags, (uVar1 & 0x100) == 0)))) {
     uVar1 = PSW;
     PSW = uVar1 & 0xffbf;
   }
@@ -28,141 +32,141 @@ void FUN_0b79c2(void)
     PSW = uVar1 | 0x40;
   }
   uVar7 = PSW;
-  uVar1 = DAT_00fd3c;
-  DAT_00fd3c = uVar1 & 0x7fff | ((uVar7 & 0x40) >> 6) << 0xf;
-  cVar5 = DAT_00e184;
+  uVar1 = v_idle_flags;
+  v_idle_flags = uVar1 & 0x7fff | ((uVar7 & 0x40) >> 6) << 0xf;
+  cVar5 = v_idle_ctrl_state;
   if (cVar5 == '\0') {
-    DAT_00cb50 = _DAT_001cb8;
-    DAT_00e184 = 0;
-    uVar1 = DAT_00fd3c;
-    DAT_00fd3c = uVar1 & 0xbfff;
+    DAT_00cb50 = DAT_0f1cb8;
+    v_idle_ctrl_state = 0;
+    uVar1 = v_idle_flags;
+    v_idle_flags = uVar1 & 0xbfff;
     DAT_00cb48 = 0;
-    uVar1 = DAT_00fd3e;
-    DAT_00fd3e = uVar1 & 0xfffe;
+    uVar1 = v_inj_cut_flags;
+    v_inj_cut_flags = uVar1 & 0xfffe;
     DAT_00cb4a = 0;
     DAT_00cb4c = 0;
     DAT_00e185 = 0;
-    uVar1 = DAT_00fd30;
-    if ((((uVar1 & 0x200) == 0) && (uVar1 = DAT_00fd3e, (uVar1 & 2) != 0)) &&
-       ((uVar1 = DAT_00fd30, (uVar1 & 0x400) != 0 || (uVar1 = DAT_00fd30, (uVar1 & 0x1000) != 0))))
-    {
-      DAT_00e184 = 1;
+    uVar1 = v_eng_state_flags;
+    if ((((uVar1 & 0x200) == 0) && (uVar1 = v_inj_cut_flags, (uVar1 & 2) != 0)) &&
+       ((uVar1 = v_eng_state_flags, (uVar1 & 0x400) != 0 ||
+        (uVar1 = v_eng_state_flags, (uVar1 & 0x1000) != 0)))) {
+      v_idle_ctrl_state = 1;
     }
     else {
-      uVar1 = DAT_00fd30;
+      uVar1 = v_eng_state_flags;
       if (((uVar1 & 0x400) != 0) ||
-         ((uVar1 = DAT_00fd30, (uVar1 & 0x1000) != 0 && (uVar1 = DAT_00fd1c, (uVar1 & 0x1000) == 0))
-         )) {
-        DAT_00e184 = 2;
-        uVar4 = DAT_00d198;
+         ((uVar1 = v_eng_state_flags, (uVar1 & 0x1000) != 0 &&
+          (uVar1 = v_baro_hist_flags, (uVar1 & 0x1000) == 0)))) {
+        v_idle_ctrl_state = 2;
+        uVar4 = v_rpm_u16;
         DAT_00cb4e = uVar4;
       }
     }
-    uVar4 = DAT_00fd3e;
-    uVar1 = DAT_00fd30;
-    uVar7 = DAT_00fd3e;
-    DAT_00fd3e = uVar7 & 0xfffd | ((uVar1 & 0x200) >> 9) << 1;
+    uVar4 = v_inj_cut_flags;
+    uVar1 = v_eng_state_flags;
+    uVar7 = v_inj_cut_flags;
+    v_inj_cut_flags = uVar7 & 0xfffd | ((uVar1 & 0x200) >> 9) << 1;
     return;
   }
   if (cVar5 == '\x01') {
-    uVar1 = DAT_00fd30;
-    if (((uVar1 & 0x400) == 0) && (uVar1 = DAT_00fd30, (uVar1 & 0x1000) == 0)) {
-      DAT_00e184 = 0;
-      uVar1 = DAT_00fd3c;
-      DAT_00fd3c = uVar1 & 0xbfff;
+    uVar1 = v_eng_state_flags;
+    if (((uVar1 & 0x400) == 0) && (uVar1 = v_eng_state_flags, (uVar1 & 0x1000) == 0)) {
+      v_idle_ctrl_state = 0;
+      uVar1 = v_idle_flags;
+      v_idle_flags = uVar1 & 0xbfff;
       return;
     }
-    sVar2 = DAT_00d1b2;
-    if ((sVar2 < 1) || (cVar5 = DAT_00e2c1, cVar5 < '\0')) {
-      uVar1 = DAT_00fd3c;
-      DAT_00fd3c = uVar1 | 0x4000;
+    sVar2 = v_idle_rpm_err_eff;
+    if ((sVar2 < 1) || (cVar5 = v_rpm_accel_s8, cVar5 < '\0')) {
+      uVar1 = v_idle_flags;
+      v_idle_flags = uVar1 | 0x4000;
       return;
     }
   }
   else if (cVar5 == '\x02') {
-    uVar1 = DAT_00fd30;
+    uVar1 = v_eng_state_flags;
     if (((uVar1 & 0x400) == 0) &&
-       ((uVar1 = DAT_00fd30, (uVar1 & 0x1000) == 0 || (uVar1 = DAT_00fd1c, (uVar1 & 0x1000) != 0))))
-    {
-      DAT_00e184 = 0;
-      uVar1 = DAT_00fd3c;
-      DAT_00fd3c = uVar1 & 0xbfff;
+       ((uVar1 = v_eng_state_flags, (uVar1 & 0x1000) == 0 ||
+        (uVar1 = v_baro_hist_flags, (uVar1 & 0x1000) != 0)))) {
+      v_idle_ctrl_state = 0;
+      uVar1 = v_idle_flags;
+      v_idle_flags = uVar1 & 0xbfff;
       return;
     }
-    uVar1 = DAT_00fd3c;
+    uVar1 = v_idle_flags;
     if ((uVar1 & 0x4000) == 0) {
-      sVar2 = DAT_00d1b2;
+      sVar2 = v_idle_rpm_err_eff;
       if (-1 < sVar2) {
-        uVar1 = DAT_00fd3c;
-        DAT_00fd3c = uVar1 | 0x4000;
+        uVar1 = v_idle_flags;
+        v_idle_flags = uVar1 | 0x4000;
         return;
       }
-      uVar1 = DAT_00fd3e;
+      uVar1 = v_inj_cut_flags;
       if ((uVar1 & 1) == 0) {
-        if (DAT_001eae == 0) {
+        if (DAT_0f1eae == 0) {
           DAT_00cb48 = 0;
         }
         else {
           cVar5 = DAT_00e185;
           DAT_00e185 = cVar5 + '\x01';
           bVar6 = DAT_00e185;
-          if (DAT_001eae <= bVar6) {
+          if (DAT_0f1eae <= bVar6) {
             sVar2 = DAT_00cb4e;
-            sVar3 = DAT_00d198;
+            sVar3 = v_rpm_u16;
             DAT_00cb48 = sVar2 - sVar3;
             if (sVar2 - sVar3 < 1) {
               DAT_00e185 = 0;
-              uVar4 = DAT_00d198;
+              uVar4 = v_rpm_u16;
               DAT_00cb4e = uVar4;
             }
             else {
-              uVar1 = DAT_00fd3e;
-              DAT_00fd3e = uVar1 | 1;
+              uVar1 = v_inj_cut_flags;
+              v_inj_cut_flags = uVar1 | 1;
             }
           }
         }
       }
-      uVar1 = DAT_00fd3e;
+      uVar1 = v_inj_cut_flags;
       if ((uVar1 & 1) != 0) {
-        uVar1 = DAT_00fd3e;
+        uVar1 = v_inj_cut_flags;
         if ((uVar1 & 4) == 0) {
-          uVar4 = DAT_00d198;
+          uVar4 = v_rpm_u16;
           DAT_00cb4e = uVar4;
-          uVar1 = DAT_00fd3e;
-          DAT_00fd3e = uVar1 | 4;
+          uVar1 = v_inj_cut_flags;
+          v_inj_cut_flags = uVar1 | 4;
         }
         uVar1 = DAT_00cb4a;
         sVar2 = DAT_00cb4a;
         DAT_00cb4a = sVar2 + 1;
-        if (_DAT_001eac <= uVar1) {
+        if (DAT_0f1eac <= uVar1) {
           sVar2 = DAT_00cb4e;
-          sVar3 = DAT_00d198;
+          sVar3 = v_rpm_u16;
           DAT_00cb50 = sVar2 - sVar3;
           DAT_00cb4a = 0;
-          uVar1 = DAT_00fd3e;
-          DAT_00fd3e = uVar1 & 0xfffb;
+          uVar1 = v_inj_cut_flags;
+          v_inj_cut_flags = uVar1 & 0xfffb;
           sVar2 = DAT_00cb50;
           sVar3 = DAT_00cb50;
-          if (_DAT_001cb8 != sVar3 && _DAT_001cb8 - sVar3 < 0 == SBORROW2(_DAT_001cb8,sVar2)) {
-            uVar1 = DAT_00fd3c;
-            DAT_00fd3c = uVar1 | 0x4000;
+          if (DAT_0f1cb8 != sVar3 && DAT_0f1cb8 - sVar3 < 0 == SBORROW2(DAT_0f1cb8,sVar2)) {
+            uVar1 = v_idle_flags;
+            v_idle_flags = uVar1 | 0x4000;
           }
         }
       }
       sVar2 = DAT_00cb4c;
       DAT_00cb4c = sVar2 + 1;
       uVar1 = DAT_00cb4c;
-      if (_DAT_001e96 < uVar1) {
-        uVar1 = DAT_00fd3c;
-        DAT_00fd3c = uVar1 | 0x4000;
+      if (DAT_0f1e96 < uVar1) {
+        uVar1 = v_idle_flags;
+        v_idle_flags = uVar1 | 0x4000;
         return;
       }
     }
   }
   else {
-    DAT_00e184 = 0;
-    uVar1 = DAT_00fd3c;
-    DAT_00fd3c = uVar1 & 0xbfff;
+    v_idle_ctrl_state = 0;
+    uVar1 = v_idle_flags;
+    v_idle_flags = uVar1 & 0xbfff;
   }
   return;
 }

@@ -1,6 +1,8 @@
-// FUN_0affec @ 0affec  (10 bytes)
+// fuel_boot_init_d00c @ 0affec  (10 bytes)
 
-void FUN_0affec(void)
+/* Boot init: initializes 0xD00C = 0x0400 (1.0 unity factor) */
+
+void fuel_boot_init_d00c(void)
 
 {
   DAT_00d00c = 0x400;

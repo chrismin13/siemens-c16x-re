@@ -1,46 +1,49 @@
-// FUN_0e37d4 @ 0e37d4  (172 bytes)
+// can2_hw_rx_ind @ 0e37d4  (172 bytes)
 
-ushort FUN_0e37d4(short param_1)
+/* CAN2 RX complete handler: signals first-rx (0x0E) to can2_il_request, pops RX bit via 0e375a,
+   copies 8 data bytes + DLC to 0xE504, notifies can2_drv_api 0e32ee (0x0F), resets MO15 if idx 14
+    */
+
+ushort can2_hw_rx_ind(short param_1)
 
 {
-  short sVar1;
-  ushort uVar2;
-  byte bVar3;
-  ushort uVar4;
+  ushort uVar1;
+  byte bVar2;
+  ushort uVar3;
   
-  uVar4 = DAT_00fda8;
-  if ((uVar4 & 0x2000) == 0) {
-    uVar4 = DAT_00fda8;
-    DAT_00fda8 = uVar4 | 0x2000;
+  uVar3 = DAT_00fda8;
+  if ((uVar3 & 0x2000) == 0) {
+    uVar3 = DAT_00fda8;
+    DAT_00fda8 = uVar3 | 0x2000;
     DAT_00e512 = 0xe;
-    FUN_0e3216((short)&DAT_00e512);
+    can2_il_request(0xe512);
   }
-  bVar3 = FUN_0e375a(param_1 + 6);
+  bVar2 = can2_msgobj_int_ack(param_1 + 6);
   DAT_00e504 = 0xf;
-  sVar1 = *(short *)(uint3)((short)&DAT_00e51a + (ushort)bVar3 * 2);
-  uVar4 = *(ushort *)(uint3)(sVar1 + 4);
-  DAT_00e506 = sVar1;
-  DAT_00e508 = *(byte *)(uint3)(uVar4 + 6) >> 4;
-  thunk_FUN_0e3b02((short)&UNK_00e509,uVar4 + 7,8);
-  if (bVar3 == 0xe) {
-    DAT_00fb46 = *(undefined2 *)(uint3)(uVar4 + 2);
-    FUN_0e32ee((short)&DAT_00e504);
-    *(undefined2 *)(uint3)uVar4 = 0x55df;
-    *(undefined2 *)(uint3)uVar4 = 0xfffd;
+  uVar3 = *(ushort *)((uint3)((&DAT_00e51a)[bVar2] + 4 & 0x3fff) + 0xf0000);
+  DAT_00e506 = (&DAT_00e51a)[bVar2];
+  DAT_00e508 = *(byte *)((uint3)(uVar3 + 6 & 0x3fff) + 0xf0000) >> 4;
+  can2_memcpy_thunk(0xe509,uVar3 + 7,8);
+  if (bVar2 == 0xe) {
+    DAT_00fb46 = *(undefined2 *)((uint3)(uVar3 + 2 & 0x3fff) + 0xf0000);
+    can2_drv_api(0xe504);
+    *(undefined2 *)((uint3)(uVar3 & 0x3fff) + 0xf0000) = 0x55df;
+    *(undefined2 *)((uint3)(uVar3 & 0x3fff) + 0xf0000) = 0xfffd;
   }
   else {
-    FUN_0e32ee((short)&DAT_00e504);
+    can2_drv_api(0xe504);
   }
-  uVar4 = CC11IC;
-  CC11IC = uVar4 & 0xffbf;
-  uVar4 = *(ushort *)(uint3)(param_1 + 6);
-  if (uVar4 == 0) {
-    uVar4 = param_1 + 2;
-    *(byte *)(uint3)uVar4 = *(byte *)(uint3)uVar4 & 0xfd;
+  uVar3 = CC11IC;
+  CC11IC = uVar3 & 0xffbf;
+  uVar3 = *(ushort *)((uint3)(param_1 + 6U & 0x3fff) + 0xf0000);
+  if (uVar3 == 0) {
+    uVar3 = param_1 + 2;
+    *(byte *)((uint3)(uVar3 & 0x3fff) + 0xf0000) =
+         *(byte *)((uint3)(uVar3 & 0x3fff) + 0xf0000) & 0xfd;
   }
-  uVar2 = CC11IC;
-  CC11IC = uVar2 | 0x40;
-  return uVar4 & 0xff00;
+  uVar1 = CC11IC;
+  CC11IC = uVar1 | 0x40;
+  return uVar3 & 0xff00;
 }
 
 

@@ -1,6 +1,9 @@
-// FUN_0a7a1c @ 0a7a1c  (58 bytes)
+// cool_fan_nvm_boot_load @ 0a7a1c  (58 bytes)
 
-void FUN_0a7a1c(void)
+/* Boot init (0ddf18): loads NVM fan-event latch/counter 0xC2B2/0xC2B3 -> 0xE092/0xE093 (sets
+   0xFDAA.4 if nonzero, auto-clears after 3 key cycles) */
+
+void cool_fan_nvm_boot_load(void)
 
 {
   char cVar1;
@@ -11,15 +14,15 @@ void FUN_0a7a1c(void)
   DAT_00fdaa = uVar3 & 0xffef;
   uVar3 = DAT_00fd90;
   if ((uVar3 & 0x200) == 0) {
-    cVar1 = DAT_00c2b2;
-    DAT_00e092 = cVar1;
-    cVar2 = DAT_00c2b3;
+    cVar1 = v_fan_nvm_flag;
+    v_ccp_resume_flag = cVar1;
+    cVar2 = v_fan_nvm_cnt;
     DAT_00e093 = cVar2;
     if (cVar1 != '\0') {
       uVar3 = DAT_00fdaa;
       DAT_00fdaa = uVar3 | 0x10;
       if (cVar2 == '\x03') {
-        DAT_00e092 = 0;
+        v_ccp_resume_flag = 0;
         DAT_00e093 = 0;
         return;
       }
@@ -29,7 +32,7 @@ void FUN_0a7a1c(void)
     }
   }
   else {
-    DAT_00e092 = 0;
+    v_ccp_resume_flag = 0;
     DAT_00e093 = 0;
   }
   return;

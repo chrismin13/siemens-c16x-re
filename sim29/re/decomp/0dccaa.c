@@ -1,23 +1,26 @@
-// FUN_0dccaa @ 0dccaa  (72 bytes)
+// fuel_tc_state_zero @ 0dccaa  (72 bytes)
 
-void FUN_0dccaa(void)
+/* helper (0dc67e/9a/790): clears wall-film states 0xD47C..0xD4A8, resets decay factors to 0xFFFF,
+   clears 0xFD8C.12 (S75 0d4738) */
+
+void fuel_tc_state_zero(void)
 
 {
   ushort uVar1;
   
-  DAT_00d47c = 0;
-  DAT_00d480 = 0;
-  DAT_00d47e = 0;
-  DAT_00d482 = 0;
+  v_fuel_tc_corr = 0;
+  v_fuel_tc_fast = 0;
+  v_fuel_tc_slow = 0;
+  v_fuel_tc_async = 0;
   DAT_00d488 = 0xffff;
   DAT_00d48c = 0;
   DAT_00d48a = 0xffff;
   DAT_00d48e = 0;
   DAT_00d490 = 0;
   DAT_00d494 = 0;
-  DAT_00d492 = 0;
-  uVar1 = DAT_00fd8c;
-  DAT_00fd8c = uVar1 & 0xefff;
+  v_fuel_tc_delta = 0;
+  uVar1 = v_vss_tc_flags;
+  v_vss_tc_flags = uVar1 & 0xefff;
   DAT_00d4a0 = 0;
   DAT_00d49c = 0xffff;
   DAT_00d49e = 0;

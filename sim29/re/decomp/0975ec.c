@@ -1,6 +1,8 @@
-// FUN_0975ec @ 0975ec  (56 bytes)
+// lib_split1d_u8 @ 0975ec  (56 bytes)
 
-ushort FUN_0975ec(short param_1,ushort param_2)
+/* 1D byte data at (R12 off, R13 page) at idx 0xF411 interpolated with frac 0xF718, rounded; u8 */
+
+ushort lib_split1d_u8(short param_1,ushort param_2)
 
 {
   byte bVar1;
@@ -10,8 +12,8 @@ ushort FUN_0975ec(short param_1,ushort param_2)
   ushort uVar5;
   ushort uVar6;
   
-  uVar2 = param_1 + (ushort)DAT_00f411;
-  uVar4 = DAT_00f718;
+  uVar2 = param_1 + (ushort)v_lib_axis_a_idx;
+  uVar4 = v_lib_axis_a_frac;
   if (uVar4 == 0) {
     return (ushort)*(byte *)((uint3)uVar2 + (uint3)param_2 * 0x4000);
   }

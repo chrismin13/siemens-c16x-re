@@ -1,21 +1,24 @@
-// FUN_09d364 @ 09d364  (28 bytes)
+// ac_rpm_hi_hyst @ 09d364  (28 bytes)
 
-void FUN_09d364(void)
+/* Called by 09cc72: hysteresis on v_rpm_u8 vs c_ac_rpm_hi_on (0xF1C7B=219 -> 7008 RPM) /
+   c_ac_rpm_hi_off (0xF1C76=226 -> 7232 RPM) -> 0xFD16.7 */
+
+void ac_rpm_hi_hyst(void)
 
 {
   byte bVar1;
   ushort uVar2;
   
-  bVar1 = DAT_00e2c0;
-  if (bVar1 < DAT_001c7b) {
-    uVar2 = DAT_00fd16;
-    DAT_00fd16 = uVar2 | 0x80;
+  bVar1 = v_rpm_u8;
+  if (bVar1 < c_ac_rpm_hi_on) {
+    uVar2 = v_ac_ctrl_flags;
+    v_ac_ctrl_flags = uVar2 | 0x80;
     return;
   }
-  bVar1 = DAT_00e2c0;
-  if (DAT_001c76 < bVar1) {
-    uVar2 = DAT_00fd16;
-    DAT_00fd16 = uVar2 & 0xff7f;
+  bVar1 = v_rpm_u8;
+  if (c_ac_rpm_hi_off < bVar1) {
+    uVar2 = v_ac_ctrl_flags;
+    v_ac_ctrl_flags = uVar2 & 0xff7f;
   }
   return;
 }

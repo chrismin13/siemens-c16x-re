@@ -1,9 +1,12 @@
-// FUN_09a3cc @ 09a3cc  (14 bytes)
+// sys_rst_fallback_clear @ 09a3cc  (14 bytes)
 
-void FUN_09a3cc(void)
+/* Clears fallback warm-reset reason pair 0xE7F8 and 0xE7FA to 0 (called on clean
+   power-down/shutdown 0d1318, 0e9a18) */
+
+void sys_rst_fallback_clear(void)
 
 {
-  DAT_00e7f8 = 0;
+  v_sys_rst_fallback = 0;
   DAT_00e7fa = 0;
   return;
 }

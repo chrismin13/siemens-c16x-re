@@ -1,33 +1,40 @@
-// FUN_0e576c @ 0e576c  (68 bytes)
+// can_msgobj_int_ack @ 0e576c  (68 bytes)
 
-undefined2 FUN_0e576c(ushort param_1)
+/* Pop highest-priority CAN1 MO bit from [R12] via PRIOR with ESFR XP0IC (0xF186) masked; decrements
+   MO1 mux counter 0xF576 before clearing bit 0 using mask table 0x906F6 (S75 09954e) */
+
+undefined2 can_msgobj_int_ack(ushort param_1)
 
 {
-  ushort uVar1;
-  short sVar2;
-  ushort uVar3;
+  short sVar1;
+  ushort uVar2;
+  short sVar3;
+  ushort uVar4;
   
-  sVar2 = 0;
-  if (*(short *)(uint3)param_1 != 0) {
-    sVar2 = LZCOUNT(*(short *)(uint3)param_1);
+  sVar1 = *(short *)((uint3)(param_1 & 0x3fff) + 0xf0000);
+  sVar3 = 0;
+  if (sVar1 != 0) {
+    sVar3 = LZCOUNT(sVar1);
   }
-  uVar3 = CC7IC;
-  CC7IC = uVar3 & 0xffbf;
-  if ((char)sVar2 == '\0') {
+  uVar4 = CC7IC;
+  CC7IC = uVar4 & 0xffbf;
+  if ((char)sVar3 == '\0') {
     DAT_00f576 = DAT_00f576 + -1;
-    uVar3 = 0;
+    uVar4 = 0;
     if (DAT_00f576 == '\0') {
-      uVar3 = *(ushort *)(uint3)param_1 & *(ushort *)(uint3)(sVar2 * 2 + 0x46f6);
-      *(ushort *)(uint3)param_1 = uVar3;
+      uVar4 = *(ushort *)((uint3)(param_1 & 0x3fff) + 0xf0000) &
+              *(ushort *)((uint3)(ushort)(sVar3 << 1) + 0x906f6);
+      *(ushort *)((uint3)(param_1 & 0x3fff) + 0xf0000) = uVar4;
     }
   }
   else {
-    uVar3 = *(ushort *)(uint3)param_1 & *(ushort *)(uint3)(sVar2 * 2 + 0x46f6);
-    *(ushort *)(uint3)param_1 = uVar3;
+    uVar4 = *(ushort *)((uint3)(param_1 & 0x3fff) + 0xf0000) &
+            *(ushort *)((uint3)(ushort)(sVar3 << 1) + 0x906f6);
+    *(ushort *)((uint3)(param_1 & 0x3fff) + 0xf0000) = uVar4;
   }
-  uVar1 = CC7IC;
-  CC7IC = uVar1 | 0x40;
-  return CONCAT11((char)(uVar3 >> 8),(char)sVar2);
+  uVar2 = CC7IC;
+  CC7IC = uVar2 | 0x40;
+  return CONCAT11((char)(uVar4 >> 8),(char)sVar3);
 }
 
 

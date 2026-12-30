@@ -1,20 +1,22 @@
-// FUN_0be03e @ 0be03e  (74 bytes)
+// obd_m06_rdy_fuel @ 0be03e  (74 bytes)
 
-undefined2 FUN_0be03e(void)
+/* Mode $06 readiness check: tests 0xF688 bit 9 / bit 13 (Fuel System Monitor) [unused] */
+
+undefined2 obd_m06_rdy_fuel(void)
 
 {
   ushort uVar1;
   char cVar2;
   undefined2 uVar3;
   
-  cVar2 = FUN_0afa92();
+  cVar2 = obd_readiness_compute();
   if (cVar2 == '\x01') {
     uVar3 = 3;
   }
   else {
-    uVar1 = DAT_00f688;
+    uVar1 = v_obd_rdy_lo;
     if ((uVar1 & 0x200) == 0x200) {
-      uVar1 = DAT_00f688;
+      uVar1 = v_obd_rdy_lo;
       if ((uVar1 & 0x2000) == 0x2000) {
         uVar3 = 1;
       }

@@ -1,27 +1,30 @@
-// FUN_0b1354 @ 0b1354  (64 bytes)
+// obd_first_fail_clr_1s @ 0b1354  (64 bytes)
 
-void FUN_0b1354(void)
+/* 1 s Q3 task (0x43): edge-triggered on cal 0xF2238!=0 to clear first-fail log arrays 0xC7B8[10],
+   0xC3D8[10] & count 0xC3E2 */
+
+void obd_first_fail_clr_1s(void)
 
 {
   ushort uVar1;
   byte bVar2;
   
-  if ((DAT_002238 == '\0') || (uVar1 = DAT_00fd38, (uVar1 & 0x10) != 0)) {
-    if (DAT_002238 == '\0') {
-      uVar1 = DAT_00fd38;
-      DAT_00fd38 = uVar1 & 0xffef;
+  if ((DAT_0f2238 == '\0') || (uVar1 = v_ign_flags_a, (uVar1 & 0x10) != 0)) {
+    if (DAT_0f2238 == '\0') {
+      uVar1 = v_ign_flags_a;
+      v_ign_flags_a = uVar1 & 0xffef;
     }
   }
   else {
     DAT_00c3e2 = 0;
     bVar2 = 0;
     do {
-      *(undefined2 *)(uint3)((short)&DAT_00c7b8 + (ushort)bVar2 * 2) = 0;
-      *(undefined1 *)(uint3)((short)&DAT_00c3d8 + (ushort)bVar2) = 0;
+      (&v_obd_first_fail_ids)[bVar2] = 0;
+      (&DAT_00c3d8)[bVar2] = 0;
       bVar2 = bVar2 + 1;
     } while (bVar2 < 10);
-    uVar1 = DAT_00fd38;
-    DAT_00fd38 = uVar1 | 0x10;
+    uVar1 = v_ign_flags_a;
+    v_ign_flags_a = uVar1 | 0x10;
   }
   return;
 }

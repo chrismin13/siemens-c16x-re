@@ -1,6 +1,9 @@
-// FUN_0eed70 @ 0eed70  (44 bytes)
+// drv_trap6e_app_timeout @ 0eed70  (44 bytes)
 
-void FUN_0eed70(void)
+/* vec 0x6E TRAP 0x6E (bank 0xFC32): 8.0 ms (3000 T8 ticks) timeout for APP1 PWM input (CC28),
+   called from 1 ms tick; sets 0xFD94.7/8/9 */
+
+void drv_trap6e_app_timeout(void)
 
 {
   short sVar1;

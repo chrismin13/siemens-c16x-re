@@ -1,11 +1,13 @@
-// FUN_09772e @ 09772e  (26 bytes)
+// lib_split2d_step_u8 @ 09772e  (26 bytes)
 
-undefined1 FUN_09772e(short param_1,ushort param_2)
+/* 2D byte data[0xF411*0xF413+0xF412] at (R12 off, R13 page), no interpolation */
+
+undefined1 lib_split2d_step_u8(short param_1,ushort param_2)
 
 {
   return *(undefined1 *)
-          ((uint3)(param_1 + (ushort)DAT_00f411 * (ushort)DAT_00f413 + (ushort)DAT_00f412) +
-          (uint3)param_2 * 0x4000);
+          ((uint3)(param_1 + (ushort)v_lib_axis_a_idx * (ushort)v_lib_axis_b_cnt +
+                  (ushort)v_lib_axis_b_idx) + (uint3)param_2 * 0x4000);
 }
 
 

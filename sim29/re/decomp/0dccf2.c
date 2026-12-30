@@ -1,36 +1,39 @@
-// FUN_0dccf2 @ 0dccf2  (60 bytes)
+// fuel_tc_timers_reset @ 0dccf2  (60 bytes)
 
-void FUN_0dccf2(void)
+/* helper (0dc67e/9a): reloads tip-out suppression counters 0xE3A7/0xE3A8 from 0xF2220/21, resets
+   timer counters 0xE3AF..0xE3B6 and flags 0xFD8C/0xFD8E */
+
+void fuel_tc_timers_reset(void)
 
 {
   ushort uVar1;
   
-  DAT_00e3a7 = DAT_002220;
-  DAT_00e3a8 = DAT_002221;
-  uVar1 = DAT_00fd8c;
-  DAT_00fd8c = uVar1 | 0x800;
-  uVar1 = DAT_00fd8c;
-  DAT_00fd8c = uVar1 & 0xdfff;
+  DAT_00e3a7 = DAT_0f2220;
+  DAT_00e3a8 = DAT_0f2221;
+  uVar1 = v_vss_tc_flags;
+  v_vss_tc_flags = uVar1 | 0x800;
+  uVar1 = v_vss_tc_flags;
+  v_vss_tc_flags = uVar1 & 0xdfff;
   DAT_00e3af = 0;
   DAT_00e3b0 = 0;
-  uVar1 = DAT_00fd8e;
-  DAT_00fd8e = uVar1 | 0x40;
-  uVar1 = DAT_00fd8e;
-  DAT_00fd8e = uVar1 & 0xff7f;
+  uVar1 = v_fuel_tc_flags;
+  v_fuel_tc_flags = uVar1 | 0x40;
+  uVar1 = v_fuel_tc_flags;
+  v_fuel_tc_flags = uVar1 & 0xff7f;
   DAT_00e3b2 = 0;
   DAT_00e3b3 = 0;
-  uVar1 = DAT_00fd8e;
-  DAT_00fd8e = uVar1 | 0x100;
-  uVar1 = DAT_00fd8e;
-  DAT_00fd8e = uVar1 & 0xfdff;
+  uVar1 = v_fuel_tc_flags;
+  v_fuel_tc_flags = uVar1 | 0x100;
+  uVar1 = v_fuel_tc_flags;
+  v_fuel_tc_flags = uVar1 & 0xfdff;
   DAT_00e3b5 = 0;
   DAT_00e3b6 = 0;
-  uVar1 = DAT_00fd8e;
-  DAT_00fd8e = uVar1 & 0xfff7;
-  uVar1 = DAT_00fd8e;
-  DAT_00fd8e = uVar1 & 0xfffb;
-  uVar1 = DAT_00fd8c;
-  DAT_00fd8c = uVar1 & 0xbfff;
+  uVar1 = v_fuel_tc_flags;
+  v_fuel_tc_flags = uVar1 & 0xfff7;
+  uVar1 = v_fuel_tc_flags;
+  v_fuel_tc_flags = uVar1 & 0xfffb;
+  uVar1 = v_vss_tc_flags;
+  v_vss_tc_flags = uVar1 & 0xbfff;
   return;
 }
 

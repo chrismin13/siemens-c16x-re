@@ -1,112 +1,113 @@
-// FUN_09f9f6 @ 09f9f6  (204 bytes)
+// diag_hist_flags_update @ 09f9f6  (204 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Helper (09f286): snapshots boot/reset/immo/cam/OBD diagnostic status bits from 0xC088, 0xC0B6,
+   0xC1FF, 0xFD90, 0xFD2C, 0xFDA6 into history bitmask 0xFDF2.4..14 */
 
-void FUN_09f9f6(void)
+void diag_hist_flags_update(void)
 
 {
   ushort uVar1;
   char cVar2;
   
-  uVar1 = DAT_00c088;
+  uVar1 = v_crc_flags;
   if ((uVar1 & 0x2000) != 0) {
-    uVar1 = DAT_00c088;
+    uVar1 = v_crc_flags;
     if ((uVar1 & 0x400) == 0) {
-      uVar1 = DAT_00fdf2;
-      DAT_00fdf2 = uVar1 | 0x10;
+      uVar1 = v_diag_hist_flags;
+      v_diag_hist_flags = uVar1 | 0x10;
     }
     else {
-      uVar1 = DAT_00fdf2;
-      DAT_00fdf2 = uVar1 & 0xffef;
+      uVar1 = v_diag_hist_flags;
+      v_diag_hist_flags = uVar1 & 0xffef;
     }
   }
-  uVar1 = DAT_00c088;
+  uVar1 = v_crc_flags;
   if ((uVar1 & 0x100) != 0) {
-    uVar1 = DAT_00c088;
+    uVar1 = v_crc_flags;
     if ((uVar1 & 0x20) == 0) {
-      uVar1 = DAT_00fdf2;
-      DAT_00fdf2 = uVar1 | 0x20;
+      uVar1 = v_diag_hist_flags;
+      v_diag_hist_flags = uVar1 | 0x20;
     }
     else {
-      uVar1 = DAT_00fdf2;
-      DAT_00fdf2 = uVar1 & 0xffdf;
+      uVar1 = v_diag_hist_flags;
+      v_diag_hist_flags = uVar1 & 0xffdf;
     }
   }
-  uVar1 = DAT_00c088;
+  uVar1 = v_crc_flags;
   if ((uVar1 & 8) != 0) {
-    uVar1 = DAT_00c088;
+    uVar1 = v_crc_flags;
     if ((uVar1 & 1) == 0) {
-      uVar1 = DAT_00fdf2;
-      DAT_00fdf2 = uVar1 | 0x40;
+      uVar1 = v_diag_hist_flags;
+      v_diag_hist_flags = uVar1 | 0x40;
     }
     else {
-      uVar1 = DAT_00fdf2;
-      DAT_00fdf2 = uVar1 & 0xffbf;
+      uVar1 = v_diag_hist_flags;
+      v_diag_hist_flags = uVar1 & 0xffbf;
     }
   }
   uVar1 = DAT_00fd90;
   if ((uVar1 & 8) == 0) {
-    uVar1 = DAT_00fdf2;
-    DAT_00fdf2 = uVar1 | 0x80;
+    uVar1 = v_diag_hist_flags;
+    v_diag_hist_flags = uVar1 | 0x80;
   }
   else {
-    uVar1 = DAT_00fdf2;
-    DAT_00fdf2 = uVar1 & 0xff7f;
+    uVar1 = v_diag_hist_flags;
+    v_diag_hist_flags = uVar1 & 0xff7f;
   }
-  if ((*(ushort *)(uint3)_DAT_00645c & 0xf) == 0) {
-    uVar1 = DAT_00fdf2;
-    DAT_00fdf2 = uVar1 & 0xfeff;
+  if ((*(ushort *)((uint3)((ushort)PTR_DAT_09245c & 0x3fff) + 0xf0000) & 0xf) == 0) {
+    uVar1 = v_diag_hist_flags;
+    v_diag_hist_flags = uVar1 & 0xfeff;
   }
   else {
-    uVar1 = DAT_00fdf2;
-    DAT_00fdf2 = uVar1 | 0x100;
+    uVar1 = v_diag_hist_flags;
+    v_diag_hist_flags = uVar1 | 0x100;
   }
   cVar2 = DAT_00c1ff;
   if (cVar2 == '\0') {
-    uVar1 = DAT_00fdf2;
-    DAT_00fdf2 = uVar1 & 0xfdff;
+    uVar1 = v_diag_hist_flags;
+    v_diag_hist_flags = uVar1 & 0xfdff;
   }
   else {
-    uVar1 = DAT_00fdf2;
-    DAT_00fdf2 = uVar1 | 0x200;
+    uVar1 = v_diag_hist_flags;
+    v_diag_hist_flags = uVar1 | 0x200;
   }
-  uVar1 = DAT_00fd2c;
+  uVar1 = v_mon_flags_fd2c;
   if ((uVar1 & 0x10) == 0) {
-    uVar1 = DAT_00fdf2;
-    DAT_00fdf2 = uVar1 & 0xfbff;
+    uVar1 = v_diag_hist_flags;
+    v_diag_hist_flags = uVar1 & 0xfbff;
   }
   else {
-    uVar1 = DAT_00fdf2;
-    DAT_00fdf2 = uVar1 | 0x400;
+    uVar1 = v_diag_hist_flags;
+    v_diag_hist_flags = uVar1 | 0x400;
   }
-  uVar1 = DAT_00fda6;
+  uVar1 = v_cam_crk_flags;
   if ((uVar1 & 2) == 0) {
-    uVar1 = DAT_00fdf2;
-    DAT_00fdf2 = uVar1 & 0xf7ff;
+    uVar1 = v_diag_hist_flags;
+    v_diag_hist_flags = uVar1 & 0xf7ff;
   }
   else {
-    uVar1 = DAT_00fdf2;
-    DAT_00fdf2 = uVar1 | 0x800;
+    uVar1 = v_diag_hist_flags;
+    v_diag_hist_flags = uVar1 | 0x800;
   }
   uVar1 = DAT_00fd90;
   if ((uVar1 & 0x80) != 0) {
-    uVar1 = DAT_00fdf2;
-    DAT_00fdf2 = uVar1 | 0x1000;
+    uVar1 = v_diag_hist_flags;
+    v_diag_hist_flags = uVar1 | 0x1000;
   }
   uVar1 = DAT_00fd90;
   if ((uVar1 & 0x400) != 0) {
-    uVar1 = DAT_00fdf2;
-    DAT_00fdf2 = uVar1 | 0x2000;
+    uVar1 = v_diag_hist_flags;
+    v_diag_hist_flags = uVar1 | 0x2000;
   }
   uVar1 = DAT_00c0b6;
   if ((((uVar1 & 2) == 0) && (uVar1 = DAT_00c0b6, (uVar1 & 4) == 0)) &&
      (uVar1 = DAT_00c0b6, (uVar1 & 0x10) == 0)) {
-    uVar1 = DAT_00fdf2;
-    DAT_00fdf2 = uVar1 & 0xbfff;
+    uVar1 = v_diag_hist_flags;
+    v_diag_hist_flags = uVar1 & 0xbfff;
     return;
   }
-  uVar1 = DAT_00fdf2;
-  DAT_00fdf2 = uVar1 | 0x4000;
+  uVar1 = v_diag_hist_flags;
+  v_diag_hist_flags = uVar1 | 0x4000;
   return;
 }
 

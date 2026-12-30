@@ -1,82 +1,76 @@
-// FUN_0b18d4 @ 0b18d4  (190 bytes)
+// obd_simcond_env_update @ 0b18d4  (190 bytes)
 
-void FUN_0b18d4(short param_1,ushort param_2)
+/* Update min/max RPM (0xD198) and load (0xC3D7) envelope in 12-byte similar-conditions bucket
+   0xF698[R12] per condition bits R13 */
+
+void obd_simcond_env_update(short param_1,ushort param_2)
 
 {
-  byte bVar1;
-  ushort uVar2;
-  ushort uVar3;
-  ushort uVar4;
-  undefined1 uVar5;
-  byte bVar6;
-  byte bVar7;
-  undefined2 uVar8;
-  ushort uVar9;
-  ushort uVar10;
+  ushort uVar1;
+  byte bVar2;
+  undefined1 uVar3;
+  byte bVar4;
+  byte bVar5;
+  undefined2 uVar6;
+  ushort uVar7;
+  ushort uVar8;
   
   if ((param_2 & 1) != 0) {
     if ((param_2 & 2) == 0) {
       if ((param_2 & 4) != 0) {
         param_1 = param_1 * 0xc;
-        uVar2 = (short)&DAT_00f698 + param_1;
-        uVar3 = (short)&DAT_00f69c + param_1;
-        uVar4 = DAT_00d198;
-        if (*(ushort *)(uint3)uVar3 < uVar4) {
-          uVar8 = DAT_00d198;
-          *(undefined2 *)(uint3)uVar3 = uVar8;
+        uVar1 = v_rpm_u16;
+        if (*(ushort *)((uint3)(param_1 - 0x964U & 0x3fff) + 0xf0000) < uVar1) {
+          uVar6 = v_rpm_u16;
+          *(undefined2 *)((uint3)(param_1 - 0x964U & 0x3fff) + 0xf0000) = uVar6;
         }
-        uVar4 = (short)&DAT_00f69a + param_1;
-        uVar3 = *(ushort *)(uint3)uVar4;
-        uVar9 = DAT_00d198;
-        uVar10 = DAT_00d198;
-        if (uVar3 != uVar10 && uVar9 <= uVar3) {
-          uVar8 = DAT_00d198;
-          *(undefined2 *)(uint3)uVar4 = uVar8;
+        uVar1 = *(ushort *)((uint3)(param_1 - 0x966U & 0x3fff) + 0xf0000);
+        uVar7 = v_rpm_u16;
+        uVar8 = v_rpm_u16;
+        if (uVar1 != uVar8 && uVar7 <= uVar1) {
+          uVar6 = v_rpm_u16;
+          *(undefined2 *)((uint3)(param_1 - 0x966U & 0x3fff) + 0xf0000) = uVar6;
         }
-        uVar3 = (short)&DAT_00f699 + param_1;
-        bVar1 = DAT_00c3d7;
-        if (*(byte *)(uint3)uVar3 < bVar1) {
-          uVar5 = DAT_00c3d7;
-          *(undefined1 *)(uint3)uVar3 = uVar5;
+        bVar2 = v_obd_calc_load_prev;
+        if (*(byte *)((uint3)(param_1 - 0x967U & 0x3fff) + 0xf0000) < bVar2) {
+          uVar3 = v_obd_calc_load_prev;
+          *(undefined1 *)((uint3)(param_1 - 0x967U & 0x3fff) + 0xf0000) = uVar3;
         }
-        bVar1 = *(byte *)(uint3)uVar2;
-        bVar6 = DAT_00c3d7;
-        bVar7 = DAT_00c3d7;
-        if (bVar1 != bVar7 && bVar6 <= bVar1) {
-          uVar5 = DAT_00c3d7;
-          *(undefined1 *)(uint3)uVar2 = uVar5;
+        bVar2 = *(byte *)((uint3)(param_1 - 0x968U & 0x3fff) + 0xf0000);
+        bVar4 = v_obd_calc_load_prev;
+        bVar5 = v_obd_calc_load_prev;
+        if (bVar2 != bVar5 && bVar4 <= bVar2) {
+          uVar3 = v_obd_calc_load_prev;
+          *(undefined1 *)((uint3)(param_1 - 0x968U & 0x3fff) + 0xf0000) = uVar3;
         }
       }
     }
     else {
       param_1 = param_1 * 0xc;
-      uVar2 = (short)&DAT_00f6a2 + param_1;
-      uVar3 = DAT_00d198;
-      if (*(ushort *)(uint3)uVar2 < uVar3) {
-        uVar8 = DAT_00d198;
-        *(undefined2 *)(uint3)uVar2 = uVar8;
+      uVar1 = v_rpm_u16;
+      if (*(ushort *)((uint3)(param_1 - 0x95eU & 0x3fff) + 0xf0000) < uVar1) {
+        uVar6 = v_rpm_u16;
+        *(undefined2 *)((uint3)(param_1 - 0x95eU & 0x3fff) + 0xf0000) = uVar6;
       }
-      uVar3 = (short)&DAT_00f6a0 + param_1;
-      uVar2 = *(ushort *)(uint3)uVar3;
-      uVar4 = DAT_00d198;
-      uVar9 = DAT_00d198;
-      if (uVar2 != uVar9 && uVar4 <= uVar2) {
-        uVar8 = DAT_00d198;
-        *(undefined2 *)(uint3)uVar3 = uVar8;
+      uVar1 = *(ushort *)((uint3)(param_1 - 0x960U & 0x3fff) + 0xf0000);
+      uVar7 = v_rpm_u16;
+      uVar8 = v_rpm_u16;
+      if (uVar1 != uVar8 && uVar7 <= uVar1) {
+        uVar6 = v_rpm_u16;
+        *(undefined2 *)((uint3)(param_1 - 0x960U & 0x3fff) + 0xf0000) = uVar6;
       }
-      uVar2 = (short)&DAT_00f69f + param_1;
-      bVar1 = DAT_00c3d7;
-      if (*(byte *)(uint3)uVar2 < bVar1) {
-        uVar5 = DAT_00c3d7;
-        *(undefined1 *)(uint3)uVar2 = uVar5;
+      uVar1 = (short)&m_mon_ign_opt_data + param_1;
+      bVar2 = v_obd_calc_load_prev;
+      if (*(byte *)((uint3)(uVar1 & 0x3fff) + 0xf0000) < bVar2) {
+        uVar3 = v_obd_calc_load_prev;
+        *(undefined1 *)((uint3)(uVar1 & 0x3fff) + 0xf0000) = uVar3;
       }
-      uVar2 = (short)&DAT_00f69e + param_1;
-      bVar1 = *(byte *)(uint3)uVar2;
-      bVar6 = DAT_00c3d7;
-      bVar7 = DAT_00c3d7;
-      if (bVar1 != bVar7 && bVar6 <= bVar1) {
-        uVar5 = DAT_00c3d7;
-        *(undefined1 *)(uint3)uVar2 = uVar5;
+      bVar2 = *(byte *)((uint3)(param_1 - 0x962U & 0x3fff) + 0xf0000);
+      bVar4 = v_obd_calc_load_prev;
+      bVar5 = v_obd_calc_load_prev;
+      if (bVar2 != bVar5 && bVar4 <= bVar2) {
+        uVar3 = v_obd_calc_load_prev;
+        *(undefined1 *)((uint3)(param_1 - 0x962U & 0x3fff) + 0xf0000) = uVar3;
       }
     }
   }

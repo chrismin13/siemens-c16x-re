@@ -1,29 +1,32 @@
-// FUN_09c436 @ 09c436  (58 bytes)
+// drv_clutch_sw_drive_check @ 09c436  (58 bytes)
 
-void FUN_09c436(void)
+/* Called by 09c2ce: detects sustained driving without clutch toggle (v_rpm_u8>0xF1C83, load
+   0xE254>0xF1B72, vss 0xE39E>0xF21EE) and starts fault countdown 0xE00F=0xF1E25 */
+
+void drv_clutch_sw_drive_check(void)
 
 {
   byte bVar1;
   ushort uVar2;
   
-  uVar2 = DAT_00fd12;
-  if (((((uVar2 & 0x2000) == 0) && (bVar1 = DAT_00e2c0, DAT_001c83 < bVar1)) &&
-      (bVar1 = DAT_00e254, DAT_001b72 < bVar1)) && (bVar1 = DAT_00e39e, DAT_0021ee < bVar1)) {
-    uVar2 = DAT_00fd12;
+  uVar2 = v_obd_byp_clutch_flags;
+  if (((((uVar2 & 0x2000) == 0) && (bVar1 = v_rpm_u8, DAT_0f1c83 < bVar1)) &&
+      (bVar1 = v_air_load_u8, DAT_0f1b72 < bVar1)) && (bVar1 = v_vss_kmh, DAT_0f21ee < bVar1)) {
+    uVar2 = v_obd_byp_clutch_flags;
     if ((uVar2 & 0x8000) == 0) {
-      uVar2 = DAT_00fd12;
-      DAT_00fd12 = uVar2 | 0x8000;
-      uVar2 = DAT_00fd14;
-      DAT_00fd14 = uVar2 | 1;
-      DAT_00e00f = DAT_001e25;
-      uVar2 = DAT_00fd14;
-      DAT_00fd14 = uVar2 & 0xfffd;
+      uVar2 = v_obd_byp_clutch_flags;
+      v_obd_byp_clutch_flags = uVar2 | 0x8000;
+      uVar2 = v_tq_revlim_ac_flags;
+      v_tq_revlim_ac_flags = uVar2 | 1;
+      DAT_00e00f = DAT_0f1e25;
+      uVar2 = v_tq_revlim_ac_flags;
+      v_tq_revlim_ac_flags = uVar2 & 0xfffd;
       return;
     }
   }
   else {
-    uVar2 = DAT_00fd12;
-    DAT_00fd12 = uVar2 & 0x7fff;
+    uVar2 = v_obd_byp_clutch_flags;
+    v_obd_byp_clutch_flags = uVar2 & 0x7fff;
   }
   return;
 }

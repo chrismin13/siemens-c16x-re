@@ -1,12 +1,14 @@
-// FUN_0c6fdc @ 0c6fdc  (8 bytes)
+// lam_htr2_boot_init @ 0c6fdc  (8 bytes)
 
-void FUN_0c6fdc(void)
+/* Boot init (0dd90c): clears 0xFD4C.5 & dewpoint accumulator 0xCF5A=0 */
+
+void lam_htr2_boot_init(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd4c;
-  DAT_00fd4c = uVar1 & 0xffdf;
+  uVar1 = v_lam_flags_b;
+  v_lam_flags_b = uVar1 & 0xffdf;
   DAT_00cf5a = 0;
   return;
 }

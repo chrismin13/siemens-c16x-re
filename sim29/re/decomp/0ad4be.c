@@ -1,6 +1,9 @@
-// FUN_0ad4be @ 0ad4be  (278 bytes)
+// diag_io_seq_test_svc @ 0ad4be  (278 bytes)
 
-undefined1 FUN_0ad4be(char param_1,ushort param_2)
+/* KWP Service $31 KOEO sequential actuator self-test handler (called by 0a26ce/0a2790/0a2866):
+   single-channel or all (0xFF) test when engine stopped & KL15 on */
+
+undefined1 diag_io_seq_test_svc(char param_1,ushort param_2)
 
 {
   ushort uVar1;
@@ -12,26 +15,27 @@ undefined1 FUN_0ad4be(char param_1,ushort param_2)
   cVar2 = DAT_00ca7c;
   if (cVar2 == '\0') {
     if (param_1 == '\0') {
-      uVar1 = DAT_00fd30;
+      uVar1 = v_eng_state_flags;
       if ((((uVar1 & 0x100) == 0) || (uVar1 = DAT_00fdaa, (uVar1 & 0x4000) == 0)) ||
-         (bVar4 = DAT_00e39e, DAT_0021d9 <= bVar4)) {
+         (bVar4 = v_vss_kmh, DAT_0f21d9 <= bVar4)) {
         uVar3 = 0;
       }
       else if (param_2 == 0xff) {
-        uVar1 = DAT_00fd32;
-        DAT_00fd32 = uVar1 | 0x2000;
+        uVar1 = v_eng_wot_io_flags;
+        v_eng_wot_io_flags = uVar1 | 0x2000;
         uVar3 = 3;
         DAT_00ca7c = 2;
-        uVar1 = DAT_00fd34;
-        DAT_00fd34 = uVar1 | 1;
+        uVar1 = v_mon_reaction_flags;
+        v_mon_reaction_flags = uVar1 | 1;
       }
       else if (param_2 < DAT_00f3e9) {
-        uVar1 = *(ushort *)(uint3)(param_2 * 0x18 + 0x603c);
-        *(ushort *)(uint3)uVar1 = *(ushort *)(uint3)uVar1 & 0xffbf | 0x40;
+        uVar1 = *(ushort *)((uint3)(param_2 * 0x18) + 0x9203c);
+        *(ushort *)((uint3)(uVar1 & 0x3fff) + 0xf0000) =
+             *(ushort *)((uint3)(uVar1 & 0x3fff) + 0xf0000) & 0xffbf | 0x40;
         uVar3 = 3;
         DAT_00ca7c = 2;
-        uVar1 = DAT_00fd34;
-        DAT_00fd34 = uVar1 | 1;
+        uVar1 = v_mon_reaction_flags;
+        v_mon_reaction_flags = uVar1 | 1;
       }
       else {
         uVar3 = 0;
@@ -46,41 +50,42 @@ undefined1 FUN_0ad4be(char param_1,ushort param_2)
   }
   else if (cVar2 == '\x02') {
     if (param_1 == '\x03') {
-      uVar1 = DAT_00fd32;
-      DAT_00fd32 = uVar1 | 0x4000;
+      uVar1 = v_eng_wot_io_flags;
+      v_eng_wot_io_flags = uVar1 | 0x4000;
       uVar3 = 3;
     }
     else if (param_1 == '\x01') {
-      uVar1 = DAT_00fd32;
-      DAT_00fd32 = uVar1 | 0x8000;
+      uVar1 = v_eng_wot_io_flags;
+      v_eng_wot_io_flags = uVar1 | 0x8000;
       uVar3 = 3;
     }
     else if (param_1 == '\x02') {
       uVar1 = DAT_00fdaa;
-      if ((((uVar1 & 0x4000) == 0) || (uVar1 = DAT_00fd30, (uVar1 & 0x100) == 0)) ||
-         (bVar4 = DAT_00e39e, DAT_0021d9 <= bVar4)) {
-        uVar1 = DAT_00fd32;
-        DAT_00fd32 = uVar1 | 0x8000;
+      if ((((uVar1 & 0x4000) == 0) || (uVar1 = v_eng_state_flags, (uVar1 & 0x100) == 0)) ||
+         (bVar4 = v_vss_kmh, DAT_0f21d9 <= bVar4)) {
+        uVar1 = v_eng_wot_io_flags;
+        v_eng_wot_io_flags = uVar1 | 0x8000;
         uVar3 = 3;
       }
       else {
-        uVar1 = DAT_00fd34;
+        uVar1 = v_mon_reaction_flags;
         if ((uVar1 & 0x40) == 0) {
           uVar3 = 3;
         }
         else if ((param_2 == 0xff) || (param_2 < DAT_00f3e9)) {
           if (param_2 != 0xff) {
             for (bVar4 = 0; bVar4 < DAT_00f3e9; bVar4 = bVar4 + 1) {
-              uVar1 = *(ushort *)(uint3)((ushort)bVar4 * 0x18 + 0x603c);
-              *(ushort *)(uint3)uVar1 = *(ushort *)(uint3)uVar1 & 0xffbf;
+              uVar1 = *(ushort *)((uint3)((ushort)bVar4 * 0x18) + 0x9203c);
+              *(ushort *)((uint3)(uVar1 & 0x3fff) + 0xf0000) =
+                   *(ushort *)((uint3)(uVar1 & 0x3fff) + 0xf0000) & 0xffbf;
             }
           }
-          uVar1 = DAT_00fd32;
-          DAT_00fd32 = uVar1 & 0xbfff;
-          uVar1 = DAT_00fd32;
-          DAT_00fd32 = uVar1 & 0x7fff;
-          uVar1 = DAT_00fd32;
-          DAT_00fd32 = uVar1 & 0xdfff;
+          uVar1 = v_eng_wot_io_flags;
+          v_eng_wot_io_flags = uVar1 & 0xbfff;
+          uVar1 = v_eng_wot_io_flags;
+          v_eng_wot_io_flags = uVar1 & 0x7fff;
+          uVar1 = v_eng_wot_io_flags;
+          v_eng_wot_io_flags = uVar1 & 0xdfff;
           DAT_00ca7c = 0;
           uVar3 = 2;
         }

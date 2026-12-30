@@ -1,6 +1,9 @@
-// FUN_0af596 @ 0af596  (122 bytes)
+// obd_dtc_count_filtered @ 0af596  (122 bytes)
 
-undefined1 FUN_0af596(undefined2 param_1,undefined1 param_2)
+/* Counts matching stored DTCs into 0xF3EA using 0ae684 & 0aec1e into scratch buffer 0xE124 (used by
+   Mode $01 PID $01 & Mode $03/$07) */
+
+undefined1 obd_dtc_count_filtered(undefined2 param_1,undefined1 param_2)
 
 {
   short sVar1;
@@ -14,16 +17,16 @@ undefined1 FUN_0af596(undefined2 param_1,undefined1 param_2)
   DAT_00cafa = 0xe124;
   DAT_00cafc = 0xe124;
   uVar4 = 0;
-  for (bVar5 = 0; bVar2 = DAT_00c3d0, bVar5 < bVar2; bVar5 = bVar5 + 1) {
-    sVar1 = (short)&DAT_00c3ea + (ushort)bVar5 * 10;
-    FUN_0ae684(sVar1,param_1);
+  for (bVar5 = 0; bVar2 = v_obd_dtc_slot_cnt, bVar5 < bVar2; bVar5 = bVar5 + 1) {
+    sVar1 = (ushort)bVar5 * 10 + -0x3c16;
+    obd_slot_filter_match(sVar1,param_1);
     uVar3 = PSW;
     if ((uVar3 & 0x40) != 0) {
-      uVar4 = FUN_0aec1e(sVar1,0,param_2,1);
+      uVar4 = obd_slot_emit_dtcs(sVar1,0,param_2,1);
     }
   }
   bVar5 = DAT_00e141;
-  DAT_00f3ea = bVar5 >> 1;
+  v_obd_dtc_cnt_last = bVar5 >> 1;
   return uVar4;
 }
 

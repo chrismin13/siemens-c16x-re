@@ -1,26 +1,29 @@
-// FUN_0a600a @ 0a600a  (58 bytes)
+// can_rx_430_fuel_level @ 0a600a  (58 bytes)
 
-void FUN_0a600a(void)
+/* CAN1 RX 0x430 (api[2]): stores IPC fuel tank level 0xC938 -> 0xE0A7; sets low-fuel flag 0xC946.4
+   when 0xE0A7 != 0xFF and < c_can_fuel_low_thr 0xF1A58 */
+
+void can_rx_430_fuel_level(void)
 
 {
   byte bVar1;
   ushort uVar2;
   
-  uVar2 = DAT_00fdf4;
+  uVar2 = v_sys_cfg_flags;
   if ((uVar2 & 0x400) == 0) {
     bVar1 = DAT_00c938;
-    DAT_00e0a7 = bVar1;
+    v_can_fuel_level = bVar1;
     if (bVar1 == 0xff) {
-      uVar2 = DAT_00c946;
-      DAT_00c946 = uVar2 & 0xffef;
+      uVar2 = v_can_rx_flags_a;
+      v_can_rx_flags_a = uVar2 & 0xffef;
     }
-    else if (bVar1 < DAT_001a58) {
-      uVar2 = DAT_00c946;
-      DAT_00c946 = uVar2 | 0x10;
+    else if (bVar1 < c_can_fuel_low_thr) {
+      uVar2 = v_can_rx_flags_a;
+      v_can_rx_flags_a = uVar2 | 0x10;
     }
     else {
-      uVar2 = DAT_00c946;
-      DAT_00c946 = uVar2 & 0xffef;
+      uVar2 = v_can_rx_flags_a;
+      v_can_rx_flags_a = uVar2 & 0xffef;
     }
   }
   return;

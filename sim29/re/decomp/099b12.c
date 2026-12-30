@@ -1,13 +1,16 @@
-// FUN_099b12 @ 099b12  (10 bytes)
+// nvm_vid_overlay_check @ 099b12  (10 bytes)
 
-void FUN_099b12(void)
+/* Conditional wrapper (called by 099b1c, 0ddf18): if 0xFDAA.4 set, calls nvm_vid_flash_to_ram
+   099c20 */
+
+void nvm_vid_overlay_check(void)
 
 {
   ushort uVar1;
   
   uVar1 = DAT_00fdaa;
   if ((uVar1 & 0x10) != 0) {
-    FUN_099c20();
+    nvm_vid_flash_to_ram();
   }
   return;
 }

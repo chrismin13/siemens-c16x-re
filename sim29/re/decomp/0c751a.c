@@ -1,20 +1,22 @@
-// FUN_0c751a @ 0c751a  (16 bytes)
+// lam_o2_dn_diag_en_1s @ 0c751a  (16 bytes)
 
-void FUN_0c751a(void)
+/* 1 s (0c49ce): mirrors v_mon_flags_fd5c.12 into downstream O2 diag enable 0xFD4C.9 when KL15 on */
+
+void lam_o2_dn_diag_en_1s(void)
 
 {
   ushort uVar1;
   
   uVar1 = DAT_00fdaa;
   if ((uVar1 & 0x1000) != 0) {
-    uVar1 = DAT_00fd5c;
+    uVar1 = v_mon_flags_fd5c;
     if ((uVar1 & 0x1000) != 0) {
-      uVar1 = DAT_00fd4c;
-      DAT_00fd4c = uVar1 | 0x200;
+      uVar1 = v_lam_flags_b;
+      v_lam_flags_b = uVar1 | 0x200;
       return;
     }
-    uVar1 = DAT_00fd4c;
-    DAT_00fd4c = uVar1 & 0xfdff;
+    uVar1 = v_lam_flags_b;
+    v_lam_flags_b = uVar1 & 0xfdff;
   }
   return;
 }

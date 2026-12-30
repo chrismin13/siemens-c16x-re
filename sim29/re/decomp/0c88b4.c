@@ -1,30 +1,33 @@
-// FUN_0c88b4 @ 0c88b4  (166 bytes)
+// air_ve_dual_vvt_update @ 0c88b4  (166 bytes)
 
-void FUN_0c88b4(void)
+/* Segment (0c7c3e): calls 0ac636 (Dual-VVT VE table lookup) and applies pressure-ratio/temp/wall
+   corrections 0xD0C2/0xD0C4 -> final VE offset 0xD0A4 & slope 0xD0A6 */
+
+void air_ve_dual_vvt_update(void)
 
 {
   undefined2 uVar1;
   undefined2 uVar2;
   int iVar3;
   
-  FUN_0ac636();
-  uVar1 = DAT_00ca66;
-  uVar2 = DAT_00ca6e;
-  FUN_098c20(uVar1,uVar2);
-  uVar1 = DAT_00ca6a;
+  air_ve_dual_vvt_lookup();
+  uVar1 = v_air_ve_baro_ofs;
+  uVar2 = v_air_dens_temp_fac;
+  lib_mul_u16_shr16(uVar1,uVar2);
+  uVar1 = v_air_ve_ofs_raw;
   uVar1 = DAT_00d0c4;
-  iVar3 = FUN_0df5ea();
-  uVar1 = FUN_098f36((short)(iVar3 >> 0xc),(short)((uint)(iVar3 >> 0xc) >> 0x10));
-  DAT_00d0a4 = uVar1;
-  uVar2 = DAT_00ca6e;
-  uVar1 = DAT_00ca68;
-  uVar2 = FUN_098c20(uVar2,uVar1);
-  uVar1 = DAT_00d0c2;
-  FUN_098c20(uVar2,uVar1);
-  uVar1 = DAT_00ca6c;
-  iVar3 = FUN_0df5ea();
-  uVar1 = FUN_098f36((short)(iVar3 >> 0xc),(short)((uint)(iVar3 >> 0xc) >> 0x10));
-  DAT_00d0a6 = uVar1;
+  iVar3 = lib_rt_mul_32x32();
+  uVar1 = lib_s32_to_u16_sat((short)(iVar3 >> 0xc),(short)((uint)(iVar3 >> 0xc) >> 0x10));
+  v_air_ve_offset = uVar1;
+  uVar2 = v_air_dens_temp_fac;
+  uVar1 = v_air_ve_baro_slope;
+  uVar2 = lib_mul_u16_shr16(uVar2,uVar1);
+  uVar1 = v_air_manif_vol_corr;
+  lib_mul_u16_shr16(uVar2,uVar1);
+  uVar1 = v_air_ve_slope_raw;
+  iVar3 = lib_rt_mul_32x32();
+  uVar1 = lib_s32_to_u16_sat((short)(iVar3 >> 0xc),(short)((uint)(iVar3 >> 0xc) >> 0x10));
+  v_air_ve_slope = uVar1;
   return;
 }
 

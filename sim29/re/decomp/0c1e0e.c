@@ -1,6 +1,9 @@
-// FUN_0c1e0e @ 0c1e0e  (26 bytes)
+// knk_load_enable_chk @ 0c1e0e  (26 bytes)
 
-void FUN_0c1e0e(void)
+/* Compares load 0xE254 against 1D RPM threshold map 0x71E0 (0xF59CC) -> sets/clears knock-enable
+   flag 0xFD46.13 */
+
+void knk_load_enable_chk(void)
 
 {
   byte bVar1;
@@ -8,16 +11,16 @@ void FUN_0c1e0e(void)
   ushort uVar3;
   byte bVar4;
   
-  uVar2 = DAT_00e2c0;
-  bVar4 = FUN_09836c(0x71e0,uVar2);
-  bVar1 = DAT_00e254;
+  uVar2 = v_rpm_u8;
+  bVar4 = lib_step1d_u8_x8(0x71e0,uVar2);
+  bVar1 = v_air_load_u8;
   if (bVar1 <= bVar4) {
-    uVar3 = DAT_00fd46;
-    DAT_00fd46 = uVar3 & 0xdfff;
+    uVar3 = v_knk_flags_a;
+    v_knk_flags_a = uVar3 & 0xdfff;
     return;
   }
-  uVar3 = DAT_00fd46;
-  DAT_00fd46 = uVar3 | 0x2000;
+  uVar3 = v_knk_flags_a;
+  v_knk_flags_a = uVar3 | 0x2000;
   return;
 }
 

@@ -1,0 +1,279 @@
+kind	addr	name	comment	confidence
+func	0ab73c	io_odrv_diag_task	Task 0x46 (Q2 event 1 / Q3 10 ms timer 3): iterates 11-entry output-driver diag callback table 0x91EDA (6 B/entry, counters 0xE0F9..E103) via sys_call_far_r4r5	high
+func	0ab7b4	io_odrv_evt1_en	Boot init: enables OS event bit 1 (0xFD02.1) for output-driver retry ISR 0de17a	high
+func	0ab7b8	nvm_boot_load_diag	App boot init (0ddf18): runs nvm_eeprom_boot_load, checks 0xFDAA.9 & reports DTC 0x18 (P062F EEPROM) via 0ae28c, optionally triggers forced group 0/1 saves (0xF2279 / 'j')	high
+func	0ab916	cool_thst_htr_boot_init	Boot init: initializes thermostat controller state 0xE107/08=0x40 and filtered ECT 0xCA5C=v_ect<<8	high
+func	0ab932	cool_thst_ctrl_1s	1 s thermal task (0x33): 6-state map-controlled thermostat heater controller (0xE106), ECT derivative 0xCA5A, maps 91f22/91f2e/91f3a/91f46/91f4e/91f56 -> PWM 0xCA50/52	high
+func	0ac066	cool_thst_diag_cb	Output-driver diag table 0x91EDA[7]: map-controlled thermostat heater electrical diag (0xF858..60 bit 6) -> DTC 0x5C (P0599/P0598/P0597, disabled in Focus, enabled in Caterham)	high
+func	0ac194	cool_thst_pwm_init	Boot init: initializes map-controlled thermostat PWM duty 0xCA50 from 0xF1F63/0xCA52	high
+func	0ac1be	cool_thst_target_1s	1 s thermal task (0x33): computes target ECT & mode request bits 0xFD2E.0..5 from ambient/IAT/baro/RPM/load maps 91f6a/91f76/91f7e/91f86/91f8e/91f96	high
+func	0ac3e6	cool_thst_diag_kl15	KL15 init: clears thermostat diag inhibit flag 0xFD2E.7	high
+func	0ac3ea	cool_thst_diag_inh_upd	Copies monitor flag 0xFD5C.12 -> thermostat diag inhibit bit 0xFD2E.7 (called by 0ac066)	high
+func	0ac3f0	sys_selftest_cnt_clr	NVM adapt clear hook: clears background self-test checksum & queue-overflow counters 0xC2BE..C2C4	high
+func	0ac402	sys_selftest_boot_chk	Boot init: checks reset/RAM self-test bits 0xFD90.3/4/6 & 0xC0B6.1..4 -> 0xE111/0xCA64, arms 1 s timer 1 (0xF82E=1)	high
+func	0ac4b2	sys_selftest_1s_cb	1 s timer 1 callback (0xF82E): waits for ROM/RAM/cal checksum completion 0xC088 (bits 13,8,3), copies 0xC08E/8A/8C -> 0xC2BE..C2, queues Q2 task 0x35 (0ac528)	high
+func	0ac528	sys_selftest_dtc_task	Task 0x35 (Q2): evaluates ROM/RAM/cal checksum pass flags 0xC088 (bits 10,5,0) & boot status 0xCA64 -> reports DTC 0x19 (P0604/P0603/P0605/P0606) via 0ae4fc	high
+func	0ac5ba	sys_qovf_cnt_100ms	100 ms sensor task (0x26): when 0xF2263!=0, increments saturating counter 0xC2C4 on Q1/Q2/Q3 queue overflow flags 0xFD96.6..8	high
+func	0ac608	sys_qovf_cnt_clr	Clears queue overflow counter 0xC2C4=0 (called by 0b1228 on DTC clear)	high
+func	0ac60e	air_ve_baro_boot_init	Boot init: calls 0ac614 to compute initial barometric VE correction factors	high
+func	0ac614	air_ve_baro_corr_calc	Looks up ambient pressure (0xD0D8) 1D maps 91f9e -> 0xCA66 (VE offset baro factor) & 91fa6 -> 0xCA68 (VE slope baro factor)	high
+func	0ac636	air_ve_dual_vvt_lookup	Dual-VVT VE core (called by 0c88b4): RPM (0xF51E0, 20) x cam-overlap (0xF5772, 12) maps 0xF770E/0xF7A3A + RPM x cam-pos (0xF4F32, 8) maps 0xF75CE/0xF78FA -> 0xCA6A (ofs) / 0xCA6C (slope)	high
+func	0ac6c0	air_dens_boot_init	Boot init: calls 0ac6c6 to initialize charge-temperature air density factor	high
+func	0ac6c6	air_dens_temp_corr	Looks up ideal-gas charge density 2D map 91fb6 (RPM 0xE2C0 x port temp 0xE26A -> 0xCA70), optionally filters via 91fae (0xF224F!=0) -> 0xCA6E	high
+func	0ac70e	io_fpump_boot_init	Boot init: resets fuel-pump SM 0xE113=0, turns on relay output v_odrvA_out.12, queues Q1 task 0x44 (0ac876), loads feedback timers 0xE114/15	high
+func	0ac768	io_fpump_kl15_on	KL15 on hook: sets 0xFD2E.13 (KL15 on), clears 0xFD2E.12, queues Q1 task 0x44 (0ac876) for 1.0 s prime	high
+func	0ac79e	io_fpump_kl15_off	KL15 off hook: sets 0xFD2E.12, clears 0xFD2E.13, queues Q1 task 0x44 (0ac876) to turn off fuel pump	high
+func	0ac7d4	io_fpump_eng_stop	Engine stop hook: if KL15 on (0xFDAA.14), queues Q1 task 0x44 (0ac876) to stop fuel pump on stall	high
+func	0ac80a	io_fpump_prime_tmr_cb	10 ms timer 0 callback (0xF7D2): sets prime-timeout bit 0xFD2E.11 and queues Q1 task 0x44 (0ac876)	high
+func	0ac83e	io_fpump_poll_tmr_cb	100 ms timer 0 callback (0xF806): reloads 200 ms poll timer and queues Q3 task 0x44 (0ac876)	high
+func	0ac876	io_fpump_sm_task	Task 0x44 (Q1/Q3 + event 3 crank first tooth): 4-state fuel pump relay SM (0xE113: 0=init, 1=prime 1.0 s 0xF1961, 2=standby/off, 3=crank/run) -> calls 0ac9f6	high
+func	0ac98a	io_fpump_fb_mon_100ms	100 ms ctrl task (0x27): monitors fuel-pump relay feedback pin 0xC948.11 vs commanded 0xFD2E.9 with debounce timers 0xE114/15 -> 0xFD2E.10	high
+func	0ac9f6	io_fpump_out_drv	Drives fuel-pump relay bit v_odrvA_out.12 (0xFDC4.12) & status 0xFD2E.9 from 0xFD2E.14 or KWP actuator test override 0xCA82.7 / 0xCAB4	high
+func	0aca3e	io_fpump_diag_inh_eval	Combines inhibit flags (0xFD30.1, 0xFD86.3, 0xFDF4.8/10, 0xFD9E.2) -> fuel-pump secondary diag inhibit 0xFD30.0	high
+func	0aca68	io_fpump_odrv_inh_clr	Clears fuel-pump output-stage diag inhibit flag 0xFD2E.15 (called by 0acb7e)	high
+func	0aca6c	io_fpump_dtc_boot_chk	Boot init: latches active DTC 0x5D (0x926BE) bit 8 into 0xFD30.1	high
+func	0aca82	io_fpump_diag_kl15	KL15 init: clears fuel-pump relay feedback debounce timer 0xE116=0	high
+func	0aca88	io_fpump_fb_diag_100ms	100 ms ctrl task (0x27): debounces relay feedback 0xC948.4 vs commanded 0xFD2E.9 -> reports DTC 0x1A (disabled in Focus/Morgan/Caterham) via 0ae28c	high
+func	0acb7e	io_fpump_odrv_diag_cb	Output-driver diag table 0x91EDA[1]: fuel-pump relay stage diag (0xF858..60 bit 9) -> reports DTC 0x5D (P0629/P0628/P0627) via 0ae28c	high
+func	0acc8a	eng_run_flag_set	Start-to-run hook (0dde06): sets engine-running flag 0xFD30.7	high
+func	0acc8e	eng_run_flag_clr	Engine stop hook: clears engine-running flag 0xFD30.7	high
+func	0acc92	eng_stationary_mon_1s	1 s Q3 task (0x42): counts seconds at VSS 0xE382 < 0xF2157 (83) in 0xE117 vs 0xF1F0D (20 s) -> sets 0xFD30.5 & clears 0xFDAC.1 (used by A/C clutch 09cc72)	high
+func	0accd6	eng_state_boot_init	Boot init: initializes engine state SM 0xE118=0 (stopped 0xFD30.8=1), starts 20 ms timer 23 (0xF800=2), loads WOT/idle timers 0xE11D/1E	high
+func	0acd02	eng_tmr28_stop_exit	Engine stop & run-exit hook: stops 100 ms timer 2 (0xF80A=0)	high
+func	0acd08	eng_tmr28_start_run	Start-to-run hook (0dde06): triggers 100 ms timer 2 callback 0acd2e	high
+func	0acd0e	eng_state_stop_reset	Engine stop hook: resets engine state 0xE118=0, sets stopped 0xFD30.8, clears crank/idle/partload/overrun/WOT/run bits 0xFD30.9..15 & 0xF7DC=0	high
+func	0acd28	eng_tmr28_crank_clr	Crank start hook: stops 100 ms timer 2 (0xF80A=0)	high
+func	0acd2e	eng_tmr28_100ms_cb	100 ms timer 2 callback (0xF80A): reloads 0xF80A=1 (100 ms) and queues Q1 task 0x28 (0acd66)	high
+func	0acd66	eng_task_28_100ms	Task 0x28 (Q1 100 ms): checks 0xC92A==0xFFFF, calls 0a7942 if 0xFD24.12 set, calls empty stub sys_stub_0d23ae if !0xFD70.7	high
+func	0acd88	eng_state_sm_seg	Segment task 0x08 (sys_task_08_seg_a): master engine-mode state machine (0xE118: 0=stop, 1=crank, 2=idle, 3=part-load, 4=overrun, 5=WOT); sets 0xFD30.8..15, uses maps 91fcc/91fec/92000, calls 0dde06/0dddec	high
+func	0ad0fa	eng_overrun_dly_cb	10 ms timer 5 callback (0xF7DC): clears overrun fuel-cut entry delay active bit 0xFD32.6	high
+func	0ad0fe	eng_overrun_tmr_cb	10 ms timer 22 callback (0xF7FE): reloads 0xF7FE=1 (10 ms) and queues Q1 task 0x36 (0ad136)	high
+func	0ad136	eng_overrun_cnt_task	Task 0x36 (Q1 10 ms): increments overrun duration counter 0xE11F while overrun active (0xFD30.12), clears 0xFD32.7 at 0xF1E95	high
+func	0ad15e	eng_wot_tmr_cb	10 ms timer 23 callback (0xF800): 20 ms tick (0xF800=2), sets 100 ms divider bit 0xFD32.10 every 5 ticks, queues Q2 task 0x3E (0ad1aa)	high
+func	0ad1aa	eng_wot_eval_task	Task 0x3E (Q2 20 ms): evaluates WOT pedal (9200c) & load (92014) hysteresis -> 0xFD32.4/11 and gear x RPM load threshold (9201c)	high
+func	0ad2dc	eng_cold_delay_dec	Called by 0acd88: decrements post-start cold overrun delay counter 0xCA76, loads normal 0xF1CD7 -> 0xE119 on expiry	high
+func	0ad2f8	eng_overrun_rpm_chk	Called by 0acd88: looks up overrun RPM threshold map (91fd4 normal / 91fe0 A/C / 91ff4 cat-heat) vs ECT x gear, adds hysteresis arg, compares v_rpm_u8 -> PSW.C	high
+func	0ad362	eng_overrun_exit_chk	Called by 0acd88: checks v_rpm_u8 > 0xF1CE9 or signed RPM gradient 0xE2C1 >= 0xF1CCD -> PSW.C	high
+func	0ad382	diag_io_ctrl_flag_clr	Clears active KWP actuator I/O control flag 0xFD32.12 (called by 0adaac)	high
+func	0ad386	diag_io_ctrl_svc	KWP Service $30 InputOutputControl handler (called by 0a24b4/0a2ce0): start/stop/abort actuator overrides in 24 B table 0x92030 (count 0xF3E9)	high
+func	0ad4ba	diag_io_seq_flag_clr	Clears KWP sequential output test flag 0xFD32.13 (called by 0adaac)	high
+func	0ad4be	diag_io_seq_test_svc	KWP Service $31 KOEO sequential actuator self-test handler (called by 0a26ce/0a2790/0a2866): single-channel or all (0xFF) test when engine stopped & KL15 on	high
+func	0ad5d4	diag_io_ctrl_10ms	10 ms task 0x30 (sys_task_30_10ms_esp_imm): executes KWP $30/$31 actuator test state machine, ramping/clamping override values across 0x92030 entries with safety timeouts	high
+func	0adaac	diag_io_ctrl_boot_init	Boot init: clears actuator control/test flags (0xFD32.12/13, 0xFD34.6..8) and resets all 0x92030 channel override words & active bits	high
+func	0adb04	diag_io_ctrl_kl15_init	KL15 init: resets all 0x92030 actuator channel target words to default/zero	high
+func	0adb58	fuel_cons_eng_stop	Engine stop hook: clears fuel consumption integrators 0xCAEA..CAF8 & byte counters 0xE120..E123	high
+func	0adb8a	fuel_cons_seg_integ	Segment task 0x0B (sys_task_0b_seg_d): integrates fuel pulse/mass (0xD0FA + optional 0xC98C) * 0xD386 / 0xF1BE6 into 32-bit accumulators 0xCAEA:EC & 0xCAF2:F4	high
+func	0adc24	fuel_cons_100ms_out	100 ms Q3 task (0x51): divides 32-bit fuel accumulators by 0xF1A2E:30 to update rolling fuel-used counters 0xE120..E123 (trip computer / CAN)	high
+func	0addac	obd_fault_dc_reset_all	Driving-cycle end reset (called by 0b036a): clears test-done/latched/healed bits (5,9,10) & test_cnt (+2) across all 127 fault status records 0x92316[0..126]	high
+func	0addec	obd_fault_boot_init	Boot init (called by 0b031c): clears runtime bits (4,9,10) & resets flag-0x100 faults across all 127 records, backs off MAF/O2 fail counters via lib_sub_sat_u8	high
+func	0ae02e	obd_fault_kl15_init	Boot & KL15 init (called by 0b0332): clears transient fault flags & backs off selected debounce counters across 0x92316[0..126]	high
+func	0ae28c	obd_fault_report_deb	Master debounced OBD fault reporter (61+ callers; S75 counterpart 0b6b68): updates 4 B RAM status via 0x92316[id], up/down fail/test counters, calls 0b1236 & 0b050c, returns active bit in PSW.C	high
+func	0ae4fc	obd_fault_report_imm	Immediate (non-debounced) OBD fault reporter (22+ callers; S75 counterpart 0b6f98): updates status word via 0x92316[id], sets active/tested bits directly, calls 0b050c, returns active bit in PSW.C	high
+func	0ae63c	obd_fault_status_clr	Clears single fault ID's RAM status bits (0..5,8..10) & test/fail counters (+2/+3) in 0x92316[id] without touching stored slot	high
+func	0ae684	obd_slot_filter_match	Evaluates whether stored DTC slot (0xC3EA+slot*10) matches KWP/OBD query filter mask (active/pending/stored/MIL/emission bits, plus misfire cyl masks 0xC64A..54) -> PSW.C	high
+func	0aeba0	obd_dtc_buf_append	Appends 16-bit DTC code (plus optional status/env byte) to diagnostic response buffer 0xCAFA/0xE124 with length limit 0xE140/0xE141 (called by 0aec1e)	high
+func	0aec1e	obd_slot_emit_dtcs	Decodes stored DTC slot into P/C/B/U code(s) via cal record 0x92316[id].cal_ptr (or misfire table 0xF0D0E..25) and appends via 0aeba0 or checks match	high
+func	0af016	obd_fault_info_query	34-case switch querying live/cal fault attributes for fault ID via 0x92316, 0xF0CBE & 0xF0CCE..D1 (jump table 0x922A6) [unused]	high
+func	0af232	obd_ff_copy_sections	Copies requested freeze-frame sections (18 B OBD Mode $02, 9 B snapshot, 4 B fault env) from 32 B buffer 0xC656[ff_idx] into diagnostic output buffer (called by 0af610)	high
+func	0af33c	obd_dtc_read_filtered	Iterates stored slots 0..0xC3D0-1, filters via 0ae684 and emits matching DTCs via 0aec1e into caller buffer (used by Mode $03/$07 0bd9aa/0bda36)	high
+func	0af596	obd_dtc_count_filtered	Counts matching stored DTCs into 0xF3EA using 0ae684 & 0aec1e into scratch buffer 0xE124 (used by Mode $01 PID $01 & Mode $03/$07)	high
+func	0af610	obd_ff_read_svc	Mode $02 / KWP freeze-frame reader (called by 0bd734 & 0a12a2): locates slot matching DTC or highest-priority OBD slot, decodes DTC & copies freeze frame via 0af232	high
+func	0af982	obd_dtc_clear_svc	Mode $04 / KWP clear DTCs (called by 0bda08): if mask==1 calls 0b03dc(0xFFFF) full clear, else clears matching slots + obd_dtc_trip_arm_all + obd_counters_reset_all	high
+func	0afa4c	obd_dtc_freeze_or_clr	Diag control (called by 0a1fea): param==1 sets freeze/inhibit bit 0xFD34.14; else clears bit & deletes all slots with slot_status bit 6 via 0b03dc	high
+func	0afa92	obd_readiness_compute	Scans all 127 fault paths (0x92316), checks OBD bit 0xF0CBE & 0x10 and readiness group 1..11 & trip bit 6 -> packs PID $01 readiness bytes 0xC3E3/E4 & 0xF688/8A	high
+func	0afc38	obd_dc_start_enter	Called on engine start-to-run (0b038c): latches driving-cycle active bit 0xFD36.0 and calls 0b0346 & 0b1332	high
+func	0afc48	obd_dc_end_eval	Called on boot/KL15/powerdown (0b0392): when stopped (0xFD30.8) & DC active (0xFD36.0), closes driving cycle via 0b134c & 0b036a and clears 0xFD36.0..2	high
+func	0afc60	obd_dc_powerdown_wrap	Powerdown hook wrapper calling 0b0392 (obd_dc_end_hook)	high
+func	0afc66	obd_warmup_cyc_eval_1s	1 s OBD task (0b039e): checks EOBD warm-up cycle (ECT 0xE30E > 0xF1F74=70.5 C & rise > 0xF1F73=+22.5 C from start ECT 0xE310) -> sets 0xFD36.1/2 & calls obd_warmup_cnt_inc	high
+func	0afca0	obd_slot_latch_sym	Latches active symptom nibble (or misfire cylinder masks 0xC886..8A -> 0xC64A..4E) & computes primary DTC code into slot +0x00 (called by 0b0634)	high
+func	0afdc4	obd_slot_update_pend_sym	Updates pending symptom bits (+4 bits 1..4, or misfire pending masks 0xC650..54) in stored DTC slot (called by 0b0634)	high
+func	0afe3a	obd_slot_clr_sym_masks	Clears stored slot DTC word (+0), symptom masks (or misfire masks 0xC64A..54) before slot deletion (called by 0b03dc/0b05a4)	high
+func	0afeb2	obd_slot_archive_hist	Archives deleted slot's DTC code (+0) into history word 0xC7B6 & snapshot via 0b11d8 before slot removal (called by 0b03dc/0b05a4)	high
+func	0aff10	obd_hist_clr_cal_chk	1 s OBD task (0b039e): edge-triggered on cal flag 0xF223A!=0 to clear deleted-DTC history via 0aff30	high
+func	0aff30	obd_hist_clr_all	Clears deleted-DTC history index 0xC3D2, status 0xC3D1 & code 0xC7B6 (called by 0aff10/0b0304)	high
+func	0aff60	ign_can_fault_flag_upd	Called by ign_can_fault_diag_100ms: ORs fault flags 0xFDF4.8/10/12 -> 0xFD38.11	high
+func	0aff7e	ign_can_fault_kl15_clr	KL15 init: clears 0xFD38.11	high
+func	0aff82	fuel_baro_aux_100ms	100 ms fuel coord hook: computes 0xCB08 = ((0xF1A5C>>1) + (v_air_p_ambient>>1)) >> 4	high
+func	0aff98	ign_trans_retard_stub	Empty RETS stub called inside ign_task_spark_eff (0b30dc) where Simtec 75 has transient load-step retard	high
+func	0aff9a	ign_start_adv	Segment 0x0A & 10 ms 0x13 (S75 twin 0aa2d6): when stopped/cranking (0xFD30.8/9), looks up cranking advance 0xE166 from 92d3c (normal) or 92d30 (ECT fault 0xFDF4.3) vs RPM x ECT	high
+func	0affd2	inj_stage_diag_inh_upd	Called by inj_stage_diag: ORs monitor/fault flags 0xFD58.12, 0xFDF6.14/15, 0xFD5C.12 -> 0xFD3E.15	high
+func	0affec	fuel_boot_init_d00c	Boot init: initializes 0xD00C = 0x0400 (1.0 unity factor)	high
+func	0afff6	fuel_10ms_stub	Empty RETS stub called by fuel_task_10ms_coord	high
+func	0b0000	obd_dc_end_heal_slots	Driving-cycle end (called by 0b036a): decrements 40-warmup-cycle aging counter (+7) & MIL healing counter (+8) via 0xF0CD0, deletes aged-out slots via 0b05a4	high
+func	0b01e0	obd_slot_mil_inc_eval	Advances slot MIL maturation counter (+8) by 0xF0CCE step up to 0xF0CCF threshold -> sets confirmed/MIL bits 0x280 (checks simcond 0b1c68 if 0xF225A!=0)	high
+func	0b0304	obd_nvm_full_reset	NVM adapt clear hook: resets slot count=10, runs full clear 0b03dc(0xFFFF), simcond threshold init 0b17ba & history clear 0aff30	high
+func	0b031c	obd_boot_init_group	Boot init wrapper: calls obd_simcond_reset_all, 0addec, 0b0bfc, 0b1586, 0b158a	high
+func	0b0332	obd_kl15_init_group	Boot & KL15 init wrapper: calls 0ae02e, 0b0bfe & 0b0c10 (MIL evaluation)	high
+func	0b0340	obd_kl15_off_hook	KL15 off hook wrapper calling 0b0c02 -> 0b0c10	high
+func	0b0346	obd_dc_start_slots	Called by 0afc38 on driving-cycle start: updates all active slots via 0b01e0, clears trip bits (0b16f6), resets simcond (0b182c) & stub 0b15ac	high
+func	0b036a	obd_dc_end_group	Called by 0afc48 on driving-cycle end: runs simcond end (0b188e), 0b0000 (heal/age), 0b0c10 (MIL), warmup clear (0b214c), 0addac, 0b0c08 & readiness hook (0b17b4)	high
+func	0b038c	obd_start_to_run_hook	Start-to-run hook wrapper calling 0afc38 (obd_dc_start_enter)	high
+func	0b0392	obd_dc_end_hook	Boot / KL15 / powerdown hook wrapper calling 0afc48 (obd_dc_end_eval)	high
+func	0b0398	obd_powerdown_hook	Powerdown hook wrapper calling 0afc60 -> 0b0392	high
+func	0b039e	obd_task_1s_group	1 s Q3 task (0x43): calls warmup eval (0afc66), MIL/distance timers (0b2226), stub 0b15aa, hist clear chk (0aff10) & cal-triggered full DTC clear (0xF2239)	high
+func	0b03d2	obd_task_100ms_group	100 ms ctrl task (0x27): calls MIL state machine (0b0c10) & incremental readiness scan (obd_readiness_step_wrap 0b220a)	high
+func	0b03dc	obd_dtc_clear_id_or_all	Clears all 10 DTC slots + all 127 fault statuses + freeze frames + simcond + counters when arg==0xFFFF, or clears single fault ID & its slot	high
+func	0b04e2	obd_slot_find_by_id	Searches active DTC slots 0..0xC3D0-1 (0xC3EA, stride 10) for matching fault_id at +2; returns slot index 0..9 or 0xFF if not found	high
+func	0b050c	obd_fault_slot_dispatch	Called by 0ae28c/0ae4fc/0b15ae/0b1604: allocates/evicts (0b0f8a/0b05a4) and updates (0b0634) DTC slot on event==2, advances MIL via 0b01e0, clears trip bit via 0b1662	high
+func	0b05a4	obd_slot_delete_compact	Archives & deletes stored DTC slot (0afeb2/0afe3a/0b087c/0b1c90), clears stored flag bit 7 in live status, compacts slot table 0xC3EA..C44D & decrements 0xC3D0	high
+func	0b0634	obd_slot_create_or_upd	Creates new slot or updates existing slot in 0xC3EA: increments occurrence count (+6), reloads aging=40 (0xF190F -> +7), updates symptoms (0afdc4/0afca0) & captures freeze frame (0b08d2)	high
+func	0b076e	obd_simcond_confirm_dtc	Called by obd_simcond_eval: promotes similar-conditions-matched fault slot toward MIL maturation (+8 vs 0xF0CCF) and checks misfire merge 0b12bc	high
+func	0b087c	obd_ff_buf_clear	Clears all 10 x 32 B freeze-frame buffers (0xC656..C795) if arg==0xFF, else clears the 32 B buffer assigned to slot +9 (0xC3F3)	high
+func	0b08d2	obd_ff_capture_slot	Allocates free 32 B freeze-frame buffer in 0xC656 (marked by byte 0 == 0xFF) & captures 18 B OBD PIDs (0x92820), 9 B snapshot (0x9280E) & 4 B fault env (0x9285A via cal_rec[+12..15]); returns ff_idx	high
+func	0b0b2e	obd_ff_precap_special	Pre-captures freeze frame into staging buffer 0xC796..C7B4 if fault_id matches 0x92844 (0 = unused in 7M51BBC) [unused]	high
+func	0b0bfc	obd_mil_boot_stub	Empty RETS stub called by obd_boot_init_group (0b031c)	high
+func	0b0bfe	obd_mil_kl15_clr	KL15 init (called by 0b0332): clears MIL blink/latch bit 0xFD36.11	high
+func	0b0c02	obd_mil_kl15_off_wrap	KL15 off wrapper calling 0b0c10 (obd_mil_sm_eval)	high
+func	0b0c08	obd_mil_dc_end_clr	Driving-cycle end (called by 0b036a): clears previous-cycle lamp latch flags 0xFD36.7..9	high
+func	0b0c10	obd_mil_sm_eval	Master MIL / wrench / limp lamp state machine (100 ms + KL15/DC hooks): scans stored slots via 0xF0CBE (steady/blink MIL, wrench 0xC3D4, limp 0xC3D5), drives bulb check & MIL counters	high
+func	0b0f8a	obd_slot_pick_evict	Picks lowest-priority DTC slot (0..9) to evict when all 10 slots are full using priority 0xF0CD1, healed/pending status & MIL protection; returns slot or 0xFF	high
+func	0b1166	obd_fault_is_mil_active	Checks if fault ID has stored bit 7 and slot confirmed/MIL bit 7 set -> returns result in PSW.C [unused]	high
+func	0b11b0	obd_ff_prep_runtime	Prepares runtime/odometer snapshot word 0xCB06 = (0xC2B8:BA / 48) and flag 0xE142 = 0xFD1E.4, calls 09f286 before freeze-frame copy (called by 0b08d2/0b0b2e)	high
+func	0b11d8	obd_slot_snapshot_del	Saves deleted slot's fault_id (0xE45C), occurrence count (0xE143) & timestamp bytes (0xE144/45 from 0xC2B8:BA) (called by 0afeb2)	high
+func	0b1228	obd_clr_extra_hooks	Called by 0b03dc on full DTC clear: calls 0ceb1c, sys_qovf_cnt_clr (0ac608) & clears OBD fuel system status 0xE248=0	high
+func	0b1236	obd_first_fail_log	When cal 0xF225F!=0 and fault fail_cnt==0, logs up to 10 fault IDs & hit counts into 0xC7B8[10] / 0xC3D8[10] (count 0xC3E2; called by 0ae28c)	high
+func	0b12bc	obd_misf_slot_merge	When catalyst-damaging misfire 0x79 matures, deletes lower-severity pending misfire slots 0x7A/0x7B if slot bit 10 set -> PSW.C (called by 0b076e)	high
+func	0b1332	obd_dc_start_monitors	Called by 0afc38 on driving-cycle start: resets fuel/O2/misfire monitors (0ce8ac, 0cf216, 0cf1d0, 0ce2c2, 09bf82, 0c9cf4)	high
+func	0b134c	obd_dc_end_mon_stub	Empty RETS stub called by 0afc48 on driving-cycle end	high
+func	0b134e	obd_fuel_sys_kl15_clr	KL15 init: clears OBD Mode $01 PID $03 fuel system status 0xE248=0	high
+func	0b1354	obd_first_fail_clr_1s	1 s Q3 task (0x43): edge-triggered on cal 0xF2238!=0 to clear first-fail log arrays 0xC7B8[10], 0xC3D8[10] & count 0xC3E2	high
+func	0b1394	obd_pid03_04_calc_100ms	100 ms ctrl task (0x27): computes Mode $01 PID $04 Calculated Load Value 0xC3D6 (92846 * 92852 >> 7) and PID $03 Fuel System Status 0xE248 (1=OL, 2=CL, 4=OL-drv, 8=OL-flt)	high
+func	0b140a	obd_simcond_misf_eval	Called by misfire task 0cbca2: when 0xF225A!=0, updates similar-conditions envelopes & evaluates misfire DTCs 0x79/0x7A/0x7B via 0b18d4/0b1992/0b1c22	high
+func	0b1518	obd_simcond_fuel_eval	Called by fuel trim diag 0ce3d8: when 0xF225A!=0, updates similar-conditions envelope & evaluates fuel-trim DTC 0x72 via 0b18d4/0b1992/0b1c22	high
+func	0b1586	obd_diag_inh_boot_clr	Boot init (0b031c): clears OBD fault-recording inhibit flag 0xFD38.2	high
+func	0b158a	obd_warmup_inh_boot_clr	Boot init (0b031c): clears warm-up cycle inhibit flag 0xFD38.3	high
+func	0b159a	obd_hook_stub_0b159a	Empty RETS hook called by 0ae28c/0ae4fc on stored-fault re-entry	high
+func	0b159c	obd_hook_stub_0b159c	Empty RETS hook called by 0b036a on driving-cycle end	high
+func	0b159e	obd_hook_stub_0b159e	Empty RETS hook called by 0b0c10 on MIL activation	high
+func	0b15a0	obd_hook_stub_0b15a0	Empty RETS hook called by obd_warmup_cnt_inc (0b21f4)	high
+func	0b15a2	obd_hook_stub_0b15a2	Empty RETS hook called by obd_timers_dist_1s (0b2226)	high
+func	0b15a4	obd_rdy_hook_0b15a4	Returns 0xFFFF (all-permitted mask) to obd_readiness_step_wrap (0b220a)	high
+func	0b15aa	obd_hook_stub_0b15aa	Empty RETS hook called by 0b039e (1 s OBD task)	high
+func	0b15ac	obd_hook_stub_0b15ac	Empty RETS hook called by 0b0346 on driving-cycle start	high
+func	0b15ae	obd_fault_pass_reset	Clears active/symptom/tested/healed bits (& 0xFCE0) for fault ID and calls 0b050c(id,0) (called by fuel/O2 monitors 0ce32e/0ce36e/0ce394)	high
+func	0b1604	obd_fault_pass_reset_cnt	Same as 0b15ae plus clears fail_cnt (+3)=0 before calling 0b050c(id,0) [unused]	high
+map	91eda	m_io_odrv_diag_tbl	11 x 6 B output-driver diagnostic callback dispatch table {group, div, fn_off, fn_seg} (0ab73c)	high
+map	91f22	m_cool_thst_ff_a	8x8 u8 map-controlled thermostat feedforward table A desc (data 0xFD652; 0ab932)	high
+map	91f2e	m_cool_thst_ff_b	8x8 u16 map-controlled thermostat PWM feedforward table B desc (data 0xF7424; 0ab932)	high
+map	91f3a	m_cool_thst_dect	8x8 u16 map-controlled thermostat ECT-derivative PWM correction desc (data 0xF74B4; 0ab932)	high
+map	91f46	m_cool_thst_err_p	8 u16 map-controlled thermostat proportional PWM table desc (data 0xF74A4; 0ab932)	high
+map	91f4e	m_cool_thst_lim_a	6 u8 map-controlled thermostat limit map A desc (data 0xF5D92; 0ab932)	high
+map	91f56	m_cool_thst_lim_b	6 u8 map-controlled thermostat limit map B desc (data 0xF5D98; 0ab932)	high
+map	91f6a	m_cool_thst_tgt_ect	6x8 u8 map-controlled thermostat target ECT map desc (data 0xF5E28; 0ac1be)	high
+map	91f76	m_cool_thst_iat_corr	6 u8 map-controlled thermostat IAT correction desc (data 0xF5E5E; 0ac1be)	high
+map	91f7e	m_cool_thst_amb_corr	6 u8 map-controlled thermostat ambient correction desc (data 0xF5E64; 0ac1be)	high
+map	91f86	m_cool_thst_vss_corr	6 u8 map-controlled thermostat VSS correction desc (data 0xFD698; 0ac1be)	high
+map	91f8e	m_cool_thst_rpm_corr	6 u8 map-controlled thermostat RPM correction desc (data 0xF5E58; 0ac1be)	high
+map	91f96	m_cool_thst_baro_corr	6 u8 map-controlled thermostat baro correction desc (data 0xFD692; 0ac1be)	high
+map	91f9e	m_air_ve_baro_ofs	6 u16 barometric VE offset correction vs ambient pressure (0xD0D8) desc (data 0xF75C2, 32768=1.0 at 1013 hPa; 0ac614)	high
+map	91fa6	m_air_ve_baro_slope	6 u16 barometric VE slope correction vs ambient pressure (0xD0D8) desc (data 0xF78EE, flat 32768; 0ac614)	high
+map	91fae	m_air_dens_filt_fac	8 u8 charge-density low-pass filter factor vs RPM desc (data 0xF7116; 0ac6c6)	high
+map	91fb6	m_air_dens_temp_fac	8x8 u16 ideal-gas charge-temperature density factor (RPM x port temp) desc (data 0xF7542, 32768 at ~40 C; 0ac6c6)	high
+map	91fcc	m_eng_crk_to_run_rpm	9 u8 crank-to-run exit RPM threshold (x32 RPM) vs ECT desc (data 0xFBC50: 896..544 RPM; 0acd88)	high
+map	91fd4	m_eng_overrun_rpm_norm	6x8 u8 normal overrun fuel-cut RPM threshold (x32 RPM) vs ECT x gear desc (data 0xF5BB4: 1536..3712 RPM; 0ad2f8)	high
+map	91fe0	m_eng_overrun_rpm_ac	6x8 u8 A/C-on overrun fuel-cut RPM threshold (x32 RPM) vs ECT x gear desc (data 0xF5B4C; 0ad2f8)	high
+map	91fec	m_eng_cold_overrun_dly	8 u8 cold post-start overrun delay vs gear desc (data 0xF5B7C: all 10; 0acd88)	high
+map	91ff4	m_eng_overrun_rpm_cat	6x8 u8 cat-heating overrun fuel-cut RPM threshold (x32 RPM) vs ECT x gear desc (data 0xF5B84; 0ad2f8)	high
+map	92000	m_eng_fc_delay	8x8 u8 overrun fuel-cut entry delay vs RPM x gear desc (data 0xFD490; 40 B longer in Morgan 8U1LAB vs Focus; 0acd88)	high
+map	9200c	m_eng_wot_ped_th	6 u8 WOT pedal threshold vs RPM desc (data 0xF5C36: flat 225 = 88.2%; 0ad1aa)	high
+map	92014	m_eng_wot_load_th	6 u16 WOT load threshold vs RPM desc (data 0xF58E4: flat 31130; 0ad1aa)	high
+map	9201c	m_eng_gear_load_th	8x8 u16 gear x RPM load threshold desc (data 0xF1396: 14154 at >=3936 RPM in g1..3; 0ad1aa)	high
+map	92030	m_diag_io_ctrl_tbl	KWP $30/$31 actuator control channel descriptor table (24 B/entry, count in 0xF3E9; 0ad386/0ad4be/0ad5d4)	high
+map	92316	m_obd_fault_path_tbl	127 x 10 B ROM fault path table {cb_off, cb_seg, cal_ptr, ram_ptr, flags} for fault IDs 0x00..0x7E (0ae28c..0b1604)	high
+map	9280e	m_obd_ff_snap_ptrs	9 x u16 RAM pointer table for 9 B extended freeze-frame snapshot (0b08d2/0b0b2e)	high
+map	92820	m_obd_ff_mode02_ptrs	18 x u16 RAM pointer table for OBD-II Mode $02 freeze frame (PIDs $03,$04,$05,$06,$07,$0B,$0C,$0D; 0b08d2/0b0b2e)	high
+map	92846	m_obd_clv_load	8x8 u8 Mode $01 PID $04 Calculated Load Value map vs RPM x air load desc (data 0xFAAA0; 0b1394)	high
+map	92852	m_obd_clv_baro	6 u8 Mode $01 PID $04 barometric correction vs ambient pressure desc (data 0xFAAE0: flat 128 = 1.0; 0b1394)	high
+map	9285a	m_obd_ff_env_ptrs	88 x 6 B environmental variable descriptor table indexed by cal_rec[+12..15] for 4 B fault-specific freeze frame (0b08d2/0b0b2e)	high
+map	92d30	m_ign_start_adv_flt	3x8 u8 cranking ignition advance (ECT-fault substitute) vs RPM x ECT desc (data 0xF9E30; 0aff9a)	high
+map	92d3c	m_ign_start_adv	3x8 u8 cranking ignition advance vs RPM x ECT desc (data 0xF9E48: 11.6 deg cold to -0.4 deg hot; 0aff9a)	high
+cal	f0150	m_obd_fault_rec_tbl	127 x 18 B (2,286 B, 0xF0150..0xF0A3D) calibration fault-record table: {6x u16 DTCs, 4x u8 env_idx, u8 mil_class, u8 rsv}; indexed via 0x92316[id].cal_ptr	high
+cal	f0cbe	m_obd_fault_class_tbl	16 B fault class bitmask table indexed by cal_rec[+0x10]&0xF (0=off, 1=wrench, 2=limp, 3=0x14 OBD+MIL, 4=0x1C OBD+blink MIL, 5=0x15 OBD+MIL+wrench)	high
+cal	f0cce	m_obd_mil_prio_tbl	16 x 4 B MIL maturation/healing/priority table {inc_step, mil_thresh, heal_dec, priority} indexed by cal_rec[+0x10]>>4 (0xF0CCE..0xF0D0D)	high
+cal	f0d0e	m_obd_misf_dtc_tbl	12 x u16 misfire DTC table in firing order 1-3-4-2: P0301, P0303, P0304, P0302, P0300, P0300 (x2; 0aec1e/0af610/0afca0)	high
+cal	f1396	m_eng_gear_load_th_data	8x8 u16 gear x RPM load threshold data (0ad1aa)	high
+cal	f18b4	c_obd_mil_cfg_a	u8 MIL flash/misfire config bitmask = 0x02 (0b0c10)	high
+cal	f18b5	c_obd_mil_cfg_b	u8 MIL/wrench lamp config bitmask = 0x02 (0b0c10)	high
+cal	f190f	c_obd_aging_cycles	u8 warm-up cycles without fault before stored DTC self-deletes = 40 (matches S75 0x702CC=40; 0b0634)	high
+cal	f1956	c_fpump_fb_off_deb	u8 fuel-pump feedback off debounce = 250 x 100 ms (0ac70e/0ac98a)	high
+cal	f1957	c_obd_mil_blink_t	u8 MIL blink-to-steady timer threshold = 0 (0b0c10)	high
+cal	f1960	c_fpump_fb_on_deb	u8 fuel-pump feedback on debounce = 50 x 100 ms (0ac70e/0ac98a)	high
+cal	f1961	c_fpump_prime_time	u8 KL15 fuel-pump prime duration = 100 x 10 ms = 1.00 s (0ac876)	high
+cal	f1a2e	c_fuel_cons_unit_div	u32 fuel consumption accumulator unit divisor (0xF1A2E:30; 0adc24)	high
+cal	f1be6	c_fuel_cons_seg_div	u8 per-segment fuel consumption prescaler = 126 (0adb8a)	high
+cal	f1cdc	c_eng_stall_rpm_th	u8 stall re-entry RPM threshold = 11 x 32 = 352 RPM (0acd88)	high
+cal	f1d3d	c_obd_rdy_supp_b	u8 Mode $01 PID $01 byte B supported readiness bitmask = 0x07 (misfire+fuel+comp; 0afa92)	high
+cal	f1d3e	c_obd_rdy_supp_c	u8 Mode $01 PID $01 byte C supported readiness bitmask = 0x61 (cat+O2+O2htr; 0afa92)	high
+cal	f1d74	c_eng_wot_ped_hyst	u8 WOT pedal threshold hysteresis = 3 (0ad1aa)	high
+cal	f1f0d	c_eng_stat_ac_time	u8 stationary time threshold for A/C idle cutout flag = 20 s (0acc92)	high
+cal	f1f73	c_obd_warmup_dect_th	u8 EOBD warm-up cycle min ECT rise = 94 (raw-64 = 30 -> +22.5 C; 0afc66)	high
+cal	f1f74	c_obd_warmup_ect_th	u8 EOBD warm-up cycle min ECT = 158 (70.5 C; 0afc66)	high
+cal	f2157	c_eng_stat_vss_th	u8 stationary vehicle speed threshold = 83 (0acc92)	high
+cal	f224f	c_air_dens_filt_en	u8 charge-density low-pass filter enable = 0 (direct lookup; 0ac6c6)	high
+cal	f225a	c_obd_simcond_en	u8 EPA/CARB similar-conditions tracking enable = 0 in Euro4 Focus/Morgan/Caterham (0b0000/0b01e0/0b140a/0b1518)	high
+cal	f225f	c_obd_first_fail_log_en	u8 engineering first-fail DTC hit log enable = 0 (0ae28c)	high
+cal	f2272	c_fuel_cons_add_en	u8 include auxiliary fuel term 0xC98C in consumption integrator = 1 (0adb8a)	high
+cal	f4f32	m_air_ve_cam_b_axis	8 u8 cam-position axis [69..205] for 20x8 Dual-VVT VE delta maps 0xF75CE/0xF78FA (0ac636)	high
+cal	f5772	m_air_ve_overlap_axis	12 u16 cam-overlap (+310) axis [255..523] for 20x12 Dual-VVT VE base maps 0xF770E/0xF7A3A (0ac636)	high
+cal	f58e4	m_eng_wot_load_th_data	6 u16 WOT load threshold data (31130; 0ad1aa)	high
+cal	f5b4c	m_eng_overrun_rpm_ac_data	6x8 u8 A/C-on overrun fuel-cut RPM threshold data (0ad2f8)	high
+cal	f5b84	m_eng_overrun_rpm_cat_data	6x8 u8 cat-heating overrun fuel-cut RPM threshold data (0ad2f8)	high
+cal	f5bb4	m_eng_overrun_rpm_norm_data	6x8 u8 normal overrun fuel-cut RPM threshold data (0ad2f8)	high
+cal	f5c36	m_eng_wot_ped_th_data	6 u8 WOT pedal threshold data (225; 0ad1aa)	high
+cal	f7116	m_air_dens_filt_fac_data	8 u8 charge-density filter factor data (0ac6c6)	high
+cal	f7542	m_air_dens_temp_fac_data	8x8 u16 ideal-gas charge-temperature density factor data (0ac6c6)	high
+cal	f75c2	m_air_ve_baro_ofs_data	6 u16 barometric VE offset correction data (0ac614)	high
+cal	f75ce	m_air_ve_ofs_cam_b	20x8 u16 Dual-VVT VE offset delta vs RPM x cam-pos (0xF75CE..0xF770D, 320 B, identical Focus/Morgan/Caterham; 0ac636)	high
+cal	f770e	m_air_ve_ofs_overlap	20x12 u16 Dual-VVT VE offset base vs RPM x cam-overlap (0xF770E..0xF78ED, 480 B, identical Focus/Morgan/Caterham; 0ac636)	high
+cal	f78ee	m_air_ve_baro_slope_data	6 u16 barometric VE slope correction data (0ac614)	high
+cal	f78fa	m_air_ve_slope_cam_b	20x8 u16 Dual-VVT VE slope delta vs RPM x cam-pos (0xF78FA..0xF7A39, 320 B, identical Focus/Morgan/Caterham; 0ac636)	high
+cal	f7a3a	m_air_ve_slope_overlap	20x12 u16 Dual-VVT VE slope base vs RPM x cam-overlap (0xF7A3A..0xF7C19, 480 B, identical Focus/Morgan/Caterham; 0ac636)	high
+cal	f9e30	m_ign_start_adv_flt_data	3x8 u8 cranking ignition advance ECT-fault data (0aff9a)	high
+cal	f9e48	m_ign_start_adv_data	3x8 u8 cranking ignition advance data (0aff9a)	high
+cal	faaa0	m_obd_clv_load_data	8x8 u8 Mode $01 PID $04 Calculated Load Value data (0b1394)	high
+cal	faae0	m_obd_clv_baro_data	6 u8 Mode $01 PID $04 baro correction data (0b1394)	high
+cal	fbc50	m_eng_crk_to_run_rpm_data	9 u8 crank-to-run exit RPM threshold data (0acd88)	high
+cal	fd490	m_eng_fc_delay_data	8x8 u8 overrun fuel-cut entry delay data (40/64 B longer in Morgan 8U1LAB vs Focus; 0acd88)	high
+ram	0c3d0	v_obd_dtc_slot_cnt	u8 number of active stored DTC slots (0..10) in 0xC3EA..0xC44D	high
+ram	0c3d2	v_obd_hist_idx	u8 deleted-DTC history ring index (0afeb2/0aff30)	high
+ram	0c3d3	v_obd_mil_req	u8 MIL lamp request state (0=off, 1=steady, 2=blinking; 0b0c10)	high
+ram	0c3d4	v_obd_wrench_req	u8 service/wrench/EPC warning lamp request (0b0c10)	high
+ram	0c3d5	v_obd_limp_lamp_req	u8 secondary limp warning lamp request (0b0c10)	high
+ram	0c3d6	v_obd_calc_load	u8 Mode $01 PID $04 Calculated Engine Load Value (0b1394/0b140a)	high
+ram	0c3d7	v_obd_calc_load_prev	u8 snapshot copy of Calculated Engine Load for similar-conditions (0b140a/0b1518)	high
+ram	0c3ea	v_obd_dtc_slots	10 x 10 B stored DTC slot table (0xC3EA..0xC44D: {u16 dtc, u16 id, u16 status, u8 occ, u8 age, u8 mil_cnt, u8 ff_idx})	high
+ram	0c44e	v_obd_fault_stat_arr	127 x 4 B live fault status array (0xC44E..0xC649: {u16 status, u8 test_cnt, u8 fail_cnt}; pointed to by 0x92316)	high
+ram	0c64a	v_obd_misf_cyl_conf	3 x u16 confirmed misfire cylinder bitmasks for fault IDs 0x79/0x7A/0x7B (0xC64A..0xC64F)	high
+ram	0c650	v_obd_misf_cyl_pend	3 x u16 pending misfire cylinder bitmasks for fault IDs 0x79/0x7A/0x7B (0xC650..0xC655)	high
+ram	0c656	v_obd_ff_bufs	10 x 32 B freeze-frame buffer pool (0xC656..0xC795; byte 0 == 0xFF marks occupied)	high
+ram	0c7b8	v_obd_first_fail_ids	10 x u16 first-fail engineering log fault IDs (0b1236/0b1354)	high
+ram	0ca50	v_cool_thst_pwm_out	u16 map-controlled thermostat heater PWM output duty (0ab932/0ac066/0ac194)	high
+ram	0ca52	v_cool_thst_pwm_cmd	u16 map-controlled thermostat PWM command (0ab932)	high
+ram	0ca5a	v_cool_thst_dect	s16 scaled filtered ECT derivative for thermostat controller (0ab932)	high
+ram	0ca5c	v_cool_thst_ect_filt	u16 filtered ECT (v_ect << 8) for thermostat controller (0ab916/0ab932)	high
+ram	0ca64	v_sys_selftest_stat	u16 boot/runtime ROM/RAM self-test status word reported to DTC 0x19 (0ac402/0ac528)	high
+ram	0ca66	v_air_ve_baro_ofs	u16 barometric VE offset correction factor (32768=1.0; 0ac614 -> 0c88b4)	high
+ram	0ca68	v_air_ve_baro_slope	u16 barometric VE slope correction factor (32768=1.0; 0ac614 -> 0c88b4)	high
+ram	0ca6a	v_air_ve_ofs_raw	u16 Dual-VVT raw VE offset sum from 0xF770E + 0xF75CE (0ac636 -> 0c88b4)	high
+ram	0ca6c	v_air_ve_slope_raw	u16 Dual-VVT raw VE slope sum from 0xF7A3A + 0xF78FA (0ac636 -> 0c88b4)	high
+ram	0ca6e	v_air_dens_temp_fac	u16 filtered ideal-gas charge-temperature density factor (0ac6c6 -> 0c88b4)	high
+ram	0ca70	v_air_dens_temp_raw	u16 raw ideal-gas charge-temperature density lookup result (0ac6c6)	high
+ram	0caea	v_fuel_cons_acc_a	u32 primary fuel-consumption integrator (0xCAEA:EC; 0adb8a/0adc24)	high
+ram	0caf2	v_fuel_cons_acc_b	u32 secondary fuel-consumption integrator (0xCAF2:F4; 0adb8a/0adc24)	high
+ram	0e0f8	v_io_odrv_diag_idx	u8 current index (0..10) in output-driver diag table 0x91EDA (0ab73c)	high
+ram	0e106	v_cool_thst_state	u8 map-controlled thermostat state machine state 0..5 (0ab932)	high
+ram	0e111	v_sys_selftest_boot	u8 boot reset/RAM test fault detail mask (0ac402)	high
+ram	0e112	v_sys_selftest_chk	u8 runtime ROM/RAM/cal checksum fault detail mask (0ac528)	high
+ram	0e113	v_io_fpump_state	u8 fuel-pump relay state machine state (0=init, 1=prime, 2=off, 3=run; 0ac876)	high
+ram	0e117	v_eng_stat_sec_cnt	u8 stationary seconds counter at VSS < 0xF2157 (0acc92)	high
+ram	0e118	v_eng_state	u8 master engine run-mode state (0=stop, 1=crank, 2=idle, 3=part-load, 4=overrun, 5=WOT; 0acd88)	high
+ram	0e120	v_fuel_cons_roll_a	u8 rolling fuel-consumption counter A for CAN/trip computer (0adc24)	high
+ram	0e122	v_fuel_cons_step_a	u8 100 ms fuel-consumption pulse step A (0adc24)	high
+ram	0e166	v_ign_adv_start	u8 cranking ignition advance from 92d3c/92d30 (0aff9a)	high
+ram	0e248	v_obd_fuel_sys_stat	u8 Mode $01 PID $03 Fuel System Status (1=OL, 2=CL, 4=OL-drive, 8=OL-fault; 0b1394)	high
+ram	0f3ea	v_obd_dtc_cnt_last	u8 last filtered DTC count computed by 0af596 (used by Mode $01 PID $01)	high
+ram	0f680	v_obd_cur_status	u16 working copy of current fault status word during 0ae28c/0ae4fc	high
+ram	0fd2e	v_thst_fpump_flags	u16 bit-addressable flags: bits 0..7 thermostat, bit 8 selftest DTC, bits 9..15 fuel-pump relay SM	high
+ram	0fd30	v_eng_state_flags	u16 bit-addressable flags: bits 0..4 fpump diag, 5=moving_ok, 7=running, 8=stop, 9=crank, 10=idle, 11=partload, 12=overrun, 13=WOT, 15=started	high
+ram	0fd32	v_eng_wot_io_flags	u16 bit-addressable flags: bits 3..11 overrun/WOT state, bits 12..15 KWP $30/$31 actuator test state	high
+ram	0fd36	v_obd_dc_mil_flags	u16 bit-addressable flags: 0=DC_act, 1=ECT_warm, 2=warmup_done, 7..9=prev_lamps, 10=bulb_chk, 11=MIL_latch	high

@@ -1,6 +1,9 @@
-// FUN_0ceb1c @ 0ceb1c  (94 bytes)
+// lam_o2_down_resp_clear_cb @ 0ceb1c  (94 bytes)
 
-void FUN_0ceb1c(void)
+/* Called by 0b1228 (OBD clear): zeros NVM scores 0xC356/58 and downstream O2 response SM RAM
+   0xCFD0..E6 */
+
+void lam_o2_down_resp_clear_cb(void)
 
 {
   ushort uVar1;
@@ -24,10 +27,10 @@ void FUN_0ceb1c(void)
   DAT_00cfe6 = 1;
   uVar1 = DAT_00cfce;
   DAT_00cfce = uVar1 & 0xffbf;
-  uVar1 = DAT_00fd5e;
-  DAT_00fd5e = uVar1 & 0xffef;
-  uVar1 = DAT_00fd5e;
-  DAT_00fd5e = uVar1 & 0xffdf;
+  uVar1 = v_obd_lam_psp_flags;
+  v_obd_lam_psp_flags = uVar1 & 0xffef;
+  uVar1 = v_obd_lam_psp_flags;
+  v_obd_lam_psp_flags = uVar1 & 0xffdf;
   uVar1 = DAT_00cfce;
   DAT_00cfce = uVar1 & 0xfeff;
   return;

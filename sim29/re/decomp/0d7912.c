@@ -1,8 +1,9 @@
-// FUN_0d7912 @ 0d7912  (102 bytes)
+// tq_esp_gearbox_boot_init @ 0d7912  (102 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Boot init (0dd90c): initializes ESP gearbox loss/ratio state, trans oil temp 0xF70C = start ECT,
+   nominal ratio 0xD33A = 0xFFFF, torque ceilings 0xD33C/0xD33E = 0x7FFF */
 
-void FUN_0d7912(void)
+void tq_esp_gearbox_boot_init(void)
 
 {
   undefined2 uVar1;
@@ -10,30 +11,30 @@ void FUN_0d7912(void)
   ushort uVar3;
   
   DAT_00e347 = 1;
-  uVar1 = DAT_00c8d6;
+  uVar1 = v_tq_flywheel;
   DAT_00d354 = uVar1;
   DAT_00d350 = 0;
   DAT_00d352 = uVar1;
-  bVar2 = DAT_00e310;
-  DAT_00f70c = (ushort)bVar2 << 8;
-  DAT_00f40f = DAT_00e310;
-  uVar3 = DAT_00fd80;
-  DAT_00fd80 = uVar3 & 0xff7f;
-  uVar3 = DAT_00fd80;
-  DAT_00fd80 = uVar3 & 0xfeff;
-  uVar3 = DAT_00fd80;
-  DAT_00fd80 = uVar3 & 0xffbf;
+  bVar2 = v_ect_at_start;
+  v_gbox_oil_temp = (ushort)bVar2 << 8;
+  DAT_00f40f = v_ect_at_start;
+  uVar3 = v_tq_flags_a;
+  v_tq_flags_a = uVar3 & 0xff7f;
+  uVar3 = v_tq_flags_a;
+  v_tq_flags_a = uVar3 & 0xfeff;
+  uVar3 = v_tq_flags_a;
+  v_tq_flags_a = uVar3 & 0xffbf;
   DAT_00d33c = 0x7fff;
-  DAT_00d33e = 0x7fff;
-  DAT_00d33a = 0xffff;
-  DAT_00e341 = 0;
-  uVar3 = DAT_00fd80;
-  DAT_00fd80 = uVar3 & 0xffdf;
-  DAT_00d344 = _DAT_001db6;
-  DAT_00d346 = _DAT_001db6;
+  v_tq_esp_lim_eng = 0x7fff;
+  v_gbox_ratio_nom = 0xffff;
+  v_gbox_gear_esp = 0;
+  uVar3 = v_tq_flags_a;
+  v_tq_flags_a = uVar3 & 0xffdf;
+  DAT_00d344 = c_gbox_ratio_g1_hi;
+  DAT_00d346 = c_gbox_ratio_g1_hi;
   DAT_00d34c = 0;
   DAT_00d34e = 0;
-  DAT_00d340 = 0;
+  v_tq_gbox_loss = 0;
   return;
 }
 

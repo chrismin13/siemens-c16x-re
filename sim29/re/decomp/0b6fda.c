@@ -1,8 +1,9 @@
-// FUN_0b6fda @ 0b6fda  (470 bytes)
+// idle_adapt_100ms @ 0b6fda  (470 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 100 ms Q2 task 0x27 (0d29d4): idle closed-loop adaptation (ECT window 0xF1F37..36, |err| <
+   0xF1C9C) integrating 0xCB24 into 0xC2CC..DC */
 
-void FUN_0b6fda(void)
+void idle_adapt_100ms(void)
 
 {
   byte bVar1;
@@ -12,137 +13,138 @@ void FUN_0b6fda(void)
   short sVar5;
   undefined4 uVar6;
   
-  sVar5 = DAT_00d1b0;
+  sVar5 = v_idle_rpm_err;
   if (sVar5 < 0) {
-    sVar5 = DAT_00d1b0;
+    sVar5 = v_idle_rpm_err;
     uVar2 = -sVar5;
   }
   else {
-    uVar2 = DAT_00d1b0;
+    uVar2 = v_idle_rpm_err;
   }
-  if (uVar2 < _DAT_001c9c) {
+  if (uVar2 < DAT_0f1c9c) {
     bVar1 = DAT_00e180;
-    if (bVar1 < DAT_001958) {
+    if (bVar1 < DAT_0f1958) {
       DAT_00e180 = bVar1 + 1;
     }
     else {
-      uVar2 = DAT_00fd3c;
-      DAT_00fd3c = uVar2 | 2;
+      uVar2 = v_idle_flags;
+      v_idle_flags = uVar2 | 2;
     }
   }
   else {
-    uVar2 = DAT_00fd3c;
-    DAT_00fd3c = uVar2 & 0xfffd;
+    uVar2 = v_idle_flags;
+    v_idle_flags = uVar2 & 0xfffd;
     DAT_00e180 = 0;
   }
-  bVar1 = DAT_00e30e;
-  if ((bVar1 < DAT_001f37) || (DAT_001f36 < bVar1)) {
-    uVar2 = DAT_00fd3c;
-    DAT_00fd3c = uVar2 & 0xfffe;
+  bVar1 = v_ect;
+  if ((bVar1 < c_idle_adapt_ect_min) || (c_idle_adapt_ect_max < bVar1)) {
+    uVar2 = v_idle_flags;
+    v_idle_flags = uVar2 & 0xfffe;
   }
   else {
-    uVar2 = DAT_00fd3c;
-    DAT_00fd3c = uVar2 | 1;
+    uVar2 = v_idle_flags;
+    v_idle_flags = uVar2 | 1;
   }
-  uVar2 = DAT_00fd3c;
-  if (((((uVar2 & 0x4000) == 0) || (uVar2 = DAT_00fd3c, (uVar2 & 1) == 0)) ||
-      (uVar2 = DAT_00fd3c, (uVar2 & 0x8000) != 0)) ||
-     ((uVar2 = DAT_00fd8a, (uVar2 & 0x2000) != 0 || (uVar2 = DAT_00fd3c, (uVar2 & 2) == 0)))) {
-    uVar2 = DAT_00fd3a;
-    DAT_00fd3a = uVar2 & 0x7fff;
+  uVar2 = v_idle_flags;
+  if (((((uVar2 & 0x4000) == 0) || (uVar2 = v_idle_flags, (uVar2 & 1) == 0)) ||
+      (uVar2 = v_idle_flags, (uVar2 & 0x8000) != 0)) ||
+     ((uVar2 = v_o2_vss_flags, (uVar2 & 0x2000) != 0 || (uVar2 = v_idle_flags, (uVar2 & 2) == 0))))
+  {
+    uVar2 = v_ign_flags_b;
+    v_ign_flags_b = uVar2 & 0x7fff;
   }
   else {
-    uVar2 = DAT_00fd3a;
-    DAT_00fd3a = uVar2 | 0x8000;
+    uVar2 = v_ign_flags_b;
+    v_ign_flags_b = uVar2 | 0x8000;
   }
-  uVar2 = DAT_00fd3a;
+  uVar2 = v_ign_flags_b;
   if ((uVar2 & 0x8000) != 0) {
-    uVar2 = DAT_00fd14;
+    uVar2 = v_tq_revlim_ac_flags;
     if ((uVar2 & 0x8000) == 0) {
-      uVar2 = DAT_00fd1c;
+      uVar2 = v_baro_hist_flags;
       if ((uVar2 & 0x800) == 0) {
-        uVar3 = DAT_00cb24;
-        uVar6 = FUN_098bfa(uVar3,_DAT_0019f6);
-        uVar3 = DAT_00c2d2;
+        uVar3 = v_idle_i_tq;
+        uVar6 = lib_mul_s16_u16_s32(uVar3,DAT_0f19f6);
+        uVar3 = v_idle_adapt_acc;
         uVar4 = DAT_00c2d4;
-        uVar6 = FUN_0990ec(uVar3,uVar4,(short)uVar6,(short)((uint)uVar6 >> 0x10));
-        DAT_00c2d2 = (short)uVar6;
+        uVar6 = lib_sub_sat_s32(uVar3,uVar4,(short)uVar6,(short)((uint)uVar6 >> 0x10));
+        v_idle_adapt_acc = (short)uVar6;
         DAT_00c2d4 = (short)((uint)uVar6 >> 0x10);
         sVar5 = DAT_00c2d4;
-        if (_DAT_0020ae < sVar5) {
-          DAT_00c2d4 = _DAT_0020ae;
+        if (DAT_0f20ae < sVar5) {
+          DAT_00c2d4 = DAT_0f20ae;
         }
         else {
           sVar5 = DAT_00c2d4;
-          if (sVar5 < _DAT_0020b0) {
-            DAT_00c2d4 = _DAT_0020b0;
+          if (sVar5 < DAT_0f20b0) {
+            DAT_00c2d4 = DAT_0f20b0;
           }
         }
         uVar3 = DAT_00c2d4;
-        DAT_00c2cc = uVar3;
+        v_idle_adapt_base = uVar3;
       }
       else {
-        uVar3 = DAT_00cb24;
-        uVar4 = FUN_098b66(uVar3,_DAT_0019fc,0x20);
-        uVar3 = DAT_00c2ce;
-        sVar5 = FUN_0984b2(uVar3,uVar4);
-        if (_DAT_0019fe < sVar5) {
-          DAT_00c2ce = _DAT_0019fe;
+        uVar3 = v_idle_i_tq;
+        uVar4 = lib_muldiv_s16_u16_u16_trunc_sat(uVar3,DAT_0f19fc,0x20);
+        uVar3 = v_idle_adapt_load;
+        sVar5 = lib_add_sat_s16(uVar3,uVar4);
+        if (DAT_0f19fe < sVar5) {
+          v_idle_adapt_load = DAT_0f19fe;
         }
-        else if (sVar5 < _DAT_001a00) {
-          DAT_00c2ce = _DAT_001a00;
+        else if (sVar5 < DAT_0f1a00) {
+          v_idle_adapt_load = DAT_0f1a00;
         }
         else {
-          DAT_00c2ce = sVar5;
+          v_idle_adapt_load = sVar5;
         }
       }
     }
     else {
-      uVar2 = DAT_00fd1c;
+      uVar2 = v_baro_hist_flags;
       if ((uVar2 & 0x800) == 0) {
-        uVar3 = DAT_00cb24;
-        uVar6 = FUN_098bfa(uVar3,_DAT_0019f8);
+        uVar3 = v_idle_i_tq;
+        uVar6 = lib_mul_s16_u16_s32(uVar3,DAT_0f19f8);
         uVar3 = DAT_00c2d6;
         uVar4 = DAT_00c2d8;
-        uVar6 = FUN_0990ec(uVar3,uVar4,(short)uVar6,(short)((uint)uVar6 >> 0x10));
+        uVar6 = lib_sub_sat_s32(uVar3,uVar4,(short)uVar6,(short)((uint)uVar6 >> 0x10));
         DAT_00c2d6 = (short)uVar6;
         DAT_00c2d8 = (short)((uint)uVar6 >> 0x10);
         sVar5 = DAT_00c2d8;
-        if (_DAT_0020aa < sVar5) {
-          DAT_00c2d8 = _DAT_0020aa;
+        if (DAT_0f20aa < sVar5) {
+          DAT_00c2d8 = DAT_0f20aa;
         }
         else {
           sVar5 = DAT_00c2d8;
-          if (sVar5 < _DAT_0020ac) {
-            DAT_00c2d8 = _DAT_0020ac;
+          if (sVar5 < DAT_0f20ac) {
+            DAT_00c2d8 = DAT_0f20ac;
           }
         }
         uVar3 = DAT_00c2d8;
         DAT_00cb20 = uVar3;
       }
       else {
-        uVar3 = DAT_00cb24;
-        uVar6 = FUN_098bfa(uVar3,_DAT_0019fa);
+        uVar3 = v_idle_i_tq;
+        uVar6 = lib_mul_s16_u16_s32(uVar3,DAT_0f19fa);
         uVar3 = DAT_00c2da;
         uVar4 = DAT_00c2dc;
-        uVar6 = FUN_0990ec(uVar3,uVar4,(short)uVar6,(short)((uint)uVar6 >> 0x10));
+        uVar6 = lib_sub_sat_s32(uVar3,uVar4,(short)uVar6,(short)((uint)uVar6 >> 0x10));
         DAT_00c2da = (short)uVar6;
         DAT_00c2dc = (short)((uint)uVar6 >> 0x10);
         sVar5 = DAT_00c2dc;
-        if (_DAT_0020a6 < sVar5) {
-          DAT_00c2dc = _DAT_0020a6;
+        if (DAT_0f20a6 < sVar5) {
+          DAT_00c2dc = DAT_0f20a6;
         }
         else {
           sVar5 = DAT_00c2dc;
-          if (sVar5 < _DAT_0020a8) {
-            DAT_00c2dc = _DAT_0020a8;
+          if (sVar5 < DAT_0f20a8) {
+            DAT_00c2dc = DAT_0f20a8;
           }
         }
         uVar3 = DAT_00c2dc;
         DAT_00cb1e = uVar3;
       }
       uVar4 = DAT_00c2d0;
-      uVar3 = FUN_0985e2(uVar4,uVar3,(ushort)DAT_0018e3 << 8);
+      uVar3 = lib_lerp_s16(uVar4,uVar3,(ushort)DAT_0f18e3 << 8);
       DAT_00c2d0 = uVar3;
     }
   }

@@ -1,6 +1,9 @@
-// FUN_094a9e @ 094a9e  (82 bytes)
+// mon_freeze_init @ 094a9e  (82 bytes)
 
-void FUN_094a9e(void)
+/* inits freeze bytes 0xE2A5-0xE2A8, DTC pass counters 0xE2A9-0xE2AB from 0xF3F21-0xF3F23; if NVRAM
+   latch 0xE7B8==0xA5 reports DTC 0x25 (S75 0a656a) */
+
+void mon_freeze_init(void)
 
 {
   undefined2 uVar1;
@@ -8,24 +11,24 @@ void FUN_094a9e(void)
   ushort uVar3;
   ushort uVar4;
   
-  DAT_00e48a = 0;
-  DAT_00e2a9 = DAT_003f21;
-  DAT_00e2aa = DAT_003f23;
-  DAT_00e2ab = DAT_003f22;
-  DAT_00e2a8 = 0;
-  DAT_00e2a7 = 0;
-  DAT_00e2a6 = 0;
-  DAT_00e2a5 = 0;
+  v_mon_dtc_status = 0;
+  v_mon_dtc23_ok_cnt = c_mon_dtc23_ok_cnt;
+  v_mon_dtc24_ok_cnt = c_mon_dtc24_ok_cnt;
+  v_mon_dtc25_ok_cnt = c_mon_dtc25_ok_cnt;
+  v_mon_freeze_b3 = 0;
+  v_mon_freeze_b2 = 0;
+  v_mon_freeze_b1 = 0;
+  v_mon_fault_subcode = 0;
   cVar2 = DAT_00e7b8;
   if (cVar2 == -0x5b) {
-    DAT_00e48a = 0x68;
+    v_mon_dtc_status = 0x68;
   }
-  uVar1 = DAT_00e48a;
-  FUN_0ae4fc(0x25,uVar1,1);
-  uVar1 = DAT_00fd58;
+  uVar1 = v_mon_dtc_status;
+  obd_fault_report_imm(0x25,uVar1,1);
+  uVar1 = v_mon_enable_flags;
   uVar4 = PSW;
-  uVar3 = DAT_00fd58;
-  DAT_00fd58 = uVar3 & 0xefff | ((uVar4 & 0x40) >> 6) << 0xc;
+  uVar3 = v_mon_enable_flags;
+  v_mon_enable_flags = uVar3 & 0xefff | ((uVar4 & 0x40) >> 6) << 0xc;
   return;
 }
 

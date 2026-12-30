@@ -1,6 +1,8 @@
-// FUN_0d23ae @ 0d23ae  (2 bytes)
+// sys_stub_0d23ae @ 0d23ae  (2 bytes)
 
-void FUN_0d23ae(void)
+/* Empty RETS stub called from 100 ms timer task 0x28 (0acd66) */
+
+void sys_stub_0d23ae(void)
 
 {
   return;

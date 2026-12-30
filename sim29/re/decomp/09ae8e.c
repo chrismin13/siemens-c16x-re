@@ -1,6 +1,10 @@
-// FUN_09ae8e @ 09ae8e  (216 bytes)
+// fuel_vid_trim_100ms @ 09ae8e  (216 bytes)
 
-void FUN_09ae8e(void)
+/* 100 ms (task 0x26 0d2992): while 0xFD0E.0 active, looks up crank factor 0xE004 (90f7e vs ECT),
+   afterstart factor 0xE003 (90f86/90f92 vs IAT,ECT), and run trim 0xE002 (90f9e..90fc2 vs IAT,ECT);
+   else sets neutral 0x80/0x80/0 */
+
+void fuel_vid_trim_100ms(void)
 
 {
   short sVar1;
@@ -8,74 +12,74 @@ void FUN_09ae8e(void)
   ushort uVar3;
   undefined1 uVar4;
   
-  uVar3 = DAT_00fd0e;
+  uVar3 = v_thr_misf_flags;
   if ((uVar3 & 1) == 0) {
-    DAT_00e004 = 0x80;
-    uVar3 = DAT_00fd0e;
-    DAT_00fd0e = uVar3 & 0xfffb;
-    DAT_00e003 = 0x80;
-    uVar3 = DAT_00fd0e;
-    DAT_00fd0e = uVar3 & 0xfffd;
-    DAT_00e002 = 0;
+    v_fuel_vid_crank_fac = 0x80;
+    uVar3 = v_thr_misf_flags;
+    v_thr_misf_flags = uVar3 & 0xfffb;
+    v_fuel_vid_ast_fac = 0x80;
+    uVar3 = v_thr_misf_flags;
+    v_thr_misf_flags = uVar3 & 0xfffd;
+    v_fuel_vid_run_fac = 0;
   }
   else {
-    uVar4 = DAT_00e30e;
-    uVar4 = FUN_0979ca(0x4f7e,uVar4);
-    DAT_00e004 = uVar4;
-    uVar3 = DAT_00fd0e;
-    DAT_00fd0e = uVar3 | 4;
-    uVar3 = DAT_00fdf4;
+    uVar4 = v_ect;
+    uVar4 = lib_map1d_u8_x8(0x4f7e,uVar4);
+    v_fuel_vid_crank_fac = uVar4;
+    uVar3 = v_thr_misf_flags;
+    v_thr_misf_flags = uVar3 | 4;
+    uVar3 = v_sys_cfg_flags;
     if ((uVar3 & 8) == 0) {
-      uVar2 = DAT_00e311;
-      uVar4 = DAT_00e30e;
-      uVar4 = FUN_0978a6(0x4f92,uVar2,uVar4);
-      DAT_00e003 = uVar4;
+      uVar2 = v_iat;
+      uVar4 = v_ect;
+      uVar4 = lib_map2d_u8_x8y8(0x4f92,uVar2,uVar4);
+      v_fuel_vid_ast_fac = uVar4;
     }
     else {
-      uVar2 = DAT_00e311;
-      uVar4 = DAT_00e30e;
-      uVar4 = FUN_0978a6(0x4f86,uVar2,uVar4);
-      DAT_00e003 = uVar4;
+      uVar2 = v_iat;
+      uVar4 = v_ect;
+      uVar4 = lib_map2d_u8_x8y8(0x4f86,uVar2,uVar4);
+      v_fuel_vid_ast_fac = uVar4;
     }
-    uVar3 = DAT_00fd0e;
-    DAT_00fd0e = uVar3 | 2;
-    uVar3 = DAT_00fd30;
+    uVar3 = v_thr_misf_flags;
+    v_thr_misf_flags = uVar3 | 2;
+    uVar3 = v_eng_state_flags;
     if ((uVar3 & 0x8000) == 0) {
-      uVar3 = DAT_00fdf4;
+      uVar3 = v_sys_cfg_flags;
       if ((uVar3 & 8) != 0) {
-        uVar2 = DAT_00e311;
-        uVar4 = DAT_00e30e;
-        uVar4 = FUN_0978a6(0x4f9e,uVar2,uVar4);
-        DAT_00e002 = uVar4;
+        uVar2 = v_iat;
+        uVar4 = v_ect;
+        uVar4 = lib_map2d_u8_x8y8(0x4f9e,uVar2,uVar4);
+        v_fuel_vid_run_fac = uVar4;
         return;
       }
-      uVar2 = DAT_00e311;
-      uVar4 = DAT_00e30e;
-      uVar4 = FUN_0978a6(0x4faa,uVar2,uVar4);
-      DAT_00e002 = uVar4;
+      uVar2 = v_iat;
+      uVar4 = v_ect;
+      uVar4 = lib_map2d_u8_x8y8(0x4faa,uVar2,uVar4);
+      v_fuel_vid_run_fac = uVar4;
       return;
     }
     uVar3 = DAT_00fd78;
     if ((uVar3 & 1) == 0) {
-      uVar3 = DAT_00fdf4;
+      uVar3 = v_sys_cfg_flags;
       if ((uVar3 & 8) != 0) {
-        uVar2 = DAT_00e311;
-        uVar4 = DAT_00e30e;
-        uVar4 = FUN_0978a6(0x4fb6,uVar2,uVar4);
-        DAT_00e002 = uVar4;
+        uVar2 = v_iat;
+        uVar4 = v_ect;
+        uVar4 = lib_map2d_u8_x8y8(0x4fb6,uVar2,uVar4);
+        v_fuel_vid_run_fac = uVar4;
         return;
       }
-      uVar2 = DAT_00e311;
-      uVar4 = DAT_00e30e;
-      uVar4 = FUN_0978a6(0x4fc2,uVar2,uVar4);
-      DAT_00e002 = uVar4;
+      uVar2 = v_iat;
+      uVar4 = v_ect;
+      uVar4 = lib_map2d_u8_x8y8(0x4fc2,uVar2,uVar4);
+      v_fuel_vid_run_fac = uVar4;
       return;
     }
     sVar1 = DAT_00d29c;
     if (sVar1 == 0) {
-      DAT_00e002 = 0;
-      uVar3 = DAT_00fd0e;
-      DAT_00fd0e = uVar3 & 0xfffd;
+      v_fuel_vid_run_fac = 0;
+      uVar3 = v_thr_misf_flags;
+      v_thr_misf_flags = uVar3 & 0xfffd;
       return;
     }
   }

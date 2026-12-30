@@ -1,6 +1,8 @@
-// FUN_098dca @ 098dca  (8 bytes)
+// lib_mul_u8_shr8 @ 098dca  (8 bytes)
 
-undefined1 FUN_098dca(void)
+/* u8 a * u8 b >> 8 -> u8 (truncated) */
+
+undefined1 lib_mul_u8_shr8(void)
 
 {
   undefined1 uVar1;

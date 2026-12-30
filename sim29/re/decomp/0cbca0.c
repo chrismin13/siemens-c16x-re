@@ -1,6 +1,8 @@
-// FUN_0cbca0 @ 0cbca0  (2 bytes)
+// misf_adapt_nvm_stub @ 0cbca0  (2 bytes)
 
-void FUN_0cbca0(void)
+/* Empty RETS stub called by sys_nvm_adapt_clear_hook (0dde54) */
+
+void misf_adapt_nvm_stub(void)
 
 {
   return;

@@ -1,6 +1,8 @@
-// FUN_0e68ac @ 0e68ac  (10 bytes)
+// knk_window_hw_stop @ 0e68ac  (10 bytes)
 
-void FUN_0e68ac(void)
+/* Stop knock window HW: clears CC0IC.IE, CCM0[3:0]=0, drives P2.0 low */
+
+void knk_window_hw_stop(void)
 
 {
   ushort uVar1;

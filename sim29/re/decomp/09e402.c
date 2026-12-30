@@ -1,20 +1,23 @@
-// FUN_09e402 @ 09e402  (60 bytes)
+// alt_lamp_redund_check @ 09e402  (60 bytes)
 
-void FUN_09e402(void)
+/* Redundant RAM integrity check (called by 0cdb20) for charge-lamp flag 0xFDFE.2 against check
+   bytes 0xE7A4 (flag+1) and 0xE7A5 (flag+2); returns PSW.USR0=0 if valid, 1 if mismatch */
+
+void alt_lamp_redund_check(void)
 
 {
   byte bVar1;
   byte bVar2;
   ushort uVar3;
   
-  bVar1 = DAT_00e7a4;
-  uVar3 = DAT_00fdfe;
+  bVar1 = v_alt_lamp_chk1;
+  uVar3 = v_imm_sec_flags;
   if (bVar1 - 1 == (uVar3 & 4) >> 2) {
-    bVar1 = DAT_00e7a4;
-    bVar2 = DAT_00e7a5;
+    bVar1 = v_alt_lamp_chk1;
+    bVar2 = v_alt_lamp_chk2;
     if (bVar1 + 1 == (ushort)bVar2) {
-      bVar1 = DAT_00e7a5;
-      uVar3 = DAT_00fdfe;
+      bVar1 = v_alt_lamp_chk2;
+      uVar3 = v_imm_sec_flags;
       if (bVar1 - 2 == (uVar3 & 4) >> 2) {
         uVar3 = PSW;
         PSW = uVar3 & 0xffbf;

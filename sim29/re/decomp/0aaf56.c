@@ -1,8 +1,9 @@
-// FUN_0aaf56 @ 0aaf56  (120 bytes)
+// evap_timeshare_dur_calc @ 0aaf56  (120 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Computes EVAP purge phase duration 0xCA2E/0xCA30 from vapor concentration 0xC9F0 via map 0x91EC6
+   (0xFD484) and thresholds 0xF189C/0xF189E (halved in Caterham 7U1LBA) */
 
-void FUN_0aaf56(void)
+void evap_timeshare_dur_calc(void)
 
 {
   ushort uVar1;
@@ -10,34 +11,34 @@ void FUN_0aaf56(void)
   undefined2 uVar3;
   ushort uVar4;
   
-  uVar1 = DAT_00c9f0;
-  if (uVar1 < _DAT_00189e) {
-    uVar1 = DAT_00c9f0;
-    if (_DAT_00189c < uVar1) {
-      uVar4 = FUN_097dbc(0x5ec6,uVar1);
+  uVar1 = v_evap_vapor_conc;
+  if (uVar1 < c_evap_ts_vap_hi) {
+    uVar1 = v_evap_vapor_conc;
+    if (c_evap_ts_vap_lo < uVar1) {
+      uVar4 = lib_map1d_u16_x16(0x5ec6,uVar1);
       uVar1 = DAT_00d00a;
       uVar2 = DAT_00d00a;
       if (uVar4 == uVar2 || uVar4 < uVar1) {
         DAT_00ca30 = uVar4;
-        DAT_00ca2e = uVar4;
+        v_evap_ts_tmr_a = uVar4;
       }
       else {
         uVar3 = DAT_00d00a;
-        DAT_00ca2e = uVar3;
+        v_evap_ts_tmr_a = uVar3;
         DAT_00ca30 = uVar4;
       }
     }
     else {
-      DAT_00e0f0 = 5;
-      DAT_00ca34 = _DAT_001e1c;
-      DAT_00ca32 = _DAT_001ea0;
+      v_evap_ts_state = 5;
+      DAT_00ca34 = DAT_0f1e1c;
+      v_evap_ts_pause_tmr = c_evap_ts_pause_dur;
       DAT_00ca30 = 0;
-      DAT_00ca2e = 0;
+      v_evap_ts_tmr_a = 0;
     }
   }
   else {
-    uVar3 = FUN_097dbc(0x5ec6,uVar1);
-    DAT_00ca2e = uVar3;
+    uVar3 = lib_map1d_u16_x16(0x5ec6,uVar1);
+    v_evap_ts_tmr_a = uVar3;
     DAT_00ca30 = uVar3;
   }
   return;

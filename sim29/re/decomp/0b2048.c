@@ -1,24 +1,27 @@
-// FUN_0b2048 @ 0b2048  (114 bytes)
+// obd_counters_reset_all @ 0b2048  (114 bytes)
 
-void FUN_0b2048(void)
+/* Reset all OBD-II time/distance/warmup counters (0xC818, 0xC816, 0xC7FE..0xC804, 0xC3E5..0xC3E8)
+   and snapshot odometer via 0x0DF670 */
+
+void obd_counters_reset_all(void)
 
 {
   undefined2 uVar1;
   undefined2 uVar2;
   undefined4 uVar3;
   
-  DAT_00c818 = 0;
+  v_obd_time_clr_min = 0;
   DAT_00c3e9 = 0;
-  DAT_00c816 = 0;
+  v_obd_time_mil_min = 0;
   DAT_00c825 = 0;
   DAT_00c824 = 0;
   DAT_00c804 = 0;
   DAT_00c802 = 0;
-  DAT_00c800 = 0;
-  DAT_00c7fe = 0;
-  uVar1 = DAT_00c2b8;
-  uVar1 = DAT_00c2ba;
-  uVar3 = FUN_0df670();
+  v_obd_dist_since_clr = 0;
+  v_obd_dist_mil = 0;
+  uVar1 = v_odo_total_lo;
+  uVar1 = v_odo_total_hi;
+  uVar3 = lib_rt_div_u32();
   uVar2 = (undefined2)((uint)uVar3 >> 0x10);
   uVar1 = (undefined2)uVar3;
   DAT_00c826 = uVar1;
@@ -31,10 +34,10 @@ void FUN_0b2048(void)
   DAT_00c80c = uVar2;
   DAT_00c806 = uVar1;
   DAT_00c808 = uVar2;
-  DAT_00c3e8 = 0;
-  DAT_00c3e7 = DAT_00190f;
-  DAT_00c3e6 = DAT_00190f;
-  DAT_00c3e5 = DAT_00190f;
+  v_obd_warmup_cycles = 0;
+  DAT_00c3e7 = c_obd_aging_cycles;
+  DAT_00c3e6 = c_obd_aging_cycles;
+  v_obd_mil_warmup_cnt = c_obd_aging_cycles;
   return;
 }
 

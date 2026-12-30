@@ -1,6 +1,9 @@
-// FUN_0d25b8 @ 0d25b8  (110 bytes)
+// io_starter_relay_10ms @ 0d25b8  (110 bytes)
 
-void FUN_0d25b8(void)
+/* 10 ms (task 0x2C 0d28f4) starter relay output driver: checks AT/clutch interlock
+   (0xFDF4.3/0xC948.3), PATS (0xFDEC.4), KL15 (0xFDAA.12), calls 0d2458 & 0d2662, drives P2.10 */
+
+void io_starter_relay_10ms(void)
 
 {
   ushort uVar1;
@@ -8,14 +11,14 @@ void FUN_0d25b8(void)
   
   uVar1 = DAT_00fd72;
   if ((uVar1 & 4) == 0) {
-    uVar1 = DAT_00fdf4;
+    uVar1 = v_sys_cfg_flags;
     if ((uVar1 & 8) == 0) {
       uVar1 = DAT_00fd72;
       DAT_00fd72 = uVar1 | 2;
     }
     else {
-      uVar1 = DAT_00c948;
-      if (((uVar1 & 8) == 0) || (uVar1 = DAT_00fd22, (uVar1 & 0x8000) != 0)) {
+      uVar1 = v_can_rx_flags_b;
+      if (((uVar1 & 8) == 0) || (uVar1 = v_mon_flags_fd22, (uVar1 & 0x8000) != 0)) {
         uVar1 = DAT_00fd72;
         DAT_00fd72 = uVar1 & 0xfffd;
       }
@@ -38,11 +41,11 @@ void FUN_0d25b8(void)
       uVar1 = DAT_00fd72;
       DAT_00fd72 = uVar1 | 8;
     }
-    FUN_0d2458();
-    FUN_0d2662();
+    io_starter_crank_sm();
+    io_starter_relay_diag();
     uVar1 = DAT_00fd72;
     if ((((((uVar1 & 0x20) != 0) || (uVar1 = DAT_00fd72, (uVar1 & 0x40) != 0)) ||
-         ((uVar1 = DAT_00fdec, (uVar1 & 0x10) == 0 ||
+         ((uVar1 = v_imm_ctrl_flags, (uVar1 & 0x10) == 0 ||
           ((uVar1 = DAT_00fd72, (uVar1 & 2) == 0 || (uVar1 = DAT_00fd72, (uVar1 & 8) == 0)))))) ||
         (uVar1 = DAT_00fd70, (uVar1 & 0x400) == 0)) || (uVar1 = DAT_00fdaa, (uVar1 & 0x1000) == 0))
     {

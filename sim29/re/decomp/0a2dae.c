@@ -1,14 +1,17 @@
-// FUN_0a2dae @ 0a2dae  (28 bytes)
+// kwp_did_1125_eng_state @ 0a2dae  (28 bytes)
 
-undefined1 FUN_0a2dae(void)
+/* KWP $22 DID 0x1125 getter (table 0x91444[60]): returns 0xFF if 0xFD2C.13 set, 1 if 0xFD30.14
+   (decel/WOT/load flag), else 0 */
+
+undefined1 kwp_did_1125_eng_state(void)
 
 {
   ushort uVar1;
   undefined1 uVar2;
   
-  uVar1 = DAT_00fd2c;
+  uVar1 = v_mon_flags_fd2c;
   if ((uVar1 & 0x2000) == 0) {
-    uVar1 = DAT_00fd30;
+    uVar1 = v_eng_state_flags;
     if ((uVar1 & 0x4000) == 0) {
       uVar2 = 0;
     }

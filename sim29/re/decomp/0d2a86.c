@@ -1,17 +1,20 @@
-// FUN_0d2a86 @ 0d2a86  (38 bytes)
+// sys_task_51_100ms_q3_diag @ 0d2a86  (38 bytes)
 
-void FUN_0d2a86(void)
+/* Task 0x51 (100 ms Q3 low-prio diag): 09e238, 09dc44, 09e97c, 0a78ae, 0cd4d4, 0adc24, ign CAN
+   fault diag 0b2754, 0c7b22, 09c1dc */
+
+void sys_task_51_100ms_q3_diag(void)
 
 {
-  FUN_09e238();
-  FUN_09dc44();
-  FUN_09e97c();
-  FUN_0a78ae();
-  FUN_0cd4d4();
-  FUN_0adc24();
-  FUN_0b2754();
-  FUN_0c7b22();
-  FUN_09c1dc();
+  alt_diag_100ms();
+  alt_idle_boost_100ms();
+  alt_batt_temp_volt_100ms();
+  cat_heat_factor_100ms();
+  idle_target_maps_100ms();
+  fuel_cons_100ms_out();
+  ign_can_fault_diag_100ms();
+  lam_o2_up_exh_delay_100ms();
+  cool_byp_valve_100ms();
   return;
 }
 

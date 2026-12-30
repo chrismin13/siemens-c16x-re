@@ -1,6 +1,9 @@
-// FUN_0ce2b8 @ 0ce2b8  (10 bytes)
+// cat_diag_nvm_clear @ 0ce2b8  (10 bytes)
 
-void FUN_0ce2b8(void)
+/* NVM adapt clear hook (0dde54): clears catalyst monitor NVM score 0xCF78 and completion count
+   0xCF8C */
+
+void cat_diag_nvm_clear(void)
 
 {
   DAT_00cf78 = 0;

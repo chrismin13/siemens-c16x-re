@@ -1,9 +1,10 @@
-// FUN_0c7f3e @ 0c7f3e  (508 bytes)
+// air_manifold_pres_step @ 0c7f3e  (508 bytes)
 
 /* WARNING: Removing unreachable block (ram,0x0c7fa6) */
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Segment (0c7c3e): implicit trapezoidal integration step updating modelled manifold pressure
+   0xD05C and pressure ratio 0xD058=0xD05C/0xD0D6 (twin of Simtec 75 0c5480) */
 
-void FUN_0c7f3e(void)
+void air_manifold_pres_step(void)
 
 {
   ushort uVar1;
@@ -18,78 +19,78 @@ void FUN_0c7f3e(void)
   undefined2 uVar10;
   ushort uVar11;
   
-  uVar3 = DAT_00d07c;
-  uVar8 = DAT_00d04e;
-  uVar3 = FUN_098c20(uVar3,uVar8);
+  uVar3 = v_air_area_eff;
+  uVar8 = v_air_thr_temp_fac;
+  uVar3 = lib_mul_u16_shr16(uVar3,uVar8);
   DAT_00d076 = uVar3;
-  uVar8 = DAT_00d054;
-  uVar4 = FUN_098e68(uVar3,uVar8,0xb);
+  uVar8 = v_air_psi_intercept;
+  uVar4 = lib_mul_u16_shrn_sat_b(uVar3,uVar8,0xb);
   uVar3 = DAT_00d076;
-  uVar8 = DAT_00d056;
-  uVar3 = FUN_098e68(uVar3,uVar8,0xb);
-  uVar8 = DAT_00d0a6;
-  sVar5 = FUN_09852c(uVar3,0,uVar8);
+  uVar8 = v_air_psi_slope;
+  uVar3 = lib_mul_u16_shrn_sat_b(uVar3,uVar8,0xb);
+  uVar8 = v_air_ve_slope;
+  sVar5 = lib_add3_sat_u16(uVar3,0,uVar8);
   DAT_00d066 = sVar5;
   uVar3 = DAT_00d0c6;
-  uVar8 = DAT_00d070;
-  uVar6 = FUN_098e68(uVar3,uVar8,0xb);
+  uVar8 = v_air_manif_vol_fac;
+  uVar6 = lib_mul_u16_shrn_sat_b(uVar3,uVar8,0xb);
   DAT_00d074 = uVar6;
   uVar6 = uVar6 >> 1;
   sVar5 = sVar5 + 1;
   if (sVar5 == 0) {
     uVar3 = DAT_00d076;
-    uVar8 = DAT_00d056;
-    uVar8 = FUN_098c20(uVar3,uVar8);
-    uVar11 = DAT_00d0a6;
-    uVar4 = FUN_09852c(uVar8,0,uVar11 >> 5);
+    uVar8 = v_air_psi_slope;
+    uVar8 = lib_mul_u16_shr16(uVar3,uVar8);
+    uVar11 = v_air_ve_slope;
+    uVar4 = lib_add3_sat_u16(uVar8,0,uVar11 >> 5);
     uVar3 = DAT_00d076;
-    uVar8 = DAT_00d054;
-    uVar3 = FUN_098c20(uVar3,uVar8);
-    uVar8 = DAT_00d0d6;
-    uVar3 = FUN_098e68(uVar8,uVar3,0xe);
+    uVar8 = v_air_psi_intercept;
+    uVar3 = lib_mul_u16_shr16(uVar3,uVar8);
+    uVar8 = v_air_p_upstream;
+    uVar3 = lib_mul_u16_shrn_sat_b(uVar8,uVar3,0xe);
     uVar8 = DAT_00c990;
-    uVar11 = DAT_00d0a4;
-    uVar9 = FUN_09852c(uVar8,uVar3,uVar11 >> 8);
-    sVar5 = FUN_098e68(uVar6,uVar4,0xd);
-    uVar10 = FUN_098794(uVar9,uVar6 << 1,sVar5 + 0x200);
-    uVar8 = DAT_00d062;
+    uVar11 = v_air_ve_offset;
+    uVar9 = lib_add3_sat_u16(uVar8,uVar3,uVar11 >> 8);
+    sVar5 = lib_mul_u16_shrn_sat_b(uVar6,uVar4,0xd);
+    uVar10 = lib_muldiv_u16_rnd_sat(uVar9,uVar6 << 1,sVar5 + 0x200);
+    uVar8 = v_air_map_dpdt;
     uVar3 = DAT_00d0c6;
-    uVar3 = FUN_098ece(uVar8,uVar3,0xe);
-    uVar8 = DAT_00d05c;
-    uVar8 = FUN_098570(uVar8,uVar3);
-    uVar8 = FUN_098924(0x200,uVar8,sVar5 + 0x200);
-    uVar6 = FUN_0984de(uVar10,uVar8);
-    uVar8 = DAT_00d0d6;
-    uVar11 = FUN_098c20(_DAT_001d4e,uVar8);
-    if ((uVar11 < uVar6) && (uVar11 = DAT_00fd30, (uVar11 & 0x200) == 0)) {
-      uVar6 = FUN_098794(uVar9,0x4001,uVar4);
+    uVar3 = lib_mul_s16_u16_shrn_sat(uVar8,uVar3,0xe);
+    uVar8 = v_air_map_model;
+    uVar8 = lib_add_u16_s16_sat_s16(uVar8,uVar3);
+    uVar8 = lib_muldiv_u16_s16_u16_rnd_sat(0x200,uVar8,sVar5 + 0x200);
+    uVar6 = lib_add_u16_s16_sat_u16(uVar10,uVar8);
+    uVar8 = v_air_p_upstream;
+    uVar11 = lib_mul_u16_shr16(DAT_0f1d4e,uVar8);
+    if ((uVar11 < uVar6) && (uVar11 = v_eng_state_flags, (uVar11 & 0x200) == 0)) {
+      uVar6 = lib_muldiv_u16_rnd_sat(uVar9,0x4001,uVar4);
     }
   }
   else {
-    uVar8 = DAT_00d0d6;
-    uVar8 = FUN_098e68(uVar4,uVar8,0xf);
+    uVar8 = v_air_p_upstream;
+    uVar8 = lib_mul_u16_shrn_sat_b(uVar4,uVar8,0xf);
     uVar11 = DAT_00c990;
-    uVar1 = DAT_00d0a4;
-    uVar4 = FUN_09852c(uVar11 >> 0xc,uVar8,uVar1 >> 4);
+    uVar1 = v_air_ve_offset;
+    uVar4 = lib_add3_sat_u16(uVar11 >> 0xc,uVar8,uVar1 >> 4);
     DAT_00d068 = uVar4;
-    sVar7 = FUN_098c20(uVar6,sVar5);
-    uVar6 = FUN_098794(uVar4,uVar6,sVar7 + 0x800);
-    uVar8 = DAT_00d062;
+    sVar7 = lib_mul_u16_shr16(uVar6,sVar5);
+    uVar6 = lib_muldiv_u16_rnd_sat(uVar4,uVar6,sVar7 + 0x800);
+    uVar8 = v_air_map_dpdt;
     uVar3 = DAT_00d0c6;
-    uVar3 = FUN_098ece(uVar8,uVar3,0xe);
-    uVar8 = DAT_00d05c;
-    uVar8 = FUN_098570(uVar8,uVar3);
-    uVar8 = FUN_098924(0x801,uVar8,sVar7 + 0x800);
-    uVar6 = FUN_0984de(uVar6 >> 1,uVar8);
-    uVar8 = DAT_00d0d6;
-    uVar11 = FUN_098c20(_DAT_001d4e,uVar8);
-    if ((uVar11 < uVar6) && (uVar11 = DAT_00fd30, (uVar11 & 0x200) == 0)) {
-      uVar6 = FUN_098770(uVar4,sVar5);
+    uVar3 = lib_mul_s16_u16_shrn_sat(uVar8,uVar3,0xe);
+    uVar8 = v_air_map_model;
+    uVar8 = lib_add_u16_s16_sat_s16(uVar8,uVar3);
+    uVar8 = lib_muldiv_u16_s16_u16_rnd_sat(0x801,uVar8,sVar7 + 0x800);
+    uVar6 = lib_add_u16_s16_sat_u16(uVar6 >> 1,uVar8);
+    uVar8 = v_air_p_upstream;
+    uVar11 = lib_mul_u16_shr16(DAT_0f1d4e,uVar8);
+    if ((uVar11 < uVar6) && (uVar11 = v_eng_state_flags, (uVar11 & 0x200) == 0)) {
+      uVar6 = lib_div_shl16_rnd_sat(uVar4,sVar5);
       uVar6 = uVar6 >> 1;
     }
   }
   uVar8 = DAT_00d06c;
-  uVar11 = FUN_09909e(uVar8,_DAT_001d54);
+  uVar11 = lib_sub_sat_u16(uVar8,DAT_0f1d54);
   if (uVar6 < uVar11) {
     uVar1 = DAT_00d06e;
     uVar2 = DAT_00d06e;
@@ -98,11 +99,11 @@ void FUN_0c7f3e(void)
       uVar11 = DAT_00d06e;
     }
   }
-  DAT_00d05c = uVar11;
-  uVar8 = DAT_00d05c;
-  uVar3 = DAT_00d0d6;
-  uVar8 = FUN_098770(uVar8,uVar3);
-  DAT_00d058 = uVar8;
+  v_air_map_model = uVar11;
+  uVar8 = v_air_map_model;
+  uVar3 = v_air_p_upstream;
+  uVar8 = lib_div_shl16_rnd_sat(uVar8,uVar3);
+  v_air_pratio = uVar8;
   return;
 }
 

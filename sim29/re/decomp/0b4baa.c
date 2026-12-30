@@ -1,6 +1,9 @@
-// FUN_0b4baa @ 0b4baa  (80 bytes)
+// imm_can_tx_build_09 @ 0b4baa  (80 bytes)
 
-void FUN_0b4baa(char param_1)
+/* Build PATS CAN TX frame opcode 0x09 (0xFF if R12==0, else key index 0xD7E4 + 3-byte code
+   0xD7FB/FA/F9) */
+
+void imm_can_tx_build_09(char param_1)
 
 {
   DAT_00f3df = 9;

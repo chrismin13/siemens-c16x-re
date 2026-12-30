@@ -1,0 +1,357 @@
+kind	addr	name	comment	confidence
+# 04_099: OS scheduler core, VID/cal-RAM overlay, bg CRC, ECU run-state SM, warm-RAM/EEPROM helpers, VID fuel trim, ETC throttle PID, misfire 200/1000-rev evaluator, OBD inhibits, coolant bypass valve, clutch switch diag, cold-drag/PSP torque reserves, rev-limiter PI, A/C clutch & pressure control, Smart Charge ALT_COM PWM1 (0x099374..0x09DC07, 138 functions)
+# --- OS Scheduler Slots, Idle BG CRC & Stubs (099374..099a66) ---
+func	099374	sys_evt13_stub	Empty RETS handler in prog_sched_event_table[2] (event bit 13, unused)	high
+func	099376	sys_sched_slot_5ms	5 ms scheduler slot (called by sys_sched_tick 09a6d2): calls io_adc_mux_step 0e3126 and queues task 0x1D (5 ms ETC/safety) into Q1	high
+func	0993ac	sys_sched_slot_10ms	10 ms scheduler slot (called by 09a6d2): services WDT (WDTCON=0xEA01, SRVWDT), sets 0xFD92.6, queues Q1 (0x16,0x17,0x0D..0x15) & Q2 (0x2D..0x31,0x2C,0x3A); if cal-RAM dev mode (0xFD96.9 && 0xF4F7==3) queues Q1 0x25 & calls CCP DAQ 0a4a26	high
+func	09977c	sys_sched_slot_100ms	100 ms scheduler slot (called by 09a6d2): queues Q2 (0x26,0x27,0x32,0x3B) & Q3 (0x51); if cal-RAM dev mode queues Q2 0x24 (100 ms CCP DAQ)	high
+func	0998b0	sys_sched_slot_1s	1 s scheduler slot (called by 09a6d2): queues Q2 (0x3D,0x33) & Q3 (0x42,0x43,0x52)	high
+func	0999a2	sys_swtmr_5ms_0_stub	Empty RETS callback for 5 ms soft-timer 0 (prog_swtmr_cb_5ms[0], unused)	high
+func	0999a4	sys_bg_crc_task	Idle-loop hook from sys_scheduler 09a92c: steps 3-region CRC-16/ARC 099f6c while 0xC088&0x18C6!=0; once boot+prog+cal complete checks v_calram_sig 0xC051/52 (0x69 prod requires all 3 valid, 0xA5 dev skips cal CRC), flags 0xC088.15 & v_mon_wdm_flags.5 on mismatch	high
+func	099a66	sys_task53_stub	Empty RETS entry in prog_sched_task_table[0x53] (unused)	high
+# --- Cal-RAM / Ford VID Block Overlay & Flash-Mirror + BG CRC + Reset Reason (099a68..09a410) ---
+func	099a68	nvm_vid_ram_clear	Boot init (0e9882): zeroes overlaid VID/adaptation RAM window 0x0FF800..0x0FFEE (word loop while <0x0FFFEF)	high
+func	099a8a	nvm_cal_flash_to_ram	Copies main calibration flash 0x0F0000..0x0FF7FF to external RAM 0x050000..0x05F7FF under PSW.IEN=0 with ADDRSEL2=0x504 then restores ADDRSEL2=0xF04	high
+func	099acc	nvm_cal_tail_to_ram	Copies calibration tail 0x0FFFF0..0x0FFFFF (16 B) from flash to external RAM 0x05FFF0..0x05FFFF with ADDRSEL2=0x504 then restores ADDRSEL2=0xF04	high
+func	099b12	nvm_vid_overlay_check	Conditional wrapper (called by 099b1c, 0ddf18): if 0xFDAA.4 set, calls nvm_vid_flash_to_ram 099c20	high
+func	099b1c	nvm_cal_vid_flush	Power-down flash commit (called by 0d1460): verifies 12-B build IDs (0xF0010/20/30 vs 0x9013C/48/54), stages cal/VID in ext RAM, calls bootloader flash erase via 0x0020A (magic 'e' AC CA 35, sector 0x0F0000), then programs cal 099cd6 and VID 099e22	high
+func	099c12	nvm_vid_overlay_restore	Restores calibration-RAM overlay registers atomically: ADDRSEL2=0xF04, DPP2=0x3F	high
+func	099c20	nvm_vid_flash_to_ram	Unpacks Ford VID/adaptation block from flash 0x0FF804+ into ext RAM (ADDRSEL2=0x504, DPP2=0x417) using copy table prog_vid_copy_table (0x91C8E, 9 regions = 1814 B) after verifying header 0x0FF800 == sum == -0x0FF802; restores overlay via 099c12	high
+func	099cd6	nvm_cal_ram_to_flash	Reprograms flash 0x0F0000..0x0FF7FF and 0x0FFFF0..0x0FFFFF from ext RAM 0x050000+ in 136-byte chunks via buffer 0xC170 and bootloader flash-program API 0x0020E (magic 'S' AC CA 35, status 0xFD0A.0)	high
+func	099e22	nvm_vid_ram_to_flash	Packs 9 ext-RAM VID/adaptation regions from prog_vid_copy_table (0x91C8E, 1814 B < 0x7F1) into flash 0x0FF804+ and writes length/neg-length header at 0x0FF800..0x0FF803 via bootloader flash-program API 0x0020E, then restores overlay via 099c12	high
+func	099f6c	sys_bg_crc_step	Incremental 3-region CRC-16/ARC engine (called by 0999a4): boot record 0x003E6C (100 B/step, seed 0x003FE6), prog record 0x90010 (40 B/step, seed *[0x90224]='J0'), cal record 0xFF7F0 (10 B/step, seed *[0x90244]='J0') via 09a286 (S75 09ad0e)	high
+func	09a286	sys_crc16_arc_step	Reflected CRC-16/ARC loop: processes R14 bytes from far ptr [R12] updating CRC [R13] using prog_crc16_arc_table 0x90C9E (page 0x24) and advances [R12] (S75 09b032)	high
+func	09a2ae	sys_rst_reason_eval	Boot reset-reason logger (called by sys_main 0e9882): checks offset-paired v_sys_rst_reason 0xE7F4/0xE7F6 (or fallback 0xE7F8/0xE7FA) in [0xC1F8..0xC1FF], snapshots task/context into 0xC288..0xC28A & 0xC374..0xC37C, increments counter, resets markers	high
+func	09a3cc	sys_rst_fallback_clear	Clears fallback warm-reset reason pair 0xE7F8 and 0xE7FA to 0 (called on clean power-down/shutdown 0d1318, 0e9a18)	high
+func	09a3da	sys_rst_log_clear	Clears reset-reason counters 0xC1F8..0xC1FF and last-reset snapshot words 0xC288..0xC28A, 0xC374..0xC37C (called by sys_warm_counters_reset 0e9a02)	high
+func	09a410	sys_rst_unexp_cnt_clear	Clears unexpected-reset counter byte 0xC1FE to 0 (called by sys_cold_counters_reset 0e99de)	high
+# --- ECU Operating-Mode SM, Scheduler Core & Warm-RAM / EEPROM Helpers (09a416..09add2) ---
+func	09a416	sys_ecu_state_sm	ECU operating-mode state machine (v_ecu_state 0xC04D: 0=KL15 on/stopped, 1=cranking, 2=running, 3=KL15 off while spinning, 4=after-run, 5=actuator test mode 0xF425!=0): coordinates crk/ign/inj/PWM/APP1/knock HW across state transitions (segment 0d2714 & 10 ms 0d27d6)	high
+func	09a65e	sys_afterrun_timeout_tick	5 ms after-run watchdog (called from sys_scheduler 09a92c): resets 32-bit counter 0xF738:F73A unless v_ecu_state==4; after 0x57E40 ticks (360,000 x 5 ms = 30 min) forces sys_powerdown_reset 0e8352	high
+func	09a690	sys_kl15_off_run_flags	Sets running-shutdown flags (0xFD9E.3/.4, 0xFDA2.9, 0xFD92.10; clears 0xFD92.8/.9) on KL15-off while engine spinning or fuel/ign cut	high
+func	09a69e	sys_kl15_on_run_flags	Clears running-shutdown flags when KL15 returns while spinning (0xFD92.8=1, .10=0) or engine reaches stopped state 0 (clears 0xFD9E.3/.4, 0xFDA2.9)	high
+func	09a6ba	sys_sched_init	Initializes scheduler dividers from sys_main 0e9882: v_sched_div10=2, v_sched_div100=21, v_sched_div1s=200 (S75 097918)	high
+func	09a6d2	sys_sched_tick	5 ms scheduler dispatcher (called from sys_scheduler 09a92c): runs 5/10/100/1s slot queue builders (099376/0993ac/09977c/0998b0), decrements all 4 soft-timer groups, and computes 100 ms CPU load v_cpu_load 0xF83A & peak 0xC37E from v_idle_cnt vs 0x6304	high
+func	09a92c	sys_scheduler	Main cooperative non-preemptive OS loop (entered from sys_main 0e9882, never returns): 5 ms tick 0xFD96.4 -> pending events 0xFD00 (PRIOR + 0x90736) -> Q1 (32 B) -> Q2 (128 B) -> Q3 (32 B) -> idle bg CRC 0999a4 + v_idle_cnt++ (S75 096668)	high
+func	09aa26	sys_ram_csum_write_u8	Writes byte R13 to [R12] inside protected warm-RAM block 0xE780..0xE79F and updates running byte checksum v_ram_blk_csum 0xE776 += old - new	high
+func	09aa3e	sys_ram_csum_write_u16	Writes word R13 to [R12] inside protected warm-RAM block 0xE780..0xE79F and updates v_ram_blk_csum 0xE776 += old_lo + old_hi - new_lo - new_hi	high
+func	09aa76	sys_pair16_write	Stores offset-protected 16-bit warm-RAM pair: [R12]=R14, [R13]=R14-0x6393	high
+func	09aa9e	sys_pair16_check	Validates offset-protected 16-bit warm-RAM pair [R12]==[R13]+0x6393; sets PSW.C=1 on mismatch	high
+func	09aab2	sys_triple8_write	Stores triplicated 8-bit warm-RAM value: [R12]=R15, [R13]=R15+1, [R14]=R15+2	high
+func	09aac4	sys_pair8_write	Stores offset-protected 8-bit warm-RAM pair: [R12]=R14, [R13]=R14-0x93	high
+func	09aad2	nvm_eeprom_write_field	Updates R14-byte field at [R12] from [R13] inside matching Microwire EEPROM block (prog_nvm_blocks 0x909AE): verifies pre-CRC (0dee80), copies, recomputes CRC, queues primary & backup writes (0e8e36); SRST on invalid block/CRC	high
+func	09acbc	sys_triple8_check	Validates triplicated 8-bit warm-RAM value [R13]==[R12]+1 && [R14]==[R12]+2; sets PSW.C=1 on mismatch	high
+func	09acd8	sys_pair8_check	Validates offset-protected 8-bit warm-RAM pair [R12]==[R13]+0x93; sets PSW.C=1 on mismatch	high
+func	09acec	sys_ram_blk_csum_check	Checks byte sum of 0xE780..0xE79F (09add2) + v_ram_blk_csum (0xE776) == 0x539C; sets PSW.C=1 on mismatch	high
+func	09ad02	sys_ram_blk_csum_init	Initializes v_ram_blk_csum (0xE776) = 0x539C - byte_sum(0xE780..0xE79F)	high
+func	09ad12	sys_ram_blk_clear	Zeroes 32-byte checksummed warm-RAM block 0xE780..0xE79F and invalidates v_ram_blk_csum 0xE776=0xFFFF	high
+func	09ad2c	sys_kam_clear	Zeroes keep-alive memory (KAM) 0xC1F8..0xC87B and bit-addressable flags 0xFDF2..0xFDFB	high
+func	09ad56	sys_warm_ram_clear	Zeroes protected warm-RAM ranges (0xE76E..0xE7FF, 0xFDFC..0xFDFF) and sets v_ram_blk_csum 0xE776=0xFFFF (called by 0d1460, 0e8352)	high
+func	09adcc	sys_srst	Executes C167 SRST software reset	high
+func	09add2	sys_ram_blk_sum	Computes 16-bit unsigned byte sum over protected warm-RAM block 0xE780..0xE79F	high
+# --- VID Start-Counted Break-In / Fuel Trim Multiplier Module (09adec..09afaa) ---
+func	09adec	fuel_vid_trim_boot_init	Boot init (0dd90c): restores complement-paired start countdown 0xE000/0xE001 from KAM 0xC292, reloads/steps if !v_mon_flags_fd5c.5, sets neutral crank/afterstart factors 0xE003=0xE004=0x80	high
+func	09ae22	fuel_vid_trim_kl15_init	KL15-on init (0ddb62): calls fuel_vid_trim_cnt_reload 09af66 and fuel_vid_trim_cnt_step 09afaa	high
+func	09ae2c	fuel_vid_trim_1s	1 s (task 0x42 0d2aac): reloads VID start count, expires trim if 0xE000==0 or runtime/odo 0xCA3C:CA3E > cal 0xF1814:F1816 (0 in Focus) or 0xFD8C.4 or 0xE111.5, validates complement 0xE000+0xE001==0xFF -> 0xFD0E.0	high
+func	09ae8e	fuel_vid_trim_100ms	100 ms (task 0x26 0d2992): while 0xFD0E.0 active, looks up crank factor 0xE004 (90f7e vs ECT), afterstart factor 0xE003 (90f86/90f92 vs IAT,ECT), and run trim 0xE002 (90f9e..90fc2 vs IAT,ECT); else sets neutral 0x80/0x80/0	high
+func	09af66	fuel_vid_trim_cnt_reload	Reloads start countdown 0xE000/0xE001 and KAM backup 0xC292/0xC880 whenever VID byte 0xE39C changes (and != 0xFF)	high
+func	09afaa	fuel_vid_trim_cnt_step	Decrements complement-paired start countdown 0xE000/0xE001 by 1 on boot/KL15-on, updates KAM 0xC292, sets active flag 0xFD0E.0 while >0	high
+# --- Master Adaptation Reset & ETC Throttle PID Controller (09afea..09b902) ---
+func	09afea	sys_adapt_reset_boot_check	Boot init (0dd90c): if triplicated warm-RAM flag 0xFDFE.0 set, calls sys_adapt_reset_all 09b054	high
+func	09aff4	sys_adapt_reset_flag_clear	Clears triplicated adaptation-reset flag 0xFDFE.0=0 with check bytes 0xE7A0=1, 0xE7A1=2 (called by 0ddee4)	high
+func	09b004	sys_adapt_reset_flag_check	Validates triplicated warm-RAM flag 0xFDFE.0 against 0xE7A0 (+1) and 0xE7A1 (+2); sets PSW.C=1 on mismatch (called by 0cdb20)	high
+func	09b040	sys_adapt_reset_trigger	Sets triplicated adaptation-reset flag 0xFDFE.0=1 (0xE7A0=2, 0xE7A1=3) and invokes sys_adapt_reset_all 09b054 (called by 0d1460)	high
+func	09b054	sys_adapt_reset_all	Master adaptation & diagnostic accumulator reset dispatcher: calls 14 subsystem reset routines including VVT, knock, coil diag, A/C equip, ETC, torque (S75 tq_init_all 0.9812)	high
+func	09b08e	thr_pid_boot_init	Boot init (0dd90c): sets previous ETC error v_thr_pid_err_prev 0xF5CA=0x7FFF and anti-windup timer v_thr_pid_aw_tmr 0xF5D0=cal 0xF1F02	high
+func	09b0a0	thr_pid_ctrl_5ms	5 ms (or 10 ms above c_thr_pid_10ms_rpm) ETC throttle H-bridge PID controller (task 0x1D 0d27b4): dual-zone setpoint slew limiter, 5/10 ms P/I/D maps (90fce..90ff6), return-spring FF (90ffe), Ubatt gain comp (91006), anti-windup (91016/9101e), scales |duty|*48000>>16 -> v_thr_pwm0_duty (24000 @ 1 kHz in 7M51BGA!)	high
+func	09b888	thr_pid_kl15_init	KL15-on init (0ddb62): reloads anti-windup timer 0xF5D0=0xF1F02, clears peak error 0xF5C6=0x7FFF, sets 0xFD0E.6=1 and clears 0xFD0E.5 (5 ms rate)	high
+func	09b89e	thr_pid_rate_sel_5ms	5 ms (task 0x1D 0d27b4): selects 5 ms vs 10 ms ETC PID rate via hysteresis on v_rpm_u8 0xE2C0 vs c_thr_pid_10ms_rpm 0xF1C87 (255=always 5 ms stock) -> 0xFD0E.5, toggles phase bit 0xFD0E.6	high
+func	09b8ce	thr_cutoff_flag_kl15	KL15-on init (0ddb62): copies L2 safety cutoff bit v_mon_state_flags.4 (0xFD5A.4) -> 0xFD0E.9	high
+func	09b8d4	thr_limp_flag_5ms	5 ms (task 0x1D): on active PID pass updates throttle limp/disable flag 0xFD0E.10 = 0xFD7E.5 | 0xFD78.15	high
+func	09b8f4	thr_cutoff_flag_5ms	5 ms (task 0x1D): on active PID pass mirrors v_mon_state_flags.4 (0xFD5A.4) -> 0xFD0E.9	high
+func	09b902	thr_diag_inhibit_1s	1 s (task 0x42 0d2aac): aggregates TPS/APP/L2/supply fault flags into ETC diagnostic inhibit bits 0xFD0E.11/.12/.13	high
+# --- OBD-II Misfire 200/1000-Rev Evaluator & Low-Ubatt / OBD Mode Inhibits (09b98a..09c17c) ---
+func	09b98a	misf_eval_rev	Per-rev (task 0x1B 0d279e): OBD-II Type A (400-seg/200-rev catalyst damage + per-cyl fuel-cut mask 0xE007) & Type B (2000-seg/1000-rev emissions) misfire evaluator -> fault bitmasks 0xC886/0xC888/0xC88A & 0xFD0E.14/.15, 0xFD10.0..10 (S75 0c6b3a)	high
+func	09bf82	misf_eval_reset	Boot/clear init (0dd90c, 0b1332): zeroes all 200-rev & 1000-rev misfire counters, per-cyl arrays 0xC898/0xC8A0, fuel-cut mask 0xE007, and flags 0xFD0E.14/.15, 0xFD10.0..10	high
+func	09c008	misf_cut_mask_clear	Engine-stop/clear hook (0ddcb2): clears misfire fuel-cut cylinder mask 0xE007, cut count 0xE008, overrun timer 0xC896, and recovery counter 0xE00C	high
+func	09c026	misf_cut_recover_100ms	100 ms (task 0x27 0d29d4): increments fuel-cut recovery counter 0xE00C after continuous overrun/idle dwell 0xC896 > cal 0xF1EA8 (when cal 0xF223E != 0)	high
+func	09c070	obd_ubatt_low_kl15_init	KL15-on init (0ddb62): clears low-Ubatt OBD inhibit flags 0xFD10.13/.14 and timers 0xC8B0/0xC8B2	high
+func	09c07e	obd_ubatt_low_inhibit_10ms	10 ms (task 0x30 0d2940): debounces low battery voltage v_ubatt 0xE382 < c_obd_ubatt_lo_th (0xF188C=103 -> 10.3 V) for up to 0xF1EFC (3500=35 s, heal 0xF1E0A=1 s) -> sets 0xFD10.13 to inhibit OBD monitors (read by 0cd774)	high
+func	09c0f8	obd_cat_evap_inhibit_1s	1 s (task 0x42 0d2aac): copies diag byte 0xCAC2->0xE00E (0xFD12.5) and aggregates sensor/system fault flags into catalyst-monitor inhibit 0xFD12.0 and EVAP-monitor inhibit 0xFD12.1	high
+func	09c17c	obd_cat_diag_mode_100ms	100 ms (task 0x32 0d2a3e): when P0420 catalyst-monitor state 0xCF7A in {1,2,3}, selects active test mode bit 0xFD12.2/.3/.4 per cal c_obd_cat_mode (0xF18A2=1 in Focus)	high
+# --- Coolant Bypass Valve Control & Diag (DTC 0x59 P2680/P2678) + Clutch Switch Diag (DTC 0x17 P0704) (09c1cc..09c5fa) ---
+func	09c1cc	cool_byp_valve_boot_init	Boot init (0dd90c): clears coolant bypass valve request 0xFD12.6, 0xFD9C.7, and v_odrvA_out bit 9 (0x200) unless overridden	high
+func	09c1d8	cool_byp_valve_stop_cb	Engine-stop hook (0ddcb2): latches stop flag 0xFD12.8 to reset coolant bypass valve activation window	high
+func	09c1dc	cool_byp_valve_100ms	100 ms (task 0x51 0d2a86): controls coolant bypass/degas valve on v_odrvA_out.9 (0x200) during start window [9102e..91026](v_ect_at_start) while 0xE067<=0xF1C84 and v_ect<=c_cool_byp_ect_max (0xF1F39=0 -> disabled on Focus); supports diag override 0xCAA4.7	high
+func	09c2aa	drv_clutch_sw_boot_a	Boot init (0dd90c): initializes clutch-switch diagnostic placeholder 0xC8B4=0x2F1C	high
+func	09c2b4	drv_clutch_sw_boot_b	Boot init (0dd90c): reads DTC 0x17 (P0704) status bit 8 from 0x92402 and initializes 0xFD12.12	high
+func	09c2ca	drv_clutch_sw_kl15_init	KL15-on init (0ddb62): clears clutch-switch edge-seen flag 0xFD12.13	high
+func	09c2ce	drv_clutch_sw_diag_1s	1 s (task 0x33 0d2a58): clutch switch plausibility monitor (DTC 0x17 = P0704 via 0ae28c/0ae4fc, record 0x92402): verifies CAN/HW clutch switch 0xC946.6 toggles during driving (09c436) and updates 0xFD12.11/.12	high
+func	09c436	drv_clutch_sw_drive_check	Called by 09c2ce: detects sustained driving without clutch toggle (v_rpm_u8>0xF1C83, load 0xE254>0xF1B72, vss 0xE39E>0xF21EE) and starts fault countdown 0xE00F=0xF1E25	high
+func	09c470	drv_clutch_sw_inhibit	Called by 09c2ce: checks KL15, VSS/RPM/CAN/L2 fault flags to set clutch-switch diagnostic inhibit 0xFD14.2	high
+func	09c4c0	cool_byp_diag_boot_init	Boot init (0dd90c): reads DTC 0x59 (P2680/P2678) status bit 8 from 0x92696 and initializes 0xFD14.3	high
+func	09c4d6	cool_byp_diag_kl15_init	KL15-on init (0ddb62): refreshes DTC 0x59 status bit 8 into 0xFD14.3	high
+func	09c4ec	cool_byp_diag_cb	Smart-driver electrical diagnostic for coolant bypass valve (v_odrvA ch3 0x08 -> DTC 0x59 P2680/P2678 via 0ae28c, record 0x92696, cal 0xF171A/0xF1770)	high
+func	09c5fa	cool_byp_diag_en_clr	Called by 09c4ec: clears coolant-bypass diagnostic inhibit flag 0xFD14.4	high
+# --- Cold-Driveline Reserve, Power-Steering Load/Reserve, Soft Rev-Limiter PI & Net Torque (09c5fe..09cb54) ---
+func	09c5fe	tq_cold_drag_win_start	Start hook (0dde06): queues task 0x3F (09c674) into Q2, arms 100 ms soft-timer 18 (0xF82A=1), clears completion flag 0xFD14.6	high
+func	09c638	tq_cold_drag_win_timer_cb	100 ms soft-timer 18 callback (0xF82A, table 0x9083A): while 0xFD14.6==0 re-queues task 0x3F (09c674) into Q2 and reloads 0xF82A=1	high
+func	09c674	tq_cold_drag_win_task	Task 0x3F (100 ms Q2): enables sub-zero cold-driveline torque reserve window 0xFD14.5 while time_since_start 0xC92A in [91036..9103e](0xE02F <= 0 C); latches 0xFD14.6 & stops timer once elapsed	high
+func	09c6c4	tq_cold_drag_res_10ms	10 ms (task 0x15 0d28aa): computes cold-driveline gear-dependent air torque reserve v_tq_cold_res (0xC8B8, fed to 0da416) = 2D(91046 MT / 91052 AT) * ECT(9105e/91066) * gear(9106e/91076), ramp +0xF2088 / -0xF2086	high
+func	09c7b2	tq_psp_load_res_20ms	10 ms /2 = 20 ms (task 0x15 0d28aa): computes power-steering pump air torque reserve v_tq_psp_res (0xC8BC -> 0da416) via 2D 9109e * ECT 9107e, and PSP drag loss v_tq_psp_loss (0xC8BA -> 0d8f92) via 91086/9108e * time decay 91096 when PSP switch 0xFD5E.15 active	high
+func	09c87a	tq_revlim_boot_init	Boot init (0dd90c): initializes rev-limiter torque cap v_tq_revlim_out (0xC8BE) = c_tq_revlim_max (0xF20E0 = 9600 = 300 Nm)	high
+func	09c884	tq_revlim_ctrl_10ms	10 ms (task 0x12 0d2860): soft PI torque rev-limiter with dRPM lead prediction (0xE40A) vs v_rpm_limit 0xE7E0, gear-stepped Kp/Ki/lead split maps (0xF5856..0xF5DFB), hard cut 0xFD14.9 at +200 RPM (0xF17C4), output v_tq_revlim_out 0xC8BE -> 0da20e (S75 0c8590)	high
+func	09cb1a	tq_gear_sel_boot_init	Boot init (0dd90c): selects active gear 0xE013 from v_gear_mt (0xE062) or v_gear_at (0xE063) via 0xFDF4.3	high
+func	09cb32	tq_gear_sel_10ms	10 ms (task 0x12 0d2860): updates unified active gear index v_tq_gear_act (0xE013) from v_gear_mt (0xE062) or v_gear_at (0xE063) via 0xFDF4.3	high
+func	09cb4a	tq_eff_prod_boot_init	Boot init (0dd90c): initializes torque efficiency product v_tq_eff_prod (0xC8D0) = 0x8000 (1.0)	high
+func	09cb54	tq_net_calc_10ms	10 ms (task 0x30 0d2940): computes v_tq_eff_prod 0xC8D0, indicated torque v_tq_ind_act 0xC8D2, gross torque 0xC8D4, rotational inertia torque 0xC8D8 = dRPM * c_tq_eng_inertia (0xF1A06=18), and net flywheel torque v_tq_flywheel 0xC8D6	high
+# --- A/C Compressor Clutch SM, Pressure Sensor, Anti-Seize Pulse & Relay Diag (DTC 0x56 P0645..P0647) (09cbbc..09d890) ---
+func	09cbbc	ac_pulse_flag_clear	Clears triplicated A/C cold-start break-in pulse done flag 0xFDFE.1=0 with check bytes 0xE7A2=1, 0xE7A3=2 (called by 0ddee4)	high
+func	09cbcc	ac_pulse_flag_check	Validates triplicated warm-RAM flag 0xFDFE.1 against 0xE7A2 (+1) and 0xE7A3 (+2); sets PSW.C=1 on mismatch (called by 0cdb20)	high
+func	09cc08	ac_sm_boot_init	Boot init (0dd90c): arms 10 ms soft-timer 2 (0xF7D6=1) for task 0x29 and sets 100 ms divider bypass bit 0xFD16.3	high
+func	09cc12	ac_sm_stop_cb_a	Engine-stop hook A (0ddcb2): disengages A/C clutch via 09d1ee, clears WOT cutout count 0xE015 & timers 0xC8DC..0xC8E2, resets v_ac_state 0xC8DA=0	high
+func	09cc36	ac_sm_stop_cb_b	Engine-stop/stall hook B (0dddec): identical reset of A/C clutch state machine v_ac_state 0xC8DA=0 & clutch output off via 09d1ee	high
+func	09cc5a	ac_pulse_crank_init	Crank-start hook (0ddd88): arms 10 ms soft-timer 1 (0xF7D4=2 -> 20 ms) and reloads A/C anti-seize pulse counters 0xE018=0xF196C (segments) & 0xE019=0xF17C3 (20 ms ticks)	high
+func	09cc72	ac_clutch_sm_task	Task 0x29 (100 ms / 10 ms Q2): 5-state A/C compressor clutch controller (v_ac_state 0xC8DA: 0=start delay, 1=off, 2=engage delay 910b2, 3=release delay 910ba, 4=engaged) with pressure range, WOT/ECT/RPM cutouts, cold-start pulse, drives 09d1ee	high
+func	09d156	ac_sm_timer_cb	10 ms soft-timer 2 callback (0xF7D6, table 0x90790): queues task 0x29 (ac_clutch_sm_task 09cc72) into Q2 and reloads 0xF7D6=10 (100 ms default)	high
+func	09d18e	ac_pulse_seg_dec	Segment hook (task 0x0A 0d275c): decrements A/C cold-start pulse segment counter 0xE018 down to 0	high
+func	09d19e	ac_pulse_20ms_task	Task 0x2A (20 ms Q2): decrements A/C cold-start pulse timer 0xE019 down to 0	high
+func	09d1ae	ac_pulse_timer_cb	10 ms soft-timer 1 callback (0xF7D4, table 0x9078C): while 0xE019!=0 queues task 0x2A (09d19e) into Q2 and reloads 0xF7D4=2 (20 ms)	high
+func	09d1ee	ac_clutch_output_set	Drives A/C compressor clutch relay on v_odrvA_out.10 (0x400) & 0xFD9C.5 from 0xFD16.13 (or diag override 0xCA86.7 -> 0xCAB8), mirrors engaged state into 0xFD14.15	high
+func	09d232	ac_wot_cutout_eval	Called by 09cc72: evaluates A/C WOT cutout when pedal/load 0xE2D7 > map 910c2(v_rpm_u8) up to cal 0xF1907 consecutive cuts; manages cutout timers 0xC8E0 (0xF1948) & 0xC8E2 (0xF194A), returns allow in PSW.C	high
+func	09d30e	ac_ect_reengage_ok	Called by 09cc72: returns PSW.C=1 if ECT fault clear (!0xFD72.8) and v_ect <= c_ac_ect_cut_th - 0xF1F43 (hysteresis re-enable)	high
+func	09d32c	ac_wot_cutout_active	Called by 09cc72: returns PSW.C=1 if WOT cutout timer 0xC8E0 or 0xC8E2 active and cut count 0xE015 < cal 0xF1907	high
+func	09d34e	ac_ect_overheat_cut	Called by 09cc72: returns PSW.C=1 (cutout) if v_ect > c_ac_ect_cut_th (0xF1F33=220 -> 117 C) or ECT fault 0xFD72.8 set	high
+func	09d364	ac_rpm_hi_hyst	Called by 09cc72: hysteresis on v_rpm_u8 vs c_ac_rpm_hi_on (0xF1C7B=219 -> 7008 RPM) / c_ac_rpm_hi_off (0xF1C76=226 -> 7232 RPM) -> 0xFD16.7	high
+func	09d380	ac_rpm_lo_hyst	Called by 09cc72: hysteresis on v_rpm_u8 vs c_ac_rpm_lo_on (0xF1C78=27 -> 864 RPM, or 0xF1C77) / c_ac_rpm_lo_off (0xF1C7C=15 -> 480 RPM) -> 0xFD16.11	high
+func	09d3b6	ac_pulse_en_check	Called by 09cc72: returns PSW.C=1 to trigger one-shot cold-start A/C anti-seize pulse when engine running, !0xFDFE.1, Ubatt > 0xF2134, IAT in (0xF2009..0xF2005), ECT-IAT < 0xF1F72, and timers 0xE018/0xE019 != 0	high
+func	09d400	ac_press_in_range_check	Called by 09cc72: returns PSW.C=1 if A/C pressure sensor disabled (c_ac_tq_mode==0) or neither low-press 0xFD16.1 nor high-press 0xFD16.2 active	high
+func	09d418	ac_press_rise_check	Called by 09cc72: returns PSW.C=1 if A/C pressure rise v_ac_press_rise (0xE01E) < map 910ca(v_rpm_u8) (over-pressure/torque protection)	high
+func	09d432	ac_relay_diag_boot_init	Boot init (0dd90c): reads DTC 0x56 (P0645..P0647) status bit 8 from 0x92678 into v_mon_flags_fd18.0	high
+func	09d448	ac_relay_diag_kl15_init	KL15-on init (0ddb62): clears A/C relay hardware-detection probe flags v_mon_flags_fd18.1/.2	high
+func	09d44e	ac_relay_diag_cb	Smart-driver electrical diagnostic & auto-detection for A/C clutch relay (v_odrvA ch5 0x20 -> DTC 0x56 P0647/P0646/P0645 via 0ae28c, record 0x92678, cal 0xF1707/0xF175D)	high
+func	09d690	ac_relay_probe_reset	Adaptation reset hook (09b054): clears A/C relay probe flags v_mon_flags_fd18.1/.2	high
+func	09d696	ac_equip_flag_clear	Clear hook (0dde54): clears KAM A/C-equipped flag 0xFDF2.0	high
+func	09d69a	ac_press_boot_init	Boot init (0dd90c): initializes A/C refrigerant pressure v_ac_press (0xE01B) = default cal 0xF17C2	high
+func	09d6a4	ac_equip_probe_kl15_clr	KL15-on init (0ddb62): clears A/C auto-detect done bit v_mon_flags_fd18.12	high
+func	09d6a8	ac_req_and_equip_detect	Called by 09cc72: debounces dual-pressure switch on v_adc_mux[5] (0xF91E vs 700/500 via lib_hyst_u16 0e697e), combines CAN A/C req 0xC946.14 -> v_mon_flags_fd18.5, arms 100 ms timer 4 (0xF80E), auto-latches KAM A/C-equipped flag 0xFDF2.0	high
+func	09d744	ac_req_hold_timer_cb	100 ms soft-timer 4 callback (0xF80E, table 0x90802): clears A/C request hold bit v_mon_flags_fd18.4	high
+func	09d748	ac_equip_adapt_reset	Adaptation reset hook (09b054): clears KAM A/C-equipped flag 0xFDF2.0 and probe flags v_mon_flags_fd18.11/.12	high
+func	09d750	ac_press_sensor_100ms	100 ms (task 0x27 0d29d4): reads A/C pressure sensor v_adc_mux[7] (0xF922->0xC8E8), range-checks [0xF17C0..0xF17BC], linearises via 910e4 with 1-sample spike filter (>0xF17B7) -> v_ac_press (0xE01B)	high
+func	09d7d0	ac_amb_temp_filt_1s	1 s (task 0x43 0d2af2): blends ambient temp 0xE02F & v_iat 0xE311 with weight 0xF18C6 -> v_ac_amb_temp (0xE01C) while engine running	high
+func	09d7fa	ac_press_delta_40ms	10 ms /4 = 40 ms (task 0x30 0d2940): looks up R134a static saturation pressure v_ac_press_amb (0xE01D) from 910ec(v_ac_amb_temp) and computes discharge pressure rise v_ac_press_rise (0xE01E) = sub_sat(v_ac_press, v_ac_press_amb)	high
+func	09d844	ac_torque_idx_20ms	10 ms /2 = 20 ms (task 0x30 0d2940): computes A/C compressor load index v_ac_torque_idx (0xE01F) = clamp(v_ac_press_rise * 36 / v_rpm_u8, 0..255)	high
+func	09d890	ac_relay_diag_inhibit_cp	Called by 09d44e: mirrors inhibit flag v_mon_flags_fd5c.12 -> v_mon_flags_fd18.13	high
+# --- Ford Smart Charge Alternator ALT_COM PWM1 Driver & Flag Mirrors (09d896..09dc02) ---
+func	09d896	alt_pwm1_boot_init	Boot init (0dd90c): arms 10 ms soft-timer 12 (0xF7EA=3 -> 30 ms), queues task 0x4E (09d99a) into Q3, initializes Smart Charge ALT_COM duty 0xE024=0xF213B, hold 0xE025=0xF1DFE, and PW1 period/duty	high
+func	09d99a	alt_pwm1_task	Task 0x4E (30 ms Q3): Ford Smart Charge ALT_COM PWM1 (P7.1) controller: looks up duty 0xE024 from target voltage 0xE428 via split map 0xF644E (unless fixed override 0xF222E!=0 -> 0xF2145 or diag 0xCA90.7), computes period v_alt_pwm1_per=375000/freq-1, updates PW1 (inverted polarity), disables PW1 after 0xF1DFE ticks with KL15 off	high
+func	09dbc4	alt_pwm1_timer_cb	10 ms soft-timer 12 callback (0xF7EA, table 0x907B8): reloads 0xF7EA=3 (30 ms) and queues task 0x4E (alt_pwm1_task 09d99a) into Q3	high
+func	09dbfc	alt_ubatt_flt_mirror	Called by 09e43e: mirrors battery voltage DTC fault flag 0xFD86.3 -> 0xFD1A.1	high
+func	09dc02	alt_kam_flag_mirror	Called by 09e238: mirrors KAM flag 0xFDF2.1 -> 0xFD1A.2	high
+# --- Program-Page-0 Data Tables & Map Descriptors (0x90F7E..0x91C8E) ---
+prog	91c8e	prog_vid_copy_table	Ford VID/adaptation flash-to-RAM copy table (9 x 4-byte [dst,len] pairs + null term, total 1814 B in 0xB84C..0xBF67 -> ext RAM 0x5F84C..0x5FF67 / cal 0xFF84C..0xFFF67; used by 099c20, 099e22)	high
+map	90f7e	m_fuel_vid_crank_fac	8 u8 VID start-counted crank fuel factor vs ECT desc (data 0xF11C8, flat 128=1.0x; 09ae8e)	high
+map	90f86	m_fuel_vid_ast_at	8x8 u8 VID start-counted afterstart fuel factor (AT) vs IAT,ECT desc (data 0xF1108, flat 128; 09ae8e)	high
+map	90f92	m_fuel_vid_ast_mt	8x8 u8 VID start-counted afterstart fuel factor (MT) vs IAT,ECT desc (data 0xF1148, flat 128; 09ae8e)	high
+map	90f9e	m_fuel_vid_run_a_at	8x8 u8 VID start-counted run fuel trim A (AT) vs IAT,ECT desc (data 0xF1604, flat 64; 09ae8e)	high
+map	90faa	m_fuel_vid_run_a_mt	8x8 u8 VID start-counted run fuel trim A (MT) vs IAT,ECT desc (data 0xF1644, flat 64; 09ae8e)	high
+map	90fb6	m_fuel_vid_run_b_at	8x8 u8 VID start-counted run fuel trim B (AT) vs IAT,ECT desc (data 0xF1684, flat 64; 09ae8e)	high
+map	90fc2	m_fuel_vid_run_b_mt	8x8 u8 VID start-counted run fuel trim B (MT) vs IAT,ECT desc (data 0xF16C4, flat 64; 09ae8e)	high
+map	90fce	m_thr_pid_p_5ms	8 u16 ETC PID proportional gain curve (5 ms rate) vs error desc (data 0xFBC1E; 2.2x stiffer in 7M51BGA; 09b0a0)	high
+map	90fd6	m_thr_pid_i_5ms	8 u16 ETC PID integral gain curve (5 ms rate) vs error desc (data 0xFBBE6; 2.5x stronger in 7M51BGA; 09b0a0)	high
+map	90fde	m_thr_pid_d_5ms	8 u16 ETC PID derivative gain curve (5 ms rate) vs dErr desc (data 0xFBBC6; 1.85x stronger in 7M51BGA; 09b0a0)	high
+map	90fe6	m_thr_pid_p_10ms	8 u16 ETC PID proportional gain curve (10 ms high-RPM rate) vs error desc (data 0xFBC2E; 09b0a0)	high
+map	90fee	m_thr_pid_i_10ms	8 u16 ETC PID integral gain curve (10 ms high-RPM rate) vs error desc (data 0xFBBFE; 09b0a0)	high
+map	90ff6	m_thr_pid_d_10ms	8 u16 ETC PID derivative gain curve (10 ms high-RPM rate) vs dErr desc (data 0xFBBD6; 09b0a0)	high
+map	90ffe	m_thr_spring_ff	12 u16 ETC return-spring feedforward vs setpoint-from-limp offset desc (data 0xFBBAE; revised in 7M51BGA; 09b0a0)	high
+map	91006	m_thr_ubatt_gain	8 u8 ETC H-bridge Ubatt voltage-compensation gain vs v_ubatt desc (data 0xFBC3E: 129@<=5.9V, 64@13.7V, 36@24.5V; 09b0a0)	high
+map	9100e	m_thr_i_spring_scale	8 u8 ETC PID I-term spring-zone scale factor vs TPS-from-limp offset desc (data 0xFBBF6: 18..64 in BBC, flat 32 in BGA; 09b0a0)	high
+map	91016	m_thr_aw_ubatt_lim	8 u16 ETC PID anti-windup max duty limit vs v_ubatt desc (data 0xFBC0E; 09b0a0)	high
+map	9101e	m_thr_aw_err_th	6 u16 ETC PID anti-windup error threshold vs 0xF3FB desc (data 0xFDC8E; capped at 3288 in 7M51BGA vs 13710 in BBC; 09b0a0)	high
+map	91026	m_cool_byp_t_max	7 u16 coolant bypass valve max active time vs v_ect_at_start desc (data 0xF73E2: 6000; 09c1dc)	high
+map	9102e	m_cool_byp_t_min	7 u16 coolant bypass valve start delay time vs v_ect_at_start desc (data 0xF73F0: 300..1200; 09c1dc)	high
+map	91036	m_tq_cold_win_t_min	5 u16 cold-driveline torque reserve window start delay vs ambient temp desc (data 0xFC942: 600..400; 09c674)	high
+map	9103e	m_tq_cold_win_t_max	5 u16 cold-driveline torque reserve window end time vs ambient temp desc (data 0xFC94C: 8000 @ -30 C .. 0 @ 0 C; 09c674)	high
+map	91046	m_tq_cold_res_mt	8x8 u16 cold-driveline air torque reserve (MT) vs RPM,v_tq_demand_lim desc (data 0xFE282; 09c6c4)	high
+map	91052	m_tq_cold_res_at	8x8 u16 cold-driveline air torque reserve (AT) vs RPM,v_tq_demand_lim desc (data 0xFE202; 09c6c4)	high
+map	9105e	m_tq_cold_res_ect_mt	8 u8 cold-driveline reserve ECT scale (MT) vs v_ect desc (data 0xF86FA: 0..-20..65 C; 09c6c4)	high
+map	91066	m_tq_cold_res_ect_at	8 u8 cold-driveline reserve ECT scale (AT) vs v_ect desc (data 0xF86F2; 09c6c4)	high
+map	9106e	m_tq_cold_res_gear_mt	8 u8 cold-driveline reserve gear step scale (MT) vs v_gear_mt desc (data 0xF582E: 0,0,77,205,255,255,0,0; 09c6c4)	high
+map	91076	m_tq_cold_res_gear_at	8 u8 cold-driveline reserve gear step scale (AT) vs v_gear_at desc (data 0xF5826; 09c6c4)	high
+map	9107e	m_tq_psp_res_ect	8 u8 power-steering air reserve ECT scale vs v_ect desc (data 0xF8702, flat 64; 09c7b2)	high
+map	91086	m_tq_psp_loss_hi	8 u16 power-steering pump drag torque (0xFD3C.4=1) vs RPM desc (data 0xFE6CA: -737..-160; 09c7b2)	high
+map	9108e	m_tq_psp_loss_lo	8 u16 power-steering pump drag torque (0xFD3C.4=0) vs RPM desc (data 0xFE6DA: -1061..-160; 09c7b2)	high
+map	91096	m_tq_psp_loss_decay	8 u8 power-steering pump initial engagement torque multiplier vs time desc (data 0xF9022: 255 -> 128; 09c7b2)	high
+map	9109e	m_tq_psp_res_2d	8x8 u16 power-steering air torque reserve vs hold-timer,RPM desc (data 0xFE302, zeroed in stock Focus; 09c7b2)	high
+map	910aa	m_tq_revlim_drpm_th	6 u8 rev-limiter dRPM lead-prediction threshold (+128) vs v_rpm_u8 desc (data 0xFBC46; 09c884)	high
+map	910b2	m_ac_engage_delay	6 u8 A/C clutch engagement delay (x10 ms) vs v_rpm_u8 desc (data 0xF5F44: 150..100 -> 1.5..1.0 s; 09cc72)	high
+map	910ba	m_ac_release_delay	6 u8 A/C clutch disengagement delay (x10 ms) vs v_rpm_u8 desc (data 0xF5F3E: 100 -> 1.0 s; 09cc72)	high
+map	910c2	m_ac_wot_cut_th	6 u8 A/C WOT cutout pedal/load threshold vs v_rpm_u8 desc (data 0xFC29A: 230..255; 09d232)	high
+map	910ca	m_ac_press_rise_max	6 u8 A/C max allowed pressure rise vs v_rpm_u8 desc (data 0xF0F26: 31..141; 09d418)	high
+map	910d2	m_ac_cold_inhibit_t	5 u16 A/C cold-soak inhibit duration vs ambient temp desc (data 0xF15F2: all 0 in Focus; 09cc72)	high
+map	910e4	m_ac_press_lin	4 u8 A/C refrigerant pressure sensor linearisation vs 10-bit ADC desc (data 0xF5F34: ADC 92..1023 -> 0..239; 09d750)	high
+map	910ec	m_ac_r134a_sat_press	6 u8 R134a static saturation pressure vs ambient temp desc (data 0xF5F38: 0..60 C -> 13..74; 09d7fa)	high
+# --- Key RAM Variables ---
+ram	0c04d	v_ecu_state	u8 ECU operating-mode state machine (0=KL15 on/stopped, 1=cranking, 2=running, 3=KL15 off spinning, 4=after-run, 5=diag test; 09a416)	high
+ram	0c088	v_crc_flags	u16 3-region background CRC-16/ARC control/status bitfield (bits 12/11/13/10 boot, 7/6/8/5 prog, 2/1/3/0 cal, 15 fail; 0999a4, 099f6c)	high
+ram	0c292	v_fuel_vid_cnt_kam	u16 KAM backup of complement-paired VID start countdown (hi=cnt, lo=0xFF-cnt; 09adec, 09af66, 09afaa)	high
+ram	0c886	v_misf_cat_cyl_mask	u16 200-rev catalyst-damaging misfire cylinder bitmask (bits 0..3 cyl 1..4, bit 12 random, bit 13 multi-cyl; 09b98a)	high
+ram	0c888	v_misf_em1_cyl_mask	u16 first 1000-rev emissions misfire cylinder bitmask (09b98a)	high
+ram	0c88a	v_misf_em2_cyl_mask	u16 subsequent 1000-rev emissions misfire cylinder bitmask (09b98a)	high
+ram	0c88c	v_misf_cat_tot_cnt	u16 200-rev window weighted catalyst-damage misfire sum (09b98a)	high
+ram	0c88e	v_misf_em_tot_cnt	u16 1000-rev window total emissions misfire count (09b98a)	high
+ram	0c890	v_misf_cat_seg_cnt	u16 200-rev misfire window firing-event counter 0..399 (09b98a)	high
+ram	0c892	v_misf_em_seg_cnt	u16 1000-rev misfire window firing-event counter 0..1999 (09b98a)	high
+ram	0c898	v_misf_cat_cyl_cnt	4 x u16 per-cylinder 200-rev catalyst-damage misfire sums 0xC898..0xC89F (09b98a)	high
+ram	0c8a0	v_misf_em_cyl_cnt	4 x u16 per-cylinder 1000-rev emissions misfire counts 0xC8A0..0xC8A7 (09b98a)	high
+ram	0c8b8	v_tq_cold_res	s16 cold-driveline gear-dependent air torque reserve (09c6c4 -> 0da416)	high
+ram	0c8ba	v_tq_psp_loss	s16 power-steering pump auxiliary drag torque <=0 (09c7b2 -> 0d8f92)	high
+ram	0c8bc	v_tq_psp_res	s16 power-steering pump air torque reserve (09c7b2 -> 0da416)	high
+ram	0c8be	v_tq_revlim_out	s16 soft/hard rev-limiter indicated torque cap (09c884 -> 0da20e)	high
+ram	0c8c0	v_tq_revlim_err	s16 rev-limiter RPM error = v_rpm_limit - v_rpm_pred (09c884)	high
+ram	0c8c6	v_tq_revlim_i	s16 rev-limiter PI integral term upper word (09c884)	high
+ram	0c8c8	v_tq_revlim_p	s16 rev-limiter PI proportional term (09c884)	high
+ram	0c8d0	v_tq_eff_prod	u16 combined spark/lambda/cut torque efficiency product (09cb54)	high
+ram	0c8d2	v_tq_ind_act	s16 actual realized indicated torque max(0, v_tq_act_ind * v_tq_eff_prod) (09cb54)	high
+ram	0c8d6	v_tq_flywheel	s16 net flywheel torque = gross torque - rotational inertia (09cb54 -> 0d7912/0d7978)	high
+ram	0c8d8	v_tq_inertia	s16 engine rotational inertia torque = dRPM * c_tq_eng_inertia (09cb54)	high
+ram	0c8da	v_ac_state	u16 A/C compressor clutch state machine state (0=post-start, 1=off, 2=engage delay, 3=release delay, 4=engaged; 09cc72)	high
+ram	0c8e0	v_ac_wot_cut_tmr_a	u16 A/C WOT cutout active hold timer (09d232, 09d32c)	high
+ram	0c8e2	v_ac_wot_cut_tmr_b	u16 A/C WOT cutout minimum re-engage timer (09d232, 09d32c)	high
+ram	0c8e8	v_ac_press_adc	u16 raw 10-bit A/C pressure sensor ADC sample from v_adc_mux[7] 0xF922 (09d750)	high
+ram	0e000	v_fuel_vid_cnt	u8 VID start-counted fuel trim remaining starts (complement in 0xE001; 09adec..09afaa)	high
+ram	0e002	v_fuel_vid_run_fac	u8 VID start-counted running fuel trim output (09ae8e -> 0d480c)	high
+ram	0e003	v_fuel_vid_ast_fac	u8 VID start-counted afterstart fuel multiplier, 0x80=1.0x (09ae8e -> 0d3bba)	high
+ram	0e004	v_fuel_vid_crank_fac	u8 VID start-counted cranking fuel multiplier, 0x80=1.0x (09ae8e -> 0d46a4)	high
+ram	0e005	v_thr_ubatt_gain	u8 ETC H-bridge Ubatt voltage-compensation gain factor, 64=1.0x @ 13.7 V (09b0a0)	high
+ram	0e007	v_misf_cut_cyl_mask	u8 active cylinder fuel-cut bitmask triggered by catalyst-damaging misfire (09b98a)	high
+ram	0e013	v_tq_gear_act	u8 unified active gear index selected from v_gear_mt 0xE062 or v_gear_at 0xE063 (09cb1a, 09cb32, 09c884)	high
+ram	0e015	v_ac_wot_cut_cnt	u8 consecutive A/C WOT cutout counter (09cc72, 09d232, 09d32c)	high
+ram	0e018	v_ac_pulse_seg_cnt	u8 A/C cold-start anti-seize pulse remaining segments (09cc5a, 09d18e)	high
+ram	0e019	v_ac_pulse_tick_cnt	u8 A/C cold-start anti-seize pulse remaining 20 ms ticks (09cc5a, 09d19e, 09d1ae)	high
+ram	0e01b	v_ac_press	u8 validated A/C refrigerant pressure from 910e4 (09d750 -> 09cc72, 09d7fa)	high
+ram	0e01c	v_ac_amb_temp	u8 filtered ambient/IAT blend for R134a static pressure calc (09d7d0 -> 09d7fa)	high
+ram	0e01d	v_ac_press_amb	u8 static R134a saturation pressure from 910ec(v_ac_amb_temp) (09d7fa)	high
+ram	0e01e	v_ac_press_rise	u8 A/C discharge pressure rise above static = sub_sat(v_ac_press, v_ac_press_amb) (09d7fa -> 09d418, 09d844)	high
+ram	0e01f	v_ac_torque_idx	u8 A/C compressor load index = clamp(v_ac_press_rise*36/v_rpm_u8, 0..255) (09d844)	high
+ram	0e024	v_alt_pwm1_duty_u8	u8 Smart Charge ALT_COM PWM1 command duty 0..255 (09d896, 09d99a)	high
+ram	0e025	v_alt_pwm1_off_cnt	u8 Smart Charge ALT_COM KL15-off hold countdown in 30 ms ticks (09d896, 09d99a)	high
+ram	0e40a	v_tq_revlim_rpm_pred	u16 lead-compensated predicted RPM for soft rev-limiter (09c884)	high
+ram	0e776	v_ram_blk_csum	u16 running byte checksum complement for 32-byte protected warm-RAM block 0xE780..0xE79F (sum + 0xE776 == 0x539C; 09aa26, 09aa3e, 09acec, 09ad02)	high
+ram	0e7f8	v_sys_rst_fallback	u16 fallback warm-reset reason pointer (offset-paired with 0xE7FA; 09a2ae, 09a3cc)	high
+ram	0f5b2	v_thr_pid_duty	u16 magnitude of ETC H-bridge PID output before PWM0 scaling (09b0a0)	high
+ram	0f5b4	v_thr_sp_filt	u16 slew-rate-limited ETC throttle position setpoint (09b0a0)	high
+ram	0f5b6	v_thr_pid_err	u16 ETC throttle position error + 0x8000 = (sp_filt - tps_act)/2 + 0x8000 (09b0a0)	high
+ram	0f5c0	v_thr_pid_p	s16 ETC PID proportional term (09b0a0)	high
+ram	0f5c2	v_thr_pid_i	s16 ETC PID integral accumulator (09b0a0)	high
+ram	0f5c4	v_thr_pid_d	s16 ETC PID derivative term (09b0a0)	high
+ram	0f5c6	v_thr_pid_err_peak	u16 peak ETC throttle tracking error + 0x8000 (09b0a0, 09b888)	high
+ram	0f5c8	v_thr_ff_filt	s16 low-pass filtered ETC return-spring feedforward term (09b0a0)	high
+ram	0f5ca	v_thr_pid_err_prev	u16 previous-cycle ETC throttle error for derivative calc (09b08e, 09b0a0)	high
+ram	0f5cc	v_thr_pid_derr	u16 saturated ETC error derivative + 0x8000 (09b0a0)	high
+ram	0f5ce	v_thr_limp_off	u16 actual TPS offset from limp-home neutral + 0x8000 (09b0a0)	high
+ram	0f5d0	v_thr_pid_aw_tmr	u16 ETC PID anti-windup freeze debounce countdown (09b08e, 09b0a0, 09b888)	high
+ram	0f738	v_afterrun_ticks_32	u32 5 ms after-run watchdog counter (0xF738:0xF73A; forces reset at 360,000 = 30 min; 09a65e)	high
+ram	0fd0e	v_thr_misf_flags	bit-word: .0-.2 VID trim active, .3-.13 ETC PID dir/AW/rate/limp/inhibit, .14-.15 cat-misfire active/MIL (09ae2c..09bf82)	high
+ram	0fd10	v_misf_ubatt_flags	bit-word: .0-.10 misfire cut/emiss/window flags, .11-.12 cut recovery, .13-.14 low-Ubatt OBD inhibit (09b98a..09c07e)	high
+ram	0fd12	v_obd_byp_clutch_flags	bit-word: .0-.5 cat/EVAP OBD inhibit & mode, .6-.10 coolant bypass valve, .11-.15 clutch switch diag (09c0f8..09c436)	high
+ram	0fd14	v_tq_revlim_ac_flags	bit-word: .0-.4 clutch/byp diag, .5-.6 cold-drag window, .7 PSP /2 div, .8-.13 rev-limiter PI/hard-cut, .14-.15 A/C clutch engaged (09c436..09d1ee)	high
+ram	0fd16	v_ac_ctrl_flags	bit-word: A/C clutch SM flags (.0 pulse, .1/.2 press lo/hi, .3 fast div, .5-.11 ECT/WOT/RPM cutouts, .13 clutch cmd, .14-.15 edge state; 09cc08..09d400)	high
+ram	0fd1a	v_alt_ctrl_flags	bit-word: Smart Charge ALT_COM status flags (.0 running active, .1 Ubatt fault mirror, .2 KAM flag mirror; 09d99a..09dc02)	high
+# --- Key Calibration Scalars & Map Data ---
+cal	f0f26	m_ac_press_rise_max_data	6 u8 A/C max pressure rise table (31..141 vs 512..7008 RPM; 09d418)	high
+cal	f1108	m_fuel_vid_ast_at_data	8x8 u8 VID afterstart fuel factor AT table (flat 128; 09ae8e)	high
+cal	f1148	m_fuel_vid_ast_mt_data	8x8 u8 VID afterstart fuel factor MT table (flat 128; 09ae8e)	high
+cal	f11c8	m_fuel_vid_crank_fac_data	8 u8 VID crank fuel factor table (flat 128; 09ae8e)	high
+cal	f15f2	m_ac_cold_inhibit_t_data	5 u16 A/C cold-soak inhibit duration table (all 0 in Focus; 09cc72)	high
+cal	f1604	m_fuel_vid_run_a_at_data	8x8 u8 VID run trim A (AT) table (flat 64; 09ae8e)	high
+cal	f1644	m_fuel_vid_run_a_mt_data	8x8 u8 VID run trim A (MT) table (flat 64; 09ae8e)	high
+cal	f1684	m_fuel_vid_run_b_at_data	8x8 u8 VID run trim B (AT) table (flat 64; 09ae8e)	high
+cal	f16c4	m_fuel_vid_run_b_mt_data	8x8 u8 VID run trim B (MT) table (flat 64; 09ae8e)	high
+cal	f17ba	c_ac_press_hi_th	u8 A/C high refrigerant pressure cutout threshold = 179 (09cc72)	high
+cal	f17be	c_ac_press_lo_th	u8 A/C low refrigerant pressure cutout threshold = 6 (09cc72)	high
+cal	f17c4	c_tq_revlim_hard_ofs	u16 rev-limiter hard fuel-cut RPM offset above v_rpm_limit = 200 RPM (S75 +300 RPM; 09c884)	high
+cal	f1814	c_fuel_vid_odo_max	u32 max runtime/odometer for VID start-counted fuel trim (0xF1814:F1816 = 0 in Focus -> disabled; 09ae2c)	high
+cal	f188c	c_obd_ubatt_lo_th	u8 low battery voltage OBD monitor inhibit threshold = 103 (10.3 V; 09c07e)	high
+cal	f18a2	c_obd_cat_mode	u8 P0420 catalyst monitor test mode selector = 1 (09c17c)	high
+cal	f1a06	c_tq_eng_inertia	u8 engine rotational inertia factor for flywheel torque calc = 18 (09cb54)	high
+cal	f1c0c	c_misf_cat_cyl_burst	u16 immediate single-cylinder catalyst-damage misfire burst threshold = 4700 (09b98a)	high
+cal	f1c12	c_misf_cut_max_cyl	u8 max simultaneously fuel-cut cylinders on catalyst-damaging misfire = 1 (09b98a)	high
+cal	f1c16	c_misf_cat_bank_th	u16 200-rev per-bank catalyst-damage misfire threshold = 65535 (disabled on I4; 09b98a)	high
+cal	f1c18	c_misf_cat_tot_th	u16 200-rev total catalyst-damage misfire threshold = 2600 (09b98a)	high
+cal	f1c1c	c_misf_em1_at_th	u16 first 1000-rev emissions misfire threshold (AT) = 95 (09b98a)	high
+cal	f1c1e	c_misf_em1_mt_th	u16 first 1000-rev emissions misfire threshold (MT) = 95 (09b98a)	high
+cal	f1c22	c_misf_em2_at_th	u16 subsequent 1000-rev emissions misfire threshold (AT) = 95 (09b98a)	high
+cal	f1c24	c_misf_em2_mt_th	u16 subsequent 1000-rev emissions misfire threshold (MT) = 95 (09b98a)	high
+cal	f1c66	c_thr_ff_filt	u8 ETC return-spring feedforward PT1 filter weight = 50 (09b0a0)	high
+cal	f1c68	c_thr_duty_override	u16 ETC throttle PID duty override (0=normal closed-loop; 09b0a0)	high
+cal	f1c6a	c_thr_pid_aw_i_th	u16 ETC PID anti-windup integrator threshold = 6553 (09b0a0)	high
+cal	f1c6c	c_thr_limp_i_jump	s16 ETC PID integrator jump preload across limp-home deadband = 0 (09b0a0)	high
+cal	f1c6e	c_thr_pid_i_min	s16 ETC PID integrator min clamp = -32768 (0x8000; 09b0a0)	high
+cal	f1c70	c_thr_pid_i_max	s16 ETC PID integrator max clamp = +32767 (0x7FFF; 09b0a0)	high
+cal	f1c76	c_ac_rpm_hi_off	u8 A/C high-RPM cutout threshold = 226 (7232 RPM; 09d364)	high
+cal	f1c78	c_ac_rpm_lo_on	u8 A/C low-RPM re-engage threshold = 27 (864 RPM; 09d380)	high
+cal	f1c7b	c_ac_rpm_hi_on	u8 A/C high-RPM re-engage threshold = 219 (7008 RPM; 09d364)	high
+cal	f1c7c	c_ac_rpm_lo_off	u8 A/C low-RPM cutout threshold = 15 (480 RPM; 09d380)	high
+cal	f1c84	c_cool_byp_vss_max	u8 max speed/RPM threshold for coolant bypass valve = 111 (09c1dc)	high
+cal	f1c87	c_thr_pid_10ms_rpm	u8 RPM/32 threshold to switch ETC PID from 5 ms to 10 ms = 255 (always 5 ms stock; 09b89e)	high
+cal	f1c88	c_thr_pid_10ms_hyst	u8 hysteresis for ETC PID 5 ms/10 ms rate switch = 0 (09b89e)	high
+cal	f1dfe	c_alt_pwm_off_hold	u8 Smart Charge ALT_COM KL15-off hold ticks (x30 ms) = 233 (~7.0 s; 09d896, 09d99a)	high
+cal	f1efc	c_obd_ubatt_lo_tmr	u16 low-Ubatt OBD inhibit debounce duration = 3500 (35.0 s @ 10 ms; 09c07e)	high
+cal	f1f02	c_thr_pid_aw_tmr	u16 ETC PID anti-windup freeze timer reload = 200 (1.0 s @ 5 ms; 09b08e, 09b0a0, 09b888)	high
+cal	f1f33	c_ac_ect_cut_th	u8 A/C coolant overheat cutout threshold = 220 (117.0 C; 09d30e, 09d34e)	high
+cal	f1f39	c_cool_byp_ect_max	u8 coolant bypass valve max ECT = 0 (-48 C -> disabled on Focus; 09c1dc)	high
+cal	f2062	c_thr_sp_lo_zone	u16 ETC fine-slew lower zone boundary = 1097 (987 in 7M51BGA; 09b0a0)	high
+cal	f2066	c_thr_sp_slew_stop	u16 ETC setpoint slew limit near mechanical stops = 16 (51 in 7M51BGA; 09b0a0)	high
+cal	f2068	c_thr_sp_slew	u16 ETC normal setpoint slew limit per 5 ms = 4113 (5485 in 7M51BGA; 09b0a0)	high
+cal	f206a	c_thr_limp_deadband	u16 ETC limp-home spring crossing deadband = 78 (55 in 7M51BGA; 09b0a0)	high
+cal	f206e	c_thr_sp_max	u16 ETC max throttle setpoint clamp = 42079 (46615 in 7M51BGA; 09b0a0)	high
+cal	f2070	c_thr_sp_min_run	u16 ETC min throttle setpoint clamp (running) = 274 (09b0a0)	high
+cal	f2072	c_thr_sp_min_idle	u16 ETC min throttle setpoint clamp (idle) = 274 (09b0a0)	high
+cal	f207a	c_thr_sp_hi_zone	u16 ETC fine-slew upper zone boundary = 39486 (43873 in 7M51BGA; 09b0a0)	high
+cal	f20e0	c_tq_revlim_max	u16 rev-limiter inactive ceiling torque = 9600 (300.0 Nm @ 1/32 Nm; 09c87a, 09c884)	high
+cal	f20e2	c_tq_revlim_ramp	u16 rev-limiter recovery torque ramp step = 160 (5.0 Nm/10 ms; 09c884)	high
+cal	f213b	c_alt_pwm_off_duty	u8 Smart Charge ALT_COM engine-off duty = 8 (3.1%; 09d896, 09d99a)	high
+cal	f2145	c_alt_pwm_fixed_duty	u8 Smart Charge ALT_COM fixed override duty = 97 (38.0%; 09d99a)	high
+cal	f2226	c_ac_force_equip	u8 force KAM A/C-equipped flag = 0 (auto-detect enabled; 09d6a8)	high
+cal	f222e	c_alt_pwm_fixed_en	u8 enable fixed Smart Charge ALT_COM duty override = 0 (closed-loop map 0xF644E active; 09d99a)	high
+cal	f2293	c_misf_eval_dis	u8 disable OBD misfire 200/1000-rev evaluator = 0 (enabled; 09b98a)	high
+cal	f5826	m_tq_cold_res_gear_at_data	8 u8 cold-driveline gear scale AT (0,0,77,205,255,255,0,0; 09c6c4)	high
+cal	f582e	m_tq_cold_res_gear_mt_data	8 u8 cold-driveline gear scale MT (0,0,77,205,255,255,0,0; 09c6c4)	high
+cal	f5856	m_tq_revlim_ki_at	9 u16 split step map: rev-limiter PI Ki vs gear 0..8 (AT: all 0; 09c884)	high
+cal	f5868	m_tq_revlim_ki_mt	9 u16 split step map: rev-limiter PI Ki vs gear 0..8 (MT: 41,147,182,205,287,287,287,0,0; 09c884)	high
+cal	f587a	m_tq_revlim_kp_at	9 u8 split step map: rev-limiter PI Kp vs gear 0..8 (AT: all 37; 09c884)	high
+cal	f5883	m_tq_revlim_kp_mt	9 u8 split step map: rev-limiter PI Kp vs gear 0..8 (MT: 9,5,3,4,5,5,5,0,0; 09c884)	high
+cal	f5dea	m_tq_revlim_lead_at	9 u8 split step map: rev-limiter dRPM lead gain vs gear 0..8 (AT: all 5; 09c884)	high
+cal	f5df3	m_tq_revlim_lead_mt	9 u8 split step map: rev-limiter dRPM lead gain vs gear 0..8 (MT: 5,6,8,7,0,0,0,0,0; 09c884)	high
+cal	f5f34	m_ac_press_lin_data	4 u8 A/C pressure sensor linearisation data (0,20,159,239; 09d750)	high
+cal	f5f38	m_ac_r134a_sat_press_data	6 u8 R134a static saturation pressure data (13..74; 09d7fa)	high
+cal	f5f3e	m_ac_release_delay_data	6 u8 A/C clutch release delay data (100 = 1.0 s; 09cc72)	high
+cal	f5f44	m_ac_engage_delay_data	6 u8 A/C clutch engage delay data (150..100 = 1.5..1.0 s; 09cc72)	high
+cal	f644e	m_alt_pwm1_duty	6 u8 split 1D map: Smart Charge ALT_COM duty (8..242 = 3.1..94.9%) vs target voltage axis 0xF4E38 (0..474..629; 09d99a)	high
+cal	f73e2	m_cool_byp_t_max_data	7 u16 coolant bypass valve max time data (6000; 09c1dc)	high
+cal	f73f0	m_cool_byp_t_min_data	7 u16 coolant bypass valve start delay data (300..1200; 09c1dc)	high
+cal	f86f2	m_tq_cold_res_ect_at_data	8 u8 cold-driveline ECT scale AT data (09c6c4)	high
+cal	f86fa	m_tq_cold_res_ect_mt_data	8 u8 cold-driveline ECT scale MT data (09c6c4)	high
+cal	f8702	m_tq_psp_res_ect_data	8 u8 power-steering reserve ECT scale data (flat 64; 09c7b2)	high
+cal	f9022	m_tq_psp_loss_decay_data	8 u8 power-steering engagement multiplier data (255..128; 09c7b2)	high
+cal	fbbae	m_thr_spring_ff_data	12 u16 ETC return-spring feedforward table (revised in 7M51BGA; 09b0a0)	high
+cal	fbbc6	m_thr_pid_d_5ms_data	8 u16 ETC PID D-term 5 ms table (1.85x stronger in 7M51BGA; 09b0a0)	high
+cal	fbbd6	m_thr_pid_d_10ms_data	8 u16 ETC PID D-term 10 ms table (09b0a0)	high
+cal	fbbe6	m_thr_pid_i_5ms_data	8 u16 ETC PID I-term 5 ms table (2.5x stronger in 7M51BGA; 09b0a0)	high
+cal	fbbf6	m_thr_i_spring_scale_data	8 u8 ETC PID I-term spring-zone scale (18..64 BBC, flat 32 BGA; 09b0a0)	high
+cal	fbbfe	m_thr_pid_i_10ms_data	8 u16 ETC PID I-term 10 ms table (09b0a0)	high
+cal	fbc0e	m_thr_aw_ubatt_lim_data	8 u16 ETC PID anti-windup Ubatt limit table (09b0a0)	high
+cal	fbc1e	m_thr_pid_p_5ms_data	8 u16 ETC PID P-term 5 ms table (2.2x stiffer in 7M51BGA; 09b0a0)	high
+cal	fbc2e	m_thr_pid_p_10ms_data	8 u16 ETC PID P-term 10 ms table (09b0a0)	high
+cal	fbc3e	m_thr_ubatt_gain_data	8 u8 ETC H-bridge Ubatt compensation table (129..36; 09b0a0)	high
+cal	fbc46	m_tq_revlim_drpm_th_data	6 u8 rev-limiter dRPM lead threshold data (147..137; 09c884)	high
+cal	fc29a	m_ac_wot_cut_th_data	6 u8 A/C WOT cutout pedal threshold data (230..255; 09d232)	high
+cal	fc942	m_tq_cold_win_t_min_data	5 u16 cold-driveline window start delay data (600..400; 09c674)	high
+cal	fc94c	m_tq_cold_win_t_max_data	5 u16 cold-driveline window end time data (8000..0; 09c674)	high
+cal	fdc8e	m_thr_aw_err_th_data	6 u16 ETC anti-windup error threshold data (1645..13710 BBC, 1642..3288 BGA; 09b0a0)	high
+cal	fe202	m_tq_cold_res_at_data	8x8 u16 cold-driveline air torque reserve AT data (09c6c4)	high
+cal	fe282	m_tq_cold_res_mt_data	8x8 u16 cold-driveline air torque reserve MT data (09c6c4)	high
+cal	fe302	m_tq_psp_res_2d_data	8x8 u16 power-steering air torque reserve 2D data (all 0 in Focus; 09c7b2)	high
+cal	fe6ca	m_tq_psp_loss_hi_data	8 u16 power-steering drag torque hi data (-737..-160; 09c7b2)	high
+cal	fe6da	m_tq_psp_loss_lo_data	8 u16 power-steering drag torque lo data (-1061..-160; 09c7b2)	high

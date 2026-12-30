@@ -1,39 +1,42 @@
-// FUN_096330 @ 096330  (54 bytes)
+// mon_tq_cmp_init @ 096330  (54 bytes)
 
-void FUN_096330(void)
+/* clears core torque-check fault 0xFD84.4 (~0xFDF0.5), counter 0xE35F, tol copy 0xE360 (S75 0a58b4)
+    */
+
+void mon_tq_cmp_init(void)
 
 {
   char cVar1;
   ushort uVar2;
   
-  DAT_00e35f = 0;
-  DAT_00e362 = 0xff;
-  cVar1 = DAT_00e35f;
+  v_mon_tq_cmp_cnt = 0;
+  v_mon_tq_cmp_cnt_cpl = 0xff;
+  cVar1 = v_mon_tq_cmp_cnt;
   if (cVar1 != '\0') {
-    uVar2 = DAT_00fd9a;
-    DAT_00fd9a = uVar2 | 0x80;
-    uVar2 = DAT_00fdf0;
-    DAT_00fdf0 = uVar2 & 0xbfff;
+    uVar2 = v_mon_wdm_flags;
+    v_mon_wdm_flags = uVar2 | 0x80;
+    uVar2 = v_mon_cpl_bits_b;
+    v_mon_cpl_bits_b = uVar2 & 0xbfff;
   }
-  uVar2 = DAT_00fd84;
-  DAT_00fd84 = uVar2 & 0xffef;
-  uVar2 = DAT_00fdf0;
-  DAT_00fdf0 = uVar2 | 0x20;
-  uVar2 = DAT_00fd84;
+  uVar2 = v_mon_tq_flags;
+  v_mon_tq_flags = uVar2 & 0xffef;
+  uVar2 = v_mon_cpl_bits_b;
+  v_mon_cpl_bits_b = uVar2 | 0x20;
+  uVar2 = v_mon_tq_flags;
   if ((uVar2 & 0x10) != 0) {
-    uVar2 = DAT_00fd9a;
-    DAT_00fd9a = uVar2 | 0x80;
-    uVar2 = DAT_00fdf0;
-    DAT_00fdf0 = uVar2 & 0xbfff;
+    uVar2 = v_mon_wdm_flags;
+    v_mon_wdm_flags = uVar2 | 0x80;
+    uVar2 = v_mon_cpl_bits_b;
+    v_mon_cpl_bits_b = uVar2 & 0xbfff;
   }
-  DAT_00e360 = 0;
-  DAT_00e363 = 0xff;
-  cVar1 = DAT_00e360;
+  v_mon_tq_tol = 0;
+  v_mon_tq_tol_cpl = 0xff;
+  cVar1 = v_mon_tq_tol;
   if (cVar1 != '\0') {
-    uVar2 = DAT_00fd9a;
-    DAT_00fd9a = uVar2 | 0x80;
-    uVar2 = DAT_00fdf0;
-    DAT_00fdf0 = uVar2 & 0xbfff;
+    uVar2 = v_mon_wdm_flags;
+    v_mon_wdm_flags = uVar2 | 0x80;
+    uVar2 = v_mon_cpl_bits_b;
+    v_mon_cpl_bits_b = uVar2 & 0xbfff;
   }
   return;
 }

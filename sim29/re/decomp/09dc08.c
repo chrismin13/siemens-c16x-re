@@ -1,13 +1,14 @@
-// FUN_09dc08 @ 09dc08  (34 bytes)
+// alt_mon_boot_init @ 09dc08  (34 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Boot init (0dd90c) for Smart Charge ALT_MON processor: zeroes duty 0xE026/0xE027 & dual-stage
+   filters 0xE41A/0xE41C, sets 0xE420=0x8000 & gain 0xE422=c_alt_gain_idle (0xF17D8) */
 
-void FUN_09dc08(void)
+void alt_mon_boot_init(void)
 
 {
-  DAT_00e027 = 0;
-  DAT_00e026 = 0;
-  DAT_00e422 = _DAT_0017d8;
+  v_alt_mon_duty_filt = 0;
+  v_alt_mon_duty_raw = 0;
+  DAT_00e422 = DAT_0f17d8;
   DAT_00e41a = 0;
   DAT_00e41c = 0;
   DAT_00e420 = 0x8000;

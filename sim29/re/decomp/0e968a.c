@@ -1,25 +1,32 @@
-// FUN_0e968a @ 0e968a  (116 bytes)
+// nvm_eeprom_save_group @ 0e968a  (116 bytes)
 
-void FUN_0e968a(char param_1)
+/* Saves all EEPROM blocks in prog_nvm_blocks (0x909AE) matching group R12: runs pre-save cb,
+   updates CRC-16 via 0dee80, queues primary copy write via 0e8e36 */
+
+void nvm_eeprom_save_group(char param_1)
 
 {
-  undefined2 uVar1;
-  byte bVar2;
-  ushort uVar3;
+  ushort uVar1;
+  undefined2 uVar2;
+  byte bVar3;
+  ushort uVar4;
   
-  bVar2 = 0;
-  for (uVar3 = (ushort)&DAT_0049ae;
-      ((uVar3 != 0 && (*(short *)(uint3)uVar3 != 0)) && (*(short *)(uint3)(uVar3 + 2) != 0));
-      uVar3 = uVar3 + 0xc) {
-    if (*(char *)(uint3)(uVar3 + 10) == param_1) {
-      FUN_0df536();
-      uVar1 = FUN_0dee80(0,*(ushort *)(uint3)uVar3 & 0x3fff,
-                         *(undefined2 *)(uint3)((*(ushort *)(uint3)uVar3 >> 0xe) * 2 - 0x200),
-                         *(undefined2 *)(uint3)(uVar3 + 2));
-      *(undefined2 *)(uint3)*(ushort *)(uint3)(uVar3 + 4) = uVar1;
-      FUN_0e8e36((ushort)bVar2 << 1);
+  uVar4 = 0x49ae;
+  bVar3 = 0;
+  while (((uVar4 != 0 && (*(short *)((uint3)(uVar4 & 0x3fff) + 0xf0000) != 0)) &&
+         (*(short *)((uint3)(uVar4 + 2 & 0x3fff) + 0xf0000) != 0))) {
+    if (*(char *)((uint3)(uVar4 + 10 & 0x3fff) + 0xf0000) == param_1) {
+      sys_call_far_r4r5();
+      uVar1 = *(ushort *)((uint3)(uVar4 & 0x3fff) + 0xf0000);
+      uVar2 = lib_crc16_arc_far(0,uVar1 & 0x3fff,
+                                *(undefined2 *)((uint3)((uVar1 >> 0xe) << 1) + 0xfe00),
+                                *(undefined2 *)((uint3)(uVar4 + 2 & 0x3fff) + 0xf0000));
+      *(undefined2 *)
+       ((uint3)(*(ushort *)((uint3)(uVar4 + 4 & 0x3fff) + 0xf0000) & 0x3fff) + 0xf0000) = uVar2;
+      nvm_eeprom_queue_write((ushort)bVar3 << 1);
     }
-    bVar2 = bVar2 + 1;
+    bVar3 = bVar3 + 1;
+    uVar4 = uVar4 + 0xc;
   }
   return;
 }

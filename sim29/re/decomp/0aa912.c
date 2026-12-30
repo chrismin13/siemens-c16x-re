@@ -1,6 +1,8 @@
-// FUN_0aa912 @ 0aa912  (80 bytes)
+// evap_frac_ratelim @ 0aa912  (80 bytes)
 
-void FUN_0aa912(ushort param_1,undefined2 param_2,undefined2 param_3)
+/* Rate-limits EVAP purge air fraction 0xC9F4 toward target R12 with step (R14*R13)>>14 */
+
+void evap_frac_ratelim(ushort param_1,undefined2 param_2,undefined2 param_3)
 
 {
   ushort uVar1;
@@ -8,27 +10,27 @@ void FUN_0aa912(ushort param_1,undefined2 param_2,undefined2 param_3)
   short sVar3;
   ushort uVar4;
   
-  uVar4 = FUN_098cda(param_3,param_2,0xe);
-  uVar1 = DAT_00c9f4;
-  uVar2 = DAT_00c9f4;
+  uVar4 = lib_mul_u16_shrn_sat(param_3,param_2,0xe);
+  uVar1 = v_evap_air_frac;
+  uVar2 = v_evap_air_frac;
   if (param_1 == uVar2 || param_1 < uVar1) {
-    sVar3 = DAT_00c9f4;
+    sVar3 = v_evap_air_frac;
     if (uVar4 < sVar3 - param_1) {
-      sVar3 = DAT_00c9f4;
-      DAT_00c9f4 = sVar3 - uVar4;
+      sVar3 = v_evap_air_frac;
+      v_evap_air_frac = sVar3 - uVar4;
     }
     else {
-      DAT_00c9f4 = param_1;
+      v_evap_air_frac = param_1;
     }
   }
   else {
-    sVar3 = DAT_00c9f4;
+    sVar3 = v_evap_air_frac;
     if (uVar4 < param_1 - sVar3) {
-      sVar3 = DAT_00c9f4;
-      DAT_00c9f4 = sVar3 + uVar4;
+      sVar3 = v_evap_air_frac;
+      v_evap_air_frac = sVar3 + uVar4;
     }
     else {
-      DAT_00c9f4 = param_1;
+      v_evap_air_frac = param_1;
     }
   }
   return;

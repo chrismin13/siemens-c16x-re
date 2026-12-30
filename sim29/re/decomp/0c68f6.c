@@ -1,14 +1,17 @@
-// FUN_0c68f6 @ 0c68f6  (34 bytes)
+// lam_htr1_zero_duty @ 0c68f6  (34 bytes)
 
-int FUN_0c68f6(void)
+/* Boot/crank (0c4aea/0c4b02): zeroes upstream O2 heater 1 duty 0xD03E=0xD03C=0 and v_lam_htr1_duty
+   = 0 */
+
+int lam_htr1_zero_duty(void)
 
 {
   byte bVar1;
   
   DAT_00d03e = 0;
-  DAT_00d03c = 0;
-  bVar1 = DAT_00d03c;
-  DAT_00f7c0 = (short)((uint)bVar1 * 12000000 >> 0x10);
+  v_lam_htr1_pct = 0;
+  bVar1 = v_lam_htr1_pct;
+  v_lam_htr1_duty = (short)((uint)bVar1 * 12000000 >> 0x10);
   return (uint)bVar1 * 12000000;
 }
 

@@ -1,6 +1,8 @@
-// FUN_0c7b40 @ 0c7b40  (26 bytes)
+// lam_o2_up_hyst_boot_init @ 0c7b40  (26 bytes)
 
-void FUN_0c7b40(void)
+/* Boot init (0dd90c): clears upstream O2 hysteresis switch state 0xCED6..0xCEDC */
+
+void lam_o2_up_hyst_boot_init(void)
 
 {
   ushort uVar1;

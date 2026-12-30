@@ -1,6 +1,9 @@
-// FUN_0e699e @ 0e699e  (38 bytes)
+// io_kl15_wait_boot @ 0e699e  (38 bytes)
 
-void FUN_0e699e(void)
+/* Boot KL15 wait loop: services WDT while waiting for ADC ch14 (0xD4FC&0x3FF) >= 0xD5 or 56250 T1
+   ticks (150.0 ms @ 375 kHz) elapsed (S75 09428a) */
+
+void io_kl15_wait_boot(void)
 
 {
   ushort uVar1;
@@ -8,8 +11,8 @@ void FUN_0e699e(void)
   short sVar3;
   
   sVar2 = T1;
-  while ((uVar1 = Ram00d4fc, (uVar1 & 0x3ff) < 0xd5 &&
-         (sVar3 = T1, (ushort)(sVar3 - sVar2) <= (ushort)&UNK_00dbb9))) {
+  while ((uVar1 = DAT_00d4fc, (uVar1 & 0x3ff) < 0xd5 &&
+         (sVar3 = T1, (ushort)(sVar3 - sVar2) < 0xdbba))) {
     __service_watchdog();
   }
   return;

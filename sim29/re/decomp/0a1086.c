@@ -1,13 +1,14 @@
-// FUN_0a1086 @ 0a1086  (18 bytes)
+// can1_tx_sched_10ms @ 0a1086  (18 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 10 ms Q1 (task 0x17 0d28e2) CAN1 periodic TX scheduler entry: resets countdown pointer
+   0xF5DE=0xF3CD and index 0xF5DC=0, invokes can1_tx_sched_task (0a1098) */
 
-void FUN_0a1086(void)
+void can1_tx_sched_10ms(void)
 
 {
-  _DAT_00f5de = 0xf3cd;
-  _DAT_00f5dc = 0;
-  FUN_0a1098();
+  v_can1_tx_cnt_ptr = 0xf3cd;
+  v_can1_tx_sched_idx = 0;
+  can1_tx_sched_task();
   return;
 }
 

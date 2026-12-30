@@ -1,39 +1,42 @@
-// FUN_0bfd90 @ 0bfd90  (178 bytes)
+// knk_ic_gain_lookup @ 0bfd90  (178 bytes)
 
-void FUN_0bfd90(void)
+/* Looks up per-cyl 2D knock IC gain map (0xFA02C/0EC/1AC/26C, rpm×load) + NVM gain adapt
+   0xE794[cyl], clamped <=0x3F -> 0xE232/0xF4FB */
+
+void knk_ic_gain_lookup(void)
 
 {
   undefined1 uVar1;
   byte bVar2;
   undefined2 uVar3;
   
-  if (DAT_00f429 == 0) {
-    uVar3 = SUB32(&DAT_00202c,0);
+  if (v_knk_cyl_idx == 0) {
+    uVar3 = SUB32(&DAT_0f202c,0);
   }
-  else if (DAT_00f429 == 1) {
-    uVar3 = SUB32(&DAT_0020ec,0);
+  else if (v_knk_cyl_idx == 1) {
+    uVar3 = SUB32(&DAT_0f20ec,0);
   }
-  else if (DAT_00f429 == 2) {
-    uVar3 = SUB32(&DAT_0021ac,0);
+  else if (v_knk_cyl_idx == 2) {
+    uVar3 = SUB32(&DAT_0f21ac,0);
   }
-  else if (DAT_00f429 == 3) {
-    uVar3 = SUB32(&DAT_00226c,0);
+  else if (v_knk_cyl_idx == 3) {
+    uVar3 = SUB32(&c_ign_final_path_en,0);
   }
   else {
-    uVar3 = SUB32(&DAT_00202c,0);
+    uVar3 = SUB32(&DAT_0f202c,0);
   }
-  uVar1 = DAT_00e2c0;
-  FUN_0973ea(0x12e1,0x3d,uVar1);
-  uVar1 = DAT_00e254;
-  FUN_09738c(0x1092,0x3d,uVar1);
-  uVar1 = FUN_097624(uVar3,0x3e);
-  bVar2 = FUN_098516(uVar1,(short)*(char *)(uint3)((short)&DAT_00e794 + (ushort)DAT_00f429));
+  uVar1 = v_rpm_u8;
+  lib_axis_set_a_u8(0x12e1,0x3d,uVar1);
+  uVar1 = v_air_load_u8;
+  lib_axis_set_b_u8(0x1092,0x3d,uVar1);
+  uVar1 = lib_split2d_u8(uVar3,0x3e);
+  bVar2 = lib_add_u8_s8_sat_u8(uVar1,(short)(char)(&v_knk_ic_gain_adapt)[v_knk_cyl_idx]);
   if (0x3e < bVar2) {
     bVar2 = 0x3f;
   }
-  *(byte *)(uint3)((short)&UNK_00e232 + (ushort)DAT_00f429) = bVar2;
+  (&v_knk_ic_gain_cyl)[v_knk_cyl_idx] = bVar2;
   bVar2 = DAT_00e203;
-  DAT_00f4fb = *(undefined1 *)(uint3)((short)&UNK_00e232 + (ushort)bVar2);
+  v_knk_ic_gain_active = (&v_knk_ic_gain_cyl)[bVar2];
   return;
 }
 

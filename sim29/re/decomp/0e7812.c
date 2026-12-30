@@ -1,13 +1,17 @@
-// FUN_0e7812 @ 0e7812  (50 bytes)
+// sys_wdm_err_count @ 0e7812  (50 bytes)
 
-void FUN_0e7812(ushort param_1,undefined2 param_2,byte param_3,undefined1 param_4)
+/* Increments error counter byte [R12] by R13 toward threshold R14; at threshold calls
+   sys_wdm_fault_reset 0e7796 with fault code R15 */
+
+void sys_wdm_err_count(ushort param_1,undefined2 param_2,byte param_3,undefined1 param_4)
 
 {
-  if (*(byte *)(uint3)param_1 < param_3) {
-    *(char *)(uint3)param_1 = *(char *)(uint3)param_1 + (char)param_2;
+  if (*(byte *)((uint3)(param_1 & 0x3fff) + 0xf0000) < param_3) {
+    *(char *)((uint3)(param_1 & 0x3fff) + 0xf0000) =
+         *(char *)((uint3)(param_1 & 0x3fff) + 0xf0000) + (char)param_2;
   }
-  if (param_3 <= *(byte *)(uint3)param_1) {
-    FUN_0e7796(param_4,param_2);
+  if (param_3 <= *(byte *)((uint3)(param_1 & 0x3fff) + 0xf0000)) {
+    sys_wdm_fault_reset(param_4,param_2);
   }
   return;
 }

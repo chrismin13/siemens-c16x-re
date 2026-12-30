@@ -1,6 +1,9 @@
-// FUN_0edf8a @ 0edf8a  (28 bytes)
+// ign_isr_cc8_dwell_queue @ 0edf8a  (28 bytes)
 
-void FUN_0edf8a(void)
+/* vec 0x18 CC8IC (bank 0xFBFA): 2-entry sorted T1 max-dwell/spark-abort queue (0xF8A0/0xF8A4, tbl
+   0x90C2A); forces overdue coil P2.12/13 low */
+
+void ign_isr_cc8_dwell_queue(void)
 
 {
   ushort uVar1;
@@ -11,8 +14,7 @@ void FUN_0edf8a(void)
   CCM2 = uVar1 | 0xf;
                     /* WARNING: Could not emulate address calculation at 0x0edf9c */
                     /* WARNING: Treating indirect jump as call */
-  (*(code *)((uint3)*(ushort *)(*(short *)((short)&DAT_00f8a4 + (ushort)DAT_00f540) + 0x4c2a) |
-            0xe0000))();
+  (*(code *)((uint3)*(ushort *)(*(short *)(v_ign_queue_head - 0x75c) + 0x4c2a) | 0xe0000))();
   return;
 }
 

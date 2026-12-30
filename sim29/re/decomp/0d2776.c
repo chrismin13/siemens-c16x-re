@@ -1,15 +1,18 @@
-// FUN_0d2776 @ 0d2776  (22 bytes)
+// sys_task_0b_seg_d @ 0d2776  (22 bytes)
 
-void FUN_0d2776(void)
+/* Task 0x0B (segment Q1 group D): 09feee, per-cyl wall-wetting 0d4bd0, segment fuel coord 0d3ca2,
+   0adb8a */
+
+void sys_task_0b_seg_d(void)
 
 {
   undefined1 uVar1;
   
-  FUN_09feee();
+  eng_time_seg_cnt();
   uVar1 = DAT_00e2c3;
-  FUN_0d4bd0(uVar1);
-  FUN_0d3ca2();
-  FUN_0adb8a();
+  fuel_cyl_wallfilm_seg(uVar1);
+  fuel_task_seg_coord();
+  fuel_cons_seg_integ();
   return;
 }
 

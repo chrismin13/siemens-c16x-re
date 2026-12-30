@@ -1,16 +1,19 @@
-// FUN_09f50a @ 09f50a  (56 bytes)
+// diag_runtime_min_check @ 09f50a  (56 bytes)
 
-void FUN_09f50a(void)
+/* Helper (09f35e): validates dual-redundant 32-bit runtime minute counter 0xE76E:0xE770 against
+   mirrors 0xE772:0xE774 via 09aa9e; sets PSW.USR0 on mismatch */
+
+void diag_runtime_min_check(void)
 
 {
   ushort uVar1;
   undefined2 uVar2;
   ushort uVar3;
   
-  FUN_09aa9e((short)&DAT_00e770,(short)&UNK_00e774);
+  sys_pair16_check(0xe770,0xe774);
   uVar1 = PSW;
   if ((uVar1 & 0x40) == 0) {
-    FUN_09aa9e((short)&DAT_00e76e,(short)&UNK_00e772);
+    sys_pair16_check(0xe76e,0xe772);
     uVar1 = PSW;
     if ((uVar1 & 0x40) == 0) {
       uVar1 = PSW;

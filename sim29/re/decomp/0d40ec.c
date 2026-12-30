@@ -1,8 +1,10 @@
-// FUN_0d40ec @ 0d40ec  (174 bytes)
+// fuel_main_ti_calc @ 0d40ec  (174 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 10 ms/segment (0d3c3a/0d3ca2) main injection pulsewidth calculation: rail-pressure corr (9391a ->
+   0xF6DE), scales fuel mass 0xD0FA by injector flow 0xF19DA (39934), clamps >= min_ti 0xF2000 (125)
+   -> 0xD2A4/0xD2A6 */
 
-void FUN_0d40ec(void)
+void fuel_main_ti_calc(void)
 
 {
   undefined2 uVar1;
@@ -12,38 +14,38 @@ void FUN_0d40ec(void)
   uVar3 = DAT_00fd74;
   if (((uVar3 & 0x80) == 0) || (uVar3 = DAT_00fd74, (uVar3 & 0x100) == 0)) {
     uVar1 = DAT_00cb08;
-    uVar3 = DAT_00d05c;
-    uVar1 = FUN_09909e(uVar1,uVar3 >> 5);
+    uVar3 = v_air_map_model;
+    uVar1 = lib_sub_sat_u16(uVar1,uVar3 >> 5);
     DAT_00f6dc = uVar1;
-    uVar1 = FUN_097dbc(0x791a,uVar1);
-    uVar1 = FUN_098cda(uVar1,0x7fff,0xe);
+    uVar1 = lib_map1d_u16_x16(0x791a,uVar1);
+    uVar1 = lib_mul_u16_shrn_sat(uVar1,0x7fff,0xe);
     DAT_00f6de = uVar1;
   }
   uVar3 = DAT_00fd74;
   if ((uVar3 & 0x80) == 0) {
-    uVar1 = DAT_00d0fa;
-    uVar2 = FUN_098cda(_DAT_0019da,uVar1,0xe);
+    uVar1 = v_fuel_mass_final;
+    uVar2 = lib_mul_u16_shrn_sat(c_fuel_inj_flow_fac,uVar1,0xe);
     DAT_00d2a2 = uVar2;
     uVar1 = DAT_00f6de;
-    uVar2 = FUN_098cda(uVar1,uVar2,0xc);
-    uVar1 = DAT_00f6da;
-    uVar3 = FUN_09854e(uVar2,uVar1);
-    if (uVar3 < _DAT_002000) {
+    uVar2 = lib_mul_u16_shrn_sat(uVar1,uVar2,0xc);
+    uVar1 = v_fuel_inj_deadtime;
+    uVar3 = lib_add_sat_u16(uVar2,uVar1);
+    if (uVar3 < c_fuel_inj_ti_min) {
       DAT_00d2a8 = 1;
-      uVar1 = DAT_00f6da;
-      uVar1 = FUN_09909e(_DAT_002000,uVar1);
+      uVar1 = v_fuel_inj_deadtime;
+      uVar1 = lib_sub_sat_u16(c_fuel_inj_ti_min,uVar1);
       DAT_00d2a4 = uVar1;
     }
     else {
       DAT_00d2a8 = 0;
       DAT_00d2a4 = uVar2;
     }
-    if (DAT_0022b9 == '\0') {
+    if (DAT_0f22b9 == '\0') {
       uVar1 = DAT_00d2a4;
-      DAT_00d2a6 = uVar1;
+      v_fuel_ti_final = uVar1;
     }
     else {
-      DAT_00d2a6 = _DAT_001ffe;
+      v_fuel_ti_final = DAT_0f1ffe;
     }
   }
   return;

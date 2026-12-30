@@ -1,6 +1,9 @@
-// FUN_0b1d70 @ 0b1d70  (268 bytes)
+// obd_simcond_heal_chk @ 0b1d70  (268 bytes)
 
-void FUN_0b1d70(short param_1)
+/* Evaluate whether similar-conditions DTC R12 may clear/heal using 0x92A6A, 0xC3EE, and 0xF0CD0;
+   returns bool in PSW.6 */
+
+void obd_simcond_heal_chk(short param_1)
 
 {
   short sVar1;
@@ -16,24 +19,28 @@ void FUN_0b1d70(short param_1)
   bVar6 = false;
   bVar5 = true;
   while ((uVar8 < 5 && (!bVar6))) {
-    if (*(short *)(uint3)(uVar8 * 4 + 0x6a6c) == param_1) {
-      sVar1 = *(short *)(uint3)(uVar8 * 4 + 0x6a6a);
-      if ((*(ushort *)(uint3)*(ushort *)(uint3)(param_1 * 10 + 0x631c) & 0x80) == 0) {
+    if (*(short *)((uint3)(uVar8 << 2) + 0x92a6c) == param_1) {
+      sVar1 = *(short *)((uint3)(uVar8 << 2) + 0x92a6a);
+      if ((*(ushort *)
+            ((uint3)(*(ushort *)((uint3)(ushort)(param_1 * 10) + 0x9231c) & 0x3fff) + 0xf0000) &
+          0x80) == 0) {
         bVar5 = false;
       }
       else {
-        bVar7 = FUN_0b04e2(param_1);
+        bVar7 = obd_slot_find_by_id(param_1);
         uVar2 = sVar1 + 7;
-        if ((*(byte *)(uint3)uVar2 & 4) == 0) {
-          if ((*(ushort *)(uint3)((short)&DAT_00c3ee + (ushort)bVar7 * 10) & 0x80) == 0) {
+        if ((*(byte *)((uint3)(uVar2 & 0x3fff) + 0xf0000) & 4) == 0) {
+          if ((*(ushort *)((int3)&DAT_00c3ee + (uint3)((ushort)bVar7 * 10)) & 0x80) == 0) {
             uVar3 = sVar1 + 6;
-            if (*(byte *)(uint3)uVar3 < 2) {
-              *(undefined1 *)(uint3)uVar3 = 0;
-              *(byte *)(uint3)uVar2 = *(byte *)(uint3)uVar2 | 4;
+            if (*(byte *)((uint3)(uVar3 & 0x3fff) + 0xf0000) < 2) {
+              *(undefined1 *)((uint3)(uVar3 & 0x3fff) + 0xf0000) = 0;
+              *(byte *)((uint3)(uVar2 & 0x3fff) + 0xf0000) =
+                   *(byte *)((uint3)(uVar2 & 0x3fff) + 0xf0000) | 4;
               bVar5 = true;
             }
             else {
-              *(char *)(uint3)uVar3 = *(char *)(uint3)uVar3 + -1;
+              *(char *)((uint3)(uVar3 & 0x3fff) + 0xf0000) =
+                   *(char *)((uint3)(uVar3 & 0x3fff) + 0xf0000) + -1;
               bVar5 = false;
             }
           }
@@ -45,16 +52,18 @@ void FUN_0b1d70(short param_1)
           bVar5 = true;
         }
         if (bVar5) {
-          if ((*(ushort *)(uint3)((short)&DAT_00c3ee + (ushort)bVar7 * 10) & 0x80) == 0) {
-            *(byte *)(uint3)uVar2 = *(byte *)(uint3)uVar2 & 0xfe;
-            *(undefined1 *)(uint3)(sVar1 + 9) = 0;
+          if ((*(ushort *)((int3)&DAT_00c3ee + (uint3)((ushort)bVar7 * 10)) & 0x80) == 0) {
+            *(byte *)((uint3)(uVar2 & 0x3fff) + 0xf0000) =
+                 *(byte *)((uint3)(uVar2 & 0x3fff) + 0xf0000) & 0xfe;
+            *(undefined1 *)((uint3)(sVar1 + 9U & 0x3fff) + 0xf0000) = 0;
           }
-          else if (*(byte *)(uint3)((short)&DAT_00c3f2 + (ushort)bVar7 * 10) <=
-                   *(byte *)(uint3)(((short)(*(byte *)(uint3)(*(short *)(uint3)(param_1 * 10 +
-                                                                               0x631a) + 0x10) &
-                                            0xf0) >> 4) * 4 + 0xcd0)) {
-            *(byte *)(uint3)uVar2 = *(byte *)(uint3)uVar2 & 0xfe;
-            *(undefined1 *)(uint3)(sVar1 + 9) = 0;
+          else if ((byte)(&UNK_00c3f2)[(ushort)bVar7 * 10] <=
+                   *(byte *)((uint3)(ushort)(((short)(*(byte *)((uint3)(*(short *)((uint3)(ushort)(
+                                                  param_1 * 10) + 0x9231a) + 0x10U & 0x3fff) +
+                                                  0xf0000) & 0xf0) >> 4) << 2) + 0xf0cd0)) {
+            *(byte *)((uint3)(uVar2 & 0x3fff) + 0xf0000) =
+                 *(byte *)((uint3)(uVar2 & 0x3fff) + 0xf0000) & 0xfe;
+            *(undefined1 *)((uint3)(sVar1 + 9U & 0x3fff) + 0xf0000) = 0;
           }
         }
       }

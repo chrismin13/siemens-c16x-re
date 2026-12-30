@@ -1,40 +1,43 @@
-// FUN_0a2866 @ 0a2866  (154 bytes)
+// kwp_selftest_stop_10ms @ 0a2866  (154 bytes)
 
-void FUN_0a2866(void)
+/* Task 0x4D (Q3 via 0a2834) KWP $32 routine-stop completion task: polls 0ad4be(2, arg), clears
+   0xFD06.7, sends $72 positive response (status 0x63) or NRC 0x22 via 0a2b54 */
+
+void kwp_selftest_stop_10ms(void)
 
 {
   byte bVar1;
   ushort uVar2;
   char cVar3;
   
-  bVar1 = DAT_00c940;
-  cVar3 = FUN_0ad4be(2,*(undefined1 *)(uint3)((ushort)bVar1 * 0xe + 0x531d));
+  bVar1 = v_kwp_rid_idx;
+  cVar3 = diag_io_seq_test_svc(2,*(undefined1 *)((uint3)((ushort)bVar1 * 0xe) + 0x9131d));
   if (cVar3 == '\x02') {
-    uVar2 = DAT_00fd06;
-    DAT_00fd06 = uVar2 & 0xff7f;
-    DAT_00c10a = 0;
-    DAT_00c10c = 0;
-    DAT_00c945 = 2;
-    DAT_00c170 = 0x72;
-    bVar1 = DAT_00c940;
-    DAT_00c171 = *(undefined1 *)(uint3)((ushort)bVar1 * 0xe + 0x531c);
+    uVar2 = v_kwp_flags;
+    v_kwp_flags = uVar2 & 0xff7f;
+    v_kwp_pend_cb_off = 0;
+    v_kwp_pend_cb_seg = 0;
+    v_kwp_rid_result = 2;
+    v_kwp_tx_buf = 0x72;
+    bVar1 = v_kwp_rid_idx;
+    DAT_00c171 = *(undefined1 *)((uint3)((ushort)bVar1 * 0xe) + 0x9131c);
     DAT_00c172 = 99;
-    DAT_00c10e = 3;
-    uVar2 = DAT_00fd06;
-    DAT_00fd06 = uVar2 | 0x20;
-    DAT_00c061 = 0xff;
-    DAT_00c102 = 3;
-    FUN_0a2b54();
+    v_kwp_tx_len = 3;
+    uVar2 = v_kwp_flags;
+    v_kwp_flags = uVar2 | 0x20;
+    v_kwp_nrc = 0xff;
+    v_isotp_state = 3;
+    kwp_resp_send();
   }
   else {
-    uVar2 = DAT_00fd06;
-    DAT_00fd06 = uVar2 & 0xff7f;
-    DAT_00c10a = 0;
-    DAT_00c10c = 0;
-    DAT_00c061 = 0x22;
-    DAT_00c945 = 1;
-    DAT_00c102 = 3;
-    FUN_0a2b54();
+    uVar2 = v_kwp_flags;
+    v_kwp_flags = uVar2 & 0xff7f;
+    v_kwp_pend_cb_off = 0;
+    v_kwp_pend_cb_seg = 0;
+    v_kwp_nrc = 0x22;
+    v_kwp_rid_result = 1;
+    v_isotp_state = 3;
+    kwp_resp_send();
   }
   return;
 }

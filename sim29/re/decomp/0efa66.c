@@ -1,6 +1,9 @@
-// FUN_0efa66 @ 0efa66  (94 bytes)
+// cool_isr_cc19_fan_pwm @ 0efa66  (94 bytes)
 
-void FUN_0efa66(void)
+/* vec 0x33 CC19IC (P8.3, bank 0xFC88): 100.0 Hz (0x0EA6=3750 T8 ticks=10 ms) soft PWM on P8.3 (duty
+   0xF7C4); inferred: cooling fan PWM */
+
+void cool_isr_cc19_fan_pwm(void)
 
 {
   short sVar1;
@@ -17,7 +20,7 @@ void FUN_0efa66(void)
     CCM4 = uVar2 & 0x8fff | 0x6000;
     uVar2 = DAT_00fd96;
     DAT_00fd96 = uVar2 | 2;
-    uVar2 = DAT_00f7c4;
+    uVar2 = v_cool_fan_duty;
     sVar3 = CC19;
     sVar1 = CC19;
     CC19 = sVar1 + uVar2;

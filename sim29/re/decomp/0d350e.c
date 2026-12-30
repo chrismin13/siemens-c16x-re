@@ -1,6 +1,8 @@
-// FUN_0d350e @ 0d350e  (4 bytes)
+// sens_ect_cold_reset_flag @ 0d350e  (4 bytes)
 
-void FUN_0d350e(void)
+/* Cold-reset hook (0ddee4): sets cold-boot ECT reseed flag 0xFD74.5 */
+
+void sens_ect_cold_reset_flag(void)
 
 {
   ushort uVar1;

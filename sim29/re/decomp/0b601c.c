@@ -1,6 +1,9 @@
-// FUN_0b601c @ 0b601c  (292 bytes)
+// imm_challenge_cipher @ 0b601c  (292 bytes)
 
-void FUN_0b601c(short param_1,short param_2)
+/* 32-bit PATS challenge-response cipher using 8-byte key 0xD7D1..0xD7D8 -> expected response
+   0xD7EA..0xD7ED */
+
+void imm_challenge_cipher(short param_1,short param_2)
 
 {
   ushort uVar1;
@@ -19,10 +22,13 @@ void FUN_0b601c(short param_1,short param_2)
   bVar5 = 0;
   do {
     pbVar3 = local_6 + bVar5;
-    *(char *)ZEXT23(pbVar3) = *(char *)ZEXT23(pbVar3) * '\r';
-    *(byte *)ZEXT23(pbVar3) = (*(byte *)ZEXT23(pbVar3) >> 1) + *(char *)ZEXT23(pbVar3) * -0x80;
-    *(byte *)ZEXT23(pbVar3) =
-         *(byte *)ZEXT23(pbVar3) ^ *(byte *)(uint3)((short)&DAT_00d7d1 + (ushort)bVar5);
+    *(char *)((uint3)((ushort)pbVar3 & 0x3fff) + 0xf0000) =
+         *(char *)((uint3)((ushort)pbVar3 & 0x3fff) + 0xf0000) * '\r';
+    *(byte *)((uint3)((ushort)pbVar3 & 0x3fff) + 0xf0000) =
+         (*(byte *)((uint3)((ushort)pbVar3 & 0x3fff) + 0xf0000) >> 1) +
+         *(char *)((uint3)((ushort)pbVar3 & 0x3fff) + 0xf0000) * -0x80;
+    *(byte *)((uint3)((ushort)pbVar3 & 0x3fff) + 0xf0000) =
+         *(byte *)((uint3)((ushort)pbVar3 & 0x3fff) + 0xf0000) ^ (&v_imm_key_nvm)[bVar5];
     bVar5 = bVar5 + 1;
   } while (bVar5 < 4);
   local_6[0] = (byte)uVar2;

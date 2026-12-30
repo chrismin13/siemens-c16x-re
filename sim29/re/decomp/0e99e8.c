@@ -1,20 +1,23 @@
-// FUN_0e99e8 @ 0e99e8  (26 bytes)
+// sys_warm_reset_init @ 0e99e8  (26 bytes)
 
-void FUN_0e99e8(void)
+/* Validates watchdog/reset complement pairs via 0e7934 & 0e794c; clears all via 0e7974 if corrupt,
+   then calls inj_prime_enable 0e6698 */
+
+void sys_warm_reset_init(void)
 
 {
   ushort uVar1;
   
-  FUN_0e7934();
+  sys_wdm_spi_err_check();
   uVar1 = PSW;
   if ((uVar1 & 0x40) == 0) {
-    FUN_0e794c();
+    sys_rstcnt_a_check();
     uVar1 = PSW;
     if ((uVar1 & 0x40) == 0) goto LAB_0e99fc;
   }
-  FUN_0e7974();
+  sys_rstcnt_clear_all();
 LAB_0e99fc:
-  FUN_0e6698();
+  inj_prime_enable();
   return;
 }
 

@@ -1,9 +1,11 @@
-// FUN_0bb202 @ 0bb202  (8 bytes)
+// cam_flush_init @ 0bb202  (8 bytes)
 
-void FUN_0bb202(void)
+/* Power-on init: sets cold-oil solenoid flush cycle counter 0xE1A0 = 1 (S75 twin 0be610) */
+
+void cam_flush_init(void)
 
 {
-  DAT_00e1a0 = 1;
+  v_cam_flush_cycle_cnt = 1;
   return;
 }
 

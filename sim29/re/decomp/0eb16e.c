@@ -1,6 +1,9 @@
-// FUN_0eb16e @ 0eb16e  (304 bytes)
+// crk_isr_t6_gap @ 0eb16e  (304 bytes)
 
-void FUN_0eb16e(void)
+/* vec 0x26 T6IC (bank 0xFB88): GPT2 T6 (fcpu/64, 2.667 us) virtual-tooth generator in 36-1
+   missing-tooth gap (teeth 36/72) and cam-only backup mode (0xFDA6.9) */
+
+void crk_isr_t6_gap(void)
 
 {
   char cVar1;
@@ -13,27 +16,27 @@ void FUN_0eb16e(void)
   undefined2 in_r3;
   ushort unaff_r6;
   
-  uVar2 = DAT_00fda6;
+  uVar2 = v_cam_crk_flags;
   if ((uVar2 & 0x200) == 0) {
     sVar7 = 0;
-    uVar2 = DAT_00fdd4;
+    uVar2 = v_crk_sync_flags;
     if ((uVar2 & 4) == 0) {
       uVar2 = T78CON;
       T78CON = uVar2 & 0xffbf;
       uVar2 = T01CON;
       T01CON = uVar2 & 0xffbf;
       uVar5 = S0EIC;
-      uVar2 = DAT_00fdd4;
-      DAT_00fdd4 = uVar2 & 0xfffe | (uVar5 & 0x80) >> 7;
+      uVar2 = v_crk_sync_flags;
+      v_crk_sync_flags = uVar2 & 0xfffe | (uVar5 & 0x80) >> 7;
     }
-    uVar2 = DAT_00fdd4;
-    DAT_00fdd4 = uVar2 | 2;
-    uVar2 = DAT_00fdd4;
+    uVar2 = v_crk_sync_flags;
+    v_crk_sync_flags = uVar2 | 2;
+    uVar2 = v_crk_sync_flags;
     if ((uVar2 & 1) == 0) {
       uVar4 = T1;
       CC15 = uVar4;
       uVar4 = CC15;
-      DAT_00d508 = uVar4;
+      v_crk_prev_stamp = uVar4;
       uVar5 = T0;
       uVar2 = T7;
       sVar6 = T0;
@@ -49,10 +52,10 @@ void FUN_0eb16e(void)
       T7 = sVar3 + 1;
     }
     else {
-      uVar2 = DAT_00fdd4;
-      DAT_00fdd4 = uVar2 & 0xfffe;
+      uVar2 = v_crk_sync_flags;
+      v_crk_sync_flags = uVar2 & 0xfffe;
       if ((byte)((ushort)in_r3 >> 8) < 3) {
-        uVar2 = DAT_00fdd4;
+        uVar2 = v_crk_sync_flags;
         if ((uVar2 & 4) != 0) {
           uVar5 = T0;
           uVar2 = T7;
@@ -97,10 +100,10 @@ void FUN_0eb16e(void)
                 T01CON = uVar2 & 0xffbf;
                 uVar2 = T78CON;
                 T78CON = uVar2 & 0xffbf;
-                uVar2 = DAT_00fdd4;
-                DAT_00fdd4 = uVar2 | 0x80;
-                uVar2 = DAT_00fdd4;
-                DAT_00fdd4 = uVar2 | 0x40;
+                uVar2 = v_crk_sync_flags;
+                v_crk_sync_flags = uVar2 | 0x80;
+                uVar2 = v_crk_sync_flags;
+                v_crk_sync_flags = uVar2 | 0x40;
                 sVar3 = DAT_00f99a;
                 DAT_00f99a = sVar3 + 1;
                 DAT_00f56c = DAT_00f56c + '\x02';
@@ -110,14 +113,14 @@ void FUN_0eb16e(void)
                 DAT_00f56c = cVar1;
               }
               else {
-                sVar7 = (short)&UNK_00ffb4 + unaff_r6;
+                sVar7 = unaff_r6 - 0x4c;
                 DAT_00f56c = cVar1;
               }
             }
           }
         }
-        uVar2 = DAT_00fdd4;
-        DAT_00fdd4 = uVar2 | 8;
+        uVar2 = v_crk_sync_flags;
+        v_crk_sync_flags = uVar2 | 8;
       }
       else {
         DAT_00f962 = in_r3;
@@ -141,10 +144,10 @@ void FUN_0eb16e(void)
         T01CON = uVar2 & 0xffbf;
         uVar2 = T78CON;
         T78CON = uVar2 & 0xffbf;
-        uVar2 = DAT_00fdd4;
-        DAT_00fdd4 = uVar2 | 0x80;
-        uVar2 = DAT_00fdd4;
-        DAT_00fdd4 = uVar2 | 0x40;
+        uVar2 = v_crk_sync_flags;
+        v_crk_sync_flags = uVar2 | 0x80;
+        uVar2 = v_crk_sync_flags;
+        v_crk_sync_flags = uVar2 | 0x40;
         sVar3 = DAT_00f99a;
         DAT_00f99a = sVar3 + 1;
       }
@@ -165,15 +168,15 @@ void FUN_0eb16e(void)
       CC15 = uVar4;
       sVar3 = CC15;
       sVar7 = CAPREL;
-      DAT_00d508 = sVar3 - sVar7;
+      v_crk_prev_stamp = sVar3 - sVar7;
     }
     else {
       sVar3 = CC15;
       sVar7 = CAPREL;
       CC15 = sVar3 + sVar7;
-      sVar7 = DAT_00d508;
+      sVar7 = v_crk_prev_stamp;
       sVar3 = CAPREL;
-      DAT_00d508 = sVar7 + sVar3;
+      v_crk_prev_stamp = sVar7 + sVar3;
     }
     DAT_00f56f = DAT_00f56f + -1;
     if (DAT_00f56f == '\0') {

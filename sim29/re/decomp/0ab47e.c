@@ -1,8 +1,10 @@
-// FUN_0ab47e @ 0ab47e  (72 bytes)
+// tq_low_load_flag_40ms @ 0ab47e  (72 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Called every 40 ms by thr_tps_grad_10ms 0d5dee: compares driver+cruise torque 0xD3BA against 3-pt
+   RPM map 0xF902A (hyst 0xF1A04=131) -> sets/clears low-torque/overrun flag 0xFD2C.13 (cleared if
+   v_mon_state_flags.8) */
 
-void FUN_0ab47e(void)
+void tq_low_load_flag_40ms(void)
 
 {
   ushort uVar1;
@@ -10,29 +12,29 @@ void FUN_0ab47e(void)
   ushort uVar3;
   ushort uVar4;
   
-  uVar1 = DAT_00fd5a;
+  uVar1 = v_mon_state_flags;
   if ((uVar1 & 0x100) == 0) {
-    uVar2 = DAT_00e2c0;
-    FUN_0973ea(0x506,0x3d,uVar2);
-    uVar3 = FUN_0975b4(0x102a,0x3e);
-    uVar1 = DAT_00d3ba;
-    uVar4 = DAT_00d3ba;
+    uVar2 = v_rpm_u8;
+    lib_axis_set_a_u8(0x506,0x3d,uVar2);
+    uVar3 = lib_split1d_u16(0x102a,0x3e);
+    uVar1 = v_tq_demand_lim;
+    uVar4 = v_tq_demand_lim;
     if (uVar3 == uVar4 || uVar3 < uVar1) {
-      uVar1 = DAT_00fd2c;
-      DAT_00fd2c = uVar1 & 0xdfff;
+      uVar1 = v_mon_flags_fd2c;
+      v_mon_flags_fd2c = uVar1 & 0xdfff;
     }
     else {
-      uVar4 = FUN_09909e(uVar3,_DAT_001a04);
-      uVar1 = DAT_00d3ba;
+      uVar4 = lib_sub_sat_u16(uVar3,c_tq_low_load_hyst);
+      uVar1 = v_tq_demand_lim;
       if (uVar1 <= uVar4) {
-        uVar1 = DAT_00fd2c;
-        DAT_00fd2c = uVar1 | 0x2000;
+        uVar1 = v_mon_flags_fd2c;
+        v_mon_flags_fd2c = uVar1 | 0x2000;
       }
     }
   }
   else {
-    uVar1 = DAT_00fd2c;
-    DAT_00fd2c = uVar1 & 0xdfff;
+    uVar1 = v_mon_flags_fd2c;
+    v_mon_flags_fd2c = uVar1 & 0xdfff;
   }
   return;
 }

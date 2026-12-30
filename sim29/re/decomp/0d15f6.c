@@ -1,22 +1,25 @@
-// FUN_0d15f6 @ 0d15f6  (24 bytes)
+// fuel_soak_time_latch_10ms @ 0d15f6  (24 bytes)
 
-void FUN_0d15f6(void)
+/* 10 ms soak-time latch (0d3c3a): when 0xFD66.10 clear, latches 0xC962 -> 0xD24C and sets 0xFD66.9;
+   else clears 0xFD66.9 and sets 0xD24C = 0xFFFF */
+
+void fuel_soak_time_latch_10ms(void)
 
 {
   undefined2 uVar1;
   ushort uVar2;
   
-  uVar2 = DAT_00fd66;
+  uVar2 = v_mon_ped_flags2;
   if ((uVar2 & 0x400) != 0) {
-    uVar2 = DAT_00fd66;
-    DAT_00fd66 = uVar2 & 0xfdff;
-    DAT_00d24c = 0xffff;
+    uVar2 = v_mon_ped_flags2;
+    v_mon_ped_flags2 = uVar2 & 0xfdff;
+    v_eng_soak_time = 0xffff;
     return;
   }
-  uVar2 = DAT_00fd66;
-  DAT_00fd66 = uVar2 | 0x200;
+  uVar2 = v_mon_ped_flags2;
+  v_mon_ped_flags2 = uVar2 | 0x200;
   uVar1 = DAT_00c962;
-  DAT_00d24c = uVar1;
+  v_eng_soak_time = uVar1;
   return;
 }
 

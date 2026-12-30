@@ -1,6 +1,10 @@
-// FUN_0d3512 @ 0d3512  (226 bytes)
+// sens_ect_iat_boot_init @ 0d3512  (226 bytes)
 
-void FUN_0d3512(void)
+/* Boot init (0dd90c): runs ECT/IAT circuit diags (0d2b24, 0d4a14), reads IAT (0d37a6) & ECT 32-pt
+   NTC map 93896 (0xFD746, ADC 0xF916 -> 0xD280/0xE30E), falls back to modelled ECT 0xE7C4 or
+   IAT/0xF1F6B on fault */
+
+void sens_ect_iat_boot_init(void)
 
 {
   char cVar1;
@@ -9,60 +13,60 @@ void FUN_0d3512(void)
   ushort uVar4;
   undefined2 uVar5;
   
-  DAT_00e311 = DAT_002014;
-  DAT_00e314 = 0;
-  FUN_0d2b24();
-  FUN_0d4a14();
-  FUN_0d37a6();
-  cVar1 = DAT_00e303;
+  v_iat = DAT_0f2014;
+  v_ect_model_state = 0;
+  sens_ect_circuit_diag();
+  sens_iat_circuit_diag();
+  sens_iat_adc_read();
+  cVar1 = v_ect_diag_st;
   if (cVar1 == '\0') {
     uVar4 = DAT_00f916;
     DAT_00d282 = uVar4 & 0x3ff;
-    uVar5 = FUN_097dbc(0x7896,uVar4 & 0x3ff);
+    uVar5 = lib_map1d_u16_x16(0x7896,uVar4 & 0x3ff);
     DAT_00d280 = uVar5;
-    DAT_00e30e = (char)((ushort)uVar5 >> 8);
+    v_ect = (char)((ushort)uVar5 >> 8);
   }
   else {
     uVar4 = DAT_00fd74;
     if ((uVar4 & 0x20) == 0) {
-      bVar2 = DAT_00e7c4;
-      DAT_00e30e = bVar2;
+      bVar2 = v_ect_model_nvm;
+      v_ect = bVar2;
       DAT_00d280 = (ushort)bVar2 << 8;
     }
     else {
-      cVar1 = DAT_00e321;
+      cVar1 = v_iat_diag_st;
       if (cVar1 == '\0') {
-        bVar2 = DAT_00e311;
-        DAT_00e30e = bVar2;
+        bVar2 = v_iat;
+        v_ect = bVar2;
         DAT_00d280 = (ushort)bVar2 << 8;
       }
       else {
-        DAT_00e30e = DAT_001f6b;
-        DAT_00d280 = (ushort)DAT_001f6b << 8;
+        v_ect = DAT_0f1f6b;
+        DAT_00d280 = (ushort)DAT_0f1f6b << 8;
       }
     }
   }
   uVar4 = DAT_00fd74;
   if ((uVar4 & 0x20) == 0) {
-    bVar2 = DAT_00e7c4;
+    bVar2 = v_ect_model_nvm;
     DAT_00d28a = 0;
     DAT_00d28c = (ushort)bVar2 << 8;
     uVar5 = DAT_00d28c;
     DAT_00d28e = uVar5;
   }
   else {
-    bVar2 = DAT_00e30e;
+    bVar2 = v_ect;
     DAT_00d28a = 0;
     DAT_00d28c = (ushort)bVar2 << 8;
-    uVar3 = DAT_00e30e;
-    FUN_09aac4((short)&DAT_00e7c4,(short)&UNK_00e7c5,uVar3);
+    uVar3 = v_ect;
+    sys_pair8_write(0xe7c4,0xe7c5,uVar3);
     uVar5 = DAT_00d280;
     DAT_00d28e = uVar5;
   }
-  uVar4 = DAT_00fd30;
+  uVar4 = v_eng_state_flags;
   if ((uVar4 & 0x100) != 0) {
-    uVar3 = DAT_00e30e;
-    DAT_00e310 = uVar3;
+    uVar3 = v_ect;
+    v_ect_at_start = uVar3;
   }
   return;
 }

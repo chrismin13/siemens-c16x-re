@@ -1,6 +1,10 @@
-// FUN_0a2b54 @ 0a2b54  (124 bytes)
+// kwp_resp_send @ 0a2b54  (124 bytes)
 
-void FUN_0a2b54(void)
+/* KWP2000 response transmitter: builds negative response 7F <SID> <NRC> if 0xFD06.5==0, sends
+   0xC170 (len 0xC10E) on CAN ISO-TP ch 0x19 (0x7E8), reloads 5.0 s S3 timer 0xF818=0x32, calls
+   0b560e */
+
+void kwp_resp_send(void)
 
 {
   char cVar1;
@@ -9,28 +13,28 @@ void FUN_0a2b54(void)
   undefined2 uVar4;
   ushort uVar5;
   
-  uVar5 = DAT_00fd06;
+  uVar5 = v_kwp_flags;
   if ((uVar5 & 0x20) == 0) {
-    DAT_00c10e = 3;
-    uVar2 = DAT_00c061;
+    v_kwp_tx_len = 3;
+    uVar2 = v_kwp_nrc;
     DAT_00c172 = uVar2;
-    uVar2 = DAT_00c05d;
+    uVar2 = v_kwp_req_sid;
     DAT_00c171 = uVar2;
-    DAT_00c170 = 0x7f;
+    v_kwp_tx_buf = 0x7f;
   }
-  DAT_00c0f6 = 0xc170;
-  DAT_00c0f4 = 0xc170;
-  uVar4 = DAT_00c10e;
-  DAT_00c0fc = uVar4;
+  v_kwp_buf_ptr = 0xc170;
+  v_kwp_rx_ptr_sav = 0xc170;
+  uVar4 = v_kwp_tx_len;
+  v_kwp_msg_len = uVar4;
   DAT_00c934 = 0x15;
   DAT_00c936 = 0x19;
-  FUN_0e4200((short)&DAT_00c934);
-  sVar3 = DAT_00c108;
-  if ((((sVar3 != 1) || (cVar1 = DAT_00c05c, cVar1 != '\x01')) ||
+  can_api_request(0xc934);
+  sVar3 = v_kwp_session_mask;
+  if ((((sVar3 != 1) || (cVar1 = v_kwp_sec_mask, cVar1 != '\x01')) ||
       (cVar1 = DAT_00e072, cVar1 != '\0')) || (cVar1 = DAT_00e073, cVar1 == '\x02')) {
     DAT_00f818 = 0x32;
   }
-  FUN_0b560e();
+  imm_diag_session_reset();
   return;
 }
 

@@ -1,36 +1,40 @@
-// FUN_0a1098 @ 0a1098  (212 bytes)
+// can1_tx_sched_task @ 0a1098  (212 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Task 0x34 (Q2 self-requeueing) CAN1 periodic TX dispatcher: processes up to 4 of 11 periodic TX
+   frames (list 0x912FC -> desc 0x904C6+18*idx) per invocation, packs via far cb & calls
+   can_api_request cmd 0x14 */
 
-void FUN_0a1098(void)
+void can1_tx_sched_task(void)
 
 {
   ushort uVar1;
   
   uVar1 = 0;
-  for (; (uVar1 < 4 && (_DAT_00f5dc < 0xb)); _DAT_00f5dc = _DAT_00f5dc + 1) {
-    if (*(char *)(uint3)_DAT_00f5de == '\0') {
-      DAT_00f3d8 = *(byte *)(uint3)(_DAT_00f5dc + 0x52fc);
-      _DAT_00f5da = (ushort)DAT_00f3d8 * 0x12 + 0x44c6;
-      *(undefined1 *)(uint3)_DAT_00f5de = *(undefined1 *)(uint3)((ushort)DAT_00f3d8 * 0x12 + 0x44ca)
-      ;
+  for (; (uVar1 < 4 && (v_can1_tx_sched_idx < 0xb)); v_can1_tx_sched_idx = v_can1_tx_sched_idx + 1)
+  {
+    if (*(char *)((uint3)(v_can1_tx_cnt_ptr & 0x3fff) + 0xf0000) == '\0') {
+      DAT_00f3d8 = *(byte *)((uint3)v_can1_tx_sched_idx + 0x912fc);
+      DAT_00f5da = (ushort)DAT_00f3d8 * 0x12 + 0x44c6;
+      *(undefined1 *)((uint3)(v_can1_tx_cnt_ptr & 0x3fff) + 0xf0000) =
+           *(undefined1 *)((uint3)((ushort)DAT_00f3d8 * 0x12 + 0x44ca & 0x3fff) + 0xf0000);
       DAT_00c934 = 0x14;
-      DAT_00c937 = *(undefined1 *)(uint3)(_DAT_00f5da + 5);
+      DAT_00c937 = *(undefined1 *)((uint3)(DAT_00f5da + 5U & 0x3fff) + 0xf0000);
       DAT_00c936 = DAT_00f3d8;
-      FUN_0df536();
-      FUN_0e4200((short)&DAT_00c934);
+      sys_call_far_r4r5();
+      can_api_request(0xc934);
     }
-    *(char *)(uint3)_DAT_00f5de = *(char *)(uint3)_DAT_00f5de + -1;
-    _DAT_00f5de = _DAT_00f5de + 1;
+    *(char *)((uint3)(v_can1_tx_cnt_ptr & 0x3fff) + 0xf0000) =
+         *(char *)((uint3)(v_can1_tx_cnt_ptr & 0x3fff) + 0xf0000) + -1;
+    v_can1_tx_cnt_ptr = v_can1_tx_cnt_ptr + 1;
     uVar1 = uVar1 + 1;
   }
-  if (_DAT_00f5dc < 0xb) {
-    *(undefined1 *)(uint3)(DAT_00f433 - 0xbaa) = 0x34;
+  if (v_can1_tx_sched_idx < 0xb) {
+    *(undefined1 *)((uint3)DAT_00f433 + 0xf456) = 0x34;
     DAT_00f433 = DAT_00f433 + 1 & 0x7f;
-    if (DAT_00f433 == DAT_00f432) {
+    if (DAT_00f433 == v_sched_q2_head) {
       uVar1 = DAT_00fd96;
       DAT_00fd96 = uVar1 | 0x80;
-      DAT_00f432 = DAT_00f432 + 1 & 0x7f;
+      v_sched_q2_head = v_sched_q2_head + 1 & 0x7f;
     }
   }
   return;

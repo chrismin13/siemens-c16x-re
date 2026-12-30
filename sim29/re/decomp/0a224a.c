@@ -1,6 +1,9 @@
-// FUN_0a224a @ 0a224a  (316 bytes)
+// kwp_mem_range_check @ 0a224a  (316 bytes)
 
-undefined4 FUN_0a224a(byte param_1,undefined2 param_2)
+/* Memory-range permission validator for KWP $23/$34/$35: scans 10-entry access map 0x91354
+   (start32, end32, sec_mask, perm_flags), returns 0 if allowed or NRC 0x33/0x22/param_2 */
+
+undefined4 kwp_mem_range_check(byte param_1,undefined2 param_2)
 
 {
   bool bVar1;
@@ -18,10 +21,10 @@ undefined4 FUN_0a224a(byte param_1,undefined2 param_2)
   bool bVar13;
   ushort uVar14;
   
-  uVar14 = (ushort)&DAT_005354;
+  uVar14 = 0x5354;
   bVar13 = false;
-  uVar2 = DAT_00fd06;
-  DAT_00fd06 = uVar2 & 0xfbff;
+  uVar2 = v_kwp_flags;
+  v_kwp_flags = uVar2 & 0xfbff;
   uVar2 = DAT_00c116;
   sVar8 = DAT_00c118;
   uVar3 = DAT_00c11a;
@@ -30,37 +33,38 @@ undefined4 FUN_0a224a(byte param_1,undefined2 param_2)
   DAT_00c112 = (sVar8 + sVar10 + (ushort)CARRY2(uVar2,uVar3)) - (ushort)(uVar2 + uVar3 == 0);
   bVar12 = 0;
   do {
-    uVar2 = *(ushort *)(uint3)uVar14;
-    uVar3 = *(ushort *)(uint3)(uVar14 + 2);
+    uVar2 = *(ushort *)((uint3)(uVar14 & 0x3fff) + 0xf0000);
+    uVar3 = *(ushort *)((uint3)(uVar14 + 2 & 0x3fff) + 0xf0000);
     uVar7 = DAT_00c116;
     uVar9 = DAT_00c118;
     uVar11 = (uVar3 - uVar9) - (ushort)(uVar2 < uVar7);
     if (uVar11 == 0 && uVar2 == uVar7 || (uVar3 < uVar9 || uVar3 == uVar9 && uVar2 < uVar7)) {
-      uVar2 = *(ushort *)(uint3)(uVar14 + 6);
+      uVar2 = *(ushort *)((uint3)(uVar14 + 6 & 0x3fff) + 0xf0000);
       uVar3 = DAT_00c116;
-      bVar1 = *(ushort *)(uint3)(uVar14 + 4) < uVar3;
+      bVar1 = *(ushort *)((uint3)(uVar14 + 4 & 0x3fff) + 0xf0000) < uVar3;
       uVar3 = DAT_00c118;
       uVar11 = (uVar2 - uVar3) - (ushort)bVar1;
       if (uVar2 < uVar3 || uVar2 == uVar3 && bVar1) goto LAB_0a236e;
       uVar11 = (ushort)param_1;
-      if ((*(byte *)(uint3)(uVar14 + 9) & param_1) != uVar11) break;
-      bVar4 = *(byte *)(uint3)(uVar14 + 9) & (param_1 | 1);
+      if ((*(byte *)((uint3)(uVar14 + 9 & 0x3fff) + 0xf0000) & param_1) != uVar11) break;
+      bVar4 = *(byte *)((uint3)(uVar14 + 9 & 0x3fff) + 0xf0000) & (param_1 | 1);
       do {
         uVar2 = uVar14 + 9;
         uVar11 = (ushort)bVar4;
-        if (uVar11 != (*(byte *)(uint3)uVar2 & (param_1 | 1))) goto LAB_0a237e;
-        if ((*(byte *)(uint3)uVar2 & 0x10) == 0) {
+        if (uVar11 != (*(byte *)((uint3)(uVar2 & 0x3fff) + 0xf0000) & (param_1 | 1)))
+        goto LAB_0a237e;
+        if ((*(byte *)((uint3)(uVar2 & 0x3fff) + 0xf0000) & 0x10) == 0) {
           bVar13 = true;
         }
-        bVar6 = DAT_00c05c;
-        if ((bVar6 & *(byte *)(uint3)(uVar14 + 8)) == 0) {
+        bVar6 = v_kwp_sec_mask;
+        if ((bVar6 & *(byte *)((uint3)(uVar14 + 8 & 0x3fff) + 0xf0000)) == 0) {
           param_2 = 0x33;
           uVar11 = 0;
           goto LAB_0a237e;
         }
-        uVar3 = *(ushort *)(uint3)(uVar14 + 6);
+        uVar3 = *(ushort *)((uint3)(uVar14 + 6 & 0x3fff) + 0xf0000);
         uVar11 = DAT_00c110;
-        bVar1 = *(ushort *)(uint3)(uVar14 + 4) < uVar11;
+        bVar1 = *(ushort *)((uint3)(uVar14 + 4 & 0x3fff) + 0xf0000) < uVar11;
         uVar7 = DAT_00c112;
         uVar11 = (uVar3 - uVar7) - (ushort)bVar1;
         if (uVar7 <= uVar3 && (uVar3 != uVar7 || !bVar1)) {
@@ -79,19 +83,19 @@ undefined4 FUN_0a224a(byte param_1,undefined2 param_2)
             }
             else {
               DAT_00c04f = 2;
-              uVar14 = DAT_00fd06;
-              DAT_00fd06 = uVar14 | 0x100;
+              uVar14 = v_kwp_flags;
+              v_kwp_flags = uVar14 | 0x100;
               param_2 = 0;
             }
           }
           else {
-            uVar14 = DAT_00fd06;
-            DAT_00fd06 = uVar14 | 0x400;
+            uVar14 = v_kwp_flags;
+            v_kwp_flags = uVar14 | 0x400;
             param_2 = 0;
           }
           goto LAB_0a237e;
         }
-        if ((*(byte *)(uint3)uVar2 & 2) != 0) goto LAB_0a237e;
+        if ((*(byte *)((uint3)(uVar2 & 0x3fff) + 0xf0000) & 2) != 0) goto LAB_0a237e;
         bVar12 = bVar12 + 1;
         uVar14 = uVar14 + 10;
       } while (bVar12 < 10);

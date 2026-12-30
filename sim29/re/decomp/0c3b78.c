@@ -1,8 +1,9 @@
-// FUN_0c3b78 @ 0c3b78  (266 bytes)
+// lam_pi_period_adapt_rich @ 0c3b78  (266 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Adapt rich-half switching period trim 0xC32C vs target 0xE242 using 8x8 gain map 0x93258
+   (0xFD3FE) */
 
-void FUN_0c3b78(short param_1)
+void lam_pi_period_adapt_rich(short param_1)
 
 {
   ushort uVar1;
@@ -14,44 +15,48 @@ void FUN_0c3b78(short param_1)
   short sVar7;
   undefined2 uVar8;
   
-  *(undefined1 *)(uint3)(param_1 + 0x58) = *(undefined1 *)(uint3)(param_1 + 0x87);
-  uVar4 = FUN_099064(*(undefined1 *)(uint3)(param_1 + 0x59),*(ushort *)(uint3)(param_1 + 0x36) >> 9)
-  ;
+  *(undefined1 *)((uint3)(param_1 + 0x58U & 0x3fff) + 0xf0000) =
+       *(undefined1 *)((uint3)(param_1 + 0x87U & 0x3fff) + 0xf0000);
+  uVar4 = lib_sub_sat_u8(*(undefined1 *)((uint3)(param_1 + 0x59U & 0x3fff) + 0xf0000),
+                         *(ushort *)((uint3)(param_1 + 0x36U & 0x3fff) + 0xf0000) >> 9);
   uVar1 = param_1 + 0x52;
-  *(undefined1 *)(uint3)uVar1 = uVar4;
-  uVar4 = FUN_098580(*(undefined1 *)(uint3)(param_1 + 0x54),*(undefined1 *)(uint3)uVar1,
-                     (ushort)DAT_001e8a << 8);
-  *(undefined1 *)(uint3)(param_1 + 0x54) = uVar4;
-  uVar2 = DAT_00fdb6;
+  *(undefined1 *)((uint3)(uVar1 & 0x3fff) + 0xf0000) = uVar4;
+  uVar4 = lib_lerp_u16(*(undefined1 *)((uint3)(param_1 + 0x54U & 0x3fff) + 0xf0000),
+                       *(undefined1 *)((uint3)(uVar1 & 0x3fff) + 0xf0000),(ushort)DAT_0f1e8a << 8);
+  *(undefined1 *)((uint3)(param_1 + 0x54U & 0x3fff) + 0xf0000) = uVar4;
+  uVar2 = v_lam_adapt_flags;
   if ((uVar2 & 0x400) != 0) {
-    bVar5 = FUN_0990e2(*(undefined1 *)(uint3)(param_1 + 0x54),*(undefined1 *)(uint3)uVar1);
-    if (DAT_001e8b < bVar5) {
-      *(undefined1 *)(uint3)(param_1 + 0x5b) = DAT_001b22;
+    bVar5 = lib_absdiff_u8(*(undefined1 *)((uint3)(param_1 + 0x54U & 0x3fff) + 0xf0000),
+                           *(undefined1 *)((uint3)(uVar1 & 0x3fff) + 0xf0000));
+    if (DAT_0f1e8b < bVar5) {
+      *(undefined1 *)((uint3)(param_1 + 0x5bU & 0x3fff) + 0xf0000) = DAT_0f1b22;
     }
     else {
       uVar2 = param_1 + 0x5b;
-      if (*(char *)(uint3)uVar2 != '\0') {
-        *(char *)(uint3)uVar2 = *(char *)(uint3)uVar2 + -1;
+      if (*(char *)((uint3)(uVar2 & 0x3fff) + 0xf0000) != '\0') {
+        *(char *)((uint3)(uVar2 & 0x3fff) + 0xf0000) =
+             *(char *)((uint3)(uVar2 & 0x3fff) + 0xf0000) + -1;
       }
     }
-    if (*(char *)(uint3)(param_1 + 0x5b) == '\0') {
+    if (*(char *)((uint3)(param_1 + 0x5bU & 0x3fff) + 0xf0000) == '\0') {
       bVar5 = DAT_00e242;
-      uVar6 = FUN_098ffa((ushort)*(byte *)(uint3)uVar1 << 8,(ushort)bVar5 << 8);
-      uVar4 = DAT_00e2c0;
-      uVar8 = DAT_00d046;
-      sVar7 = FUN_097a54(0x7258,uVar4,uVar8);
-      uVar8 = DAT_00c32c;
-      uVar8 = FUN_0985e2(uVar8,uVar6,sVar7 << 8);
-      DAT_00c32c = uVar8;
-      if (DAT_002281 != '\0') {
-        sVar3 = DAT_00c32c;
-        sVar7 = DAT_00c32a;
-        uVar8 = FUN_0984b2(sVar3 / 2,sVar7 / 2);
-        DAT_00c32c = uVar8;
+      uVar6 = lib_sub_u16_sat_s16((ushort)*(byte *)((uint3)(uVar1 & 0x3fff) + 0xf0000) << 8,
+                                  (ushort)bVar5 << 8);
+      uVar4 = v_rpm_u8;
+      uVar8 = v_air_charge;
+      sVar7 = lib_map2d_u8_x8y16(0x7258,uVar4,uVar8);
+      uVar8 = v_lam_osc_trim_rich;
+      uVar8 = lib_lerp_s16(uVar8,uVar6,sVar7 << 8);
+      v_lam_osc_trim_rich = uVar8;
+      if (DAT_0f2281 != '\0') {
+        sVar3 = v_lam_osc_trim_rich;
+        sVar7 = v_lam_osc_trim_lean;
+        uVar8 = lib_add_sat_s16(sVar3 / 2,sVar7 / 2);
+        v_lam_osc_trim_rich = uVar8;
       }
-      uVar8 = DAT_00c32c;
-      uVar8 = FUN_0989e8(uVar8,_DAT_001b26,_DAT_001b24);
-      DAT_00c32c = uVar8;
+      uVar8 = v_lam_osc_trim_rich;
+      uVar8 = lib_clamp_s16(uVar8,DAT_0f1b26,DAT_0f1b24);
+      v_lam_osc_trim_rich = uVar8;
     }
   }
   return;

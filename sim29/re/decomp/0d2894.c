@@ -1,13 +1,16 @@
-// FUN_0d2894 @ 0d2894  (22 bytes)
+// sys_task_14_10ms_tq_coord @ 0d2894  (22 bytes)
 
-void FUN_0d2894(void)
+/* Task 0x14 (10 ms Q1 torque coord & anti-jerk): gear lim 0d8b4e, TCU ext 0da9be, tq coord 0da20e,
+   actual tq 0d93b4, active anti-jerk 0d7168 */
+
+void sys_task_14_10ms_tq_coord(void)
 
 {
-  FUN_0d8b4e();
-  FUN_0da9be();
-  FUN_0da20e();
-  FUN_0d93b4();
-  FUN_0d7168();
+  tq_gear_limit_calc();
+  tq_tcu_ext_intervention();
+  tq_coordinator();
+  tq_actual_model();
+  tq_antijerk_ctrl_10ms();
   return;
 }
 

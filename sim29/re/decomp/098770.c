@@ -1,6 +1,8 @@
-// FUN_098770 @ 098770  (36 bytes)
+// lib_div_shl16_rnd_sat @ 098770  (36 bytes)
 
-short FUN_098770(ushort param_1,ushort param_2)
+/* round(u16 a * 65536 / u16 b) -> u16, clamp 0xFFFF */
+
+short lib_div_shl16_rnd_sat(ushort param_1,ushort param_2)
 
 {
   uint uVar1;

@@ -1,16 +1,19 @@
-// FUN_0a5c92 @ 0a5c92  (66 bytes)
+// can_tx_4f3_cfg_c @ 0a5c92  (66 bytes)
 
-void FUN_0a5c92(void)
+/* CAN1 TX 0x4F3 (1000 ms, 8B, table 0x912D0[10]): broadcasts 8 VID/config bytes from 0xF0058 and
+   0xF005A..0xF0060 (all 0xFF in stock 7M51BBC) */
+
+void can_tx_4f3_cfg_c(void)
 
 {
-  DAT_00c938 = DAT_000058;
-  DAT_00c939 = DAT_00005a;
-  DAT_00c93a = DAT_00005b;
-  DAT_00c93b = DAT_00005c;
-  DAT_00c93c = DAT_00005d;
-  DAT_00c93d = DAT_00005e;
-  DAT_00c93e = DAT_00005f;
-  DAT_00c93f = DAT_000060;
+  DAT_00c938 = DAT_0f0058;
+  DAT_00c939 = DAT_0f005a;
+  DAT_00c93a = DAT_0f005b;
+  DAT_00c93b = DAT_0f005c;
+  DAT_00c93c = DAT_0f005d;
+  DAT_00c93d = DAT_0f005e;
+  DAT_00c93e = DAT_0f005f;
+  DAT_00c93f = DAT_0f0060;
   return;
 }
 

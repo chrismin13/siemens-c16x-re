@@ -1,6 +1,8 @@
-// FUN_0986d2 @ 0986d2  (84 bytes)
+// lib_div_s16_u16_rnd_l @ 0986d2  (84 bytes)
 
-short FUN_0986d2(ushort param_1,ushort param_2)
+/* s16 a / u16 b (DIVLU), rounded half away from zero, clamp s16 */
+
+short lib_div_s16_u16_rnd_l(ushort param_1,ushort param_2)
 
 {
   uint uVar1;

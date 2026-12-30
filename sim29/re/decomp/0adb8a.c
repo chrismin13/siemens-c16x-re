@@ -1,6 +1,9 @@
-// FUN_0adb8a @ 0adb8a  (154 bytes)
+// fuel_cons_seg_integ @ 0adb8a  (154 bytes)
 
-void FUN_0adb8a(void)
+/* Segment task 0x0B (sys_task_0b_seg_d): integrates fuel pulse/mass (0xD0FA + optional 0xC98C) *
+   0xD386 / 0xF1BE6 into 32-bit accumulators 0xCAEA:EC & 0xCAF2:F4 */
+
+void fuel_cons_seg_integ(void)
 
 {
   short sVar1;
@@ -10,8 +13,8 @@ void FUN_0adb8a(void)
   bool bVar5;
   undefined4 uVar6;
   
-  uVar4 = DAT_00d0fa;
-  if (DAT_002272 == '\0') {
+  uVar4 = v_fuel_mass_final;
+  if (c_fuel_cons_add_en == '\0') {
     bVar5 = false;
     uVar3 = uVar4;
   }
@@ -20,14 +23,14 @@ void FUN_0adb8a(void)
     bVar5 = CARRY2(uVar4,uVar3);
     uVar3 = uVar4 + uVar3;
   }
-  uVar2 = DAT_00d386;
-  uVar6 = FUN_098e44(uVar3,bVar5,uVar2);
-  uVar6 = FUN_098980((short)uVar6,(short)((uint)uVar6 >> 0x10),DAT_001be6);
-  uVar3 = DAT_00caea;
-  DAT_00caea = uVar3 + (ushort)uVar6;
+  uVar2 = v_tq_cyl_cut_act_eff;
+  uVar6 = lib_mul_u32_u16_sat(uVar3,bVar5,uVar2);
+  uVar6 = lib_div_u32_u16_rnd_u32((short)uVar6,(short)((uint)uVar6 >> 0x10),c_fuel_cons_seg_div);
+  uVar3 = v_fuel_cons_acc_a;
+  v_fuel_cons_acc_a = uVar3 + (ushort)uVar6;
   sVar1 = DAT_00caec;
   DAT_00caec = sVar1 + (short)((uint)uVar6 >> 0x10) + (ushort)CARRY2(uVar3,(ushort)uVar6);
-  if (DAT_002272 == '\0') {
+  if (c_fuel_cons_add_en == '\0') {
     bVar5 = false;
   }
   else {
@@ -35,11 +38,11 @@ void FUN_0adb8a(void)
     bVar5 = CARRY2(uVar4,uVar3);
     uVar4 = uVar4 + uVar3;
   }
-  uVar2 = DAT_00d386;
-  uVar6 = FUN_098e44(uVar4,bVar5,uVar2);
-  uVar6 = FUN_098980((short)uVar6,(short)((uint)uVar6 >> 0x10),DAT_001be6);
-  uVar4 = DAT_00caf2;
-  DAT_00caf2 = uVar4 + (ushort)uVar6;
+  uVar2 = v_tq_cyl_cut_act_eff;
+  uVar6 = lib_mul_u32_u16_sat(uVar4,bVar5,uVar2);
+  uVar6 = lib_div_u32_u16_rnd_u32((short)uVar6,(short)((uint)uVar6 >> 0x10),c_fuel_cons_seg_div);
+  uVar4 = v_fuel_cons_acc_b;
+  v_fuel_cons_acc_b = uVar4 + (ushort)uVar6;
   sVar1 = DAT_00caf4;
   DAT_00caf4 = sVar1 + (short)((uint)uVar6 >> 0x10) + (ushort)CARRY2(uVar4,(ushort)uVar6);
   return;

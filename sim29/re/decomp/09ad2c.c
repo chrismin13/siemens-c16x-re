@@ -1,15 +1,17 @@
-// FUN_09ad2c @ 09ad2c  (42 bytes)
+// sys_kam_clear @ 09ad2c  (42 bytes)
 
-void FUN_09ad2c(void)
+/* Zeroes keep-alive memory (KAM) 0xC1F8..0xC87B and bit-addressable flags 0xFDF2..0xFDFB */
+
+void sys_kam_clear(void)
 
 {
   ushort uVar1;
   
-  for (uVar1 = (ushort)&DAT_00c1f8; uVar1 < (ushort)&UNK_00c87b; uVar1 = uVar1 + 2) {
-    *(undefined2 *)(uint3)uVar1 = 0;
+  for (uVar1 = 0xc1f8; uVar1 < 0xc87b; uVar1 = uVar1 + 2) {
+    *(undefined2 *)((uint3)(uVar1 & 0x3fff) + 0xf0000) = 0;
   }
-  for (uVar1 = (ushort)&DAT_00fdf2; uVar1 < (ushort)&UNK_00fdfb; uVar1 = uVar1 + 2) {
-    *(undefined2 *)(uint3)uVar1 = 0;
+  for (uVar1 = 0xfdf2; uVar1 < 0xfdfb; uVar1 = uVar1 + 2) {
+    *(undefined2 *)((uint3)(uVar1 & 0x3fff) + 0xf0000) = 0;
   }
   return;
 }

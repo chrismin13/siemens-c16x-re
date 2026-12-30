@@ -1,134 +1,139 @@
-// FUN_0c1c7c @ 0c1c7c  (386 bytes)
+// knk_ctrl_init @ 0c1c7c  (386 bytes)
 
-void FUN_0c1c7c(void)
+/* Initializes knock control flags (0xFD44/46/48), heals DTCs 0x1C..0x20, clamps NVM adapt 0xE790 <=
+   0xF1AF0 (24), resets noise floors & retard arrays */
+
+void knk_ctrl_init(void)
 
 {
   ushort uVar1;
   byte bVar2;
-  undefined1 uVar3;
-  undefined2 uVar4;
-  byte bVar5;
-  ushort uVar6;
+  byte bVar3;
+  undefined1 uVar4;
+  undefined2 uVar5;
+  byte bVar6;
   ushort uVar7;
+  ushort uVar8;
   
-  uVar7 = DAT_00fd46;
-  DAT_00fd46 = uVar7 & 0xbfff;
-  DAT_00cdf8 = 0;
-  FUN_0ae4fc(0x1e,0x80,1);
-  uVar4 = DAT_00fd46;
-  uVar6 = PSW;
-  uVar7 = DAT_00fd46;
-  DAT_00fd46 = uVar7 & 0xfbff | ((uVar6 & 0x40) >> 6) << 10;
-  FUN_0ae4fc(0x1c,0x80,1);
-  uVar4 = DAT_00fd46;
-  uVar6 = PSW;
-  uVar7 = DAT_00fd46;
-  DAT_00fd46 = uVar7 & 0xfdff | ((uVar6 & 0x40) >> 6) << 9;
-  FUN_0ae4fc(0x20,0x80,1);
-  uVar6 = PSW;
-  uVar7 = DAT_00fd46;
-  DAT_00fd46 = uVar7 & 0xfffe | (uVar6 & 0x40) >> 6;
+  uVar8 = v_knk_flags_a;
+  v_knk_flags_a = uVar8 & 0xbfff;
+  v_knk_gain_adapt_err = 0;
+  obd_fault_report_imm(0x1e,0x80,1);
+  uVar5 = v_knk_flags_a;
+  uVar7 = PSW;
+  uVar8 = v_knk_flags_a;
+  v_knk_flags_a = uVar8 & 0xfbff | ((uVar7 & 0x40) >> 6) << 10;
+  obd_fault_report_imm(0x1c,0x80,1);
+  uVar5 = v_knk_flags_a;
+  uVar7 = PSW;
+  uVar8 = v_knk_flags_a;
+  v_knk_flags_a = uVar8 & 0xfdff | ((uVar7 & 0x40) >> 6) << 9;
+  obd_fault_report_imm(0x20,0x80,1);
+  uVar7 = PSW;
+  uVar8 = v_knk_flags_a;
+  v_knk_flags_a = uVar8 & 0xfffe | (uVar7 & 0x40) >> 6;
   DAT_00e207 = 0;
-  DAT_00ce02 = 0;
+  v_knk_diag_int_diff = 0;
   DAT_00e206 = 0;
-  uVar7 = DAT_00fd44;
-  DAT_00fd44 = uVar7 & 0x7fff;
-  uVar7 = DAT_00fd44;
-  DAT_00fd44 = uVar7 & 0xbfff;
-  DAT_00e205 = 4;
-  DAT_00e20c = DAT_001abc;
-  uVar6 = 1;
-  DAT_00cdfc = 0;
-  DAT_00e21e = 0;
-  DAT_00e21d = 0;
+  uVar8 = v_cam_flags_c;
+  v_cam_flags_c = uVar8 & 0x7fff;
+  uVar8 = v_cam_flags_c;
+  v_cam_flags_c = uVar8 & 0xbfff;
+  v_knk_init_skip = 4;
+  DAT_00e20c = DAT_0f1abc;
+  uVar7 = 1;
+  v_knk_excess_ratio = 0;
+  v_knk_trans_ret = 0;
+  v_knk_trans_state = 0;
   DAT_00e21f = 0;
   DAT_00e21b = 0;
   DAT_00e21c = 0;
-  DAT_00e1fe = 0;
-  uVar7 = 0;
+  v_knk_avg_ret = 0;
+  uVar8 = 0;
   do {
-    *(undefined1 *)(uint3)(uVar7 + 0xe1ff) = 0;
-    *(undefined1 *)(uint3)((short)&DAT_00e216 + uVar7) = 0;
-    uVar1 = (short)&DAT_00e790 + uVar7;
-    bVar5 = DAT_001af0;
-    if (*(byte *)(uint3)uVar1 < DAT_001af0) {
-      bVar5 = *(byte *)(uint3)uVar1;
+    (&v_knk_int_cyl)[uVar8] = 0;
+    (&v_knk_fast_ret)[uVar8] = 0;
+    uVar1 = uVar8 + 0xe790;
+    bVar6 = c_knk_adapt_init_max;
+    if (*(byte *)((uint3)(uVar1 & 0x3fff) + 0xf0000) < c_knk_adapt_init_max) {
+      bVar6 = *(byte *)((uint3)(uVar1 & 0x3fff) + 0xf0000);
     }
-    FUN_09aa26(uVar1,bVar5);
-    bVar5 = DAT_00e21c;
+    sys_ram_csum_write_u8(uVar1,bVar6);
+    bVar6 = *(byte *)((uint3)(uVar1 & 0x3fff) + 0xf0000);
     bVar2 = DAT_00e21c;
-    if (*(byte *)(uint3)uVar1 != bVar2 && bVar5 <= *(byte *)(uint3)uVar1) {
-      DAT_00e21c = *(undefined1 *)(uint3)uVar1;
+    bVar3 = DAT_00e21c;
+    if (bVar6 != bVar3 && bVar2 <= bVar6) {
+      DAT_00e21c = *(undefined1 *)((uint3)(uVar1 & 0x3fff) + 0xf0000);
     }
-    *(undefined1 *)(uint3)((short)&DAT_00e212 + uVar7) = 0;
-    *(undefined2 *)(uint3)((short)&DAT_00ce10 + uVar7 * 2) = 0;
-    *(undefined1 *)(uint3)((short)&DAT_00e1fa + uVar7) = 0;
-    if (uVar7 == 0) {
-      if ((DAT_001ab8 & uVar6) == 0) {
-        uVar1 = DAT_00fd46;
-        DAT_00fd46 = uVar1 & 0xfff7;
+    (&DAT_00e212)[uVar8] = 0;
+    *(undefined2 *)((int3)&v_knk_recov_tmrs + (uint3)(uVar8 << 1)) = 0;
+    (&v_knk_final_ret)[uVar8] = 0;
+    if (uVar8 == 0) {
+      if ((DAT_0f1ab8 & uVar7) == 0) {
+        uVar1 = v_knk_flags_a;
+        v_knk_flags_a = uVar1 & 0xfff7;
       }
       else {
-        uVar1 = DAT_00fd46;
-        DAT_00fd46 = uVar1 | 8;
+        uVar1 = v_knk_flags_a;
+        v_knk_flags_a = uVar1 | 8;
       }
-      uVar6 = uVar6 << 1;
+      uVar7 = uVar7 << 1;
     }
-    else if (uVar7 == 1) {
-      if ((DAT_001ab8 & uVar6) == 0) {
-        uVar1 = DAT_00fd46;
-        DAT_00fd46 = uVar1 & 0xffef;
+    else if (uVar8 == 1) {
+      if ((DAT_0f1ab8 & uVar7) == 0) {
+        uVar1 = v_knk_flags_a;
+        v_knk_flags_a = uVar1 & 0xffef;
       }
       else {
-        uVar1 = DAT_00fd46;
-        DAT_00fd46 = uVar1 | 0x10;
+        uVar1 = v_knk_flags_a;
+        v_knk_flags_a = uVar1 | 0x10;
       }
-      uVar6 = uVar6 << 1;
+      uVar7 = uVar7 << 1;
     }
-    else if (uVar7 == 2) {
-      if ((DAT_001ab8 & uVar6) == 0) {
-        uVar1 = DAT_00fd46;
-        DAT_00fd46 = uVar1 & 0xffdf;
+    else if (uVar8 == 2) {
+      if ((DAT_0f1ab8 & uVar7) == 0) {
+        uVar1 = v_knk_flags_a;
+        v_knk_flags_a = uVar1 & 0xffdf;
       }
       else {
-        uVar1 = DAT_00fd46;
-        DAT_00fd46 = uVar1 | 0x20;
+        uVar1 = v_knk_flags_a;
+        v_knk_flags_a = uVar1 | 0x20;
       }
-      uVar6 = uVar6 << 1;
+      uVar7 = uVar7 << 1;
     }
-    else if (uVar7 == 3) {
-      if ((DAT_001ab8 & uVar6) == 0) {
-        uVar1 = DAT_00fd46;
-        DAT_00fd46 = uVar1 & 0xffbf;
+    else if (uVar8 == 3) {
+      if ((DAT_0f1ab8 & uVar7) == 0) {
+        uVar1 = v_knk_flags_a;
+        v_knk_flags_a = uVar1 & 0xffbf;
       }
       else {
-        uVar1 = DAT_00fd46;
-        DAT_00fd46 = uVar1 | 0x40;
+        uVar1 = v_knk_flags_a;
+        v_knk_flags_a = uVar1 | 0x40;
       }
-      uVar6 = uVar6 << 1;
+      uVar7 = uVar7 << 1;
     }
-    uVar7 = uVar7 + 1;
-  } while (uVar7 < 4);
-  uVar3 = DAT_00e21c;
-  DAT_00e21b = uVar3;
+    uVar8 = uVar8 + 1;
+  } while (uVar8 < 4);
+  uVar4 = DAT_00e21c;
+  DAT_00e21b = uVar4;
   DAT_00e21c = 0;
-  FUN_0ae4fc(0x1f,0x80,1);
-  uVar4 = DAT_00fd48;
-  uVar6 = PSW;
-  uVar7 = DAT_00fd48;
-  DAT_00fd48 = uVar7 & 0xfffb | ((uVar6 & 0x40) >> 6) << 2;
-  FUN_0ae4fc(0x1d,0x80,1);
-  uVar4 = DAT_00fd48;
-  uVar6 = PSW;
-  uVar7 = DAT_00fd48;
-  DAT_00fd48 = uVar7 & 0xfffd | ((uVar6 & 0x40) >> 6) << 1;
+  obd_fault_report_imm(0x1f,0x80,1);
+  uVar5 = v_knk_flags_b;
+  uVar7 = PSW;
+  uVar8 = v_knk_flags_b;
+  v_knk_flags_b = uVar8 & 0xfffb | ((uVar7 & 0x40) >> 6) << 2;
+  obd_fault_report_imm(0x1d,0x80,1);
+  uVar5 = v_knk_flags_b;
+  uVar7 = PSW;
+  uVar8 = v_knk_flags_b;
+  v_knk_flags_b = uVar8 & 0xfffd | ((uVar7 & 0x40) >> 6) << 1;
   DAT_00e220 = 0;
-  DAT_00ce22 = 0;
-  uVar7 = DAT_00fd46;
-  DAT_00fd46 = uVar7 & 0xfffb;
-  uVar7 = DAT_00fd46;
-  DAT_00fd46 = uVar7 & 0xfffd;
-  DAT_00e225 = DAT_001abc;
+  v_knk_ch2_diag_diff = 0;
+  uVar8 = v_knk_flags_a;
+  v_knk_flags_a = uVar8 & 0xfffb;
+  uVar8 = v_knk_flags_a;
+  v_knk_flags_a = uVar8 & 0xfffd;
+  DAT_00e225 = DAT_0f1abc;
   return;
 }
 

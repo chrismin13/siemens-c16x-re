@@ -1,6 +1,9 @@
-// FUN_09c17c @ 09c17c  (80 bytes)
+// obd_cat_diag_mode_100ms @ 09c17c  (80 bytes)
 
-void FUN_09c17c(void)
+/* 100 ms (task 0x32 0d2a3e): when P0420 catalyst-monitor state 0xCF7A in {1,2,3}, selects active
+   test mode bit 0xFD12.2/.3/.4 per cal c_obd_cat_mode (0xF18A2=1 in Focus) */
+
+void obd_cat_diag_mode_100ms(void)
 
 {
   short sVar1;
@@ -8,47 +11,47 @@ void FUN_09c17c(void)
   
   sVar1 = DAT_00cf7a;
   if (((sVar1 != 1) && (sVar1 != 2)) && (sVar1 != 3)) {
-    uVar2 = DAT_00fd12;
-    DAT_00fd12 = uVar2 & 0xffef;
-    uVar2 = DAT_00fd12;
-    DAT_00fd12 = uVar2 & 0xfff7;
-    uVar2 = DAT_00fd12;
-    DAT_00fd12 = uVar2 & 0xfffb;
+    uVar2 = v_obd_byp_clutch_flags;
+    v_obd_byp_clutch_flags = uVar2 & 0xffef;
+    uVar2 = v_obd_byp_clutch_flags;
+    v_obd_byp_clutch_flags = uVar2 & 0xfff7;
+    uVar2 = v_obd_byp_clutch_flags;
+    v_obd_byp_clutch_flags = uVar2 & 0xfffb;
     return;
   }
-  if (DAT_0018a2 == '\x03') {
-    uVar2 = DAT_00fd12;
-    DAT_00fd12 = uVar2 | 0x10;
-    uVar2 = DAT_00fd12;
-    DAT_00fd12 = uVar2 & 0xfffb;
-    uVar2 = DAT_00fd12;
-    DAT_00fd12 = uVar2 & 0xfff7;
+  if (c_obd_cat_mode == '\x03') {
+    uVar2 = v_obd_byp_clutch_flags;
+    v_obd_byp_clutch_flags = uVar2 | 0x10;
+    uVar2 = v_obd_byp_clutch_flags;
+    v_obd_byp_clutch_flags = uVar2 & 0xfffb;
+    uVar2 = v_obd_byp_clutch_flags;
+    v_obd_byp_clutch_flags = uVar2 & 0xfff7;
     return;
   }
-  if (DAT_0018a2 != '\x02') {
-    if (DAT_0018a2 == '\x01') {
-      uVar2 = DAT_00fd12;
-      DAT_00fd12 = uVar2 | 4;
-      uVar2 = DAT_00fd12;
-      DAT_00fd12 = uVar2 & 0xfff7;
-      uVar2 = DAT_00fd12;
-      DAT_00fd12 = uVar2 & 0xffef;
+  if (c_obd_cat_mode != '\x02') {
+    if (c_obd_cat_mode == '\x01') {
+      uVar2 = v_obd_byp_clutch_flags;
+      v_obd_byp_clutch_flags = uVar2 | 4;
+      uVar2 = v_obd_byp_clutch_flags;
+      v_obd_byp_clutch_flags = uVar2 & 0xfff7;
+      uVar2 = v_obd_byp_clutch_flags;
+      v_obd_byp_clutch_flags = uVar2 & 0xffef;
       return;
     }
-    uVar2 = DAT_00fd12;
-    DAT_00fd12 = uVar2 & 0xffef;
-    uVar2 = DAT_00fd12;
-    DAT_00fd12 = uVar2 & 0xfff7;
-    uVar2 = DAT_00fd12;
-    DAT_00fd12 = uVar2 & 0xfffb;
+    uVar2 = v_obd_byp_clutch_flags;
+    v_obd_byp_clutch_flags = uVar2 & 0xffef;
+    uVar2 = v_obd_byp_clutch_flags;
+    v_obd_byp_clutch_flags = uVar2 & 0xfff7;
+    uVar2 = v_obd_byp_clutch_flags;
+    v_obd_byp_clutch_flags = uVar2 & 0xfffb;
     return;
   }
-  uVar2 = DAT_00fd12;
-  DAT_00fd12 = uVar2 | 8;
-  uVar2 = DAT_00fd12;
-  DAT_00fd12 = uVar2 & 0xfffb;
-  uVar2 = DAT_00fd12;
-  DAT_00fd12 = uVar2 & 0xffef;
+  uVar2 = v_obd_byp_clutch_flags;
+  v_obd_byp_clutch_flags = uVar2 | 8;
+  uVar2 = v_obd_byp_clutch_flags;
+  v_obd_byp_clutch_flags = uVar2 & 0xfffb;
+  uVar2 = v_obd_byp_clutch_flags;
+  v_obd_byp_clutch_flags = uVar2 & 0xffef;
   return;
 }
 

@@ -1,6 +1,8 @@
-// FUN_098b66 @ 098b66  (48 bytes)
+// lib_muldiv_s16_u16_u16_trunc_sat @ 098b66  (48 bytes)
 
-short FUN_098b66(ushort param_1,ushort param_2,ushort param_3)
+/* s16 a * u16 b / u16 c toward zero, saturated */
+
+short lib_muldiv_s16_u16_u16_trunc_sat(ushort param_1,ushort param_2,ushort param_3)
 
 {
   short sVar1;

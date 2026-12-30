@@ -1,6 +1,9 @@
-// FUN_0b0000 @ 0b0000  (480 bytes)
+// obd_dc_end_heal_slots @ 0b0000  (480 bytes)
 
-void FUN_0b0000(void)
+/* Driving-cycle end (called by 0b036a): decrements 40-warmup-cycle aging counter (+7) & MIL healing
+   counter (+8) via 0xF0CD0, deletes aged-out slots via 0b05a4 */
+
+void obd_dc_end_heal_slots(void)
 
 {
   ushort uVar1;
@@ -15,17 +18,18 @@ void FUN_0b0000(void)
   ushort local_e;
   
   bVar8 = 0;
-  while (bVar5 = DAT_00c3d0, bVar8 < bVar5) {
+  while (bVar5 = v_obd_dtc_slot_cnt, bVar8 < bVar5) {
     sVar4 = (ushort)bVar8 * 10;
-    uVar9 = (ushort)*(byte *)(uint3)(ushort)((short)&DAT_00c3f2 + sVar4);
-    cVar7 = *(char *)(uint3)(ushort)((short)&DAT_00c3f1 + sVar4);
-    sVar3 = *(short *)(uint3)(ushort)((short)&DAT_00c3ec + sVar4);
-    uVar1 = *(ushort *)(uint3)(ushort)((short)&DAT_00c3ee + sVar4);
-    uVar2 = *(ushort *)(uint3)*(ushort *)(uint3)(sVar3 * 10 + 0x631c);
+    uVar9 = (ushort)*(byte *)((uint3)(sVar4 + 0xc3f2U & 0x3fff) + 0xf0000);
+    cVar7 = *(char *)((uint3)(sVar4 + 0xc3f1U & 0x3fff) + 0xf0000);
+    sVar3 = *(short *)((uint3)(sVar4 + 0xc3ecU & 0x3fff) + 0xf0000);
+    uVar1 = *(ushort *)((uint3)(sVar4 + 0xc3eeU & 0x3fff) + 0xf0000);
+    uVar2 = *(ushort *)
+             ((uint3)(*(ushort *)((uint3)(ushort)(sVar3 * 10) + 0x9231c) & 0x3fff) + 0xf0000);
     if ((uVar1 & 0x800) == 0) {
-      uVar6 = DAT_00fd36;
+      uVar6 = v_obd_dc_mil_flags;
       if ((uVar6 & 4) != 0) {
-        if (DAT_00225a == '\0') {
+        if (c_obd_simcond_en == '\0') {
           if (((uVar9 == 0) || (((uVar1 & 0x80) == 0 && ((uVar2 & 0x20) != 0)))) && (cVar7 != '\0'))
           {
             cVar7 = cVar7 + -1;
@@ -37,7 +41,7 @@ void FUN_0b0000(void)
           }
         }
         else if (((uVar1 & 0x80) == 0) && ((uVar2 & 0x20) != 0)) {
-          FUN_0b1d70(sVar3);
+          obd_simcond_heal_chk(sVar3);
           uVar6 = PSW;
           if (((uVar6 & 0x40) != 0) && (cVar7 != '\0')) {
             cVar7 = cVar7 + -1;
@@ -46,7 +50,7 @@ void FUN_0b0000(void)
       }
       local_e = uVar1;
       if ((uVar2 & 0x20) != 0) {
-        if (DAT_00225a == '\0') {
+        if (c_obd_simcond_en == '\0') {
           if ((uVar1 & 0x200) == 0) {
             uVar9 = 0;
             local_e = uVar1 & 0xfedf | 0x100;
@@ -57,8 +61,9 @@ void FUN_0b0000(void)
               uVar9 = 0;
             }
             else {
-              uVar9 = uVar9 - *(byte *)(uint3)(((short)(*(byte *)(uint3)(*(short *)(uint3)(sVar3 * 
-                                                  10 + 0x631a) + 0x10) & 0xf0) >> 4) * 4 + 0xcd0);
+              uVar9 = uVar9 - *(byte *)((uint3)(ushort)(((short)(*(byte *)((uint3)(*(short *)((uint3
+                                                  )(ushort)(sVar3 * 10) + 0x9231a) + 0x10U & 0x3fff)
+                                                  + 0xf0000) & 0xf0) >> 4) << 2) + 0xf0cd0);
               if ((short)uVar9 < 1) {
                 uVar9 = 0;
                 local_e = uVar1 & 0xff5f;
@@ -67,7 +72,7 @@ void FUN_0b0000(void)
           }
         }
         else {
-          FUN_0b1d70(sVar3);
+          obd_simcond_heal_chk(sVar3);
           uVar2 = PSW;
           if ((uVar2 & 0x40) != 0) {
             if ((uVar1 & 0x200) == 0) {
@@ -80,9 +85,9 @@ void FUN_0b0000(void)
                 uVar9 = 0;
               }
               else {
-                uVar9 = uVar9 - *(byte *)(uint3)(((short)(*(byte *)(uint3)(*(short *)(uint3)(sVar3 *
-                                                                                             10 + 
-                                                  0x631a) + 0x10) & 0xf0) >> 4) * 4 + 0xcd0);
+                uVar9 = uVar9 - *(byte *)((uint3)(ushort)(((short)(*(byte *)((uint3)(*(short *)((
+                                                  uint3)(ushort)(sVar3 * 10) + 0x9231a) + 0x10U &
+                                                  0x3fff) + 0xf0000) & 0xf0) >> 4) << 2) + 0xf0cd0);
                 if ((short)uVar9 < 1) {
                   uVar9 = 0;
                   local_e = uVar1 & 0xff5f;
@@ -95,16 +100,17 @@ void FUN_0b0000(void)
       if (((local_e & 0x200) != 0) || ((local_e & 0x100) != 0)) {
         local_e = local_e & 0xfbff;
       }
-      *(ushort *)(uint3)(ushort)((short)&DAT_00c3ee + sVar4) = local_e;
-      *(char *)(uint3)(ushort)((short)&DAT_00c3f2 + sVar4) = (char)uVar9;
-      *(char *)(uint3)(ushort)((short)&DAT_00c3f1 + sVar4) = cVar7;
+      *(ushort *)((uint3)(sVar4 + 0xc3eeU & 0x3fff) + 0xf0000) = local_e;
+      *(char *)((uint3)(sVar4 + 0xc3f2U & 0x3fff) + 0xf0000) = (char)uVar9;
+      *(char *)((uint3)(sVar4 + 0xc3f1U & 0x3fff) + 0xf0000) = cVar7;
     }
     else {
-      uVar1 = (short)&DAT_00c3ee + (ushort)bVar8 * 10;
-      *(ushort *)(uint3)uVar1 = *(ushort *)(uint3)uVar1 & 0xf7ff;
+      uVar1 = (ushort)bVar8 * 10 + 0xc3ee;
+      *(ushort *)((uint3)(uVar1 & 0x3fff) + 0xf0000) =
+           *(ushort *)((uint3)(uVar1 & 0x3fff) + 0xf0000) & 0xf7ff;
     }
     if ((cVar7 == '\0') && (uVar9 == 0)) {
-      FUN_0b05a4(bVar8);
+      obd_slot_delete_compact(bVar8);
     }
     else {
       bVar8 = bVar8 + 1;

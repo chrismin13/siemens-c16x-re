@@ -1,6 +1,10 @@
-// FUN_0cca52 @ 0cca52  (94 bytes)
+// sys_wdm_qa_tq_cmp @ 0cca52  (94 bytes)
 
-void FUN_0cca52(void)
+/* Level-3 WDM Q/A self-test torque compare (copy of mon_tq_cmp_check 096366): compares
+   sat(0xE29C-0xE485) vs DO-NOT-EDIT map 0x935D8 and scalars 0xF174A/0xF17A0 -> 0xFDBA.14 (S75
+   0c7858) */
+
+void sys_wdm_qa_tq_cmp(void)
 
 {
   undefined1 uVar1;
@@ -9,26 +13,26 @@ void FUN_0cca52(void)
   byte bVar4;
   byte bVar5;
   
-  uVar3 = DAT_00fdb8;
+  uVar3 = v_wdm_qa_flags_a;
   if ((uVar3 & 1) != 0) {
-    uVar1 = DAT_00e29c;
-    uVar2 = DAT_00e484._1_1_;
-    bVar4 = FUN_099064(uVar1,uVar2);
+    uVar1 = v_wdm_qa_tq_act;
+    uVar2 = v_wdm_qa_perm_tq._1_1_;
+    bVar4 = lib_sub_sat_u8(uVar1,uVar2);
     DAT_00e2a2 = bVar4;
     uVar1 = DAT_00e290;
-    uVar2 = DAT_00e484._1_1_;
-    bVar5 = FUN_0978a6(0x75d8,uVar1,uVar2);
+    uVar2 = v_wdm_qa_perm_tq._1_1_;
+    bVar5 = lib_map2d_u8_x8y8(0x75d8,uVar1,uVar2);
     DAT_00e2a3 = bVar5;
     if (bVar5 < bVar4) {
-      FUN_0cc5d8((short)&DAT_00e295,0,DAT_00174a,DAT_0017a0);
+      sys_wdm_qa_cnt_inc(0xe295,0,c_wdm_qa_tq_step,c_wdm_qa_tq_lim);
       uVar3 = PSW;
       if ((uVar3 & 0x40) != 0) {
-        uVar3 = DAT_00fdba;
-        DAT_00fdba = uVar3 | 0x4000;
+        uVar3 = v_wdm_qa_flags_b;
+        v_wdm_qa_flags_b = uVar3 | 0x4000;
       }
     }
     else {
-      FUN_0cc5fe((short)&DAT_00e295,0);
+      sys_wdm_qa_cnt_dec(0xe295,0);
     }
   }
   return;

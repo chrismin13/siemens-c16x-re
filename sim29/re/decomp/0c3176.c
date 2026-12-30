@@ -1,6 +1,9 @@
-// FUN_0c3176 @ 0c3176  (72 bytes)
+// lam_cl_ect_enable_check @ 0c3176  (72 bytes)
 
-void FUN_0c3176(void)
+/* 100 ms (0d394c) check ECT 0xE30E vs start-ECT closed-loop enable curves 0x9326C/0x93274 -> set
+   0xFD48.7/.8 */
+
+void lam_cl_ect_enable_check(void)
 
 {
   byte bVar1;
@@ -8,30 +11,30 @@ void FUN_0c3176(void)
   ushort uVar3;
   byte bVar4;
   
-  uVar3 = DAT_00fd30;
-  if (((uVar3 & 0x100) == 0) && (uVar3 = DAT_00fd30, (uVar3 & 0x200) == 0)) {
-    uVar3 = DAT_00fd30;
+  uVar3 = v_eng_state_flags;
+  if (((uVar3 & 0x100) == 0) && (uVar3 = v_eng_state_flags, (uVar3 & 0x200) == 0)) {
+    uVar3 = v_eng_state_flags;
     if ((uVar3 & 0x400) == 0) {
-      uVar3 = DAT_00fd48;
+      uVar3 = v_knk_flags_b;
       if ((uVar3 & 0x80) == 0) {
-        uVar2 = DAT_00e310;
-        bVar4 = FUN_09836c(0x726c,uVar2);
-        bVar1 = DAT_00e30e;
+        uVar2 = v_ect_at_start;
+        bVar4 = lib_step1d_u8_x8(0x726c,uVar2);
+        bVar1 = v_ect;
         if (bVar4 < bVar1) {
-          uVar3 = DAT_00fd48;
-          DAT_00fd48 = uVar3 | 0x80;
+          uVar3 = v_knk_flags_b;
+          v_knk_flags_b = uVar3 | 0x80;
         }
       }
     }
     else {
-      uVar3 = DAT_00fd48;
+      uVar3 = v_knk_flags_b;
       if ((uVar3 & 0x100) == 0) {
-        uVar2 = DAT_00e310;
-        bVar4 = FUN_09836c(0x7274,uVar2);
-        bVar1 = DAT_00e30e;
+        uVar2 = v_ect_at_start;
+        bVar4 = lib_step1d_u8_x8(0x7274,uVar2);
+        bVar1 = v_ect;
         if (bVar4 < bVar1) {
-          uVar3 = DAT_00fd48;
-          DAT_00fd48 = uVar3 | 0x100;
+          uVar3 = v_knk_flags_b;
+          v_knk_flags_b = uVar3 | 0x100;
         }
       }
     }

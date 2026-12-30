@@ -1,6 +1,9 @@
-// FUN_0ce8d4 @ 0ce8d4  (62 bytes)
+// lam_o2_down_resp_boot_init @ 0ce8d4  (62 bytes)
 
-void FUN_0ce8d4(void)
+/* Boot init (0dd90c): copies NVM downstream O2 response scores 0xC356/58 -> 0xD1F0/F2, initializes
+   SMs 0xCFD0/E6, resets DTCs 0x75/0x76 via 0ae63c */
+
+void lam_o2_down_resp_boot_init(void)
 
 {
   undefined1 uVar1;
@@ -14,14 +17,14 @@ void FUN_0ce8d4(void)
   DAT_00cfe6 = 1;
   uVar2 = DAT_00c358;
   DAT_00d1f2 = uVar2;
-  uVar3 = DAT_00fd5e;
-  DAT_00fd5e = uVar3 & 0xffef;
-  uVar3 = DAT_00fd5e;
-  DAT_00fd5e = uVar3 & 0xffdf;
+  uVar3 = v_obd_lam_psp_flags;
+  v_obd_lam_psp_flags = uVar3 & 0xffef;
+  uVar3 = v_obd_lam_psp_flags;
+  v_obd_lam_psp_flags = uVar3 & 0xffdf;
   uVar3 = DAT_00cfce;
   DAT_00cfce = uVar3 & 0xfeff;
-  FUN_0ae63c(0x76);
-  FUN_0ae63c(0x75);
+  obd_fault_status_clr(0x76);
+  obd_fault_status_clr(0x75);
   return;
 }
 

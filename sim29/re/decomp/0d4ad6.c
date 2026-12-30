@@ -1,8 +1,9 @@
-// FUN_0d4ad6 @ 0d4ad6  (232 bytes)
+// fuel_cyl_wallfilm_to_ticks @ 0d4ad6  (232 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Helper (0d4bd0/0d4d00): scales per-cyl wall-film fuel mass 0xD2CA[cyl] by rail corr 0xF6DE & flow
+   0xF19DA and *0.75 -> signed T1 delta ticks 0xF8EA[cyl] */
 
-void FUN_0d4ad6(byte param_1)
+void fuel_cyl_wallfilm_to_ticks(byte param_1)
 
 {
   uint uVar1;
@@ -10,9 +11,9 @@ void FUN_0d4ad6(byte param_1)
   ushort uVar3;
   ushort uVar4;
   
-  uVar4 = _DAT_0019da;
+  uVar4 = c_fuel_inj_flow_fac;
   uVar2 = DAT_00f6de;
-  uVar3 = FUN_098cda(*(undefined2 *)(uint3)((short)&DAT_00d2ca + (ushort)param_1 * 2),uVar2,0xc);
+  uVar3 = lib_mul_u16_shrn_sat((&DAT_00d2ca)[param_1],uVar2,0xc);
   uVar1 = (uint)uVar3 * (uint)uVar4 >> 0xe;
   uVar4 = (ushort)uVar1;
   if ((short)(uVar1 >> 0x10) == 0) {
@@ -26,22 +27,22 @@ void FUN_0d4ad6(byte param_1)
   }
   if ((short)uVar4 < 0x5555) {
     if ((short)uVar4 < -0x5555) {
-      *(undefined2 *)(uint3)((short)&UNK_00f8ea + (ushort)param_1 * 2) = 0x8000;
+      *(undefined2 *)(&UNK_00f8ea + (uint3)param_1 * 2) = 0x8000;
     }
     else if ((short)uVar4 < 0) {
       if ((short)uVar4 < 0) {
-        *(ushort *)(uint3)((short)&UNK_00f8ea + (ushort)param_1 * 2) =
+        *(ushort *)(&UNK_00f8ea + (uint3)param_1 * 2) =
              -((ushort)((uint)-uVar4 * 0xc000) >> 0xf | (short)((uint)-uVar4 * 0xc000 >> 0x10) << 1)
         ;
       }
     }
     else {
-      *(ushort *)(uint3)((short)&UNK_00f8ea + (ushort)param_1 * 2) =
+      *(ushort *)(&UNK_00f8ea + (uint3)param_1 * 2) =
            (ushort)((uint)uVar4 * 0xc000) >> 0xf | (short)((uint)uVar4 * 0xc000 >> 0x10) << 1;
     }
   }
   else {
-    *(undefined2 *)(uint3)((short)&UNK_00f8ea + (ushort)param_1 * 2) = 0x7fff;
+    *(undefined2 *)(&UNK_00f8ea + (uint3)param_1 * 2) = 0x7fff;
   }
   return;
 }

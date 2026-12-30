@@ -1,25 +1,28 @@
-// FUN_09e92a @ 09e92a  (64 bytes)
+// alt_temp_boot_init @ 09e92a  (64 bytes)
 
-void FUN_09e92a(void)
+/* Boot init (0dd90c) for ambient/battery thermal model: loads 0xE438/A/C from NVM battery temp
+   0xC296, initializes 0xE446 from IAT 0xE311, refreshes 0xE02F via 09eeae */
+
+void alt_temp_boot_init(void)
 
 {
   short sVar1;
   undefined2 uVar2;
   byte bVar3;
   
-  bVar3 = DAT_00e311;
+  bVar3 = v_iat;
   sVar1 = (ushort)bVar3 * 0xc1 + 0x1f2;
   DAT_00e446 = sVar1;
-  uVar2 = DAT_00c296;
+  uVar2 = v_nvm_batt_temp_u16;
   DAT_00e43a = uVar2;
   DAT_00e43e = sVar1;
   uVar2 = DAT_00e446;
   DAT_00e440 = uVar2;
-  uVar2 = DAT_00c296;
+  uVar2 = v_nvm_batt_temp_u16;
   DAT_00e43c = uVar2;
-  uVar2 = DAT_00c296;
+  uVar2 = v_nvm_batt_temp_u16;
   DAT_00e438 = uVar2;
-  FUN_09eeae();
+  amb_temp_u16_to_u8();
   return;
 }
 

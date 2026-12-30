@@ -1,38 +1,41 @@
-// FUN_0d0912 @ 0d0912  (164 bytes)
+// sens_pedal_latch_verify @ 0d0912  (164 bytes)
 
-void FUN_0d0912(void)
+/* Called by nvm_warmram_verify_all (0cdb20): verifies triple-redundant integrity of APP fault bits
+   0xFDFE.7..9 against 0xE7BE..C3 (b0-1==bit, b1==b0+1, b1-2==bit) */
+
+void sens_pedal_latch_verify(void)
 
 {
   byte bVar1;
   byte bVar2;
   ushort uVar3;
   
-  bVar1 = DAT_00e7be;
-  uVar3 = DAT_00fdfe;
+  bVar1 = v_app1_flt_mirror;
+  uVar3 = v_imm_sec_flags;
   if (bVar1 - 1 == (uVar3 & 0x80) >> 7) {
-    bVar1 = DAT_00e7be;
+    bVar1 = v_app1_flt_mirror;
     bVar2 = DAT_00e7bf;
     if (bVar1 + 1 == (ushort)bVar2) {
       bVar1 = DAT_00e7bf;
-      uVar3 = DAT_00fdfe;
+      uVar3 = v_imm_sec_flags;
       if (bVar1 - 2 == (uVar3 & 0x80) >> 7) {
-        bVar1 = DAT_00e7c0;
-        uVar3 = DAT_00fdfe;
+        bVar1 = v_app2_flt_mirror;
+        uVar3 = v_imm_sec_flags;
         if (bVar1 - 1 == (uVar3 & 0x100) >> 8) {
-          bVar1 = DAT_00e7c0;
+          bVar1 = v_app2_flt_mirror;
           bVar2 = DAT_00e7c1;
           if (bVar1 + 1 == (ushort)bVar2) {
             bVar1 = DAT_00e7c1;
-            uVar3 = DAT_00fdfe;
+            uVar3 = v_imm_sec_flags;
             if (bVar1 - 2 == (uVar3 & 0x100) >> 8) {
-              bVar1 = DAT_00e7c2;
-              uVar3 = DAT_00fdfe;
+              bVar1 = v_app_corr_flt_mirror;
+              uVar3 = v_imm_sec_flags;
               if (bVar1 - 1 == (uVar3 & 0x200) >> 9) {
-                bVar1 = DAT_00e7c2;
+                bVar1 = v_app_corr_flt_mirror;
                 bVar2 = DAT_00e7c3;
                 if (bVar1 + 1 == (ushort)bVar2) {
                   bVar1 = DAT_00e7c3;
-                  uVar3 = DAT_00fdfe;
+                  uVar3 = v_imm_sec_flags;
                   if (bVar1 - 2 == (uVar3 & 0x200) >> 9) {
                     uVar3 = PSW;
                     PSW = uVar3 & 0xffbf;

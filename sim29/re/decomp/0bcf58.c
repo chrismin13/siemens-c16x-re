@@ -1,23 +1,27 @@
-// FUN_0bcf58 @ 0bcf58  (86 bytes)
+// cam_park_disp_calc @ 0bcf58  (86 bytes)
 
-void FUN_0bcf58(void)
+/* Computes signed cam displacement from park ([+0x14]-park for intake, park-[+0x14] for exhaust) ->
+   [struct+8] */
+
+void cam_park_disp_calc(void)
 
 {
   short sVar1;
   short sVar2;
   undefined2 uVar3;
   
-  sVar2 = DAT_00cdac;
-  sVar1 = DAT_00cdaa;
-  if (sVar1 == (short)&DAT_00cc6c) {
-    uVar3 = FUN_0989e8((ushort)*(byte *)(uint3)(sVar2 + 0x14) - (ushort)DAT_001864,(short)&PECC5,
-                       0x1c7);
-    *(undefined2 *)(uint3)(sVar2 + 8) = uVar3;
+  sVar2 = v_cam_struct_ptr;
+  sVar1 = v_cam_param_ptr;
+  if (sVar1 == -0x3394) {
+    uVar3 = lib_clamp_s16((ushort)*(byte *)((uint3)(sVar2 + 0x14U & 0x3fff) + 0xf0000) -
+                          (ushort)c_cam_in_park,0xfeca,0x1c7);
+    *(undefined2 *)((uint3)(sVar2 + 8U & 0x3fff) + 0xf0000) = uVar3;
   }
-  if (sVar1 == (short)&DAT_00cd82) {
-    uVar3 = FUN_0989e8((ushort)DAT_001863 - (ushort)*(byte *)(uint3)(sVar2 + 0x14),(short)&PECC5,
-                       0x1c7);
-    *(undefined2 *)(uint3)(sVar2 + 8) = uVar3;
+  if (sVar1 == -0x327e) {
+    uVar3 = lib_clamp_s16((ushort)c_cam_ex_park -
+                          (ushort)*(byte *)((uint3)(sVar2 + 0x14U & 0x3fff) + 0xf0000),0xfeca,0x1c7)
+    ;
+    *(undefined2 *)((uint3)(sVar2 + 8U & 0x3fff) + 0xf0000) = uVar3;
   }
   return;
 }

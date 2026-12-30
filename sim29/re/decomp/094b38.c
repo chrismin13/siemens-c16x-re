@@ -1,23 +1,26 @@
-// FUN_094b38 @ 094b38  (88 bytes)
+// mon_freeze_nvram_check @ 094b38  (88 bytes)
 
-void FUN_094b38(void)
+/* checks complement integrity of NVRAM heavy-fault freeze bytes 0xE7B4-0xE7B8 vs 0xE7B9-0xE7BD via
+   09acd8; PSW.USR0=1 if any mismatch; called by 0cdb20 */
+
+void mon_freeze_nvram_check(void)
 
 {
   ushort uVar1;
   
-  FUN_09acd8((short)&UNK_00e7b4,(short)&UNK_00e7b9);
+  sys_pair8_check(0xe7b4,0xe7b9);
   uVar1 = PSW;
   if ((uVar1 & 0x40) == 0) {
-    FUN_09acd8((short)&UNK_00e7b5,(short)&UNK_00e7ba);
+    sys_pair8_check(0xe7b5,0xe7ba);
     uVar1 = PSW;
     if ((uVar1 & 0x40) == 0) {
-      FUN_09acd8((short)&UNK_00e7b6,(short)&UNK_00e7bb);
+      sys_pair8_check(0xe7b6,0xe7bb);
       uVar1 = PSW;
       if ((uVar1 & 0x40) == 0) {
-        FUN_09acd8((short)&UNK_00e7b7,(short)&UNK_00e7bc);
+        sys_pair8_check(0xe7b7,0xe7bc);
         uVar1 = PSW;
         if ((uVar1 & 0x40) == 0) {
-          FUN_09acd8((short)&DAT_00e7b8,(short)&UNK_00e7bd);
+          sys_pair8_check(0xe7b8,0xe7bd);
           uVar1 = PSW;
           if ((uVar1 & 0x40) == 0) {
             uVar1 = PSW;

@@ -1,6 +1,8 @@
-// FUN_0d339a @ 0d339a  (26 bytes)
+// cat_temp_boot_init @ 0d339a  (26 bytes)
 
-void FUN_0d339a(void)
+/* Boot init (0dd90c): sets soak factors 0xE30B=0xE30C=0x10 and initial cat temp 0xD27E=0x0842 */
+
+void cat_temp_boot_init(void)
 
 {
   DAT_00e30b = 0x10;

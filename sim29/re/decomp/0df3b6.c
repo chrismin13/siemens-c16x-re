@@ -1,6 +1,9 @@
-// FUN_0df3b6 @ 0df3b6  (96 bytes)
+// nvm_flash_bank_blank_scan @ 0df3b6  (96 bytes)
 
-void FUN_0df3b6(short param_1,ushort param_2,short param_3,ushort param_4)
+/* scans R15 x 2 KB flash slots starting at (R14:R13) for all-0xFFFF blank status -> bit 0 of byte
+   array [R12] */
+
+void nvm_flash_bank_blank_scan(short param_1,ushort param_2,short param_3,ushort param_4)
 
 {
   ushort uVar1;
@@ -10,13 +13,14 @@ void FUN_0df3b6(short param_1,ushort param_2,short param_3,ushort param_4)
   
   for (uVar4 = 0; uVar4 < param_4; uVar4 = uVar4 + 1) {
     uVar1 = param_1 + uVar4;
-    *(undefined1 *)(uint3)uVar1 = 0;
+    *(undefined1 *)((uint3)(uVar1 & 0x3fff) + 0xf0000) = 0;
     uVar2 = param_2 + uVar4 * 0x800;
-    sVar3 = thunk_FUN_0deec4(uVar2 & 0x3fff,
-                             (param_3 + (ushort)CARRY2(param_2,uVar4 * 0x800)) * 4 | uVar2 >> 0xe,
-                             0x800);
+    sVar3 = nvm_flash_blank_check_thunk
+                      (uVar2 & 0x3fff,
+                       (param_3 + (ushort)CARRY2(param_2,uVar4 * 0x800)) * 4 | uVar2 >> 0xe,0x800);
     if (sVar3 == 0) {
-      *(byte *)(uint3)uVar1 = *(byte *)(uint3)uVar1 | 1;
+      *(byte *)((uint3)(uVar1 & 0x3fff) + 0xf0000) =
+           *(byte *)((uint3)(uVar1 & 0x3fff) + 0xf0000) | 1;
     }
   }
   return;

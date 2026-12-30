@@ -1,17 +1,19 @@
-// FUN_0ac83e @ 0ac83e  (56 bytes)
+// io_fpump_poll_tmr_cb @ 0ac83e  (56 bytes)
 
-void FUN_0ac83e(void)
+/* 100 ms timer 0 callback (0xF806): reloads 200 ms poll timer and queues Q3 task 0x44 (0ac876) */
+
+void io_fpump_poll_tmr_cb(void)
 
 {
   ushort uVar1;
   
-  DAT_00f806 = 2;
-  *(undefined1 *)(uint3)(DAT_00f435 - 0xb2a) = 0x44;
+  v_swtmr_100ms = 2;
+  *(undefined1 *)((uint3)DAT_00f435 + 0xf4d6) = 0x44;
   DAT_00f435 = DAT_00f435 + 1 & 0x1f;
-  if (DAT_00f435 == DAT_00f434) {
+  if (DAT_00f435 == v_sched_q3_head) {
     uVar1 = DAT_00fd96;
     DAT_00fd96 = uVar1 | 0x100;
-    DAT_00f434 = DAT_00f434 + 1 & 0x1f;
+    v_sched_q3_head = v_sched_q3_head + 1 & 0x1f;
   }
   return;
 }

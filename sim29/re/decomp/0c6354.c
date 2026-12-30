@@ -1,19 +1,22 @@
-// FUN_0c6354 @ 0c6354  (28 bytes)
+// lam_o2_diag_arb_boot_init @ 0c6354  (28 bytes)
 
-void FUN_0c6354(void)
+/* Boot init (0dd90c): initializes O2 diagnostic time-multiplex arbiter (0xE24A=1, 0xE24B=0xF1EE4,
+   0xFD4A.8=0/.9=1) */
+
+void lam_o2_diag_arb_boot_init(void)
 
 {
   undefined2 uVar1;
   ushort uVar2;
   
   DAT_00e24a = 1;
-  DAT_00e24b = DAT_001ee4;
+  DAT_00e24b = DAT_0f1ee4;
   uVar1 = DAT_00cf10;
   DAT_00d038 = uVar1;
-  uVar2 = DAT_00fd4a;
-  DAT_00fd4a = uVar2 & 0xfeff;
-  uVar2 = DAT_00fd4a;
-  DAT_00fd4a = uVar2 | 0x200;
+  uVar2 = v_lam_flags_a;
+  v_lam_flags_a = uVar2 & 0xfeff;
+  uVar2 = v_lam_flags_a;
+  v_lam_flags_a = uVar2 | 0x200;
   return;
 }
 

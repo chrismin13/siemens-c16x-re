@@ -1,14 +1,16 @@
-// FUN_0e5a04 @ 0e5a04  (28 bytes)
+// can_hw_stop @ 0e5a04  (28 bytes)
 
-void FUN_0e5a04(void)
+/* CAN1 HW stop: disables ESFR XP0IC.IE, sets C1CSR.INIT=1 (0xEF00|=1), clears ISR event words
+   0xF9DA..0xF9DE (S75 09979a) */
+
+void can_hw_stop(void)
 
 {
   ushort uVar1;
   
   uVar1 = CC7IC;
   CC7IC = uVar1 & 0xffbf;
-  uVar1 = C1CSR;
-  C1CSR = uVar1 | 1;
+  DAT_0f2f00 = DAT_0f2f00 | 1;
   DAT_00f9da = 0;
   DAT_00f9dc = 0;
   DAT_00f9de = 0;

@@ -1,6 +1,10 @@
-// FUN_0d4366 @ 0d4366  (532 bytes)
+// fuel_eoi_angle_calc @ 0d4366  (532 bytes)
 
-void FUN_0d4366(void)
+/* 10 ms/segment (0d3c3a/0d3ca2) End-Of-Injection (EOI) crank-angle calculator: base RPM x ti map
+   0xFC824 compensated by intake/exhaust VVT cam phases 0xCB92/0xCCA8 (map 0xFC86A) & cold rev corr
+   0xFC864, converts 0..100 -> 0..60 crank teeth */
+
+void fuel_eoi_angle_calc(void)
 
 {
   byte bVar1;
@@ -13,40 +17,40 @@ void FUN_0d4366(void)
   
   uVar4 = DAT_00fd74;
   if ((uVar4 & 0x80) == 0) {
-    uVar3 = DAT_00cb92;
+    uVar3 = v_cam_in_angle_act;
     DAT_00e31d = uVar3;
-    uVar3 = DAT_00cb92;
-    FUN_0973ea(0xd3,0x3d,uVar3);
-    uVar3 = DAT_00cca8;
-    FUN_09738c(0xca,0x3d,uVar3);
-    uVar4 = FUN_097624(0x86a,0x3f);
-    DAT_00d2b0 = (short)&P3 + (uVar4 & 0xff);
-    bVar1 = DAT_00e30e;
-    if ((bVar1 < DAT_001f5e) && (uVar4 = DAT_00fd2c, (uVar4 & 0x2000) != 0)) {
-      uVar6 = DAT_00c92c;
-      FUN_09749e(0x184,0x3d,uVar6);
-      cVar2 = FUN_0975ec(0x864,0x3f);
+    uVar3 = v_cam_in_angle_act;
+    lib_axis_set_a_u8(0xd3,0x3d,uVar3);
+    uVar3 = v_cam_ex_angle_act;
+    lib_axis_set_b_u8(0xca,0x3d,uVar3);
+    uVar4 = lib_split2d_u8(0x86a,0x3f);
+    DAT_00d2b0 = (uVar4 & 0xff) - 0x3c;
+    bVar1 = v_ect;
+    if ((bVar1 < DAT_0f1f5e) && (uVar4 = v_mon_flags_fd2c, (uVar4 & 0x2000) != 0)) {
+      uVar6 = v_eng_sync_seg_cnt;
+      lib_axis_set_a_u16(0x184,0x3d,uVar6);
+      cVar2 = lib_split1d_u8(0x864,0x3f);
       DAT_00e31e = cVar2 + -0x80;
     }
     else {
       DAT_00e31e = 0;
     }
-    uVar4 = DAT_00fd30;
+    uVar4 = v_eng_state_flags;
     if ((uVar4 & 0x200) == 0) {
-      uVar4 = DAT_00fdf4;
+      uVar4 = v_sys_cfg_flags;
       if ((uVar4 & 0x80) == 0) {
-        uVar4 = (ushort)DAT_001864;
+        uVar4 = (ushort)c_cam_in_park;
         bVar1 = DAT_00e31d;
-        uVar3 = DAT_00e2c0;
-        FUN_0973ea(0x127a,0x3d,uVar3);
-        uVar6 = DAT_00d2a6;
-        FUN_097440(0x1644,0x3d,uVar6);
-        uVar3 = FUN_097624(0x824,0x3f);
-        uVar5 = FUN_09904a(uVar3,(short)(uVar4 - bVar1) >> 4);
+        uVar3 = v_rpm_u8;
+        lib_axis_set_a_u8(0x127a,0x3d,uVar3);
+        uVar6 = v_fuel_ti_final;
+        lib_axis_set_b_u16((short)&m_fuel_vid_run_a_mt_data,0x3d,uVar6);
+        uVar3 = lib_split2d_u8(0x824,0x3f);
+        uVar5 = lib_sub_sat_s16(uVar3,(short)(uVar4 - bVar1) >> 4);
         uVar6 = DAT_00d2b0;
         cVar2 = DAT_00e31e;
-        uVar6 = FUN_0984f2(uVar6,(short)DAT_001dd3,(short)cVar2);
-        sVar7 = FUN_0984b2(uVar5,uVar6);
+        uVar6 = lib_add3_sat_s16(uVar6,(short)DAT_0f1dd3,(short)cVar2);
+        sVar7 = lib_add_sat_s16(uVar5,uVar6);
         if (sVar7 < 0) {
           DAT_00d2b3 = 0;
         }
@@ -58,18 +62,18 @@ void FUN_0d4366(void)
         }
       }
       else {
-        uVar3 = FUN_098516(DAT_001dd4,(short)DAT_001dd3);
-        uVar3 = FUN_098a74(uVar3,0,100);
+        uVar3 = lib_add_u8_s8_sat_u8(DAT_0f1dd4,(short)DAT_0f1dd3);
+        uVar3 = lib_clamp_u8(uVar3,0,100);
         DAT_00d2b3 = uVar3;
       }
     }
     else {
-      uVar6 = DAT_00d2a6;
-      FUN_09749e(0xbfc,0x3d,uVar6);
-      uVar3 = DAT_00e2c0;
-      FUN_09738c(0x642,0x3d,uVar3);
-      uVar3 = FUN_097624(0x8aa,0x3f);
-      sVar7 = FUN_0984b2(uVar3,(short)DAT_001dd3);
+      uVar6 = v_fuel_ti_final;
+      lib_axis_set_a_u16(0xbfc,0x3d,uVar6);
+      uVar3 = v_rpm_u8;
+      lib_axis_set_b_u8(0x642,0x3d,uVar3);
+      uVar3 = lib_split2d_u8(0x8aa,0x3f);
+      sVar7 = lib_add_sat_s16(uVar3,(short)DAT_0f1dd3);
       if (sVar7 < 0) {
         DAT_00d2b3 = 0;
       }
@@ -81,16 +85,17 @@ void FUN_0d4366(void)
       }
     }
     bVar1 = DAT_00d2b3;
-    DAT_00f553 = (char)((uint)bVar1 * 0x999a >> 0x10) + (0x7fff < (ushort)((uint)bVar1 * 0x999a));
-    bVar1 = DAT_00e2c0;
-    if (DAT_001ce4 < bVar1) {
+    v_inj_start_tooth =
+         (char)((uint)bVar1 * 0x999a >> 0x10) + (0x7fff < (ushort)((uint)bVar1 * 0x999a));
+    bVar1 = v_rpm_u8;
+    if (DAT_0f1ce4 < bVar1) {
       DAT_00d2b2 = 0x28;
     }
     else {
-      uVar3 = DAT_00e2c0;
-      FUN_0973ea(0x127a,0x3d,uVar3);
-      uVar3 = FUN_0975ec(0x3c1a,0x3d);
-      uVar3 = FUN_098a74(uVar3,0,0x28);
+      uVar3 = v_rpm_u8;
+      lib_axis_set_a_u8(0x127a,0x3d,uVar3);
+      uVar3 = lib_split1d_u8(0x3c1a,0x3d);
+      uVar3 = lib_clamp_u8(uVar3,0,0x28);
       DAT_00d2b2 = uVar3;
     }
     bVar1 = DAT_00d2b2;

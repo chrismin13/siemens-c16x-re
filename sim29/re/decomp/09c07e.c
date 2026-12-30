@@ -1,8 +1,10 @@
-// FUN_09c07e @ 09c07e  (122 bytes)
+// obd_ubatt_low_inhibit_10ms @ 09c07e  (122 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 10 ms (task 0x30 0d2940): debounces low battery voltage v_ubatt 0xE382 < c_obd_ubatt_lo_th
+   (0xF188C=103 -> 10.3 V) for up to 0xF1EFC (3500=35 s, heal 0xF1E0A=1 s) -> sets 0xFD10.13 to
+   inhibit OBD monitors (read by 0cd774) */
 
-void FUN_09c07e(void)
+void obd_ubatt_low_inhibit_10ms(void)
 
 {
   short sVar1;
@@ -10,51 +12,51 @@ void FUN_09c07e(void)
   ushort uVar3;
   
   uVar3 = DAT_00fdaa;
-  if (((uVar3 & 0x1000) == 0) || (uVar3 = DAT_00fd86, (uVar3 & 8) != 0)) {
-    uVar3 = DAT_00fd10;
-    DAT_00fd10 = uVar3 & 0xdfff;
+  if (((uVar3 & 0x1000) == 0) || (uVar3 = v_sens_pwr_flags, (uVar3 & 8) != 0)) {
+    uVar3 = v_misf_ubatt_flags;
+    v_misf_ubatt_flags = uVar3 & 0xdfff;
     DAT_00c8b0 = 0;
     DAT_00c8b2 = 0;
   }
   else {
-    uVar3 = DAT_00fd10;
+    uVar3 = v_misf_ubatt_flags;
     if ((uVar3 & 0x2000) == 0) {
-      bVar2 = DAT_00e382;
-      if ((bVar2 < DAT_00188c) && (uVar3 = DAT_00fd10, (uVar3 & 0x4000) == 0)) {
-        uVar3 = DAT_00fd10;
-        DAT_00fd10 = uVar3 | 0x2000;
-        DAT_00c8b0 = _DAT_001efc;
+      bVar2 = v_ubatt;
+      if ((bVar2 < c_obd_ubatt_lo_th) && (uVar3 = v_misf_ubatt_flags, (uVar3 & 0x4000) == 0)) {
+        uVar3 = v_misf_ubatt_flags;
+        v_misf_ubatt_flags = uVar3 | 0x2000;
+        DAT_00c8b0 = c_obd_ubatt_lo_tmr;
         return;
       }
     }
     else {
-      bVar2 = DAT_00e382;
-      if (bVar2 < DAT_00188c) {
-        uVar3 = DAT_00fd10;
+      bVar2 = v_ubatt;
+      if (bVar2 < c_obd_ubatt_lo_th) {
+        uVar3 = v_misf_ubatt_flags;
         if ((uVar3 & 0x4000) == 0) {
           sVar1 = DAT_00c8b0;
           if (sVar1 != 0) {
             DAT_00c8b0 = sVar1 + -1;
             return;
           }
-          uVar3 = DAT_00fd10;
-          DAT_00fd10 = uVar3 & 0xdfff;
+          uVar3 = v_misf_ubatt_flags;
+          v_misf_ubatt_flags = uVar3 & 0xdfff;
           DAT_00c8b2 = 0;
-          uVar3 = DAT_00fd10;
-          DAT_00fd10 = uVar3 | 0x4000;
+          uVar3 = v_misf_ubatt_flags;
+          v_misf_ubatt_flags = uVar3 | 0x4000;
           return;
         }
       }
       else {
         sVar1 = DAT_00c8b2;
         if (sVar1 == 0) {
-          DAT_00c8b2 = _DAT_001e0a;
+          DAT_00c8b2 = DAT_0f1e0a;
           return;
         }
         DAT_00c8b2 = sVar1 + -1;
         if (sVar1 + -1 == 0) {
-          uVar3 = DAT_00fd10;
-          DAT_00fd10 = uVar3 & 0xdfff;
+          uVar3 = v_misf_ubatt_flags;
+          v_misf_ubatt_flags = uVar3 & 0xdfff;
           return;
         }
       }

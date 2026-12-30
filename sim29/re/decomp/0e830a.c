@@ -1,6 +1,9 @@
-// FUN_0e830a @ 0e830a  (20 bytes)
+// nvm_lock_inc @ 0e830a  (20 bytes)
 
-void FUN_0e830a(void)
+/* Boot-table entry 0x90208: saturating-increments power-down/NVM lock refcount v_nvm_lock_cnt
+   (0xE3BE) unless 0xFD92.7 set */
+
+void nvm_lock_inc(void)
 
 {
   ushort uVar1;
@@ -8,9 +11,9 @@ void FUN_0e830a(void)
   
   uVar1 = DAT_00fd92;
   if ((uVar1 & 0x80) == 0) {
-    uVar2 = DAT_00e3be;
-    uVar2 = FUN_09853e(uVar2,1);
-    DAT_00e3be = uVar2;
+    uVar2 = v_nvm_lock_cnt;
+    uVar2 = lib_add_sat_u8(uVar2,1);
+    v_nvm_lock_cnt = uVar2;
   }
   return;
 }

@@ -1,15 +1,18 @@
-// FUN_0a4e52 @ 0a4e52  (22 bytes)
+// can_app_boot_init @ 0a4e52  (22 bytes)
 
-void FUN_0a4e52(void)
+/* Boot init (0dd90c): sets 0xFD22.11, opens CAN1 API (code 0x0F via can_api_request 0e4200), calls
+   can_app_vars_init 0a69de */
+
+void can_app_boot_init(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd22;
-  DAT_00fd22 = uVar1 | 0x800;
+  uVar1 = v_mon_flags_fd22;
+  v_mon_flags_fd22 = uVar1 | 0x800;
   DAT_00c934 = 0xf;
-  FUN_0e4200((short)&DAT_00c934);
-  FUN_0a69de();
+  can_api_request(0xc934);
+  can_app_vars_init();
   return;
 }
 

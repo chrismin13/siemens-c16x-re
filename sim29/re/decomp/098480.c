@@ -1,6 +1,8 @@
-// FUN_098480 @ 098480  (32 bytes)
+// lib_add_sat_s32 @ 098480  (32 bytes)
 
-undefined4 FUN_098480(ushort param_1,short param_2,ushort param_3,short param_4)
+/* s32 (R13:R12) + s32 (R15:R14) -> R5:R4, clamp 0x80000000..0x7FFFFFFF */
+
+undefined4 lib_add_sat_s32(ushort param_1,short param_2,ushort param_3,short param_4)
 
 {
   short sVar1;

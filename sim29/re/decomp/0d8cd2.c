@@ -1,6 +1,10 @@
-// FUN_0d8cd2 @ 0d8cd2  (100 bytes)
+// tq_loss_calc @ 0d8cd2  (100 bytes)
 
-void FUN_0d8cd2(void)
+/* 10 ms (task 0x12): calls tq_loss_aux_sum (0d8f92), sums v_tq_loss_raw (0xD382)=0xD37C+0xD390,
+   clamps >= split2d 0xFE682(rpm16,ECT)-0x8000 -> v_tq_loss (0xD376), clamp flag 0xFD80.15 (S75
+   0d35fe) */
+
+void tq_loss_calc(void)
 
 {
   short sVar1;
@@ -11,29 +15,29 @@ void FUN_0d8cd2(void)
   undefined2 uVar6;
   short sVar7;
   
-  FUN_0d8f92();
-  uVar6 = DAT_00d37c;
-  uVar3 = DAT_00d390;
-  uVar6 = FUN_0984b2(uVar6,uVar3);
-  DAT_00d382 = uVar6;
-  uVar6 = DAT_00d198;
-  FUN_09749e(0x80a,0x3d,uVar6);
-  uVar4 = DAT_00e30e;
-  FUN_09738c(0xb9a,0x3d,uVar4);
-  sVar7 = FUN_0974f2(0x2682,0x3f);
+  tq_loss_aux_sum();
+  uVar6 = v_tq_loss_eng;
+  uVar3 = v_tq_loss_aux;
+  uVar6 = lib_add_sat_s16(uVar6,uVar3);
+  v_tq_loss_raw = uVar6;
+  uVar6 = v_rpm_u16;
+  lib_axis_set_a_u16(0x80a,0x3d,uVar6);
+  uVar4 = v_ect;
+  lib_axis_set_b_u8(0xb9a,0x3d,uVar4);
+  sVar7 = lib_split2d_u16(0x2682,0x3f);
   sVar7 = sVar7 + -0x8000;
-  sVar1 = DAT_00d382;
-  sVar2 = DAT_00d382;
+  sVar1 = v_tq_loss_raw;
+  sVar2 = v_tq_loss_raw;
   if (sVar7 == sVar2 || sVar7 - sVar2 < 0 != SBORROW2(sVar7,sVar1)) {
-    uVar5 = DAT_00fd80;
-    DAT_00fd80 = uVar5 & 0x7fff;
-    uVar6 = DAT_00d382;
-    DAT_00d376 = uVar6;
+    uVar5 = v_tq_flags_a;
+    v_tq_flags_a = uVar5 & 0x7fff;
+    uVar6 = v_tq_loss_raw;
+    v_tq_loss = uVar6;
   }
   else {
-    uVar5 = DAT_00fd80;
-    DAT_00fd80 = uVar5 | 0x8000;
-    DAT_00d376 = sVar7;
+    uVar5 = v_tq_flags_a;
+    v_tq_flags_a = uVar5 | 0x8000;
+    v_tq_loss = sVar7;
   }
   return;
 }

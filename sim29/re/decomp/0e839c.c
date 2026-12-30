@@ -1,6 +1,11 @@
-// FUN_0e839c @ 0e839c  (512 bytes)
+// io_pwm_init @ 0e839c  (512 bytes)
 
-void FUN_0e839c(void)
+/* Init all HW & soft-PWM outputs: CC30 (P7.6), PW1 (P7.1 Smart Charge ALT_COM), CC21 (P8.5 EVAP
+   purge), CC19 (P8.3 cooling fan 100 Hz / 10 ms), PW2/PW3 (P7.2/P7.3 300 Hz Ti-VCT cam valves), PW0
+   via io_thr_pwm_init 0e6fc2 (500 Hz ETC throttle), CC18/CC23 (P8.2/P8.7 8 Hz / 125 ms O2 heaters),
+   CC3IC */
+
+void io_pwm_init(void)
 
 {
   short sVar1;
@@ -13,7 +18,7 @@ void FUN_0e839c(void)
   if ((uVar5 & 4) == 0) {
     uVar2 = DAT_00f7ba;
     DAT_00f7be = uVar2;
-    uVar2 = DAT_00f7b8;
+    uVar2 = v_cc30_pwm_per;
     DAT_00f7bc = uVar2;
     uVar5 = P7;
     P7 = uVar5 | 0x40;
@@ -22,7 +27,7 @@ void FUN_0e839c(void)
     uVar5 = DP7;
     DP7 = uVar5 | 0x40;
     CC10IC = 0x4d;
-    sVar3 = DAT_00f7b8;
+    sVar3 = v_cc30_pwm_per;
     sVar4 = DAT_00f7ba;
     sVar1 = T8;
     CC30 = (sVar3 - sVar4) + sVar1;
@@ -32,7 +37,7 @@ void FUN_0e839c(void)
   else {
     uVar2 = DAT_00f7ba;
     DAT_00f7be = uVar2;
-    uVar2 = DAT_00f7b8;
+    uVar2 = v_cc30_pwm_per;
     DAT_00f7bc = uVar2;
     uVar5 = P7;
     P7 = uVar5 | 0x40;
@@ -41,7 +46,7 @@ void FUN_0e839c(void)
     uVar5 = DP7;
     DP7 = uVar5 | 0x40;
     CC10IC = 0x4d;
-    sVar3 = DAT_00f7b8;
+    sVar3 = v_cc30_pwm_per;
     sVar4 = DAT_00f7ba;
     sVar1 = T8;
     CC30 = (sVar3 - sVar4) + sVar1;
@@ -64,7 +69,7 @@ void FUN_0e839c(void)
   PWMCON0 = uVar5 | 0x200;
   uVar2 = DAT_00f7aa;
   DAT_00f7ae = uVar2;
-  uVar2 = DAT_00f7a8;
+  uVar2 = v_evap_pwm_per;
   DAT_00f7ac = uVar2;
   uVar5 = P8;
   P8 = uVar5 | 0x20;
@@ -73,7 +78,7 @@ void FUN_0e839c(void)
   uVar5 = DP8;
   DP8 = uVar5 | 0x20;
   CRIC = 0x51;
-  sVar3 = DAT_00f7a8;
+  sVar3 = v_evap_pwm_per;
   sVar4 = DAT_00f7aa;
   sVar1 = T8;
   CC21 = (sVar3 - sVar4) + sVar1;
@@ -86,7 +91,7 @@ void FUN_0e839c(void)
   uVar5 = DP8;
   DP8 = uVar5 | 8;
   T5IC = 0x4e;
-  sVar3 = DAT_00f7c4;
+  sVar3 = v_cool_fan_duty;
   sVar1 = T8;
   CC19 = (0xea6 - sVar3) + sVar1;
   uVar5 = CCM4;
@@ -145,7 +150,7 @@ void FUN_0e839c(void)
   PWMCON1 = uVar5 | 8;
   uVar5 = PWMCON0;
   if ((uVar5 & 0x100) == 0) {
-    FUN_0e6fc2();
+    io_thr_pwm_init();
     uVar5 = PWMCON0;
     PWMCON0 = uVar5 | 0x100;
   }
@@ -156,7 +161,7 @@ void FUN_0e839c(void)
   uVar5 = DP8;
   DP8 = uVar5 | 4;
   T4IC = 0x55;
-  sVar3 = DAT_00f7c0;
+  sVar3 = v_lam_htr1_duty;
   sVar1 = T8;
   CC18 = (-0x48e5 - sVar3) + sVar1;
   uVar5 = CCM4;
@@ -168,7 +173,7 @@ void FUN_0e839c(void)
   uVar5 = DP8;
   DP8 = uVar5 | 0x80;
   S0RIC = 0x54;
-  sVar3 = DAT_00f7c2;
+  sVar3 = v_lam_htr2_duty;
   sVar1 = T8;
   CC23 = (-0x48e5 - sVar3) + sVar1;
   uVar5 = CCM5;

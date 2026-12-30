@@ -1,11 +1,14 @@
-// FUN_0e3f42 @ 0e3f42  (26 bytes)
+// can2_ccp_dto_task @ 0e3f42  (26 bytes)
 
-void FUN_0e3f42(void)
+/* Task 0x03 (queued by CCP handler 0a381a/0a38b6): sends code 0x30/0x8C to can2_mode_sm_b 0e3cb4 to
+   transmit CCP DTO response on 0x7EA */
+
+void can2_ccp_dto_task(void)
 
 {
   DAT_00e6e6 = 0x30;
   DAT_00e6e8 = 0x8c;
-  FUN_0e3cb4((short)&DAT_00e6e6);
+  can2_mode_sm_b(0xe6e6);
   return;
 }
 

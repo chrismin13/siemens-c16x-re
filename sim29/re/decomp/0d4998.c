@@ -1,9 +1,11 @@
-// FUN_0d4998 @ 0d4998  (10 bytes)
+// fuel_warmup_boot_init @ 0d4998  (10 bytes)
 
-void FUN_0d4998(void)
+/* Boot init (0dd90c): sets warmup fuel enrichment factor 0xD2C8 = 0x4000 (1.0x) */
+
+void fuel_warmup_boot_init(void)
 
 {
-  DAT_00d2c8 = 0x4000;
+  v_fuel_warmup_fac = 0x4000;
   return;
 }
 

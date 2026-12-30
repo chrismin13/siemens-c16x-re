@@ -1,6 +1,8 @@
-// FUN_0b5f32 @ 0b5f32  (38 bytes)
+// imm_prng_step @ 0b5f32  (38 bytes)
 
-void FUN_0b5f32(void)
+/* Step 16-bit PATS PRNG state 0xD7CA using T1, 0xE799, and library PRNG 0x0DF4B4/0x0DF466 */
+
+void imm_prng_step(void)
 
 {
   undefined2 uVar1;
@@ -9,15 +11,15 @@ void FUN_0b5f32(void)
   short sVar4;
   
   sVar3 = T1;
-  sVar4 = DAT_00d7ca;
-  DAT_00d7ca = sVar4 + sVar3;
-  bVar2 = DAT_00e799;
-  sVar4 = DAT_00d7ca;
-  DAT_00d7ca = sVar4 + (ushort)bVar2;
-  uVar1 = DAT_00d7ca;
-  FUN_0df4b4(uVar1);
-  sVar4 = FUN_0df466();
-  DAT_00d7ca = sVar4 * 2 + 1;
+  sVar4 = v_imm_prng_state;
+  v_imm_prng_state = sVar4 + sVar3;
+  bVar2 = v_nvm_warm_restore_cnt;
+  sVar4 = v_imm_prng_state;
+  v_imm_prng_state = sVar4 + (ushort)bVar2;
+  uVar1 = v_imm_prng_state;
+  lib_srand(uVar1);
+  sVar4 = lib_rand();
+  v_imm_prng_state = sVar4 * 2 + 1;
   return;
 }
 

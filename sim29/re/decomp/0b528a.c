@@ -1,6 +1,9 @@
-// FUN_0b528a @ 0b528a  (240 bytes)
+// imm_sec_integrity_chk @ 0b528a  (240 bytes)
 
-void FUN_0b528a(void)
+/* Periodic PATS integrity check (called by 0cdb20): verify shadow pairs 0xE7AC..E7B3 match
+   0xFDFE.3..6 and 0x09ACBC(0xE7A9..AB) */
+
+void imm_sec_integrity_chk(void)
 
 {
   byte bVar1;
@@ -8,43 +11,43 @@ void FUN_0b528a(void)
   ushort uVar3;
   
   bVar1 = DAT_00e7ac;
-  uVar3 = DAT_00fdfe;
+  uVar3 = v_imm_sec_flags;
   if (bVar1 - 1 == (uVar3 & 8) >> 3) {
     bVar1 = DAT_00e7ac;
     bVar2 = DAT_00e7ad;
     if (bVar1 + 1 == (ushort)bVar2) {
       bVar1 = DAT_00e7ad;
-      uVar3 = DAT_00fdfe;
+      uVar3 = v_imm_sec_flags;
       if (bVar1 - 2 == (uVar3 & 8) >> 3) {
-        FUN_09acbc((short)&DAT_00e7a9,(short)&UNK_00e7aa,(short)&UNK_00e7ab);
+        sys_triple8_check(0xe7a9,0xe7aa,0xe7ab);
         uVar3 = PSW;
         if ((uVar3 & 0x40) == 0) {
           bVar1 = DAT_00e7b0;
-          uVar3 = DAT_00fdfe;
+          uVar3 = v_imm_sec_flags;
           if (bVar1 - 1 == (uVar3 & 0x20) >> 5) {
             bVar1 = DAT_00e7b0;
             bVar2 = DAT_00e7b1;
             if (bVar1 + 1 == (ushort)bVar2) {
               bVar1 = DAT_00e7b1;
-              uVar3 = DAT_00fdfe;
+              uVar3 = v_imm_sec_flags;
               if (bVar1 - 2 == (uVar3 & 0x20) >> 5) {
                 bVar1 = DAT_00e7b2;
-                uVar3 = DAT_00fdfe;
+                uVar3 = v_imm_sec_flags;
                 if (bVar1 - 1 == (uVar3 & 0x40) >> 6) {
                   bVar1 = DAT_00e7b2;
                   bVar2 = DAT_00e7b3;
                   if (bVar1 + 1 == (ushort)bVar2) {
                     bVar1 = DAT_00e7b3;
-                    uVar3 = DAT_00fdfe;
+                    uVar3 = v_imm_sec_flags;
                     if (bVar1 - 2 == (uVar3 & 0x40) >> 6) {
                       bVar1 = DAT_00e7ae;
-                      uVar3 = DAT_00fdfe;
+                      uVar3 = v_imm_sec_flags;
                       if (bVar1 - 1 == (uVar3 & 0x10) >> 4) {
                         bVar1 = DAT_00e7ae;
                         bVar2 = DAT_00e7af;
                         if (bVar1 + 1 == (ushort)bVar2) {
                           bVar1 = DAT_00e7af;
-                          uVar3 = DAT_00fdfe;
+                          uVar3 = v_imm_sec_flags;
                           if (bVar1 - 2 == (uVar3 & 0x10) >> 4) {
                             uVar3 = PSW;
                             PSW = uVar3 & 0xffbf;

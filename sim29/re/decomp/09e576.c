@@ -1,34 +1,37 @@
-// FUN_09e576 @ 09e576  (144 bytes)
+// alt_mon_pwm_scale_10ms @ 09e576  (144 bytes)
 
 /* WARNING: Removing unreachable block (ram,0x09e582) */
 /* WARNING: Removing unreachable block (ram,0x09e5b6) */
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 10 ms Q2 (task 0x2C 0d28f4) Smart Charge ALT_MON capture scaler: scales T1-tick averages
+   v_alt_mon_high (0xF92C) & v_alt_mon_per (0xF92E) by 2/3 (0x5555>>15) into 0xE424/0xE426 (clamped
+   0xF1DFA..0xF1DF8) */
 
-ushort FUN_09e576(void)
+ushort alt_mon_pwm_scale_10ms(void)
 
 {
   ushort uVar1;
   undefined2 uVar2;
   ushort uVar3;
   
-  uVar2 = DAT_00f92c;
-  uVar1 = DAT_00f92c;
-  DAT_00e424 = (ushort)((uint)uVar1 * 0x5555) >> 0xf | (short)((uint)uVar1 * 0x5555 >> 0x10) << 1;
-  uVar2 = DAT_00f92e;
-  uVar1 = DAT_00f92e;
-  DAT_00e426 = (short)((uint)uVar1 * 0x5555 >> 0xf);
+  uVar2 = v_alt_mon_high;
+  uVar1 = v_alt_mon_high;
+  v_alt_mon_high_4us =
+       (ushort)((uint)uVar1 * 0x5555) >> 0xf | (short)((uint)uVar1 * 0x5555 >> 0x10) << 1;
+  uVar2 = v_alt_mon_per;
+  uVar1 = v_alt_mon_per;
+  v_alt_mon_per_4us = (short)((uint)uVar1 * 0x5555 >> 0xf);
   uVar3 = 0;
-  uVar1 = DAT_00e426;
-  if (_DAT_001dfa <= uVar1) {
-    uVar1 = DAT_00e426;
-    if (_DAT_001df8 < uVar1) {
-      DAT_00e426 = _DAT_001df8;
-      uVar3 = _DAT_001df8;
+  uVar1 = v_alt_mon_per_4us;
+  if (DAT_0f1dfa <= uVar1) {
+    uVar1 = v_alt_mon_per_4us;
+    if (DAT_0f1df8 < uVar1) {
+      v_alt_mon_per_4us = DAT_0f1df8;
+      uVar3 = DAT_0f1df8;
     }
     return uVar3;
   }
-  DAT_00e426 = _DAT_001dfa;
-  return _DAT_001dfa;
+  v_alt_mon_per_4us = DAT_0f1dfa;
+  return DAT_0f1dfa;
 }
 
 

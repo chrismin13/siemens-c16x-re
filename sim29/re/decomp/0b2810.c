@@ -1,36 +1,38 @@
-// FUN_0b2810 @ 0b2810  (118 bytes)
+// ign_cyl_angle_init @ 0b2810  (118 bytes)
 
-undefined2 FUN_0b2810(void)
+/* Cold init (0dd90c): seed cyl 1-4 angles 0xE149..0xE14C = 0xF1A89 (89 = +9.75 degBTDC),
+   complements 0xF52F..32, ISR angles 0xF534..37, 0xCB0C = 0x8000 */
+
+undefined2 ign_cyl_angle_init(void)
 
 {
   ushort uVar1;
-  ushort uVar2;
-  byte bVar3;
-  undefined1 uVar4;
-  undefined2 uVar5;
-  short sVar6;
+  byte bVar2;
+  undefined1 uVar3;
+  undefined2 uVar4;
+  ushort uVar5;
   
-  DAT_00e14b = DAT_001a89;
-  DAT_00e14a = DAT_001a89;
-  DAT_00e149 = DAT_001a89;
-  DAT_00e14c = DAT_001a89;
-  sVar6 = 0;
+  DAT_00e14b = c_ign_init_angle;
+  DAT_00e14a = c_ign_init_angle;
+  v_ign_angle_cyl_int = c_ign_init_angle;
+  DAT_00e14c = c_ign_init_angle;
+  uVar5 = 0;
   do {
-    bVar3 = DAT_001a89;
-    *(byte *)(uint3)(ushort)((short)&DAT_00f52f + sVar6) = ~DAT_001a89;
-    bVar3 = FUN_098516(bVar3,(short)DAT_00f533);
-    uVar4 = FUN_099064(~bVar3,5);
-    uVar5 = FUN_098c20(uVar4,0x9999);
-    uVar4 = FUN_0989c6(uVar5,0x90);
-    *(undefined1 *)(uint3)(ushort)((short)&DAT_00f534 + sVar6) = uVar4;
-    sVar6 = sVar6 + 1;
-  } while (sVar6 < 4);
-  DAT_00cb0c = 0x8000;
-  uVar5 = DAT_00fd38;
-  uVar2 = PSW;
-  uVar1 = DAT_00fd38;
-  DAT_00fd38 = uVar1 & 0xdfff | ((uVar2 & 8) >> 3 ^ 1) << 0xd;
-  return CONCAT11(0x80,DAT_00226c);
+    bVar2 = c_ign_init_angle;
+    (&v_ign_angle_comp)[uVar5] = ~c_ign_init_angle;
+    bVar2 = lib_add_u8_s8_sat_u8(bVar2,(short)DAT_00f533);
+    uVar3 = lib_sub_sat_u8(~bVar2,5);
+    uVar4 = lib_mul_u16_shr16(uVar3,0x9999);
+    uVar3 = lib_min_u16(uVar4,0x90);
+    (&v_ign_angle_cyl)[uVar5] = uVar3;
+    uVar5 = uVar5 + 1;
+  } while ((short)uVar5 < 4);
+  v_ign_eff_final = 0x8000;
+  uVar4 = v_ign_flags_a;
+  uVar1 = PSW;
+  uVar5 = v_ign_flags_a;
+  v_ign_flags_a = uVar5 & 0xdfff | ((uVar1 & 8) >> 3 ^ 1) << 0xd;
+  return CONCAT11(0x80,c_ign_final_path_en);
 }
 
 

@@ -1,6 +1,9 @@
-// FUN_0ef9e0 @ 0ef9e0  (36 bytes)
+// alt_trap78_pwm1_reload @ 0ef9e0  (36 bytes)
 
-void FUN_0ef9e0(void)
+/* vec 0x78 TRAP 0x78 (PWM1, bank 0xFC80): reloads Smart Charge ALT_COM PWM1 (PP1=0xF79A,
+   PW1=0xF79A-0xF79C, PT1=0, clears PWMCON0.9) */
+
+void alt_trap78_pwm1_reload(void)
 
 {
   short sVar1;
@@ -9,7 +12,7 @@ void FUN_0ef9e0(void)
   
   uVar3 = PWMCON0;
   PWMCON0 = uVar3 & 0xfffd;
-  sVar1 = DAT_00f79a;
+  sVar1 = v_alt_pwm1_per;
   PP1 = sVar1;
   sVar2 = DAT_00f79c;
   PW1 = sVar1 - sVar2;

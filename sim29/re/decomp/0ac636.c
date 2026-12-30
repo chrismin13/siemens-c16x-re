@@ -1,6 +1,10 @@
-// FUN_0ac636 @ 0ac636  (138 bytes)
+// air_ve_dual_vvt_lookup @ 0ac636  (138 bytes)
 
-void FUN_0ac636(void)
+/* Dual-VVT VE core (called by 0c88b4): RPM (0xF51E0, 20) x cam-overlap (0xF5772, 12) maps
+   0xF770E/0xF7A3A + RPM x cam-pos (0xF4F32, 8) maps 0xF75CE/0xF78FA -> 0xCA6A (ofs) / 0xCA6C
+   (slope) */
+
+void air_ve_dual_vvt_lookup(void)
 
 {
   short sVar1;
@@ -9,20 +13,20 @@ void FUN_0ac636(void)
   undefined2 uVar4;
   undefined2 uVar5;
   
-  uVar3 = DAT_00d198;
-  FUN_09749e(0x11e0,0x3d,uVar3);
+  uVar3 = v_rpm_u16;
+  lib_axis_set_a_u16(0x11e0,0x3d,uVar3);
   sVar1 = DAT_00cb74;
-  FUN_097440((short)&DAT_001772,0x3d,sVar1 + 0x136);
-  uVar3 = FUN_0974f2(0x370e,0x3d);
-  uVar4 = FUN_0974f2(0x3a3a,0x3d);
+  lib_axis_set_b_u16((short)&DAT_0f1772,0x3d,sVar1 + 0x136);
+  uVar3 = lib_split2d_u16(0x370e,0x3d);
+  uVar4 = lib_split2d_u16(0x3a3a,0x3d);
   uVar2 = DAT_00cc90;
-  FUN_09738c(0xf32,0x3d,uVar2);
-  uVar5 = FUN_0974f2(0x35ce,0x3d);
-  uVar3 = FUN_09854e(uVar3,uVar5);
-  DAT_00ca6a = uVar3;
-  uVar3 = FUN_0974f2(0x38fa,0x3d);
-  uVar3 = FUN_09854e(uVar4,uVar3);
-  DAT_00ca6c = uVar3;
+  lib_axis_set_b_u8(0xf32,0x3d,uVar2);
+  uVar5 = lib_split2d_u16(0x35ce,0x3d);
+  uVar3 = lib_add_sat_u16(uVar3,uVar5);
+  v_air_ve_ofs_raw = uVar3;
+  uVar3 = lib_split2d_u16(0x38fa,0x3d);
+  uVar3 = lib_add_sat_u16(uVar4,uVar3);
+  v_air_ve_slope_raw = uVar3;
   return;
 }
 

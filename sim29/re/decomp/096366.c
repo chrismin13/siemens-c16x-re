@@ -1,6 +1,10 @@
-// FUN_096366 @ 096366  (222 bytes)
+// mon_tq_cmp_check @ 096366  (222 bytes)
 
-void FUN_096366(void)
+/* slot 3 (40 ms, flow 0xE3C7): CORE torque comparison: excess 0xE361 = sat(actual 0xE350 - perm_hi
+   0xD46B); tol 0xE360 = split2d 0xFF76E(rpm 0xFF57B, perm 0xFF5DF); excess>tol debounced
+   0xF3F0F/0xF3F1E (1/12=480 ms) -> 0xFD84.4 -> light reaction + DTC 0x24 (S75 0a58c2) */
+
+void mon_tq_cmp_check(void)
 
 {
   undefined1 uVar1;
@@ -12,77 +16,77 @@ void FUN_096366(void)
   byte bVar7;
   byte bVar8;
   
-  cVar4 = DAT_00e3c7;
-  DAT_00e3c7 = cVar4 + '\r';
-  uVar5 = DAT_00fdf0;
+  cVar4 = v_mon_flow_slot3;
+  v_mon_flow_slot3 = cVar4 + '\r';
+  uVar5 = v_mon_cpl_bits_b;
   uVar6 = PSW;
   PSW = uVar6 & 0xffbf | ((uVar5 & 0x20) >> 5 ^ 1) << 6;
   uVar5 = PSW;
   if ((uVar5 & 1) != 0) {
-    uVar5 = DAT_00fd9a;
-    DAT_00fd9a = uVar5 | 0x80;
-    uVar5 = DAT_00fdf0;
-    DAT_00fdf0 = uVar5 & 0xbfff;
+    uVar5 = v_mon_wdm_flags;
+    v_mon_wdm_flags = uVar5 | 0x80;
+    uVar5 = v_mon_cpl_bits_b;
+    v_mon_cpl_bits_b = uVar5 & 0xbfff;
   }
-  bVar3 = DAT_00e35f;
-  bVar7 = DAT_00e362;
+  bVar3 = v_mon_tq_cmp_cnt;
+  bVar7 = v_mon_tq_cmp_cnt_cpl;
   if (bVar3 != (byte)~bVar7) {
-    uVar5 = DAT_00fd9a;
-    DAT_00fd9a = uVar5 | 0x80;
-    uVar5 = DAT_00fdf0;
-    DAT_00fdf0 = uVar5 & 0xbfff;
+    uVar5 = v_mon_wdm_flags;
+    v_mon_wdm_flags = uVar5 | 0x80;
+    uVar5 = v_mon_cpl_bits_b;
+    v_mon_cpl_bits_b = uVar5 & 0xbfff;
   }
-  bVar3 = DAT_00e360;
-  bVar7 = DAT_00e363;
+  bVar3 = v_mon_tq_tol;
+  bVar7 = v_mon_tq_tol_cpl;
   if (bVar3 != (byte)~bVar7) {
-    uVar5 = DAT_00fd9a;
-    DAT_00fd9a = uVar5 | 0x80;
-    uVar5 = DAT_00fdf0;
-    DAT_00fdf0 = uVar5 & 0xbfff;
+    uVar5 = v_mon_wdm_flags;
+    v_mon_wdm_flags = uVar5 | 0x80;
+    uVar5 = v_mon_cpl_bits_b;
+    v_mon_cpl_bits_b = uVar5 & 0xbfff;
   }
-  uVar5 = DAT_00fd58;
+  uVar5 = v_mon_enable_flags;
   if ((uVar5 & 0x8000) != 0) {
-    uVar2 = DAT_00e350;
-    uVar1 = DAT_00d46a._1_1_;
-    bVar7 = FUN_099064(uVar2,uVar1);
-    DAT_00e361 = bVar7;
-    uVar1 = DAT_00e2ce;
-    FUN_0973ea(0x357b,0x3f,uVar1);
-    uVar1 = DAT_00d46a._1_1_;
-    FUN_09738c(0x35df,0x3f,uVar1);
-    bVar8 = FUN_097624(0x376e,0x3f);
-    DAT_00e360 = bVar8;
-    DAT_00e363 = ~bVar8;
-    bVar3 = DAT_00e360;
+    uVar2 = v_mon_tq_actual;
+    uVar1 = v_mon_perm_tq._1_1_;
+    bVar7 = lib_sub_sat_u8(uVar2,uVar1);
+    v_mon_tq_excess = bVar7;
+    uVar1 = v_mon_rpm;
+    lib_axis_set_a_u8(0x357b,0x3f,uVar1);
+    uVar1 = v_mon_perm_tq._1_1_;
+    lib_axis_set_b_u8(0x35df,0x3f,uVar1);
+    bVar8 = lib_split2d_u8(0x376e,0x3f);
+    v_mon_tq_tol = bVar8;
+    v_mon_tq_tol_cpl = ~bVar8;
+    bVar3 = v_mon_tq_tol;
     if (bVar8 != bVar3) {
-      uVar5 = DAT_00fd9a;
-      DAT_00fd9a = uVar5 | 0x80;
-      uVar5 = DAT_00fdf0;
-      DAT_00fdf0 = uVar5 & 0xbfff;
+      uVar5 = v_mon_wdm_flags;
+      v_mon_wdm_flags = uVar5 | 0x80;
+      uVar5 = v_mon_cpl_bits_b;
+      v_mon_cpl_bits_b = uVar5 & 0xbfff;
     }
     if (bVar8 < bVar7) {
-      FUN_094002((short)&DAT_00e35f,(short)&DAT_00e362,DAT_003f0f,DAT_003f1e);
+      mon_cnt_inc(0xe35f,0xe362,c_mon_tq_cmp_step,c_mon_tq_cmp_lim);
       uVar5 = PSW;
       if ((uVar5 & 0x40) != 0) {
-        uVar5 = DAT_00fd84;
-        DAT_00fd84 = uVar5 | 0x10;
-        uVar5 = DAT_00fdf0;
-        DAT_00fdf0 = uVar5 & 0xffdf;
-        uVar5 = DAT_00fd84;
+        uVar5 = v_mon_tq_flags;
+        v_mon_tq_flags = uVar5 | 0x10;
+        uVar5 = v_mon_cpl_bits_b;
+        v_mon_cpl_bits_b = uVar5 & 0xffdf;
+        uVar5 = v_mon_tq_flags;
         if ((uVar5 & 0x10) == 0) {
-          uVar5 = DAT_00fd9a;
-          DAT_00fd9a = uVar5 | 0x80;
-          uVar5 = DAT_00fdf0;
-          DAT_00fdf0 = uVar5 & 0xbfff;
+          uVar5 = v_mon_wdm_flags;
+          v_mon_wdm_flags = uVar5 | 0x80;
+          uVar5 = v_mon_cpl_bits_b;
+          v_mon_cpl_bits_b = uVar5 & 0xbfff;
         }
       }
     }
     else {
-      FUN_094046((short)&DAT_00e35f,(short)&DAT_00e362);
+      mon_cnt_dec(0xe35f,0xe362);
     }
   }
-  bVar3 = DAT_00e3c7;
-  DAT_00e3c7 = bVar3 >> 2;
+  bVar3 = v_mon_flow_slot3;
+  v_mon_flow_slot3 = bVar3 >> 2;
   return;
 }
 

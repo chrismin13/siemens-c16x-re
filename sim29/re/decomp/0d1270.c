@@ -1,6 +1,9 @@
-// FUN_0d1270 @ 0d1270  (22 bytes)
+// sys_main_relay_boot_init @ 0d1270  (22 bytes)
 
-void FUN_0d1270(void)
+/* Boot init (0dd90c): latches ECU main power hold P6.6 (0xFFCC.6, mirror 0xFD9C.1) and main relay
+   driver v_odrvA_out.8 (0xFDC4.8, mirror 0xFD9C.3), sets 0xFD66.1/.2 */
+
+void sys_main_relay_boot_init(void)
 
 {
   ushort uVar1;
@@ -16,13 +19,13 @@ void FUN_0d1270(void)
   DAT_00fd9c = uVar1 | 8;
   uVar1 = DAT_00fd9c;
   if ((uVar1 & 4) == 0) {
-    uVar1 = DAT_00fdc4;
-    DAT_00fdc4 = uVar1 | 0x100;
+    uVar1 = v_odrvA_out;
+    v_odrvA_out = uVar1 | 0x100;
   }
-  uVar1 = DAT_00fd66;
-  DAT_00fd66 = uVar1 | 4;
-  uVar1 = DAT_00fd66;
-  DAT_00fd66 = uVar1 | 2;
+  uVar1 = v_mon_ped_flags2;
+  v_mon_ped_flags2 = uVar1 | 4;
+  uVar1 = v_mon_ped_flags2;
+  v_mon_ped_flags2 = uVar1 | 2;
   return;
 }
 

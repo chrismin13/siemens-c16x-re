@@ -1,0 +1,352 @@
+kind	addr	name	comment	confidence
+# 11_0cb: 0x0CBCA0..0x0D145F (127 functions)
+# Modules: Misfire prep/thresholds/blanking, Level-3 WDM Q/A self-test (task 0x48, DO NOT EDIT tables),
+# ETC track diag/setpoint/safety pin, Core RPM & dN/dt, Idle target RPM & error, VSS/gear fault flags,
+# Limp-home RPM cap (2688 rpm), NVM boot restore & powerdown save, OBD Catalyst/Fuel-trim/O2 diagnostics,
+# Oil-temp copy & PSP sensor, Dual APP1/APP2 pedal decoder & diagnostics (deadzone/limp/brake override),
+# ECU main relay & power-down / after-run manager (task 0x18).
+
+# ---- Functions (127/127 in 0x0CBCA0..0x0D145F) ----
+func	0cbca0	misf_adapt_nvm_stub	Empty RETS stub called by sys_nvm_adapt_clear_hook (0dde54)	high
+func	0cbca2	sys_task_1c_misf_diag_evt	Task 0x1C (per-rev event bit 7 -> Q1): calls 0b140a (misfire OBD readiness/status update)	high
+func	0cbca8	misf_prep_boot_init	Boot init (0dd90c): resets misfire prep state (0cc58e), clears 0xFD58.0..3/.6, 0xFD56.15, 0xD17C/86, arms 50 ms timer 0xF7FA=5, syncs DTC 0x30 flag 0xFD58.9	high
+func	0cbcdc	misf_prep_stall_reset	Stall hook (0ddcb2): wrapper calling misf_prep_state_reset (0cc58e)	high
+func	0cbce2	misf_adapt_dtc_kl15_clear	KL15 init (0ddb62): resets DTC 0x30 (P0315 flywheel unadapted) via 0ae63c and clears 0xFD56.14	high
+func	0cbcee	misf_crank_start_flag_set	Crank start hook (0ddd88): sets 0xFD58.0	high
+func	0cbcf2	misf_flywheel_nvm_clear	NVM adapt clear (0dde54): clears 0xC354=0, sets unadapted flag 0xE798=1 and 0xFDF6.13	high
+func	0cbd00	misf_subseg_scale_and_dtc30	Task 0x19 (30 degCA sub-seg): scales 6x 30 degCA periods 0xF9A6 (*2/3 -> 0xD16A[0..5]), computes 180 deg period 0xD17A (read by L2 mon_rpm_check 095a22), reports DTC 0x30 via 0ae28c, triggers flywheel relearn via 0c9d54	high
+func	0cbebc	misf_subseg_prep_thresholds	Called by misf_30deg_subseg_task (0c9d98): shifts spark history 0xE286..88, computes normalized misfire load 0xD17E, 3-term base threshold 0xD184, and min load enable 0xD180 (0x93588)	high
+func	0cc046	misf_per_rev_enable_and_thresh	Task 0x1B (per-rev): scales 2x 180 deg periods 0xF9B2 -> 0xD176[0..1], debounces overrun/cut blanking 0xFD56.8/.9, updates NVM unadapted flag 0xE798 (09aa26), blends 2D thresholds 0xF6ED8/0xF6F7A -> 0xD182, per-cyl wheel offset 0xD168, evaluates enable bit 0xFD56.11	high
+func	0cc44a	misf_50ms_tmr_cb	10 ms timer 10 callback: reloads 0xF7FA=5 (50 ms) and queues task 0x1A (0cc482) to Q1	high
+func	0cc482	sys_task_1a_misf_blank_50ms	Task 0x1A (50 ms): rising-edge detects 0xFD14.15, 0xFD30.15, 0xFD30.10 to load transient misfire blanking timer 0xE285 (0xF194E/6B/59) and set 0xFD56.12	high
+func	0cc4fc	misf_gear_ect_enable_100ms	Task 0x27 (100 ms): sets 0xFD56.10 when ECT 0xE30E > 0xF1F53 (50.25 C) and current gear (0xE062 MT / 0xE063 AT) is enabled in mask 0xF19BB (0x38 = gears 3..5)	high
+func	0cc53e	misf_ign_step_thresh_100ms	Called by sens_slow_100ms_rr (0d394c): looks up 2D map 0xF738C(0xD112, ECT) -> 0xE28B spark-step misfire blanking threshold	high
+func	0cc570	misf_roughroad_flag_100ms	Task 0x27 (100 ms): sets rough-road misfire inhibit 0xFD58.4 when 0xC946.4 set and 0xF2283 != 0	high
+func	0cc588	misf_flywheel_cnt_diag_clr	Called by sys_adapt_reset_all (09b054): clears flywheel adaptation cycle counter 0xC354=0	high
+func	0cc58e	misf_prep_state_reset	Helper (0cbca8/0cbcdc): initializes 0xE286..88=0x3F, clears 0xE289/8A, 0xFD56.11, 0xD182=0, 0xD17A=0xFFFF	high
+func	0cc5ba	sys_wdm_qa_task	Task 0x48 (Level-3 WDM Q/A self-test, queued by sys_wdm_task 0e6ffc): runs 0cc60e->0cc75e->0cc92a->0cca52->0ccab0->0ccaf0->0ccb7c to compute expected answer 0xD4D6 (exact 1.0000 match to S75 0c7344)	high
+func	0cc5d8	sys_wdm_qa_cnt_inc	Level-3 WDM Q/A self-test byte debounce increment helper (+R14 clamped to R15, PSW.USR0=limit; S75 counterpart of mon_cnt_inc)	high
+func	0cc5fe	sys_wdm_qa_cnt_dec	Level-3 WDM Q/A self-test byte debounce decrement helper (-1 down to 0)	high
+func	0cc60e	sys_wdm_qa_load_inputs	Level-3 WDM Q/A self-test input loader: loads element [v_wdm_qa_group 0xE3CB] (0..9) from 23 DO-NOT-EDIT page-0x3D test arrays (0xF57A8..0xF5F33) into RAM 0xE28E..9A, 0xE47A..88, 0xFDB8/BA (S75 0c738a)	high
+func	0cc75e	sys_wdm_qa_perm_tq	Level-3 WDM Q/A self-test permitted-torque model (copy of mon_perm_tq 0970d2): uses DO-NOT-EDIT maps 0x935A0/0x935AC and scalars 0xF2215/17, 0xF19E0/E4, 0xF1F0C, 0xF1A44..48 -> 0xE484/0xE29B (S75 0c7516)	high
+func	0cc92a	sys_wdm_qa_actual_tq	Level-3 WDM Q/A self-test actual-torque model (copy of mon_tq_actual 0961b0): uses DO-NOT-EDIT maps 0x935C4/0x935D0/0x935B8 and scalar 0xF1A8F -> 0xE29C (S75 0c76ba)	high
+func	0cca52	sys_wdm_qa_tq_cmp	Level-3 WDM Q/A self-test torque compare (copy of mon_tq_cmp_check 096366): compares sat(0xE29C-0xE485) vs DO-NOT-EDIT map 0x935D8 and scalars 0xF174A/0xF17A0 -> 0xFDBA.14 (S75 0c7858)	high
+func	0ccab0	sys_wdm_qa_cut_chk	Level-3 WDM Q/A self-test limp-RPM cut check (copy of mon_limp_rpm_check 09597e): checks 0xE290 > 0xF1CF1 (47) and 0xE488&0xF != 0 using 0xF174B/0xF17A1 -> 0xFDBA.15 (S75 0c78d2)	high
+func	0ccaf0	sys_wdm_qa_react	Level-3 WDM Q/A self-test reaction evaluator (copy of mon_reaction_eval 094456): combines 0xFDB8/0xFDBA fault bits into reaction flags 0xFDBA.7/.10..13 (S75 0c7910)	high
+func	0ccb7c	sys_wdm_qa_pack_result	Level-3 WDM Q/A self-test result packer: computes ((0xE485-0xE29C)+0xE29B+0xE295+256*0xE296)^(0xFDBA&0xFF00) -> 0xD4D6 matched against DO-NOT-EDIT table 0xF57BC by 0e7858 (S75 0c799c)	high
+func	0ccbaa	thr_track_diag_boot_init	Boot init (0dd90c): clears 0xFD5A.4 and reloads ETC tracking-error debounce timer 0xF6D2=0xF1F00 (94 * 5 ms)	high
+func	0ccbb6	thr_track_diag_5ms	Task 0x1D (5 ms ETC): compares |0xF5B6-0x8000| vs 1D map 0x935E4(0xF3FB) (tightened in 7M51BGA 1000 Hz TB) over 0xF1F00, reports DTC 0x28 via 0ae28c and sets 0xFD5A.4	high
+func	0cccde	thr_track_diag_kl15_init	KL15 init (0ddb62): clears 0xFD5A.4 and reloads 0xF6D2=0xF1F00	high
+func	0cccea	thr_setpoint_select_10ms	Task 0x10 (10 ms air): outputs final throttle setpoint 0xD194 = 0xD0AA<<2 normally, or test modes (0xF22BB/BC/BD) or KWP devctl override 0xCAB2 clamped [0xF1FF0, 0xF1FEE]	high
+func	0ccec8	thr_safety_pin_boot_init	Boot init (0dd90c): sets 0xFD92.14, calls io_safety_pin_enable (0e6fb6), clears 0xFD5A.7	high
+func	0cced2	thr_safety_pin_kl15_init	KL15 init (0ddb62): enables safety pin (0e6fb6), sets 0xFD92.14/0xFD5A.8, clears 0xFDAA.15/0xFDCA.4/0xFD5A.7/.9	high
+func	0ccee4	thr_safety_pin_ctrl_5ms	Task 0x1D (5 ms ETC): disables/enables ETC H-bridge safety pin (0e6fbc/0e6fb6) on L2 light reaction 0xFD34.9, WDM 0xFD9A.1/.4, or TPS fault 0xFD7C.7; verifies pin feedback vs Ubatt 0xF2154 -> DTC 0x26 (0ae28c)	high
+func	0ccfec	crk_rpm_boot_init	Boot init (0dd90c): zeros RPM variables 0xD198/9A/9C, 0xE2C0..C2 and fills 180 deg period ring 0xD1A0[0..3], 0xD19E/A8/AA=0xFFFF	high
+func	0cd026	crk_rpm_stall_reset	Stall hook (0ddcb2): identical reset of RPM 0xD198/9A/9C, 0xE2C0..C2 and period ring 0xD1A0[0..3]	high
+func	0cd060	crk_rpm_seg_calc	Task 0x08 (segment A): computes 1 rpm/bit 0xD198 = 11250000 / seg_period(0xF95C:0xF95A), 32 rpm/bit 0xE2C0, 0.125 rpm/bit 0xD19A, updates cylinder ring 0xD1A0[0..3], and computes crank acceleration dN/dt 0xE2C1	high
+func	0cd1fe	idle_target_boot_init	Boot init (0dd90c): seeds idle target 0xD1AC (0x935F8), base 0xE2CB (0x935EC), rate limiters 0xD1BC/BE, moving hyst 0xE2CA, and all 6 cached 2D idle target tables 0xD1C2..CC	high
+func	0cd2e0	idle_target_calc_10ms	Task 0x0F (10 ms): arbitrates stationary/moving x A/C-off/on base idle targets (0xD1C2..C8), alt offset 0xD1CE, PSP boost 0xD1B8 (0xE48E), Ubatt/fan max(0xD1D0,0xE410), pedal assist 0xF6D4, cat floor 0xF1D16, caps by limp 0xE7E0 and 1500 rpm -> 0xD1AC & ratio 0xD1AE	high
+func	0cd4d4	idle_target_maps_100ms	Task 0x51 (100 ms Q3): updates alt offset 0xD1CE (0x9360C), Ubatt offset 0xD1D0 (0x93604), decays 0xF6D4, and every 1 s refreshes 0xE2CB (0x935EC) and 6 split 2D idle-target maps (0xFBCD0..0xFC7DC)	high
+func	0cd5d0	idle_rpm_err_subseg	Task 0x19 (30 degCA sub-seg): computes raw idle error 0xD1B0 = 0xD1AC-0xD198 (<3040 rpm), overrun-approach negative-error PT1 0xD1B4 (0xF1CA8/B0/B2), effective error 0xD1B2 = 0xD1B0 - 0xD1B4*0xF1CA9>>8, and base error 0xD1B6	high
+func	0cd718	drv_gear_fault_kl15_init	KL15 init (0ddb62): clears VSS/gear/TCU fault summary bits 0xFD5A.13..15 and 0xFD5C.0..1	high
+func	0cd724	drv_vss_fault_flag_upd	Called by drv_vss_gear_calc (0dbfc6): updates VSS fault summary 0xFD5A.13 = 0xFD20.0 | 0xFD20.1 when 0xFDAA.12 set	high
+func	0cd740	drv_gear_mon_fault_upd	Called by drv_vss_gear_calc (0dbfc6): updates load/RPM/pedal monitor fault summary 0xFD5A.14 when 0xFDAA.12 set	high
+func	0cd774	drv_tcu_fault_flag_upd	Called by drv_vss_gear_calc (0dbfc6): updates TCU CAN fault summary 0xFD5A.15 and 0xFD5C.1 when 0xFDAA.12 set	high
+func	0cd7ac	drv_at_gear_fault_upd	Called by drv_vss_gear_calc (0dbfc6): updates AT gear-invalid flag 0xFD5C.0 (always 1 on MT where !0xFDF4.3)	high
+func	0cd7d4	mon_limp_rpm_cap_init	NVM freeze clear hook (0ddee4): initializes complement-checked rev cap 0xE7E0/0xE7E2 = 0x1FE0 (8160 rpm) via sys_pair16_write (09aa76)	high
+func	0cd7e6	mon_limp_rpm_cap_100ms	Task 0x27 (100 ms): computes complement-checked rev limit 0xE7E0/0xE7E2 from MT base 0xF1CF0<<5 (6784 rpm) / AT 0xE0A3*50, ETC limp pedal-scaled cap (1344+4*ped <= 2688 rpm), MAF fault 0xF1CEA (6784), and L2 light reaction 0xFD34.10 -> min(0xF3F3F<<5=2688, 0xF1CDA=1500 rpm)	high
+func	0cd8fa	mon_limp_rpm_cap_verify	Called by nvm_warmram_verify_all (0cdb20): verifies complement pair 0xE7E0/0xE7E2 via sys_pair16_check (09aa9e)	high
+func	0cd908	nvm_restore_cnt_clear	NVM DTC clear hook (0ddec8): clears warm/cold NVM restore counters 0xE799/0xE79A	high
+func	0cd912	nvm_boot_restore_mgr	Called by sys_app_boot_init (0ddf18): verifies warm RAM & runtime checksums (0cdb20/0cdb80/09acec/0e99xx), restores flash NVM block via 0debb4 (0x7620 warm / 0x7632 cold), increments 0xE799/0xE79A, runs clear/restore hooks	high
+func	0cdac4	nvm_powerdown_save_mgr	Called by sys_powerdown_hooks (0d1460): verifies runtime/RAM checksums and writes NVM flash block via nvm_flash_blk_write (0de55a) with tag 0xAC53 (R12==0x5AA5) or 0x53AC	high
+func	0cdb20	nvm_warmram_verify_all	Called by nvm_boot_restore_mgr (0cd912): sequentially runs all 11 warm-RAM/NVRAM complement verifiers (0b528a..09b004), returning PSW.USR0=1 on any corruption	high
+func	0cdb80	nvm_diag_check_wrap	Called by 0cd912/0cdac4: calls diag_runtime_check_wrap (09f35e) and returns status in PSW.USR0	high
+func	0cdb90	cat_diag_fault_inhibit	Called by lam_task_1f_ctrl_adapt (0c4a30): evaluates fault inhibit bit 0xFDB4.5 for OBD catalyst monitor (bypass 0xF226F) and copies 0xFDB4.0 -> 0xFDB4.6	high
+func	0cdc18	cat_diag_window_check	Called by lam_task_1f_ctrl_adapt (0c4a30): checks catalyst monitor operating window (VSS 0xF21EB..E2, steady 0xFDB4.8, baro 0xF1804, load 0x93656..5E, cat temp 0xF1FD0..CF, ECT 0xF1F4D) -> 0xFDB4.7	high
+func	0cdcda	cat_diag_steady_state	Called by lam_task_1f_ctrl_adapt (0c4a30): checks steady-state RPM (0xD1D8), load (0xD1DA), lambda integrator ([bank+0x168]), air mass (>0xF1B7A), and stability score -> 0xFDB4.8	high
+func	0cde94	cat_diag_eval_sm	Called by lam_task_1f_ctrl_adapt (0c4a30): 5-state OBD catalyst efficiency monitor (P0420, DTC 0x71 via 0ae4fc): measures downstream O2 oscillation over 0xF1DE2 cycles normalized by 0x93672(MT)/0x93666(AT) vs threshold 0xF188F	high
+func	0ce2b8	cat_diag_nvm_clear	NVM adapt clear hook (0dde54): clears catalyst monitor NVM score 0xCF78 and completion count 0xCF8C	high
+func	0ce2c2	cat_diag_clear_cb	Called by 0b1332 (OBD clear): resets catalyst monitor state 0xCF76..8E and sends clear status 0x80 for DTC 0x71 via 0ae4fc	high
+func	0ce30e	lam_trim_diag_crank_hook	Crank start hook (0ddd88): adds cold-start fuel-in-oil dilution 0x93692(start_ECT 0xE310) to 0xC283 and clears peak oil temp 0xC87F	high
+func	0ce32e	lam_trim_diag_stop_hook	Engine stop hook (0ddcb2): subtracts oil-temp boil-off 0x9369A(peak_oil_temp 0xC87F) from 0xC283, resets trim diag timers 0xD1DE..E4, clears DTC 0x72 via 0b15ae	high
+func	0ce36e	lam_trim_diag_boot_init	Boot init (0dd90c): resets fuel-trim diag counters 0xD1DE/E0=0, timers 0xD1E2/E4=0xF1EF2, clears DTC 0x72 via 0b15ae -> 0xFD5C.9	high
+func	0ce394	lam_trim_diag_kl15_init	KL15 init (0ddb62): resets fuel-trim diag counters 0xD1DE/E0=0, timers 0xD1E2/E4=0xF1EF2, clears DTC 0x72 via 0b15ae -> 0xFD5C.9	high
+func	0ce3ba	lam_trim_diag_nvm_clr	NVM adapt clear hook (0dde54): clears oil-dilution inhibit counter 0xC283=0	high
+func	0ce3c0	lam_trim_diag_peak_1s	Task 0x42 (1 s Q3): latches peak modelled oil temperature 0xE2D4 into 0xC87F while engine running	high
+func	0ce3d8	lam_trim_diag_20ms	Task 0x2F (10 ms, toggles 0xFD5C.11 -> 20 ms): sums STFT/2 + LTFT_add/2 + LTFT_mul (0xCE2C/46/3C) vs rich/lean limits 0xF1B0E/0xF1B12, reports DTC 0x72 (P0171/P0172) via 0ae4fc + IUPR 0b1518	high
+func	0ce566	obd_fault_summary_1s	Task 0x42 (1 s Q3) & SW event 0: updates master OBD fault/inhibit summaries 0xFD5C.12 (VSS), 0xFD5C.13 (misfire/air/TPS/L2), and 0xFD5C.14 (cat/fuel-trim)	high
+func	0ce622	lam_postcat_diag_kl15_init	KL15 init (0ddb62): clears post-cat trim diag state 0xE2D3, 0xD1E6..EC, resets DTC 0x74 via 0ae63c, clears 0xFD5C.15	high
+func	0ce642	lam_postcat_diag_boot_init	Boot init (0dd90c): clears post-cat trim diag state 0xE2D3, 0xD1E6..EC, resets DTC 0x74 via 0ae63c, clears 0xFD5C.15	high
+func	0ce662	lam_postcat_diag_1s	Task 0x43 (1 s Q3): monitors post-cat trim integrator 0xCE96 vs upper/lower limits 0xF1E7A/7C over window 0xF1EF0, reports DTC 0x74 via 0ae4fc -> 0xFD5C.15	high
+func	0ce796	lam_postcat_inhibit_boot_init	Boot init (0dd90c): clears post-cat trim diag inhibit bit 0xFD5E.0	high
+func	0ce79a	lam_postcat_inhibit_1s	Task 0x33 (1 s): evaluates master inhibit bit 0xFD5E.0 for post-cat trim diag (0ce662) from engine/O2/misfire/cat/MAF fault flags	high
+func	0ce878	lam_diag_inhibit_a_kl15_clr	KL15 init (0ddb62): clears upstream O2 heater/Ri diag inhibit bit 0xFD5E.2	high
+func	0ce87c	lam_diag_inhibit_a_upd	Called by lam_task_1e_diag_trim (0c49ce): updates upstream O2 heater/Ri diag inhibit 0xFD5E.2 during 0xFD30.15	high
+func	0ce8ac	lam_diag_inhibit_b_clr	Called by 0b1332 (OBD clear): clears downstream O2 heater/Ri diag inhibit bit 0xFD5E.3	high
+func	0ce8b0	lam_diag_inhibit_b_upd	Called by lam_task_1f_ctrl_adapt (0c4a30): updates downstream O2 heater/Ri diag inhibit 0xFD5E.3 during 0xFD30.15	high
+func	0ce8d4	lam_o2_down_resp_boot_init	Boot init (0dd90c): copies NVM downstream O2 response scores 0xC356/58 -> 0xD1F0/F2, initializes SMs 0xCFD0/E6, resets DTCs 0x75/0x76 via 0ae63c	high
+func	0ce912	lam_o2_down_resp_kl15_init	KL15 init (0ddb62): restores 0xD1F0/F2 -> 0xC356/58, clears downstream O2 response SM RAM 0xCFD2..E6, resets DTCs 0x75/0x76 via 0ae63c	high
+func	0ce988	lam_o2_down_resp_20ms	Task 0x30 (10 ms, toggles 0xFD5E.8 -> 20 ms): checks ECT/VSS/cat-temp window, invokes 0ceb7a (DFCO fall -> DTC 0x76) and 0cedba (post-DFCO rise -> DTC 0x75) via 0ae4fc	high
+func	0ceb1c	lam_o2_down_resp_clear_cb	Called by 0b1228 (OBD clear): zeros NVM scores 0xC356/58 and downstream O2 response SM RAM 0xCFD0..E6	high
+func	0ceb7a	lam_o2_down_dfco_fall_sm	Called by 0ce988: 6-state SM measuring downstream O2 ([bank+0xB8]) rich-to-lean fall time during DFCO (0xFD30.13), normalized by 0x936A2(MAF) vs 0xF1934 -> DTC 0x76	high
+func	0cedba	lam_o2_down_dfco_rise_sm	Called by 0ce988: 3-state SM measuring downstream O2 lean-to-rich recovery voltage after DFCO exit vs 0xF219E over air integrals 0xD034/36 -> DTC 0x75	high
+func	0cef4e	lam_o2_down_inhibit_kl15_clr	KL15 init (0ddb62): clears downstream O2 response diag inhibit bit 0xCFCE.7	high
+func	0cef58	lam_o2_down_inhibit_100ms	Task 0x27 (100 ms): sets/clears downstream O2 response diag inhibit bit 0xCFCE.7 from 30 engine/sensor/O2/misfire/injector fault flags	high
+func	0ceff6	lam_o2_up_htr_diag	Called by lam_task_1e_diag_trim (0c49ce): upstream O2 heater/internal-resistance diagnostic ([bank+0x10C] vs 0xF1DA6 weighted by 0x936AA(MAF) & exh temp 0xD260), stores 0xC35A, reports DTC 0x7D via 0ae4fc -> 0xFDF8.2	high
+func	0cf1d0	lam_o2_up_htr_diag_clr	Called by 0b1332 (OBD clear): clears upstream O2 heater diag state 0xCFF6..0xD002 and resets DTC 0x7D via 0ae4fc	high
+func	0cf216	lam_o2_dn_htr_diag_clr	Called by 0b1332 (OBD clear): clears downstream O2 heater diag state 0xCFE8..0xCFF4 and resets DTC 0x7E via 0ae4fc	high
+func	0cf256	lam_o2_dn_htr_diag	Called by lam_task_1f_ctrl_adapt (0c4a30): downstream O2 heater/internal-resistance diagnostic (0xD03A, exh temp 0xD266, map 0x936B2(MAF)), stores 0xC35C, reports DTC 0x7E via 0ae4fc -> 0xFDF8.3	high
+func	0cf464	lam_o2_up_resp_inhibit_kl15_clr	KL15 init (0ddb62): clears upstream O2 slow-response diag inhibit bit 0xCF9A.4	high
+func	0cf46e	lam_o2_up_resp_inhibit_10ms	Task 0x0F (10 ms): sets/clears upstream O2 slow-response diag inhibit bit 0xCF9A.4 from engine/sensor/misfire/O2 fault flags	high
+func	0cf520	lam_o2_up_resp_boot_init	Boot init (0dd90c): sets 0xCF9A.3 init flag	high
+func	0cf528	lam_o2_up_resp_kl15_init	KL15 init (0ddb62): clears 0xFD5E.9..12, resets DTCs 0x77/0x78 via 0ae63c, zeros 0xCF9A..CD (52 B), sets 0xCF9A.3	high
+func	0cf564	lam_o2_up_resp_10ms	Task 0x0F (10 ms): coordinates upstream O2 slow-response (0cf7ae -> DTC 0x78) and switching-period (0cfba4 -> DTC 0x77) diagnostics via 0ae4fc	high
+func	0cf764	lam_o2_up_thresh_calc_1s	Task 0x43 (1 s Q3): computes 90% (0xCF9C) and 10% (0xCF9E) upstream O2 voltage transition thresholds from min/max swing 0xCEBA..0xCEB8	high
+func	0cf7ae	lam_o2_up_slope_sm	Called by 0cf564: measures upstream O2 ([bank+0x84]) lean-rich & rich-lean transition times between 0xCF9C/0xCF9E normalized by 0x936BA(MAF) -> DTC 0x78 (P0133)	high
+func	0cfba4	lam_o2_up_period_sm	Called by 0cf564: measures upstream O2 closed-loop switching period & asymmetry vs 2D reference map (Caterham 7U1LBA relaxes 0xF19E7..E9/0xF1F10) -> DTC 0x77	high
+func	0cff48	cool_oil_temp_flag_boot_init	Boot init (0dd90c): sets 0xFD5E.14 (modelled oil-temp active, checked by 0d37de) and clears 0xFD5E.13	high
+func	0cff4e	cool_oil_temp_copy_boot_init	Boot init (0dd90c): copies modelled oil temperature v_oil_temp_model (0xE328) -> 0xE2D4	high
+func	0cff58	cool_oil_temp_copy_1s	Task 0x43 (1 s Q3): copies v_oil_temp_model (0xE328) -> 0xE2D4	high
+func	0cff62	sens_psp_boot_init	Boot init (0dd90c): latches initial 10-bit power-steering pressure ADC 0xD4F8 & 0x3FF -> 0xE48C	high
+func	0cff70	sens_psp_20ms	Task 0x0F (10 ms, toggles 0xFD60.0 -> 20 ms): decodes PSP ADC 0xD4F8 via 0x936E2 -> 0xE2D6, applies hysteresis 0xF1D5A/5B (187/13), sets 0xFD5E.15 & 0xE2D5 and hold timer 0xE48E=0xF1ED4 (4 s idle boost)	high
+func	0d0000	sens_pedal_kl15_init	KL15 init (0ddb62): clears brake-override ramp flags 0xFD60.3..5	high
+func	0d0008	sens_pedal_calc_10ms	Task 0x0E (10 ms): decodes APP1 PWM (0xF78A/8C -> freq 0xD204, duty16 0xD206 -> 0xD1FE) & APP2 ADC (0xC94C -> 0xD200), slew filter 0xF1D68/6A, deadzone 0xF1D5C (8/1023), fault arbitration & 50% degraded clamp 0xF1D6E (512), brake-override ramp 0xF1D70/72 -> 0xD1F6 (10b) & 0xE2D7 (u8)	high
+func	0d03ce	sens_pedal_kickdn_kl15_init	KL15 init (0ddb62): clears AT kickdown flags 0xFD60.6/.7	high
+func	0d03d4	sens_pedal_kickdn_10ms	Task 0x15 (10 ms): evaluates AT kickdown flag 0xFD60.6/.7 from APP1 0xD206 > 0xF1990 & APP2 0xC94C > 0xF2112 (hyst 0xF1984/0xF2106) when AT bit 0xFDF4.3 set	high
+func	0d0442	sens_pedal_diag_boot_init	Boot init (0dd90c): wrapper calling sens_pedal_diag_reset (0d09b6)	high
+func	0d0448	sens_pedal_diag_kl15_init	KL15 init (0ddb62): calls 0d09b6 and resets redundant APP fault latches 0xFDFE.7..9 and mirrors 0xE7BE..C3=(1,2)	high
+func	0d0478	sens_pedal_latch_nvm_clear	NVM freeze clear hook (0ddee4): resets redundant APP fault latches 0xFDFE.7..9 and mirrors 0xE7BE..C3=(1,2)	high
+func	0d04d4	sens_pedal_diag_10ms	Task 0x15 (10 ms): orchestrates all 6 APP/brake diagnostics (0d117e, 0d0a44 DTC 0x2D, 0d0b1c DTC 0x2C, 0d0bf4 DTC 0x2B, 0d0cda DTC 0x2F, 0d0e82 DTC 0x2E, 0d0fc2 DTC 0x2A), updates redundant fault latches 0xFDFE.7..9 & 0xE7BE..C3, maintains 5-sample slew histories 0xD228..3A	high
+func	0d0912	sens_pedal_latch_verify	Called by nvm_warmram_verify_all (0cdb20): verifies triple-redundant integrity of APP fault bits 0xFDFE.7..9 against 0xE7BE..C3 (b0-1==bit, b1==b0+1, b1-2==bit)	high
+func	0d09b6	sens_pedal_diag_reset	Helper (0d0442/0d0448): clears pedal diag flags/timers 0xFD60/62/64, 0xD214..36, reloads brake-override timers 0xE2DF/E0, resets DTCs 0x2A..0x2F via 0ae63c	high
+func	0d0a44	sens_app1_freq_diag	Called by 0d04d4: checks APP1 PWM timeout (0xFD94.7) and frequency 0xD204 outside [0xF1A56=120, 0xF1A54=280] -> DTC 0x2D via 0ae28c	high
+func	0d0b1c	sens_app1_duty_diag	Called by 0d04d4: checks APP1 PWM duty 0xD206 outside [0xF1988=2619, 0xF1986=60296] -> DTC 0x2C via 0ae28c	high
+func	0d0bf4	sens_app2_range_diag	Called by 0d04d4: checks APP2 ADC 0xC94C outside [0xF210A=34, 0xF2108=951] or ADC fault 0xC946.1 -> DTC 0x2B via 0ae28c	high
+func	0d0cda	sens_pedal_corr_stat_diag	Called by 0d04d4: checks static |APP1-APP2| (0xD216) vs dynamic slew-weighted tolerance (0x936EA * 5-pass slew / 100 + 0xF1D7A>>6) -> DTC 0x2F via 0ae28c	high
+func	0d0e82	sens_pedal_corr_dyn_diag	Called by 0d04d4: checks dynamic 4-pass slew divergence PT1(0xD218) vs 0xF1D78>>6 when min slew < 0xF1D76 -> DTC 0x2E via 0ae28c	high
+func	0d0fc2	sens_pedal_brk_ovr_diag	Called by 0d04d4: brake-throttle override SM (gated by 0xF229B: 1 Focus/Morgan, 0 Caterham 7U1LBA/7M51AZB): steady pedal >61/1023 + brake + >1216 rpm + >2 km/h for 500 ms -> sets 0xFD62.7 (ramps pedal to 0) & reports DTC 0x2A via 0ae28c	high
+func	0d1174	sens_pedal_brk_kl15_init	KL15 init (0ddb62): clears brake/CAN-fault pedal inhibit flags 0xFD64.9..12	high
+func	0d117e	sens_pedal_brk_fault_upd	Called by 0d04d4: evaluates brake-switch/ABS/CAN fault flags 0xFD64.9..12 from 0xFDF4/0xFD22 and DTC status slots 0x9238A/94/B2	high
+func	0d1270	sys_main_relay_boot_init	Boot init (0dd90c): latches ECU main power hold P6.6 (0xFFCC.6, mirror 0xFD9C.1) and main relay driver v_odrvA_out.8 (0xFDC4.8, mirror 0xFD9C.3), sets 0xFD66.1/.2	high
+func	0d1286	sys_powerdown_kl15_off	KL15 off hook (0ddc80): arms 100 ms timer 1 (0xF808) with 1 (immediate 0xFD66.4), 0xF1E9A (10 s WDM fault before start), or 0xF1E98 (10 s normal after-run, sets 0xFD66.3)	high
+func	0d12b4	sys_powerdown_kl15_on	KL15 on init (0ddb62): cancels power-down timer 0xF808=0, settle 0xF6D8=0, clears 0xFD66.3, releases after-run busy lock 0xF3F8 from v_nvm_lock_cnt (0xE3BE)	high
+func	0d12d4	sys_powerdown_eng_started	Start-to-run hook (0dde06): sets 0xFD66.6 (engine started in current ignition cycle)	high
+func	0d12e6	sys_powerdown_tmr_cb	100 ms timer 1 callback: queues task 0x18 (0d1318) into Q1	high
+func	0d1318	sys_task_18_powerdown	Task 0x18 (100 ms ECU after-run / power-down manager): polls 6 after-run busy locks into 0xF3F8/0xE3BE, runs settle 0xF6D8=0xF1F1A, calls sys_wdm_flash_entry (0e775c), sys_rst_fallback_clear (09a3cc), io_kl15_wait_off (0e88e4), disables IRQ, runs sys_powerdown_hooks (0d1460 -> NVM save), drops P6.6 main relay, calls 0e832e and SRST	high
+func	0d1410	io_main_relay_devctl_10ms	Task 0x30 (10 ms): KWP actuator test override (0xCA84.7 / 0xCAB6) for main relay output driver v_odrvA_out.8 (0xFDC4.8)	high
+
+# ---- CRITICAL LEVEL-3 WDM Q/A SELF-TEST CALIBRATION ITEMS (DO NOT EDIT!) ----
+# Modifying ANY byte below breaks the expected answer in 0xF57BC[0..9] checked by the external WDM ASIC -> resets & permanent injector cut!
+map	935a0	m_wdm_qa_ped_low	[DO NOT EDIT - Level-3 WDM Q/A] 8x8 u8 self-test pedal map low -> 0xF9230 (x 0xF4522, y 0xF48D9; read ONLY by 0cc75e; identical all 6 dumps)	high
+map	935ac	m_wdm_qa_ped_high	[DO NOT EDIT - Level-3 WDM Q/A] 8x8 u8 self-test pedal map high -> 0xF9470 (x 0xF4522, y 0xF48D9; read ONLY by 0cc75e; identical all 6 dumps)	high
+map	935b8	m_wdm_qa_tq_load	[DO NOT EDIT - Level-3 WDM Q/A] 6x8 u8 self-test load->torque map -> 0xFECCE (x 0xF457C, y 0xF438A; read ONLY by 0cc92a; identical all 6 dumps)	high
+map	935c4	m_wdm_qa_ign_opt	[DO NOT EDIT - Level-3 WDM Q/A] 8x8 u8 self-test optimal-spark map -> 0xF9D80 (x 0xF4532, y 0xF4358; looks like real spark map! read ONLY by 0cc92a)	high
+map	935d0	m_wdm_qa_ign_eff	[DO NOT EDIT - Level-3 WDM Q/A] 8-pt u8 self-test spark-efficiency curve -> 0xF753A (x 0xF4295; read ONLY by 0cc92a)	high
+map	935d8	m_wdm_qa_tq_tol	[DO NOT EDIT - Level-3 WDM Q/A] 4x4 u8 self-test torque-tolerance map -> 0xFE95E (x 0xF4572, y 0xF4DFA; read ONLY by 0cca52)	high
+cal	f9230	m_wdm_qa_ped_low_data	[DO NOT EDIT - Level-3 WDM Q/A] 64 B data (all 0 except 255 at [4,7]) for 0x935A0	high
+cal	f9470	m_wdm_qa_ped_high_data	[DO NOT EDIT - Level-3 WDM Q/A] 64 B data (all 0 except 255 at [4,7]) for 0x935AC	high
+cal	fecce	m_wdm_qa_tq_load_data	[DO NOT EDIT - Level-3 WDM Q/A] 48 B data (planted 150 spikes at [2,2]/[3,2]) for 0x935B8	high
+cal	f9d80	m_wdm_qa_ign_opt_data	[DO NOT EDIT - Level-3 WDM Q/A] 64 B data for 0x935C4 (NOT used by engine!)	high
+cal	f753a	m_wdm_qa_ign_eff_data	[DO NOT EDIT - Level-3 WDM Q/A] 8 B data for 0x935D0	high
+cal	fe95e	m_wdm_qa_tq_tol_data	[DO NOT EDIT - Level-3 WDM Q/A] 16 B data for 0x935D8	high
+cal	f57bc	c_wdm_qa_answers	[DO NOT EDIT - Level-3 WDM Q/A] 10x u16 expected WDM Q/A answers [0x2F72,0xF4BB,0x3728,0x0983,0x0892,0x0404,0x278A,0x27DF,0x2692,0x24DA] checked by 0e7858 (S75 0x716F6)	high
+cal	f57a8	c_wdm_qa_in_tq_cnt	[DO NOT EDIT - Level-3 WDM Q/A] 10x u8 input array -> 0xE295 (0cc60e)	high
+cal	f57b2	c_wdm_qa_in_rpm_cnt	[DO NOT EDIT - Level-3 WDM Q/A] 10x u8 input array -> 0xE296 (0cc60e)	high
+cal	f58ba	c_wdm_qa_in_blend	[DO NOT EDIT - Level-3 WDM Q/A] 10x u8 input array -> 0xE299 (0cc60e)	high
+cal	f58f0	c_wdm_qa_in_cru_dem	[DO NOT EDIT - Level-3 WDM Q/A] 10x u8 input array -> 0xE28F (0cc60e)	high
+cal	f596a	c_wdm_qa_in_ign_act	[DO NOT EDIT - Level-3 WDM Q/A] 10x u8 input array -> 0xE293 (0cc60e)	high
+cal	f5974	c_wdm_qa_in_ign_cor	[DO NOT EDIT - Level-3 WDM Q/A] 10x s8 input array -> 0xE294 (0cc60e)	high
+cal	f5996	c_wdm_qa_in_inj_b	[DO NOT EDIT - Level-3 WDM Q/A] 10x u8 input array -> 0xE297 (0cc60e)	high
+cal	f59a0	c_wdm_qa_in_cyl_msk	[DO NOT EDIT - Level-3 WDM Q/A] 10x u16 input array -> 0xE486 (0cc60e)	high
+cal	f5a00	c_wdm_qa_in_load	[DO NOT EDIT - Level-3 WDM Q/A] 10x u8 input array -> 0xE292 (0cc60e)	high
+cal	f5b3a	c_wdm_qa_in_rpm	[DO NOT EDIT - Level-3 WDM Q/A] 10x u8 input array -> 0xE290 (0cc60e)	high
+cal	f5c12	c_wdm_qa_in_inj_a	[DO NOT EDIT - Level-3 WDM Q/A] 10x u8 input array -> 0xE488 (0cc60e)	high
+cal	f5c2c	c_wdm_qa_in_pedal	[DO NOT EDIT - Level-3 WDM Q/A] 10x u8 input array -> 0xE28E (0cc60e)	high
+cal	f5d44	c_wdm_qa_in_flags_a	[DO NOT EDIT - Level-3 WDM Q/A] 10x u16 input array -> 0xFDB8 (0cc60e)	high
+cal	f5d58	c_wdm_qa_in_flags_b	[DO NOT EDIT - Level-3 WDM Q/A] 10x u16 input array -> 0xFDBA (0cc60e)	high
+cal	f5dfc	c_wdm_qa_in_hold	[DO NOT EDIT - Level-3 WDM Q/A] 10x u8 input array -> 0xE291 (0cc60e)	high
+cal	f5e72	c_wdm_qa_in_idle_tq	[DO NOT EDIT - Level-3 WDM Q/A] 10x s16 input array -> 0xE482 (0cc60e)	high
+cal	f5e86	c_wdm_qa_in_loss_tq	[DO NOT EDIT - Level-3 WDM Q/A] 10x s16 input array -> 0xE47C (0cc60e)	high
+cal	f5e9a	c_wdm_qa_in_max_tq	[DO NOT EDIT - Level-3 WDM Q/A] 10x s16 input array -> 0xE480 (0cc60e)	high
+cal	f5eae	c_wdm_qa_in_min_tq	[DO NOT EDIT - Level-3 WDM Q/A] 10x s16 input array -> 0xE47E (0cc60e)	high
+cal	f5f02	c_wdm_qa_in_ext_tq	[DO NOT EDIT - Level-3 WDM Q/A] 10x s16 input array -> 0xE47A (0cc60e)	high
+cal	f5f16	c_wdm_qa_in_perm_z1	[DO NOT EDIT - Level-3 WDM Q/A] 10x u8 input array -> 0xE29A (0cc60e)	high
+cal	f5f20	c_wdm_qa_in_perm_hi	[DO NOT EDIT - Level-3 WDM Q/A] 10x u8 input array -> 0xE485 (0cc60e)	high
+cal	f5f2a	c_wdm_qa_in_vss	[DO NOT EDIT - Level-3 WDM Q/A] 10x u8 input array -> 0xE298 (0cc60e)	high
+cal	f174a	c_wdm_qa_tq_step	[DO NOT EDIT - Level-3 WDM Q/A] u8 = 1 debounce step for 0cca52	high
+cal	f174b	c_wdm_qa_cut_step	[DO NOT EDIT - Level-3 WDM Q/A] u8 = 1 debounce step for 0ccab0	high
+cal	f17a0	c_wdm_qa_tq_lim	[DO NOT EDIT - Level-3 WDM Q/A] u8 = 12 debounce limit for 0cca52	high
+cal	f17a1	c_wdm_qa_cut_lim	[DO NOT EDIT - Level-3 WDM Q/A] u8 = 12 debounce limit for 0ccab0	high
+cal	f19e0	c_wdm_qa_blend_dn	[DO NOT EDIT - Level-3 WDM Q/A] u8 = 0 blend step down for 0cc75e	high
+cal	f19e4	c_wdm_qa_blend_up	[DO NOT EDIT - Level-3 WDM Q/A] u8 = 0 blend step up for 0cc75e	high
+cal	f1a44	c_wdm_qa_iir_b0	[DO NOT EDIT - Level-3 WDM Q/A] s16 = 32767 IIR coeff b0 for 0cc75e [s16]	high
+cal	f1a46	c_wdm_qa_iir_b1	[DO NOT EDIT - Level-3 WDM Q/A] s16 = 16384 IIR coeff b1 for 0cc75e [s16]	high
+cal	f1a48	c_wdm_qa_iir_a1	[DO NOT EDIT - Level-3 WDM Q/A] s16 = 0 IIR coeff a1 for 0cc75e [s16]	high
+cal	f1a8f	c_wdm_qa_ign_max	[DO NOT EDIT - Level-3 WDM Q/A] s8 = 67 max spark corr for 0cc92a [s8]	high
+cal	f1cf1	c_wdm_qa_limp_rpm	[DO NOT EDIT - Level-3 WDM Q/A] u8 = 47 (*32=1504 rpm) cut-check threshold for 0ccab0	high
+cal	f1f0c	c_wdm_qa_hold_lim	[DO NOT EDIT - Level-3 WDM Q/A] u8 = 17 hold counter reload for 0cc75e	high
+cal	f2215	c_wdm_qa_vss_hi	[DO NOT EDIT - Level-3 WDM Q/A] u8 = 10 speed threshold high for 0cc75e	high
+cal	f2217	c_wdm_qa_vss_lo	[DO NOT EDIT - Level-3 WDM Q/A] u8 = 10 speed threshold low for 0cc75e	high
+
+# ---- Key Maps & Descriptors (Misfire, ETC, Idle Target, Cat/O2, PSP, Pedal) ----
+map	93588	m_misf_min_load_en	2D u16x16y16 misfire min-load enable map -> 0xFE412 (0cbebc)	high
+map	93594	m_misf_ign_diff_max	2D u8x16y16 misfire max spark-deviation map -> 0xF734C (0cc046)	high
+map	935e4	m_thr_track_err_lim	1D u16x8 ETC tracking error limit -> 0xFDC8E (0ccbb6; 7M51BGA tightens 4661/13710 -> 3288/3288 for 1000 Hz TB)	high
+map	935ec	m_idle_rpm_base_u8	9x9 u8 base idle RPM (*32 rpm) -> 0xFBC59 (0cd1fe/0cd4d4)	high
+map	935f8	m_idle_rpm_init_u16	6x6 u16 stationary A/C-off idle target RPM -> 0xFBCD0 (ECT x amb; 780 rpm warm; 0cd1fe)	high
+map	93604	m_idle_rpm_ubatt_off	5-pt u16 idle RPM offset vs battery/fan -> 0xFBCC6 (0cd4d4)	high
+map	9360c	m_idle_rpm_alt_off	2D u16 idle RPM offset vs ECT & alternator load -> 0xF15BA (0cd4d4)	high
+map	93618	m_idle_rpm_ped_assist	6-pt u16 pedal-assisted idle RPM floor -> 0xFBD18 (all 0 stock; 0cd2e0)	high
+map	93656	m_cat_diag_load_min	6-pt u16 catalyst monitor min load vs RPM -> 0xFB0E2 (7U1LBA Caterham ~19% lower; 0cdc18)	high
+map	9365e	m_cat_diag_load_max	6-pt u16 catalyst monitor max load vs RPM -> 0xFB0D6 (0cdc18)	high
+map	93666	m_cat_diag_ref_at	6x6 u16 catalyst monitor AT reference oscillation -> 0xFEDB4 (0cde94)	high
+map	93672	m_cat_diag_ref_mt	6x6 u16 catalyst monitor MT reference oscillation -> 0xFEDFC (0cde94)	high
+map	93692	m_lam_trim_crank_oil	4-pt u8 cold-start oil-dilution increment vs start ECT -> 0xF5D70 (0ce30e)	high
+map	9369a	m_lam_trim_stop_oil	4-pt u8 stop oil-dilution boil-off vs peak oil temp -> 0xF5D6C (0ce32e)	high
+map	936a2	m_lam_o2_dn_fall_ref	8-pt u8 downstream O2 DFCO fall ref vs MAF -> 0xFEE44 (0ceb7a)	high
+map	936aa	m_lam_o2_up_htr_maf	6-pt u8 upstream O2 heater cooling weight vs MAF -> 0xF7FEA (0ceff6)	high
+map	936b2	m_lam_o2_dn_htr_maf	6-pt u8 downstream O2 heater cooling weight vs MAF -> 0xF7FF0 (0cf256)	high
+map	936ba	m_lam_o2_up_resp_maf	6-pt u8 upstream O2 response ref vs MAF -> 0xF5E06 (0cf7ae)	high
+map	936e2	m_sens_psp_adc_to_pres	4-pt u8 PSP ADC10 -> pressure curve -> 0xFC196 (0->204, 1023->17; 0cff70)	high
+map	936ea	m_ped_corr_dyn_tol_k	6-pt u8 dynamic APP1/APP2 slew-tolerance factor -> 0xF15EC (all 100%; 0d0cda)	high
+cal	fbcd0	m_idle_tgt_stat_noac_data	6x6 u16 stationary A/C-off idle target RPM (780 rpm warm, 1200 cold; 0cd1fe/0cd4d4)	high
+cal	f5f4a	m_idle_tgt_stat_ac_data	6x6 u16 stationary A/C-on idle target RPM (800 rpm warm, 1200 cold; 0cd1fe/0cd4d4)	high
+cal	fc7dc	m_idle_tgt_mov_noac_data	6x6 u16 moving A/C-off idle target RPM (850 rpm warm, 1000 cold; 0cd1fe/0cd4d4)	high
+cal	fc794	m_idle_tgt_mov_ac_data	6x6 u16 moving A/C-on idle target RPM (850 rpm warm, 1000 cold; 0cd1fe/0cd4d4)	high
+cal	fbd24	m_idle_tgt_psp_stat_data	6x6 u16 stationary PSP-active idle target RPM (830 rpm warm; 0cd1fe/0cd4d4)	high
+cal	fbd6c	m_idle_tgt_psp_mov_data	6x6 u16 moving PSP-active idle target RPM (850 rpm warm; 0cd1fe/0cd4d4)	high
+cal	fb0e2	m_cat_diag_load_min_data	6x u16 catalyst monitor min load (BBC [9436..4246] vs Caterham 7U1LBA [7643..3439])	high
+cal	fc196	m_sens_psp_adc_to_pres_data	4x u8 PSP pressure lookup [204,204,17,17] for 0x936E2	high
+
+# ---- Key Scalars (Pedal, Limp-Home, Idle, Power-Down, OBD) ----
+cal	f1cf0	c_limp_rpm_cap_base	u8 = 212 (*32 = 6784 rpm) MT normal rev-cap ceiling in 0cd7e6	high
+cal	f1cda	c_limp_rpm_l2_min	u16 = 1500 rpm L2 light-reaction cap ceiling in 0cd7e6	high
+cal	f1cee	c_limp_rpm_fallback	u16 = 6800 rpm fallback rev cap in 0cd7e6	high
+cal	f1cea	c_limp_rpm_maf_cap	u16 = 6784 rpm MAF-fault rev cap in 0cd7e6	high
+cal	f1cf2	c_limp_rpm_etc_base	u8 = 42 (*32 = 1344 rpm) ETC limp-home base rev cap in 0cd7e6	high
+cal	f1ce8	c_limp_rpm_etc_ped_k	u8 = 4 rpm/ped_u8 ETC limp-home pedal slope (1344..2364 rpm, <= 2688) in 0cd7e6	high
+cal	f198e	c_app1_pwm_min_norm	u16 = 6648 (10.14% duty16) APP1 0% pedal threshold normal (0d0008)	high
+cal	f198c	c_app1_pwm_min_deg	u16 = 6648 (10.14% duty16) APP1 0% pedal threshold degraded (0d0008)	high
+cal	f198a	c_app1_pwm_max	u16 = 38008 (58.00% duty16) APP1 100% pedal threshold (0d0008)	high
+cal	f1988	c_app1_pwm_lo_flt	u16 = 2619 (4.00% duty16) APP1 duty low fault threshold -> DTC 0x2C (0d0b1c)	high
+cal	f1986	c_app1_pwm_hi_flt	u16 = 60296 (92.00% duty16) APP1 duty high fault threshold -> DTC 0x2C (0d0b1c)	high
+cal	f1990	c_app1_pwm_kickdn	u16 = 45219 (69.00% duty16) APP1 AT kickdown threshold (0d03d4)	high
+cal	f1984	c_app1_pwm_kick_hys	u16 = 1966 (3.00% duty16) APP1 AT kickdown hysteresis (0d03d4)	high
+cal	f1a56	c_app1_freq_min	u16 = 120 Hz APP1 PWM min valid frequency -> DTC 0x2D (0d0a44)	high
+cal	f1a54	c_app1_freq_max	u16 = 280 Hz APP1 PWM max valid frequency -> DTC 0x2D (0d0a44)	high
+cal	f2110	c_app2_adc_min_norm	u16 = 104 (0.51 V) APP2 0% pedal ADC threshold normal (0d0008)	high
+cal	f210e	c_app2_adc_min_deg	u16 = 115 (0.56 V) APP2 0% pedal ADC threshold degraded (0d0008)	high
+cal	f210c	c_app2_adc_max	u16 = 593 (2.90 V) APP2 100% pedal ADC threshold (0d0008)	high
+cal	f210a	c_app2_adc_lo_flt	u16 = 34 (0.17 V) APP2 ADC low fault threshold -> DTC 0x2B (0d0bf4)	high
+cal	f2108	c_app2_adc_hi_flt	u16 = 951 (4.65 V) APP2 ADC high fault threshold -> DTC 0x2B (0d0bf4)	high
+cal	f2112	c_app2_adc_kickdn	u16 = 716 (3.50 V) APP2 AT kickdown threshold (0d03d4)	high
+cal	f2106	c_app2_adc_kick_hys	u16 = 37 (0.18 V) APP2 AT kickdown hysteresis (0d03d4)	high
+cal	f1d5c	c_ped_deadzone	u16 = 8 (/1023 = 0.78%) rising-edge pedal deadzone hysteresis in 0d0008	high
+cal	f1d68	c_ped_app1_slew_max	u16 = 717 (/1023 = 70%/10ms) APP1 single-step spike glitch reject (0d0008)	high
+cal	f1d6a	c_ped_app2_slew_max	u16 = 717 (/1023 = 70%/10ms) APP2 single-step spike glitch reject (0d0008)	high
+cal	f1d6c	c_ped_deg_ramp_up	u16 = 2 (/1023 = 0.2%/10ms) degraded-mode upward pedal ramp limit (0d0008)	high
+cal	f1d6e	c_ped_deg_clamp_max	u16 = 512 (/1023 = 50.0%) degraded/single-APP pedal ceiling (matches L2 0xF3F44=128; 0d0008)	high
+cal	f1d70	c_ped_brk_ovr_ramp_dn	u16 = 5 (/1023 = 0.49%/10ms) brake-override downward pedal ramp (0d0008)	high
+cal	f1d72	c_ped_brk_ovr_ramp_up	u16 = 5 (/1023 = 0.49%/10ms) brake-override recovery upward ramp (0d0008)	high
+cal	f229b	c_ped_brk_ovr_en	u8 = 1 (Focus/Morgan) / 0 (Caterham 7U1LBA & 7M51AZB) brake-throttle override enable in 0d0fc2	high
+cal	f1d60	c_ped_brk_ovr_min	u16 = 61 (/1023 = 6.0%) min pedal to trigger brake-throttle override (0d0fc2)	high
+cal	f1d10	c_ped_brk_ovr_rpm	u8 = 38 (*32 = 1216 rpm) min RPM for brake-throttle override (0d0fc2)	high
+cal	f21f4	c_ped_brk_ovr_vss	u8 = 2 km/h min speed for brake-throttle override (0d0fc2)	high
+cal	f190a	c_ped_brk_ovr_steady_t	u8 = 30 (*10 ms = 300 ms) steady-pedal timer before brake override (0d0fc2)	high
+cal	f190b	c_ped_brk_ovr_delay	u8 = 50 (*10 ms = 500 ms) brake+throttle hold time before pedal cut & DTC 0x2A (0d0fc2)	high
+cal	f1d7a	c_ped_corr_stat_tol	u16 = 3933 (>>6 = 61/1023 = 6.0%) static APP1/APP2 correlation tol -> DTC 0x2F (0d0cda)	high
+cal	f1d76	c_ped_corr_dyn_max	u16 = 41 (/1023) max 4-pass slew for dynamic APP correlation check (0d0e82)	high
+cal	f1d78	c_ped_corr_dyn_tol	u16 = 4588 (>>6 = 71/1023 = 6.9%) dynamic APP1/APP2 divergence tol -> DTC 0x2E (0d0e82)	high
+cal	f1d1c	c_idle_vss_mov_thr	u8 = 4 km/h vehicle speed threshold for moving idle target (0cd2e0)	high
+cal	f1d1d	c_idle_vss_mov_hys	u8 = 1 km/h moving idle target hysteresis (0cd1fe)	high
+cal	f1d16	c_idle_tgt_floor_cat	u16 = 1000 rpm catalyst-heating / fault idle floor (0cd2e0)	high
+cal	f1d18	c_idle_tgt_rate_dn	u8 = 252 idle target ramp-down rate (0cd2e0)	high
+cal	f1d19	c_idle_tgt_rate_up	u8 = 252 idle target ramp-up rate (0cd2e0)	high
+cal	f1d5a	c_psp_on_thresh	u8 = 187 power-steering pressure active threshold (0cff70)	high
+cal	f1d5b	c_psp_hys	u8 = 13 power-steering pressure release hysteresis (0cff70)	high
+cal	f1ed4	c_psp_hold_20ms	u16 = 200 (*20 ms = 4.0 s) PSP idle-boost hold timer (0cff70)	high
+cal	f1f00	c_thr_track_deb	u16 = 94 (*5 ms = 470 ms) ETC tracking-error debounce for DTC 0x28 (0ccbb6)	high
+cal	f1fee	c_thr_devctl_max	u16 = 43873 max KWP actuator-test throttle angle (0cccea)	high
+cal	f1ff0	c_thr_devctl_min	u16 = 10968 min KWP actuator-test throttle angle (0cccea)	high
+cal	f2154	c_thr_safepin_ubatt	u8 = 88 min Ubatt for safety-pin feedback DTC 0x26 (0ccee4)	high
+cal	f1e98	c_pwrdn_afterrun_t	u16 = 100 (*100 ms = 10.0 s) normal KL15-off after-run delay (0d1286)	high
+cal	f1e9a	c_pwrdn_wdm_t	u16 = 100 (*100 ms = 10.0 s) WDM-fault pre-start KL15-off delay (0d1286)	high
+cal	f1f1a	c_pwrdn_settle_t	u16 = 0 (*100 ms) final settle delay after busy locks clear (0d1318)	high
+cal	f19bb	c_misf_gear_mask	u8 = 0x38 (bits 3..5 = gears 3..5) misfire enable gear mask (0cc4fc)	high
+cal	f1f53	c_misf_ect_min	u8 = 131 (50.25 C) misfire gear-enable min ECT (0cc4fc)	high
+cal	f188f	c_cat_diag_score_max	u8 = 51 P0420 catalyst efficiency fail threshold (0cde94)	high
+cal	f1de2	c_cat_diag_cycles	u16 = 120 (BBC/Morgan) / 135 (Caterham 7U1LBA) P0420 evaluation cycles (0cde94)	high
+cal	f1b0e	c_lam_trim_rich_lim	s16 = 8192 (+25%) P0172 fuel-trim rich limit (0ce3d8) [s16]	high
+cal	f1b12	c_lam_trim_lean_lim	s16 = -9830 (-30%) P0171 fuel-trim lean limit (0ce3d8) [s16]	high
+
+# ---- Core RAM Variables & Flags (owned by 0x0CBCA0..0x0D145F) ----
+ram	0d168	v_misf_cyl_wheel_off	s16 per-cylinder crank-wheel tolerance offset (0cc046) [s16]	high
+ram	0d16a	v_misf_30deg_scaled	u16[6] 30 degCA periods scaled *2/3 (0cbd00)	high
+ram	0d176	v_misf_180deg_scaled	u16[2] 180 degCA periods scaled *2/3 (0cc046)	high
+ram	0d17a	v_mon_crk_period	u16 180 deg crank tooth-group period (0cbd00 -> L2 mon_rpm_check 095a22)	high
+ram	0d17e	v_misf_load_norm	u16 normalized misfire load 0..0x7FFF (0cbebc)	high
+ram	0d180	v_misf_min_load_thr	s16 min torque/load threshold for misfire enable (0cbebc/0cc046) [s16]	high
+ram	0d182	v_misf_thresh_blend	u16 blended 2D misfire threshold (0cc046)	high
+ram	0d184	v_misf_base_thresh	u16 3-term RPM/ECT/baro misfire base threshold (0cbebc)	high
+ram	0d194	v_thr_sp_final	u16 final throttle angle setpoint to ETC PID (0cccea)	high
+ram	0d198	v_rpm_u16	u16 primary engine speed (1 rpm/bit = 11250000/seg_period; 0cd060)	high
+ram	0d19a	v_rpm_x8	u16 high-resolution engine speed (0.125 rpm/bit; 0cd060)	high
+ram	0d19c	v_rpm_u16_copy	u16 copy of v_rpm_u16 (0cd060)	high
+ram	0d19e	v_crk_seg_period_sc	u16 latest 180 deg segment period scaled *2/3 (0cd060)	high
+ram	0d1a0	v_crk_seg_ring	u16[4] 4-cylinder 180 deg segment period ring (0cd060)	high
+ram	0d1ac	v_idle_rpm_target	u16 final rate-limited idle target speed (1 rpm/bit, <=1500; 0cd2e0)	high
+ram	0d1ae	v_idle_rpm_ratio	u16 ratio v_rpm_u16 / (v_idle_rpm_target<<3) (0cd2e0)	high
+ram	0d1b0	v_idle_rpm_err	s16 raw idle speed error = v_idle_rpm_target - v_rpm_u16 (0cd5d0) [s16]	high
+ram	0d1b2	v_idle_rpm_err_eff	s16 effective idle speed error after dashpot negative-error PT1 (0cd5d0) [s16]	high
+ram	0d1b4	v_idle_err_neg_pt1	s16 overrun-approach negative idle-error PT1 filter state (0cd5d0) [s16]	high
+ram	0d1b6	v_idle_base_err	s16 base idle speed error = (v_idle_rpm_base_u8<<5) - v_rpm_u16 (0cd5d0) [s16]	high
+ram	0d1b8	v_idle_psp_boost	u16 rate-limited PSP idle target boost (0cd2e0)	high
+ram	0d1c2	v_idle_tgt_stat_noac	u16 cached stationary A/C-off idle target RPM (0cd1fe/0cd4d4)	high
+ram	0d1c4	v_idle_tgt_stat_ac	u16 cached stationary A/C-on idle target RPM (0cd1fe/0cd4d4)	high
+ram	0d1c6	v_idle_tgt_mov_noac	u16 cached moving A/C-off idle target RPM (0cd1fe/0cd4d4)	high
+ram	0d1c8	v_idle_tgt_mov_ac	u16 cached moving A/C-on idle target RPM (0cd1fe/0cd4d4)	high
+ram	0d1ca	v_idle_tgt_psp_stat	u16 cached stationary PSP idle target RPM (0cd1fe/0cd4d4)	high
+ram	0d1cc	v_idle_tgt_psp_mov	u16 cached moving PSP idle target RPM (0cd1fe/0cd4d4)	high
+ram	0d1f6	v_pedal_10b	u16 final arbitrated accelerator pedal position 0..1023 (0d0008)	high
+ram	0d1f8	v_pedal_pre_brk	u16 pedal position before brake-override ramp (0d0008)	high
+ram	0d1fa	v_app1_deadz_10b	u16 deadzone-filtered APP1 position 0..1023 (0d0008)	high
+ram	0d1fc	v_app2_deadz_10b	u16 deadzone-filtered APP2 position 0..1023 (0d0008)	high
+ram	0d1fe	v_app1_raw_10b	u16 rescaled APP1 PWM position 0..1023 (0d0008)	high
+ram	0d200	v_app2_raw_10b	u16 rescaled APP2 ADC position 0..1023 (0d0008)	high
+ram	0d202	v_pedal_arb_10b	u16 arbitrated APP1/APP2 position before degraded ramp/clamp (0d0008)	high
+ram	0d204	v_app1_pwm_freq	u16 measured APP1 PWM frequency Hz (0d0008 -> 0d0a44 DTC 0x2D)	high
+ram	0d206	v_app1_pwm_duty	u16 measured APP1 PWM 16-bit duty cycle (0d0008 -> L2 095c1e & 0d0b1c DTC 0x2C)	high
+ram	0d4d6	v_wdm_qa_result	u16 packed Level-3 WDM Q/A self-test answer (0ccb7c -> sys_wdm_task 0e6ffc / 0e7858)	high
+ram	0e284	v_misf_cyl_idx	u8 misfire cylinder index 0..3 (0cbd00)	high
+ram	0e285	v_misf_blank_tmr	u8 transient misfire blanking countdown (0cc482)	high
+ram	0e286	v_misf_ign_hist	u8[3] 3-segment spark-angle history for misfire step check (0cbebc/0cc046)	high
+ram	0e28b	v_misf_ign_step_thr	u8 idle/decel spark-step misfire blanking threshold (0cc53e/0cc046)	high
+ram	0e28e	v_wdm_qa_pedal	u8 Level-3 WDM Q/A test input pedal (0cc60e/0cc75e)	high
+ram	0e29b	v_wdm_qa_dem_raw	u8 Level-3 WDM Q/A self-test raw pedal demand (0cc75e/0ccb7c)	high
+ram	0e29c	v_wdm_qa_tq_act	u8 Level-3 WDM Q/A self-test actual torque (0cc92a/0cca52/0ccb7c)	high
+ram	0e2c0	v_rpm_u8	u8 primary engine speed (32 rpm/bit; 0cd060)	high
+ram	0e2c1	v_rpm_accel_s8	s8 crank angular acceleration dN/dt (0cd060) [s8]	high
+ram	0e2cb	v_idle_rpm_base_u8	u8 base idle target speed (32 rpm/bit; 0cd1fe/0cd4d4/0cd5d0)	high
+ram	0e2d5	v_psp_active_u8	u8 power-steering pressure active byte 0x00/0xFF (0cff70)	high
+ram	0e2d6	v_psp_pressure	u8 decoded power-steering pressure (0cff70)	high
+ram	0e2d7	v_pedal_u8	u8 final accelerator pedal position 0..255 = v_pedal_10b>>2 (0d0008)	high
+ram	0e484	v_wdm_qa_perm_tq	u16 Level-3 WDM Q/A self-test filtered permitted torque (hi byte 0xE485; 0cc75e/0cca52/0ccb7c)	high
+ram	0e48c	v_psp_adc_10b	u16 masked 10-bit PSP ADC (0cff62/0cff70)	high
+ram	0e48e	v_psp_hold_tmr	u16 PSP idle-boost hold countdown timer (0cff70 -> 0cd2e0)	high
+ram	0e798	v_misf_flywheel_unadapt	u8 checksummed NVM flag: 1=flywheel adaptation required (0cbcf2/0cc046)	high
+ram	0e799	v_nvm_warm_restore_cnt	u8 checksummed warm-RAM boot restore counter (0cd908/0cd912)	high
+ram	0e79a	v_nvm_cold_restore_cnt	u8 checksummed cold-NVM boot restore counter (0cd908/0cd912)	high
+ram	0e7be	v_app1_flt_mirror	u8[2] triple-redundant mirror (1,2)/(2,3) for APP1 fault 0xFDFE.7 (0d0448/0d04d4/0d0912)	high
+ram	0e7c0	v_app2_flt_mirror	u8[2] triple-redundant mirror (1,2)/(2,3) for APP2 fault 0xFDFE.8 (0d0448/0d04d4/0d0912)	high
+ram	0e7c2	v_app_corr_flt_mirror	u8[2] triple-redundant mirror (1,2)/(2,3) for APP corr fault 0xFDFE.9 (0d0448/0d04d4/0d0912)	high
+ram	0e7e0	v_rpm_limp_cap	u16 complement-checked engine rev-limit cap (1 rpm/bit, pair 0xE7E2; 0cd7d4/0cd7e6/0cd8fa -> 0cd2e0)	high
+ram	0e7e2	v_rpm_limp_cap_cpl	u16 bitwise complement mirror of v_rpm_limp_cap 0xE7E0 (0cd7d4/0cd7e6/0cd8fa)	high
+ram	0f6d2	v_thr_track_deb_tmr	u16 5 ms countdown timer for ETC tracking-error DTC 0x28 (0ccbaa/0ccbb6)	high
+ram	0f6d8	v_pwrdn_settle_tmr	u16 100 ms power-down settle countdown after busy locks clear (0d12b4/0d1318)	high
+ram	0f7fa	v_tmr_10ms_10_misf	u16 10 ms soft timer 10 (reloads 5 -> 50 ms task 0x1A 0cc482; 0cbca8/0cc44a)	high
+ram	0f808	v_tmr_100ms_1_pwrdn	u16 100 ms soft timer 1 (triggers power-down task 0x18 0d1318; 0d1286/0d12b4/0d1318)	high
+ram	0fd5e	v_obd_lam_psp_flags	u16 bit-addr flags: .0 postcat inh, .2/.3 O2 htr inh, .4..8 dn O2 resp, .9..12 up O2 resp, .14 oil model, .15 PSP active	high
+ram	0fd60	v_pedal_flags_a	u16 bit-addr flags: .0 PSP div2, .1 deg, .2 dual-flt, .3/.5 brk-ovr ramp, .6/.7 kickdn, .8/.9 flt hold, .10..15 APP DTCs 0x2A..0x2F	high
+ram	0fd62	v_pedal_flags_b	u16 bit-addr flags: .0..5 APP DTC active, .6 deg, .7 brake-throttle override active, .8..10 brk-ovr SM, .11..15 APP pending faults	high
+ram	0fdb8	v_wdm_qa_flags_a	u16 bit-addr Level-3 WDM Q/A self-test input flag word A (0cc60e/0cc75e/0cc92a/0cca52/0ccab0/0ccaf0)	high
+ram	0fdba	v_wdm_qa_flags_b	u16 bit-addr Level-3 WDM Q/A self-test input/output status word B (0cc60e/0cca52/0ccab0/0ccaf0/0ccb7c)	high

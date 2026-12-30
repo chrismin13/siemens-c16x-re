@@ -1,12 +1,15 @@
-// FUN_0c4d18 @ 0c4d18  (20 bytes)
+// lam_target_boot_init @ 0c4d18  (20 bytes)
 
-void FUN_0c4d18(void)
+/* Boot init (0dd90c): sets target lambda 0xD022 = 0xD024 = 0x400 (lambda 1.000) & stoich bit
+   0xD02A.0 = 1 */
+
+void lam_target_boot_init(void)
 
 {
   ushort uVar1;
   
   DAT_00d024 = 0x400;
-  DAT_00d022 = 0x400;
+  v_lam_target = 0x400;
   uVar1 = DAT_00d02a;
   DAT_00d02a = uVar1 | 1;
   return;

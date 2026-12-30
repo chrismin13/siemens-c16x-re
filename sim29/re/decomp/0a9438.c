@@ -1,12 +1,14 @@
-// FUN_0a9438 @ 0a9438  (4 bytes)
+// evap_dfco_timer_cb @ 0a9438  (4 bytes)
 
-void FUN_0a9438(void)
+/* Timer callback (0xF81A): clears EVAP post-DFCO inhibit bit 0xFD28.6 */
+
+void evap_dfco_timer_cb(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd28;
-  DAT_00fd28 = uVar1 & 0xffbf;
+  uVar1 = v_fan_evap_flags_fd28;
+  v_fan_evap_flags_fd28 = uVar1 & 0xffbf;
   return;
 }
 

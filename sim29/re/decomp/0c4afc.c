@@ -1,9 +1,11 @@
-// FUN_0c4afc @ 0c4afc  (6 bytes)
+// lam_nvm_clear_group @ 0c4afc  (6 bytes)
 
-void FUN_0c4afc(void)
+/* Cold/NVM reset hook (0dde54): calls lam_postcat_nvm_clear (0c50ea) */
+
+void lam_nvm_clear_group(void)
 
 {
-  FUN_0c50ea();
+  lam_postcat_nvm_clear();
   return;
 }
 

@@ -1,6 +1,8 @@
-// FUN_0bbe38 @ 0bbe38  (50 bytes)
+// cam_active_fault_stub @ 0bbe38  (50 bytes)
 
-void FUN_0bbe38(ushort param_1)
+/* Active-test diagnostic fault helper stub called by cam_ctrl_track_diag (0bb85e) */
+
+void cam_active_fault_stub(ushort param_1)
 
 {
   undefined2 uVar1;
@@ -8,7 +10,7 @@ void FUN_0bbe38(ushort param_1)
   ushort uVar3;
   
   if ((param_1 & 0x10) == 0) {
-    uVar1 = DAT_00cdac;
+    uVar1 = v_cam_struct_ptr;
   }
   uVar1 = PSW;
   uVar2 = PSW;

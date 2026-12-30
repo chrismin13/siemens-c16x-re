@@ -1,6 +1,8 @@
-// FUN_098c20 @ 098c20  (8 bytes)
+// lib_mul_u16_shr16 @ 098c20  (8 bytes)
 
-undefined2 FUN_098c20(ushort param_1,ushort param_2)
+/* u16 a * u16 b >> 16 (u16 b = 0..1 factor) */
+
+undefined2 lib_mul_u16_shr16(ushort param_1,ushort param_2)
 
 {
   return (short)((uint)param_1 * (uint)param_2 >> 0x10);

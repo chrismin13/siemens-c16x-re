@@ -1,22 +1,25 @@
-// FUN_09eeae @ 09eeae  (62 bytes)
+// amb_temp_u16_to_u8 @ 09eeae  (62 bytes)
 
-void FUN_09eeae(void)
+/* Helper (called by 09e91a/09e92a): converts u16 ambient temp 0xC294 (257 LSB/C -50 C) to u8
+   v_amb_temp 0xE02F (0.75 C -48 C; clamps 0..254) */
+
+void amb_temp_u16_to_u8(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00c294;
+  uVar1 = v_nvm_amb_temp_u16;
   if (uVar1 < 0x203) {
-    DAT_00e02f = 0;
+    v_amb_temp = 0;
     return;
   }
-  uVar1 = DAT_00c294;
-  if (uVar1 < (ushort)&UNK_00c140) {
-    uVar1 = DAT_00c294;
-    DAT_00e02f = (char)(uVar1 / 0xc1) + -2;
+  uVar1 = v_nvm_amb_temp_u16;
+  if (uVar1 < 0xc140) {
+    uVar1 = v_nvm_amb_temp_u16;
+    v_amb_temp = (char)(uVar1 / 0xc1) + -2;
     return;
   }
-  DAT_00e02f = 0xfe;
+  v_amb_temp = 0xfe;
   return;
 }
 

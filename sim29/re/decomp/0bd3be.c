@@ -1,31 +1,34 @@
-// FUN_0bd3be @ 0bd3be  (70 bytes)
+// cam_tgt_ofs_init @ 0bd3be  (70 bytes)
 
-void FUN_0bd3be(void)
+/* Power-on init of target offsets (0xCC86/0xCD9C=0), map-enable flags (0xCC8D/0xCDA3=1), slew rates
+   (0xFF), clears 0xFD44.11/.12 (S75 twin 0c0e12) */
+
+void cam_tgt_ofs_init(void)
 
 {
   char cVar1;
   ushort uVar2;
   
   DAT_00cdb0 = 0;
-  uVar2 = DAT_00fd44;
-  DAT_00fd44 = uVar2 & 0xf7ff;
-  cVar1 = DAT_00cb7e;
+  uVar2 = v_cam_flags_c;
+  v_cam_flags_c = uVar2 & 0xf7ff;
+  cVar1 = v_cam_in_struct;
   if (cVar1 == '\0') {
     DAT_00cc8d = 1;
-    DAT_00cc86 = 0;
+    v_cam_in_tgt_ofs = 0;
     DAT_00cc8c = 0xff;
     DAT_00cc8e = 0xff;
     DAT_00cc8f = 0xff;
   }
-  cVar1 = DAT_00cc94;
+  cVar1 = v_cam_ex_struct;
   if (cVar1 == '\0') {
     DAT_00cda3 = 1;
-    DAT_00cd9c = 0;
+    v_cam_ex_tgt_ofs = 0;
     DAT_00cda2 = 0xff;
     DAT_00cda4 = 0xff;
     DAT_00cda5 = 0xff;
-    uVar2 = DAT_00fd44;
-    DAT_00fd44 = uVar2 & 0xefff;
+    uVar2 = v_cam_flags_c;
+    v_cam_flags_c = uVar2 & 0xefff;
   }
   return;
 }

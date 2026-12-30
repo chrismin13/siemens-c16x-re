@@ -1,6 +1,10 @@
-// FUN_0e68ea @ 0e68ea  (148 bytes)
+// io_dig_inputs_sample @ 0e68ea  (148 bytes)
 
-void FUN_0e68ea(void)
+/* 10 ms digital switch input debouncer (called from sys_main & task 0x0D): double-reads
+   P2.10->0xFDC6.10, P3.1->0xFDC8.1, ~P8.4->0xFDCA.4 separated by 15 T1 ticks (40 us) (S75 096252)
+    */
+
+void io_dig_inputs_sample(void)
 
 {
   ushort uVar1;
@@ -14,12 +18,12 @@ void FUN_0e68ea(void)
   ushort uVar9;
   
   uVar2 = P2;
-  uVar1 = DAT_00fdc6;
+  uVar1 = Ram00fdc6;
   uVar1 = (uVar2 ^ uVar1) & 0x400;
   uVar3 = P3;
-  uVar2 = DAT_00fdc8;
+  uVar2 = Ram00fdc8;
   uVar2 = (uVar3 ^ uVar2) & 2;
-  bVar6 = DAT_00fdca._0_1_;
+  bVar6 = DAT_00fdca;
   uVar3 = P8;
   uVar3 = (bVar6 ^ uVar3 ^ 0x10) & 0x10;
   sVar7 = T1;
@@ -28,21 +32,21 @@ void FUN_0e68ea(void)
   } while ((ushort)(sVar8 - sVar7) < 0xf);
   if (uVar1 != 0) {
     uVar9 = P2;
-    uVar4 = DAT_00fdc6;
-    uVar5 = DAT_00fdc6;
-    DAT_00fdc6 = (uVar9 ^ uVar4) & uVar1 ^ uVar5;
+    uVar4 = Ram00fdc6;
+    uVar5 = Ram00fdc6;
+    Ram00fdc6 = (uVar9 ^ uVar4) & uVar1 ^ uVar5;
   }
   if (uVar2 != 0) {
     uVar5 = P3;
-    uVar1 = DAT_00fdc8;
-    uVar4 = DAT_00fdc8;
-    DAT_00fdc8 = (uVar5 ^ uVar1) & uVar2 ^ uVar4;
+    uVar1 = Ram00fdc8;
+    uVar4 = Ram00fdc8;
+    Ram00fdc8 = (uVar5 ^ uVar1) & uVar2 ^ uVar4;
   }
   if ((char)uVar3 != '\0') {
-    bVar6 = DAT_00fdca._0_1_;
+    bVar6 = DAT_00fdca;
     uVar2 = P8;
-    uVar1 = DAT_00fdca;
-    DAT_00fdca = (bVar6 ^ uVar2 ^ 0x10) & uVar3 ^ uVar1;
+    uVar1 = Ram00fdca;
+    Ram00fdca = (bVar6 ^ uVar2 ^ 0x10) & uVar3 ^ uVar1;
   }
   return;
 }

@@ -1,14 +1,17 @@
-// FUN_0a2eba @ 0a2eba  (32 bytes)
+// kwp_did_1631_o2_htr @ 0a2eba  (32 bytes)
 
-undefined2 FUN_0a2eba(void)
+/* KWP $22 DID 0x1631 getter (table 0x91444[103]): packs upstream O2 heater active (v_lam_htr1_state
+   0xD03A!=0 -> bit0) & downstream O2 heater active (v_lam_htr2_state 0xCF52!=0 -> bit1) */
+
+undefined2 kwp_did_1631_o2_htr(void)
 
 {
   short sVar1;
   byte bVar2;
   
-  sVar1 = DAT_00d03a;
+  sVar1 = v_lam_htr1_state;
   bVar2 = sVar1 != 0;
-  sVar1 = DAT_00cf52;
+  sVar1 = v_lam_htr2_state;
   if (sVar1 != 0) {
     bVar2 = bVar2 | 2;
   }

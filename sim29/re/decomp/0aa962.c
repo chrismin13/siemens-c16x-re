@@ -1,6 +1,9 @@
-// FUN_0aa962 @ 0aa962  (176 bytes)
+// evap_pwm_boot_init @ 0aa962  (176 bytes)
 
-int FUN_0aa962(void)
+/* Boot init (0dd90c): initializes EVAP purge valve CC29 soft-PWM freq 0xCA2C=0xF18BB (16 Hz) ->
+   v_evap_pwm_per 0xF7A8 & 0xF7AA, sets 0xFD2A.12 */
+
+int evap_pwm_boot_init(void)
 
 {
   ushort uVar1;
@@ -11,15 +14,15 @@ int FUN_0aa962(void)
   short sVar6;
   undefined2 uVar7;
   
-  uVar1 = (ushort)DAT_0018bb;
-  DAT_00ca2c = uVar1;
+  uVar1 = (ushort)c_evap_pwm_freq_hi;
+  v_evap_pwm_freq = uVar1;
   DAT_00f7a0 = uVar1;
   DAT_00f7a2 = 0;
   uVar5 = DAT_00f7a4;
   sVar6 = DAT_00f7a6;
   if (-sVar6 == (ushort)(uVar1 < uVar5) && uVar1 == uVar5) {
-    uVar1 = DAT_00f7a8;
-    bVar3 = DAT_00e0ec;
+    uVar1 = v_evap_pwm_per;
+    bVar3 = v_evap_pwm_duty;
     iVar2 = (uint)uVar1 * (uint)bVar3;
     DAT_00f7aa = (short)((uint)iVar2 >> 0x10);
   }
@@ -41,8 +44,8 @@ int FUN_0aa962(void)
     DAT_00fd94 = uVar1 | 0x2000;
     uVar1 = DAT_00f7a0;
     uVar1 = (short)(0x5b8d8 / (uint)uVar1) - 1;
-    DAT_00f7a8 = uVar1;
-    bVar3 = DAT_00e0ec;
+    v_evap_pwm_per = uVar1;
+    bVar3 = v_evap_pwm_duty;
     DAT_00f7aa = (short)((uint)uVar1 * (uint)bVar3 >> 0x10);
     uVar1 = DAT_00fd94;
     DAT_00fd94 = uVar1 & 0xdfff;
@@ -52,8 +55,8 @@ int FUN_0aa962(void)
     DAT_00f7a4 = uVar4;
     DAT_00f7a6 = uVar7;
   }
-  uVar1 = DAT_00fd2a;
-  DAT_00fd2a = uVar1 | 0x1000;
+  uVar1 = v_evap_flags_fd2a;
+  v_evap_flags_fd2a = uVar1 | 0x1000;
   return iVar2;
 }
 

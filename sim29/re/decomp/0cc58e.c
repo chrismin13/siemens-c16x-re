@@ -1,6 +1,9 @@
-// FUN_0cc58e @ 0cc58e  (44 bytes)
+// misf_prep_state_reset @ 0cc58e  (44 bytes)
 
-void FUN_0cc58e(void)
+/* Helper (0cbca8/0cbcdc): initializes 0xE286..88=0x3F, clears 0xE289/8A, 0xFD56.11, 0xD182=0,
+   0xD17A=0xFFFF */
+
+void misf_prep_state_reset(void)
 
 {
   ushort uVar1;
@@ -8,15 +11,15 @@ void FUN_0cc58e(void)
   
   bVar2 = 0;
   do {
-    *(undefined1 *)(uint3)((short)&DAT_00e286 + (ushort)bVar2) = 0x3f;
+    (&v_misf_ign_hist)[bVar2] = 0x3f;
     bVar2 = bVar2 + 1;
   } while (bVar2 < 3);
   DAT_00e289 = 0;
   DAT_00e28a = 0;
-  uVar1 = DAT_00fd56;
-  DAT_00fd56 = uVar1 & 0xf7ff;
-  DAT_00d182 = 0;
-  DAT_00d17a = 0xffff;
+  uVar1 = v_misf_flags_b;
+  v_misf_flags_b = uVar1 & 0xf7ff;
+  v_misf_thresh_blend = 0;
+  v_mon_crk_period = 0xffff;
   return;
 }
 

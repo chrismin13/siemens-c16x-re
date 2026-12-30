@@ -1,8 +1,10 @@
-// FUN_0dbf20 @ 0dbf20  (166 bytes)
+// drv_vss_init @ 0dbf20  (166 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* boot init (0dd90c): computes VSS pulse scale 0xE4FA from tyre rev/VSS factor 0xE4F2; selects VSS
+   source 0xE3A0 (2=CC17 pulse 0xFD8A.14 [Morgan/Caterham], 5=CAN ABS 0xFD8A.15 [Focus], 7=0xFD8C.0)
+    */
 
-void FUN_0dbf20(void)
+void drv_vss_init(void)
 
 {
   char cVar1;
@@ -10,50 +12,50 @@ void FUN_0dbf20(void)
   undefined2 uVar3;
   undefined4 uVar4;
   
-  uVar3 = DAT_00e4f2;
-  uVar3 = FUN_098c20(0x851e,uVar3);
+  uVar3 = v_vid_vss_rev_fac;
+  uVar3 = lib_mul_u16_shr16(0x851e,uVar3);
   DAT_00d478 = uVar3;
-  cVar1 = DAT_00e38e;
+  cVar1 = v_vid_vss_src;
   if (cVar1 == '\x01') {
-    DAT_00e3a0 = 5;
+    v_vss_mode = 5;
   }
   else {
-    cVar1 = DAT_00e38e;
+    cVar1 = v_vid_vss_src;
     if (cVar1 == '\x04') {
-      DAT_00e3a0 = 7;
+      v_vss_mode = 7;
     }
     else {
-      DAT_00e3a0 = 2;
+      v_vss_mode = 2;
     }
   }
-  cVar1 = DAT_00e3a0;
+  cVar1 = v_vss_mode;
   if (cVar1 == '\x02') {
-    uVar2 = DAT_00fd8a;
-    DAT_00fd8a = uVar2 | 0x4000;
+    uVar2 = v_o2_vss_flags;
+    v_o2_vss_flags = uVar2 | 0x4000;
   }
   else if (cVar1 == '\x05') {
-    uVar2 = DAT_00fd8a;
-    DAT_00fd8a = uVar2 | 0x8000;
+    uVar2 = v_o2_vss_flags;
+    v_o2_vss_flags = uVar2 | 0x8000;
   }
   else if (cVar1 == '\a') {
-    uVar2 = DAT_00fd8c;
-    DAT_00fd8c = uVar2 | 1;
+    uVar2 = v_vss_tc_flags;
+    v_vss_tc_flags = uVar2 | 1;
   }
-  uVar4 = FUN_098e44((short)&UNK_00c531,0x861,4);
+  uVar4 = lib_mul_u32_u16_sat(0xc531,0x861,4);
   uVar3 = DAT_00d478;
-  uVar3 = FUN_09888e((short)uVar4,(short)((uint)uVar4 >> 0x10),uVar3);
-  DAT_00e4fa = uVar3;
-  DAT_00f427 = DAT_001d3f;
+  uVar3 = lib_div_u32_u16_rnd_sat((short)uVar4,(short)((uint)uVar4 >> 0x10),uVar3);
+  v_vss_pulse_scale = uVar3;
+  DAT_00f427 = DAT_0f1d3f;
   DAT_00f73c = 0xffff;
   DAT_00f73e = 0xffff;
-  DAT_00d47a = _DAT_001f16;
-  uVar2 = DAT_00fd8a;
+  DAT_00d47a = DAT_0f1f16;
+  uVar2 = v_o2_vss_flags;
   if ((uVar2 & 0x4000) != 0) {
-    DAT_00e4fc = _DAT_0021fe;
+    DAT_00e4fc = DAT_0f21fe;
   }
-  uVar2 = DAT_00fd8a;
-  if (((uVar2 & 0x8000) != 0) || (uVar2 = DAT_00fd8c, (uVar2 & 1) != 0)) {
-    DAT_00e4fe = _DAT_0021fe;
+  uVar2 = v_o2_vss_flags;
+  if (((uVar2 & 0x8000) != 0) || (uVar2 = v_vss_tc_flags, (uVar2 & 1) != 0)) {
+    DAT_00e4fe = DAT_0f21fe;
   }
   return;
 }

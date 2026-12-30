@@ -1,17 +1,20 @@
-// FUN_0afe3a @ 0afe3a  (94 bytes)
+// obd_slot_clr_sym_masks @ 0afe3a  (94 bytes)
 
-void FUN_0afe3a(ushort param_1)
+/* Clears stored slot DTC word (+0), symptom masks (or misfire masks 0xC64A..54) before slot
+   deletion (called by 0b03dc/0b05a4) */
+
+void obd_slot_clr_sym_masks(ushort param_1)
 
 {
   short sVar1;
   ushort uVar2;
-  short sVar3;
+  ushort uVar3;
   
-  sVar3 = (param_1 & 0xff) * 10;
-  sVar1 = *(short *)(uint3)(ushort)((short)&DAT_00c3ec + sVar3);
+  uVar3 = (param_1 & 0xff) * 10;
+  sVar1 = *(short *)((int3)&DAT_00c3ec + (uint3)uVar3);
   if (sVar1 == 0x79) {
-    DAT_00c64a = 0;
-    DAT_00c650 = 0;
+    v_obd_misf_cyl_conf = 0;
+    v_obd_misf_cyl_pend = 0;
   }
   else if (sVar1 == 0x7a) {
     DAT_00c64c = 0;
@@ -22,11 +25,13 @@ void FUN_0afe3a(ushort param_1)
     DAT_00c654 = 0;
   }
   else {
-    uVar2 = (short)&DAT_00c3ee + sVar3;
-    *(ushort *)(uint3)uVar2 = *(ushort *)(uint3)uVar2 & 0xfff;
-    *(ushort *)(uint3)uVar2 = *(ushort *)(uint3)uVar2 & 0xffe1;
+    uVar2 = uVar3 + 0xc3ee;
+    *(ushort *)((uint3)(uVar2 & 0x3fff) + 0xf0000) =
+         *(ushort *)((uint3)(uVar2 & 0x3fff) + 0xf0000) & 0xfff;
+    *(ushort *)((uint3)(uVar2 & 0x3fff) + 0xf0000) =
+         *(ushort *)((uint3)(uVar2 & 0x3fff) + 0xf0000) & 0xffe1;
   }
-  *(undefined2 *)(uint3)(ushort)((short)&DAT_00c3ea + sVar3) = 0;
+  *(undefined2 *)(&v_obd_dtc_slots + uVar3) = 0;
   return;
 }
 

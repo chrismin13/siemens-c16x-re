@@ -1,6 +1,9 @@
-// FUN_0b3730 @ 0b3730  (210 bytes)
+// ign_coil_temp_1s @ 0b3730  (210 bytes)
 
-void FUN_0b3730(void)
+/* 1 s Q2 task 0x3D: coil temperature model (90% ECT + 10% IAT + oil - VSS) -> 0xE169 (0..200,
+   degC+40) and dwell factor 0xE168 = map(0x92D70, Ubatt, 0xE169) */
+
+void ign_coil_temp_1s(void)
 
 {
   undefined1 uVar1;
@@ -11,19 +14,19 @@ void FUN_0b3730(void)
   undefined2 uVar6;
   short sVar7;
   
-  uVar4 = DAT_00e30e;
-  bVar2 = FUN_098cda(uVar4,0x180,9);
-  uVar4 = DAT_00e311;
-  bVar3 = FUN_098cda(uVar4,0x180,9);
-  uVar5 = FUN_098ab8((short)&P7 + (ushort)bVar3,DAT_0022e3);
-  uVar6 = FUN_098ab8((short)&P7 + (ushort)bVar2,DAT_0022e2);
-  uVar5 = FUN_0984b2(uVar6,uVar5);
+  uVar4 = v_ect;
+  bVar2 = lib_mul_u16_shrn_sat(uVar4,0x180,9);
+  uVar4 = v_iat;
+  bVar3 = lib_mul_u16_shrn_sat(uVar4,0x180,9);
+  uVar5 = lib_mul_s16_u8_shr7_sat(bVar3 - 0x30,DAT_0f22e3);
+  uVar6 = lib_mul_s16_u8_shr7_sat(bVar2 - 0x30,c_ign_coil_temp_w_ect);
+  uVar5 = lib_add_sat_s16(uVar6,uVar5);
   bVar2 = DAT_00e2d4;
-  uVar6 = FUN_098ab8((short)&UNK_00ffd8 + (ushort)bVar2,DAT_0022e4);
-  uVar5 = FUN_0984b2(uVar5,uVar6);
-  uVar4 = DAT_00e39e;
-  uVar6 = FUN_098e08(uVar4,DAT_0022e5);
-  sVar7 = FUN_09910c(uVar5,uVar6);
+  uVar6 = lib_mul_s16_u8_shr7_sat(bVar2 - 0x28,DAT_0f22e4);
+  uVar5 = lib_add_sat_s16(uVar5,uVar6);
+  uVar4 = v_vss_kmh;
+  uVar6 = lib_mul_u16_u8_shr7_sat(uVar4,DAT_0f22e5);
+  sVar7 = lib_sub_s16_u16_sat_s16(uVar5,uVar6);
   sVar7 = sVar7 + 0x28;
   if (sVar7 < 0x100) {
     if (sVar7 < 0) {
@@ -37,15 +40,15 @@ void FUN_0b3730(void)
     bVar2 = 0xff;
   }
   if (bVar2 < 0xc9) {
-    DAT_00e169 = bVar2;
+    v_ign_coil_temp = bVar2;
   }
   else {
-    DAT_00e169 = 200;
+    v_ign_coil_temp = 200;
   }
   uVar1 = DAT_00e3bf;
-  uVar4 = DAT_00e169;
-  uVar4 = FUN_0978a6(0x6d70,uVar1,uVar4);
-  DAT_00e168 = uVar4;
+  uVar4 = v_ign_coil_temp;
+  uVar4 = lib_map2d_u8_x8y8(0x6d70,uVar1,uVar4);
+  v_ign_dwell_temp_fac = uVar4;
   return;
 }
 

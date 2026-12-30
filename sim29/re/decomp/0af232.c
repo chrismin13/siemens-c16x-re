@@ -1,9 +1,12 @@
-// FUN_0af232 @ 0af232  (266 bytes)
+// obd_ff_copy_sections @ 0af232  (266 bytes)
 
 /* WARNING: Removing unreachable block (ram,0x0af330) */
+/* Copies requested freeze-frame sections (18 B OBD Mode $02, 9 B snapshot, 4 B fault env) from 32 B
+   buffer 0xC656[ff_idx] into diagnostic output buffer (called by 0af610) */
 
 undefined2
-FUN_0af232(ushort param_1,ushort param_2,ushort param_3,ushort param_4,ushort unaff_00000000)
+obd_ff_copy_sections
+          (ushort param_1,ushort param_2,ushort param_3,ushort param_4,ushort unaff_00000000)
 
 {
   ushort uVar1;
@@ -11,44 +14,47 @@ FUN_0af232(ushort param_1,ushort param_2,ushort param_3,ushort param_4,ushort un
   ushort uVar3;
   
   if (((param_1 & 1) != 0) || ((param_1 & 2) != 0)) {
-    if ((short)((param_3 & 0xff) - (ushort)*(byte *)(uint3)param_4) < 0x12) {
+    if ((short)((param_3 & 0xff) - (ushort)*(byte *)((uint3)(param_4 & 0x3fff) + 0xf0000)) < 0x12) {
       return 2;
     }
-    *(char *)(uint3)param_4 = *(char *)(uint3)param_4 + '\x12';
+    *(char *)((uint3)(param_4 & 0x3fff) + 0xf0000) =
+         *(char *)((uint3)(param_4 & 0x3fff) + 0xf0000) + '\x12';
     uVar3 = 0;
     do {
-      uVar2 = *(undefined1 *)(uint3)((short)&UNK_00c664 + (param_2 & 0xff) * 0x20 + uVar3);
-      uVar1 = *(ushort *)(uint3)unaff_00000000;
-      *(ushort *)(uint3)unaff_00000000 = uVar1 + 1;
-      *(undefined1 *)(uint3)uVar1 = uVar2;
+      uVar2 = (&UNK_00c664)[(param_2 & 0xff) * 0x20 + uVar3];
+      uVar1 = *(ushort *)((uint3)(unaff_00000000 & 0x3fff) + 0xf0000);
+      *(ushort *)((uint3)(unaff_00000000 & 0x3fff) + 0xf0000) = uVar1 + 1;
+      *(undefined1 *)((uint3)(uVar1 & 0x3fff) + 0xf0000) = uVar2;
       uVar3 = uVar3 + 1;
     } while (uVar3 < 0x12);
   }
   if (((param_1 & 1) != 0) || ((param_1 & 4) != 0)) {
-    if ((short)((param_3 & 0xff) - (ushort)*(byte *)(uint3)param_4) < 9) {
+    if ((short)((param_3 & 0xff) - (ushort)*(byte *)((uint3)(param_4 & 0x3fff) + 0xf0000)) < 9) {
       return 2;
     }
-    *(char *)(uint3)param_4 = *(char *)(uint3)param_4 + '\t';
+    *(char *)((uint3)(param_4 & 0x3fff) + 0xf0000) =
+         *(char *)((uint3)(param_4 & 0x3fff) + 0xf0000) + '\t';
     uVar3 = 0;
     do {
-      uVar2 = *(undefined1 *)(uint3)((short)&UNK_00c65b + (param_2 & 0xff) * 0x20 + uVar3);
-      uVar1 = *(ushort *)(uint3)unaff_00000000;
-      *(ushort *)(uint3)unaff_00000000 = uVar1 + 1;
-      *(undefined1 *)(uint3)uVar1 = uVar2;
+      uVar2 = (&UNK_00c65b)[(param_2 & 0xff) * 0x20 + uVar3];
+      uVar1 = *(ushort *)((uint3)(unaff_00000000 & 0x3fff) + 0xf0000);
+      *(ushort *)((uint3)(unaff_00000000 & 0x3fff) + 0xf0000) = uVar1 + 1;
+      *(undefined1 *)((uint3)(uVar1 & 0x3fff) + 0xf0000) = uVar2;
       uVar3 = uVar3 + 1;
     } while (uVar3 < 9);
   }
   if (((param_1 & 1) != 0) || ((param_1 & 8) != 0)) {
-    if ((short)((param_3 & 0xff) - (ushort)*(byte *)(uint3)param_4) < 4) {
+    if ((short)((param_3 & 0xff) - (ushort)*(byte *)((uint3)(param_4 & 0x3fff) + 0xf0000)) < 4) {
       return 2;
     }
-    *(char *)(uint3)param_4 = *(char *)(uint3)param_4 + '\x04';
+    *(char *)((uint3)(param_4 & 0x3fff) + 0xf0000) =
+         *(char *)((uint3)(param_4 & 0x3fff) + 0xf0000) + '\x04';
     uVar3 = 0;
     do {
-      uVar2 = *(undefined1 *)(uint3)((short)&DAT_00c657 + uVar3 + (param_2 & 0xff) * 0x20);
-      uVar1 = *(ushort *)(uint3)unaff_00000000;
-      *(ushort *)(uint3)unaff_00000000 = uVar1 + 1;
-      *(undefined1 *)(uint3)uVar1 = uVar2;
+      uVar2 = (&DAT_00c657)[uVar3 + (param_2 & 0xff) * 0x20];
+      uVar1 = *(ushort *)((uint3)(unaff_00000000 & 0x3fff) + 0xf0000);
+      *(ushort *)((uint3)(unaff_00000000 & 0x3fff) + 0xf0000) = uVar1 + 1;
+      *(undefined1 *)((uint3)(uVar1 & 0x3fff) + 0xf0000) = uVar2;
       uVar3 = uVar3 + 1;
     } while (uVar3 < 4);
   }

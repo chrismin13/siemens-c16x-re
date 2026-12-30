@@ -1,22 +1,25 @@
-// FUN_09b054 @ 09b054  (58 bytes)
+// sys_adapt_reset_all @ 09b054  (58 bytes)
 
-void FUN_09b054(void)
+/* Master adaptation & diagnostic accumulator reset dispatcher: calls 14 subsystem reset routines
+   including VVT, knock, coil diag, A/C equip, ETC, torque (S75 tq_init_all 0.9812) */
+
+void sys_adapt_reset_all(void)
 
 {
-  FUN_0c8844();
-  FUN_0bfb38();
-  FUN_0c12c4();
-  FUN_0d5e50();
-  FUN_0c9d54();
-  FUN_0cc588();
-  FUN_0b71b0();
-  FUN_0c4cb6();
-  FUN_0e6514();
-  FUN_0b97b6();
-  FUN_0b9498();
-  FUN_09d748();
-  FUN_09d690();
-  FUN_0a4e4c();
+  air_adapt_diag_clear();
+  knk_ic_gain_adapt_clear();
+  knk_adapt_nvm_clear();
+  thr_adapt_diag_reset();
+  misf_adapt_diag_clear();
+  misf_flywheel_cnt_diag_clr();
+  idle_adapt_clr_b();
+  lam_nvm_diag_clear();
+  ign_coil_diag_accum_reset();
+  cam_park_nvm_reset();
+  cam_hold_adapt_zero_all();
+  ac_equip_adapt_reset();
+  ac_relay_probe_reset();
+  ac_press_autodetect_reset();
   return;
 }
 

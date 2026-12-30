@@ -1,6 +1,8 @@
-// FUN_0c4ce0 @ 0c4ce0  (18 bytes)
+// lam_base_fac_boot_init @ 0c4ce0  (18 bytes)
 
-void FUN_0c4ce0(void)
+/* Boot init (0dd90c): sets unity factors 0xD01C = 0xD01E = 0x8000 */
+
+void lam_base_fac_boot_init(void)
 
 {
   DAT_00d01c = 0x8000;

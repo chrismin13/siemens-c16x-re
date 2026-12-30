@@ -1,20 +1,23 @@
-// FUN_0ac4b2 @ 0ac4b2  (118 bytes)
+// sys_selftest_1s_cb @ 0ac4b2  (118 bytes)
 
-void FUN_0ac4b2(void)
+/* 1 s timer 1 callback (0xF82E): waits for ROM/RAM/cal checksum completion 0xC088 (bits 13,8,3),
+   copies 0xC08E/8A/8C -> 0xC2BE..C2, queues Q2 task 0x35 (0ac528) */
+
+void sys_selftest_1s_cb(void)
 
 {
   ushort uVar1;
   undefined2 uVar2;
   
-  uVar1 = DAT_00c088;
-  if ((((uVar1 & 0x2000) != 0) && (uVar1 = DAT_00c088, (uVar1 & 0x100) != 0)) &&
-     (uVar1 = DAT_00c088, (uVar1 & 8) != 0)) {
-    *(undefined1 *)(uint3)(DAT_00f433 - 0xbaa) = 0x35;
+  uVar1 = v_crc_flags;
+  if ((((uVar1 & 0x2000) != 0) && (uVar1 = v_crc_flags, (uVar1 & 0x100) != 0)) &&
+     (uVar1 = v_crc_flags, (uVar1 & 8) != 0)) {
+    *(undefined1 *)((uint3)DAT_00f433 + 0xf456) = 0x35;
     DAT_00f433 = DAT_00f433 + 1 & 0x7f;
-    if (DAT_00f433 == DAT_00f432) {
+    if (DAT_00f433 == v_sched_q2_head) {
       uVar1 = DAT_00fd96;
       DAT_00fd96 = uVar1 | 0x80;
-      DAT_00f432 = DAT_00f432 + 1 & 0x7f;
+      v_sched_q2_head = v_sched_q2_head + 1 & 0x7f;
     }
     uVar2 = DAT_00c08e;
     DAT_00c2be = uVar2;

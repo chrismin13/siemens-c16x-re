@@ -1,51 +1,62 @@
-// FUN_09aad2 @ 09aad2  (240 bytes)
+// nvm_eeprom_write_field @ 09aad2  (240 bytes)
 
-void FUN_09aad2(ushort param_1,ushort param_2,ushort param_3)
+/* Updates R14-byte field at [R12] from [R13] inside matching Microwire EEPROM block
+   (prog_nvm_blocks 0x909AE): verifies pre-CRC (0dee80), copies, recomputes CRC, queues primary &
+   backup writes (0e8e36); SRST on invalid block/CRC */
+
+void nvm_eeprom_write_field(ushort param_1,ushort param_2,ushort param_3)
 
 {
-  short sVar1;
-  undefined2 uVar2;
-  byte bVar3;
+  ushort uVar1;
+  short sVar2;
+  undefined2 uVar3;
   byte bVar4;
-  ushort uVar5;
-  bool bVar6;
+  byte bVar5;
+  ushort uVar6;
+  bool bVar7;
   ushort local_6;
   ushort local_4;
   
-  uVar5 = (ushort)&DAT_0049ae;
-  bVar3 = 0;
-  bVar6 = false;
-  while (((uVar5 != 0 && (*(short *)(uint3)uVar5 != 0)) && (!bVar6))) {
-    if ((param_1 < *(ushort *)(uint3)uVar5) ||
-       ((ushort)(*(short *)(uint3)uVar5 + *(short *)(uint3)(uVar5 + 2)) < param_1 + param_3)) {
-      uVar5 = uVar5 + 0xc;
-      bVar3 = bVar3 + 1;
+  uVar6 = 0x49ae;
+  bVar4 = 0;
+  bVar7 = false;
+  while (((uVar6 != 0 && (*(short *)((uint3)(uVar6 & 0x3fff) + 0xf0000) != 0)) && (!bVar7))) {
+    if ((param_1 < *(ushort *)((uint3)(uVar6 & 0x3fff) + 0xf0000)) ||
+       ((ushort)(*(short *)((uint3)(uVar6 & 0x3fff) + 0xf0000) +
+                *(short *)((uint3)(uVar6 + 2 & 0x3fff) + 0xf0000)) < param_1 + param_3)) {
+      uVar6 = uVar6 + 0xc;
+      bVar4 = bVar4 + 1;
     }
     else {
-      bVar6 = true;
+      bVar7 = true;
     }
   }
-  if (bVar6) {
-    sVar1 = FUN_0dee80(0,*(ushort *)(uint3)uVar5 & 0x3fff,
-                       *(undefined2 *)(uint3)((*(ushort *)(uint3)uVar5 >> 0xe) * 2 - 0x200),
-                       *(undefined2 *)(uint3)(uVar5 + 2));
-    if (*(short *)(uint3)*(ushort *)(uint3)(uVar5 + 4) == sVar1) {
+  if (bVar7) {
+    uVar1 = *(ushort *)((uint3)(uVar6 & 0x3fff) + 0xf0000);
+    sVar2 = lib_crc16_arc_far(0,uVar1 & 0x3fff,
+                              *(undefined2 *)((uint3)((uVar1 >> 0xe) << 1) + 0xfe00),
+                              *(undefined2 *)((uint3)(uVar6 + 2 & 0x3fff) + 0xf0000));
+    if (*(short *)((uint3)(*(ushort *)((uint3)(uVar6 + 4 & 0x3fff) + 0xf0000) & 0x3fff) + 0xf0000)
+        == sVar2) {
       local_6 = param_1;
       local_4 = param_2;
-      for (bVar4 = 0; bVar4 < param_3; bVar4 = bVar4 + 1) {
-        *(undefined1 *)(uint3)local_6 = *(undefined1 *)(uint3)local_4;
+      for (bVar5 = 0; bVar5 < param_3; bVar5 = bVar5 + 1) {
+        *(undefined1 *)((uint3)(local_6 & 0x3fff) + 0xf0000) =
+             *(undefined1 *)((uint3)(local_4 & 0x3fff) + 0xf0000);
         local_6 = local_6 + 1;
         local_4 = local_4 + 1;
       }
-      uVar2 = FUN_0dee80(0,*(ushort *)(uint3)uVar5 & 0x3fff,
-                         *(undefined2 *)(uint3)((*(ushort *)(uint3)uVar5 >> 0xe) * 2 - 0x200),
-                         *(undefined2 *)(uint3)(uVar5 + 2));
-      *(undefined2 *)(uint3)*(ushort *)(uint3)(uVar5 + 4) = uVar2;
-      FUN_0e8e36((ushort)bVar3 << 1);
-      FUN_0e8e36(bVar3 * '\x02' + '\x01');
+      uVar1 = *(ushort *)((uint3)(uVar6 & 0x3fff) + 0xf0000);
+      uVar3 = lib_crc16_arc_far(0,uVar1 & 0x3fff,
+                                *(undefined2 *)((uint3)((uVar1 >> 0xe) << 1) + 0xfe00),
+                                *(undefined2 *)((uint3)(uVar6 + 2 & 0x3fff) + 0xf0000));
+      *(undefined2 *)
+       ((uint3)(*(ushort *)((uint3)(uVar6 + 4 & 0x3fff) + 0xf0000) & 0x3fff) + 0xf0000) = uVar3;
+      nvm_eeprom_queue_write((ushort)bVar4 << 1);
+      nvm_eeprom_queue_write(bVar4 * '\x02' + '\x01');
     }
     else {
-      FUN_09adcc();
+      sys_srst();
     }
   }
   else {

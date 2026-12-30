@@ -1,6 +1,9 @@
-// FUN_0c638c @ 0c638c  (194 bytes)
+// lam_o2_diag_arb_100ms @ 0c638c  (194 bytes)
 
-void FUN_0c638c(void)
+/* 100 ms (0d2992): time-multiplexes upstream (0xFD4A.8, 0xE24A=1) vs downstream (0xFD4A.9,
+   0xE24A=4) O2 response diagnostics when 0xF229F!=0 */
+
+void lam_o2_diag_arb_100ms(void)
 
 {
   short sVar1;
@@ -11,18 +14,18 @@ void FUN_0c638c(void)
   ushort uVar6;
   ushort uVar7;
   
-  uVar6 = DAT_00fd30;
+  uVar6 = v_eng_state_flags;
   if ((uVar6 & 0x100) != 0) {
     return;
   }
-  uVar6 = DAT_00fd4a;
+  uVar6 = v_lam_flags_a;
   if ((uVar6 & 0x400) == 0) goto LAB_0c6448;
-  if (DAT_00229f == '\0') {
+  if (DAT_0f229f == '\0') {
     DAT_00e24a = 0xf;
-    uVar6 = DAT_00fd4a;
-    DAT_00fd4a = uVar6 & 0xfeff;
-    uVar6 = DAT_00fd4a;
-    DAT_00fd4a = uVar6 & 0xfdff;
+    uVar6 = v_lam_flags_a;
+    v_lam_flags_a = uVar6 & 0xfeff;
+    uVar6 = v_lam_flags_a;
+    v_lam_flags_a = uVar6 & 0xfdff;
     goto LAB_0c6448;
   }
   cVar4 = DAT_00e24b;
@@ -37,7 +40,7 @@ void FUN_0c638c(void)
       sVar3 = DAT_00d038;
       if (sVar1 == sVar3) goto LAB_0c641c;
     }
-    DAT_00e24b = DAT_001ee4;
+    DAT_00e24b = DAT_0f1ee4;
     DAT_00e24a = 4;
     uVar2 = DAT_00cf32;
     DAT_00d038 = uVar2;
@@ -50,7 +53,7 @@ void FUN_0c638c(void)
         sVar3 = DAT_00d038;
         if (sVar1 == sVar3) goto LAB_0c641c;
       }
-      DAT_00e24b = DAT_001ee4;
+      DAT_00e24b = DAT_0f1ee4;
       DAT_00e24a = 1;
       uVar2 = DAT_00cf10;
       DAT_00d038 = uVar2;
@@ -65,23 +68,23 @@ LAB_0c641c:
   uVar6 = PSW;
   uVar7 = PSW;
   PSW = uVar7 & 0xffbf | ((uVar6 & 8) >> 3 ^ 1) << 6;
-  uVar2 = DAT_00fd4a;
+  uVar2 = v_lam_flags_a;
   uVar7 = PSW;
-  uVar6 = DAT_00fd4a;
-  DAT_00fd4a = uVar6 & 0xfeff | ((uVar7 & 0x40) >> 6 ^ 1) << 8;
+  uVar6 = v_lam_flags_a;
+  v_lam_flags_a = uVar6 & 0xfeff | ((uVar7 & 0x40) >> 6 ^ 1) << 8;
   uVar5 = DAT_00e24a;
   uVar2 = PSW;
   uVar6 = PSW;
   uVar7 = PSW;
   PSW = uVar7 & 0xffbf | ((uVar6 & 8) >> 3 ^ 1) << 6;
-  uVar2 = DAT_00fd4a;
+  uVar2 = v_lam_flags_a;
   uVar7 = PSW;
-  uVar6 = DAT_00fd4a;
-  DAT_00fd4a = uVar6 & 0xfdff | ((uVar7 & 0x40) >> 6 ^ 1) << 9;
+  uVar6 = v_lam_flags_a;
+  v_lam_flags_a = uVar6 & 0xfdff | ((uVar7 & 0x40) >> 6 ^ 1) << 9;
 LAB_0c6448:
-  uVar6 = DAT_00fd4a;
-  uVar7 = DAT_00fd4a;
-  DAT_00fd4a = uVar7 & 0xfbff | ((uVar6 & 0x400) >> 10 ^ 1) << 10;
+  uVar6 = v_lam_flags_a;
+  uVar7 = v_lam_flags_a;
+  v_lam_flags_a = uVar7 & 0xfbff | ((uVar6 & 0x400) >> 10 ^ 1) << 10;
   return;
 }
 

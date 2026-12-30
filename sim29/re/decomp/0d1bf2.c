@@ -1,6 +1,8 @@
-// FUN_0d1bf2 @ 0d1bf2  (4 bytes)
+// cru_sm_boot_init @ 0d1bf2  (4 bytes)
 
-void FUN_0d1bf2(void)
+/* Boot init (0dd90c): sets cruise OFF state flag 0xFD6E.1 */
+
+void cru_sm_boot_init(void)
 
 {
   ushort uVar1;

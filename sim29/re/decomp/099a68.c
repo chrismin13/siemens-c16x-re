@@ -1,6 +1,9 @@
-// FUN_099a68 @ 099a68  (34 bytes)
+// nvm_vid_ram_clear @ 099a68  (34 bytes)
 
-undefined4 FUN_099a68(void)
+/* Boot init (0e9882): zeroes overlaid VID/adaptation RAM window 0x0FF800..0x0FFEE (word loop while
+   <0x0FFFEF) */
+
+undefined4 nvm_vid_ram_clear(void)
 
 {
   ushort uVar1;

@@ -1,8 +1,9 @@
-// FUN_0b4e24 @ 0b4e24  (198 bytes)
+// imm_diag_outcode_verify @ 0b4e24  (198 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Diagnostic PATS incode verification service: require engine stopped (0xE2C0==0) & 0xD7DD=='U',
+   check 2-byte response via 0b5f58 (else NRC 0x22) */
 
-void FUN_0b4e24(void)
+void imm_diag_outcode_verify(void)
 
 {
   ushort uVar1;
@@ -12,29 +13,30 @@ void FUN_0b4e24(void)
   byte bVar5;
   undefined1 auStack_6 [2];
   
-  cVar3 = DAT_00e2c0;
+  cVar3 = v_rpm_u8;
   if (cVar3 != '\0') {
-    DAT_00c061 = 0x22;
+    v_kwp_nrc = 0x22;
     return;
   }
-  cVar3 = DAT_00d7dd;
-  if ((cVar3 != 'U') || (uVar1 = DAT_00fdec, (uVar1 & 2) != 0)) {
-    DAT_00c061 = 0x22;
+  cVar3 = v_imm_sec_mode_nvm;
+  if ((cVar3 != 'U') || (uVar1 = v_imm_ctrl_flags, (uVar1 & 2) != 0)) {
+    v_kwp_nrc = 0x22;
     return;
   }
   uVar4 = DAT_00d7e2;
-  FUN_0b5f58(uVar4,*(undefined1 *)((uint3)_DAT_000212 + (uint3)_DAT_000214 * 0x10000),
-             *(undefined1 *)
-              ((uint3)(_DAT_000212 + 1) + (uint3)(_DAT_000214 + (0xfffe < _DAT_000212)) * 0x10000));
-  uVar1 = DAT_00c0f6;
-  sVar2 = DAT_00c0f6;
-  DAT_00c0f6 = sVar2 + 1;
+  imm_outcode_mix(uVar4,*(undefined1 *)((uint3)DAT_000212 + (uint3)DAT_000214 * 0x10000),
+                  *(undefined1 *)
+                   ((uint3)(DAT_000212 + 1) + (uint3)(DAT_000214 + (0xfffe < DAT_000212)) * 0x10000)
+                 );
+  uVar1 = v_kwp_buf_ptr;
+  sVar2 = v_kwp_buf_ptr;
+  v_kwp_buf_ptr = sVar2 + 1;
   cVar3 = DAT_00d7fa;
-  if (*(char *)(uint3)uVar1 == cVar3) {
-    uVar1 = DAT_00c0f6;
+  if (*(char *)((uint3)(uVar1 & 0x3fff) + 0xf0000) == cVar3) {
+    uVar1 = v_kwp_buf_ptr;
     cVar3 = DAT_00d7f9;
-    if (*(char *)(uint3)uVar1 == cVar3) {
-      FUN_09aad2((short)&DAT_00d7dd,auStack_6,1);
+    if (*(char *)((uint3)(uVar1 & 0x3fff) + 0xf0000) == cVar3) {
+      nvm_eeprom_write_field(0xd7dd,auStack_6,1);
       bVar5 = DAT_00d7f7;
       DAT_00d7f7 = bVar5 | 2;
       DAT_00d7e8 = 6;
@@ -42,16 +44,16 @@ void FUN_0b4e24(void)
       DAT_00d7f8 = bVar5 | 2;
       uVar1 = DAT_00fdaa;
       if ((uVar1 & 0x4000) == 0) {
-        FUN_0b5404();
+        imm_lockout_arm();
       }
       goto LAB_0b4eca;
     }
   }
   uVar4 = DAT_00d7e0;
-  FUN_09aad2((short)&DAT_00d7e0,auStack_6,1);
-  FUN_0b542a();
+  nvm_eeprom_write_field(0xd7e0,auStack_6,1);
+  imm_retry_lockout_chk();
 LAB_0b4eca:
-  DAT_00c061 = 0;
+  v_kwp_nrc = 0;
   return;
 }
 

@@ -1,6 +1,9 @@
-// FUN_0b076e @ 0b076e  (270 bytes)
+// obd_simcond_confirm_dtc @ 0b076e  (270 bytes)
 
-void FUN_0b076e(short param_1)
+/* Called by obd_simcond_eval: promotes similar-conditions-matched fault slot toward MIL maturation
+   (+8 vs 0xF0CCF) and checks misfire merge 0b12bc */
+
+void obd_simcond_confirm_dtc(short param_1)
 
 {
   ushort uVar1;
@@ -10,22 +13,26 @@ void FUN_0b076e(short param_1)
   ushort uVar5;
   ushort local_c;
   
-  if (((*(ushort *)(uint3)*(ushort *)(uint3)(param_1 * 10 + 0x631c) & 0x80) != 0) &&
-     (bVar4 = FUN_0b04e2(param_1), bVar4 < 10)) {
+  if (((*(ushort *)
+         ((uint3)(*(ushort *)((uint3)(ushort)(param_1 * 10) + 0x9231c) & 0x3fff) + 0xf0000) & 0x80)
+       != 0) && (bVar4 = obd_slot_find_by_id(param_1), bVar4 < 10)) {
     sVar3 = (ushort)bVar4 * 10;
-    bVar4 = *(byte *)(uint3)(ushort)((short)&DAT_00c3f2 + sVar3);
-    bVar2 = *(byte *)(uint3)(((short)(*(byte *)(uint3)(*(short *)(uint3)(param_1 * 10 + 0x631a) +
-                                                      0x10) & 0xf0) >> 4) * 4 + 0xccf);
-    uVar1 = *(ushort *)(uint3)(ushort)((short)&DAT_00c3ee + sVar3);
+    bVar4 = *(byte *)((uint3)(sVar3 + 0xc3f2U & 0x3fff) + 0xf0000);
+    bVar2 = *(byte *)((uint3)(ushort)(((short)(*(byte *)((uint3)(*(short *)((uint3)(param_1 * 10 +
+                                                                                    0x631aU & 0x3fff
+                                                                                   ) + 0xf0000) +
+                                                                 0x10U & 0x3fff) + 0xf0000) & 0xf0)
+                                      >> 4) << 2) + 0xf0ccf);
+    uVar1 = *(ushort *)((uint3)(sVar3 + 0xc3eeU & 0x3fff) + 0xf0000);
     local_c = uVar1 & 0xfeff;
     if ((uVar1 & 0x80) == 0) {
-      FUN_0b12bc(param_1);
+      obd_misf_slot_merge(param_1);
       uVar5 = PSW;
       if ((uVar5 & 0x40) == 0) {
         uVar5 = (ushort)bVar4 +
-                (ushort)*(byte *)(uint3)(((short)(*(byte *)(uint3)(*(short *)(uint3)(param_1 * 10 +
-                                                                                    0x631a) + 0x10)
-                                                 & 0xf0) >> 4) * 4 + 0xcce);
+                (ushort)*(byte *)((uint3)(ushort)(((short)(*(byte *)((uint3)(*(short *)((uint3)(
+                                                  ushort)(param_1 * 10) + 0x9231a) + 0x10U & 0x3fff)
+                                                  + 0xf0000) & 0xf0) >> 4) << 2) + 0xf0cce);
         if (bVar2 <= uVar5) {
           local_c = uVar1 & 0xf87f | 0x280;
           uVar5 = (ushort)bVar2;
@@ -39,8 +46,8 @@ void FUN_0b076e(short param_1)
     else {
       uVar5 = (ushort)bVar2;
     }
-    *(ushort *)(uint3)(ushort)((short)&DAT_00c3ee + sVar3) = local_c;
-    *(char *)(uint3)(ushort)((short)&DAT_00c3f2 + sVar3) = (char)uVar5;
+    *(ushort *)((uint3)(sVar3 + 0xc3eeU & 0x3fff) + 0xf0000) = local_c;
+    *(char *)((uint3)(sVar3 + 0xc3f2U & 0x3fff) + 0xf0000) = (char)uVar5;
   }
   return;
 }

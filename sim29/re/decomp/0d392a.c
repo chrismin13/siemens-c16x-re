@@ -1,9 +1,12 @@
-// FUN_0d392a @ 0d392a  (14 bytes)
+// sens_ect_warmram_verify @ 0d392a  (14 bytes)
 
-void FUN_0d392a(void)
+/* Warm-RAM check hook (0cdb20): verifies complement-paired modelled ECT bytes 0xE7C4/0xE7C5 via
+   09acd8 */
+
+void sens_ect_warmram_verify(void)
 
 {
-  FUN_09acd8((short)&DAT_00e7c4,(short)&UNK_00e7c5);
+  sys_pair8_check(0xe7c4,0xe7c5);
   return;
 }
 

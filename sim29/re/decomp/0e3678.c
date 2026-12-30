@@ -1,15 +1,19 @@
-// FUN_0e3678 @ 0e3678  (48 bytes)
+// can2_hw_tx_direct @ 0e3678  (48 bytes)
 
-undefined2 FUN_0e3678(short param_1)
+/* CAN2 direct transmit on msg obj [R12+2]: writes MCR=0xFAFF (CPUUPD), copies 8 bytes from [R12+5],
+   sets MCR=0xE7FF (TXRQ) */
+
+undefined2 can2_hw_tx_direct(short param_1)
 
 {
   ushort uVar1;
   
-  uVar1 = *(ushort *)(uint3)(*(short *)(uint3)(param_1 + 2) + 4);
-  *(short *)(uint3)uVar1 = (short)&DAT_00faff;
-  thunk_FUN_0e3b02(uVar1 + 7,param_1 + 5,8);
-  *(undefined2 *)(uint3)uVar1 = 0xe7ff;
-  return (short)&UNK_00e700;
+  uVar1 = *(ushort *)
+           ((uint3)(*(short *)((uint3)(param_1 + 2U & 0x3fff) + 0xf0000) + 4U & 0x3fff) + 0xf0000);
+  *(undefined2 *)((uint3)(uVar1 & 0x3fff) + 0xf0000) = 0xfaff;
+  can2_memcpy_thunk(uVar1 + 7,param_1 + 5,8);
+  *(undefined2 *)((uint3)(uVar1 & 0x3fff) + 0xf0000) = 0xe7ff;
+  return 0xe700;
 }
 
 

@@ -1,8 +1,10 @@
-// FUN_09e7fa @ 09e7fa  (288 bytes)
+// alt_com_load_shed_step @ 09e7fa  (288 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Idle surge-damping helper (called by 09e68e state 2/3): double-filters ALT_MON duty (0xE02B/C),
+   trims voltage setpoint 0xE42C on positive duty spikes (clamped 0xF2142..0xF2140 = 12.6..14.45 V)
+    */
 
-void FUN_09e7fa(void)
+void alt_com_load_shed_step(void)
 
 {
   int iVar1;
@@ -14,60 +16,60 @@ void FUN_09e7fa(void)
   undefined2 uVar7;
   ushort uVar8;
   
-  bVar2 = DAT_00e02c;
-  uVar6 = DAT_00e026;
-  uVar5 = DAT_00e02b;
-  uVar7 = FUN_098ffa(uVar6,uVar5);
-  uVar7 = FUN_098b66(uVar7,_DAT_0017f6,0x400);
-  uVar6 = DAT_00e02b;
-  uVar7 = FUN_0984de(uVar6,uVar7);
-  uVar5 = FUN_098fac(uVar7);
-  DAT_00e02b = uVar5;
-  uVar6 = DAT_00e02c;
-  uVar7 = FUN_098ffa(uVar5,uVar6);
-  uVar7 = FUN_098b66(uVar7,_DAT_0017f6,0x400);
-  uVar6 = DAT_00e02c;
-  uVar7 = FUN_0984de(uVar6,uVar7);
-  uVar6 = FUN_098fac(uVar7);
-  DAT_00e02c = uVar6;
-  bVar3 = DAT_00e02c;
+  bVar2 = v_alt_shed_filt2;
+  uVar6 = v_alt_mon_duty_raw;
+  uVar5 = v_alt_shed_filt1;
+  uVar7 = lib_sub_u16_sat_s16(uVar6,uVar5);
+  uVar7 = lib_muldiv_s16_u16_u16_trunc_sat(uVar7,DAT_0f17f6,0x400);
+  uVar6 = v_alt_shed_filt1;
+  uVar7 = lib_add_u16_s16_sat_u16(uVar6,uVar7);
+  uVar5 = lib_u16_to_u8_sat(uVar7);
+  v_alt_shed_filt1 = uVar5;
+  uVar6 = v_alt_shed_filt2;
+  uVar7 = lib_sub_u16_sat_s16(uVar5,uVar6);
+  uVar7 = lib_muldiv_s16_u16_u16_trunc_sat(uVar7,DAT_0f17f6,0x400);
+  uVar6 = v_alt_shed_filt2;
+  uVar7 = lib_add_u16_s16_sat_u16(uVar6,uVar7);
+  uVar6 = lib_u16_to_u8_sat(uVar7);
+  v_alt_shed_filt2 = uVar6;
+  bVar3 = v_alt_shed_filt2;
   if (bVar2 < bVar3) {
-    uVar8 = FUN_099064(uVar6,bVar2);
-    iVar1 = (uint)(uVar8 & 0xff) * (uint)_DAT_0017f4;
-    uVar7 = FUN_09888e((short)iVar1,(short)((uint)iVar1 >> 0x10),DAT_001e1a);
+    uVar8 = lib_sub_sat_u8(uVar6,bVar2);
+    iVar1 = (uint)(uVar8 & 0xff) * (uint)DAT_0f17f4;
+    uVar7 = lib_div_u32_u16_rnd_sat((short)iVar1,(short)((uint)iVar1 >> 0x10),DAT_0f1e1a);
     DAT_00e42e = uVar7;
   }
   else {
     DAT_00e42e = 0;
   }
   uVar8 = DAT_00e42e;
-  if (uVar8 < _DAT_00213e) {
-    uVar7 = DAT_00e430;
-    uVar7 = FUN_09909e(uVar7,_DAT_00213e);
-    DAT_00e42c = uVar7;
+  if (uVar8 < DAT_0f213e) {
+    uVar7 = v_alt_com_tgt_u16;
+    uVar7 = lib_sub_sat_u16(uVar7,DAT_0f213e);
+    v_alt_com_shed_cmd = uVar7;
   }
   else {
     uVar8 = DAT_00e42e;
-    if (_DAT_00213c < uVar8) {
-      uVar7 = DAT_00e430;
-      uVar7 = FUN_09909e(uVar7,_DAT_00213c);
-      DAT_00e42c = uVar7;
+    if (DAT_0f213c < uVar8) {
+      uVar7 = v_alt_com_tgt_u16;
+      uVar7 = lib_sub_sat_u16(uVar7,DAT_0f213c);
+      v_alt_com_shed_cmd = uVar7;
     }
     else {
-      uVar4 = DAT_00e430;
+      uVar4 = v_alt_com_tgt_u16;
       uVar7 = DAT_00e42e;
-      uVar7 = FUN_09909e(uVar4,uVar7);
-      DAT_00e42c = uVar7;
+      uVar7 = lib_sub_sat_u16(uVar4,uVar7);
+      v_alt_com_shed_cmd = uVar7;
     }
   }
-  uVar8 = DAT_00e42c;
-  if (uVar8 < _DAT_002142) {
-    DAT_00e42c = _DAT_002142;
+  uVar8 = v_alt_com_shed_cmd;
+  if (uVar8 < c_alt_volt_cmd_min) {
+    v_alt_com_shed_cmd = c_alt_volt_cmd_min;
   }
   else {
-    uVar8 = DAT_00e42c;
-    if (_DAT_002140 < uVar8) {
-      DAT_00e42c = _DAT_002140;
+    uVar8 = v_alt_com_shed_cmd;
+    if (c_alt_volt_cmd_max < uVar8) {
+      v_alt_com_shed_cmd = c_alt_volt_cmd_max;
     }
   }
   return;

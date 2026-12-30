@@ -1,6 +1,10 @@
-// FUN_09d896 @ 09d896  (260 bytes)
+// alt_pwm1_boot_init @ 09d896  (260 bytes)
 
-int FUN_09d896(void)
+/* Boot init (0dd90c): arms 10 ms soft-timer 12 (0xF7EA=3 -> 30 ms), queues task 0x4E (09d99a) into
+   Q3, initializes Smart Charge ALT_COM duty 0xE024=0xF213B, hold 0xE025=0xF1DFE, and PW1
+   period/duty */
+
+int alt_pwm1_boot_init(void)
 
 {
   ushort uVar1;
@@ -13,15 +17,15 @@ int FUN_09d896(void)
   short sVar3;
   
   DAT_00f7ea = 3;
-  *(undefined1 *)(uint3)(DAT_00f435 - 0xb2a) = 0x4e;
+  *(undefined1 *)((uint3)DAT_00f435 + 0xf4d6) = 0x4e;
   DAT_00f435 = DAT_00f435 + 1 & 0x1f;
-  if (DAT_00f435 == DAT_00f434) {
+  if (DAT_00f435 == v_sched_q3_head) {
     uVar1 = DAT_00fd96;
     DAT_00fd96 = uVar1 | 0x100;
-    DAT_00f434 = DAT_00f434 + 1 & 0x1f;
+    v_sched_q3_head = v_sched_q3_head + 1 & 0x1f;
   }
-  DAT_00e024 = DAT_00213b;
-  DAT_00e025 = DAT_001dfe;
+  v_alt_pwm1_duty_u8 = c_alt_pwm_off_duty;
+  v_alt_pwm1_off_cnt = c_alt_pwm_off_hold;
   uVar1 = DAT_00f792;
   sVar3 = DAT_00f794;
   uVar6 = DAT_00f796;
@@ -29,7 +33,7 @@ int FUN_09d896(void)
   if (sVar3 - sVar8 != (ushort)(uVar1 < uVar6) || uVar1 != uVar6) {
     uVar1 = DAT_00f792;
     uVar6 = DAT_00f794;
-    if (((short)&CC9 + uVar6 != (ushort)(uVar1 < 0x3600) || uVar1 != 0x3600) &&
+    if ((uVar6 - 0x16e != (ushort)(uVar1 < 0x3600) || uVar1 != 0x3600) &&
         (0x16d < uVar6 && (uVar6 != 0x16e || uVar1 >= 0x3600))) {
       DAT_00f792 = 0x3600;
       DAT_00f794 = 0x16e;
@@ -42,8 +46,8 @@ int FUN_09d896(void)
     }
     uVar1 = DAT_00f792;
     uVar1 = (short)(0x5b8d8 / (uint)uVar1) - 1;
-    DAT_00f79a = uVar1;
-    bVar4 = DAT_00e024;
+    v_alt_pwm1_per = uVar1;
+    bVar4 = v_alt_pwm1_duty_u8;
     DAT_00f79c = (short)((uint)uVar1 * (uint)bVar4 * 0x100 >> 0x10);
     __atomic(1);
     uVar1 = PWMCON0;
@@ -54,14 +58,14 @@ int FUN_09d896(void)
     DAT_00f798 = uVar7;
     return CONCAT22(uVar7,uVar5);
   }
-  uVar1 = DAT_00f79a;
-  bVar4 = DAT_00e024;
+  uVar1 = v_alt_pwm1_per;
+  bVar4 = v_alt_pwm1_duty_u8;
   iVar2 = (uint)uVar1 * (uint)bVar4 * 0x100;
   sVar3 = (short)((uint)iVar2 >> 0x10);
   DAT_00f79c = sVar3;
   uVar1 = PWMCON0;
   if ((uVar1 & 0x200) == 0) {
-    sVar8 = DAT_00f79a;
+    sVar8 = v_alt_pwm1_per;
     PW1 = sVar8 - sVar3;
   }
   return iVar2;

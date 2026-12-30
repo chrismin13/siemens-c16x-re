@@ -1,14 +1,17 @@
-// FUN_0cff48 @ 0cff48  (6 bytes)
+// cool_oil_temp_flag_boot_init @ 0cff48  (6 bytes)
 
-void FUN_0cff48(void)
+/* Boot init (0dd90c): sets 0xFD5E.14 (modelled oil-temp active, checked by 0d37de) and clears
+   0xFD5E.13 */
+
+void cool_oil_temp_flag_boot_init(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd5e;
-  DAT_00fd5e = uVar1 | 0x4000;
-  uVar1 = DAT_00fd5e;
-  DAT_00fd5e = uVar1 & 0xdfff;
+  uVar1 = v_obd_lam_psp_flags;
+  v_obd_lam_psp_flags = uVar1 | 0x4000;
+  uVar1 = v_obd_lam_psp_flags;
+  v_obd_lam_psp_flags = uVar1 & 0xdfff;
   return;
 }
 

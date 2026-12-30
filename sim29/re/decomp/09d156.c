@@ -1,16 +1,19 @@
-// FUN_09d156 @ 09d156  (56 bytes)
+// ac_sm_timer_cb @ 09d156  (56 bytes)
 
-void FUN_09d156(void)
+/* 10 ms soft-timer 2 callback (0xF7D6, table 0x90790): queues task 0x29 (ac_clutch_sm_task 09cc72)
+   into Q2 and reloads 0xF7D6=10 (100 ms default) */
+
+void ac_sm_timer_cb(void)
 
 {
   ushort uVar1;
   
-  *(undefined1 *)(uint3)(DAT_00f433 - 0xbaa) = 0x29;
+  *(undefined1 *)((uint3)DAT_00f433 + 0xf456) = 0x29;
   DAT_00f433 = DAT_00f433 + 1 & 0x7f;
-  if (DAT_00f433 == DAT_00f432) {
+  if (DAT_00f433 == v_sched_q2_head) {
     uVar1 = DAT_00fd96;
     DAT_00fd96 = uVar1 | 0x80;
-    DAT_00f432 = DAT_00f432 + 1 & 0x7f;
+    v_sched_q2_head = v_sched_q2_head + 1 & 0x7f;
   }
   DAT_00f7d6 = 10;
   return;

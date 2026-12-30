@@ -1,6 +1,8 @@
-// FUN_09853e @ 09853e  (16 bytes)
+// lib_add_sat_u8 @ 09853e  (16 bytes)
 
-ushort FUN_09853e(short param_1,short param_2)
+/* u8 a + u8 b, clamp 255 */
+
+ushort lib_add_sat_u8(short param_1,short param_2)
 
 {
   if ((param_1 + param_2 & 0x100U) != 0) {

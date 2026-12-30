@@ -1,19 +1,22 @@
-// FUN_0e302a @ 0e302a  (58 bytes)
+// io_adc_init @ 0e302a  (58 bytes)
 
-void FUN_0e302a(void)
+/* ADC init: flush ADDAT/ADDAT2, configure PEC0 (SRCP0=0xFEA0 -> DSTP0=0xD4E0, PECC0=0x2FF, 16-ch
+   auto-scan), ADCIC=0x78, ADEIC=0x6B, start ADCON=0x2AF (S75 094000) */
+
+void io_adc_init(void)
 
 {
   undefined2 uVar1;
   
   uVar1 = ADDAT;
-  DAT_00d4e0 = uVar1;
+  v_adc_buf = uVar1;
   uVar1 = ADDAT;
-  DAT_00d4e0 = uVar1;
+  v_adc_buf = uVar1;
   uVar1 = ADDAT;
-  DAT_00d4e0 = uVar1;
+  v_adc_buf = uVar1;
   uVar1 = ADDAT;
-  DAT_00d4e0 = uVar1;
-  DAT_00d4e0 = 0;
+  v_adc_buf = uVar1;
+  v_adc_buf = 0;
   DAT_00fce2 = 0xd4e0;
   DAT_00fce0 = 0xfea0;
   PECC0 = 0x2ff;

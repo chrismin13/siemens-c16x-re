@@ -1,14 +1,16 @@
-// FUN_0df4c2 @ 0df4c2  (20 bytes)
+// lib_rt_mul_i32_mem @ 0df4c2  (20 bytes)
 
-void FUN_0df4c2(void)
+/* Tasking C166 runtime in-place 32-bit multiply: *(i32*)R4 *= R11:R10 via 0df5ea */
+
+void lib_rt_mul_i32_mem(void)
 
 {
   ushort extraout_r3;
   undefined4 uVar1;
   
-  uVar1 = FUN_0df5ea();
-  *(short *)(uint3)(extraout_r3 + 2) = (short)((uint)uVar1 >> 0x10);
-  *(short *)(uint3)extraout_r3 = (short)uVar1;
+  uVar1 = lib_rt_mul_32x32();
+  *(short *)((uint3)(extraout_r3 + 2 & 0x3fff) + 0xf0000) = (short)((uint)uVar1 >> 0x10);
+  *(short *)((uint3)(extraout_r3 & 0x3fff) + 0xf0000) = (short)uVar1;
   return;
 }
 

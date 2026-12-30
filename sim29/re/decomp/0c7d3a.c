@@ -1,10 +1,12 @@
-// FUN_0c7d3a @ 0c7d3a  (10 bytes)
+// air_ve_mode_init_1s @ 0c7d3a  (10 bytes)
 
-void FUN_0c7d3a(void)
+/* 1 s (0d2aac) & init (0c7dd4): calls 0ac614 (VE refresh) and 0c8ee6 (0xE259=1) */
+
+void air_ve_mode_init_1s(void)
 
 {
-  FUN_0ac614();
-  FUN_0c8ee6();
+  air_ve_baro_corr_calc();
+  air_model_mode_set();
   return;
 }
 

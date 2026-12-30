@@ -1,19 +1,22 @@
-// FUN_0b11b0 @ 0b11b0  (40 bytes)
+// obd_ff_prep_runtime @ 0b11b0  (40 bytes)
 
-void FUN_0b11b0(undefined2 param_1)
+/* Prepares runtime/odometer snapshot word 0xCB06 = (0xC2B8:BA / 48) and flag 0xE142 = 0xFD1E.4,
+   calls 09f286 before freeze-frame copy (called by 0b08d2/0b0b2e) */
+
+void obd_ff_prep_runtime(undefined2 param_1)
 
 {
   undefined2 uVar1;
   ushort uVar2;
   undefined2 uVar3;
   
-  uVar2 = DAT_00fd1e;
+  uVar2 = v_eng_thst_flags;
   DAT_00e142 = (char)((uVar2 & 0x10) >> 4);
-  uVar3 = DAT_00c2b8;
-  uVar1 = DAT_00c2ba;
-  uVar3 = FUN_09888e(uVar3,uVar1,0x30,param_1);
+  uVar3 = v_odo_total_lo;
+  uVar1 = v_odo_total_hi;
+  uVar3 = lib_div_u32_u16_rnd_sat(uVar3,uVar1,0x30,param_1);
   DAT_00cb06 = uVar3;
-  FUN_09f286();
+  diag_hist_on_new_dtc();
   return;
 }
 

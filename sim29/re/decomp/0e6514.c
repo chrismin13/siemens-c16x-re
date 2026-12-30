@@ -1,6 +1,9 @@
-// FUN_0e6514 @ 0e6514  (18 bytes)
+// ign_coil_diag_accum_reset @ 0e6514  (18 bytes)
 
-void FUN_0e6514(void)
+/* Resets 2-coil diagnostic slope/offset accumulators: 0xC384=0, 0xC386=0xFFFF, 0xC388=0,
+   0xC38A=0xFFFF */
+
+void ign_coil_diag_accum_reset(void)
 
 {
   DAT_00c384 = 0;

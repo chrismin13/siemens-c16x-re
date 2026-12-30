@@ -1,18 +1,20 @@
-// FUN_0c8f9e @ 0c8f9e  (24 bytes)
+// air_maf_boot_init @ 0c8f9e  (24 bytes)
 
-void FUN_0c8f9e(void)
+/* Boot init (0dd90c): seeds raw MAF 0xD0E8 from 0xF764 or fallback 0xD0F2 (0xFD50.9) */
+
+void air_maf_boot_init(void)
 
 {
   undefined2 uVar1;
   ushort uVar2;
   
-  uVar2 = DAT_00fd50;
+  uVar2 = v_air_maf_fault_flags;
   if ((uVar2 & 0x200) == 0) {
     uVar1 = DAT_00f764;
     DAT_00d0e8 = uVar1;
     return;
   }
-  uVar1 = DAT_00d0f2;
+  uVar1 = v_air_maf_fallback;
   DAT_00d0e8 = uVar1;
   return;
 }

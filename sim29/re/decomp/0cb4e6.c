@@ -1,6 +1,9 @@
-// FUN_0cb4e6 @ 0cb4e6  (52 bytes)
+// misf_blank_tmr_cb @ 0cb4e6  (52 bytes)
 
-void FUN_0cb4e6(void)
+/* 10 ms soft-timer 8 callback (0xF7E2): decrements misfire transient blanking timers 0xE278/0xE279
+   every 50 ms (reloads 0xF7E2=5) */
+
+void misf_blank_tmr_cb(void)
 
 {
   char cVar1;

@@ -1,8 +1,9 @@
-// FUN_0acb7e @ 0acb7e  (268 bytes)
+// io_fpump_odrv_diag_cb @ 0acb7e  (268 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Output-driver diag table 0x91EDA[1]: fuel-pump relay stage diag (0xF858..60 bit 9) -> reports DTC
+   0x5D (P0629/P0628/P0627) via 0ae28c */
 
-ushort FUN_0acb7e(void)
+ushort io_fpump_odrv_diag_cb(void)
 
 {
   ushort uVar1;
@@ -11,12 +12,13 @@ ushort FUN_0acb7e(void)
   char cVar4;
   ushort uVar5;
   
-  FUN_0aca68();
+  io_fpump_odrv_inh_clr();
   uVar5 = DAT_00f860;
   if ((uVar5 & 0x200) == 0) {
-    uVar5 = DAT_00fd2e;
+    uVar5 = v_thst_fpump_flags;
     if ((((uVar5 & 0x8000) == 0) && (uVar5 = DAT_00fdaa, (uVar5 & 0x4000) != 0)) &&
-       ((uVar5 = DAT_00fd2e, (uVar5 & 0x200) != 0 || (uVar5 = DAT_00f85e, (uVar5 & 0x200) != 0)))) {
+       ((uVar5 = v_thst_fpump_flags, (uVar5 & 0x200) != 0 ||
+        (uVar5 = DAT_00f85e, (uVar5 & 0x200) != 0)))) {
       uVar5 = 0x10;
       uVar1 = DAT_00f85e;
       if ((uVar1 & 0x200) != 0) {
@@ -51,13 +53,15 @@ ushort FUN_0acb7e(void)
   else {
     uVar5 = 0;
   }
-  *(ushort *)(uint3)_DAT_0066be = *(ushort *)(uint3)_DAT_0066be & 0xffef | (uVar5 >> 4) << 4;
+  *(ushort *)((uint3)((ushort)PTR_DAT_0926be & 0x3fff) + 0xf0000) =
+       *(ushort *)((uint3)((ushort)PTR_DAT_0926be & 0x3fff) + 0xf0000) & 0xffef | (uVar5 >> 4) << 4;
   if (uVar5 >> 4 == 0) {
-    uVar5 = *(ushort *)(uint3)_DAT_0066be >> 8 & 1;
+    uVar5 = *(ushort *)((uint3)((ushort)PTR_DAT_0926be & 0x3fff) + 0xf0000) >> 8 & 1;
   }
   else {
-    if (((*(ushort *)(uint3)_DAT_0066be & 0x200) == 0) || ((uVar5 & 0xf) != 0)) {
-      FUN_0ae28c(0x5d,uVar5,DAT_001722,DAT_001778,1);
+    if (((*(ushort *)((uint3)((ushort)PTR_DAT_0926be & 0x3fff) + 0xf0000) & 0x200) == 0) ||
+       ((uVar5 & 0xf) != 0)) {
+      obd_fault_report_deb(0x5d,uVar5,DAT_0f1722,DAT_0f1778,1);
       uVar5 = PSW;
       cVar4 = (char)((uVar5 & 0x40) >> 6);
     }
@@ -70,10 +74,10 @@ ushort FUN_0acb7e(void)
   uVar1 = PSW;
   uVar3 = PSW;
   PSW = uVar3 & 0xffbf | ((uVar1 & 8) >> 3 ^ 1) << 6;
-  uVar2 = DAT_00fd30;
+  uVar2 = v_eng_state_flags;
   uVar3 = PSW;
-  uVar1 = DAT_00fd30;
-  DAT_00fd30 = uVar1 & 0xfffd | ((uVar3 & 0x40) >> 6) << 1;
+  uVar1 = v_eng_state_flags;
+  v_eng_state_flags = uVar1 & 0xfffd | ((uVar3 & 0x40) >> 6) << 1;
   return uVar5;
 }
 

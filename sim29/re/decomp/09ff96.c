@@ -1,18 +1,20 @@
-// FUN_09ff96 @ 09ff96  (12 bytes)
+// obd_inh_tq_task12 @ 09ff96  (12 bytes)
 
-void FUN_09ff96(void)
+/* 10 ms Q1 (task 0x12 0d2860) inhibit helper: copies 0xFD5C.12 into 0xFD22.6 */
+
+void obd_inh_tq_task12(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd5c;
+  uVar1 = v_mon_flags_fd5c;
   if ((uVar1 & 0x1000) == 0) {
-    uVar1 = DAT_00fd22;
-    DAT_00fd22 = uVar1 & 0xffbf;
+    uVar1 = v_mon_flags_fd22;
+    v_mon_flags_fd22 = uVar1 & 0xffbf;
     return;
   }
-  uVar1 = DAT_00fd22;
-  DAT_00fd22 = uVar1 | 0x40;
+  uVar1 = v_mon_flags_fd22;
+  v_mon_flags_fd22 = uVar1 | 0x40;
   return;
 }
 

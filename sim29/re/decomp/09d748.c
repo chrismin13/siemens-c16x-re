@@ -1,16 +1,19 @@
-// FUN_09d748 @ 09d748  (8 bytes)
+// ac_equip_adapt_reset @ 09d748  (8 bytes)
 
-void FUN_09d748(void)
+/* Adaptation reset hook (09b054): clears KAM A/C-equipped flag 0xFDF2.0 and probe flags
+   v_mon_flags_fd18.11/.12 */
+
+void ac_equip_adapt_reset(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fdf2;
-  DAT_00fdf2 = uVar1 & 0xfffe;
-  uVar1 = DAT_00fd18;
-  DAT_00fd18 = uVar1 & 0xf7ff;
-  uVar1 = DAT_00fd18;
-  DAT_00fd18 = uVar1 & 0xefff;
+  uVar1 = v_diag_hist_flags;
+  v_diag_hist_flags = uVar1 & 0xfffe;
+  uVar1 = v_mon_flags_fd18;
+  v_mon_flags_fd18 = uVar1 & 0xf7ff;
+  uVar1 = v_mon_flags_fd18;
+  v_mon_flags_fd18 = uVar1 & 0xefff;
   return;
 }
 

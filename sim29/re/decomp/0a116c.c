@@ -1,24 +1,27 @@
-// FUN_0a116c @ 0a116c  (66 bytes)
+// kwp_sec_boot_init @ 0a116c  (66 bytes)
 
-void FUN_0a116c(void)
+/* Boot init (0dd90c) for KWP2000 $27 SecurityAccess lockout: if invalid-key marker 0xD52E or EEPROM
+   0x003EC0 != 0xFF, sets lockout 0xFD06.15 and 10 s timer 0xF830=10 */
+
+void kwp_sec_boot_init(void)
 
 {
   char cVar1;
   ushort uVar2;
   undefined1 auStack_2 [2];
   
-  cVar1 = DAT_00d52e;
+  cVar1 = v_kwp_sec_lock_ram;
   if (cVar1 == -1) {
     if (DAT_003ec0 != -1) {
-      FUN_09aad2((short)&DAT_00d52e,auStack_2,1);
-      uVar2 = DAT_00fd06;
-      DAT_00fd06 = uVar2 | 0x8000;
+      nvm_eeprom_write_field(0xd52e,auStack_2,1);
+      uVar2 = v_kwp_flags;
+      v_kwp_flags = uVar2 | 0x8000;
       DAT_00f830 = 10;
     }
   }
   else {
-    uVar2 = DAT_00fd06;
-    DAT_00fd06 = uVar2 | 0x8000;
+    uVar2 = v_kwp_flags;
+    v_kwp_flags = uVar2 | 0x8000;
     DAT_00f830 = 10;
   }
   return;

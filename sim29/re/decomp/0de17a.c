@@ -1,19 +1,22 @@
-// FUN_0de17a @ 0de17a  (58 bytes)
+// sys_evt01_odrv_retry @ 0de17a  (58 bytes)
 
-void FUN_0de17a(void)
+/* OS event 1 (0x9076E): output-driver retry ISR event; sets 0xFD2C.14, arms 10 ms timer 3
+   (0xF7D8=1), queues Q2 task 0x46 (0ab73c) */
+
+void sys_evt01_odrv_retry(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd2c;
-  DAT_00fd2c = uVar1 | 0x4000;
+  uVar1 = v_mon_flags_fd2c;
+  v_mon_flags_fd2c = uVar1 | 0x4000;
   DAT_00f7d8 = 1;
-  *(undefined1 *)(uint3)(DAT_00f433 - 0xbaa) = 0x46;
+  *(undefined1 *)((uint3)DAT_00f433 + 0xf456) = 0x46;
   DAT_00f433 = DAT_00f433 + 1 & 0x7f;
-  if (DAT_00f433 == DAT_00f432) {
+  if (DAT_00f433 == v_sched_q2_head) {
     uVar1 = DAT_00fd96;
     DAT_00fd96 = uVar1 | 0x80;
-    DAT_00f432 = DAT_00f432 + 1 & 0x7f;
+    v_sched_q2_head = v_sched_q2_head + 1 & 0x7f;
   }
   return;
 }

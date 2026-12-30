@@ -1,8 +1,9 @@
-// FUN_0d4228 @ 0d4228  (224 bytes)
+// fuel_hotsoak_detect_100ms @ 0d4228  (224 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 100 ms (0d3c8a) hot-soak / vapor-lock detector: monitors KL15-off heat-soak timer 0xD2AE
+   (0xF1ED6) and ECT/IAT rise above stop values 0xC284/0xC285 -> sets 0xFDF8.4 */
 
-void FUN_0d4228(void)
+void fuel_hotsoak_detect_100ms(void)
 
 {
   byte bVar1;
@@ -10,16 +11,16 @@ void FUN_0d4228(void)
   short sVar3;
   ushort uVar4;
   
-  uVar4 = DAT_00fd30;
+  uVar4 = v_eng_state_flags;
   if ((uVar4 & 0x100) != 0) {
     uVar4 = DAT_00fdaa;
     if ((uVar4 & 0x1000) == 0) {
-      bVar1 = DAT_00c285;
-      if ((((DAT_002011 < bVar1) && (bVar1 = DAT_00c284, DAT_001f5a < bVar1)) &&
+      bVar1 = v_iat_at_stop;
+      if ((((DAT_0f2011 < bVar1) && (bVar1 = v_ect_at_stop, DAT_0f1f5a < bVar1)) &&
           (uVar4 = DAT_00fdf8, (uVar4 & 0x10) == 0)) &&
          ((uVar4 = DAT_00fd76, (uVar4 & 0x100) == 0 && (uVar4 = DAT_00fd76, (uVar4 & 0x200) != 0))))
       {
-        DAT_00d2ae = _DAT_001ed6;
+        DAT_00d2ae = DAT_0f1ed6;
         uVar4 = DAT_00fd76;
         DAT_00fd76 = uVar4 | 0x100;
       }
@@ -44,31 +45,31 @@ void FUN_0d4228(void)
       DAT_00fd76 = uVar4 & 0xffef;
       DAT_00d2ae = 0;
     }
-    bVar1 = DAT_00e26a;
-    if (DAT_002012 < bVar1) {
-      bVar2 = DAT_00c285;
-      uVar4 = FUN_098e8e(((ushort)bVar1 - (ushort)bVar2) + 0x40);
-      if (DAT_002002 < uVar4) {
+    bVar1 = v_air_port_temp_cyl;
+    if (DAT_0f2012 < bVar1) {
+      bVar2 = v_iat_at_stop;
+      uVar4 = lib_s16_max0(((ushort)bVar1 - (ushort)bVar2) + 0x40);
+      if (DAT_0f2002 < uVar4) {
         uVar4 = DAT_00fd76;
         DAT_00fd76 = uVar4 | 0x40;
       }
     }
-    bVar1 = DAT_00e30e;
-    if (DAT_001f5b < bVar1) {
-      bVar2 = DAT_00c284;
-      uVar4 = FUN_098e8e(((ushort)bVar1 - (ushort)bVar2) + 0x40);
-      if (DAT_001f3f < uVar4) {
+    bVar1 = v_ect;
+    if (DAT_0f1f5b < bVar1) {
+      bVar2 = v_ect_at_stop;
+      uVar4 = lib_s16_max0(((ushort)bVar1 - (ushort)bVar2) + 0x40);
+      if (DAT_0f1f3f < uVar4) {
         uVar4 = DAT_00fd76;
         DAT_00fd76 = uVar4 | 0x80;
       }
     }
-    bVar1 = DAT_00e30e;
-    if (bVar1 < DAT_001f56) {
+    bVar1 = v_ect;
+    if (bVar1 < DAT_0f1f56) {
       uVar4 = DAT_00fd76;
       DAT_00fd76 = uVar4 & 0xff7f;
     }
-    bVar1 = DAT_00e26a;
-    if (bVar1 < DAT_00200f) {
+    bVar1 = v_air_port_temp_cyl;
+    if (bVar1 < DAT_0f200f) {
       uVar4 = DAT_00fd76;
       DAT_00fd76 = uVar4 & 0xffbf;
     }
@@ -77,8 +78,8 @@ void FUN_0d4228(void)
       uVar4 = DAT_00fdf8;
       DAT_00fdf8 = uVar4 | 0x10;
     }
-    bVar1 = DAT_00e30e;
-    if ((bVar1 < DAT_001f56) && (bVar1 = DAT_00e26a, bVar1 < DAT_00200f)) {
+    bVar1 = v_ect;
+    if ((bVar1 < DAT_0f1f56) && (bVar1 = v_air_port_temp_cyl, bVar1 < DAT_0f200f)) {
       uVar4 = DAT_00fdf8;
       DAT_00fdf8 = uVar4 & 0xffef;
     }

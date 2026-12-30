@@ -1,6 +1,9 @@
-// FUN_0aa6b0 @ 0aa6b0  (86 bytes)
+// evap_max_fuel_flow_calc @ 0aa6b0  (86 bytes)
 
-void FUN_0aa6b0(void)
+/* Computes max allowed EVAP purge fuel flow 0xCA08 from 12x12 u16 map 0x91DE6 (0xFC654) x ECT mult
+   0x91E46 (0xFC774) x cylinder fuel flow 0xCA10 x RPM */
+
+void evap_max_fuel_flow_calc(void)
 
 {
   int iVar1;
@@ -12,18 +15,18 @@ void FUN_0aa6b0(void)
   undefined2 uVar7;
   ushort uVar8;
   
-  uVar2 = DAT_00e30e;
-  uVar5 = FUN_0979ca(0x5e46,uVar2);
-  uVar4 = DAT_00e2c0;
-  uVar2 = DAT_00d046._1_1_;
-  uVar6 = FUN_097e3e(0x5de6,uVar4,uVar2);
-  uVar7 = FUN_098bee(uVar6,uVar5);
+  uVar2 = v_ect;
+  uVar5 = lib_map1d_u8_x8(0x5e46,uVar2);
+  uVar4 = v_rpm_u8;
+  uVar2 = v_air_charge._1_1_;
+  uVar6 = lib_map2d_u16_x8y8(0x5de6,uVar4,uVar2);
+  uVar7 = lib_mul_u16_u8_shr8(uVar6,uVar5);
   uVar6 = DAT_00ca10;
-  uVar8 = FUN_098c20(uVar6,uVar7);
-  sVar3 = DAT_00d198;
+  uVar8 = lib_mul_u16_shr16(uVar6,uVar7);
+  sVar3 = v_rpm_u16;
   iVar1 = (uint)(ushort)(sVar3 << 2) * (uint)uVar8;
-  uVar6 = FUN_09888e((short)iVar1,(short)((uint)iVar1 >> 0x10),0xc0);
-  DAT_00ca08 = uVar6;
+  uVar6 = lib_div_u32_u16_rnd_sat((short)iVar1,(short)((uint)iVar1 >> 0x10),0xc0);
+  v_evap_max_fuel_flow = uVar6;
   return;
 }
 

@@ -1,8 +1,9 @@
-// FUN_0d5ecc @ 0d5ecc  (126 bytes)
+// thr_adapt_rollback @ 0d5ecc  (126 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Helper (0d5212): restores saved stops 0xE4CC..0xE4D2 -> NVM 0xE784..0xE78A and applies lower-stop
+   margin 0xF2128 -> 0xE780/2 when 0xFD7C.1 set */
 
-void FUN_0d5ecc(void)
+void thr_adapt_rollback(void)
 
 {
   undefined2 uVar1;
@@ -13,28 +14,28 @@ void FUN_0d5ecc(void)
   uVar4 = DAT_00fd7c;
   if ((uVar4 & 2) != 0) {
     uVar1 = DAT_00e4d0;
-    FUN_09aa3e((short)&DAT_00e788,uVar1);
+    sys_ram_csum_write_u16(0xe788,uVar1);
     uVar1 = DAT_00e4d2;
-    FUN_09aa3e((short)&DAT_00e78a,uVar1);
+    sys_ram_csum_write_u16(0xe78a,uVar1);
     uVar1 = DAT_00e4cc;
-    FUN_09aa3e((short)&DAT_00e784,uVar1);
+    sys_ram_csum_write_u16(0xe784,uVar1);
     uVar1 = DAT_00e4ce;
-    FUN_09aa3e((short)&DAT_00e786,uVar1);
+    sys_ram_csum_write_u16(0xe786,uVar1);
     sVar3 = DAT_00e784;
-    uVar4 = sVar3 + _DAT_002128;
+    uVar4 = sVar3 + DAT_0f2128;
     if (0x3ff < uVar4) {
       uVar4 = 0x3ff;
     }
     uVar2 = DAT_00e786;
-    if (uVar2 < _DAT_002128) {
+    if (uVar2 < DAT_0f2128) {
       sVar3 = 0;
     }
     else {
       sVar3 = DAT_00e786;
-      sVar3 = sVar3 - _DAT_002128;
+      sVar3 = sVar3 - DAT_0f2128;
     }
-    FUN_09aa3e((short)&DAT_00e780,uVar4);
-    FUN_09aa3e((short)&DAT_00e782,sVar3);
+    sys_ram_csum_write_u16(0xe780,uVar4);
+    sys_ram_csum_write_u16(0xe782,sVar3);
     uVar4 = DAT_00fd7c;
     DAT_00fd7c = uVar4 & 0xfffd;
   }

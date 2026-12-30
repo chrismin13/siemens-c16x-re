@@ -1,6 +1,11 @@
-// FUN_09d99a @ 09d99a  (554 bytes)
+// alt_pwm1_task @ 09d99a  (554 bytes)
 
-int FUN_09d99a(void)
+/* Task 0x4E (30 ms Q3): Ford Smart Charge ALT_COM PWM1 (P7.1) controller: looks up duty 0xE024 from
+   target voltage 0xE428 via split map 0xF644E (unless fixed override 0xF222E!=0 -> 0xF2145 or diag
+   0xCA90.7), computes period v_alt_pwm1_per=375000/freq-1, updates PW1 (inverted polarity),
+   disables PW1 after 0xF1DFE ticks with KL15 off */
+
+int alt_pwm1_task(void)
 
 {
   ushort uVar1;
@@ -16,28 +21,28 @@ int FUN_09d99a(void)
   
   uVar1 = DAT_00ca90;
   if ((uVar1 & 0x80) == 0) {
-    uVar1 = DAT_00fd30;
+    uVar1 = v_eng_state_flags;
     if ((uVar1 & 0x100) == 0) {
-      uVar1 = DAT_00fd1a;
-      DAT_00fd1a = uVar1 | 1;
-      uVar1 = DAT_00fd18;
-      DAT_00fd18 = uVar1 | 0x8000;
-      DAT_00e025 = DAT_001dfe;
-      if (DAT_00222e == '\0') {
-        uVar4 = DAT_00e428;
-        FUN_09749e(0xe38,0x3d,uVar4);
-        uVar9 = FUN_0975ec(0x244e,0x3d);
-        DAT_00e024 = uVar9;
+      uVar1 = v_alt_ctrl_flags;
+      v_alt_ctrl_flags = uVar1 | 1;
+      uVar1 = v_mon_flags_fd18;
+      v_mon_flags_fd18 = uVar1 | 0x8000;
+      v_alt_pwm1_off_cnt = c_alt_pwm_off_hold;
+      if (c_alt_pwm_fixed_en == '\0') {
+        uVar4 = v_alt_com_volt_cmd;
+        lib_axis_set_a_u16(0xe38,0x3d,uVar4);
+        uVar9 = lib_split1d_u8(0x244e,0x3d);
+        v_alt_pwm1_duty_u8 = uVar9;
       }
       else {
-        DAT_00e024 = DAT_002145;
+        v_alt_pwm1_duty_u8 = c_alt_pwm_fixed_duty;
       }
     }
     else {
-      DAT_00e024 = DAT_00213b;
+      v_alt_pwm1_duty_u8 = c_alt_pwm_off_duty;
       uVar1 = DAT_00fdaa;
       if ((uVar1 & 0x1000) == 0) {
-        cVar6 = DAT_00e025;
+        cVar6 = v_alt_pwm1_off_cnt;
         if (cVar6 == '\0') {
           uVar1 = PWMCON0;
           PWMCON0 = uVar1 & 0xddfd;
@@ -47,15 +52,15 @@ int FUN_09d99a(void)
           P7 = uVar1 & 0xfffd;
         }
         else {
-          DAT_00e025 = cVar6 + -1;
+          v_alt_pwm1_off_cnt = cVar6 + -1;
         }
       }
       else {
-        DAT_00e025 = DAT_001dfe;
+        v_alt_pwm1_off_cnt = c_alt_pwm_off_hold;
       }
     }
-    uVar4 = DAT_00e426;
-    uVar10 = FUN_09888e((short)&UNK_00d090,3,uVar4);
+    uVar4 = v_alt_mon_per_4us;
+    uVar10 = lib_div_u32_u16_rnd_sat(0xd090,3,uVar4);
     DAT_00f792 = uVar10;
     DAT_00f794 = 0;
     uVar1 = DAT_00f796;
@@ -63,7 +68,7 @@ int FUN_09d99a(void)
     if (-sVar3 != (ushort)(uVar10 < uVar1) || uVar10 != uVar1) {
       uVar1 = DAT_00f792;
       uVar10 = DAT_00f794;
-      if (((short)&CC9 + uVar10 != (ushort)(uVar1 < 0x3600) || uVar1 != 0x3600) &&
+      if ((uVar10 - 0x16e != (ushort)(uVar1 < 0x3600) || uVar1 != 0x3600) &&
           (0x16d < uVar10 && (uVar10 != 0x16e || uVar1 >= 0x3600))) {
         DAT_00f792 = 0x3600;
         DAT_00f794 = 0x16e;
@@ -76,8 +81,8 @@ int FUN_09d99a(void)
       }
       uVar1 = DAT_00f792;
       uVar1 = (short)(0x5b8d8 / (uint)uVar1) - 1;
-      DAT_00f79a = uVar1;
-      bVar5 = DAT_00e024;
+      v_alt_pwm1_per = uVar1;
+      bVar5 = v_alt_pwm1_duty_u8;
       DAT_00f79c = (short)((uint)uVar1 * (uint)bVar5 * 0x100 >> 0x10);
       __atomic(1);
       uVar1 = PWMCON0;
@@ -88,14 +93,14 @@ int FUN_09d99a(void)
       DAT_00f798 = uVar7;
       return CONCAT22(uVar7,uVar4);
     }
-    uVar1 = DAT_00f79a;
-    bVar5 = DAT_00e024;
+    uVar1 = v_alt_pwm1_per;
+    bVar5 = v_alt_pwm1_duty_u8;
     iVar2 = (uint)uVar1 * (uint)bVar5 * 0x100;
     sVar3 = (short)((uint)iVar2 >> 0x10);
     DAT_00f79c = sVar3;
     uVar1 = PWMCON0;
     if ((uVar1 & 0x200) == 0) {
-      sVar8 = DAT_00f79a;
+      sVar8 = v_alt_pwm1_per;
       PW1 = sVar8 - sVar3;
       return iVar2;
     }
@@ -109,7 +114,7 @@ int FUN_09d99a(void)
     else {
       uVar9 = 0xff;
     }
-    DAT_00e024 = uVar9;
+    v_alt_pwm1_duty_u8 = uVar9;
     uVar1 = DAT_00f792;
     sVar3 = DAT_00f794;
     uVar10 = DAT_00f796;
@@ -117,7 +122,7 @@ int FUN_09d99a(void)
     if (sVar3 - sVar8 != (ushort)(uVar1 < uVar10) || uVar1 != uVar10) {
       uVar1 = DAT_00f792;
       uVar10 = DAT_00f794;
-      if (((short)&CC9 + uVar10 != (ushort)(uVar1 < 0x3600) || uVar1 != 0x3600) &&
+      if ((uVar10 - 0x16e != (ushort)(uVar1 < 0x3600) || uVar1 != 0x3600) &&
           (0x16d < uVar10 && (uVar10 != 0x16e || uVar1 >= 0x3600))) {
         DAT_00f792 = 0x3600;
         DAT_00f794 = 0x16e;
@@ -130,8 +135,8 @@ int FUN_09d99a(void)
       }
       uVar1 = DAT_00f792;
       uVar1 = (short)(0x5b8d8 / (uint)uVar1) - 1;
-      DAT_00f79a = uVar1;
-      bVar5 = DAT_00e024;
+      v_alt_pwm1_per = uVar1;
+      bVar5 = v_alt_pwm1_duty_u8;
       DAT_00f79c = (short)((uint)uVar1 * (uint)bVar5 * 0x100 >> 0x10);
       __atomic(1);
       uVar1 = PWMCON0;
@@ -142,14 +147,14 @@ int FUN_09d99a(void)
       DAT_00f798 = uVar7;
       return CONCAT22(uVar7,uVar4);
     }
-    uVar1 = DAT_00f79a;
-    bVar5 = DAT_00e024;
+    uVar1 = v_alt_pwm1_per;
+    bVar5 = v_alt_pwm1_duty_u8;
     iVar2 = (uint)uVar1 * (uint)bVar5 * 0x100;
     sVar3 = (short)((uint)iVar2 >> 0x10);
     DAT_00f79c = sVar3;
     uVar1 = PWMCON0;
     if ((uVar1 & 0x200) == 0) {
-      sVar8 = DAT_00f79a;
+      sVar8 = v_alt_pwm1_per;
       PW1 = sVar8 - sVar3;
     }
   }

@@ -1,11 +1,14 @@
-// FUN_0d63ae @ 0d63ae  (30 bytes)
+// thr_tps_nvm_cold_reset @ 0d63ae  (30 bytes)
 
-void FUN_0d63ae(void)
+/* Cold-reset hook (0ddee4): zeroes triple-protected TPS fault counter 0xE7C6..0xE7C8 via 09aab2 and
+   clears 0xFD7C.4..7 */
+
+void thr_tps_nvm_cold_reset(void)
 
 {
   ushort uVar1;
   
-  FUN_09aab2((short)&DAT_00e7c6,(short)&UNK_00e7c7,(short)&UNK_00e7c8,0);
+  sys_triple8_write(0xe7c6,0xe7c7,0xe7c8,0);
   uVar1 = DAT_00fd7c;
   DAT_00fd7c = uVar1 | 0x100;
   uVar1 = DAT_00fd7c;

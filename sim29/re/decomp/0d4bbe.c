@@ -1,9 +1,11 @@
-// FUN_0d4bbe @ 0d4bbe  (6 bytes)
+// fuel_wallfilm_boot_init @ 0d4bbe  (6 bytes)
 
-void FUN_0d4bbe(void)
+/* Boot init (0dd90c): wrapper calling fuel_wallfilm_reset_all (0d4d00) */
+
+void fuel_wallfilm_boot_init(void)
 
 {
-  FUN_0d4d00();
+  fuel_wallfilm_reset_all();
   return;
 }
 

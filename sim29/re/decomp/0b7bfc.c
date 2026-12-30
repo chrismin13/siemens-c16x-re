@@ -1,13 +1,16 @@
-// FUN_0b7bfc @ 0b7bfc  (10 bytes)
+// fuel_cut_pattern_seg @ 0b7bfc  (10 bytes)
 
-void FUN_0b7bfc(void)
+/* Segment task 0x09 (0d273e): call fuel_cut_pattern (0b7c06) when engine running (0xFD30.15 == 1)
+    */
+
+void fuel_cut_pattern_seg(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd30;
+  uVar1 = v_eng_state_flags;
   if ((uVar1 & 0x8000) != 0) {
-    FUN_0b7c06();
+    fuel_cut_pattern();
   }
   return;
 }

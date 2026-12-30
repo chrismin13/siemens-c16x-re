@@ -1,6 +1,10 @@
-// FUN_09cb54 @ 09cb54  (104 bytes)
+// tq_net_calc_10ms @ 09cb54  (104 bytes)
 
-void FUN_09cb54(void)
+/* 10 ms (task 0x30 0d2940): computes v_tq_eff_prod 0xC8D0, indicated torque v_tq_ind_act 0xC8D2,
+   gross torque 0xC8D4, rotational inertia torque 0xC8D8 = dRPM * c_tq_eng_inertia (0xF1A06=18), and
+   net flywheel torque v_tq_flywheel 0xC8D6 */
+
+void tq_net_calc_10ms(void)
 
 {
   char cVar1;
@@ -8,27 +12,27 @@ void FUN_09cb54(void)
   short sVar3;
   undefined2 uVar4;
   
-  uVar4 = DAT_00cb0c;
-  uVar2 = DAT_00d386;
-  uVar2 = FUN_098c60(uVar4,uVar2);
+  uVar4 = v_ign_eff_final;
+  uVar2 = v_tq_cyl_cut_act_eff;
+  uVar2 = lib_mul_u16_shr15_sat(uVar4,uVar2);
   uVar4 = DAT_00d01e;
-  uVar2 = FUN_098c60(uVar2,uVar4);
-  DAT_00c8d0 = uVar2;
-  uVar4 = DAT_00d3bc;
-  sVar3 = FUN_098ba0(uVar4,uVar2);
+  uVar2 = lib_mul_u16_shr15_sat(uVar2,uVar4);
+  v_tq_eff_prod = uVar2;
+  uVar4 = v_tq_act_ind;
+  sVar3 = lib_mul_s16_u16_shr15_sat(uVar4,uVar2);
   if (sVar3 < 1) {
     sVar3 = 0;
   }
-  DAT_00c8d2 = sVar3;
-  uVar4 = DAT_00d376;
-  uVar4 = FUN_0984b2(sVar3,uVar4);
+  v_tq_ind_act = sVar3;
+  uVar4 = v_tq_loss;
+  uVar4 = lib_add_sat_s16(sVar3,uVar4);
   DAT_00c8d4 = uVar4;
-  cVar1 = DAT_00e2c1;
-  uVar2 = FUN_098c28((short)cVar1,DAT_001a06);
-  DAT_00c8d8 = uVar2;
+  cVar1 = v_rpm_accel_s8;
+  uVar2 = lib_mul_s16_u16_sat((short)cVar1,c_tq_eng_inertia);
+  v_tq_inertia = uVar2;
   uVar4 = DAT_00c8d4;
-  uVar4 = FUN_09904a(uVar4,uVar2);
-  DAT_00c8d6 = uVar4;
+  uVar4 = lib_sub_sat_s16(uVar4,uVar2);
+  v_tq_flywheel = uVar4;
   return;
 }
 

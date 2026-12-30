@@ -1,6 +1,8 @@
-// FUN_098a20 @ 098a20  (20 bytes)
+// lib_clamp_u16 @ 098a20  (20 bytes)
 
-ushort FUN_098a20(ushort param_1,ushort param_2,ushort param_3)
+/* clamp u16 x (R12) to [lo R13, hi R14]; hi tested first */
+
+ushort lib_clamp_u16(ushort param_1,ushort param_2,ushort param_3)
 
 {
   if (param_3 <= param_1) {

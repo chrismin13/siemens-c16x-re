@@ -1,14 +1,16 @@
-// FUN_09d690 @ 09d690  (6 bytes)
+// ac_relay_probe_reset @ 09d690  (6 bytes)
 
-void FUN_09d690(void)
+/* Adaptation reset hook (09b054): clears A/C relay probe flags v_mon_flags_fd18.1/.2 */
+
+void ac_relay_probe_reset(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd18;
-  DAT_00fd18 = uVar1 & 0xfffb;
-  uVar1 = DAT_00fd18;
-  DAT_00fd18 = uVar1 & 0xfffd;
+  uVar1 = v_mon_flags_fd18;
+  v_mon_flags_fd18 = uVar1 & 0xfffb;
+  uVar1 = v_mon_flags_fd18;
+  v_mon_flags_fd18 = uVar1 & 0xfffd;
   return;
 }
 

@@ -1,6 +1,8 @@
-// FUN_09888e @ 09888e  (40 bytes)
+// lib_div_u32_u16_rnd_sat @ 09888e  (40 bytes)
 
-short FUN_09888e(undefined2 param_1,ushort param_2,ushort param_3)
+/* round(u32 (R13:R12) / u16 R14) -> u16, clamp 0xFFFF */
+
+short lib_div_u32_u16_rnd_sat(undefined2 param_1,ushort param_2,ushort param_3)
 
 {
   bool bVar1;

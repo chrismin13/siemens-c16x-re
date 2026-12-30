@@ -1,6 +1,10 @@
-// FUN_0e32ee @ 0e32ee  (578 bytes)
+// can2_drv_api @ 0e32ee  (578 bytes)
 
-undefined1 FUN_0e32ee(ushort param_1)
+/* CAN2 message layer (state v_can2_drv_state 0xE54A: 0 off, 0x20 on; msg states 0xE3FB[5]): codes
+   0x17 on, 0x18 off, 0x26 queued tx, 0x27 direct tx, 0x28 read rx, 0x29 status, 0x0F rx cb, 0x10 tx
+   cb; table 0x9031C (S75 09b834) */
+
+undefined1 can2_drv_api(ushort param_1)
 
 {
   short sVar1;
@@ -11,10 +15,10 @@ undefined1 FUN_0e32ee(ushort param_1)
   undefined1 uVar6;
   
   uVar6 = 0;
-  sVar1 = DAT_00e54a;
+  sVar1 = v_can2_drv_state;
   if (sVar1 == 0) {
-    if (*(char *)(uint3)param_1 == '\x17') {
-      DAT_00e54a = 0x20;
+    if (*(char *)((uint3)(param_1 & 0x3fff) + 0xf0000) == '\x17') {
+      v_can2_drv_state = 0x20;
     }
     else {
       cVar2 = DAT_00e3fa;
@@ -22,73 +26,91 @@ undefined1 FUN_0e32ee(ushort param_1)
     }
   }
   else if (sVar1 == 0x20) {
-    cVar2 = *(char *)(uint3)param_1;
+    cVar2 = *(char *)((uint3)(param_1 & 0x3fff) + 0xf0000);
     if (cVar2 == '\x18') {
-      FUN_0e3ae2();
+      can2_msgstate_clear();
     }
     else if (cVar2 == '&') {
       DAT_00e538 = 0x13;
-      DAT_00e53a = *(undefined2 *)(uint3)((ushort)*(byte *)(uint3)(param_1 + 2) * 0xc + 0x4326);
-      DAT_00e53c = *(undefined1 *)(uint3)(param_1 + 3);
+      DAT_00e53a = *(undefined2 *)
+                    ((uint3)((ushort)*(byte *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000) * 0xc) +
+                    0x90326);
+      DAT_00e53c = *(undefined1 *)((uint3)(param_1 + 3 & 0x3fff) + 0xf0000);
       param_1 = param_1 + 4;
-      DAT_00e53e = *(undefined2 *)(uint3)param_1;
-      if (*(char *)(uint3)(*(short *)(uint3)param_1 + 2) == '\x01') {
-        uVar4 = DAT_00e53a;
-        *(undefined2 *)(uint3)(*(short *)(uint3)param_1 + 0xc) = *(undefined2 *)(uint3)uVar4;
-        *(undefined2 *)(uint3)(*(short *)(uint3)param_1 + 0xe) = *(undefined2 *)(uint3)(uVar4 + 2);
+      DAT_00e53e = *(undefined2 *)((uint3)(param_1 & 0x3fff) + 0xf0000);
+      if (*(char *)((uint3)(*(short *)((uint3)(param_1 & 0x3fff) + 0xf0000) + 2U & 0x3fff) + 0xf0000
+                   ) == '\x01') {
+        uVar5 = DAT_00e53a;
+        *(undefined2 *)
+         ((uint3)(*(short *)((uint3)(param_1 & 0x3fff) + 0xf0000) + 0xcU & 0x3fff) + 0xf0000) =
+             *(undefined2 *)((uint3)(uVar5 & 0x3fff) + 0xf0000);
+        *(undefined2 *)
+         ((uint3)(*(short *)((uint3)(param_1 & 0x3fff) + 0xf0000) + 0xeU & 0x3fff) + 0xf0000) =
+             *(undefined2 *)((uint3)(uVar5 + 2 & 0x3fff) + 0xf0000);
       }
-      uVar6 = FUN_0e38e2((short)&DAT_00e538);
+      uVar6 = can2_hw_request(0xe538);
     }
     else if (cVar2 == '\'') {
-      bVar3 = *(byte *)(uint3)(param_1 + 2);
-      *(undefined1 *)(uint3)((short)&DAT_00e3fb + (ushort)bVar3) = 4;
+      uVar5 = (ushort)*(byte *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000);
+      (&DAT_00e3fb)[uVar5] = 4;
       DAT_00e538 = 0x12;
-      DAT_00e53a = *(undefined2 *)(uint3)((ushort)bVar3 * 0xc + 0x4326);
-      DAT_00e53c = *(undefined1 *)(uint3)(param_1 + 3);
-      thunk_FUN_0e3b02((short)&UNK_00e53d,param_1 + 4,*(undefined1 *)(uint3)(param_1 + 3));
-      uVar6 = FUN_0e38e2((short)&DAT_00e538);
+      DAT_00e53a = *(undefined2 *)((uint3)(uVar5 * 0xc) + 0x90326);
+      DAT_00e53c = *(undefined1 *)((uint3)(param_1 + 3 & 0x3fff) + 0xf0000);
+      can2_memcpy_thunk(0xe53d,param_1 + 4,*(undefined1 *)((uint3)(param_1 + 3 & 0x3fff) + 0xf0000))
+      ;
+      uVar6 = can2_hw_request(0xe538);
     }
     else if (cVar2 == '(') {
-      uVar5 = (ushort)*(byte *)(uint3)(param_1 + 2);
-      uVar4 = (short)&DAT_00e3fb + uVar5;
-      if (*(char *)(uint3)uVar4 == '\0') {
+      uVar5 = (ushort)*(byte *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000);
+      if (*(char *)((uint3)(uVar5 + 0xe3fb & 0x3fff) + 0xf0000) == '\0') {
         cVar2 = DAT_00e3fa;
         DAT_00e3fa = cVar2 + '\x01';
       }
       else {
-        *(undefined1 *)(uint3)uVar4 = 2;
-        uVar4 = (short)&UNK_00e54c + uVar5 * 10;
-        *(undefined1 *)(uint3)(param_1 + 3) = *(undefined1 *)(uint3)uVar4;
-        thunk_FUN_0e3b02(param_1 + 4,(short)&UNK_00e54d + uVar5 * 10,*(undefined1 *)(uint3)uVar4);
+        *(undefined1 *)((uint3)(uVar5 + 0xe3fb & 0x3fff) + 0xf0000) = 2;
+        uVar4 = uVar5 * 10 + 0xe54c;
+        *(undefined1 *)((uint3)(param_1 + 3 & 0x3fff) + 0xf0000) =
+             *(undefined1 *)((uint3)(uVar4 & 0x3fff) + 0xf0000);
+        can2_memcpy_thunk(param_1 + 4,uVar5 * 10 + -0x1ab3,
+                          *(undefined1 *)((uint3)(uVar4 & 0x3fff) + 0xf0000));
       }
     }
     else if (cVar2 == ')') {
-      *(undefined1 *)(uint3)(param_1 + 3) =
-           *(undefined1 *)(uint3)((short)&DAT_00e3fb + (ushort)*(byte *)(uint3)(param_1 + 2));
+      *(undefined1 *)((uint3)(param_1 + 3 & 0x3fff) + 0xf0000) =
+           (&DAT_00e3fb)[*(byte *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000)];
     }
     else if (cVar2 == '\x10') {
-      bVar3 = *(byte *)(uint3)*(ushort *)(uint3)(*(short *)(uint3)(param_1 + 2) + 6);
-      *(undefined1 *)(uint3)((short)&DAT_00e3fb + (ushort)bVar3) =
-           *(undefined1 *)(uint3)(param_1 + 4);
-      sVar1 = *(short *)(uint3)(*(short *)(uint3)(param_1 + 2) + 6);
-      if (*(short *)(uint3)(sVar1 + 4) != 0 || *(short *)(uint3)(sVar1 + 6) != 0) {
+      bVar3 = *(byte *)((uint3)(*(ushort *)
+                                 ((uint3)(*(short *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000) + 6U &
+                                         0x3fff) + 0xf0000) & 0x3fff) + 0xf0000);
+      (&DAT_00e3fb)[bVar3] = *(undefined1 *)((uint3)(param_1 + 4 & 0x3fff) + 0xf0000);
+      sVar1 = *(short *)((uint3)(*(short *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000) + 6U & 0x3fff)
+                        + 0xf0000);
+      if (*(short *)((uint3)(sVar1 + 4U & 0x3fff) + 0xf0000) != 0 ||
+          *(short *)((uint3)(sVar1 + 6U & 0x3fff) + 0xf0000) != 0) {
         DAT_00e546 = 0x15;
         DAT_00e548 = bVar3;
-        FUN_0e3cb4((short)&DAT_00e546);
+        can2_mode_sm_b(0xe546);
       }
     }
     else if (cVar2 == '\x0f') {
-      bVar3 = *(byte *)(uint3)*(ushort *)(uint3)(*(short *)(uint3)(param_1 + 2) + 6);
-      uVar5 = (ushort)bVar3;
-      uVar4 = (short)&UNK_00e54c + uVar5 * 10;
-      *(undefined1 *)(uint3)uVar4 = *(undefined1 *)(uint3)(param_1 + 4);
-      thunk_FUN_0e3b02((short)&UNK_00e54d + uVar5 * 10,param_1 + 5,*(undefined1 *)(uint3)uVar4);
-      *(undefined1 *)(uint3)((short)&DAT_00e3fb + uVar5) = 1;
-      sVar1 = *(short *)(uint3)(*(short *)(uint3)(param_1 + 2) + 6);
-      if (*(short *)(uint3)(sVar1 + 4) != 0 || *(short *)(uint3)(sVar1 + 6) != 0) {
+      bVar3 = *(byte *)((uint3)(*(ushort *)
+                                 ((uint3)(*(short *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000) + 6U &
+                                         0x3fff) + 0xf0000) & 0x3fff) + 0xf0000);
+      uVar4 = (ushort)bVar3;
+      uVar5 = uVar4 * 10 + 0xe54c;
+      *(undefined1 *)((uint3)(uVar5 & 0x3fff) + 0xf0000) =
+           *(undefined1 *)((uint3)(param_1 + 4 & 0x3fff) + 0xf0000);
+      can2_memcpy_thunk(uVar4 * 10 + -0x1ab3,param_1 + 5,
+                        *(undefined1 *)((uint3)(uVar5 & 0x3fff) + 0xf0000));
+      (&DAT_00e3fb)[uVar4] = 1;
+      sVar1 = *(short *)((uint3)(*(short *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000) + 6U & 0x3fff)
+                        + 0xf0000);
+      if (*(short *)((uint3)(sVar1 + 4U & 0x3fff) + 0xf0000) != 0 ||
+          *(short *)((uint3)(sVar1 + 6U & 0x3fff) + 0xf0000) != 0) {
         DAT_00e546 = 0x14;
         DAT_00e548 = bVar3;
-        FUN_0e3cb4((short)&DAT_00e546);
+        can2_mode_sm_b(0xe546);
       }
     }
     else {

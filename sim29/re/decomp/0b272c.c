@@ -1,8 +1,9 @@
-// FUN_0b272c @ 0b272c  (40 bytes)
+// ign_can_fault_init @ 0b272c  (40 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Cold init (0dd90c) for DTC 0x1B (0x9242A): clear 0xE146/0xFD38.9, sync confirmed bit to
+   0xFD38.10, call 0x0AE4FC(0x1B,0,1) */
 
-void FUN_0b272c(void)
+void ign_can_fault_init(void)
 
 {
   ushort uVar1;
@@ -10,17 +11,17 @@ void FUN_0b272c(void)
   ushort uVar3;
   
   DAT_00e146 = 0;
-  uVar1 = DAT_00fd38;
-  DAT_00fd38 = uVar1 & 0xfdff;
+  uVar1 = v_ign_flags_a;
+  v_ign_flags_a = uVar1 & 0xfdff;
   uVar2 = PSW;
   uVar1 = PSW;
   uVar3 = PSW;
   PSW = uVar3 & 0xffbf | ((uVar1 & 8) >> 3 ^ 1) << 6;
-  uVar2 = DAT_00fd38;
+  uVar2 = v_ign_flags_a;
   uVar3 = PSW;
-  uVar1 = DAT_00fd38;
-  DAT_00fd38 = uVar1 & 0xfbff | ((uVar3 & 0x40) >> 6) << 10;
-  FUN_0ae4fc(0x1b,0,1);
+  uVar1 = v_ign_flags_a;
+  v_ign_flags_a = uVar1 & 0xfbff | ((uVar3 & 0x40) >> 6) << 10;
+  obd_fault_report_imm(0x1b,0,1);
   return;
 }
 

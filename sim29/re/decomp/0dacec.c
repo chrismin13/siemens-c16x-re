@@ -1,8 +1,9 @@
-// FUN_0dacec @ 0dacec  (174 bytes)
+// obd_ubatt_diag @ 0dacec  (174 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 100 ms (task 0x26): battery voltage high (>0xF2148) / low (<0xF2150) OBD monitor reporting DTC
+   0x3E via 0ae28c -> fault flag 0xFD86.3 */
 
-ushort FUN_0dacec(void)
+ushort obd_ubatt_diag(void)
 
 {
   short sVar1;
@@ -14,17 +15,17 @@ ushort FUN_0dacec(void)
   ushort uVar7;
   byte bVar8;
   
-  FUN_09ff56();
-  uVar7 = DAT_00fd22;
-  if (((uVar7 & 2) == 0) && (uVar7 = DAT_00fd30, (uVar7 & 0x200) == 0)) {
+  obd_inh_ubatt_diag();
+  uVar7 = v_mon_flags_fd22;
+  if (((uVar7 & 2) == 0) && (uVar7 = v_eng_state_flags, (uVar7 & 0x200) == 0)) {
     bVar8 = 0x10;
-    bVar2 = DAT_00e382;
-    if (DAT_002148 < bVar2) {
+    bVar2 = v_ubatt;
+    if (DAT_0f2148 < bVar2) {
       bVar8 = 0x11;
     }
     else {
-      bVar2 = DAT_00e382;
-      if (bVar2 < DAT_002150) {
+      bVar2 = v_ubatt;
+      if (bVar2 < DAT_0f2150) {
         bVar8 = 0x12;
       }
     }
@@ -33,13 +34,15 @@ ushort FUN_0dacec(void)
     bVar8 = 0;
   }
   sVar1 = (short)(bVar8 & 0x10) >> 4;
-  *(ushort *)(uint3)_DAT_006588 = *(ushort *)(uint3)_DAT_006588 & 0xffef | sVar1 << 4;
+  *(ushort *)((uint3)((ushort)PTR_DAT_092588 & 0x3fff) + 0xf0000) =
+       *(ushort *)((uint3)((ushort)PTR_DAT_092588 & 0x3fff) + 0xf0000) & 0xffef | sVar1 << 4;
   if (sVar1 == 0) {
-    uVar7 = *(ushort *)(uint3)_DAT_006588 >> 8 & 1;
+    uVar7 = *(ushort *)((uint3)((ushort)PTR_DAT_092588 & 0x3fff) + 0xf0000) >> 8 & 1;
   }
   else {
-    if (((*(ushort *)(uint3)_DAT_006588 & 0x200) == 0) || ((bVar8 & 0xf) != 0)) {
-      FUN_0ae28c(0x3e,bVar8,DAT_00174c,DAT_0017a2,1);
+    if (((*(ushort *)((uint3)((ushort)PTR_DAT_092588 & 0x3fff) + 0xf0000) & 0x200) == 0) ||
+       ((bVar8 & 0xf) != 0)) {
+      obd_fault_report_deb(0x3e,bVar8,DAT_0f174c,DAT_0f17a2,1);
       uVar7 = PSW;
       cVar6 = (char)((uVar7 & 0x40) >> 6);
     }
@@ -52,10 +55,10 @@ ushort FUN_0dacec(void)
   uVar4 = PSW;
   uVar5 = PSW;
   PSW = uVar5 & 0xffbf | ((uVar4 & 8) >> 3 ^ 1) << 6;
-  uVar3 = DAT_00fd86;
+  uVar3 = v_sens_pwr_flags;
   uVar5 = PSW;
-  uVar4 = DAT_00fd86;
-  DAT_00fd86 = uVar4 & 0xfff7 | ((uVar5 & 0x40) >> 6) << 3;
+  uVar4 = v_sens_pwr_flags;
+  v_sens_pwr_flags = uVar4 & 0xfff7 | ((uVar5 & 0x40) >> 6) << 3;
   return uVar7;
 }
 

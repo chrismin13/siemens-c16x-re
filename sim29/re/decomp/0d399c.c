@@ -1,6 +1,10 @@
-// FUN_0d399c @ 0d399c  (114 bytes)
+// fuel_ti_to_ticks @ 0d399c  (114 bytes)
 
-void FUN_0d399c(void)
+/* 10 ms/segment (0d3c3a/0d3ca2) injection pulsewidth converter: scales 0xD2A6 (4 us/LSB) by 0.75 ->
+   2.667 us T1 ticks in v_inj_pulse_req (0xF8DC); enables half-split 0xF8DE & 0xFDA2.8 above 0xA605
+    */
+
+void fuel_ti_to_ticks(void)
 
 {
   int iVar1;
@@ -8,22 +12,22 @@ void FUN_0d399c(void)
   
   uVar2 = DAT_00fd74;
   if ((uVar2 & 0x80) == 0) {
-    uVar2 = DAT_00d2a6;
+    uVar2 = v_fuel_ti_final;
     if (uVar2 < 0xa605) {
-      uVar2 = DAT_00d2a6;
+      uVar2 = v_fuel_ti_final;
       if (uVar2 < 0xaaaa) {
-        DAT_00f8dc = (ushort)((uint)uVar2 * 0xc000) >> 0xf |
-                     (short)((uint)uVar2 * 0xc000 >> 0x10) << 1;
+        v_inj_pulse_req =
+             (ushort)((uint)uVar2 * 0xc000) >> 0xf | (short)((uint)uVar2 * 0xc000 >> 0x10) << 1;
       }
       else {
-        DAT_00f8dc = 0xffff;
+        v_inj_pulse_req = 0xffff;
       }
       uVar2 = DAT_00fda2;
       DAT_00fda2 = uVar2 & 0xfeff;
       return;
     }
     if (uVar2 >> 1 < 0xaaaa) {
-      uVar2 = DAT_00d2a6;
+      uVar2 = v_fuel_ti_final;
       iVar1 = (uint)(uVar2 >> 1) * 0xc000;
       DAT_00f8de = (ushort)iVar1 >> 0xf | (short)((uint)iVar1 >> 0x10) << 1;
     }

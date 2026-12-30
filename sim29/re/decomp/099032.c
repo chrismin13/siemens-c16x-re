@@ -1,6 +1,8 @@
-// FUN_099032 @ 099032  (24 bytes)
+// lib_sub_u32_sat_u16 @ 099032  (24 bytes)
 
-short FUN_099032(ushort param_1,ushort param_2,ushort param_3,ushort param_4)
+/* u32 (R13:R12) - u32 (R15:R14) -> u16, clamp 0..0xFFFF */
+
+short lib_sub_u32_sat_u16(ushort param_1,ushort param_2,ushort param_3,ushort param_4)
 
 {
   if (param_2 < param_4 || param_2 == param_4 && param_1 < param_3) {

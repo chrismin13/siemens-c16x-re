@@ -1,6 +1,8 @@
-// FUN_0990e2 @ 0990e2  (10 bytes)
+// lib_absdiff_u8 @ 0990e2  (10 bytes)
 
-short FUN_0990e2(short param_1,short param_2)
+/* abs(u8 a - u8 b) -> u8 */
+
+short lib_absdiff_u8(short param_1,short param_2)
 
 {
   param_1 = param_1 - param_2;

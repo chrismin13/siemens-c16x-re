@@ -1,6 +1,9 @@
-// FUN_0c0102 @ 0c0102  (112 bytes)
+// obd_m06_mask_40 @ 0c0102  (112 bytes)
 
-void FUN_0c0102(ushort param_1,ushort param_2,char param_3)
+/* OBD-II Mode $06 MID $40 supported-MID bitmask builder (0xF1C5D&0xC0: 0x00 Focus/Morgan, 0xC0
+   Caterham) */
+
+void obd_m06_mask_40(ushort param_1,ushort param_2,char param_3)
 
 {
   char cVar1;
@@ -10,29 +13,31 @@ void FUN_0c0102(ushort param_1,ushort param_2,char param_3)
   cVar1 = DAT_00e1b6;
   if (cVar1 == '\0') {
     uVar2 = param_1 + 1;
-    *(undefined1 *)(uint3)param_1 = 0x46;
-    *(undefined1 *)(uint3)param_2 = 1;
+    *(undefined1 *)((uint3)(param_1 & 0x3fff) + 0xf0000) = 0x46;
+    *(undefined1 *)((uint3)(param_2 & 0x3fff) + 0xf0000) = 1;
     DAT_00e1b6 = 1;
     DAT_00e1b5 = 1;
   }
   else {
-    *(undefined1 *)(uint3)param_2 = 0;
+    *(undefined1 *)((uint3)(param_2 & 0x3fff) + 0xf0000) = 0;
     uVar2 = param_1;
   }
-  *(undefined1 *)(uint3)uVar2 = 0x40;
+  *(undefined1 *)((uint3)(uVar2 & 0x3fff) + 0xf0000) = 0x40;
   if (param_3 == '\0') {
-    *(char *)(uint3)param_2 = *(char *)(uint3)param_2 + '\x05';
+    *(char *)((uint3)(param_2 & 0x3fff) + 0xf0000) =
+         *(char *)((uint3)(param_2 & 0x3fff) + 0xf0000) + '\x05';
     uVar3 = uVar2 + 1;
   }
   else {
     uVar3 = uVar2 + 2;
-    *(char *)(uint3)(uVar2 + 1) = param_3;
-    *(char *)(uint3)param_2 = *(char *)(uint3)param_2 + '\x06';
+    *(char *)((uint3)(uVar2 + 1 & 0x3fff) + 0xf0000) = param_3;
+    *(char *)((uint3)(param_2 & 0x3fff) + 0xf0000) =
+         *(char *)((uint3)(param_2 & 0x3fff) + 0xf0000) + '\x06';
   }
-  *(byte *)(uint3)uVar3 = DAT_001c5d & 0xc0;
-  *(undefined1 *)(uint3)(uVar3 + 1) = 0;
-  *(undefined1 *)(uint3)(uVar3 + 2) = 0;
-  *(undefined1 *)(uint3)(uVar3 + 3) = 0;
+  *(byte *)((uint3)(uVar3 & 0x3fff) + 0xf0000) = c_obd_m06_mask_40_hi & 0xc0;
+  *(undefined1 *)((uint3)(uVar3 + 1 & 0x3fff) + 0xf0000) = 0;
+  *(undefined1 *)((uint3)(uVar3 + 2 & 0x3fff) + 0xf0000) = 0;
+  *(undefined1 *)((uint3)(uVar3 + 3 & 0x3fff) + 0xf0000) = 0;
   return;
 }
 

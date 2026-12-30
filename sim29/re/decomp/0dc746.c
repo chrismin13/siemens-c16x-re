@@ -1,47 +1,50 @@
-// FUN_0dc746 @ 0dc746  (74 bytes)
+// fuel_tc_timers_1s @ 0dc746  (74 bytes)
 
-void FUN_0dc746(void)
+/* 1 s Q3 (task 0x43): increments transient fuel post-start timers 0xE3B0, 0xE3B3, 0xE3B6 while
+   running -> flags 0xFD8C.13, 0xFD8E.7/.9 */
+
+void fuel_tc_timers_1s(void)
 
 {
   byte bVar1;
   char cVar2;
   ushort uVar3;
   
-  uVar3 = DAT_00fd30;
+  uVar3 = v_eng_state_flags;
   if ((uVar3 & 0x100) == 0) {
-    uVar3 = DAT_00fd8c;
+    uVar3 = v_vss_tc_flags;
     if ((uVar3 & 0x2000) == 0) {
       bVar1 = DAT_00e3b0;
-      if (bVar1 < DAT_00221b) {
+      if (bVar1 < DAT_0f221b) {
         cVar2 = DAT_00e3b0;
         DAT_00e3b0 = cVar2 + '\x01';
       }
       else {
-        uVar3 = DAT_00fd8c;
-        DAT_00fd8c = uVar3 | 0x2000;
+        uVar3 = v_vss_tc_flags;
+        v_vss_tc_flags = uVar3 | 0x2000;
       }
     }
-    uVar3 = DAT_00fd8e;
+    uVar3 = v_fuel_tc_flags;
     if ((uVar3 & 0x80) == 0) {
       bVar1 = DAT_00e3b3;
-      if (bVar1 < DAT_00221c) {
+      if (bVar1 < DAT_0f221c) {
         cVar2 = DAT_00e3b3;
         DAT_00e3b3 = cVar2 + '\x01';
       }
       else {
-        uVar3 = DAT_00fd8e;
-        DAT_00fd8e = uVar3 | 0x80;
+        uVar3 = v_fuel_tc_flags;
+        v_fuel_tc_flags = uVar3 | 0x80;
       }
     }
-    uVar3 = DAT_00fd8e;
+    uVar3 = v_fuel_tc_flags;
     if ((uVar3 & 0x200) == 0) {
       bVar1 = DAT_00e3b6;
-      if (bVar1 < DAT_00221a) {
+      if (bVar1 < DAT_0f221a) {
         DAT_00e3b6 = bVar1 + 1;
         return;
       }
-      uVar3 = DAT_00fd8e;
-      DAT_00fd8e = uVar3 | 0x200;
+      uVar3 = v_fuel_tc_flags;
+      v_fuel_tc_flags = uVar3 | 0x200;
     }
   }
   return;

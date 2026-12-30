@@ -1,6 +1,8 @@
-// FUN_0c8ee6 @ 0c8ee6  (8 bytes)
+// air_model_mode_set @ 0c8ee6  (8 bytes)
 
-void FUN_0c8ee6(void)
+/* Sets air model mode 0xE259 = 1 (called by 0c7d3a) */
+
+void air_model_mode_set(void)
 
 {
   DAT_00e259 = 1;

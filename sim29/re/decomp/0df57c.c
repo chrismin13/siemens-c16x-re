@@ -1,10 +1,13 @@
-// FUN_0df57c @ 0df57c  (88 bytes)
+// lib_rt_memcpy_huge_to_near @ 0df57c  (88 bytes)
 
-void FUN_0df57c(ushort param_1,ushort param_2,short param_3,ushort param_4)
+/* Tasking C166 runtime copy R15 bytes from huge (seg R14 : off R13) across 16 KB page boundaries to
+   near R12 */
+
+void lib_rt_memcpy_huge_to_near(ushort param_1,ushort param_2,short param_3,ushort param_4)
 
 {
-  undefined1 *puVar1;
-  bool bVar2;
+  bool bVar1;
+  ushort uVar2;
   undefined2 uVar3;
   short sVar4;
   undefined2 uVar5;
@@ -13,24 +16,23 @@ void FUN_0df57c(ushort param_1,ushort param_2,short param_3,ushort param_4)
   uVar3 = DPP0;
   uVar5 = DPP2;
   if (((param_1 & 0x8000) == 0) && ((param_1 & 0x4000) == 0)) {
-    param_1 = param_1 | 0x8000;
     DPP2 = uVar3;
   }
   uVar6 = param_2 & 0x3fff;
   DPP0 = param_3 << 2 | (param_2 & 0x4000) >> 0xe | (param_2 >> 0xf) << 1;
   do {
-    puVar1 = (undefined1 *)(uint3)uVar6;
+    uVar2 = uVar6 & 0x3fff;
     uVar6 = uVar6 + 1;
-    *(undefined1 *)(uint3)param_1 = *puVar1;
+    *(undefined1 *)((uint3)(param_1 & 0x3fff) + 0xf0000) = *(undefined1 *)((uint3)uVar2 + 0xf0000);
     param_1 = param_1 + 1;
     if ((uVar6 & 0x4000) != 0) {
       sVar4 = DPP0;
       DPP0 = sVar4 + 1;
       uVar6 = 0;
     }
-    bVar2 = 1 < param_4;
+    bVar1 = 1 < param_4;
     param_4 = param_4 - 1;
-  } while (bVar2);
+  } while (bVar1);
   DPP2 = uVar5;
   DPP0 = uVar3;
   return;

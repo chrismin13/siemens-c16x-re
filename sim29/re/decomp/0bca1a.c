@@ -1,6 +1,8 @@
-// FUN_0bca1a @ 0bca1a  (2 bytes)
+// cam_seg_hook_nop @ 0bca1a  (2 bytes)
 
-void FUN_0bca1a(void)
+/* Empty RETS hook called from cam_task_seg (0bd1ea) when segment divider fires */
+
+void cam_seg_hook_nop(void)
 
 {
   return;

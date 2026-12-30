@@ -1,6 +1,8 @@
-// FUN_098570 @ 098570  (16 bytes)
+// lib_add_u16_s16_sat_s16 @ 098570  (16 bytes)
 
-short FUN_098570(short param_1,short param_2)
+/* u16 a + s16 b -> s16, clamp high to 0x7FFF */
+
+short lib_add_u16_s16_sat_s16(short param_1,short param_2)
 
 {
   if (param_1 + param_2 < param_2) {

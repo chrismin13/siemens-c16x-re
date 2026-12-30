@@ -1,8 +1,10 @@
-// FUN_0e7f64 @ 0e7f64  (284 bytes)
+// sys_l2_romtest_init @ 0e7f64  (284 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Init Level-2 ROM checksum test: loads 3 prog regions (0x90290: 093F66..093FF4, 094000..097388,
+   09738A..09911C) & 2 cal regions (0x902A8: 0F3F00..0F3F62, 0FF542..0FF7DE), seeds 0xA5A5A5A5,
+   computes per-step chunk size (/45) */
 
-ushort FUN_0e7f64(void)
+ushort sys_l2_romtest_init(void)
 
 {
   short sVar1;
@@ -10,21 +12,21 @@ ushort FUN_0e7f64(void)
   
   uVar2 = DAT_00fd98;
   DAT_00fd98 = uVar2 | 0x8000;
-  if (_DAT_004292 + 1U == (ushort)(_DAT_004290 != -1) && _DAT_004290 == -1) {
+  if (DAT_090292 + 1U == (ushort)(prog_l2_romtest_regions != -1) && prog_l2_romtest_regions == -1) {
     DAT_00e3c0 = 3;
   }
   else {
-    DAT_00d4c2 = _DAT_004290;
-    DAT_00d4c4 = _DAT_004292;
-    DAT_00d4be = _DAT_004284;
-    DAT_00d4c0 = _DAT_004286;
+    DAT_00d4c2 = prog_l2_romtest_regions;
+    DAT_00d4c4 = DAT_090292;
+    v_l2_prog_sum = prog_mon_rom_seed;
+    DAT_00d4c0 = PTR_DAT_090286._0_2_;
     DAT_00e3c0 = 0;
     DAT_00d4c6 = 0;
     uVar2 = 0;
     do {
       sVar1 = DAT_00d4c6;
-      DAT_00d4c6 = sVar1 + (*(short *)(uint3)(uVar2 * 8 + 0x4294) -
-                           *(short *)(uint3)((short)&DAT_004290 + uVar2 * 8));
+      DAT_00d4c6 = sVar1 + (*(short *)((uint3)(uVar2 << 3) + 0x90294) -
+                           *(short *)((uint3)(uVar2 << 3) + 0x90290));
       uVar2 = uVar2 + 1;
     } while (uVar2 < 3);
     uVar2 = DAT_00d4c6;
@@ -38,19 +40,19 @@ ushort FUN_0e7f64(void)
       DAT_00d4c6 = sVar1 + 1;
     }
   }
-  uVar2 = (_DAT_0042aa + 1) - (ushort)(_DAT_0042a8 != -1);
-  if (uVar2 != 0 || _DAT_0042a8 != -1) {
-    DAT_00d4d0 = _DAT_0042a8;
-    DAT_00d4d2 = _DAT_0042aa;
-    DAT_00d4cc = _DAT_00428a;
-    DAT_00d4ce = _DAT_00428c;
+  uVar2 = (DAT_0902aa + 1) - (ushort)(prog_mon_cal_regions != -1);
+  if (uVar2 != 0 || prog_mon_cal_regions != -1) {
+    DAT_00d4d0 = prog_mon_cal_regions;
+    DAT_00d4d2 = DAT_0902aa;
+    v_l2_cal_sum = prog_mon_cal_seed;
+    DAT_00d4ce = PTR_DAT_09028c._0_2_;
     DAT_00e3c2 = 0;
     DAT_00d4d4 = 0;
     uVar2 = 0;
     do {
       sVar1 = DAT_00d4d4;
-      DAT_00d4d4 = sVar1 + (*(short *)(uint3)(uVar2 * 8 + 0x42ac) -
-                           *(short *)(uint3)((short)&DAT_0042a8 + uVar2 * 8));
+      DAT_00d4d4 = sVar1 + (*(short *)((uint3)(uVar2 << 3) + 0x902ac) -
+                           *(short *)((uint3)(uVar2 << 3) + 0x902a8));
       uVar2 = uVar2 + 1;
     } while (uVar2 < 2);
     uVar2 = DAT_00d4d4;

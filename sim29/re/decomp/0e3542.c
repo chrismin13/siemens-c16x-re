@@ -1,6 +1,10 @@
-// FUN_0e3542 @ 0e3542  (292 bytes)
+// can2_hw_init @ 0e3542  (292 bytes)
 
-void FUN_0e3542(void)
+/* CAN2 HW init at 0xEE00: CSR=0x074B, BTR=0x3601 (500 kbit/s @ 24 MHz: BRP=1, SJW=0, TSEG1=6,
+   TSEG2=3, 12 tq), masks=0xFFFF, configures active msg objs from v_can2_obj_mask (0xE518) /
+   v_can2_obj_ptrs (0xE51A), MCR 0x5599 rx / 0x55A5 tx, clears INIT (S75 09bbba) */
+
+void can2_hw_init(void)
 
 {
   ushort uVar1;
@@ -10,48 +14,49 @@ void FUN_0e3542(void)
   byte bVar5;
   ushort uVar6;
   
-  C2CSR = 0x74b;
-  C2IR = 0;
-  C2BTR = 0x3601;
-  C2GMS = 0xffff;
-  C2UGML = 0xffff;
-  C2LGML = 0xffff;
-  C2UMLM = 0xffff;
-  C2LMLM = 0xffff;
-  uVar6 = (ushort)&C2MCR1;
+  DAT_0f2e00 = 0x74b;
+  DAT_0f2e02 = 0;
+  DAT_0f2e04 = 0x3601;
+  DAT_0f2e06 = 0xffff;
+  DAT_0f2e08 = 0xffff;
+  DAT_0f2e0a = 0xffff;
+  DAT_0f2e0c = 0xffff;
+  DAT_0f2e0e = 0xffff;
+  uVar6 = 0xee10;
   for (bVar5 = 0; bVar5 < 0xf; bVar5 = bVar5 + 1) {
     uVar1 = DAT_00e518;
     if ((1 << (ushort)bVar5 & uVar1) == 0) {
-      *(undefined2 *)(uint3)uVar6 = 0x5555;
-      *(undefined2 *)(uint3)(uVar6 + 2) = 0xffff;
-      *(undefined2 *)(uint3)(uVar6 + 4) = 0xffff;
-      *(undefined1 *)(uint3)(uVar6 + 6) = 0;
-      thunk_FUN_0e3b02(uVar6 + 7,0x4358,8);
+      *(undefined2 *)((uint3)(uVar6 & 0x3fff) + 0xf0000) = 0x5555;
+      *(undefined2 *)((uint3)(uVar6 + 2 & 0x3fff) + 0xf0000) = 0xffff;
+      *(undefined2 *)((uint3)(uVar6 + 4 & 0x3fff) + 0xf0000) = 0xffff;
+      *(undefined1 *)((uint3)(uVar6 + 6 & 0x3fff) + 0xf0000) = 0;
+      can2_memcpy_thunk(uVar6 + 7,0x4358,8);
     }
     else {
-      uVar1 = *(ushort *)(uint3)((short)&DAT_00e51a + (ushort)bVar5 * 2);
-      sVar2 = *(short *)(uint3)(uVar1 + 6);
+      uVar1 = (&DAT_00e51a)[bVar5];
+      sVar2 = *(short *)((uint3)(uVar1 + 6 & 0x3fff) + 0xf0000);
       uVar3 = sVar2 + 1;
-      if (*(byte *)(uint3)uVar3 >> 1 == 0) {
+      if (*(byte *)((uint3)(uVar3 & 0x3fff) + 0xf0000) >> 1 == 0) {
         uVar4 = 0x5599;
       }
       else {
         uVar4 = 0x55a5;
       }
-      *(undefined2 *)(uint3)uVar6 = uVar4;
-      *(undefined2 *)(uint3)(uVar6 + 2) = *(undefined2 *)(uint3)uVar1;
-      *(ushort *)(uint3)(uVar6 + 4) = *(ushort *)(uint3)(uVar1 + 2) & 0xf8ff;
-      *(char *)(uint3)(uVar6 + 6) =
-           (char)(((ushort)*(byte *)(uint3)(sVar2 + 3) << 2 |
-                   (ushort)(*(byte *)(uint3)uVar3 >> 1) << 1 |
-                  (*(ushort *)(uint3)(uVar1 + 2) & 0x100) >> 6) << 2);
-      thunk_FUN_0e3b02(uVar6 + 7,0x4358,8);
-      *(undefined2 *)(uint3)((short)&DAT_00d50c + (ushort)bVar5 * 2) = 0;
+      *(undefined2 *)((uint3)(uVar6 & 0x3fff) + 0xf0000) = uVar4;
+      *(undefined2 *)((uint3)(uVar6 + 2 & 0x3fff) + 0xf0000) =
+           *(undefined2 *)((uint3)(uVar1 & 0x3fff) + 0xf0000);
+      *(ushort *)((uint3)(uVar6 + 4 & 0x3fff) + 0xf0000) =
+           *(ushort *)((uint3)(uVar1 + 2 & 0x3fff) + 0xf0000) & 0xf8ff;
+      *(char *)((uint3)(uVar6 + 6 & 0x3fff) + 0xf0000) =
+           (char)(((ushort)*(byte *)((uint3)(sVar2 + 3U & 0x3fff) + 0xf0000) << 2 |
+                   (ushort)(*(byte *)((uint3)(uVar3 & 0x3fff) + 0xf0000) >> 1) << 1 |
+                  (*(ushort *)((uint3)(uVar1 + 2 & 0x3fff) + 0xf0000) & 0x100) >> 6) << 2);
+      can2_memcpy_thunk(uVar6 + 7,0x4358,8);
+      (&v_can2_tx_q)[bVar5] = 0;
     }
     uVar6 = uVar6 + 0x10;
   }
-  uVar6 = C2CSR;
-  C2CSR = uVar6 & 0xfffe;
+  DAT_0f2e00 = DAT_0f2e00 & 0xfffe;
   return;
 }
 

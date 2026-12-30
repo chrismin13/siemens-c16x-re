@@ -1,6 +1,10 @@
-// FUN_0960ce @ 0960ce  (204 bytes)
+// mon_coolant_track @ 0960ce  (204 bytes)
 
-void FUN_0960ce(void)
+/* slot 0 (40 ms, flow 0xE3C4): when 0xFD58.15 tracks 0xE30E (substitute 0xE7C4 if >0xF3F4D=60 C &
+   0xE30E<0xF3F4E=19.5 C) rate-limited by 0xF3F4C (13=9.75 C) every 0xF3F49+1 (25 passes=1.0 s) ->
+   0xE305 (~0xE307) (S75 0a580a) */
+
+void mon_coolant_track(void)
 
 {
   char cVar1;
@@ -11,67 +15,67 @@ void FUN_0960ce(void)
   byte bVar6;
   byte bVar7;
   
-  cVar1 = DAT_00e3c4;
-  DAT_00e3c4 = cVar1 + '\a';
-  bVar5 = DAT_00e305;
-  bVar7 = DAT_00e305;
-  bVar2 = DAT_00e307;
+  cVar1 = v_mon_flow_slot0;
+  v_mon_flow_slot0 = cVar1 + '\a';
+  bVar5 = v_mon_ect;
+  bVar7 = v_mon_ect;
+  bVar2 = v_mon_ect_cpl;
   if (bVar7 != (byte)~bVar2) {
-    uVar4 = DAT_00fd9a;
-    DAT_00fd9a = uVar4 | 0x80;
-    uVar4 = DAT_00fdf0;
-    DAT_00fdf0 = uVar4 & 0xbfff;
+    uVar4 = v_mon_wdm_flags;
+    v_mon_wdm_flags = uVar4 | 0x80;
+    uVar4 = v_mon_cpl_bits_b;
+    v_mon_cpl_bits_b = uVar4 & 0xbfff;
   }
-  cVar1 = DAT_00e306;
-  bVar7 = DAT_00e306;
-  bVar2 = DAT_00e308;
+  cVar1 = v_mon_ect_timer;
+  bVar7 = v_mon_ect_timer;
+  bVar2 = v_mon_ect_timer_cpl;
   if (bVar7 != (byte)~bVar2) {
-    uVar4 = DAT_00fd9a;
-    DAT_00fd9a = uVar4 | 0x80;
-    uVar4 = DAT_00fdf0;
-    DAT_00fdf0 = uVar4 & 0xbfff;
+    uVar4 = v_mon_wdm_flags;
+    v_mon_wdm_flags = uVar4 | 0x80;
+    uVar4 = v_mon_cpl_bits_b;
+    v_mon_cpl_bits_b = uVar4 & 0xbfff;
   }
-  uVar4 = DAT_00fd58;
+  uVar4 = v_mon_enable_flags;
   if ((uVar4 & 0x8000) == 0) {
-    bVar5 = DAT_00e30e;
+    bVar5 = v_ect;
     bVar7 = 0;
   }
   else {
-    bVar7 = DAT_00e30e;
-    bVar2 = DAT_00e7c4;
+    bVar7 = v_ect;
+    bVar2 = v_ect_model_nvm;
     bVar6 = bVar7;
-    if ((DAT_003f4d < bVar2) && (bVar6 = bVar2, DAT_003f4e <= bVar7)) {
+    if ((c_mon_ect_sub_hi < bVar2) && (bVar6 = bVar2, c_mon_ect_sub_lo <= bVar7)) {
       bVar6 = bVar7;
     }
     if (cVar1 == '\0') {
-      bVar5 = FUN_098a88(bVar6,bVar5,DAT_003f4c);
-      bVar7 = DAT_003f49;
+      bVar5 = lib_ratelim_u16(bVar6,bVar5,c_mon_ect_ratelim);
+      bVar7 = c_mon_ect_step_div;
     }
     else {
       bVar7 = cVar1 - 1;
     }
   }
-  DAT_00e306 = bVar7;
-  DAT_00e308 = ~bVar7;
-  bVar2 = DAT_00e306;
+  v_mon_ect_timer = bVar7;
+  v_mon_ect_timer_cpl = ~bVar7;
+  bVar2 = v_mon_ect_timer;
   if (bVar7 != bVar2) {
-    uVar4 = DAT_00fd9a;
-    DAT_00fd9a = uVar4 | 0x80;
-    uVar4 = DAT_00fdf0;
-    DAT_00fdf0 = uVar4 & 0xbfff;
+    uVar4 = v_mon_wdm_flags;
+    v_mon_wdm_flags = uVar4 | 0x80;
+    uVar4 = v_mon_cpl_bits_b;
+    v_mon_cpl_bits_b = uVar4 & 0xbfff;
   }
-  DAT_00e305 = bVar5;
-  DAT_00e307 = ~bVar5;
-  bVar7 = DAT_00e305;
+  v_mon_ect = bVar5;
+  v_mon_ect_cpl = ~bVar5;
+  bVar7 = v_mon_ect;
   if (bVar5 != bVar7) {
-    uVar4 = DAT_00fd9a;
-    DAT_00fd9a = uVar4 | 0x80;
-    uVar4 = DAT_00fdf0;
-    DAT_00fdf0 = uVar4 & 0xbfff;
+    uVar4 = v_mon_wdm_flags;
+    v_mon_wdm_flags = uVar4 | 0x80;
+    uVar4 = v_mon_cpl_bits_b;
+    v_mon_cpl_bits_b = uVar4 & 0xbfff;
   }
-  cVar1 = DAT_00e3c4;
-  cVar3 = DAT_00e3c4;
-  DAT_00e3c4 = cVar3 + cVar1;
+  cVar1 = v_mon_flow_slot0;
+  cVar3 = v_mon_flow_slot0;
+  v_mon_flow_slot0 = cVar3 + cVar1;
   return;
 }
 

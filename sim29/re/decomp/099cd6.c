@@ -1,8 +1,10 @@
-// FUN_099cd6 @ 099cd6  (332 bytes)
+// nvm_cal_ram_to_flash @ 099cd6  (332 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Reprograms flash 0x0F0000..0x0FF7FF and 0x0FFFF0..0x0FFFFF from ext RAM 0x050000+ in 136-byte
+   chunks via buffer 0xC170 and bootloader flash-program API 0x0020E (magic 'S' AC CA 35, status
+   0xFD0A.0) */
 
-short FUN_099cd6(void)
+short nvm_cal_ram_to_flash(void)
 
 {
   bool bVar1;
@@ -28,9 +30,8 @@ short FUN_099cd6(void)
   while ((sVar2 = uVar3 + 0x801, uVar4 < 5 || uVar4 == 5 && uVar3 < 0xf7ff &&
          (uVar5 = DAT_00fd0a, (uVar5 & 1) != 0))) {
     uVar5 = 0;
-    while ((uVar5 < 0x88 && (uVar4 < 5 || uVar4 == 5 && uVar3 <= (ushort)&DAT_00f7fe))) {
-      *(undefined1 *)(uint3)((short)&DAT_00c170 + uVar5) =
-           *(undefined1 *)((uint3)uVar3 + (uint3)uVar4 * 0x10000);
+    while ((uVar5 < 0x88 && (uVar4 < 5 || uVar4 == 5 && uVar3 < 0xf7ff))) {
+      (&v_kwp_tx_buf)[uVar5] = *(undefined1 *)((uint3)uVar3 + (uint3)uVar4 * 0x10000);
       uVar4 = uVar4 + (0xfffe < uVar3);
       uVar3 = uVar3 + 1;
       uVar5 = uVar5 + 1;
@@ -40,7 +41,7 @@ short FUN_099cd6(void)
     DAT_00c096 = uVar5;
     DAT_00c094 = 0xc170;
     DAT_00c04a = 0x20;
-    FUN_0df536(sVar6);
+    sys_call_far_r4r5(sVar6);
     bVar1 = CARRY2(local_a,uVar5);
     local_a = local_a + uVar5;
     sVar6 = sVar6 + (ushort)bVar1;
@@ -49,7 +50,7 @@ short FUN_099cd6(void)
   if ((uVar4 & 1) != 0) {
     uVar4 = 0;
     do {
-      *(undefined1 *)(uint3)((short)&DAT_00c170 + uVar4) =
+      (&v_kwp_tx_buf)[uVar4] =
            *(undefined1 *)((uint3)(uVar4 - 0x10) + (uint3)((0xf < uVar4) + 0x105) * 0x10000);
       uVar4 = uVar4 + 1;
     } while (uVar4 < 0x10);
@@ -58,7 +59,7 @@ short FUN_099cd6(void)
     DAT_00c092 = 0xf;
     DAT_00c094 = 0xc170;
     DAT_00c04a = 0x20;
-    sVar2 = FUN_0df536(sVar6);
+    sVar2 = sys_call_far_r4r5(sVar6);
   }
   DAT_00c049 = 0;
   DAT_00c048 = 0;

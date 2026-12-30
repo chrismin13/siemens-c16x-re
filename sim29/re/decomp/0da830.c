@@ -1,13 +1,14 @@
-// FUN_0da830 @ 0da830  (18 bytes)
+// tq_l1_softlim_init_boot @ 0da830  (18 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* boot init (0dd90c): initializes L1 soft-limiter outputs 0xD418/0xD41A/0xD422 = c_tq_l1_idle_lim
+   (0xF20E4=32767) */
 
-void FUN_0da830(void)
+void tq_l1_softlim_init_boot(void)
 
 {
-  DAT_00d422 = _DAT_0020e4;
-  DAT_00d41a = _DAT_0020e4;
-  DAT_00d418 = _DAT_0020e4;
+  v_tq_l1_ramped = c_tq_l1_idle_lim;
+  v_tq_l1_air_lim = c_tq_l1_idle_lim;
+  v_tq_l1_ign_lim = c_tq_l1_idle_lim;
   return;
 }
 

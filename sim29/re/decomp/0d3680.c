@@ -1,6 +1,9 @@
-// FUN_0d3680 @ 0d3680  (162 bytes)
+// sens_ect_crank_start @ 0d3680  (162 bytes)
 
-void FUN_0d3680(void)
+/* Crank-start hook (0ddd88): latches start ECT 0xE310 & start IAT 0xE313, maps initial ECT model
+   warmup offset (938be) and seeds model state 0xE314 */
+
+void sens_ect_crank_start(void)
 
 {
   undefined2 uVar1;
@@ -11,41 +14,41 @@ void FUN_0d3680(void)
   undefined1 uVar6;
   
   DAT_00d290 = 0;
-  cVar2 = DAT_00e303;
+  cVar2 = v_ect_diag_st;
   if ((cVar2 != '\0') && (uVar4 = DAT_00fd74, (uVar4 & 0x20) != 0)) {
-    cVar2 = DAT_00e321;
+    cVar2 = v_iat_diag_st;
     if (cVar2 == '\0') {
-      bVar3 = DAT_00e311;
-      DAT_00e30e = bVar3;
+      bVar3 = v_iat;
+      v_ect = bVar3;
       DAT_00d280 = (ushort)bVar3 << 8;
     }
     else {
-      DAT_00e30e = DAT_001f6b;
-      DAT_00d280 = (ushort)DAT_001f6b << 8;
+      v_ect = DAT_0f1f6b;
+      DAT_00d280 = (ushort)DAT_0f1f6b << 8;
     }
   }
-  uVar6 = DAT_00e30e;
-  DAT_00e310 = uVar6;
-  uVar6 = DAT_00e311;
-  DAT_00e313 = uVar6;
+  uVar6 = v_ect;
+  v_ect_at_start = uVar6;
+  uVar6 = v_iat;
+  v_iat_at_start = uVar6;
   uVar4 = DAT_00fd74;
   if ((uVar4 & 0x20) == 0) {
     uVar4 = DAT_00fd74;
     DAT_00fd74 = uVar4 | 0x20;
   }
   else {
-    uVar6 = DAT_00e7c4;
-    uVar5 = FUN_0979ca(0x78be,uVar6);
-    uVar6 = DAT_00e310;
-    uVar6 = FUN_099064(uVar6,uVar5);
-    FUN_09aac4((short)&DAT_00e7c4,(short)&UNK_00e7c5,uVar6);
-    bVar3 = DAT_00e7c4;
+    uVar6 = v_ect_model_nvm;
+    uVar5 = lib_map1d_u8_x8(0x78be,uVar6);
+    uVar6 = v_ect_at_start;
+    uVar6 = lib_sub_sat_u8(uVar6,uVar5);
+    sys_pair8_write(0xe7c4,0xe7c5,uVar6);
+    bVar3 = v_ect_model_nvm;
     DAT_00d28a = 0;
     DAT_00d28c = (ushort)bVar3 << 8;
     uVar1 = DAT_00d28c;
     DAT_00d28e = uVar1;
   }
-  DAT_00e314 = 1;
+  v_ect_model_state = 1;
   return;
 }
 

@@ -1,6 +1,9 @@
-// FUN_0eef52 @ 0eef52  (30 bytes)
+// io_trap62_cc16_reset @ 0eef52  (30 bytes)
 
-void FUN_0eef52(void)
+/* vec 0x62 TRAP 0x62 (bank 0xFC4E): resets output-driver IC fault-retry timer CC16 state pointer
+   R0=0x90C72 & disables CC16IC */
+
+void io_trap62_cc16_reset(void)
 
 {
   ushort uVar1;

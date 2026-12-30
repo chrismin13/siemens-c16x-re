@@ -1,8 +1,10 @@
-// FUN_0de442 @ 0de442  (170 bytes)
+// diag_ram_dl_crc16 @ 0de442  (170 bytes)
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* bit-by-bit reflected CRC-16 (poly 0xA001, seed 0x202014) over uploaded RAM loader range
+   [0x202004..0x202008] with SRVWDT */
 
-undefined4 FUN_0de442(void)
+undefined4 diag_ram_dl_crc16(void)
 
 {
   bool bVar1;

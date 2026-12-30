@@ -1,6 +1,9 @@
-// FUN_0c7afa @ 0c7afa  (30 bytes)
+// lam_o2_up_ready_tmo_cb @ 0c7afa  (30 bytes)
 
-void FUN_0c7afa(void)
+/* 100 ms soft-timer 5 callback (0xF810): decrements 0xD042, sets forced-ready flag 0xFD4C.11 on
+   expiry */
+
+void lam_o2_up_ready_tmo_cb(void)
 
 {
   short sVar1;
@@ -8,8 +11,8 @@ void FUN_0c7afa(void)
   
   sVar1 = DAT_00d042;
   if (sVar1 == 0) {
-    uVar2 = DAT_00fd4c;
-    DAT_00fd4c = uVar2 | 0x800;
+    uVar2 = v_lam_flags_b;
+    v_lam_flags_b = uVar2 | 0x800;
     DAT_00f810 = 0;
     return;
   }

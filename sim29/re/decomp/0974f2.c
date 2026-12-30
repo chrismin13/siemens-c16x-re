@@ -1,6 +1,9 @@
-// FUN_0974f2 @ 0974f2  (194 bytes)
+// lib_split2d_u16 @ 0974f2  (194 bytes)
 
-ushort FUN_0974f2(short param_1,ushort param_2)
+/* 2D word data [idxA*0xF413+idxB] at (R12 off, R13 page), bilinear with fracs 0xF71A then 0xF718,
+   rounded; u16 */
+
+ushort lib_split2d_u16(short param_1,ushort param_2)
 
 {
   ushort uVar1;
@@ -12,11 +15,12 @@ ushort FUN_0974f2(short param_1,ushort param_2)
   ushort uVar7;
   ushort uVar8;
   
-  sVar4 = (ushort)DAT_00f413 * 2;
-  uVar6 = param_1 + ((ushort)DAT_00f412 + (ushort)DAT_00f411 * (ushort)DAT_00f413) * 2;
-  uVar1 = DAT_00f71a;
+  sVar4 = (ushort)v_lib_axis_b_cnt * 2;
+  uVar6 = param_1 + ((ushort)v_lib_axis_b_idx + (ushort)v_lib_axis_a_idx * (ushort)v_lib_axis_b_cnt)
+                    * 2;
+  uVar1 = v_lib_axis_b_frac;
   if (uVar1 == 0) {
-    uVar8 = DAT_00f718;
+    uVar8 = v_lib_axis_a_frac;
     if (uVar8 == 0) {
       return *(ushort *)((uint3)uVar6 + (uint3)param_2 * 0x4000);
     }
@@ -41,7 +45,7 @@ ushort FUN_0974f2(short param_1,ushort param_2)
       iVar5 = (uint)uVar2 * (uint)uVar1;
       uVar7 = (ushort)((uint)(iVar5 + CONCAT22(uVar7,(short)iVar5)) >> 0x10);
     }
-    uVar8 = DAT_00f718;
+    uVar8 = v_lib_axis_a_frac;
     if (uVar8 == 0) {
       return uVar7;
     }

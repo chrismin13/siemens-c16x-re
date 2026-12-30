@@ -1,15 +1,17 @@
-// FUN_0c83de @ 0c83de  (26 bytes)
+// air_adapt_boot_snapshot @ 0c83de  (26 bytes)
 
-void FUN_0c83de(void)
+/* Boot init (0dd90c): snapshots NVM area trims 0xC33A/0xC33E/0xC33C into 0xD084/0xD086/0xD088 */
+
+void air_adapt_boot_snapshot(void)
 
 {
   undefined2 uVar1;
   
-  uVar1 = DAT_00c33a;
+  uVar1 = v_air_area_add_nvm;
   DAT_00d084 = uVar1;
-  uVar1 = DAT_00c33e;
+  uVar1 = v_air_area_mult_nvm;
   DAT_00d086 = uVar1;
-  uVar1 = DAT_00c33c;
+  uVar1 = v_air_area_add_lt_nvm;
   DAT_00d088 = uVar1;
   return;
 }

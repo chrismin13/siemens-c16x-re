@@ -1,16 +1,18 @@
-// FUN_0c546e @ 0c546e  (10 bytes)
+// lam_steady_flags_ol_clr @ 0c546e  (10 bytes)
 
-void FUN_0c546e(void)
+/* 10 ms (0c4a30): clears 0xFD4A.7 & 0xFDAE.5 when open-loop (0xFDAE.0=0) */
+
+void lam_steady_flags_ol_clr(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fdae;
+  uVar1 = v_lam_cl_flags;
   if ((uVar1 & 1) == 0) {
-    uVar1 = DAT_00fd4a;
-    DAT_00fd4a = uVar1 & 0xff7f;
-    uVar1 = DAT_00fdae;
-    DAT_00fdae = uVar1 & 0xffdf;
+    uVar1 = v_lam_flags_a;
+    v_lam_flags_a = uVar1 & 0xff7f;
+    uVar1 = v_lam_cl_flags;
+    v_lam_cl_flags = uVar1 & 0xffdf;
   }
   return;
 }

@@ -1,19 +1,22 @@
-// FUN_0bda94 @ 0bda94  (52 bytes)
+// obd_pid01_mil_dtc_cnt @ 0bda94  (52 bytes)
 
-byte FUN_0bda94(void)
+/* OBD-II Mode $01 PID $01 byte A: stored DTC count (clamped 0x7F) | 0x80 if MIL active (0xC3D3==1
+   or 2) */
+
+byte obd_pid01_mil_dtc_cnt(void)
 
 {
   char cVar1;
   undefined1 uVar2;
   byte bVar3;
   
-  uVar2 = FUN_0af596(0x440,1);
+  uVar2 = obd_dtc_count_filtered(0x440,1);
   DAT_00e1b1 = uVar2;
-  bVar3 = DAT_00f3ea;
-  if (0x7f < DAT_00f3ea) {
+  bVar3 = v_obd_dtc_cnt_last;
+  if (0x7f < v_obd_dtc_cnt_last) {
     bVar3 = 0x7f;
   }
-  cVar1 = DAT_00c3d3;
+  cVar1 = v_obd_mil_req;
   if ((cVar1 == '\x01') || (cVar1 == '\x02')) {
     bVar3 = bVar3 | 0x80;
   }

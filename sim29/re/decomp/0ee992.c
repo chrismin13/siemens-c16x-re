@@ -1,6 +1,9 @@
-// FUN_0ee992 @ 0ee992  (618 bytes)
+// sys_isr_cc26_1ms @ 0ee992  (618 bytes)
 
-void FUN_0ee992(void)
+/* vec 0x3A CC26IC (bank 0xFC2C): 1.000 ms OS tick (CC26+=375 on T8 @ 2.667 us); MAF curve seg sum,
+   ADC filters, TRAPs 7E/6D/6B/6E, O2 pull tests, event 12 */
+
+void sys_isr_cc26_1ms(void)
 
 {
   ushort *puVar1;
@@ -26,8 +29,8 @@ void FUN_0ee992(void)
     uVar2 = DAT_00fd96;
     DAT_00fd96 = uVar2 & 0xfff7;
   }
-  sVar3 = DAT_00c0b0;
-  DAT_00c0b0 = sVar3 + 1;
+  sVar3 = v_sys_tick_1ms;
+  v_sys_tick_1ms = sVar3 + 1;
   uVar2 = DAT_00fd96;
   if ((uVar2 & 0x800) != 0) {
     uVar2 = T1IC;
@@ -42,7 +45,7 @@ void FUN_0ee992(void)
     T78CON = uVar2 & 0xb0ff | 0x4300;
     uVar8 = T78CON;
     T78CON = uVar8;
-    uVar2 = Ram00d4fc;
+    uVar2 = DAT_00d4fc;
     DAT_00e7d4 = (char)((uVar2 & 0x3ff) >> 2);
     uVar9 = DAT_00feaf;
     DAT_00e7d3 = uVar9;
@@ -52,8 +55,8 @@ void FUN_0ee992(void)
       DAT_00e7e4 = sVar3 + 1;
     }
   }
-  sVar3 = DAT_00c100;
-  DAT_00c100 = sVar3 + 1;
+  sVar3 = v_sys_tick_1ms_b;
+  v_sys_tick_1ms_b = sVar3 + 1;
   uVar2 = DAT_00d4e6;
   uVar2 = (uVar2 & 0x3ff) >> 2;
   uVar8 = DPP0;
@@ -62,7 +65,7 @@ void FUN_0ee992(void)
   uVar8 = DPP2;
   *(undefined2 *)(uVar2 - 4) = uVar8;
   DPP2 = 0x3f;
-  sVar3 = DAT_00f76a;
+  sVar3 = v_maf_curve_ptr;
   puVar1 = (ushort *)((uVar2 - 4) * 2 + sVar3);
   uVar2 = *puVar1;
   uVar5 = DAT_00f766;
@@ -77,8 +80,8 @@ void FUN_0ee992(void)
   uVar5 = DAT_00fd92;
   if ((uVar5 & 0x800) == 0) {
     __atomic(3);
-    uVar5 = DAT_00f76c;
-    DAT_00f76c = uVar5 + uVar2;
+    uVar5 = v_maf_seg_sum_a;
+    v_maf_seg_sum_a = uVar5 + uVar2;
     sVar3 = DAT_00f76e;
     DAT_00f76e = sVar3 + (ushort)CARRY2(uVar5,uVar2);
     sVar3 = DAT_00f774;
@@ -95,11 +98,11 @@ void FUN_0ee992(void)
   }
   DPP2 = *puVar1;
   DPP0 = puVar1[1];
-  DAT_00f4f6 = DAT_00f4f6 + -1;
-  if (DAT_00f4f6 == '\0') {
+  v_tick_div5 = v_tick_div5 + -1;
+  if (v_tick_div5 == '\0') {
     uVar2 = DAT_00fd96;
     DAT_00fd96 = uVar2 | 0x10;
-    DAT_00f4f6 = '\x05';
+    v_tick_div5 = '\x05';
   }
   uVar2 = DAT_00d4f6;
   uVar2 = uVar2 & 0x3ff;
@@ -137,19 +140,19 @@ void FUN_0ee992(void)
   DAT_00f5a6 = DAT_00f5a6 + -1;
   if (DAT_00f5a6 == '\0') {
     uVar2 = DAT_00fb54;
-    DAT_00fb4e = uVar2 >> 3;
+    v_adc_kl15_avg = uVar2 >> 3;
   }
   if (DAT_00f5a7 == '\0') {
     DAT_00f5a7 = '\x04';
     DAT_00fb52 = 0;
   }
-  uVar2 = Ram00d4fc;
+  uVar2 = DAT_00d4fc;
   sVar3 = DAT_00fb52;
   DAT_00fb52 = sVar3 + (uVar2 & 0x3ff);
   DAT_00f5a7 = DAT_00f5a7 + -1;
   if (DAT_00f5a7 == '\0') {
     uVar2 = DAT_00fb52;
-    DAT_00fb50 = uVar2 >> 2;
+    v_adc_mrel_avg = uVar2 >> 2;
   }
   uVar2 = DAT_00f848;
   sVar3 = DAT_00f84a;
@@ -180,7 +183,7 @@ void FUN_0ee992(void)
   sVar3 = DAT_00f856;
   DAT_00f854 = uVar2 << 1;
   DAT_00f856 = sVar3 * 2 + (ushort)(uVar2 >> 0xf);
-  uVar2 = Ram00d4fc;
+  uVar2 = DAT_00d4fc;
   if (0xd4 < (uVar2 & 0x3ff)) {
     sVar3 = DAT_00f850;
     DAT_00f850 = sVar3 + 1;
@@ -193,14 +196,14 @@ void FUN_0ee992(void)
     sVar7 = DAT_00f856;
     DAT_00f856 = (sVar7 + 1) - (ushort)(sVar3 != -1);
   }
-  func_0x0001f8();
-  func_0x0001b4();
+  FUN_0001f8();
+  FUN_0001b4();
   sVar3 = DAT_00f930;
   sVar7 = T1;
   if ((sVar3 == sVar7 || sVar3 - sVar7 < 0) && (uVar2 = DAT_00fda4, (uVar2 & 0x4000) != 0)) {
-    func_0x0001ac();
+    FUN_0001ac();
   }
-  func_0x0001b8();
+  FUN_0001b8();
   uVar2 = P8;
   if ((uVar2 & 0x10) == 0) {
     uVar2 = DAT_00fd92;
@@ -210,7 +213,7 @@ void FUN_0ee992(void)
     uVar2 = DAT_00fd92;
     DAT_00fd92 = uVar2 & 0x7fff;
   }
-  uVar2 = DAT_00fd9a;
+  uVar2 = v_mon_wdm_flags;
   if ((uVar2 & 0x200) != 0) {
     cVar4 = DAT_00e3d2;
     DAT_00e3d2 = cVar4 + '\x01';
@@ -225,20 +228,20 @@ void FUN_0ee992(void)
       if ((uVar2 & 0x400) == 0) {
         ADCON = 0x2af;
         uVar8 = T1;
-        DAT_00f926 = uVar8;
+        v_adc_scan_t1 = uVar8;
       }
       else {
         uVar2 = DAT_00fda4;
         DAT_00fda4 = uVar2 | 0x200;
       }
-      uVar5 = DAT_00fd04;
-      uVar2 = DAT_00fd00;
-      uVar6 = DAT_00fd04;
-      DAT_00fd04 = uVar6 & 0xefff | uVar5 & 0x1000 | uVar2 & 0x1000;
-      uVar8 = DAT_00fd00;
-      uVar5 = DAT_00fd02;
-      uVar2 = DAT_00fd00;
-      DAT_00fd00 = uVar2 & 0xefff | uVar5 & 0x1000;
+      uVar5 = v_sched_evt_ovf;
+      uVar2 = v_os_event_pend;
+      uVar6 = v_sched_evt_ovf;
+      v_sched_evt_ovf = uVar6 & 0xefff | uVar5 & 0x1000 | uVar2 & 0x1000;
+      uVar8 = v_os_event_pend;
+      uVar5 = v_sched_evt_en;
+      uVar2 = v_os_event_pend;
+      v_os_event_pend = uVar2 & 0xefff | uVar5 & 0x1000;
       return;
     }
                     /* WARNING: Could not emulate address calculation at 0x0eec3c */

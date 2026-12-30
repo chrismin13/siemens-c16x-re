@@ -39,12 +39,10 @@ All 6 files below are **2-O2-sensor (single-bank)** manual-transmission calibrat
 - **`7M51BBC` vs `7M51BGA` (MY2008.25 Focus):** 18 program bytes differ, 1,911 calibration bytes differ.
 - **`7M51AZB` (Focus) vs `7U1LBA` (Caterham):** 6,127 program bytes differ, 592 calibration bytes differ.
 
-## Initial Machine-Code Overlap with Simtec 75 (`O758301C.BIN`)
+## Overlap with Simtec 75 (`O758301C.BIN`)
 
-A direct byte-level comparison between `ecu/simtec75/sps/O758301C.BIN` (Simtec 75) and `7M51BBC.bin` (`0x10000–0x6FFFF`, SIM29) found **2,118 identical 32-byte machine-code blocks** across **32 named Simtec 75 functions**, confirming they come from the same Siemens VDO C166/C167 hardware-driver and diagnostic codebase:
+Full disassembly reverse engineering of `7M51BBC.bin` ([`../re/SUMMARY.md`](../re/SUMMARY.md)) and structural matching (`compare/scripts/match_structural.py`) confirm both ECUs descend from the same Siemens VDO C166/C167 Tasking-C codebase:
 
-- **SPI output-driver ASIC (`odrvA`):** `io_odrvA_frame` (`0x9466C` ↔ `0x98680`), `io_odrvA_init`, `io_odrvA_diag_decode`, `io_odrvA_cfg_check1`
-- **ADC & crank capture:** `io_adc_init` (`0x94000` ↔ `0x979C8`), `io_adc_mux_step`, `io_ubatt_eval`, `crk_capture_init` (`0x942C8` ↔ `0x98540`), `crk_capture_stop`
-- **CAN / KWP diagnostic core:** `diag_response_build` (`0x8A566` ↔ `0xE7B22`), `diag_session_init`, `diag_session_reset`, `diag_block_xfer`, `diag_svc_1a_boot`, `can_decode_id`
-
-Higher-level engine control routines differ in immediate RAM/cal operands (SIM29 cal is at `0xF0000–0xFFFFF` vs Simtec 75 `0x70000–0x7FFFF`), so comparing torque/VVT/spark/damping strategies requires structural/control-flow matching rather than raw byte matching.
+- **Math & map-lookup library (`0xA3002–0xA4EF6` ↔ `0x9738C–0x9911C`):** 78 of 133 functions match instruction-for-instruction (`1.000`).
+- **Safety, watchdog & OS core:** Exact clones of `sys_wdm_answer_0..3` (`0e79a0–0e7dcc`), `sys_time32_read` (`0x96634` ↔ `0xE8890`), `sys_rstcnt_*` (`0x99B34/5C` ↔ `0xE794C/74`), Level-2 additive checksum (`0x73EDC` ↔ `0xF3FFC`), and Level-3 WDM Q/A self-test (`0c7344` ↔ `0cc5ba`).
+- **Full cross-ECU comparison:** See [`../../compare/SIMTEC75_VS_SIM29.md`](../../compare/SIMTEC75_VS_SIM29.md).

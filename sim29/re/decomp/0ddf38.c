@@ -1,47 +1,50 @@
-// FUN_0ddf38 @ 0ddf38  (250 bytes)
+// sys_evt14_crk_segment @ 0ddf38  (250 bytes)
 
-void FUN_0ddf38(void)
+/* OS event 14 (0x9073A): 180 CA crank segment event; queues Q1 tasks 0x08, 0x09, 0x0A, 0x0B (plus
+   0x07 CCP if dev mode & 0xF1C11==0) */
+
+void sys_evt14_crk_segment(void)
 
 {
   ushort uVar1;
   undefined2 uVar2;
   
-  *(undefined1 *)(uint3)(DAT_00f431 - 0xbca) = 8;
+  *(undefined1 *)((uint3)DAT_00f431 + 0xf436) = 8;
   DAT_00f431 = DAT_00f431 + 1 & 0x1f;
-  if (DAT_00f431 == DAT_00f430) {
+  if (DAT_00f431 == v_sched_q1_head) {
     uVar1 = DAT_00fd96;
     DAT_00fd96 = uVar1 | 0x40;
-    DAT_00f430 = DAT_00f430 + 1 & 0x1f;
+    v_sched_q1_head = v_sched_q1_head + 1 & 0x1f;
   }
-  *(undefined1 *)(uint3)(DAT_00f431 - 0xbca) = 9;
+  *(undefined1 *)((uint3)DAT_00f431 + 0xf436) = 9;
   DAT_00f431 = DAT_00f431 + 1 & 0x1f;
-  if (DAT_00f431 == DAT_00f430) {
+  if (DAT_00f431 == v_sched_q1_head) {
     uVar1 = DAT_00fd96;
     DAT_00fd96 = uVar1 | 0x40;
-    DAT_00f430 = DAT_00f430 + 1 & 0x1f;
+    v_sched_q1_head = v_sched_q1_head + 1 & 0x1f;
   }
-  *(undefined1 *)(uint3)(DAT_00f431 - 0xbca) = 10;
+  *(undefined1 *)((uint3)DAT_00f431 + 0xf436) = 10;
   DAT_00f431 = DAT_00f431 + 1 & 0x1f;
-  if (DAT_00f431 == DAT_00f430) {
+  if (DAT_00f431 == v_sched_q1_head) {
     uVar1 = DAT_00fd96;
     DAT_00fd96 = uVar1 | 0x40;
-    DAT_00f430 = DAT_00f430 + 1 & 0x1f;
+    v_sched_q1_head = v_sched_q1_head + 1 & 0x1f;
   }
-  *(undefined1 *)(uint3)(DAT_00f431 - 0xbca) = 0xb;
+  *(undefined1 *)((uint3)DAT_00f431 + 0xf436) = 0xb;
   DAT_00f431 = DAT_00f431 + 1 & 0x1f;
-  if (DAT_00f431 == DAT_00f430) {
+  if (DAT_00f431 == v_sched_q1_head) {
     uVar1 = DAT_00fd96;
     DAT_00fd96 = uVar1 | 0x40;
-    DAT_00f430 = DAT_00f430 + 1 & 0x1f;
+    v_sched_q1_head = v_sched_q1_head + 1 & 0x1f;
   }
   uVar2 = DAT_00fd96;
-  if ((((byte)((ushort)uVar2 >> 8) & 2) == 2) && (DAT_001c11 == '\0')) {
-    *(undefined1 *)(uint3)(DAT_00f431 - 0xbca) = 7;
+  if ((((byte)((ushort)uVar2 >> 8) & 2) == 2) && (DAT_0f1c11 == '\0')) {
+    *(undefined1 *)((uint3)DAT_00f431 + 0xf436) = 7;
     DAT_00f431 = DAT_00f431 + 1 & 0x1f;
-    if (DAT_00f431 == DAT_00f430) {
+    if (DAT_00f431 == v_sched_q1_head) {
       uVar1 = DAT_00fd96;
       DAT_00fd96 = uVar1 | 0x40;
-      DAT_00f430 = DAT_00f430 + 1 & 0x1f;
+      v_sched_q1_head = v_sched_q1_head + 1 & 0x1f;
     }
   }
   return;

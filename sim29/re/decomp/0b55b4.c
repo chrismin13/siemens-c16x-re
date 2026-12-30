@@ -1,23 +1,25 @@
-// FUN_0b55b4 @ 0b55b4  (46 bytes)
+// imm_vss_lockout_abort @ 0b55b4  (46 bytes)
 
-void FUN_0b55b4(void)
+/* Abort 0xAA PATS lockout when vehicle speed 0xE39E > 0xF2200, releasing NVM lock 0xFDEC.3 */
+
+void imm_vss_lockout_abort(void)
 
 {
   char cVar1;
   byte bVar2;
   ushort uVar3;
   
-  cVar1 = DAT_00d7dd;
-  if ((cVar1 == -0x56) && (bVar2 = DAT_00e39e, DAT_002200 < bVar2)) {
+  cVar1 = v_imm_sec_mode_nvm;
+  if ((cVar1 == -0x56) && (bVar2 = v_vss_kmh, DAT_0f2200 < bVar2)) {
     bVar2 = DAT_00d7f8;
     DAT_00d7f8 = bVar2 & 0xfe;
-    uVar3 = DAT_00fdec;
+    uVar3 = v_imm_ctrl_flags;
     if ((uVar3 & 8) != 0) {
-      uVar3 = DAT_00fdec;
-      DAT_00fdec = uVar3 & 0xfff7;
-      FUN_0e82f0(1);
+      uVar3 = v_imm_ctrl_flags;
+      v_imm_ctrl_flags = uVar3 & 0xfff7;
+      nvm_lock_dispatch(1);
     }
-    FUN_0b558e();
+    imm_access_state_clr();
   }
   return;
 }

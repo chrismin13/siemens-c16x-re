@@ -1,24 +1,29 @@
-// FUN_0b2602 @ 0b2602  (298 bytes)
+// ign_mon_inhibit_eval @ 0b2602  (298 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Evaluate fault/mode flags (cam, misfire, coil, CAN, DTCs 0x92740/754/682/68C) to set
+   ignition/knock inhibit 0xFD38.7 and 0xFD38.8 */
 
-void FUN_0b2602(void)
+void ign_mon_inhibit_eval(void)
 
 {
   ushort uVar1;
   char cVar2;
   ushort uVar3;
   
-  uVar1 = DAT_00fd5a;
+  uVar1 = v_mon_state_flags;
   if ((((((((uVar1 & 0x100) == 0) && (uVar1 = DAT_00fd72, (uVar1 & 0x100) == 0)) &&
          (uVar1 = DAT_00fd78, (uVar1 & 2) == 0)) &&
-        ((uVar1 = DAT_00fd72, (uVar1 & 0x200) == 0 && (uVar1 = DAT_00fd50, (uVar1 & 0x100) == 0))))
-       && (uVar1 = DAT_00fd52, (uVar1 & 0x10) == 0)) &&
-      (((uVar1 = DAT_00fdf4, (uVar1 & 0x80) == 0 && (uVar1 = DAT_00fd0e, (uVar1 & 0x8000) == 0)) &&
-       ((uVar1 = DAT_00fd56, (uVar1 & 8) == 0 &&
-        (((uVar1 = DAT_00fd56, (uVar1 & 0x20) == 0 && (uVar1 = DAT_00fdf4, (uVar1 & 0x2000) == 0))
-         && (uVar1 = DAT_00fd2c, (uVar1 & 0x40) == 0)))))))) &&
-     ((uVar1 = DAT_00c946, (uVar1 & 0x10) == 0 && (uVar1 = DAT_00fd3a, (uVar1 & 0x100) == 0)))) {
+        ((uVar1 = DAT_00fd72, (uVar1 & 0x200) == 0 &&
+         (uVar1 = v_air_maf_fault_flags, (uVar1 & 0x100) == 0)))) &&
+       (uVar1 = v_mon_flags_fd52, (uVar1 & 0x10) == 0)) &&
+      (((uVar1 = v_sys_cfg_flags, (uVar1 & 0x80) == 0 &&
+        (uVar1 = v_thr_misf_flags, (uVar1 & 0x8000) == 0)) &&
+       ((uVar1 = v_misf_flags_b, (uVar1 & 8) == 0 &&
+        (((uVar1 = v_misf_flags_b, (uVar1 & 0x20) == 0 &&
+          (uVar1 = v_sys_cfg_flags, (uVar1 & 0x2000) == 0)) &&
+         (uVar1 = v_mon_flags_fd2c, (uVar1 & 0x40) == 0)))))))) &&
+     ((uVar1 = v_can_rx_flags_a, (uVar1 & 0x10) == 0 &&
+      (uVar1 = v_ign_flags_b, (uVar1 & 0x100) == 0)))) {
     uVar1 = PSW;
     uVar3 = PSW;
     PSW = uVar3 & 0xffbf | ((uVar1 & 8) >> 3 ^ 1) << 6;
@@ -39,8 +44,8 @@ void FUN_0b2602(void)
           uVar3 = PSW;
           PSW = uVar3 & 0xffbf | ((uVar1 & 8) >> 3 ^ 1) << 6;
           uVar1 = PSW;
-          if ((((uVar1 & 0x40) == 0) && (uVar1 = DAT_00fd5e, (uVar1 & 0x800) == 0)) &&
-             (uVar1 = DAT_00fd5e, (uVar1 & 0x1000) == 0)) {
+          if ((((uVar1 & 0x40) == 0) && (uVar1 = v_obd_lam_psp_flags, (uVar1 & 0x800) == 0)) &&
+             (uVar1 = v_obd_lam_psp_flags, (uVar1 & 0x1000) == 0)) {
             uVar1 = PSW;
             PSW = uVar1 & 0xffbf;
             goto LAB_0b26fa;
@@ -53,23 +58,24 @@ void FUN_0b2602(void)
   PSW = uVar1 | 0x40;
 LAB_0b26fa:
   uVar1 = PSW;
-  if ((DAT_002271 == '\0') && ((uVar1 & 0x40) != 0)) {
-    uVar1 = DAT_00fd38;
-    DAT_00fd38 = uVar1 | 0x80;
+  if ((DAT_0f2271 == '\0') && ((uVar1 & 0x40) != 0)) {
+    uVar1 = v_ign_flags_a;
+    v_ign_flags_a = uVar1 | 0x80;
   }
   else {
-    uVar1 = DAT_00fd38;
-    DAT_00fd38 = uVar1 & 0xff7f;
+    uVar1 = v_ign_flags_a;
+    v_ign_flags_a = uVar1 & 0xff7f;
   }
-  uVar1 = DAT_00fd2a;
+  uVar1 = v_evap_flags_fd2a;
   if (((uVar1 & 0x1000) == 0) &&
-     ((uVar1 = DAT_00fd28, (uVar1 & 0x2000) == 0 || (uVar1 = DAT_00c9f0, _DAT_001898 < uVar1)))) {
-    uVar1 = DAT_00fd38;
-    DAT_00fd38 = uVar1 | 0x100;
+     ((uVar1 = v_fan_evap_flags_fd28, (uVar1 & 0x2000) == 0 ||
+      (uVar1 = v_evap_vapor_conc, DAT_0f1898 < uVar1)))) {
+    uVar1 = v_ign_flags_a;
+    v_ign_flags_a = uVar1 | 0x100;
   }
   else {
-    uVar1 = DAT_00fd38;
-    DAT_00fd38 = uVar1 & 0xfeff;
+    uVar1 = v_ign_flags_a;
+    v_ign_flags_a = uVar1 & 0xfeff;
   }
   return;
 }

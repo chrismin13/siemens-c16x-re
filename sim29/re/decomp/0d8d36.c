@@ -1,6 +1,10 @@
-// FUN_0d8d36 @ 0d8d36  (196 bytes)
+// tq_loss_model @ 0d8d36  (196 bytes)
 
-void FUN_0d8d36(void)
+/* 100 ms (task 0x27): decays cold-start loss 0xD37A via 0xFE94E when running, PT1(0xF18EC) base
+   loss 0xFE7CE(rpm16,0xD04C)-0x8000 -> 0xD380, sums +0xD378+0xD37A+0xC2CC -> 0xD37C; latches
+   0xFD82.0 (S75 0d3634+0d376c) */
+
+void tq_loss_model(void)
 
 {
   short sVar1;
@@ -12,44 +16,44 @@ void FUN_0d8d36(void)
   undefined2 uVar7;
   undefined4 uVar8;
   
-  sVar5 = DAT_00d37a;
-  if ((sVar5 != 0) && (uVar4 = DAT_00fd30, (uVar4 & 0x8000) != 0)) {
-    uVar3 = DAT_00e310;
-    FUN_0973ea(0xb87,0x3d,uVar3);
-    sVar5 = FUN_0975b4(0x294e,0x3f);
+  sVar5 = v_tq_loss_start;
+  if ((sVar5 != 0) && (uVar4 = v_eng_state_flags, (uVar4 & 0x8000) != 0)) {
+    uVar3 = v_ect_at_start;
+    lib_axis_set_a_u8(0xb87,0x3d,uVar3);
+    sVar5 = lib_split1d_u16(0x294e,0x3f);
     sVar5 = sVar5 + -0x8000;
-    sVar1 = DAT_00d37a;
-    sVar2 = DAT_00d37a;
+    sVar1 = v_tq_loss_start;
+    sVar2 = v_tq_loss_start;
     if (sVar5 - sVar2 < 0 == SBORROW2(sVar5,sVar1)) {
-      sVar1 = DAT_00d37a;
-      DAT_00d37a = sVar1 - sVar5;
+      sVar1 = v_tq_loss_start;
+      v_tq_loss_start = sVar1 - sVar5;
     }
     else {
-      DAT_00d37a = 0;
+      v_tq_loss_start = 0;
     }
   }
-  uVar7 = DAT_00d198;
-  FUN_09749e(0x1192,0x3d,uVar7);
+  uVar7 = v_rpm_u16;
+  lib_axis_set_a_u16(0x1192,0x3d,uVar7);
   uVar7 = DAT_00d04c;
-  FUN_097440(0x3b0,0x3d,uVar7);
-  sVar5 = FUN_0974f2(0x27ce,0x3f);
-  uVar7 = DAT_00d37e;
-  uVar6 = DAT_00d380;
-  uVar8 = FUN_0985b8(uVar7,uVar6,sVar5 + -0x8000,(ushort)DAT_0018ec << 8);
-  DAT_00d37e = (short)uVar8;
-  DAT_00d380 = (short)((uint)uVar8 >> 0x10);
-  uVar6 = DAT_00d380;
-  uVar7 = DAT_00d378;
-  uVar6 = FUN_0984b2(uVar6,uVar7);
-  uVar7 = DAT_00d37a;
-  uVar6 = FUN_0984b2(uVar6,uVar7);
-  uVar7 = DAT_00c2cc;
-  uVar7 = FUN_0984b2(uVar6,uVar7);
-  DAT_00d37c = uVar7;
-  uVar4 = DAT_00fd82;
+  lib_axis_set_b_u16(0x3b0,0x3d,uVar7);
+  sVar5 = lib_split2d_u16(0x27ce,0x3f);
+  uVar7 = v_tq_loss_base_lo;
+  uVar6 = v_tq_loss_base;
+  uVar8 = lib_pt1_hl32(uVar7,uVar6,sVar5 + -0x8000,(ushort)c_tq_loss_base_k << 8);
+  v_tq_loss_base_lo = (short)uVar8;
+  v_tq_loss_base = (short)((uint)uVar8 >> 0x10);
+  uVar6 = v_tq_loss_base;
+  uVar7 = v_tq_loss_ect;
+  uVar6 = lib_add_sat_s16(uVar6,uVar7);
+  uVar7 = v_tq_loss_start;
+  uVar6 = lib_add_sat_s16(uVar6,uVar7);
+  uVar7 = v_idle_adapt_base;
+  uVar7 = lib_add_sat_s16(uVar6,uVar7);
+  v_tq_loss_eng = uVar7;
+  uVar4 = v_tq_flags_b;
   if (((uVar4 & 1) == 0) && (sVar5 = DAT_00d04c, sVar5 != 0)) {
-    uVar4 = DAT_00fd82;
-    DAT_00fd82 = uVar4 | 1;
+    uVar4 = v_tq_flags_b;
+    v_tq_flags_b = uVar4 | 1;
   }
   return;
 }

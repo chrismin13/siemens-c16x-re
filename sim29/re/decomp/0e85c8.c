@@ -1,14 +1,17 @@
-// FUN_0e85c8 @ 0e85c8  (16 bytes)
+// io_odrvB_spi_kick @ 0e85c8  (16 bytes)
 
-void FUN_0e85c8(void)
+/* Triggers SPI transfer for secondary output driver ASIC: clears 0xFDBC.3, sets 0xFDBC.11
+   (request), kicks SSCTIC if SPI bus idle */
+
+void io_odrvB_spi_kick(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fdbc;
-  DAT_00fdbc = uVar1 & 0xfff7;
-  uVar1 = DAT_00fdbc;
-  DAT_00fdbc = uVar1 | 0x800;
+  uVar1 = v_ssc_job_flags;
+  v_ssc_job_flags = uVar1 & 0xfff7;
+  uVar1 = v_ssc_job_flags;
+  v_ssc_job_flags = uVar1 | 0x800;
   __atomic(2);
   uVar1 = DAT_00fd98;
   if ((uVar1 & 0x800) == 0) {

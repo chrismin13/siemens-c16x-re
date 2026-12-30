@@ -1,11 +1,14 @@
-// FUN_09a6ba @ 09a6ba  (24 bytes)
+// sys_sched_init @ 09a6ba  (24 bytes)
 
-void FUN_09a6ba(void)
+/* Initializes scheduler dividers from sys_main 0e9882: v_sched_div10=2, v_sched_div100=21,
+   v_sched_div1s=200 (S75 097918) */
+
+void sys_sched_init(void)
 
 {
-  DAT_00f42d = 2;
-  DAT_00f42e = 0x15;
-  DAT_00f42f = 200;
+  v_sched_div10 = 2;
+  v_sched_div100 = 0x15;
+  v_sched_div1s = 200;
   return;
 }
 

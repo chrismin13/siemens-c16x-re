@@ -1,14 +1,16 @@
-// FUN_0b5570 @ 0b5570  (30 bytes)
+// imm_seed_step_save @ 0b5570  (30 bytes)
 
-void FUN_0b5570(void)
+/* Step PATS PRNG (0b5f32) and persist seed byte 0xD7E2 to NVM */
+
+void imm_seed_step_save(void)
 
 {
   undefined2 uVar1;
   undefined1 auStack_2 [2];
   
-  FUN_0b5f32();
-  uVar1 = DAT_00d7ca;
-  FUN_09aad2((short)&DAT_00d7e2,auStack_2,1);
+  imm_prng_step();
+  uVar1 = v_imm_prng_state;
+  nvm_eeprom_write_field(0xd7e2,auStack_2,1);
   return;
 }
 

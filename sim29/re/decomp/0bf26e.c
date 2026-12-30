@@ -1,6 +1,9 @@
-// FUN_0bf26e @ 0bf26e  (74 bytes)
+// obd_nrc_write @ 0bf26e  (74 bytes)
 
-void FUN_0bf26e(undefined2 param_1)
+/* Writes 3-byte ISO 14230/15031 negative response (0x7F, SID, NRC) to response buffer if 0xE1C1==1
+   and no positive response sent */
+
+void obd_nrc_write(undefined2 param_1)
 
 {
   ushort uVar1;
@@ -10,22 +13,22 @@ void FUN_0bf26e(undefined2 param_1)
   
   cVar3 = DAT_00e1c1;
   if ((cVar3 == '\x01') && (cVar3 = DAT_00e1b5, cVar3 == '\0')) {
-    DAT_00cdd8 = param_1;
-    uVar1 = DAT_00cdd8;
-    sVar2 = DAT_00cdd8;
-    DAT_00cdd8 = sVar2 + 1;
-    *(undefined1 *)(uint3)uVar1 = 0x7f;
-    uVar1 = DAT_00cdd8;
-    sVar2 = DAT_00cdd8;
-    DAT_00cdd8 = sVar2 + 1;
+    v_obd_resp_ptr = param_1;
+    uVar1 = v_obd_resp_ptr;
+    sVar2 = v_obd_resp_ptr;
+    v_obd_resp_ptr = sVar2 + 1;
+    *(undefined1 *)((uint3)(uVar1 & 0x3fff) + 0xf0000) = 0x7f;
+    uVar1 = v_obd_resp_ptr;
+    sVar2 = v_obd_resp_ptr;
+    v_obd_resp_ptr = sVar2 + 1;
     uVar4 = DAT_00e1c4;
-    *(undefined1 *)(uint3)uVar1 = uVar4;
-    uVar1 = DAT_00cdd8;
-    sVar2 = DAT_00cdd8;
-    DAT_00cdd8 = sVar2 + 1;
+    *(undefined1 *)((uint3)(uVar1 & 0x3fff) + 0xf0000) = uVar4;
+    uVar1 = v_obd_resp_ptr;
+    sVar2 = v_obd_resp_ptr;
+    v_obd_resp_ptr = sVar2 + 1;
     uVar4 = DAT_00e1c3;
-    *(undefined1 *)(uint3)uVar1 = uVar4;
-    DAT_00e1b4 = 3;
+    *(undefined1 *)((uint3)(uVar1 & 0x3fff) + 0xf0000) = uVar4;
+    v_obd_resp_len = 3;
     DAT_00e1c1 = 0;
     DAT_00e1b7 = 0;
   }

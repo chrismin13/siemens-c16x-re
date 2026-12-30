@@ -1,35 +1,38 @@
-// FUN_0a7942 @ 0a7942  (38 bytes)
+// cat_heat_timer_chk @ 0a7942  (38 bytes)
 
-void FUN_0a7942(void)
+/* 100 ms timer task 0x28 (0acd66): compares engine run timer 0xC92A against cat-heat phase-1 limit
+   0xC972 (-> 0xFD24.14) and max limit 0xC974 (-> 0xFD24.15) */
+
+void cat_heat_timer_chk(void)
 
 {
   ushort uVar1;
   ushort uVar2;
   ushort uVar3;
   
-  uVar1 = DAT_00fd24;
+  uVar1 = v_can_cat_flags_fd24;
   if ((uVar1 & 0x2000) == 0) {
-    uVar1 = DAT_00c92a;
-    uVar2 = DAT_00c972;
-    uVar3 = DAT_00c972;
+    uVar1 = v_eng_run_time_100ms;
+    uVar2 = v_cat_heat_t_ph1;
+    uVar3 = v_cat_heat_t_ph1;
     if (uVar1 == uVar3 || uVar1 < uVar2) {
-      uVar1 = DAT_00fd24;
-      DAT_00fd24 = uVar1 & 0xbfff;
+      uVar1 = v_can_cat_flags_fd24;
+      v_can_cat_flags_fd24 = uVar1 & 0xbfff;
     }
     else {
-      uVar1 = DAT_00fd24;
-      DAT_00fd24 = uVar1 | 0x4000;
+      uVar1 = v_can_cat_flags_fd24;
+      v_can_cat_flags_fd24 = uVar1 | 0x4000;
     }
-    uVar1 = DAT_00c92a;
-    uVar2 = DAT_00c974;
-    uVar3 = DAT_00c974;
+    uVar1 = v_eng_run_time_100ms;
+    uVar2 = v_cat_heat_t_max;
+    uVar3 = v_cat_heat_t_max;
     if (uVar1 != uVar3 && uVar2 <= uVar1) {
-      uVar1 = DAT_00fd24;
-      DAT_00fd24 = uVar1 | 0x8000;
+      uVar1 = v_can_cat_flags_fd24;
+      v_can_cat_flags_fd24 = uVar1 | 0x8000;
       return;
     }
-    uVar1 = DAT_00fd24;
-    DAT_00fd24 = uVar1 & 0x7fff;
+    uVar1 = v_can_cat_flags_fd24;
+    v_can_cat_flags_fd24 = uVar1 & 0x7fff;
   }
   return;
 }

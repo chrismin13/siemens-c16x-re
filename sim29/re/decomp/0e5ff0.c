@@ -1,6 +1,9 @@
-// FUN_0e5ff0 @ 0e5ff0  (30 bytes)
+// io_odrv_diag_init @ 0e5ff0  (30 bytes)
 
-void FUN_0e5ff0(void)
+/* Boot init for SPI smart output drivers: clears test state 0xF506, calls io_odrvA_init 0e6f74 and
+   io_odrvB_init 0e8666, sets 0xF507=13, triggers TRAP #0x62 (0x000188) */
+
+void io_odrv_diag_init(void)
 
 {
   ushort uVar1;
@@ -10,14 +13,14 @@ void FUN_0e5ff0(void)
   uVar1 = DAT_00fd98;
   DAT_00fd98 = uVar1 & 0xfffe;
   DAT_00f506 = 0;
-  FUN_0e6f74();
-  FUN_0e8666();
+  io_odrvA_init();
+  io_odrvB_init();
   uVar1 = DAT_00fd98;
   DAT_00fd98 = uVar1 & 0xffef;
   uVar1 = DAT_00fd98;
   DAT_00fd98 = uVar1 & 0xffdf;
   DAT_00f507 = 0xd;
-  func_0x000188();
+  FUN_000188();
   return;
 }
 

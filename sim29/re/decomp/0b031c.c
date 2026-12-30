@@ -1,13 +1,15 @@
-// FUN_0b031c @ 0b031c  (22 bytes)
+// obd_boot_init_group @ 0b031c  (22 bytes)
 
-void FUN_0b031c(void)
+/* Boot init wrapper: calls obd_simcond_reset_all, 0addec, 0b0bfc, 0b1586, 0b158a */
+
+void obd_boot_init_group(void)
 
 {
-  FUN_0b182c();
-  FUN_0addec();
-  FUN_0b0bfc();
-  FUN_0b1586();
-  FUN_0b158a();
+  obd_simcond_reset_all();
+  obd_fault_boot_init();
+  obd_mil_boot_stub();
+  obd_diag_inh_boot_clr();
+  obd_warmup_inh_boot_clr();
   return;
 }
 

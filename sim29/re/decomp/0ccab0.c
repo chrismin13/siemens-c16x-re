@@ -1,22 +1,25 @@
-// FUN_0ccab0 @ 0ccab0  (64 bytes)
+// sys_wdm_qa_cut_chk @ 0ccab0  (64 bytes)
 
-void FUN_0ccab0(void)
+/* Level-3 WDM Q/A self-test limp-RPM cut check (copy of mon_limp_rpm_check 09597e): checks 0xE290 >
+   0xF1CF1 (47) and 0xE488&0xF != 0 using 0xF174B/0xF17A1 -> 0xFDBA.15 (S75 0c78d2) */
+
+void sys_wdm_qa_cut_chk(void)
 
 {
   byte bVar1;
   ushort uVar2;
   
-  uVar2 = DAT_00fdb8;
-  if ((((uVar2 & 2) == 0) || (bVar1 = DAT_00e290, bVar1 <= DAT_001cf1)) ||
+  uVar2 = v_wdm_qa_flags_a;
+  if ((((uVar2 & 2) == 0) || (bVar1 = DAT_00e290, bVar1 <= c_wdm_qa_limp_rpm)) ||
      (bVar1 = DAT_00e488, (bVar1 & 0xf) == 0)) {
-    FUN_0cc5fe((short)&DAT_00e296,0);
+    sys_wdm_qa_cnt_dec(0xe296,0);
   }
   else {
-    FUN_0cc5d8((short)&DAT_00e296,0,DAT_00174b,DAT_0017a1);
+    sys_wdm_qa_cnt_inc(0xe296,0,c_wdm_qa_cut_step,c_wdm_qa_cut_lim);
     uVar2 = PSW;
     if ((uVar2 & 0x40) != 0) {
-      uVar2 = DAT_00fdba;
-      DAT_00fdba = uVar2 | 0x8000;
+      uVar2 = v_wdm_qa_flags_b;
+      v_wdm_qa_flags_b = uVar2 | 0x8000;
       return;
     }
   }

@@ -1,13 +1,16 @@
-// FUN_0a9b40 @ 0a9b40  (18 bytes)
+// evap_off_timer_100ms @ 0a9b40  (18 bytes)
 
-void FUN_0a9b40(void)
+/* 100 ms (task 0x32 0d2a3e): saturating increment of EVAP purge-off elapsed timer 0xCA28 (compared
+   against 0xF1E36=65 s in Focus, 0 in Morgan) */
+
+void evap_off_timer_100ms(void)
 
 {
   short sVar1;
   
-  sVar1 = DAT_00ca28;
+  sVar1 = v_evap_off_tmr;
   if (sVar1 != -1) {
-    DAT_00ca28 = sVar1 + 1;
+    v_evap_off_tmr = sVar1 + 1;
   }
   return;
 }

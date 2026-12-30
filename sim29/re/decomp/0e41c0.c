@@ -1,19 +1,24 @@
-// FUN_0e41c0 @ 0e41c0  (64 bytes)
+// can_rx_timeout_tick @ 0e41c0  (64 bytes)
 
-void FUN_0e41c0(void)
+/* 10 ms CAN1 RX supervision (called from task 0x16 0d28dc): decrements 3 RX timeout counters
+   0xF59C..0xF59E (0x190, 0x4B0, 0x220); at 0 sends code 0x31 (lost) to can_api_request 0e4200 (S75
+   0981bc) */
+
+void can_rx_timeout_tick(void)
 
 {
   byte bVar1;
   
   bVar1 = 0;
   do {
-    if (*(char *)(uint3)(bVar1 - 0xa64) == '\0') {
+    if (*(char *)((uint3)(bVar1 - 0xa64 & 0x3fff) + 0xf0000) == '\0') {
       DAT_00fb34 = 0x31;
       DAT_00fb36 = bVar1;
-      FUN_0e4200((short)&DAT_00fb34);
+      can_api_request(0xfb34);
     }
     else {
-      *(char *)(uint3)(bVar1 - 0xa64) = *(char *)(uint3)(bVar1 - 0xa64) + -1;
+      *(char *)((uint3)(bVar1 - 0xa64 & 0x3fff) + 0xf0000) =
+           *(char *)((uint3)(bVar1 - 0xa64 & 0x3fff) + 0xf0000) + -1;
     }
     bVar1 = bVar1 + 1;
   } while (bVar1 < 3);

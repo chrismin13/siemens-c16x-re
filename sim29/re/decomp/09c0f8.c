@@ -1,6 +1,9 @@
-// FUN_09c0f8 @ 09c0f8  (132 bytes)
+// obd_cat_evap_inhibit_1s @ 09c0f8  (132 bytes)
 
-void FUN_09c0f8(void)
+/* 1 s (task 0x42 0d2aac): copies diag byte 0xCAC2->0xE00E (0xFD12.5) and aggregates sensor/system
+   fault flags into catalyst-monitor inhibit 0xFD12.0 and EVAP-monitor inhibit 0xFD12.1 */
+
+void obd_cat_evap_inhibit_1s(void)
 
 {
   undefined1 uVar1;
@@ -12,16 +15,17 @@ void FUN_09c0f8(void)
   uVar3 = PSW;
   uVar4 = PSW;
   PSW = uVar4 & 0xffbf | ((uVar3 & 8) >> 3 ^ 1) << 6;
-  uVar2 = DAT_00fd12;
+  uVar2 = v_obd_byp_clutch_flags;
   uVar4 = PSW;
-  uVar3 = DAT_00fd12;
-  DAT_00fd12 = uVar3 & 0xffdf | ((uVar4 & 0x40) >> 6) << 5;
+  uVar3 = v_obd_byp_clutch_flags;
+  v_obd_byp_clutch_flags = uVar3 & 0xffdf | ((uVar4 & 0x40) >> 6) << 5;
   uVar1 = DAT_00cac2;
   DAT_00e00e = uVar1;
-  uVar3 = DAT_00fd3e;
-  if (((((uVar3 & 0x1000) == 0) && (uVar3 = DAT_00fd3a, (uVar3 & 0x100) == 0)) &&
-      (uVar3 = DAT_00fd56, (uVar3 & 0x10) == 0)) &&
-     ((uVar3 = DAT_00fd5c, (uVar3 & 0x1000) == 0 && (uVar3 = DAT_00fd12, (uVar3 & 0x20) == 0)))) {
+  uVar3 = v_inj_cut_flags;
+  if (((((uVar3 & 0x1000) == 0) && (uVar3 = v_ign_flags_b, (uVar3 & 0x100) == 0)) &&
+      (uVar3 = v_misf_flags_b, (uVar3 & 0x10) == 0)) &&
+     ((uVar3 = v_mon_flags_fd5c, (uVar3 & 0x1000) == 0 &&
+      (uVar3 = v_obd_byp_clutch_flags, (uVar3 & 0x20) == 0)))) {
     uVar3 = PSW;
     PSW = uVar3 & 0xffbf;
   }
@@ -29,17 +33,18 @@ void FUN_09c0f8(void)
     uVar3 = PSW;
     PSW = uVar3 | 0x40;
   }
-  uVar2 = DAT_00fd12;
+  uVar2 = v_obd_byp_clutch_flags;
   uVar4 = PSW;
-  uVar3 = DAT_00fd12;
-  DAT_00fd12 = uVar3 & 0xfffe | (uVar4 & 0x40) >> 6;
-  uVar3 = DAT_00fdf4;
-  if (((((uVar3 & 0x2000) == 0) && (uVar3 = DAT_00fd52, (uVar3 & 0x10) == 0)) &&
-      ((uVar3 = DAT_00fd50, (uVar3 & 0x100) == 0 &&
+  uVar3 = v_obd_byp_clutch_flags;
+  v_obd_byp_clutch_flags = uVar3 & 0xfffe | (uVar4 & 0x40) >> 6;
+  uVar3 = v_sys_cfg_flags;
+  if (((((uVar3 & 0x2000) == 0) && (uVar3 = v_mon_flags_fd52, (uVar3 & 0x10) == 0)) &&
+      ((uVar3 = v_air_maf_fault_flags, (uVar3 & 0x100) == 0 &&
        ((((uVar3 = DAT_00fd78, (uVar3 & 2) == 0 && (uVar3 = DAT_00fd72, (uVar3 & 0x100) == 0)) &&
-         (uVar3 = DAT_00fd88, (uVar3 & 0x100) == 0)) &&
-        ((uVar3 = DAT_00fdf6, (uVar3 & 0x400) == 0 && (uVar3 = DAT_00fd5c, (uVar3 & 0x200) == 0)))))
-       ))) && (uVar3 = DAT_00fd5a, (uVar3 & 0x100) == 0)) {
+         (uVar3 = v_vid_o2_flags, (uVar3 & 0x100) == 0)) &&
+        ((uVar3 = v_ign_coil_fault_flags, (uVar3 & 0x400) == 0 &&
+         (uVar3 = v_mon_flags_fd5c, (uVar3 & 0x200) == 0)))))))) &&
+     (uVar3 = v_mon_state_flags, (uVar3 & 0x100) == 0)) {
     uVar3 = PSW;
     PSW = uVar3 & 0xffbf;
   }
@@ -47,10 +52,10 @@ void FUN_09c0f8(void)
     uVar3 = PSW;
     PSW = uVar3 | 0x40;
   }
-  uVar2 = DAT_00fd12;
+  uVar2 = v_obd_byp_clutch_flags;
   uVar4 = PSW;
-  uVar3 = DAT_00fd12;
-  DAT_00fd12 = uVar3 & 0xfffd | ((uVar4 & 0x40) >> 6) << 1;
+  uVar3 = v_obd_byp_clutch_flags;
+  v_obd_byp_clutch_flags = uVar3 & 0xfffd | ((uVar4 & 0x40) >> 6) << 1;
   return;
 }
 

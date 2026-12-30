@@ -3,7 +3,7 @@
 Reverse-engineering monorepo for **Siemens VDO Infineon C166/C167** automotive engine control units, focused on understanding and comparing sibling dual-VVT naturally aspirated 1.6L platforms:
 
 - **Opel / GM Simtec 75 (`simtec75/`)** — Astra-H `Z16XER` (115 PS, 155 Nm, 1598 cc, `O758301C` + `SA58300A` + GlobalTIS SPS calibrations, 1,643 named functions, complete TunerPro XDF & JSON map pack).
-- **Ford SIM29 (`sim29/`)** — Focus Mk2 / C-Max / Caterham / Morgan `1.6 Ti-VCT Sigma` (`HXDA`/`HXDB`, 115 PS, 155 Nm, 1596 cc, 6 verified factory `.PHF`/`.bin` dumps).
+- **Ford SIM29 (`sim29/`)** — Focus Mk2 / C-Max / Caterham / Morgan `1.6 Ti-VCT Sigma` (`HXDA`/`HXDB`, 115 PS, 155 Nm, 1596 cc, 6 verified factory `.PHF`/`.bin` dumps, **1,982 named functions**, 97.3% cal attribution, 4-checksum fixer, complete TunerPro XDF & JSON map pack).
 
 ## Repository Layout
 
@@ -21,8 +21,8 @@ Reverse-engineering monorepo for **Siemens VDO Infineon C166/C167** automotive e
 | [`simtec75/custom/`](simtec75/custom/README.md) | Road-tested `Z16XER` (`SA58300A`) driveability calibrations (`v1`–`v10` for 96 °C thermostat + **`v10_stock_tstat`** for factory 105 °C thermostat), deterministic builder (`build.py`), diffs, and charts |
 | [`simtec75/tools/`](simtec75/tools/) | Complete Simtec 75 toolchain: `simtec_flash` (OBD flasher + bootloader simulator), `simtec_mappack` (JSON/XDF builder + browser viewer), `simtec_emu` (C166 CPU emulator & assembler), `ecu_log.py`, `simtec_cks.py`, `simtec_seedkey.py`, `simtec_maps.py`, `simtec_immo.py`, `dpid_decode.py`, `sps_utl.py`, `simtec_vis.py`, `keep_awake.py` |
 | [`simtec75/docs/`](simtec75/docs/FLASHING.md) | Simtec 75 reading/logging/flashing guide ([`FLASHING.md`](simtec75/docs/FLASHING.md)) and bench wiring/BSL guide ([`BENCH.md`](simtec75/docs/BENCH.md)) |
-| [`sim29/`](sim29/README.md) | Ford 1.6 Ti-VCT SIM29 factory dumps (`dumps/`, `.PHF` decoder) and RE workspace (`re/`) |
-| [`compare/`](compare/README.md) | Cross-ECU code & calibration comparisons (`Simtec 75` vs `SIM29`) |
+| [`sim29/`](sim29/README.md) | Complete Ford 1.6 Ti-VCT SIM29 RE workspace (`SUMMARY.md`, `notes/`, `symbols/`, `cal_map.tsv`, `decomp/`), 6 factory dumps (`dumps/`), tools (`sim29_cks.py`, `sim29_maps.py`, `cal_variants.py`, `build_mappack.py`), and TunerPro `.xdf`/`.json` map pack (`mappack/`) |
+| [`compare/`](compare/README.md) | Cross-ECU engineering & calibration comparison ([`SIMTEC75_VS_SIM29.md`](compare/SIMTEC75_VS_SIM29.md)) + byte & structural matchers |
 
 ## Related Repositories & Web Tools
 

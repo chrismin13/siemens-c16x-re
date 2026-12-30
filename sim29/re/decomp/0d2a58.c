@@ -1,19 +1,22 @@
-// FUN_0d2a58 @ 0d2a58  (46 bytes)
+// sys_task_33_1s_thermal @ 0d2a58  (46 bytes)
 
-void FUN_0d2a58(void)
+/* Task 0x33 (1 s Q2 thermal models & starter): 0ce79a, cat/EGT temp 0d2cee, fuel 1s 0d3c98, oil
+   temp 0d4dde, starter 1s 0d243c, +6 slow monitors */
+
+void sys_task_33_1s_thermal(void)
 
 {
-  FUN_0ce79a();
-  FUN_0d2cee();
-  FUN_0d3c98();
-  FUN_09ed64();
-  FUN_0ab932();
-  FUN_0ac1be();
-  FUN_0c6918();
-  FUN_0a037a();
-  FUN_09c2ce();
-  FUN_0d4dde();
-  FUN_0d243c();
+  lam_postcat_inhibit_1s();
+  cat_temp_model_1s();
+  fuel_task_1s_coord();
+  amb_temp_filt_1s();
+  cool_thst_ctrl_1s();
+  cool_thst_target_1s();
+  lam_htr1_ctrl_1s();
+  gear_trans_type_1s();
+  drv_clutch_sw_diag_1s();
+  cool_oil_temp_model_1s();
+  io_starter_maxtime_1s();
   return;
 }
 

@@ -1,8 +1,11 @@
-// FUN_0d1318 @ 0d1318  (248 bytes)
+// sys_task_18_powerdown @ 0d1318  (248 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Task 0x18 (100 ms ECU after-run / power-down manager): polls 6 after-run busy locks into
+   0xF3F8/0xE3BE, runs settle 0xF6D8=0xF1F1A, calls sys_wdm_flash_entry (0e775c),
+   sys_rst_fallback_clear (09a3cc), io_kl15_wait_off (0e88e4), disables IRQ, runs
+   sys_powerdown_hooks (0d1460 -> NVM save), drops P6.6 main relay, calls 0e832e and SRST */
 
-void FUN_0d1318(void)
+void sys_task_18_powerdown(void)
 
 {
   short sVar1;
@@ -16,31 +19,32 @@ void FUN_0d1318(void)
   if (((uVar2 & 4) != 0) || (uVar2 = DAT_00fd92, (uVar2 & 0x80) != 0)) {
     uVar2 = DAT_00fd92;
     if (((uVar2 & 0x80) == 0) &&
-       ((uVar2 = DAT_00fd66, (uVar2 & 0x20) == 0 && (uVar2 = DAT_00fd66, (uVar2 & 0x10) == 0)))) {
-      uVar2 = DAT_00fd66;
+       ((uVar2 = v_mon_ped_flags2, (uVar2 & 0x20) == 0 &&
+        (uVar2 = v_mon_ped_flags2, (uVar2 & 0x10) == 0)))) {
+      uVar2 = v_mon_ped_flags2;
       if ((uVar2 & 8) == 0) {
-        uVar2 = DAT_00f6d8;
+        uVar2 = v_pwrdn_settle_tmr;
         if (uVar2 < 2) {
-          cVar3 = DAT_00e3be;
+          cVar3 = v_nvm_lock_cnt;
           if (cVar3 == '\0') {
             bVar4 = true;
           }
         }
         else {
-          DAT_00f6d8 = uVar2 - 1;
+          v_pwrdn_settle_tmr = uVar2 - 1;
         }
       }
       else {
-        uVar5 = DAT_00e3be;
-        uVar5 = FUN_099064(uVar5,DAT_00f3f8);
-        DAT_00e3be = uVar5;
-        uVar2 = DAT_00fd26;
+        uVar5 = v_nvm_lock_cnt;
+        uVar5 = lib_sub_sat_u8(uVar5,DAT_00f3f8);
+        v_nvm_lock_cnt = uVar5;
+        uVar2 = v_fan_flags_fd26;
         DAT_00f3f8 = (uVar2 & 8) == 0;
-        uVar2 = DAT_00c948;
+        uVar2 = v_can_rx_flags_b;
         if ((uVar2 & 0x20) != 0) {
           DAT_00f3f8 = DAT_00f3f8 + '\x01';
         }
-        cVar3 = DAT_00e025;
+        cVar3 = v_alt_pwm1_off_cnt;
         if (cVar3 != '\0') {
           DAT_00f3f8 = DAT_00f3f8 + '\x01';
         }
@@ -48,21 +52,21 @@ void FUN_0d1318(void)
         if ((uVar2 & 0x10) != 0) {
           DAT_00f3f8 = DAT_00f3f8 + '\x01';
         }
-        uVar2 = DAT_00fd42;
+        uVar2 = v_cam_flags_b;
         if ((uVar2 & 0x400) != 0) {
           DAT_00f3f8 = DAT_00f3f8 + '\x01';
         }
-        uVar2 = DAT_00fd30;
+        uVar2 = v_eng_state_flags;
         if ((uVar2 & 0x100) == 0) {
           DAT_00f3f8 = DAT_00f3f8 + '\x01';
         }
-        cVar3 = DAT_00e3be;
-        DAT_00e3be = cVar3 + DAT_00f3f8;
-        cVar3 = DAT_00e3be;
+        cVar3 = v_nvm_lock_cnt;
+        v_nvm_lock_cnt = cVar3 + DAT_00f3f8;
+        cVar3 = v_nvm_lock_cnt;
         if (cVar3 == '\0') {
-          DAT_00f6d8 = _DAT_001f1a;
-          uVar2 = DAT_00fd66;
-          DAT_00fd66 = uVar2 & 0xfff7;
+          v_pwrdn_settle_tmr = c_pwrdn_settle_t;
+          uVar2 = v_mon_ped_flags2;
+          v_mon_ped_flags2 = uVar2 & 0xfff7;
         }
       }
     }
@@ -70,23 +74,23 @@ void FUN_0d1318(void)
       bVar4 = true;
     }
     if (bVar4) {
-      FUN_0e775c();
-      sVar1 = DAT_00c0ba;
+      sys_wdm_flash_entry();
+      sVar1 = v_wdm_flash_st;
       if (sVar1 == 1) {
         uVar2 = DAT_00fd92;
         DAT_00fd92 = uVar2 | 0x80;
-        DAT_00f808 = 1;
+        v_tmr_100ms_1_pwrdn = 1;
       }
       else {
-        FUN_09a3cc();
-        FUN_0e88e4();
-        uVar2 = DAT_00fd66;
-        DAT_00fd66 = uVar2 & 0xfffb;
-        uVar2 = DAT_00fd66;
-        DAT_00fd66 = uVar2 & 0xfffd;
+        sys_rst_fallback_clear();
+        sys_powerdown_hold();
+        uVar2 = v_mon_ped_flags2;
+        v_mon_ped_flags2 = uVar2 & 0xfffb;
+        uVar2 = v_mon_ped_flags2;
+        v_mon_ped_flags2 = uVar2 & 0xfffd;
         uVar2 = PSW;
         PSW = uVar2 & 0xf7ff;
-        FUN_0d1460();
+        sys_powerdown_hooks();
         uVar2 = DAT_00fd9c;
         DAT_00fd9c = uVar2 & 0xfffd;
         uVar2 = DAT_00fd9c;
@@ -94,12 +98,12 @@ void FUN_0d1318(void)
           uVar2 = P6;
           P6 = uVar2 & 0xffbf;
         }
-        FUN_0e832e();
+        io_kl15_wait_off();
         __software_reset();
       }
     }
     else {
-      DAT_00f808 = 1;
+      v_tmr_100ms_1_pwrdn = 1;
     }
   }
   return;

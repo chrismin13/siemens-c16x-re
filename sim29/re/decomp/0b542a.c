@@ -1,6 +1,9 @@
-// FUN_0b542a @ 0b542a  (76 bytes)
+// imm_retry_lockout_chk @ 0b542a  (76 bytes)
 
-void FUN_0b542a(void)
+/* Check PATS failed-attempt counter 0xD7E0 >= 2; arm retry delay 0xD7E6 = 0xF1967, lock NVM
+   (0xFDEC.2), clear access state */
+
+void imm_retry_lockout_chk(void)
 
 {
   char cVar1;
@@ -12,21 +15,21 @@ void FUN_0b542a(void)
   if (bVar2 < 2) {
     cVar1 = DAT_00d7df;
     if (cVar1 == '\0') {
-      FUN_0b558e();
+      imm_access_state_clr();
     }
   }
   else {
-    DAT_00d7e6 = DAT_001967;
+    DAT_00d7e6 = DAT_0f1967;
     bVar2 = DAT_00d7f8;
     DAT_00d7f8 = bVar2 | 0x10;
-    FUN_09aad2((short)&DAT_00d7e1,auStack_2,1);
-    uVar3 = DAT_00fdec;
+    nvm_eeprom_write_field(0xd7e1,auStack_2,1);
+    uVar3 = v_imm_ctrl_flags;
     if ((uVar3 & 4) == 0) {
-      uVar3 = DAT_00fdec;
-      DAT_00fdec = uVar3 | 4;
-      FUN_0e82f0(0);
+      uVar3 = v_imm_ctrl_flags;
+      v_imm_ctrl_flags = uVar3 | 4;
+      nvm_lock_dispatch(0);
     }
-    FUN_0b558e();
+    imm_access_state_clr();
   }
   return;
 }

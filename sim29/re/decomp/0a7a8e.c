@@ -1,6 +1,10 @@
-// FUN_0a7a8e @ 0a7a8e  (246 bytes)
+// cool_fan_boot_init @ 0a7a8e  (246 bytes)
 
-void FUN_0a7a8e(void)
+/* Boot init (0dd90c): initializes P7.6 CC30 soft-PWM frequency 0xC980=110 Hz (0x6E), sets 0xFD96.2
+   (relay default), 0xC978=0x4000, 0xE0D2=0x40, starts 60 s timer 0xF838 and queues Q2 task 0x45
+   (0a840e) */
+
+void cool_fan_boot_init(void)
 
 {
   ushort uVar1;
@@ -11,7 +15,7 @@ void FUN_0a7a8e(void)
   
   uVar1 = DAT_00fd96;
   DAT_00fd96 = uVar1 | 4;
-  DAT_00c980 = 0x6e;
+  v_fan_pwm_freq = 0x6e;
   DAT_00f7b0 = 0x6e;
   DAT_00f7b2 = 0;
   uVar1 = DAT_00f7b4;
@@ -36,7 +40,7 @@ void FUN_0a7a8e(void)
     uVar1 = DAT_00fd94;
     DAT_00fd94 = uVar1 | 0x8000;
     uVar1 = DAT_00f7b0;
-    DAT_00f7b8 = (short)(0x5b8d8 / (uint)uVar1) + -1;
+    v_cc30_pwm_per = (short)(0x5b8d8 / (uint)uVar1) + -1;
     DAT_00f7ba = 0;
     uVar1 = DAT_00fd94;
     DAT_00fd94 = uVar1 & 0x7fff;
@@ -45,17 +49,17 @@ void FUN_0a7a8e(void)
     DAT_00f7b4 = uVar2;
     DAT_00f7b6 = uVar5;
   }
-  DAT_00c978 = 0x4000;
+  v_fan_ect_filt = 0x4000;
   DAT_00e0d2 = 0x40;
-  uVar1 = DAT_00fd26;
-  DAT_00fd26 = uVar1 | 8;
+  uVar1 = v_fan_flags_fd26;
+  v_fan_flags_fd26 = uVar1 | 8;
   DAT_00f838 = 0x3c;
-  *(undefined1 *)(uint3)(DAT_00f433 - 0xbaa) = 0x45;
+  *(undefined1 *)((uint3)DAT_00f433 + 0xf456) = 0x45;
   DAT_00f433 = DAT_00f433 + 1 & 0x7f;
-  if (DAT_00f433 == DAT_00f432) {
+  if (DAT_00f433 == v_sched_q2_head) {
     uVar1 = DAT_00fd96;
     DAT_00fd96 = uVar1 | 0x80;
-    DAT_00f432 = DAT_00f432 + 1 & 0x7f;
+    v_sched_q2_head = v_sched_q2_head + 1 & 0x7f;
   }
   return;
 }

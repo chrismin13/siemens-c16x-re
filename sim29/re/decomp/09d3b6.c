@@ -1,6 +1,10 @@
-// FUN_09d3b6 @ 09d3b6  (74 bytes)
+// ac_pulse_en_check @ 09d3b6  (74 bytes)
 
-void FUN_09d3b6(void)
+/* Called by 09cc72: returns PSW.C=1 to trigger one-shot cold-start A/C anti-seize pulse when engine
+   running, !0xFDFE.1, Ubatt > 0xF2134, IAT in (0xF2009..0xF2005), ECT-IAT < 0xF1F72, and timers
+   0xE018/0xE019 != 0 */
+
+void ac_pulse_en_check(void)
 
 {
   char cVar1;
@@ -8,14 +12,15 @@ void FUN_09d3b6(void)
   ushort uVar3;
   byte bVar4;
   
-  uVar3 = DAT_00fd30;
-  if (((((uVar3 & 0x100) == 0) && (uVar3 = DAT_00fdfe, (uVar3 & 2) == 0)) &&
-      (bVar4 = DAT_00e382, DAT_002134 < bVar4)) &&
-     ((bVar4 = DAT_00e311, bVar4 < DAT_002005 && (DAT_002009 < bVar4)))) {
-    uVar2 = DAT_00e30e;
-    bVar4 = FUN_099064(uVar2,bVar4);
-    if ((bVar4 < DAT_001f72) &&
-       ((cVar1 = DAT_00e018, cVar1 != '\0' && (cVar1 = DAT_00e019, cVar1 != '\0')))) {
+  uVar3 = v_eng_state_flags;
+  if (((((uVar3 & 0x100) == 0) && (uVar3 = v_imm_sec_flags, (uVar3 & 2) == 0)) &&
+      (bVar4 = v_ubatt, DAT_0f2134 < bVar4)) &&
+     ((bVar4 = v_iat, bVar4 < DAT_0f2005 && (DAT_0f2009 < bVar4)))) {
+    uVar2 = v_ect;
+    bVar4 = lib_sub_sat_u8(uVar2,bVar4);
+    if ((bVar4 < DAT_0f1f72) &&
+       ((cVar1 = v_ac_pulse_seg_cnt, cVar1 != '\0' && (cVar1 = v_ac_pulse_tick_cnt, cVar1 != '\0')))
+       ) {
       uVar3 = PSW;
       PSW = uVar3 | 0x40;
       return;

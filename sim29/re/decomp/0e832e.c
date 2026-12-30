@@ -1,6 +1,9 @@
-// FUN_0e832e @ 0e832e  (36 bytes)
+// io_kl15_wait_off @ 0e832e  (36 bytes)
 
-void FUN_0e832e(void)
+/* Disables interrupts, selects single ADC ch4 (KL15), loops servicing WDT (0xEA01) until
+   io_kl15_adc_check 0e8368 reports ignition off (< 0xB1) */
+
+void io_kl15_wait_off(void)
 
 {
   ushort uVar1;
@@ -14,7 +17,7 @@ void FUN_0e832e(void)
   ADCON = uVar1 & 0xff7f;
   uVar1 = ADCON;
   ADCON = uVar1 | 0x80;
-  while (cVar2 = FUN_0e8368(), cVar2 != '\0') {
+  while (cVar2 = io_kl15_adc_check(), cVar2 != '\0') {
     WDTCON = 0xea01;
     __service_watchdog();
   }

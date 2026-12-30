@@ -1,35 +1,39 @@
-// FUN_0afdc4 @ 0afdc4  (118 bytes)
+// obd_slot_update_pend_sym @ 0afdc4  (118 bytes)
 
-void FUN_0afdc4(ushort param_1)
+/* Updates pending symptom bits (+4 bits 1..4, or misfire pending masks 0xC650..54) in stored DTC
+   slot (called by 0b0634) */
+
+void obd_slot_update_pend_sym(ushort param_1)
 
 {
   short sVar1;
   ushort uVar2;
-  short sVar3;
-  undefined2 uVar4;
+  undefined2 uVar3;
   
-  sVar3 = (param_1 & 0xff) * 10;
-  sVar1 = *(short *)(uint3)(ushort)((short)&DAT_00c3ec + sVar3);
-  if ((*(ushort *)(uint3)(sVar1 * 10 + 0x631e) & 0xf) != 3) {
-    uVar2 = (short)&DAT_00c3ee + sVar3;
-    *(ushort *)(uint3)uVar2 =
-         *(ushort *)(uint3)uVar2 & 0xffe1 |
-         (*(ushort *)(uint3)*(ushort *)(uint3)(sVar1 * 10 + 0x631c) & 0xf) << 1;
+  uVar2 = (param_1 & 0xff) * 10;
+  sVar1 = *(short *)((int3)&DAT_00c3ec + (uint3)uVar2);
+  if ((*(ushort *)((uint3)(ushort)(sVar1 * 10) + 0x9231e) & 0xf) != 3) {
+    uVar2 = uVar2 + 0xc3ee;
+    *(ushort *)((uint3)(uVar2 & 0x3fff) + 0xf0000) =
+         *(ushort *)((uint3)(uVar2 & 0x3fff) + 0xf0000) & 0xffe1 |
+         (*(ushort *)
+           ((uint3)(*(ushort *)((uint3)(ushort)(sVar1 * 10) + 0x9231c) & 0x3fff) + 0xf0000) & 0xf)
+         << 1;
     return;
   }
   if (sVar1 == 0x79) {
-    uVar4 = DAT_00c886;
-    DAT_00c650 = uVar4;
+    uVar3 = v_misf_cat_cyl_mask;
+    v_obd_misf_cyl_pend = uVar3;
     return;
   }
   if (sVar1 == 0x7a) {
-    uVar4 = DAT_00c888;
-    DAT_00c652 = uVar4;
+    uVar3 = v_misf_em1_cyl_mask;
+    DAT_00c652 = uVar3;
     return;
   }
   if (sVar1 == 0x7b) {
-    uVar4 = DAT_00c88a;
-    DAT_00c654 = uVar4;
+    uVar3 = v_misf_em2_cyl_mask;
+    DAT_00c654 = uVar3;
   }
   return;
 }

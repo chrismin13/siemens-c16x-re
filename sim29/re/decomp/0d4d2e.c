@@ -1,15 +1,18 @@
-// FUN_0d4d2e @ 0d4d2e  (22 bytes)
+// cam_oil_temp_init @ 0d4d2e  (22 bytes)
 
-void FUN_0d4d2e(void)
+/* VVT init (0bcfd2): looks up VVT oil/solenoid temp 0xE326 from 10x10 oil-temp 0xE2D4 x ECT 0xE30E
+   map 9394a (0xFDA82) (S75 cam_sol_temp_init 0ab43a) */
+
+void cam_oil_temp_init(void)
 
 {
   undefined1 uVar1;
   undefined1 uVar2;
   
   uVar2 = DAT_00e2d4;
-  uVar1 = DAT_00e30e;
-  uVar2 = FUN_0978a6(0x794a,uVar2,uVar1);
-  DAT_00e326 = uVar2;
+  uVar1 = v_ect;
+  uVar2 = lib_map2d_u8_x8y8(0x794a,uVar2,uVar1);
+  v_cam_oil_temp = uVar2;
   return;
 }
 

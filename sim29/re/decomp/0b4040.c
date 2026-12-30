@@ -1,9 +1,11 @@
-// FUN_0b4040 @ 0b4040  (10 bytes)
+// ign_adv_sum_init @ 0b4040  (10 bytes)
 
-void FUN_0b4040(void)
+/* Cold init (0dd90c): init base spark advance sum 0xE171 = 0x3F (63 = TDC) */
+
+void ign_adv_sum_init(void)
 
 {
-  DAT_00e171 = 0x3f;
+  v_ign_base_sum = 0x3f;
   return;
 }
 

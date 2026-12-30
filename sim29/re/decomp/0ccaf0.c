@@ -1,23 +1,29 @@
-// FUN_0ccaf0 @ 0ccaf0  (140 bytes)
+// sys_wdm_qa_react @ 0ccaf0  (140 bytes)
 
-void FUN_0ccaf0(void)
+/* Level-3 WDM Q/A self-test reaction evaluator (copy of mon_reaction_eval 094456): combines
+   0xFDB8/0xFDBA fault bits into reaction flags 0xFDBA.7/.10..13 (S75 0c7910) */
+
+void sys_wdm_qa_react(void)
 
 {
   ushort uVar1;
   undefined2 uVar2;
   ushort uVar3;
   
-  uVar2 = DAT_00fdba;
-  uVar2 = DAT_00fdba;
-  uVar1 = DAT_00fdb8;
-  if ((((((uVar1 & 4) == 0) && (uVar1 = DAT_00fdb8, (uVar1 & 8) == 0)) &&
-       (uVar1 = DAT_00fdb8, (uVar1 & 0x10) == 0)) &&
-      ((((uVar1 = DAT_00fdb8, (uVar1 & 0x20) == 0 && (uVar1 = DAT_00fdb8, (uVar1 & 0x40) == 0)) &&
-        ((uVar1 = DAT_00fdb8, (uVar1 & 0x80) == 0 &&
-         ((uVar1 = DAT_00fdb8, (uVar1 & 0x100) == 0 && (uVar1 = DAT_00fdb8, (uVar1 & 0x200) == 0))))
-        )) && (uVar1 = DAT_00fdb8, (uVar1 & 0x400) == 0)))) &&
-     (((uVar1 = DAT_00fdb8, (uVar1 & 0x800) == 0 && (uVar1 = DAT_00fdba, (uVar1 & 0x4000) == 0)) &&
-      (uVar1 = DAT_00fdba, (uVar1 & 0x8000) == 0)))) {
+  uVar2 = v_wdm_qa_flags_b;
+  uVar2 = v_wdm_qa_flags_b;
+  uVar1 = v_wdm_qa_flags_a;
+  if ((((((uVar1 & 4) == 0) && (uVar1 = v_wdm_qa_flags_a, (uVar1 & 8) == 0)) &&
+       (uVar1 = v_wdm_qa_flags_a, (uVar1 & 0x10) == 0)) &&
+      ((((uVar1 = v_wdm_qa_flags_a, (uVar1 & 0x20) == 0 &&
+         (uVar1 = v_wdm_qa_flags_a, (uVar1 & 0x40) == 0)) &&
+        ((uVar1 = v_wdm_qa_flags_a, (uVar1 & 0x80) == 0 &&
+         ((uVar1 = v_wdm_qa_flags_a, (uVar1 & 0x100) == 0 &&
+          (uVar1 = v_wdm_qa_flags_a, (uVar1 & 0x200) == 0)))))) &&
+       (uVar1 = v_wdm_qa_flags_a, (uVar1 & 0x400) == 0)))) &&
+     (((uVar1 = v_wdm_qa_flags_a, (uVar1 & 0x800) == 0 &&
+       (uVar1 = v_wdm_qa_flags_b, (uVar1 & 0x4000) == 0)) &&
+      (uVar1 = v_wdm_qa_flags_b, (uVar1 & 0x8000) == 0)))) {
     uVar2 = PSW;
     uVar1 = PSW;
     uVar3 = PSW;
@@ -30,30 +36,30 @@ void FUN_0ccaf0(void)
       PSW = uVar3 & 0xffbf | ((uVar1 & 8) >> 3 ^ 1) << 6;
       uVar1 = PSW;
       if ((uVar1 & 0x40) != 0) {
-        uVar1 = DAT_00fdba;
-        DAT_00fdba = uVar1 | 0x80;
-        uVar1 = DAT_00fdba;
-        DAT_00fdba = uVar1 | 0x2000;
-        uVar1 = DAT_00fdba;
-        DAT_00fdba = uVar1 | 0x1000;
+        uVar1 = v_wdm_qa_flags_b;
+        v_wdm_qa_flags_b = uVar1 | 0x80;
+        uVar1 = v_wdm_qa_flags_b;
+        v_wdm_qa_flags_b = uVar1 | 0x2000;
+        uVar1 = v_wdm_qa_flags_b;
+        v_wdm_qa_flags_b = uVar1 | 0x1000;
         return;
       }
-      uVar1 = DAT_00fdba;
+      uVar1 = v_wdm_qa_flags_b;
       if ((uVar1 & 0x80) == 0) {
         return;
       }
-      uVar1 = DAT_00fdba;
-      DAT_00fdba = uVar1 & 0xdfff;
-      uVar1 = DAT_00fdba;
-      DAT_00fdba = uVar1 & 0xefff;
-      uVar1 = DAT_00fdba;
-      DAT_00fdba = uVar1 & 0xff7f;
+      uVar1 = v_wdm_qa_flags_b;
+      v_wdm_qa_flags_b = uVar1 & 0xdfff;
+      uVar1 = v_wdm_qa_flags_b;
+      v_wdm_qa_flags_b = uVar1 & 0xefff;
+      uVar1 = v_wdm_qa_flags_b;
+      v_wdm_qa_flags_b = uVar1 & 0xff7f;
       return;
     }
   }
-  uVar1 = DAT_00fdba;
-  DAT_00fdba = uVar1 | 0x2000;
-  uVar1 = DAT_00fdba;
+  uVar1 = v_wdm_qa_flags_b;
+  v_wdm_qa_flags_b = uVar1 | 0x2000;
+  uVar1 = v_wdm_qa_flags_b;
   if ((uVar1 & 0x8000) == 0) {
     uVar2 = PSW;
     uVar1 = PSW;
@@ -67,20 +73,20 @@ void FUN_0ccaf0(void)
       PSW = uVar3 & 0xffbf | ((uVar1 & 8) >> 3 ^ 1) << 6;
       uVar1 = PSW;
       if ((uVar1 & 0x40) == 0) {
-        uVar1 = DAT_00fdba;
-        DAT_00fdba = uVar1 | 0x400;
+        uVar1 = v_wdm_qa_flags_b;
+        v_wdm_qa_flags_b = uVar1 | 0x400;
         return;
       }
     }
   }
-  uVar1 = DAT_00fdba;
-  DAT_00fdba = uVar1 | 0x1000;
-  uVar1 = DAT_00fdba;
+  uVar1 = v_wdm_qa_flags_b;
+  v_wdm_qa_flags_b = uVar1 | 0x1000;
+  uVar1 = v_wdm_qa_flags_b;
   if ((uVar1 & 0x8000) == 0) {
     return;
   }
-  uVar1 = DAT_00fdba;
-  DAT_00fdba = uVar1 | 0x800;
+  uVar1 = v_wdm_qa_flags_b;
+  v_wdm_qa_flags_b = uVar1 | 0x800;
   return;
 }
 

@@ -1,10 +1,12 @@
-// FUN_0b4c40 @ 0b4c40  (42 bytes)
+// imm_can_tx_build_81 @ 0b4c40  (42 bytes)
 
-void FUN_0b4c40(void)
+/* Build PATS CAN TX frame opcode 0x81 (auth pass status + reason 0xD7FC) */
+
+void imm_can_tx_build_81(void)
 
 {
   DAT_00f3df = 0x81;
-  DAT_00f3e0 = DAT_00d7fc;
+  DAT_00f3e0 = v_imm_status_code;
   DAT_00f3e1 = 0;
   DAT_00f3e2 = 0;
   DAT_00f3e3 = 0;

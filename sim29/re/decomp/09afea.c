@@ -1,13 +1,16 @@
-// FUN_09afea @ 09afea  (10 bytes)
+// sys_adapt_reset_boot_check @ 09afea  (10 bytes)
 
-void FUN_09afea(void)
+/* Boot init (0dd90c): if triplicated warm-RAM flag 0xFDFE.0 set, calls sys_adapt_reset_all 09b054
+    */
+
+void sys_adapt_reset_boot_check(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fdfe;
+  uVar1 = v_imm_sec_flags;
   if ((uVar1 & 1) != 0) {
-    FUN_09b054();
+    sys_adapt_reset_all();
   }
   return;
 }

@@ -1,6 +1,9 @@
-// FUN_0e6896 @ 0e6896  (22 bytes)
+// knk_window_hw_init @ 0e6896  (22 bytes)
 
-void FUN_0e6896(void)
+/* Init knock measurement window pin P2.0 (CC0): drives low push-pull, CC0IC=0x19 (IE=0),
+   CCM0[3:0]=0 */
+
+void knk_window_hw_init(void)
 
 {
   ushort uVar1;

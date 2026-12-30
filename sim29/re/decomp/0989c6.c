@@ -1,6 +1,8 @@
-// FUN_0989c6 @ 0989c6  (12 bytes)
+// lib_min_u16 @ 0989c6  (12 bytes)
 
-ushort FUN_0989c6(ushort param_1,ushort param_2)
+/* unsigned min(a,b) */
+
+ushort lib_min_u16(ushort param_1,ushort param_2)
 
 {
   if (param_1 <= param_2) {

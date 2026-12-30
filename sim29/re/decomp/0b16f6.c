@@ -1,6 +1,8 @@
-// FUN_0b16f6 @ 0b16f6  (158 bytes)
+// obd_dtc_trip_clr_all @ 0b16f6  (158 bytes)
 
-void FUN_0b16f6(void)
+/* Scan all 127 DTC descriptors (0x9231C[0..0x7E]) and clear bit 6 when permitted and !0xFD38.1 */
+
+void obd_dtc_trip_clr_all(void)
 
 {
   ushort uVar1;
@@ -8,11 +10,13 @@ void FUN_0b16f6(void)
   ushort uVar3;
   ushort local_8;
   
-  uVar3 = DAT_00fd38;
+  uVar3 = v_ign_flags_a;
   if ((uVar3 & 2) == 0) {
     uVar3 = 0;
     do {
-      local_8 = *(ushort *)(uint3)*(ushort *)(uint3)(uVar3 * 10 + 0x631c);
+      local_8 = *(ushort *)
+                 ((uint3)(*(ushort *)((uint3)(uVar3 * 10 + 0x631c & 0x3fff) + 0xf0000) & 0x3fff) +
+                 0xf0000);
       if (((local_8 & 0x40) != 0) && ((local_8 & 0x20) != 0)) {
         if ((local_8 & 0x80) == 0) {
           if ((local_8 & 0x100) == 0) {
@@ -20,8 +24,8 @@ void FUN_0b16f6(void)
           }
         }
         else {
-          bVar2 = FUN_0b04e2(uVar3);
-          uVar1 = *(ushort *)(uint3)((short)&DAT_00c3ee + (ushort)bVar2 * 10);
+          bVar2 = obd_slot_find_by_id(uVar3);
+          uVar1 = *(ushort *)((uint3)((ushort)bVar2 * 10 + 0xc3ee & 0x3fff) + 0xf0000);
           if ((uVar1 & 0x800) == 0) {
             local_8 = local_8 & 0xffbf;
           }
@@ -29,7 +33,8 @@ void FUN_0b16f6(void)
             local_8 = local_8 & 0xffbf;
           }
         }
-        *(ushort *)(uint3)*(ushort *)(uint3)(uVar3 * 10 + 0x631c) = local_8;
+        *(ushort *)((uint3)(*(ushort *)((uint3)(uVar3 * 10) + 0x9231c) & 0x3fff) + 0xf0000) =
+             local_8;
       }
       uVar3 = uVar3 + 1;
     } while (uVar3 < 0x7f);

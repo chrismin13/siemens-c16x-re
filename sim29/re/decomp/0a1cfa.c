@@ -1,6 +1,9 @@
-// FUN_0a1cfa @ 0a1cfa  (296 bytes)
+// kwp_svc_33_routine_res @ 0a1cfa  (296 bytes)
 
-void FUN_0a1cfa(void)
+/* KWP2000 $33 RequestRoutineResultsByLocalIdentifier handler (0x91866[13]): returns completion
+   status & on-demand KOEO/KOER DTC results via 0a351e ($73 response) */
+
+void kwp_svc_33_routine_res(void)
 
 {
   char cVar1;
@@ -12,48 +15,48 @@ void FUN_0a1cfa(void)
   byte bVar7;
   byte local_a [2];
   
-  sVar3 = DAT_00c0f6;
-  cVar1 = *(char *)(uint3)(sVar3 + 1);
+  sVar3 = v_kwp_buf_ptr;
+  cVar1 = *(char *)((uint3)(sVar3 + 1U & 0x3fff) + 0xf0000);
   bVar7 = 0;
-  DAT_00c061 = 0x31;
+  v_kwp_nrc = 0x31;
   do {
     if (cVar1 == *(char *)((ushort)bVar7 * 0xe + 0x531c)) {
-      uVar4 = DAT_00c108;
-      if ((*(ushort *)(uint3)((ushort)bVar7 * 0xe + 0x531e) & uVar4) == 0) {
-        DAT_00c061 = 0x22;
+      uVar4 = v_kwp_session_mask;
+      if ((*(ushort *)((uint3)((ushort)bVar7 * 0xe) + 0x9131e) & uVar4) == 0) {
+        v_kwp_nrc = 0x22;
       }
       else {
-        bVar2 = DAT_00c05c;
-        if ((*(byte *)(uint3)((ushort)bVar7 * 0xe + 0x5320) & bVar2) == 0) {
-          DAT_00c061 = 0x33;
+        bVar2 = v_kwp_sec_mask;
+        if ((*(byte *)((uint3)((ushort)bVar7 * 0xe) + 0x91320) & bVar2) == 0) {
+          v_kwp_nrc = 0x33;
         }
         else {
-          cVar6 = DAT_00c944;
-          if ((*(char *)(uint3)((ushort)bVar7 * 0xe + 0x531c) == cVar6) &&
-             (cVar6 = DAT_00c945, cVar6 != -1)) {
-            cVar6 = FUN_0a351e(0x86,local_a,(short)&DAT_00c173);
+          cVar6 = v_kwp_last_rid;
+          if ((*(char *)((uint3)((ushort)bVar7 * 0xe) + 0x9131c) == cVar6) &&
+             (cVar6 = v_kwp_rid_result, cVar6 != -1)) {
+            cVar6 = kwp_selftest_dtc_pack(0x86,local_a,0xc173);
             if ((cVar6 == '\x01') || (cVar6 == '\0')) {
-              DAT_00c061 = 0xff;
-              DAT_00c10e = local_a[0] + 3;
-              DAT_00c170 = 0x73;
-              DAT_00c171 = *(undefined1 *)(uint3)((ushort)bVar7 * 0xe + 0x531c);
-              uVar5 = DAT_00c945;
+              v_kwp_nrc = 0xff;
+              v_kwp_tx_len = local_a[0] + 3;
+              v_kwp_tx_buf = 0x73;
+              DAT_00c171 = *(undefined1 *)((uint3)((ushort)bVar7 * 0xe) + 0x9131c);
+              uVar5 = v_kwp_rid_result;
               DAT_00c172 = uVar5;
-              uVar4 = DAT_00fd06;
-              DAT_00fd06 = uVar4 | 0x20;
-              DAT_00c945 = 0xff;
+              uVar4 = v_kwp_flags;
+              v_kwp_flags = uVar4 | 0x20;
+              v_kwp_rid_result = 0xff;
             }
             else {
-              DAT_00c061 = 0x22;
+              v_kwp_nrc = 0x22;
             }
           }
           else {
-            uVar4 = DAT_00fd06;
+            uVar4 = v_kwp_flags;
             if ((uVar4 & 0x80) == 0) {
-              DAT_00c061 = 0x22;
+              v_kwp_nrc = 0x22;
             }
             else {
-              DAT_00c061 = 0x21;
+              v_kwp_nrc = 0x21;
             }
           }
         }
@@ -62,7 +65,7 @@ void FUN_0a1cfa(void)
     else {
       bVar7 = bVar7 + 1;
     }
-  } while ((bVar7 < 4) && (cVar6 = DAT_00c061, cVar6 == '1'));
+  } while ((bVar7 < 4) && (cVar6 = v_kwp_nrc, cVar6 == '1'));
   return;
 }
 

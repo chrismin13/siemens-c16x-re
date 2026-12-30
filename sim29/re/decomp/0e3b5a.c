@@ -1,27 +1,29 @@
-// FUN_0e3b5a @ 0e3b5a  (238 bytes)
+// can2_nm_sm @ 0e3b5a  (238 bytes)
 
 /* WARNING: Removing unreachable block (ram,0x0e3bae) */
+/* CAN2 network manager state machine (state 0xE6D4: 0 off, 0x20 on, 0x30 bus-off): handles 0x2C
+   start, 0x2D stop, 0x16 bus status (3->bus-off 0e3e38, 0->recover); bad code counts 0xE401 */
 
-void FUN_0e3b5a(ushort param_1)
+void can2_nm_sm(ushort param_1)
 
 {
   char cVar1;
   short sVar2;
   ushort uVar3;
   
-  sVar2 = DAT_00e6d4;
+  sVar2 = v_can2_nm_state;
   if (sVar2 == 0) {
-    if (*(char *)(uint3)param_1 == ',') {
+    if (*(char *)((uint3)(param_1 & 0x3fff) + 0xf0000) == ',') {
       DAT_00e6cc = 0x1d;
-      FUN_0e3216((short)&DAT_00e6cc);
-      FUN_0e3df0(0x6f);
+      can2_il_request(0xe6cc);
+      can2_mode_broadcast(0x6f);
       DAT_00e408 = 0;
       DAT_00e406 = 0;
       DAT_00e407 = 0;
-      FUN_0e3e20();
+      can2_rx_timeout_init();
       uVar3 = DAT_00fdaa;
       DAT_00fdaa = uVar3 & 0xfffd;
-      DAT_00e6d4 = 0x20;
+      v_can2_nm_state = 0x20;
     }
     else {
       cVar1 = DAT_00e401;
@@ -29,17 +31,19 @@ void FUN_0e3b5a(ushort param_1)
     }
   }
   else if (sVar2 == 0x20) {
-    if (*(char *)(uint3)param_1 == '\x16') {
-      if (*(char *)(uint3)(param_1 + 2) == '\x03') {
-        FUN_0e3e38();
+    cVar1 = *(char *)((uint3)(param_1 & 0x3fff) + 0xf0000);
+    if (cVar1 == '\x16') {
+      cVar1 = *(char *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000);
+      if (cVar1 == '\x03') {
+        can2_nm_bus_off();
       }
-      else if (*(char *)(uint3)(param_1 + 2) != 'P') {
+      else if (cVar1 != 'P') {
         cVar1 = DAT_00e401;
         DAT_00e401 = cVar1 + '\x01';
       }
     }
-    else if (*(char *)(uint3)param_1 == '-') {
-      FUN_0e3e64();
+    else if (cVar1 == '-') {
+      can2_nm_go_offline();
     }
     else {
       cVar1 = DAT_00e401;
@@ -47,20 +51,21 @@ void FUN_0e3b5a(ushort param_1)
     }
   }
   else if (sVar2 == 0x30) {
-    if (*(char *)(uint3)param_1 == '\x16') {
-      if (*(char *)(uint3)(param_1 + 2) == '\0') {
-        FUN_0e3df0(0x6f);
-        DAT_00e6d4 = 0x20;
+    cVar1 = *(char *)((uint3)(param_1 & 0x3fff) + 0xf0000);
+    if (cVar1 == '\x16') {
+      if (*(char *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000) == '\0') {
+        can2_mode_broadcast(0x6f);
+        v_can2_nm_state = 0x20;
       }
       else {
         cVar1 = DAT_00e401;
         DAT_00e401 = cVar1 + '\x01';
       }
     }
-    else if (*(char *)(uint3)param_1 == '-') {
+    else if (cVar1 == '-') {
       uVar3 = DAT_00fdaa;
       DAT_00fdaa = uVar3 & 0xfffd;
-      FUN_0e3e64();
+      can2_nm_go_offline();
     }
     else {
       cVar1 = DAT_00e401;

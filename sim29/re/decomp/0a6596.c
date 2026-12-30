@@ -1,32 +1,35 @@
-// FUN_0a6596 @ 0a6596  (86 bytes)
+// can_rx_abs_defaults @ 0a6596  (86 bytes)
 
-void FUN_0a6596(void)
+/* Resets all ABS/ESP RX signals (0x4B0/0x211/0x212) including 0xC95C/0xC95E and fault/intervention
+   flags in 0xC946/0xC94A/0xC966 to safe timeout defaults */
+
+void can_rx_abs_defaults(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00c94a;
-  DAT_00c94a = uVar1 | 8;
-  uVar1 = DAT_00c94a;
-  DAT_00c94a = uVar1 | 4;
-  DAT_00c95c = 0xffff;
-  DAT_00c95e = 0xffff;
-  uVar1 = DAT_00c946;
-  DAT_00c946 = uVar1 & 0xf7ff;
+  uVar1 = v_can_rx_flags_c;
+  v_can_rx_flags_c = uVar1 | 8;
+  uVar1 = v_can_rx_flags_c;
+  v_can_rx_flags_c = uVar1 | 4;
+  v_can_abs_vss = 0xffff;
+  v_can_esp_tq_req = 0xffff;
+  uVar1 = v_can_rx_flags_a;
+  v_can_rx_flags_a = uVar1 & 0xf7ff;
   DAT_00e0b9 = 0;
-  uVar1 = DAT_00c948;
-  DAT_00c948 = uVar1 & 0xfeff;
-  uVar1 = DAT_00c948;
-  DAT_00c948 = uVar1 & 0xfdff;
-  uVar1 = DAT_00c966;
-  DAT_00c966 = uVar1 & 0xffef;
-  uVar1 = DAT_00c966;
-  DAT_00c966 = uVar1 & 0xffdf;
-  uVar1 = DAT_00c966;
-  DAT_00c966 = uVar1 & 0xffbf;
+  uVar1 = v_can_rx_flags_b;
+  v_can_rx_flags_b = uVar1 & 0xfeff;
+  uVar1 = v_can_rx_flags_b;
+  v_can_rx_flags_b = uVar1 & 0xfdff;
+  uVar1 = v_can_tx_flags;
+  v_can_tx_flags = uVar1 & 0xffef;
+  uVar1 = v_can_tx_flags;
+  v_can_tx_flags = uVar1 & 0xffdf;
+  uVar1 = v_can_tx_flags;
+  v_can_tx_flags = uVar1 & 0xffbf;
   DAT_00e0ba = 0;
-  uVar1 = DAT_00c946;
-  DAT_00c946 = uVar1 & 0xfdff;
+  uVar1 = v_can_rx_flags_a;
+  v_can_rx_flags_a = uVar1 & 0xfdff;
   return;
 }
 

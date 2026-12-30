@@ -1,11 +1,13 @@
-// FUN_0a2e7a @ 0a2e7a  (24 bytes)
+// kwp_did_1102_sw_bits2 @ 0a2e7a  (24 bytes)
 
-short FUN_0a2e7a(void)
+/* KWP $22 DID 0x1102 getter (table 0x91444[100]): packs flag 0xFD88.6 into bit 3 */
+
+short kwp_did_1102_sw_bits2(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd88;
+  uVar1 = v_vid_o2_flags;
   return ((uVar1 & 0x40) >> 6) << 3;
 }
 

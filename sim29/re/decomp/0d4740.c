@@ -1,17 +1,20 @@
-// FUN_0d4740 @ 0d4740  (178 bytes)
+// fuel_bank_mask_boot_init @ 0d4740  (178 bytes)
 
-void FUN_0d4740(void)
+/* Boot init (0dd90c): initializes cylinder bank injector masks 0xF54F/0xF550 and bit indices
+   0xF551/0xF552 from 0xF1935/0xF1936, plus timing offsets 0xF54D/0xF54E */
+
+void fuel_bank_mask_boot_init(void)
 
 {
   short sVar1;
   ushort uVar2;
   
-  DAT_00f54e = FUN_09853e(DAT_002031,DAT_002030);
-  DAT_00f54d = DAT_002030;
-  if ((DAT_001935 >> 4 == 0) && (DAT_001935 != 0)) {
-    DAT_00f54f = DAT_001935;
+  DAT_00f54e = lib_add_sat_u8(DAT_0f2031,DAT_0f2030);
+  DAT_00f54d = DAT_0f2030;
+  if ((DAT_0f1935 >> 4 == 0) && (DAT_0f1935 != 0)) {
+    DAT_00f54f = DAT_0f1935;
     sVar1 = 0;
-    for (uVar2 = 8; (DAT_001935 & uVar2) == 0; uVar2 = uVar2 >> 1) {
+    for (uVar2 = 8; (DAT_0f1935 & uVar2) == 0; uVar2 = uVar2 >> 1) {
       sVar1 = sVar1 + 1;
     }
     if (sVar1 == 0) {
@@ -25,10 +28,10 @@ void FUN_0d4740(void)
     DAT_00f54f = 0;
     DAT_00f551 = -1;
   }
-  if ((DAT_001936 >> 4 == 0) && (DAT_001936 != 0)) {
-    DAT_00f550 = DAT_001936;
+  if ((DAT_0f1936 >> 4 == 0) && (DAT_0f1936 != 0)) {
+    DAT_00f550 = DAT_0f1936;
     sVar1 = 0;
-    for (uVar2 = 8; (DAT_001936 & uVar2) == 0; uVar2 = uVar2 >> 1) {
+    for (uVar2 = 8; (DAT_0f1936 & uVar2) == 0; uVar2 = uVar2 >> 1) {
       sVar1 = sVar1 + 1;
     }
     if (sVar1 == 0) {

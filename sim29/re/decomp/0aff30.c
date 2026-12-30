@@ -1,13 +1,14 @@
-// FUN_0aff30 @ 0aff30  (48 bytes)
+// obd_hist_clr_all @ 0aff30  (48 bytes)
 
 /* WARNING: Removing unreachable block (ram,0x0aff48) */
 /* WARNING: Removing unreachable block (ram,0x0aff5a) */
+/* Clears deleted-DTC history index 0xC3D2, status 0xC3D1 & code 0xC7B6 (called by 0aff10/0b0304) */
 
-void FUN_0aff30(void)
+void obd_hist_clr_all(void)
 
 {
-  DAT_00c3d2 = 0;
-  DAT_00c3d1 = 0;
+  v_obd_hist_idx = 0;
+  DAT_0f03d1 = 0;
   DAT_00c7b6 = 0;
   return;
 }

@@ -1,51 +1,55 @@
-// FUN_0a1bd8 @ 0a1bd8  (196 bytes)
+// kwp_svc_31_start_routine @ 0a1bd8  (196 bytes)
 
-void FUN_0a1bd8(void)
+/* KWP2000 $31 StartRoutineByLocalIdentifier handler (0x91866[11]): scans 4-entry routine table
+   0x9131C (RIDs 0xFA, 0xFB, 0xFC, 0x02), checks session/sec & launches far start handler */
+
+void kwp_svc_31_start_routine(void)
 
 {
   char cVar1;
-  short sVar2;
+  ushort uVar2;
   byte bVar3;
   char cVar4;
-  ushort uVar5;
-  byte bVar6;
+  short sVar5;
+  ushort uVar6;
+  byte bVar7;
   
-  sVar2 = DAT_00c0f6;
-  cVar1 = *(char *)(uint3)(sVar2 + 1);
-  bVar6 = 0;
-  DAT_00c061 = 0x31;
-  if (*(char *)(uint3)(sVar2 + 2) == '\0') {
+  sVar5 = v_kwp_buf_ptr;
+  cVar1 = *(char *)((uint3)(sVar5 + 1U & 0x3fff) + 0xf0000);
+  bVar7 = 0;
+  v_kwp_nrc = 0x31;
+  if (*(char *)((uint3)(sVar5 + 2U & 0x3fff) + 0xf0000) == '\0') {
     do {
-      sVar2 = (ushort)bVar6 * 0xe;
-      if (cVar1 == *(char *)(uint3)(sVar2 + 0x531c)) {
-        uVar5 = DAT_00c108;
-        if ((*(ushort *)(uint3)(sVar2 + 0x531e) & uVar5) == 0) {
-          DAT_00c061 = 0x22;
+      uVar2 = (ushort)bVar7 * 0xe;
+      if (cVar1 == *(char *)((uint3)uVar2 + 0x9131c)) {
+        uVar6 = v_kwp_session_mask;
+        if ((*(ushort *)((uint3)uVar2 + 0x9131e) & uVar6) == 0) {
+          v_kwp_nrc = 0x22;
         }
         else {
-          bVar3 = DAT_00c05c;
-          if ((*(byte *)(uint3)(sVar2 + 0x5320) & bVar3) == 0) {
-            DAT_00c061 = 0x33;
+          bVar3 = v_kwp_sec_mask;
+          if ((*(byte *)((uint3)uVar2 + 0x91320) & bVar3) == 0) {
+            v_kwp_nrc = 0x33;
           }
           else {
-            DAT_00c061 = 0xff;
+            v_kwp_nrc = 0xff;
             if ((cVar1 != -6) && (cVar1 != -5)) {
-              DAT_00c944 = cVar1;
-              DAT_00c945 = 0xff;
+              v_kwp_last_rid = cVar1;
+              v_kwp_rid_result = 0xff;
             }
-            DAT_00c05e = 0x32;
-            DAT_00c05f = cVar1;
-            DAT_00c10a = 0x1c9c;
-            DAT_00c10c = 10;
-            DAT_00c940 = bVar6;
-            FUN_0df536();
+            v_kwp_pend_sid = 0x32;
+            v_kwp_pend_sub = cVar1;
+            v_kwp_pend_cb_off = 0x1c9c;
+            v_kwp_pend_cb_seg = 10;
+            v_kwp_rid_idx = bVar7;
+            sys_call_far_r4r5();
           }
         }
       }
       else {
-        bVar6 = bVar6 + 1;
+        bVar7 = bVar7 + 1;
       }
-    } while ((bVar6 < 4) && (cVar4 = DAT_00c061, cVar4 == '1'));
+    } while ((bVar7 < 4) && (cVar4 = v_kwp_nrc, cVar4 == '1'));
   }
   return;
 }

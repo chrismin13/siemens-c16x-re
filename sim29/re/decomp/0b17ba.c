@@ -1,10 +1,12 @@
-// FUN_0b17ba @ 0b17ba  (18 bytes)
+// obd_simcond_thresh_init @ 0b17ba  (18 bytes)
 
-void FUN_0b17ba(void)
+/* Copy similar-conditions thresholds 0xF1D3D/0xF1D3E into RAM 0xC3E3/0xC3E4 */
+
+void obd_simcond_thresh_init(void)
 
 {
-  DAT_00c3e3 = DAT_001d3d;
-  DAT_00c3e4 = DAT_001d3e;
+  DAT_00c3e3 = c_obd_rdy_supp_b;
+  DAT_00c3e4 = c_obd_rdy_supp_c;
   return;
 }
 

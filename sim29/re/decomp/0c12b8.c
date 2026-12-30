@@ -1,9 +1,11 @@
-// FUN_0c12b8 @ 0c12b8  (6 bytes)
+// knk_ctrl_boot_init @ 0c12b8  (6 bytes)
 
-void FUN_0c12b8(void)
+/* Boot hook (0dd90c): wrapper calling knk_ctrl_init (0c1c7c) */
+
+void knk_ctrl_boot_init(void)
 
 {
-  FUN_0c1c7c();
+  knk_ctrl_init();
   return;
 }
 

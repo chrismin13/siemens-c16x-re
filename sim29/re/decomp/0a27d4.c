@@ -1,22 +1,25 @@
-// FUN_0a27d4 @ 0a27d4  (50 bytes)
+// kwp_rid_fc_hist_clear @ 0a27d4  (50 bytes)
 
-void FUN_0a27d4(void)
+/* KWP $31 RID 0xFC start handler (table 0x9131C[2]): calls diag_hist_manual_reset(0) (09f2f4) to
+   clear 4-slot flight-recorder history at idle */
+
+void kwp_rid_fc_hist_clear(void)
 
 {
   short sVar1;
   ushort uVar2;
   char cVar3;
   
-  cVar3 = FUN_09f2f4(0);
+  cVar3 = diag_hist_manual_reset(0);
   if (cVar3 == '\x01') {
-    DAT_00c170 = 0x71;
-    sVar1 = DAT_00c0f6;
-    DAT_00c171 = *(undefined1 *)(uint3)(sVar1 + 1);
-    uVar2 = DAT_00fd06;
-    DAT_00fd06 = uVar2 | 0x20;
+    v_kwp_tx_buf = 0x71;
+    sVar1 = v_kwp_buf_ptr;
+    DAT_00c171 = *(undefined1 *)((uint3)(sVar1 + 1U & 0x3fff) + 0xf0000);
+    uVar2 = v_kwp_flags;
+    v_kwp_flags = uVar2 | 0x20;
   }
   else {
-    DAT_00c061 = 0x22;
+    v_kwp_nrc = 0x22;
   }
   return;
 }

@@ -1,6 +1,9 @@
-// FUN_0ce3c0 @ 0ce3c0  (24 bytes)
+// lam_trim_diag_peak_1s @ 0ce3c0  (24 bytes)
 
-void FUN_0ce3c0(void)
+/* Task 0x42 (1 s Q3): latches peak modelled oil temperature 0xE2D4 into 0xC87F while engine running
+    */
+
+void lam_trim_diag_peak_1s(void)
 
 {
   byte bVar1;
@@ -8,7 +11,7 @@ void FUN_0ce3c0(void)
   undefined1 uVar3;
   ushort uVar4;
   
-  uVar4 = DAT_00fd30;
+  uVar4 = v_eng_state_flags;
   if ((uVar4 & 0x100) == 0) {
     bVar1 = DAT_00c87f;
     bVar2 = DAT_00e2d4;

@@ -1,55 +1,58 @@
-// FUN_0ac402 @ 0ac402  (176 bytes)
+// sys_selftest_boot_chk @ 0ac402  (176 bytes)
 
-void FUN_0ac402(void)
+/* Boot init: checks reset/RAM self-test bits 0xFD90.3/4/6 & 0xC0B6.1..4 -> 0xE111/0xCA64, arms 1 s
+   timer 1 (0xF82E=1) */
+
+void sys_selftest_boot_chk(void)
 
 {
   ushort uVar1;
   ushort uVar2;
   byte bVar3;
   
-  DAT_00ca64 = 0x30;
+  v_sys_selftest_stat = 0x30;
   uVar1 = DAT_00fd90;
   if ((((uVar1 & 0x40) != 0) || (uVar1 = DAT_00fd90, (uVar1 & 8) == 0)) &&
      (uVar1 = DAT_00fd90, (uVar1 & 0x10) == 0)) {
     uVar1 = DAT_00fd90;
     if ((uVar1 & 8) == 0) {
-      DAT_00e111 = 0x20;
+      v_sys_selftest_boot = 0x20;
     }
     else {
-      DAT_00e111 = 0x10;
+      v_sys_selftest_boot = 0x10;
       uVar1 = DAT_00fd90;
       if ((uVar1 & 0x40) != 0) {
-        DAT_00e111 = 0x30;
+        v_sys_selftest_boot = 0x30;
       }
     }
-    DAT_00ca64 = 0x34;
+    v_sys_selftest_stat = 0x34;
   }
   uVar1 = DAT_00c0b6;
   if ((((uVar1 & 2) != 0) || (uVar2 = DAT_00c0b6, (uVar2 & 4) != 0)) ||
      (uVar2 = DAT_00c0b6, (uVar2 & 0x10) != 0)) {
     if ((uVar1 & 2) != 0) {
-      bVar3 = DAT_00e111;
-      DAT_00e111 = bVar3 | 1;
+      bVar3 = v_sys_selftest_boot;
+      v_sys_selftest_boot = bVar3 | 1;
     }
     uVar1 = DAT_00c0b6;
     if ((uVar1 & 4) != 0) {
-      bVar3 = DAT_00e111;
-      DAT_00e111 = bVar3 | 2;
+      bVar3 = v_sys_selftest_boot;
+      v_sys_selftest_boot = bVar3 | 2;
     }
     uVar1 = DAT_00c0b6;
     if ((uVar1 & 0x10) != 0) {
-      bVar3 = DAT_00e111;
-      DAT_00e111 = bVar3 | 4;
+      bVar3 = v_sys_selftest_boot;
+      v_sys_selftest_boot = bVar3 | 4;
     }
-    uVar1 = DAT_00ca64;
-    DAT_00ca64 = uVar1 | 1;
+    uVar1 = v_sys_selftest_stat;
+    v_sys_selftest_stat = uVar1 | 1;
   }
   uVar1 = DAT_00c0b6;
   if ((uVar1 & 8) != 0) {
-    bVar3 = DAT_00e111;
-    DAT_00e111 = bVar3 | 8;
-    uVar1 = DAT_00ca64;
-    DAT_00ca64 = uVar1 | 2;
+    bVar3 = v_sys_selftest_boot;
+    v_sys_selftest_boot = bVar3 | 8;
+    uVar1 = v_sys_selftest_stat;
+    v_sys_selftest_stat = uVar1 | 2;
   }
   DAT_00f82e = 1;
   return;

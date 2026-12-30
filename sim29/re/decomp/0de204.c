@@ -1,33 +1,36 @@
-// FUN_0de204 @ 0de204  (162 bytes)
+// sys_evt07_crk_rev_phase @ 0de204  (162 bytes)
 
-void FUN_0de204(void)
+/* OS event 7 (0x90756): per-rev phase event; queues Q1 tasks 0x1B & 0x1C (plus 0x07 CCP if dev mode
+   & 0xF1C11==2) */
+
+void sys_evt07_crk_rev_phase(void)
 
 {
   ushort uVar1;
   undefined2 uVar2;
   
-  *(undefined1 *)(uint3)(DAT_00f431 - 0xbca) = 0x1b;
+  *(undefined1 *)((uint3)DAT_00f431 + 0xf436) = 0x1b;
   DAT_00f431 = DAT_00f431 + 1 & 0x1f;
-  if (DAT_00f431 == DAT_00f430) {
+  if (DAT_00f431 == v_sched_q1_head) {
     uVar1 = DAT_00fd96;
     DAT_00fd96 = uVar1 | 0x40;
-    DAT_00f430 = DAT_00f430 + 1 & 0x1f;
+    v_sched_q1_head = v_sched_q1_head + 1 & 0x1f;
   }
-  *(undefined1 *)(uint3)(DAT_00f431 - 0xbca) = 0x1c;
+  *(undefined1 *)((uint3)DAT_00f431 + 0xf436) = 0x1c;
   DAT_00f431 = DAT_00f431 + 1 & 0x1f;
-  if (DAT_00f431 == DAT_00f430) {
+  if (DAT_00f431 == v_sched_q1_head) {
     uVar1 = DAT_00fd96;
     DAT_00fd96 = uVar1 | 0x40;
-    DAT_00f430 = DAT_00f430 + 1 & 0x1f;
+    v_sched_q1_head = v_sched_q1_head + 1 & 0x1f;
   }
   uVar2 = DAT_00fd96;
-  if ((((byte)((ushort)uVar2 >> 8) & 2) == 2) && (DAT_001c11 == '\x02')) {
-    *(undefined1 *)(uint3)(DAT_00f431 - 0xbca) = 7;
+  if ((((byte)((ushort)uVar2 >> 8) & 2) == 2) && (DAT_0f1c11 == '\x02')) {
+    *(undefined1 *)((uint3)DAT_00f431 + 0xf436) = 7;
     DAT_00f431 = DAT_00f431 + 1 & 0x1f;
-    if (DAT_00f431 == DAT_00f430) {
+    if (DAT_00f431 == v_sched_q1_head) {
       uVar1 = DAT_00fd96;
       DAT_00fd96 = uVar1 | 0x40;
-      DAT_00f430 = DAT_00f430 + 1 & 0x1f;
+      v_sched_q1_head = v_sched_q1_head + 1 & 0x1f;
     }
   }
   return;

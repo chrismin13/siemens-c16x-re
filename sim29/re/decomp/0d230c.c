@@ -1,6 +1,10 @@
-// FUN_0d230c @ 0d230c  (158 bytes)
+// cru_tq_limit_10ms @ 0d230c  (158 bytes)
 
-void FUN_0d230c(void)
+/* 10 ms (task 0x15 0d28aa) cruise torque ceiling & inhibit interface: scales torque headroom
+   (0xD3FA-0xD3FC)/(0xD398-0xD3A2) -> 0xD24E, computes 0xD250 = 0xA00/0xE44A, evaluates 10
+   fault/mode inhibits -> 0xFD70.5 after 1 s */
+
+void cru_tq_limit_10ms(void)
 
 {
   undefined2 uVar1;
@@ -11,19 +15,19 @@ void FUN_0d230c(void)
   undefined2 uVar6;
   undefined2 uVar7;
   
-  uVar4 = DAT_00fd30;
+  uVar4 = v_eng_state_flags;
   if ((uVar4 & 0x100) == 0) {
-    uVar7 = DAT_00d398;
-    uVar1 = DAT_00d3a2;
-    uVar6 = FUN_09904a(uVar7,uVar1);
-    uVar7 = DAT_00d3fa;
-    uVar1 = DAT_00d3fc;
-    uVar7 = FUN_09904a(uVar7,uVar1);
-    uVar7 = FUN_0987ba(uVar7,0x8000,uVar6);
-    DAT_00d24e = uVar7;
+    uVar7 = v_tq_max;
+    uVar1 = v_tq_min;
+    uVar6 = lib_sub_sat_s16(uVar7,uVar1);
+    uVar7 = v_tq_stat_lim_min;
+    uVar1 = v_tq_res_max;
+    uVar7 = lib_sub_sat_s16(uVar7,uVar1);
+    uVar7 = lib_muldiv_s16_u16_s16_sat_u16(uVar7,0x8000,uVar6);
+    v_cru_tq_ceiling = uVar7;
   }
-  uVar7 = DAT_00e44a;
-  uVar7 = FUN_098770(0xa00,uVar7);
+  uVar7 = v_gear_ratio_raw;
+  uVar7 = lib_div_shl16_rnd_sat(0xa00,uVar7);
   DAT_00d250 = uVar7;
   bVar2 = DAT_00e2fa;
   if (bVar2 < 100) {
@@ -31,15 +35,17 @@ void FUN_0d230c(void)
     DAT_00e2fa = cVar3 + '\x01';
   }
   else {
-    uVar4 = DAT_00fd8c;
-    if (((((((uVar4 & 0x10) == 0) && (uVar4 = DAT_00fd2c, (uVar4 & 0x800) == 0)) &&
-          (uVar4 = DAT_00fd12, (uVar4 & 0x800) == 0)) &&
-         ((uVar4 = DAT_00fd5a, (uVar4 & 0x100) == 0 && (uVar4 = DAT_00fdf4, (uVar4 & 0x20) == 0))))
-        && ((uVar4 = DAT_00fdf4, (uVar4 & 0x100) == 0 &&
-            ((uVar4 = DAT_00fdf4, (uVar4 & 0x200) == 0 && (uVar4 = DAT_00fd24, (uVar4 & 1) == 0)))))
-        ) && ((uVar4 = DAT_00fdf4, (uVar4 & 0x400) == 0 &&
-              ((uVar4 = DAT_00fd88, (uVar4 & 0x20) != 0 && (uVar4 = DAT_00fd24, (uVar4 & 2) == 0))))
-             )) {
+    uVar4 = v_vss_tc_flags;
+    if (((((((uVar4 & 0x10) == 0) && (uVar4 = v_mon_flags_fd2c, (uVar4 & 0x800) == 0)) &&
+          (uVar4 = v_obd_byp_clutch_flags, (uVar4 & 0x800) == 0)) &&
+         ((uVar4 = v_mon_state_flags, (uVar4 & 0x100) == 0 &&
+          (uVar4 = v_sys_cfg_flags, (uVar4 & 0x20) == 0)))) &&
+        ((uVar4 = v_sys_cfg_flags, (uVar4 & 0x100) == 0 &&
+         ((uVar4 = v_sys_cfg_flags, (uVar4 & 0x200) == 0 &&
+          (uVar4 = v_can_cat_flags_fd24, (uVar4 & 1) == 0)))))) &&
+       ((uVar4 = v_sys_cfg_flags, (uVar4 & 0x400) == 0 &&
+        ((uVar4 = v_vid_o2_flags, (uVar4 & 0x20) != 0 &&
+         (uVar4 = v_can_cat_flags_fd24, (uVar4 & 2) == 0)))))) {
       uVar4 = PSW;
       PSW = uVar4 & 0xffbf;
     }

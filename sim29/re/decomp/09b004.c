@@ -1,6 +1,9 @@
-// FUN_09b004 @ 09b004  (60 bytes)
+// sys_adapt_reset_flag_check @ 09b004  (60 bytes)
 
-void FUN_09b004(void)
+/* Validates triplicated warm-RAM flag 0xFDFE.0 against 0xE7A0 (+1) and 0xE7A1 (+2); sets PSW.C=1 on
+   mismatch (called by 0cdb20) */
+
+void sys_adapt_reset_flag_check(void)
 
 {
   byte bVar1;
@@ -8,13 +11,13 @@ void FUN_09b004(void)
   ushort uVar3;
   
   bVar1 = DAT_00e7a0;
-  uVar3 = DAT_00fdfe;
+  uVar3 = v_imm_sec_flags;
   if (bVar1 - 1 == (uVar3 & 1)) {
     bVar1 = DAT_00e7a0;
     bVar2 = DAT_00e7a1;
     if (bVar1 + 1 == (ushort)bVar2) {
       bVar1 = DAT_00e7a1;
-      uVar3 = DAT_00fdfe;
+      uVar3 = v_imm_sec_flags;
       if (bVar1 - 2 == (uVar3 & 1)) {
         uVar3 = PSW;
         PSW = uVar3 & 0xffbf;

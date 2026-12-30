@@ -1,6 +1,9 @@
-// FUN_0cd774 @ 0cd774  (56 bytes)
+// drv_tcu_fault_flag_upd @ 0cd774  (56 bytes)
 
-void FUN_0cd774(void)
+/* Called by drv_vss_gear_calc (0dbfc6): updates TCU CAN fault summary 0xFD5A.15 and 0xFD5C.1 when
+   0xFDAA.12 set */
+
+void drv_tcu_fault_flag_upd(void)
 
 {
   ushort uVar1;
@@ -9,9 +12,9 @@ void FUN_0cd774(void)
   
   uVar1 = DAT_00fdaa;
   if ((uVar1 & 0x1000) != 0) {
-    uVar1 = DAT_00fdf4;
-    if ((((uVar1 & 0x200) == 0) && (uVar1 = DAT_00fdf4, (uVar1 & 0x100) == 0)) &&
-       (uVar1 = DAT_00fd10, (uVar1 & 0x2000) == 0)) {
+    uVar1 = v_sys_cfg_flags;
+    if ((((uVar1 & 0x200) == 0) && (uVar1 = v_sys_cfg_flags, (uVar1 & 0x100) == 0)) &&
+       (uVar1 = v_misf_ubatt_flags, (uVar1 & 0x2000) == 0)) {
       uVar1 = PSW;
       PSW = uVar1 & 0xffbf;
     }
@@ -19,12 +22,12 @@ void FUN_0cd774(void)
       uVar1 = PSW;
       PSW = uVar1 | 0x40;
     }
-    uVar2 = DAT_00fd5a;
+    uVar2 = v_mon_state_flags;
     uVar3 = PSW;
-    uVar1 = DAT_00fd5a;
-    DAT_00fd5a = uVar1 & 0x7fff | ((uVar3 & 0x40) >> 6) << 0xf;
-    uVar1 = DAT_00fd5a;
-    if (((uVar1 & 0x8000) == 0) || (uVar1 = DAT_00fd10, (uVar1 & 0x2000) != 0)) {
+    uVar1 = v_mon_state_flags;
+    v_mon_state_flags = uVar1 & 0x7fff | ((uVar3 & 0x40) >> 6) << 0xf;
+    uVar1 = v_mon_state_flags;
+    if (((uVar1 & 0x8000) == 0) || (uVar1 = v_misf_ubatt_flags, (uVar1 & 0x2000) != 0)) {
       uVar1 = PSW;
       PSW = uVar1 & 0xffbf;
     }
@@ -32,10 +35,10 @@ void FUN_0cd774(void)
       uVar1 = PSW;
       PSW = uVar1 | 0x40;
     }
-    uVar2 = DAT_00fd5c;
+    uVar2 = v_mon_flags_fd5c;
     uVar3 = PSW;
-    uVar1 = DAT_00fd5c;
-    DAT_00fd5c = uVar1 & 0xfffd | ((uVar3 & 0x40) >> 6) << 1;
+    uVar1 = v_mon_flags_fd5c;
+    v_mon_flags_fd5c = uVar1 & 0xfffd | ((uVar3 & 0x40) >> 6) << 1;
   }
   return;
 }

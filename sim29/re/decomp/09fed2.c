@@ -1,13 +1,15 @@
-// FUN_09fed2 @ 09fed2  (8 bytes)
+// eng_time_nvm_clear @ 09fed2  (8 bytes)
 
-void FUN_09fed2(void)
+/* NVM adapt-clear hook (0dde54): zeroes saved previous run-time 0xC2B0 and clears 0xFDF4.4 */
+
+void eng_time_nvm_clear(void)
 
 {
   ushort uVar1;
   
-  DAT_00c2b0 = 0;
-  uVar1 = DAT_00fdf4;
-  DAT_00fdf4 = uVar1 & 0xffef;
+  v_nvm_prev_run_time = 0;
+  uVar1 = v_sys_cfg_flags;
+  v_sys_cfg_flags = uVar1 & 0xffef;
   return;
 }
 

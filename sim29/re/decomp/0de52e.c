@@ -1,14 +1,15 @@
-// FUN_0de52e @ 0de52e  (44 bytes)
+// nvm_flash_erase_call @ 0de52e  (44 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* invokes bootloader flash-erase service at far [0x00020A:0x00020C] via sys_call_far_r4r5 (0df536)
+   with 0xC04A=0x20 and args in 0xC090..0xC092 */
 
-void FUN_0de52e(undefined2 param_1,undefined2 param_2)
+void nvm_flash_erase_call(undefined2 param_1,undefined2 param_2)
 
 {
   DAT_00c04a = 0x20;
   DAT_00c090 = param_1;
   DAT_00c092 = param_2;
-  FUN_0df536(param_1,param_2);
+  sys_call_far_r4r5(param_1,param_2);
   return;
 }
 

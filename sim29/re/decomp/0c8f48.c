@@ -1,8 +1,9 @@
-// FUN_0c8f48 @ 0c8f48  (80 bytes)
+// air_charge_filt_deriv @ 0c8f48  (80 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Segment (0c7c3e): computes charge derivative 0xD0DE = 0xD046 - 0xD0E4, asymmetric PT1 filtered
+   charge 0xD0E0 (instant track on rise > 0xF1BAA), and deficit 0xD0E2 */
 
-void FUN_0c8f48(void)
+void air_charge_filt_deriv(void)
 
 {
   short sVar1;
@@ -10,26 +11,26 @@ void FUN_0c8f48(void)
   undefined2 uVar3;
   undefined2 uVar4;
   
-  sVar1 = DAT_00d046;
+  sVar1 = v_air_charge;
   sVar2 = DAT_00d0e4;
-  DAT_00d0de = sVar1 - sVar2;
-  uVar4 = DAT_00d046;
+  v_air_charge_deriv = sVar1 - sVar2;
+  uVar4 = v_air_charge;
   DAT_00d0e4 = uVar4;
-  sVar1 = DAT_00d0de;
-  sVar2 = DAT_00d0de;
-  if (_DAT_001baa - sVar2 < 0 == SBORROW2(_DAT_001baa,sVar1)) {
-    uVar3 = DAT_00d0e0;
-    uVar4 = DAT_00d046;
-    uVar4 = FUN_098580(uVar3,uVar4,(ushort)DAT_001ba8 << 8);
-    DAT_00d0e0 = uVar4;
+  sVar1 = v_air_charge_deriv;
+  sVar2 = v_air_charge_deriv;
+  if (DAT_0f1baa - sVar2 < 0 == SBORROW2(DAT_0f1baa,sVar1)) {
+    uVar3 = v_air_charge_filt;
+    uVar4 = v_air_charge;
+    uVar4 = lib_lerp_u16(uVar3,uVar4,(ushort)DAT_0f1ba8 << 8);
+    v_air_charge_filt = uVar4;
   }
   else {
-    uVar4 = DAT_00d046;
-    DAT_00d0e0 = uVar4;
+    uVar4 = v_air_charge;
+    v_air_charge_filt = uVar4;
   }
-  uVar3 = DAT_00d0e0;
-  uVar4 = DAT_00d046;
-  uVar4 = FUN_09909e(uVar3,uVar4);
+  uVar3 = v_air_charge_filt;
+  uVar4 = v_air_charge;
+  uVar4 = lib_sub_sat_u16(uVar3,uVar4);
   DAT_00d0e2 = uVar4;
   return;
 }

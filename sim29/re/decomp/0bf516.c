@@ -1,9 +1,11 @@
-// FUN_0bf516 @ 0bf516  (6 bytes)
+// obd_isotp_busy_clr @ 0bf516  (6 bytes)
 
-void FUN_0bf516(void)
+/* Clears OBD-II ISO-TP pending/busy flag 0xE1ED = 0 (called from KWP/OBD diag init 0a2bd0) */
+
+void obd_isotp_busy_clr(void)
 
 {
-  DAT_00e1ed = 0;
+  v_obd_isotp_busy = 0;
   return;
 }
 

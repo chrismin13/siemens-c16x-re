@@ -1,16 +1,19 @@
-// FUN_0aca3e @ 0aca3e  (42 bytes)
+// io_fpump_diag_inh_eval @ 0aca3e  (42 bytes)
 
-void FUN_0aca3e(void)
+/* Combines inhibit flags (0xFD30.1, 0xFD86.3, 0xFDF4.8/10, 0xFD9E.2) -> fuel-pump secondary diag
+   inhibit 0xFD30.0 */
+
+void io_fpump_diag_inh_eval(void)
 
 {
   ushort uVar1;
   undefined2 uVar2;
   ushort uVar3;
   
-  uVar1 = DAT_00fd30;
-  if (((((uVar1 & 2) == 0) && (uVar1 = DAT_00fd86, (uVar1 & 8) == 0)) &&
-      (uVar1 = DAT_00fdf4, (uVar1 & 0x100) == 0)) &&
-     ((uVar1 = DAT_00fdf4, (uVar1 & 0x400) == 0 && (uVar1 = DAT_00fd9e, (uVar1 & 4) == 0)))) {
+  uVar1 = v_eng_state_flags;
+  if (((((uVar1 & 2) == 0) && (uVar1 = v_sens_pwr_flags, (uVar1 & 8) == 0)) &&
+      (uVar1 = v_sys_cfg_flags, (uVar1 & 0x100) == 0)) &&
+     ((uVar1 = v_sys_cfg_flags, (uVar1 & 0x400) == 0 && (uVar1 = DAT_00fd9e, (uVar1 & 4) == 0)))) {
     uVar1 = PSW;
     PSW = uVar1 & 0xffbf;
   }
@@ -18,10 +21,10 @@ void FUN_0aca3e(void)
     uVar1 = PSW;
     PSW = uVar1 | 0x40;
   }
-  uVar2 = DAT_00fd30;
+  uVar2 = v_eng_state_flags;
   uVar3 = PSW;
-  uVar1 = DAT_00fd30;
-  DAT_00fd30 = uVar1 & 0xfffe | (uVar3 & 0x40) >> 6;
+  uVar1 = v_eng_state_flags;
+  v_eng_state_flags = uVar1 & 0xfffe | (uVar3 & 0x40) >> 6;
   return;
 }
 

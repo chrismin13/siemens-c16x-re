@@ -1,10 +1,13 @@
-// FUN_0dabd0 @ 0dabd0  (18 bytes)
+// sens_ubatt_init @ 0dabd0  (18 bytes)
 
-void FUN_0dabd0(void)
+/* boot init (0dd90c): seeds filtered battery voltage v_ubatt_filt (0xD46E=0x89D8, 0xE384=0x89 ~
+   13.7 V) */
+
+void sens_ubatt_init(void)
 
 {
-  DAT_00e384 = 0x89;
-  DAT_00d46e = 0x89d8;
+  v_ubatt_filt_u8 = 0x89;
+  v_ubatt_filt = 0x89d8;
   return;
 }
 

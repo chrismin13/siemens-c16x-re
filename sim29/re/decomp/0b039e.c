@@ -1,23 +1,26 @@
-// FUN_0b039e @ 0b039e  (52 bytes)
+// obd_task_1s_group @ 0b039e  (52 bytes)
 
-void FUN_0b039e(void)
+/* 1 s Q3 task (0x43): calls warmup eval (0afc66), MIL/distance timers (0b2226), stub 0b15aa, hist
+   clear chk (0aff10) & cal-triggered full DTC clear (0xF2239) */
+
+void obd_task_1s_group(void)
 
 {
   ushort uVar1;
   
-  FUN_0afc66();
-  FUN_0b2226();
-  FUN_0b15aa();
-  FUN_0aff10();
-  if ((DAT_002239 != '\0') && (uVar1 = DAT_00fd34, (uVar1 & 0x8000) == 0)) {
-    FUN_0b03dc(0xffff);
-    uVar1 = DAT_00fd34;
-    DAT_00fd34 = uVar1 | 0x8000;
+  obd_warmup_cyc_eval_1s();
+  obd_timers_dist_1s();
+  obd_hook_stub_0b15aa();
+  obd_hist_clr_cal_chk();
+  if ((DAT_0f2239 != '\0') && (uVar1 = v_mon_reaction_flags, (uVar1 & 0x8000) == 0)) {
+    obd_dtc_clear_id_or_all(0xffff);
+    uVar1 = v_mon_reaction_flags;
+    v_mon_reaction_flags = uVar1 | 0x8000;
     return;
   }
-  if (DAT_002239 == '\0') {
-    uVar1 = DAT_00fd34;
-    DAT_00fd34 = uVar1 & 0x7fff;
+  if (DAT_0f2239 == '\0') {
+    uVar1 = v_mon_reaction_flags;
+    v_mon_reaction_flags = uVar1 & 0x7fff;
   }
   return;
 }

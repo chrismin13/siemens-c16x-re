@@ -1,6 +1,9 @@
-// FUN_099a8a @ 099a8a  (66 bytes)
+// nvm_cal_flash_to_ram @ 099a8a  (66 bytes)
 
-undefined4 FUN_099a8a(void)
+/* Copies main calibration flash 0x0F0000..0x0FF7FF to external RAM 0x050000..0x05F7FF under
+   PSW.IEN=0 with ADDRSEL2=0x504 then restores ADDRSEL2=0xF04 */
+
+undefined4 nvm_cal_flash_to_ram(void)
 
 {
   bool bVar1;

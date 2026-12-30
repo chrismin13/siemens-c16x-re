@@ -1,6 +1,9 @@
-// FUN_0d41ae @ 0d41ae  (122 bytes)
+// fuel_hotsoak_crank_fac @ 0d41ae  (122 bytes)
 
-void FUN_0d41ae(void)
+/* Event-3 crank hook (0d3cd2): looks up hot-soak crank fuel multiplier 0xE31B (0xF80A0), 0xE31C
+   (0xF7FF6) & IAT x ECT base 0xD2AC (0xF6088) when 0xFDF8.4 active */
+
+void fuel_hotsoak_crank_fac(void)
 
 {
   undefined1 uVar1;
@@ -12,18 +15,18 @@ void FUN_0d41ae(void)
     DAT_00e31c = 0x40;
   }
   else {
-    uVar1 = DAT_00e26a;
-    FUN_0973ea(0xc4e,0x3d,uVar1);
-    uVar1 = FUN_0975ec(0xa0,0x3e);
+    uVar1 = v_air_port_temp_cyl;
+    lib_axis_set_a_u8(0xc4e,0x3d,uVar1);
+    uVar1 = lib_split1d_u8(0xa0,0x3e);
     DAT_00e31b = uVar1;
-    uVar1 = FUN_0975ec(0x3ff6,0x3d);
+    uVar1 = lib_split1d_u8(0x3ff6,0x3d);
     DAT_00e31c = uVar1;
   }
-  uVar1 = DAT_00e26a;
-  FUN_0973ea(0xc49,0x3d,uVar1);
-  uVar1 = DAT_00e310;
-  FUN_09738c(0xb4f,0x3d,uVar1);
-  uVar2 = FUN_097624((short)&DAT_002088,0x3d);
+  uVar1 = v_air_port_temp_cyl;
+  lib_axis_set_a_u8(0xc49,0x3d,uVar1);
+  uVar1 = v_ect_at_start;
+  lib_axis_set_b_u8(0xb4f,0x3d,uVar1);
+  uVar2 = lib_split2d_u8((short)&DAT_0f2088,0x3d);
   DAT_00d2ac = uVar2 & 0xff;
   return;
 }

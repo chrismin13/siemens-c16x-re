@@ -1,19 +1,20 @@
-// FUN_0e639c @ 0e639c  (68 bytes)
+// ign_coil_diag_init @ 0e639c  (68 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Boot init for 2-coil primary-current/burn-time diagnostic: loads cal scalars 0xF1F75..0xF1F86
+   into 0xF546..0xF547 and 0xF8BE..0xF8C6, initializes flags 0xFDA2/0xFD9E */
 
-void FUN_0e639c(void)
+void ign_coil_diag_init(void)
 
 {
   ushort uVar1;
   
-  DAT_00f547 = DAT_001f76;
-  DAT_00f546 = DAT_001f75;
-  DAT_00f8be = _DAT_001f86;
-  DAT_00f8c0 = _DAT_001f78;
-  DAT_00f8c2 = _DAT_001f7a;
-  DAT_00f8c4 = _DAT_001f7c;
-  DAT_00f8c6 = _DAT_001f7e;
+  DAT_00f547 = DAT_0f1f76;
+  DAT_00f546 = DAT_0f1f75;
+  DAT_00f8be = DAT_0f1f86;
+  DAT_00f8c0 = DAT_0f1f78;
+  DAT_00f8c2 = DAT_0f1f7a;
+  DAT_00f8c4 = DAT_0f1f7c;
+  DAT_00f8c6 = DAT_0f1f7e;
   uVar1 = DAT_00fda2;
   DAT_00fda2 = uVar1 & 0xfffd;
   uVar1 = DAT_00fda2;

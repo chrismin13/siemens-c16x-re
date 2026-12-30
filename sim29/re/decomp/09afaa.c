@@ -1,6 +1,9 @@
-// FUN_09afaa @ 09afaa  (64 bytes)
+// fuel_vid_trim_cnt_step @ 09afaa  (64 bytes)
 
-void FUN_09afaa(void)
+/* Decrements complement-paired start countdown 0xE000/0xE001 by 1 on boot/KL15-on, updates KAM
+   0xC292, sets active flag 0xFD0E.0 while >0 */
+
+void fuel_vid_trim_cnt_step(void)
 
 {
   undefined2 uVar1;
@@ -10,24 +13,24 @@ void FUN_09afaa(void)
   byte bVar5;
   ushort uVar6;
   
-  bVar2 = DAT_00e000;
+  bVar2 = v_fuel_vid_cnt;
   if ((bVar2 != 0) && (bVar5 = DAT_00e001, (ushort)bVar5 == 0xff - bVar2)) {
-    cVar3 = DAT_00e000;
-    DAT_00e000 = cVar3 + -1;
+    cVar3 = v_fuel_vid_cnt;
+    v_fuel_vid_cnt = cVar3 + -1;
     cVar3 = DAT_00e001;
     DAT_00e001 = cVar3 + '\x01';
-    uVar4 = DAT_00e000;
+    uVar4 = v_fuel_vid_cnt;
     DAT_00c880._1_1_ = uVar4;
     uVar4 = DAT_00e001;
     DAT_00c880._0_1_ = uVar4;
     uVar1 = DAT_00c880;
-    DAT_00c292 = uVar1;
-    uVar6 = DAT_00fd0e;
-    DAT_00fd0e = uVar6 | 1;
+    v_fuel_vid_cnt_kam = uVar1;
+    uVar6 = v_thr_misf_flags;
+    v_thr_misf_flags = uVar6 | 1;
     return;
   }
-  uVar6 = DAT_00fd0e;
-  DAT_00fd0e = uVar6 & 0xfffe;
+  uVar6 = v_thr_misf_flags;
+  v_thr_misf_flags = uVar6 & 0xfffe;
   return;
 }
 

@@ -1,8 +1,9 @@
-// FUN_0b5854 @ 0b5854  (180 bytes)
+// imm_init_cold @ 0b5854  (180 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Cold-reset PATS init (0dd90c): handle NVM init flags 0xFD0A.8/.9, check virgin marker 'j', run
+   0b5708/0b6140/0b54ce/0b661c */
 
-void FUN_0b5854(void)
+void imm_init_cold(void)
 
 {
   byte bVar1;
@@ -13,50 +14,50 @@ void FUN_0b5854(void)
   
   uVar2 = DAT_00fd0a;
   if ((uVar2 & 0x100) != 0) {
-    FUN_0b64fe();
+    imm_nvm_first_init();
   }
   uVar2 = DAT_00fd0a;
   if ((uVar2 & 0x200) != 0) {
-    FUN_0b576e();
+    imm_nvm_factory_reset();
   }
-  if (*(char *)((uint3)(_DAT_000212 + 8) +
-               (uint3)(_DAT_000214 + (ushort)(0xfff7 < _DAT_000212)) * 0x10000) == 'j') {
-    DAT_00d7f4 = 5;
-    FUN_09aad2((short)&DAT_00d7d0,auStack_2,1);
-    FUN_09a69e();
-    uVar2 = DAT_00fdfe;
-    DAT_00fdfe = uVar2 & 0xffef;
+  if (*(char *)((uint3)(DAT_000212 + 8) +
+               (uint3)(DAT_000214 + (ushort)(0xfff7 < DAT_000212)) * 0x10000) == 'j') {
+    v_imm_state = 5;
+    nvm_eeprom_write_field(0xd7d0,auStack_2,1);
+    sys_kl15_on_run_flags();
+    uVar2 = v_imm_sec_flags;
+    v_imm_sec_flags = uVar2 & 0xffef;
     DAT_00e7ae = 1;
     DAT_00e7af = 2;
-    uVar2 = DAT_00fdec;
-    DAT_00fdec = uVar2 | 0x10;
-    uVar2 = DAT_00fdfe;
-    DAT_00fdfe = uVar2 | 8;
+    uVar2 = v_imm_ctrl_flags;
+    v_imm_ctrl_flags = uVar2 | 0x10;
+    uVar2 = v_imm_sec_flags;
+    v_imm_sec_flags = uVar2 | 8;
     DAT_00e7ac = 2;
     DAT_00e7ad = 3;
-    FUN_09aab2((short)&DAT_00e7a9,(short)&UNK_00e7aa,(short)&UNK_00e7ab,1);
+    sys_triple8_write(0xe7a9,0xe7aa,0xe7ab,1);
   }
   else {
-    DAT_00d7f4 = 0;
-    FUN_0b6140();
-    uVar3 = DAT_00fdec;
+    v_imm_state = 0;
+    imm_flags_init();
+    uVar3 = v_imm_ctrl_flags;
     uVar2 = DAT_00fdaa;
-    uVar4 = DAT_00fdec;
-    DAT_00fdec = uVar4 & 0xffef | ((uVar2 & 0x2000) >> 0xd) << 4;
-    FUN_0b661c();
-    uVar2 = DAT_00fdec;
-    DAT_00fdec = uVar2 & 0xf7ff;
-    uVar2 = DAT_00fdec;
-    DAT_00fdec = uVar2 & 0xefff;
-    FUN_0b54ce();
+    uVar4 = v_imm_ctrl_flags;
+    v_imm_ctrl_flags = uVar4 & 0xffef | ((uVar2 & 0x2000) >> 0xd) << 4;
+    imm_cold_limp_chk();
+    uVar2 = v_imm_ctrl_flags;
+    v_imm_ctrl_flags = uVar2 & 0xf7ff;
+    uVar2 = v_imm_ctrl_flags;
+    v_imm_ctrl_flags = uVar2 & 0xefff;
+    imm_keyon_lockout_upd();
     bVar1 = DAT_00d7f6;
     DAT_00d7f6 = bVar1 & 0xfe;
     bVar1 = DAT_00d7f6;
     DAT_00d7f6 = bVar1 & 0xfd;
-    FUN_0b5708();
-    uVar2 = DAT_00fd22;
-    DAT_00fd22 = uVar2 & 0xfbff;
-    DAT_00d7c8 = 0;
+    imm_auth_reset();
+    uVar2 = v_mon_flags_fd22;
+    v_mon_flags_fd22 = uVar2 & 0xfbff;
+    v_imm_fault_mask = 0;
   }
   return;
 }

@@ -1,14 +1,14 @@
-// FUN_0c62ee @ 0c62ee  (102 bytes)
+// lam_o2_dn_diag_boot_init @ 0c62ee  (102 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Boot init (0dd90c): resets downstream O2 diagnostic state/counters (identical to 0c6288) */
 
-void FUN_0c62ee(void)
+void lam_o2_dn_diag_boot_init(void)
 
 {
   DAT_00cf0a = 0;
-  DAT_00f562 = DAT_001e12;
-  DAT_00f561 = DAT_001e18;
-  DAT_00cf50 = _DAT_001e14;
+  DAT_00f562 = DAT_0f1e12;
+  DAT_00f561 = DAT_0f1e18;
+  DAT_00cf50 = DAT_0f1e14;
   DAT_00cf2c = 0;
   DAT_00cf30 = 0;
   DAT_00cf3e = 0;

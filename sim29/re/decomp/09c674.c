@@ -1,6 +1,10 @@
-// FUN_09c674 @ 09c674  (80 bytes)
+// tq_cold_drag_win_task @ 09c674  (80 bytes)
 
-void FUN_09c674(void)
+/* Task 0x3F (100 ms Q2): enables sub-zero cold-driveline torque reserve window 0xFD14.5 while
+   time_since_start 0xC92A in [91036..9103e](0xE02F <= 0 C); latches 0xFD14.6 & stops timer once
+   elapsed */
+
+void tq_cold_drag_win_task(void)
 
 {
   ushort uVar1;
@@ -9,23 +13,23 @@ void FUN_09c674(void)
   ushort uVar4;
   ushort uVar5;
   
-  uVar2 = DAT_00e02f;
-  uVar4 = FUN_09808a(0x503e,uVar2);
-  uVar1 = DAT_00c92a;
-  uVar5 = DAT_00c92a;
+  uVar2 = v_amb_temp;
+  uVar4 = lib_map1d_u16_x8(0x503e,uVar2);
+  uVar1 = v_eng_run_time_100ms;
+  uVar5 = v_eng_run_time_100ms;
   if (uVar4 == uVar5 || uVar4 < uVar1) {
-    uVar1 = DAT_00fd14;
-    DAT_00fd14 = uVar1 & 0xffdf;
-    uVar1 = DAT_00fd14;
-    DAT_00fd14 = uVar1 | 0x40;
+    uVar1 = v_tq_revlim_ac_flags;
+    v_tq_revlim_ac_flags = uVar1 & 0xffdf;
+    uVar1 = v_tq_revlim_ac_flags;
+    v_tq_revlim_ac_flags = uVar1 | 0x40;
     DAT_00f82a = 0;
   }
   else {
-    uVar2 = DAT_00e02f;
-    uVar5 = FUN_09808a(0x5036,uVar2);
-    uVar1 = DAT_00c92a;
-    if (((uVar5 < uVar1) && (uVar1 = DAT_00fd30, (uVar1 & 0x400) == 0)) &&
-       (uVar1 = DAT_00fd24, (uVar1 & 0x1000) == 0)) {
+    uVar2 = v_amb_temp;
+    uVar5 = lib_map1d_u16_x8(0x5036,uVar2);
+    uVar1 = v_eng_run_time_100ms;
+    if (((uVar5 < uVar1) && (uVar1 = v_eng_state_flags, (uVar1 & 0x400) == 0)) &&
+       (uVar1 = v_can_cat_flags_fd24, (uVar1 & 0x1000) == 0)) {
       uVar1 = PSW;
       PSW = uVar1 | 0x40;
     }
@@ -33,10 +37,10 @@ void FUN_09c674(void)
       uVar1 = PSW;
       PSW = uVar1 & 0xffbf;
     }
-    uVar3 = DAT_00fd14;
+    uVar3 = v_tq_revlim_ac_flags;
     uVar5 = PSW;
-    uVar1 = DAT_00fd14;
-    DAT_00fd14 = uVar1 & 0xffdf | ((uVar5 & 0x40) >> 6) << 5;
+    uVar1 = v_tq_revlim_ac_flags;
+    v_tq_revlim_ac_flags = uVar1 & 0xffdf | ((uVar5 & 0x40) >> 6) << 5;
   }
   return;
 }

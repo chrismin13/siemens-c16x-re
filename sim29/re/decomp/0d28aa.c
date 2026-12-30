@@ -1,26 +1,30 @@
-// FUN_0d28aa @ 0d28aa  (50 bytes)
+// sys_task_15_10ms_tq_out @ 0d28aa  (50 bytes)
 
-void FUN_0d28aa(void)
+/* Task 0x15 (10 ms Q1 torque-to-air/spark & cut): cyl disable 0b7d40, 0d03d4, 0d04d4, 09c7b2,
+   09c6c4, coil DTC 0b412e, tq->air/spark 0da416, cruise lim 0d230c, cyl cut req 0d8e4c, cut pattern
+   0b7bf2 */
+
+void sys_task_15_10ms_tq_out(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd30;
+  uVar1 = v_eng_state_flags;
   if ((uVar1 & 0x8000) == 0) {
-    FUN_0b7d40();
+    fuel_cyl_disable_mask();
   }
-  FUN_0d03d4();
-  FUN_0d04d4();
-  FUN_09c7b2();
-  FUN_09c6c4();
-  uVar1 = DAT_00fd30;
+  sens_pedal_kickdn_10ms();
+  sens_pedal_diag_10ms();
+  tq_psp_load_res_20ms();
+  tq_cold_drag_res_10ms();
+  uVar1 = v_eng_state_flags;
   if ((uVar1 & 0x100) != 0) {
-    FUN_0b412e();
+    ign_coil_diag_dtc();
   }
-  FUN_0da416();
-  FUN_0d230c();
-  FUN_0d8e4c();
-  FUN_0b7bf2();
+  tq_to_air_and_spark();
+  cru_tq_limit_10ms();
+  tq_cyl_cut_request();
+  fuel_cut_pattern_10ms();
   return;
 }
 

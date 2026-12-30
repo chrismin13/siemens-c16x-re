@@ -1,9 +1,12 @@
-// FUN_0cd7d4 @ 0cd7d4  (18 bytes)
+// mon_limp_rpm_cap_init @ 0cd7d4  (18 bytes)
 
-void FUN_0cd7d4(void)
+/* NVM freeze clear hook (0ddee4): initializes complement-checked rev cap 0xE7E0/0xE7E2 = 0x1FE0
+   (8160 rpm) via sys_pair16_write (09aa76) */
+
+void mon_limp_rpm_cap_init(void)
 
 {
-  FUN_09aa76((short)&DAT_00e7e0,(short)&UNK_00e7e2,0x1fe0);
+  sys_pair16_write(0xe7e0,0xe7e2,0x1fe0);
   return;
 }
 

@@ -1,6 +1,8 @@
-// FUN_0975b4 @ 0975b4  (56 bytes)
+// lib_split1d_u16 @ 0975b4  (56 bytes)
 
-short FUN_0975b4(short param_1,ushort param_2)
+/* 1D word data at (R12 off, R13 page) at idx 0xF411 interpolated with frac 0xF718, rounded; u16 */
+
+short lib_split1d_u16(short param_1,ushort param_2)
 
 {
   ushort uVar1;
@@ -9,8 +11,8 @@ short FUN_0975b4(short param_1,ushort param_2)
   int iVar4;
   ushort uVar5;
   
-  uVar2 = param_1 + (ushort)DAT_00f411 * 2;
-  uVar5 = DAT_00f718;
+  uVar2 = param_1 + (ushort)v_lib_axis_a_idx * 2;
+  uVar5 = v_lib_axis_a_frac;
   if (uVar5 == 0) {
     return *(short *)((uint3)uVar2 + (uint3)param_2 * 0x4000);
   }

@@ -1,14 +1,15 @@
-// FUN_0a21be @ 0a21be  (140 bytes)
+// kwp_sec_lockout_powerdown @ 0a21be  (140 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Power-down hook (0d1460): if security invalid-key flag 0xD52E!=0xFF & EEPROM 0x003EC0==0xFF,
+   writes lockout byte to EEPROM 0x003EC0 via far call (magic 65 96 CA 35) */
 
-void FUN_0a21be(void)
+void kwp_sec_lockout_powerdown(void)
 
 {
   char cVar1;
   undefined1 auStack_2 [2];
   
-  cVar1 = DAT_00d52e;
+  cVar1 = v_kwp_sec_lock_ram;
   if ((cVar1 != -1) && (DAT_003ec0 == -1)) {
     DAT_00c04a = 0x20;
     DAT_00c046 = 0x65;
@@ -19,7 +20,7 @@ void FUN_0a21be(void)
     DAT_00c090 = 0x3ec0;
     DAT_00c092 = 0;
     DAT_00c094 = auStack_2;
-    FUN_0df536();
+    sys_call_far_r4r5();
     DAT_00c046 = 0;
     DAT_00c047 = 0;
     DAT_00c048 = 0;

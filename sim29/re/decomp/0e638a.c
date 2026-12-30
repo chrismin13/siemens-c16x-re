@@ -1,6 +1,8 @@
-// FUN_0e638a @ 0e638a  (18 bytes)
+// ign_coil_adc_peak_reset @ 0e638a  (18 bytes)
 
-void FUN_0e638a(void)
+/* Resets two ignition coil diagnostic ADC peak words 0xF8B8 and 0xF8BA to 0x03FF at boot */
+
+void ign_coil_adc_peak_reset(void)
 
 {
   DAT_00f8b8 = 0x3ff;

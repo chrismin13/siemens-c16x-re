@@ -1,6 +1,9 @@
-// FUN_0d60f0 @ 0d60f0  (170 bytes)
+// thr_stop_settle_check @ 0d60f0  (170 bytes)
 
-void FUN_0d60f0(void)
+/* Helper (0d5212): 5 ms TPS1/TPS2 window settle check; sets 0xFD7A.14 when both sensors settled, or
+   fault bits 0xFD78.7/.8 on timeout (returns busy in PSW.C) */
+
+void thr_stop_settle_check(void)
 
 {
   ushort uVar1;
@@ -21,7 +24,7 @@ void FUN_0d60f0(void)
     uVar4 = 0;
     goto LAB_0d6192;
   }
-  uVar4 = DAT_00d2f6;
+  uVar4 = v_tps1_adc;
   uVar1 = DAT_00d30a;
   if (uVar4 < uVar1) {
     uVar1 = DAT_00d30c;
@@ -36,9 +39,9 @@ void FUN_0d60f0(void)
   }
   else {
 LAB_0d613c:
-    DAT_00f404 = DAT_001e50;
+    DAT_00f404 = DAT_0f1e50;
   }
-  uVar4 = DAT_00d2f8;
+  uVar4 = v_tps2_adc;
   uVar1 = DAT_00d30e;
   if (uVar4 < uVar1) {
     uVar1 = DAT_00d310;
@@ -53,7 +56,7 @@ LAB_0d613c:
   }
   else {
 LAB_0d616a:
-    DAT_00f405 = DAT_001e50;
+    DAT_00f405 = DAT_0f1e50;
   }
   DAT_00f403 = DAT_00f403 + -1;
   if (((DAT_00f402 & 1) == 0) || ((DAT_00f402 & 2) == 0)) {

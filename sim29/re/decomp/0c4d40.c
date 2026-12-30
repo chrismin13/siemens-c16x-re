@@ -1,8 +1,9 @@
-// FUN_0c4d40 @ 0c4d40  (278 bytes)
+// lam_target_coord @ 0c4d40  (278 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 10 ms (0d3c3a): coordinates final target lambda 0xD022/0xD02C from base 0xD00C, cat prot 0xD012,
+   full-load 0xD00E, DFCO 0xD020, post-cat offset 0xCEA8, with ramp & stoich flags 0xD02A.0/.1 */
 
-void FUN_0c4d40(void)
+void lam_target_coord(void)
 
 {
   undefined1 uVar1;
@@ -11,21 +12,21 @@ void FUN_0c4d40(void)
   ushort uVar4;
   ushort uVar5;
   
-  uVar4 = DAT_00fd30;
+  uVar4 = v_eng_state_flags;
   if ((uVar4 & 0x8000) != 0) {
     uVar4 = PSW;
     if ((uVar4 & 4) == 0) {
       uVar2 = DAT_00d00c;
       uVar1 = DAT_00cea8;
-      uVar4 = FUN_09909e(uVar2,uVar1);
-      uVar5 = DAT_00d012;
-      uVar3 = DAT_00d012;
+      uVar4 = lib_sub_sat_u16(uVar2,uVar1);
+      uVar5 = v_lam_cat_prot_tgt;
+      uVar3 = v_lam_cat_prot_tgt;
       if (uVar4 != uVar3 && uVar5 <= uVar4) {
-        uVar4 = DAT_00d012;
+        uVar4 = v_lam_cat_prot_tgt;
       }
     }
     else {
-      uVar4 = DAT_00d00e;
+      uVar4 = v_lam_tgt_sp;
     }
     if (0x7fff < uVar4) {
       uVar4 = 0x7fff;
@@ -33,51 +34,51 @@ void FUN_0c4d40(void)
     if (0x7fff < uVar4) {
       uVar4 = 0x7fff;
     }
-    uVar5 = DAT_00d020;
+    uVar5 = v_lam_dfco_enrich;
     if (uVar4 < uVar5) {
-      uVar4 = DAT_00d020;
+      uVar4 = v_lam_dfco_enrich;
     }
     DAT_00d024 = uVar4;
     uVar2 = DAT_00d024;
     DAT_00d02e = uVar2;
     uVar2 = DAT_00d024;
     DAT_00d028 = uVar2;
-    uVar4 = _DAT_001b38;
-    if (DAT_002282 == '\0') {
-      uVar5 = DAT_00d01a;
+    uVar4 = DAT_0f1b38;
+    if (DAT_0f2282 == '\0') {
+      uVar5 = v_lam_tgt_enrich;
       uVar4 = DAT_00d028;
       uVar3 = DAT_00d028;
       if (uVar5 != uVar3 && uVar4 <= uVar5) {
         uVar5 = DAT_00d028;
       }
-      uVar4 = DAT_00d020;
+      uVar4 = v_lam_dfco_enrich;
       if (uVar5 < uVar4) {
-        uVar5 = DAT_00d020;
+        uVar5 = v_lam_dfco_enrich;
       }
       uVar4 = DAT_00e4e2;
       uVar3 = DAT_00e4e2;
       if (uVar5 != uVar3 && uVar4 <= uVar5) {
         uVar5 = DAT_00e4e2;
       }
-      uVar4 = _DAT_001b2a;
-      if (_DAT_001b2a <= uVar5) {
+      uVar4 = DAT_0f1b2a;
+      if (DAT_0f1b2a <= uVar5) {
         uVar4 = uVar5;
       }
     }
     DAT_00d026 = uVar4;
     uVar2 = DAT_00d026;
-    uVar4 = FUN_0984de(uVar2,_DAT_001b3a + -0x4000);
+    uVar4 = lib_add_u16_s16_sat_u16(uVar2,DAT_0f1b3a + -0x4000);
     if (uVar4 < 0x8000) {
-      DAT_00d022 = uVar4;
+      v_lam_target = uVar4;
     }
     else {
-      DAT_00d022 = 0x7fff;
+      v_lam_target = 0x7fff;
     }
-    uVar2 = DAT_00d022;
+    uVar2 = v_lam_target;
     DAT_00d02c = uVar2;
     uVar2 = DAT_00d026;
-    uVar4 = FUN_099070(0x400,uVar2);
-    if (_DAT_001b34 < uVar4) {
+    uVar4 = lib_absdiff_u16(0x400,uVar2);
+    if (DAT_0f1b34 < uVar4) {
       uVar4 = DAT_00d02a;
       DAT_00d02a = uVar4 & 0xfffd;
     }
@@ -86,8 +87,8 @@ void FUN_0c4d40(void)
       DAT_00d02a = uVar4 | 2;
     }
     uVar2 = DAT_00d026;
-    uVar4 = FUN_099070(uVar2,0x400);
-    if (_DAT_001b36 < uVar4) {
+    uVar4 = lib_absdiff_u16(uVar2,0x400);
+    if (DAT_0f1b36 < uVar4) {
       uVar4 = DAT_00d02a;
       DAT_00d02a = uVar4 & 0xfffe;
     }

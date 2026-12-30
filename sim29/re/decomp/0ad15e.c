@@ -1,6 +1,9 @@
-// FUN_0ad15e @ 0ad15e  (76 bytes)
+// eng_wot_tmr_cb @ 0ad15e  (76 bytes)
 
-void FUN_0ad15e(void)
+/* 10 ms timer 23 callback (0xF800): 20 ms tick (0xF800=2), sets 100 ms divider bit 0xFD32.10 every
+   5 ticks, queues Q2 task 0x3E (0ad1aa) */
+
+void eng_wot_tmr_cb(void)
 
 {
   byte bVar1;
@@ -14,16 +17,16 @@ void FUN_0ad15e(void)
   }
   else {
     DAT_00e11c = 0;
-    uVar3 = DAT_00fd32;
-    DAT_00fd32 = uVar3 | 0x400;
+    uVar3 = v_eng_wot_io_flags;
+    v_eng_wot_io_flags = uVar3 | 0x400;
   }
   DAT_00f800 = 2;
-  *(undefined1 *)(uint3)(DAT_00f433 - 0xbaa) = 0x3e;
+  *(undefined1 *)((uint3)DAT_00f433 + 0xf456) = 0x3e;
   DAT_00f433 = DAT_00f433 + 1 & 0x7f;
-  if (DAT_00f433 == DAT_00f432) {
+  if (DAT_00f433 == v_sched_q2_head) {
     uVar3 = DAT_00fd96;
     DAT_00fd96 = uVar3 | 0x80;
-    DAT_00f432 = DAT_00f432 + 1 & 0x7f;
+    v_sched_q2_head = v_sched_q2_head + 1 & 0x7f;
   }
   return;
 }

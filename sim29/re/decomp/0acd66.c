@@ -1,21 +1,24 @@
-// FUN_0acd66 @ 0acd66  (34 bytes)
+// eng_task_28_100ms @ 0acd66  (34 bytes)
 
-ushort FUN_0acd66(void)
+/* Task 0x28 (Q1 100 ms): checks 0xC92A==0xFFFF, calls 0a7942 if 0xFD24.12 set, calls empty stub
+   sys_stub_0d23ae if !0xFD70.7 */
+
+ushort eng_task_28_100ms(void)
 
 {
   short sVar1;
   ushort uVar2;
   ushort uVar3;
   
-  sVar1 = DAT_00c92a;
+  sVar1 = v_eng_run_time_100ms;
   uVar3 = (ushort)(sVar1 == -1);
-  uVar2 = DAT_00fd24;
+  uVar2 = v_can_cat_flags_fd24;
   if ((uVar2 & 0x1000) != 0) {
-    uVar3 = FUN_0a7942();
+    uVar3 = cat_heat_timer_chk();
   }
   uVar2 = DAT_00fd70;
   if ((uVar2 & 0x80) == 0) {
-    uVar3 = FUN_0d23ae();
+    uVar3 = sys_stub_0d23ae();
   }
   return uVar3;
 }

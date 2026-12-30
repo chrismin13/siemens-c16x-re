@@ -1,12 +1,15 @@
-// FUN_0a0566 @ 0a0566  (40 bytes)
+// cool_thst_boot_init @ 0a0566  (40 bytes)
 
-void FUN_0a0566(void)
+/* Boot init (0dd90c) for mapped thermostat heater: drives P7.7 off (0xFD1E.9=1), configures CC14IC,
+   initializes state machines 0xC930=2, 0xC932=1, offset 0xE068=0x40 */
+
+void cool_thst_boot_init(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd1e;
-  DAT_00fd1e = uVar1 | 0x200;
+  uVar1 = v_eng_thst_flags;
+  v_eng_thst_flags = uVar1 | 0x200;
   uVar1 = DAT_00fd9c;
   DAT_00fd9c = uVar1 | 0x800;
   uVar1 = DAT_00fd9c;
@@ -18,13 +21,13 @@ void FUN_0a0566(void)
   CC14IC = uVar1 & 0xff7f;
   uVar1 = CC14IC;
   CC14IC = uVar1 | 0x40;
-  DAT_00c930 = 2;
-  DAT_00c932 = 1;
-  DAT_00e068 = 0x40;
-  uVar1 = DAT_00fd1e;
-  DAT_00fd1e = uVar1 | 0x400;
-  uVar1 = DAT_00fd1e;
-  DAT_00fd1e = uVar1 | 0x1000;
+  v_cool_thst_ect_st = 2;
+  v_cool_thst_rpm_st = 1;
+  v_cool_thst_ect_ofs = 0x40;
+  uVar1 = v_eng_thst_flags;
+  v_eng_thst_flags = uVar1 | 0x400;
+  uVar1 = v_eng_thst_flags;
+  v_eng_thst_flags = uVar1 | 0x1000;
   return;
 }
 

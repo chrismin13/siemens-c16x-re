@@ -1,43 +1,47 @@
-// FUN_0e3216 @ 0e3216  (216 bytes)
+// can2_il_request @ 0e3216  (216 bytes)
 
-void FUN_0e3216(ushort param_1)
+/* CAN2 interaction/middle layer: codes 0x1D start, 0x1E stop, 0x1F bus-off reinit, 0x20 bus status;
+   from below 0x11 status & 0x0E rx activity -> can2_nm_sm 0e3b5a; bad code counts 0xE400 (S75
+   09b774) */
+
+void can2_il_request(ushort param_1)
 
 {
   char cVar1;
   undefined1 uVar2;
   
-  cVar1 = *(char *)(uint3)param_1;
+  cVar1 = *(char *)((uint3)(param_1 & 0x3fff) + 0xf0000);
   if (cVar1 == '\x11') {
     DAT_00e55c = 0x16;
-    DAT_00e55e = *(undefined1 *)(uint3)(param_1 + 2);
-    FUN_0e3b5a((short)&DAT_00e55c);
+    DAT_00e55e = *(undefined1 *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000);
+    can2_nm_sm(0xe55c);
   }
   else if (cVar1 == '\x0e') {
     DAT_00e55c = 0x16;
     DAT_00e55e = 0x50;
-    FUN_0e3b5a((short)&DAT_00e55c);
+    can2_nm_sm(0xe55c);
   }
   else if (cVar1 == '\x1d') {
     DAT_00e55a = 0x17;
-    FUN_0e32ee((short)&DAT_00e55a);
+    can2_drv_api(0xe55a);
     DAT_00e556 = 0x1a;
-    FUN_0e38e2((short)&DAT_00e556);
+    can2_hw_request(0xe556);
   }
   else if (cVar1 == '\x1e') {
     DAT_00e55a = 0x18;
-    FUN_0e32ee((short)&DAT_00e55a);
+    can2_drv_api(0xe55a);
     DAT_00e556 = 0x1b;
-    FUN_0e38e2((short)&DAT_00e556);
+    can2_hw_request(0xe556);
   }
   else if (cVar1 == '\x1f') {
     DAT_00e556 = 0x19;
-    FUN_0e38e2((short)&DAT_00e556);
+    can2_hw_request(0xe556);
   }
   else if (cVar1 == ' ') {
     DAT_00e556 = 0x1c;
-    FUN_0e38e2((short)&DAT_00e556);
+    can2_hw_request(0xe556);
     uVar2 = DAT_00e558;
-    *(undefined1 *)(uint3)(param_1 + 2) = uVar2;
+    *(undefined1 *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000) = uVar2;
   }
   else {
     cVar1 = DAT_00e400;

@@ -1,11 +1,14 @@
-// FUN_0e683c @ 0e683c  (50 bytes)
+// inj_force_open @ 0e683c  (50 bytes)
 
-void FUN_0e683c(byte param_1)
+/* Force injector R12 (0..3 -> P2.5/P2.6/P2.1/P2.4) open (pin low) if state 0xF557[i]==0x0E (S75
+   0961e6) */
+
+void inj_force_open(byte param_1)
 
 {
   ushort uVar1;
   
-  if (*(char *)(uint3)((short)&DAT_00f557 + (ushort)param_1) == '\x0e') {
+  if ((&v_inj_cyl_state)[param_1] == '\x0e') {
     if (param_1 == 0) {
       uVar1 = P2;
       P2 = uVar1 & 0xffdf;

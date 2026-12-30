@@ -1,6 +1,8 @@
-// FUN_098794 @ 098794  (38 bytes)
+// lib_muldiv_u16_rnd_sat @ 098794  (38 bytes)
 
-short FUN_098794(ushort param_1,ushort param_2,ushort param_3)
+/* round(u16 a * u16 b / u16 c) -> u16, clamp 0xFFFF */
+
+short lib_muldiv_u16_rnd_sat(ushort param_1,ushort param_2,ushort param_3)
 
 {
   bool bVar1;

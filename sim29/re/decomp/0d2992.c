@@ -1,24 +1,27 @@
-// FUN_0d2992 @ 0d2992  (66 bytes)
+// sys_task_26_100ms_sens @ 0d2992  (66 bytes)
 
-void FUN_0d2992(void)
+/* Task 0x26 (100 ms Q2 sensors/ECT/IAT/fuel): Ubatt diag 0dacec, 09feda, fuel 100ms 0d3c8a, ECT
+   model 0d37de, ECT diag 0d2b24/0d2be0, IAT diag 0d4a14, slow-sensor RR 0d394c, +8 OBD/air calls */
+
+void sys_task_26_100ms_sens(void)
 
 {
-  FUN_0dacec();
-  FUN_09feda();
-  FUN_0d3c8a();
-  FUN_0d37de();
-  FUN_0d2b24();
-  FUN_0d2be0();
-  FUN_0d4a14();
-  FUN_0d394c();
-  FUN_0a7750();
-  FUN_0c4b14();
-  FUN_0a07d2();
-  FUN_0a058e();
-  FUN_0c7d44();
-  FUN_0ac5ba();
-  FUN_0c638c();
-  FUN_09ae8e();
+  obd_ubatt_diag();
+  eng_time_run_100ms();
+  fuel_task_100ms_coord();
+  sens_ect_model_100ms();
+  sens_ect_circuit_diag();
+  sens_ect_plaus_diag();
+  sens_iat_circuit_diag();
+  sens_slow_100ms_rr();
+  cat_heat_sm_100ms();
+  lam_diag_inhibit_100ms();
+  cool_thst_diag_100ms();
+  cool_thst_ctrl_100ms();
+  air_density_adapt_100ms();
+  sys_qovf_cnt_100ms();
+  lam_o2_diag_arb_100ms();
+  fuel_vid_trim_100ms();
   return;
 }
 

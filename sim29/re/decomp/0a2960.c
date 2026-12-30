@@ -1,13 +1,17 @@
-// FUN_0a2960 @ 0a2960  (30 bytes)
+// kwp_memcpy_rev @ 0a2960  (30 bytes)
 
-ushort FUN_0a2960(ushort param_1,ushort param_2,short param_3)
+/* Byte-reversal memcpy helper (endian swap BE<->LE for KWP 16/32-bit fields): copies param_3 bytes
+   from param_2++ to param_1-- */
+
+ushort kwp_memcpy_rev(ushort param_1,ushort param_2,short param_3)
 
 {
   ushort uVar1;
   
   uVar1 = param_1;
   while (param_3 != 0) {
-    *(undefined1 *)(uint3)uVar1 = *(undefined1 *)(uint3)param_2;
+    *(undefined1 *)((uint3)(uVar1 & 0x3fff) + 0xf0000) =
+         *(undefined1 *)((uint3)(param_2 & 0x3fff) + 0xf0000);
     param_2 = param_2 + 1;
     param_3 = param_3 + -1;
     uVar1 = uVar1 - 1;

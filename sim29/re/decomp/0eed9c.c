@@ -1,6 +1,9 @@
-// FUN_0eed9c @ 0eed9c  (70 bytes)
+// io_isr_pwm @ 0eed9c  (70 bytes)
 
-void FUN_0eed9c(void)
+/* vec 0x3F PWMIC: hardware 4-ch PWM dispatcher (PWMCON0 bits 12..15 -> TRAP 0x7B PWM0, TRAP 0x78
+   PWM1, TRAP 0x76 PWM2, TRAP 0x77 PWM3) */
+
+void io_isr_pwm(void)
 
 {
   ushort uVar1;
@@ -13,7 +16,7 @@ code_r0x0eed9c:
     if ((uVar1 & 0x1000) != 0) {
       uVar1 = PWMCON0;
       if ((uVar1 & 0x100) != 0) {
-        func_0x0001ec();
+        FUN_0001ec();
         uVar1 = PWMCON0;
         PWMCON0 = uVar1 & 0xefff;
         goto code_r0x0eed9c;
@@ -28,7 +31,7 @@ LAB_0eedc0:
       if ((uVar1 & 0x8000) != 0) {
         uVar1 = PWMCON0;
         if ((uVar1 & 0x800) != 0) {
-          func_0x0001dc();
+          FUN_0001dc();
           uVar1 = PWMCON0;
           PWMCON0 = uVar1 & 0x7fff;
           goto code_r0x0eed9c;
@@ -46,7 +49,7 @@ LAB_0eedc0:
         PWMCON0 = uVar1 & 0xdfff;
         return;
       }
-      func_0x0001e0();
+      FUN_0001e0();
       uVar1 = PWMCON0;
       PWMCON0 = uVar1 & 0xdfff;
       goto code_r0x0eed9c;
@@ -57,7 +60,7 @@ LAB_0eedc0:
       PWMCON0 = uVar1 & 0xbfff;
       goto LAB_0eedc0;
     }
-    func_0x0001d8();
+    FUN_0001d8();
     uVar1 = PWMCON0;
     PWMCON0 = uVar1 & 0xbfff;
   } while( true );

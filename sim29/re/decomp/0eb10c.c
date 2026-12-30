@@ -1,6 +1,9 @@
-// FUN_0eb10c @ 0eb10c  (98 bytes)
+// evap_isr_cc21_pwm @ 0eb10c  (98 bytes)
 
-void FUN_0eb10c(void)
+/* vec 0x35 CC21IC (P8.5, bank 0xFBD2): variable-period soft PWM on P8.5 via T8 (period 0xF7A8, on
+   0xF7AA, cal 0xF18BB=16 Hz EVAP purge); lock 0xFD94.13 */
+
+void evap_isr_cc21_pwm(void)
 
 {
   short sVar1;

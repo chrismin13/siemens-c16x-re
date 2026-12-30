@@ -1,6 +1,8 @@
-// FUN_098d9a @ 098d9a  (48 bytes)
+// lib_mul_s8_u8_shr7_sat @ 098d9a  (48 bytes)
 
-ushort FUN_098d9a(ushort param_1,short param_2)
+/* s8 a * u8 b >> 7 toward zero -> s8 saturated (128 = x1.0) */
+
+ushort lib_mul_s8_u8_shr7_sat(ushort param_1,short param_2)
 
 {
   ushort uVar1;

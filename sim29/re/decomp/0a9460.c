@@ -1,6 +1,9 @@
-// FUN_0a9460 @ 0a9460  (62 bytes)
+// evap_air_dens_corr_1s @ 0a9460  (62 bytes)
 
-void FUN_0a9460(void)
+/* 1 s round-robin (0d394c slot 7): computes EVAP purge-flow baro/temp air density correction 0xE0E6
+   from maps 0x91D96 (baro 0xD0D8) x 0x91D9E (temp 0xE26B) */
+
+void evap_air_dens_corr_1s(void)
 
 {
   undefined2 uVar1;
@@ -8,10 +11,10 @@ void FUN_0a9460(void)
   ushort uVar3;
   ushort uVar4;
   
-  uVar1 = DAT_00d0d8;
-  uVar3 = FUN_098116(0x5d96,uVar1);
-  uVar2 = DAT_00e26b;
-  uVar4 = FUN_0979ca(0x5d9e,uVar2);
+  uVar1 = v_air_p_ambient;
+  uVar3 = lib_map1d_u8_x16(0x5d96,uVar1);
+  uVar2 = v_air_port_temp_thr;
+  uVar4 = lib_map1d_u8_x8((short)&m_cat_heat_t_ph1_data,uVar2);
   uVar3 = (uVar3 & 0xff) * (uVar4 & 0xff) >> 7;
   if (uVar3 < 0x100) {
     uVar2 = (undefined1)uVar3;
@@ -19,7 +22,7 @@ void FUN_0a9460(void)
   else {
     uVar2 = 0xff;
   }
-  DAT_00e0e6 = uVar2;
+  v_evap_dens_corr = uVar2;
   return;
 }
 

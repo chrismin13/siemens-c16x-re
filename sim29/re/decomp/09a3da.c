@@ -1,12 +1,15 @@
-// FUN_09a3da @ 09a3da  (54 bytes)
+// sys_rst_log_clear @ 09a3da  (54 bytes)
 
-void FUN_09a3da(void)
+/* Clears reset-reason counters 0xC1F8..0xC1FF and last-reset snapshot words 0xC288..0xC28A,
+   0xC374..0xC37C (called by sys_warm_counters_reset 0e9a02) */
+
+void sys_rst_log_clear(void)
 
 {
   ushort uVar1;
   
-  for (uVar1 = (ushort)&DAT_00c1f8; uVar1 < 0xc1ff; uVar1 = uVar1 + 2) {
-    *(undefined2 *)(uint3)uVar1 = 0;
+  for (uVar1 = 0xc1f8; uVar1 < 0xc1ff; uVar1 = uVar1 + 2) {
+    *(undefined2 *)((uint3)(uVar1 & 0x3fff) + 0xf0000) = 0;
   }
   DAT_00c374 = 0;
   DAT_00c288 = 0;

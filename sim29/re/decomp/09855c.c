@@ -1,6 +1,8 @@
-// FUN_09855c @ 09855c  (20 bytes)
+// lib_add_sat_u32 @ 09855c  (20 bytes)
 
-undefined4 FUN_09855c(ushort param_1,ushort param_2,ushort param_3,ushort param_4)
+/* u32 (R13:R12) + u32 (R15:R14) -> R5:R4, clamp 0xFFFFFFFF */
+
+undefined4 lib_add_sat_u32(ushort param_1,ushort param_2,ushort param_3,ushort param_4)
 
 {
   if (CARRY2(param_2,param_4) || CARRY2(param_2 + param_4,(ushort)CARRY2(param_1,param_3))) {

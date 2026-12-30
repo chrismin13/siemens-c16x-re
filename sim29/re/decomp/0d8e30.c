@@ -1,10 +1,13 @@
-// FUN_0d8e30 @ 0d8e30  (18 bytes)
+// tq_cyl_cut_eff_init @ 0d8e30  (18 bytes)
 
-void FUN_0d8e30(void)
+/* boot init (0dd90c): sets v_tq_cyl_cut_eff (0xD384) and v_tq_cyl_cut_req_eff (0xD388) to 0x8000
+   (1.0) */
+
+void tq_cyl_cut_eff_init(void)
 
 {
-  DAT_00d384 = 0x8000;
-  DAT_00d388 = 0x8000;
+  v_tq_cyl_cut_eff = 0x8000;
+  v_tq_cyl_cut_req_eff = 0x8000;
   return;
 }
 

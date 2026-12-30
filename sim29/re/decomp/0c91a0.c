@@ -1,64 +1,65 @@
-// FUN_0c91a0 @ 0c91a0  (138 bytes)
+// air_maf_diag_boot_init @ 0c91a0  (138 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Boot init (0dd90c): initializes MAF diagnostic steady timers 0xD0F6/0xD0F8 and syncs fault flags
+   0xFD50.0..5 */
 
-void FUN_0c91a0(void)
+void air_maf_diag_boot_init(void)
 
 {
   undefined2 uVar1;
   ushort uVar2;
   ushort uVar3;
   
-  DAT_00d0f8 = _DAT_001f08;
-  DAT_00d0f6 = _DAT_001f06;
+  DAT_00d0f8 = DAT_0f1f08;
+  DAT_00d0f6 = DAT_0f1f06;
   uVar1 = PSW;
   uVar2 = PSW;
   uVar3 = PSW;
   PSW = uVar3 & 0xffbf | ((uVar2 & 8) >> 3 ^ 1) << 6;
-  uVar1 = DAT_00fd50;
+  uVar1 = v_air_maf_fault_flags;
   uVar3 = PSW;
-  uVar2 = DAT_00fd50;
-  DAT_00fd50 = uVar2 & 0xfffe | (uVar3 & 0x40) >> 6;
+  uVar2 = v_air_maf_fault_flags;
+  v_air_maf_fault_flags = uVar2 & 0xfffe | (uVar3 & 0x40) >> 6;
   uVar1 = PSW;
   uVar2 = PSW;
   uVar3 = PSW;
   PSW = uVar3 & 0xffbf | ((uVar2 & 8) >> 3 ^ 1) << 6;
-  uVar1 = DAT_00fd50;
+  uVar1 = v_air_maf_fault_flags;
   uVar3 = PSW;
-  uVar2 = DAT_00fd50;
-  DAT_00fd50 = uVar2 & 0xfffd | ((uVar3 & 0x40) >> 6) << 1;
+  uVar2 = v_air_maf_fault_flags;
+  v_air_maf_fault_flags = uVar2 & 0xfffd | ((uVar3 & 0x40) >> 6) << 1;
   uVar1 = PSW;
   uVar2 = PSW;
   uVar3 = PSW;
   PSW = uVar3 & 0xffbf | ((uVar2 & 8) >> 3 ^ 1) << 6;
-  uVar1 = DAT_00fd50;
+  uVar1 = v_air_maf_fault_flags;
   uVar3 = PSW;
-  uVar2 = DAT_00fd50;
-  DAT_00fd50 = uVar2 & 0xfffb | ((uVar3 & 0x40) >> 6) << 2;
+  uVar2 = v_air_maf_fault_flags;
+  v_air_maf_fault_flags = uVar2 & 0xfffb | ((uVar3 & 0x40) >> 6) << 2;
   uVar1 = PSW;
   uVar2 = PSW;
   uVar3 = PSW;
   PSW = uVar3 & 0xffbf | ((uVar2 & 8) >> 3 ^ 1) << 6;
-  uVar1 = DAT_00fd50;
+  uVar1 = v_air_maf_fault_flags;
   uVar3 = PSW;
-  uVar2 = DAT_00fd50;
-  DAT_00fd50 = uVar2 & 0xfff7 | ((uVar3 & 0x40) >> 6) << 3;
+  uVar2 = v_air_maf_fault_flags;
+  v_air_maf_fault_flags = uVar2 & 0xfff7 | ((uVar3 & 0x40) >> 6) << 3;
   uVar1 = PSW;
   uVar2 = PSW;
   uVar3 = PSW;
   PSW = uVar3 & 0xffbf | ((uVar2 & 8) >> 3 ^ 1) << 6;
-  uVar1 = DAT_00fd50;
+  uVar1 = v_air_maf_fault_flags;
   uVar3 = PSW;
-  uVar2 = DAT_00fd50;
-  DAT_00fd50 = uVar2 & 0xffef | ((uVar3 & 0x40) >> 6) << 4;
+  uVar2 = v_air_maf_fault_flags;
+  v_air_maf_fault_flags = uVar2 & 0xffef | ((uVar3 & 0x40) >> 6) << 4;
   uVar1 = PSW;
   uVar2 = PSW;
   uVar3 = PSW;
   PSW = uVar3 & 0xffbf | ((uVar2 & 8) >> 3 ^ 1) << 6;
-  uVar1 = DAT_00fd50;
+  uVar1 = v_air_maf_fault_flags;
   uVar3 = PSW;
-  uVar2 = DAT_00fd50;
-  DAT_00fd50 = uVar2 & 0xffdf | ((uVar3 & 0x40) >> 6) << 5;
+  uVar2 = v_air_maf_fault_flags;
+  v_air_maf_fault_flags = uVar2 & 0xffdf | ((uVar3 & 0x40) >> 6) << 5;
   return;
 }
 

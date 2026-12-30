@@ -1,19 +1,21 @@
-// FUN_09619a @ 09619a  (22 bytes)
+// mon_tq_actual_init @ 09619a  (22 bytes)
 
-void FUN_09619a(void)
+/* clears actual torque 0xE350 (~0xE351) (S75 0a7534) */
+
+void mon_tq_actual_init(void)
 
 {
   char cVar1;
   ushort uVar2;
   
-  DAT_00e350 = 0;
-  DAT_00e351 = 0xff;
-  cVar1 = DAT_00e350;
+  v_mon_tq_actual = 0;
+  v_mon_tq_actual_cpl = 0xff;
+  cVar1 = v_mon_tq_actual;
   if (cVar1 != '\0') {
-    uVar2 = DAT_00fd9a;
-    DAT_00fd9a = uVar2 | 0x80;
-    uVar2 = DAT_00fdf0;
-    DAT_00fdf0 = uVar2 & 0xbfff;
+    uVar2 = v_mon_wdm_flags;
+    v_mon_wdm_flags = uVar2 | 0x80;
+    uVar2 = v_mon_cpl_bits_b;
+    v_mon_cpl_bits_b = uVar2 & 0xbfff;
   }
   return;
 }

@@ -1,6 +1,9 @@
-// FUN_0e89d0 @ 0e89d0  (8 bytes)
+// io_ubatt_timer_init @ 0e89d0  (8 bytes)
 
-void FUN_0e89d0(void)
+/* Arms 10 ms soft-timer 6 (0xF7DE = 3 -> 30 ms) to launch periodic battery-supply plausibility task
+   0x2B */
+
+void io_ubatt_timer_init(void)
 
 {
   DAT_00f7de = 3;

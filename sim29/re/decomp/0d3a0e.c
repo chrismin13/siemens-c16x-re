@@ -1,19 +1,20 @@
-// FUN_0d3a0e @ 0d3a0e  (60 bytes)
+// fuel_post_inj_ticks_10ms @ 0d3a0e  (60 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 10 ms (0d3c3a): scales cal 0xF2016 by 0.75 -> T1 ticks in 0xF8DA (or 0xFFFF during cranking
+   0xFD30.9 or 0xFD80.6) */
 
-ushort FUN_0d3a0e(void)
+ushort fuel_post_inj_ticks_10ms(void)
 
 {
   ushort uVar1;
   ushort in_r5;
   
-  uVar1 = DAT_00fd80;
-  if (((uVar1 & 0x40) == 0) && (uVar1 = DAT_00fd30, (uVar1 & 0x200) == 0)) {
-    if (_DAT_002016 < 0xaaaa) {
-      DAT_00f8da = (ushort)((uint)_DAT_002016 * 0xc000) >> 0xf |
-                   (short)((uint)_DAT_002016 * 0xc000 >> 0x10) << 1;
-      return _DAT_002016 / 0xaaab;
+  uVar1 = v_tq_flags_a;
+  if (((uVar1 & 0x40) == 0) && (uVar1 = v_eng_state_flags, (uVar1 & 0x200) == 0)) {
+    if (DAT_0f2016 < 0xaaaa) {
+      DAT_00f8da = (ushort)((uint)DAT_0f2016 * 0xc000) >> 0xf |
+                   (short)((uint)DAT_0f2016 * 0xc000 >> 0x10) << 1;
+      return DAT_0f2016 / 0xaaab;
     }
     DAT_00f8da = 0xffff;
     return in_r5;

@@ -1,17 +1,20 @@
-// FUN_0bd39c @ 0bd39c  (34 bytes)
+// cam_tgt_park_seed @ 0bd39c  (34 bytes)
 
-void FUN_0bd39c(void)
+/* Seeds default target park angles 0xCC6E = 0xF1864 (in) and 0xCD84 = 0xF1863 (ex) before
+   offset/schedule step */
+
+void cam_tgt_park_seed(void)
 
 {
   char cVar1;
   
-  cVar1 = DAT_00cb7e;
+  cVar1 = v_cam_in_struct;
   if (cVar1 == '\0') {
-    DAT_00cc6e = DAT_001864;
+    DAT_00cc6e = c_cam_in_park;
   }
-  cVar1 = DAT_00cc94;
+  cVar1 = v_cam_ex_struct;
   if (cVar1 == '\0') {
-    DAT_00cd84 = DAT_001863;
+    DAT_00cd84 = c_cam_ex_park;
   }
   return;
 }

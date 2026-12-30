@@ -1,44 +1,5 @@
-// FUN_0ec4fe @ 0ec4fe  (96 bytes)
-
-void FUN_0ec4fe(void)
-
-{
-  byte bVar1;
-  ushort uVar2;
-  
-  uVar2 = PSW;
-  PSW = uVar2 & 0xfff | 0x7000;
-  bVar1 = DAT_00fdd2;
-  if ((bVar1 & 1) == 0) {
-                    /* WARNING: Could not emulate address calculation at 0x0ec516 */
-                    /* WARNING: Treating indirect jump as call */
-    (*(code *)((uint3)*(ushort *)(uint3)(DAT_00f557 + 0x4b8e) | 0xe0000))();
-    return;
-  }
-  bVar1 = DAT_00fdd2;
-  if ((bVar1 & 2) == 0) {
-                    /* WARNING: Could not emulate address calculation at 0x0ec67e */
-                    /* WARNING: Treating indirect jump as call */
-    (*(code *)((uint3)*(ushort *)(uint3)(DAT_00f558 + 0x4ba8) | 0xe0000))();
-    return;
-  }
-  bVar1 = DAT_00fdd2;
-  if ((bVar1 & 4) == 0) {
-                    /* WARNING: Could not emulate address calculation at 0x0ec7e4 */
-                    /* WARNING: Treating indirect jump as call */
-    (*(code *)((uint3)*(ushort *)(uint3)(DAT_00f559 + 0x4bc2) | 0xe0000))();
-    return;
-  }
-  bVar1 = DAT_00fdd2;
-  if ((bVar1 & 8) != 0) {
-    return;
-  }
-                    /* WARNING: Could not emulate address calculation at 0x0ec94a */
-                    /* WARNING: Treating indirect jump as call */
-  (*(code *)((uint3)*(ushort *)(uint3)(DAT_00f55a + 0x4bdc) | 0xe0000))();
-  return;
-}
-
+// inj_trap6f_resched @ 0ec4fe  (96 bytes)
+// decompile failed: Exception while decompiling 0ec4fe: process: timeout
 
 /* ---- disassembly ----
 0ec4fe  scxt 0xfe10,#0xfbea

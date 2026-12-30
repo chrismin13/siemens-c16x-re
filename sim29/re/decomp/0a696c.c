@@ -1,6 +1,9 @@
-// FUN_0a696c @ 0a696c  (114 bytes)
+// can_rx_046_pats_ipc @ 0a696c  (114 bytes)
 
-void FUN_0a696c(void)
+/* CAN1 RX 0x046 (api[12]): PATS immobiliser RX from IPC; copies 6B 0xC938..0xC93D -> 0xF3D9..0xF3DE
+   and calls imm_can_rx_dispatch 0b4710 (if byte0==6 also computes 0xC962 = (B6:B7)^2/0x3C00) */
+
+void can_rx_046_pats_ipc(void)
 
 {
   char cVar1;
@@ -14,13 +17,13 @@ void FUN_0a696c(void)
   if (cVar1 == '\x06') {
     uVar2 = DAT_00c93e;
     uVar3 = DAT_00c93f;
-    uVar4 = DAT_00c946;
-    DAT_00c946 = uVar4 | 1;
-    uVar6 = FUN_098e44(CONCAT11(uVar2,uVar3),0,CONCAT11(uVar2,uVar3));
-    uVar5 = FUN_09888e((short)uVar6,(short)((uint)uVar6 >> 0x10),0x3c00);
+    uVar4 = v_can_rx_flags_a;
+    v_can_rx_flags_a = uVar4 | 1;
+    uVar6 = lib_mul_u32_u16_sat(CONCAT11(uVar2,uVar3),0,CONCAT11(uVar2,uVar3));
+    uVar5 = lib_div_u32_u16_rnd_sat((short)uVar6,(short)((uint)uVar6 >> 0x10),0x3c00);
     DAT_00c962 = uVar5;
   }
-  uVar4 = DAT_00fd22;
+  uVar4 = v_mon_flags_fd22;
   if ((uVar4 & 0x400) == 0) {
     DAT_00f3d9 = DAT_00c938;
     DAT_00f3da = DAT_00c939;
@@ -28,7 +31,7 @@ void FUN_0a696c(void)
     DAT_00f3dc = DAT_00c93b;
     DAT_00f3dd = DAT_00c93c;
     DAT_00f3de = DAT_00c93d;
-    FUN_0b4710();
+    imm_can_rx_dispatch();
   }
   return;
 }

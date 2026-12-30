@@ -1,11 +1,14 @@
-// FUN_0e8352 @ 0e8352  (22 bytes)
+// sys_powerdown_reset @ 0e8352  (22 bytes)
 
-void FUN_0e8352(void)
+/* ECU power-down & reset: calls 09ad56, drops main-relay latch P6.6 (unless 0xFD9C.0), waits for
+   KL15 off via 0e832e, executes SRST */
+
+void sys_powerdown_reset(void)
 
 {
   ushort uVar1;
   
-  FUN_09ad56();
+  sys_warm_ram_clear();
   uVar1 = DAT_00fd9c;
   DAT_00fd9c = uVar1 & 0xfffd;
   uVar1 = DAT_00fd9c;
@@ -13,7 +16,7 @@ void FUN_0e8352(void)
     uVar1 = P6;
     P6 = uVar1 & 0xffbf;
   }
-  FUN_0e832e();
+  io_kl15_wait_off();
   __software_reset();
   return;
 }

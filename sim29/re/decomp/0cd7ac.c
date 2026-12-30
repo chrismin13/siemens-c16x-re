@@ -1,6 +1,9 @@
-// FUN_0cd7ac @ 0cd7ac  (40 bytes)
+// drv_at_gear_fault_upd @ 0cd7ac  (40 bytes)
 
-void FUN_0cd7ac(void)
+/* Called by drv_vss_gear_calc (0dbfc6): updates AT gear-invalid flag 0xFD5C.0 (always 1 on MT where
+   !0xFDF4.3) */
+
+void drv_at_gear_fault_upd(void)
 
 {
   ushort uVar1;
@@ -9,9 +12,10 @@ void FUN_0cd7ac(void)
   
   uVar1 = DAT_00fdaa;
   if ((uVar1 & 0x1000) != 0) {
-    uVar1 = DAT_00fdf4;
-    if (((((uVar1 & 0x800) == 0) && (uVar1 = DAT_00fdf4, (uVar1 & 0x100) == 0)) &&
-        (uVar1 = DAT_00fd10, (uVar1 & 0x2000) == 0)) && (uVar1 = DAT_00fdf4, (uVar1 & 8) != 0)) {
+    uVar1 = v_sys_cfg_flags;
+    if (((((uVar1 & 0x800) == 0) && (uVar1 = v_sys_cfg_flags, (uVar1 & 0x100) == 0)) &&
+        (uVar1 = v_misf_ubatt_flags, (uVar1 & 0x2000) == 0)) &&
+       (uVar1 = v_sys_cfg_flags, (uVar1 & 8) != 0)) {
       uVar1 = PSW;
       PSW = uVar1 & 0xffbf;
     }
@@ -19,10 +23,10 @@ void FUN_0cd7ac(void)
       uVar1 = PSW;
       PSW = uVar1 | 0x40;
     }
-    uVar2 = DAT_00fd5c;
+    uVar2 = v_mon_flags_fd5c;
     uVar3 = PSW;
-    uVar1 = DAT_00fd5c;
-    DAT_00fd5c = uVar1 & 0xfffe | (uVar3 & 0x40) >> 6;
+    uVar1 = v_mon_flags_fd5c;
+    v_mon_flags_fd5c = uVar1 & 0xfffe | (uVar3 & 0x40) >> 6;
   }
   return;
 }

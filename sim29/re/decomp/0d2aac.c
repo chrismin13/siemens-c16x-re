@@ -1,25 +1,28 @@
-// FUN_0d2aac @ 0d2aac  (70 bytes)
+// sys_task_42_1s_q3_a @ 0d2aac  (70 bytes)
 
-void FUN_0d2aac(void)
+/* Task 0x42 (1 s Q3 ign/ETC/coil/cam): ign temp corr 0b45ae/0b33ee, ETC post-off timer 0d51fc, tq
+   1s 0d949e, coil cal reload 0e6526, cam flush 0bcf42, +11 slow tasks */
+
+void sys_task_42_1s_q3_a(void)
 
 {
-  FUN_0acc92();
-  FUN_0b45ae();
-  FUN_0b33ee();
-  FUN_09ffca();
-  FUN_0d51fc();
-  FUN_0d949e();
-  FUN_0ce566();
-  FUN_0e6526();
-  FUN_09f44a();
-  FUN_0ce3c0();
-  FUN_0ab6ce();
-  FUN_09ae2c();
-  FUN_0c7d3a();
-  FUN_09c0f8();
-  FUN_09b902();
-  FUN_0bcf42();
-  FUN_0c6842();
+  eng_stationary_mon_1s();
+  ign_temp_corr_base();
+  ign_coolant_ofs();
+  obd_inh_stub_1s();
+  thr_adapt_postoff_1s();
+  tq_flag_fd82_8_1s();
+  obd_fault_summary_1s();
+  ign_coil_diag_cal_reload();
+  diag_runtime_min_1s();
+  lam_trim_diag_peak_1s();
+  odo_trip_1s();
+  fuel_vid_trim_1s();
+  air_ve_mode_init_1s();
+  obd_cat_evap_inhibit_1s();
+  thr_diag_inhibit_1s();
+  cam_flush_1s_tick();
+  lam_o2_dn_ready_deb_1s();
   return;
 }
 

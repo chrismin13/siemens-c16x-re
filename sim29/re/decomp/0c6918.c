@@ -1,112 +1,152 @@
-// FUN_0c6918 @ 0c6918  (334 bytes)
+// lam_htr1_ctrl_1s @ 0c6918  (592 bytes)
 
 /* WARNING: Removing unreachable block (ram,0x0c698a) */
 /* WARNING: Removing unreachable block (ram,0x0c6b56) */
+/* 1 s (0d2a58, 592B): upstream O2 heater 1 state machine (0xD03A: 0=off, 1..3=dewpoint/preheat
+   ramp, 4=heated), calls 0c6c26 & 0c6bb2 */
 
-void FUN_0c6918(void)
+void lam_htr1_ctrl_1s(void)
 
 {
-  ushort uVar1;
-  short sVar2;
-  byte bVar3;
-  char cVar4;
+  undefined2 uVar1;
+  undefined1 uVar2;
+  ushort uVar3;
+  byte bVar4;
   byte bVar5;
   
-  uVar1 = DAT_00fdaa;
-  if ((uVar1 & 0x1000) != 0) {
-    FUN_0c6c26();
+  uVar3 = DAT_00fdaa;
+  if ((uVar3 & 0x1000) != 0) {
+    lam_htr1_enable_check();
   }
-  uVar1 = DAT_00fd36;
-  if (((uVar1 & 1) != 0) && (uVar1 = DAT_00fd4c, (uVar1 & 2) == 0)) {
-    uVar1 = DAT_00fd4c;
-    DAT_00fd4c = uVar1 | 2;
-    DAT_00d03a = 0;
+  uVar3 = v_obd_dc_mil_flags;
+  if (((uVar3 & 1) != 0) && (uVar3 = v_lam_flags_b, (uVar3 & 2) == 0)) {
+    uVar3 = v_lam_flags_b;
+    v_lam_flags_b = uVar3 | 2;
+    v_lam_htr1_state = 0;
     DAT_00d03d = 0;
     DAT_00d040 = 0;
     DAT_00d03f = 0;
     DAT_00d03e = 0;
-    DAT_00d03c = 0;
-    bVar3 = DAT_00d03c;
-    DAT_00f7c0 = (short)((uint)bVar3 * 12000000 >> 0x10);
-    uVar1 = DAT_00fd4a;
-    DAT_00fd4a = uVar1 & 0x7fff;
+    v_lam_htr1_pct = 0;
+    bVar4 = v_lam_htr1_pct;
+    v_lam_htr1_duty = (short)((uint)bVar4 * 12000000 >> 0x10);
+    uVar3 = v_lam_flags_a;
+    v_lam_flags_a = uVar3 & 0x7fff;
   }
-  uVar1 = DAT_00fdaa;
-  if (((uVar1 & 0x1000) != 0) || (uVar1 = DAT_00fd30, (uVar1 & 0x8000) != 0)) {
-    cVar4 = DAT_00d03d;
-    if (cVar4 != -1) {
-      cVar4 = DAT_00d03d;
-      DAT_00d03d = cVar4 + '\x01';
+  uVar3 = DAT_00fdaa;
+  if (((uVar3 & 0x1000) != 0) || (uVar3 = v_eng_state_flags, (uVar3 & 0x8000) != 0)) {
+    if (DAT_0f103d != 0xff) {
+      DAT_0f103d = DAT_0f103d + 1;
     }
-    uVar1 = DAT_00fd4a;
-    if ((uVar1 & 0x8000) == 0) {
-      bVar3 = DAT_00e382;
-      if (DAT_00215a < bVar3) {
-        DAT_00d03a = 5;
+    uVar3 = v_lam_flags_a;
+    if ((uVar3 & 0x8000) == 0) {
+      bVar4 = v_ubatt;
+      if (DAT_0f215a < bVar4) {
+        DAT_0f103a = 5;
       }
       else {
-        uVar1 = DAT_00d03a;
-        if (uVar1 < 6) {
-                    /* WARNING: Could not emulate address calculation at 0x0c69c4 */
-                    /* WARNING: Treating indirect jump as call */
-          (*(code *)((uint3)*(ushort *)(uVar1 * 2 + 0x73c0 & 0x3fff) | 0xc0000))();
-          return;
+        switch(DAT_0f103a) {
+        case 0:
+        case 5:
+          DAT_0f103d = 0;
+          DAT_0f103e = DAT_00e24f;
+          DAT_0f103a = 1;
+        case 1:
+          if (DAT_0f1e8f < DAT_0f103d) {
+            DAT_0f103a = 3;
+          }
+          else if ((DAT_0f1e90 < DAT_0f103d) && (uVar3 = DAT_00fd72, (uVar3 & 0x1000) == 0)) {
+            DAT_0f103a = 2;
+          }
+          break;
+        case 2:
+          uVar3 = DAT_00fd72;
+          if ((uVar3 & 0x1000) != 0) {
+            DAT_0f103a = 1;
+            DAT_0f103d = DAT_0f1e90;
+            uVar2 = DAT_00e24e;
+            DAT_0f103e = lib_map1d_u8_x8(0x73ac,uVar2);
+            DAT_0f103e = lib_add_u8_s8_sat_u8(DAT_0f103e,(short)DAT_0f20fd);
+          }
+          break;
+        case 3:
+          uVar2 = v_rpm_u8;
+          uVar1 = DAT_00d25c;
+          bVar4 = lib_map2d_u8_x8y16(0x73b4,uVar2,uVar1);
+          if (DAT_0f103e < bVar4) {
+            DAT_0f103a = 4;
+          }
+          break;
+        case 4:
+          break;
+        default:
+          DAT_0f103a = 2;
         }
-        DAT_00d03a = 2;
       }
-      sVar2 = DAT_00d03a;
-      if (sVar2 - 1U < 5) {
-                    /* WARNING: Could not emulate address calculation at 0x0c6a60 */
-                    /* WARNING: Treating indirect jump as call */
-        (*(code *)((uint3)*(ushort *)((sVar2 - 1U) * 2 + 0x73cc & 0x3fff) | 0xc0000))();
-        return;
+      switch(DAT_0f103a) {
+      case 1:
+        bVar5 = lib_add_sat_u8(DAT_0f103e,DAT_0f1a90);
+        bVar4 = v_ubatt;
+        DAT_0f103e = DAT_0f20fb;
+        if (bVar4 <= DAT_0f20fb) {
+          DAT_0f103e = v_ubatt;
+        }
+        if (bVar5 <= DAT_0f103e) {
+          DAT_0f103e = bVar5;
+        }
+        break;
+      case 2:
+        DAT_0f103e = DAT_0f20ff;
+        break;
+      case 3:
+        DAT_0f103e = lib_sub_sat_u8(DAT_0f103e,DAT_0f1937);
+        break;
+      case 4:
+        uVar2 = v_rpm_u8;
+        uVar1 = DAT_00d25c;
+        DAT_0f103e = lib_map2d_u8_x8y16(0x73b4,uVar2,uVar1);
+        DAT_0f103d = 0;
+        break;
+      case 5:
+        DAT_0f103d = 0;
+        DAT_0f103e = DAT_0f20fc;
+        break;
+      default:
+        DAT_0f103a = 2;
       }
-      DAT_00d03a = 2;
     }
     else {
-      DAT_00d03a = 0;
-      DAT_00d03d = 0;
-      DAT_00d03e = 0;
-      DAT_00d03f = 0;
-      DAT_00d040 = 0;
+      DAT_0f103a = 0;
+      DAT_0f103d = 0;
+      DAT_0f103e = 0;
+      DAT_0f103f = 0;
+      DAT_0f1040 = 0;
     }
-    cVar4 = DAT_00d040;
-    if (cVar4 == '\0') {
-      bVar3 = DAT_00d03e;
-      if (DAT_0020fe < bVar3) {
-        bVar3 = DAT_00d03f;
-        if (bVar3 < DAT_001e92) {
-          cVar4 = DAT_00d03f;
-          DAT_00d03f = cVar4 + '\x01';
+    if (DAT_0f1040 == 0) {
+      if (DAT_0f20fe < DAT_0f103e) {
+        if (DAT_0f103f < DAT_0f1e92) {
+          DAT_0f103f = DAT_0f103f + 1;
         }
         else {
-          cVar4 = DAT_00d040;
-          DAT_00d040 = cVar4 + '\x01';
-          DAT_00d03f = 0;
-          DAT_00d03e = DAT_0020fa;
+          DAT_0f1040 = 1;
+          DAT_0f103f = 0;
+          DAT_0f103e = DAT_0f20fa;
         }
       }
       else {
-        DAT_00d03f = 0;
+        DAT_0f103f = 0;
+      }
+    }
+    else if (DAT_0f1040 < DAT_0f1e91) {
+      DAT_0f1040 = DAT_0f1040 + 1;
+      if (DAT_0f20fa <= DAT_0f103e) {
+        DAT_0f103e = DAT_0f20fa;
       }
     }
     else {
-      bVar3 = DAT_00d040;
-      if (bVar3 < DAT_001e91) {
-        cVar4 = DAT_00d040;
-        DAT_00d040 = cVar4 + '\x01';
-        bVar3 = DAT_00d03e;
-        bVar5 = DAT_0020fa;
-        if (bVar3 < DAT_0020fa) {
-          bVar5 = DAT_00d03e;
-        }
-        DAT_00d03e = bVar5;
-      }
-      else {
-        DAT_00d040 = 0;
-      }
+      DAT_0f1040 = 0;
     }
-    FUN_0c6bb2();
+    lam_htr1_duty_calc();
   }
   return;
 }
@@ -168,21 +208,113 @@ void FUN_0c6918(void)
 0c69b6  jmpr cc_UC,0x0c6a52
 0c69b8  LAB_0c69b8: mov r4,[r9]
 0c69ba  cmp r4,#0x5
-0c69bc  jmpr cc_UGT,0x0c6a4e
+0c69bc  default: jmpr cc_UGT,0x0c6a4e
 0c69be  shl r4,#0x1
 0c69c0  add r4,#0x73c0
 0c69c4  mov r4,[r4]
-0c69c6  jmpi cc_UC,[r4]
+0c69c6  switchD: jmpi cc_UC,[r4]
+0c69c8  caseD_0: mov r4,#0x1
+0c69ca  mov [r9],r4
+0c69cc  caseD_5: movb RL4,#0x0
+0c69ce  movb [r8],RL4
+0c69d0  movb RL4,0xe24f
+0c69d4  movb [r9+#0x4],RL4
+0c69d8  mov r4,#0x1
+0c69da  mov [r9],r4
+0c69dc  caseD_1: movb RL4,[r8]
+0c69de  cmpb RL4,0x1e8f
+0c69e2  jmpr cc_ULE,0x0c69ea
+0c69e4  mov r4,#0x3
+0c69e6  mov [r9],r4
+0c69e8  jmpr cc_UC,0x0c6a52
+0c69ea  LAB_0c69ea: movb RL4,[r8]
+0c69ec  cmpb RL4,0x1e90
+0c69f0  jmpr cc_ULE,0x0c6a52
+0c69f2  jb 0xfd72.0xc,0x0c6a52
+0c69f6  mov r4,#0x2
+0c69f8  mov [r9],r4
+0c69fa  jmpr cc_UC,0x0c6a52
+0c69fc  caseD_2: jnb 0xfd72.0xc,0x0c6a52
+0c6a00  mov r4,#0x1
+0c6a02  mov [r9],r4
+0c6a04  movb [r8],0x1e90
+0c6a08  mov r12,#0x73ac
+0c6a0c  movbz r13,0xe24e
+0c6a10  calls 0x0979ca
+0c6a14  mov r5,r9
+0c6a16  add r5,#0x4
+0c6a18  movb [r5],RL4
+0c6a1a  movb RL4,[r9+#0x4]
+0c6a1e  movbz r12,RL4
+0c6a20  movbs r13,0x20fd
+0c6a24  calls 0x098516
+0c6a28  movb [r9+#0x4],RL4
+0c6a2c  jmpr cc_UC,0x0c6a52
+0c6a2e  caseD_3: mov r12,#0x73b4
+0c6a32  movbz r13,0xe2c0
+0c6a36  mov r14,0xd25c
+0c6a3a  calls 0x097a54
+0c6a3e  movb RL7,RL4
+0c6a40  movb RL4,[r9+#0x4]
+0c6a44  cmpb RL4,RL7
+0c6a46  jmpr cc_NC,0x0c6a52
+0c6a48  mov r4,#0x4
+0c6a4a  mov [r9],r4
+0c6a4c  jmpr cc_UC,0x0c6a52
 0c6a4e  LAB_0c6a4e: mov r4,#0x2
 0c6a50  mov [r9],r4
-0c6a52  LAB_0c6a52: mov r4,[r9]
+0c6a52  caseD_4: mov r4,[r9]
 0c6a54  sub r4,#0x1
 0c6a56  cmp r4,#0x4
-0c6a58  jmpr cc_UGT,0x0c6ae0
+0c6a58  default: jmpr cc_UGT,0x0c6ae0
 0c6a5a  shl r4,#0x1
 0c6a5c  add r4,#0x73cc
 0c6a60  mov r4,[r4]
-0c6a62  jmpi cc_UC,[r4]
+0c6a62  switchD: jmpi cc_UC,[r4]
+0c6a64  caseD_5: movb RL4,#0x0
+0c6a66  movb [r8],RL4
+0c6a68  movb RL4,0x20fc
+0c6a6c  movb [r9+#0x4],RL4
+0c6a70  jmpr cc_UC,0x0c6ae4
+0c6a72  caseD_1: mov r8,r9
+0c6a74  add r8,#0x4
+0c6a76  movb RL4,[r8]
+0c6a78  movbz r12,RL4
+0c6a7a  movbz r13,0x1a90
+0c6a7e  calls 0x09853e
+0c6a82  movb [r8],RL4
+0c6a84  movb RL4,0x20fb
+0c6a88  cmpb RL4,0xe382
+0c6a8c  jmpr cc_NC,0x0c6a96
+0c6a8e  jmpr cc_UC,0x0c6a90
+0c6a90  LAB_0c6a90: movb RL7,0x20fb
+0c6a94  jmpr cc_UC,0x0c6a9a
+0c6a96  LAB_0c6a96: movb RL7,0xe382
+0c6a9a  LAB_0c6a9a: movb RL4,[r8]
+0c6a9c  cmpb RL4,RL7
+0c6a9e  jmpr cc_ULE,0x0c6ae4
+0c6aa0  movb [r8],RL7
+0c6aa2  jmpr cc_UC,0x0c6ae4
+0c6aa4  caseD_2: movb RL4,0x20ff
+0c6aa8  movb [r9+#0x4],RL4
+0c6aac  jmpr cc_UC,0x0c6ae4
+0c6aae  caseD_3: mov r8,r9
+0c6ab0  add r8,#0x4
+0c6ab2  movb RL4,[r8]
+0c6ab4  movbz r12,RL4
+0c6ab6  movbz r13,0x1937
+0c6aba  calls 0x099064
+0c6abe  movb [r8],RL4
+0c6ac0  jmpr cc_UC,0x0c6ae4
+0c6ac2  caseD_4: mov r12,#0x73b4
+0c6ac6  movbz r13,0xe2c0
+0c6aca  mov r14,0xd25c
+0c6ace  calls 0x097a54
+0c6ad2  movb RL7,RL4
+0c6ad4  movb [r9+#0x4],RL7
+0c6ad8  movb RL4,#0x0
+0c6ada  movb [r9+#0x3],RL4
+0c6ade  jmpr cc_UC,0x0c6ae4
 0c6ae0  LAB_0c6ae0: mov r4,#0x2
 0c6ae2  mov [r9],r4
 0c6ae4  LAB_0c6ae4: mov r8,r9

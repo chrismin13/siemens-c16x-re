@@ -1,18 +1,22 @@
-// FUN_0c813a @ 0c813a  (40 bytes)
+// air_maf_implied_map_calc @ 0c813a  (40 bytes)
 
-void FUN_0c813a(void)
+/* Segment (0c7c3e): computes virtual steady manifold pressure implied by filtered MAF + Dual-VVT
+   VE: 0xD05E = (0xD0E6 + 0xD0A4) * 2048 / 0xD0A6 */
+
+void air_maf_implied_map_calc(void)
 
 {
   ushort uVar1;
   ushort uVar2;
   undefined2 uVar3;
   
-  uVar2 = DAT_00d0e6;
-  uVar1 = DAT_00d0a4;
-  uVar3 = DAT_00d0a6;
-  uVar3 = FUN_09888e((uVar2 + uVar1) * 0x800,(ushort)CARRY2(uVar2,uVar1) << 0xb | uVar2 + uVar1 >> 5
+  uVar2 = v_air_maf_filt;
+  uVar1 = v_air_ve_offset;
+  uVar3 = v_air_ve_slope;
+  uVar3 = lib_div_u32_u16_rnd_sat
+                    ((uVar2 + uVar1) * 0x800,(ushort)CARRY2(uVar2,uVar1) << 0xb | uVar2 + uVar1 >> 5
                      ,uVar3);
-  DAT_00d05e = uVar3;
+  v_air_map_maf_implied = uVar3;
   return;
 }
 

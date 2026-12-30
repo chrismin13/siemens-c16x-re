@@ -1,6 +1,9 @@
-// FUN_0a65ec @ 0a65ec  (246 bytes)
+// can_rx_220_tcm_fast @ 0a65ec  (246 bytes)
 
-void FUN_0a65ec(void)
+/* CAN1 RX 0x220 (api[7]): unpacks TCM fast torque intervention requests (0xC94E/50/52/54), gear
+   ratio 0xC96E, alive counter 0xE09E, and calls can_diag_220_alive 0a726e */
+
+void can_rx_220_tcm_fast(void)
 
 {
   ushort uVar1;
@@ -10,14 +13,14 @@ void FUN_0a65ec(void)
   ushort uVar5;
   undefined2 uVar6;
   
-  uVar1 = DAT_00fdf4;
+  uVar1 = v_sys_cfg_flags;
   if ((uVar1 & 0x800) == 0) {
     bVar2 = DAT_00c938;
     bVar4 = DAT_00c939;
     uVar1 = (bVar2 & 0x7f) << 8 | (ushort)bVar4;
     DAT_00c94e = uVar1;
     uVar1 = uVar1 * 0x20;
-    uVar6 = FUN_098f22(uVar1 + 0xc000,((bVar2 & 0x7f) >> 3) - (ushort)(uVar1 < 0x4000));
+    uVar6 = lib_s32_to_s16_sat(uVar1 + 0xc000,((bVar2 & 0x7f) >> 3) - (ushort)(uVar1 < 0x4000));
     DAT_00c950 = uVar6;
     uVar3 = DAT_00c938;
     uVar6 = PSW;
@@ -25,8 +28,8 @@ void FUN_0a65ec(void)
     uVar5 = PSW;
     PSW = uVar5 & 0xffbf | ((uVar1 & 8) >> 3 ^ 1) << 6;
     uVar5 = PSW;
-    uVar1 = DAT_00c946;
-    DAT_00c946 = uVar1 & 0xfbff | ((uVar5 & 0x40) >> 6) << 10;
+    uVar1 = v_can_rx_flags_a;
+    v_can_rx_flags_a = uVar1 & 0xfbff | ((uVar5 & 0x40) >> 6) << 10;
     bVar2 = DAT_00c93a;
     bVar4 = DAT_00c93b;
     DAT_00c952 = (bVar2 & 0x7f) << 8 | (ushort)bVar4;
@@ -36,8 +39,8 @@ void FUN_0a65ec(void)
     uVar5 = PSW;
     PSW = uVar5 & 0xffbf | ((uVar1 & 8) >> 3 ^ 1) << 6;
     uVar5 = PSW;
-    uVar1 = DAT_00c946;
-    DAT_00c946 = uVar1 & 0xefff | ((uVar5 & 0x40) >> 6) << 0xc;
+    uVar1 = v_can_rx_flags_a;
+    v_can_rx_flags_a = uVar1 & 0xefff | ((uVar5 & 0x40) >> 6) << 0xc;
     bVar2 = DAT_00c93c;
     bVar4 = DAT_00c93d;
     DAT_00c954 = (bVar2 & 0x7f) << 8 | (ushort)bVar4;
@@ -47,11 +50,11 @@ void FUN_0a65ec(void)
     uVar5 = PSW;
     PSW = uVar5 & 0xffbf | ((uVar1 & 8) >> 3 ^ 1) << 6;
     uVar5 = PSW;
-    uVar1 = DAT_00c946;
-    DAT_00c946 = uVar1 & 0xdfff | ((uVar5 & 0x40) >> 6) << 0xd;
+    uVar1 = v_can_rx_flags_a;
+    v_can_rx_flags_a = uVar1 & 0xdfff | ((uVar5 & 0x40) >> 6) << 0xd;
     bVar2 = DAT_00c93e;
     bVar4 = DAT_00c93f;
-    DAT_00c96e = (bVar2 & 0xf) << 8 | (ushort)bVar4;
+    v_can_tcm_gear_ratio = (bVar2 & 0xf) << 8 | (ushort)bVar4;
   }
   return;
 }

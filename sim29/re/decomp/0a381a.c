@@ -1,6 +1,10 @@
-// FUN_0a381a @ 0a381a  (156 bytes)
+// ccp_boot_init @ 0a381a  (156 bytes)
 
-void FUN_0a381a(void)
+/* Boot init (0dd90c) for CCP 2.1 stack: writes 'C' (0x43) to ext-RAM 0x0B801 (DPP2=0x02) in dev
+   mode (0xFD96.9); if resume 0xE092!=0, reactivates 6 DAQ lists at 0x0BF38, sends CCP Event 0xFE
+   0x20 via task 0x03 (can2_ccp_dto_task) */
+
+void ccp_boot_init(void)
 
 {
   ushort uVar1;
@@ -9,21 +13,21 @@ void FUN_0a381a(void)
   
   uVar3 = DAT_00fd96;
   if ((uVar3 & 0x200) != 0) {
-    DAT_00b801 = 0x43;
+    DAT_0ff800._1_1_ = 0x43;
   }
-  cVar2 = DAT_00e092;
+  cVar2 = v_ccp_resume_flag;
   if (cVar2 != '\0') {
-    DAT_00b804 = 4;
+    DAT_0ff804 = 4;
     uVar3 = 0;
     do {
       uVar1 = uVar3 * 8 + 0xbf38;
-      if (*(char *)(uint3)uVar1 == '\x03') {
-        *(undefined1 *)(uint3)uVar1 = 1;
+      if (*(char *)((uint3)(uVar1 & 0x3fff) + 0xf0000) == '\x03') {
+        *(undefined1 *)((uint3)(uVar1 & 0x3fff) + 0xf0000) = 1;
       }
       uVar3 = uVar3 + 1;
     } while (uVar3 < 6);
     DAT_00e572 = 3;
-    DAT_00e56a = 0xfe;
+    v_ccp_dto_buf = 0xfe;
     DAT_00e56b = 0x20;
     DAT_00e56c = 0;
     DAT_00e571 = 0x55;
@@ -31,12 +35,12 @@ void FUN_0a381a(void)
     DAT_00e56f = 0x55;
     DAT_00e56e = 0x55;
     DAT_00e56d = 0x55;
-    *(undefined1 *)(uint3)(DAT_00f431 - 0xbca) = 3;
+    *(undefined1 *)((uint3)DAT_00f431 + 0xf436) = 3;
     DAT_00f431 = DAT_00f431 + 1 & 0x1f;
-    if (DAT_00f431 == DAT_00f430) {
+    if (DAT_00f431 == v_sched_q1_head) {
       uVar3 = DAT_00fd96;
       DAT_00fd96 = uVar3 | 0x40;
-      DAT_00f430 = DAT_00f430 + 1 & 0x1f;
+      v_sched_q1_head = v_sched_q1_head + 1 & 0x1f;
     }
   }
   uVar3 = DAT_00fd20;

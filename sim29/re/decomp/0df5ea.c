@@ -1,6 +1,8 @@
-// FUN_0df5ea @ 0df5ea  (32 bytes)
+// lib_rt_mul_32x32 @ 0df5ea  (32 bytes)
 
-undefined4 FUN_0df5ea(void)
+/* Tasking C166 runtime 32x32->32-bit multiply: R5:R4 = R5:R4 * R11:R10 */
+
+undefined4 lib_rt_mul_32x32(void)
 
 {
   ushort in_r4;

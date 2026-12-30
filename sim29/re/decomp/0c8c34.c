@@ -1,9 +1,11 @@
-// FUN_0c8c34 @ 0c8c34  (10 bytes)
+// air_thr_rate_reset @ 0c8c34  (10 bytes)
 
-void FUN_0c8c34(void)
+/* Segment start hook (0ddde6): zeroes throttle rate 0xD0CA = 0xD0D2 = 0 */
+
+void air_thr_rate_reset(void)
 
 {
-  DAT_00d0ca = 0;
+  v_air_thr_rate = 0;
   DAT_00d0d2 = 0;
   return;
 }

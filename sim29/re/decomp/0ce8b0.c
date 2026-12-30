@@ -1,22 +1,26 @@
-// FUN_0ce8b0 @ 0ce8b0  (36 bytes)
+// lam_diag_inhibit_b_upd @ 0ce8b0  (36 bytes)
 
-void FUN_0ce8b0(void)
+/* Called by lam_task_1f_ctrl_adapt (0c4a30): updates downstream O2 heater/Ri diag inhibit 0xFD5E.3
+   during 0xFD30.15 */
+
+void lam_diag_inhibit_b_upd(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd30;
+  uVar1 = v_eng_state_flags;
   if ((uVar1 & 0x8000) != 0) {
-    uVar1 = DAT_00fd86;
-    if (((((uVar1 & 8) != 0) || (uVar1 = DAT_00fd50, (uVar1 & 0x100) != 0)) ||
-        (uVar1 = DAT_00fd52, (uVar1 & 0x10) != 0)) ||
-       ((uVar1 = DAT_00fd5a, (uVar1 & 0x100) != 0 || (uVar1 = DAT_00c946, (uVar1 & 0x10) != 0)))) {
-      uVar1 = DAT_00fd5e;
-      DAT_00fd5e = uVar1 | 8;
+    uVar1 = v_sens_pwr_flags;
+    if (((((uVar1 & 8) != 0) || (uVar1 = v_air_maf_fault_flags, (uVar1 & 0x100) != 0)) ||
+        (uVar1 = v_mon_flags_fd52, (uVar1 & 0x10) != 0)) ||
+       ((uVar1 = v_mon_state_flags, (uVar1 & 0x100) != 0 ||
+        (uVar1 = v_can_rx_flags_a, (uVar1 & 0x10) != 0)))) {
+      uVar1 = v_obd_lam_psp_flags;
+      v_obd_lam_psp_flags = uVar1 | 8;
       return;
     }
-    uVar1 = DAT_00fd5e;
-    DAT_00fd5e = uVar1 & 0xfff7;
+    uVar1 = v_obd_lam_psp_flags;
+    v_obd_lam_psp_flags = uVar1 & 0xfff7;
   }
   return;
 }

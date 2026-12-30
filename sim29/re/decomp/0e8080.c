@@ -1,8 +1,10 @@
-// FUN_0e8080 @ 0e8080  (510 bytes)
+// sys_l2_romtest_step @ 0e8080  (510 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Incremental Level-2 ROM test (called from task 0x2E 0d2928 every 4 passes = 40 ms): sums prog
+   regions vs 0x90280 and cal regions vs 0xF3FFC (bypassed if cal 0xF22A0==0xA5); mismatch calls
+   sys_wdm_fault_reset(8); toggles flow bit 0xFDBE.5 */
 
-void FUN_0e8080(void)
+void sys_l2_romtest_step(void)
 
 {
   ushort uVar1;
@@ -17,7 +19,7 @@ void FUN_0e8080(void)
   
   cVar9 = DAT_00e3c1;
   if ((cVar9 != '\0') &&
-     (((cVar9 = DAT_00e7d6, cVar9 != '\b' && (cVar9 != '\n')) ||
+     (((cVar9 = v_wdm_last_fault, cVar9 != '\b' && (cVar9 != '\n')) ||
       (uVar1 = DAT_00fd98, (uVar1 & 0x8000) == 0)))) {
     cVar9 = DAT_00e3c1;
     DAT_00e3c1 = cVar9 + -1;
@@ -25,30 +27,30 @@ void FUN_0e8080(void)
   }
   bVar8 = DAT_00e3c0;
   if (bVar8 < 3) {
-    uVar1 = *(ushort *)(uint3)((ushort)bVar8 * 8 + 0x4294);
+    uVar1 = *(ushort *)((uint3)bVar8 * 8 + 0x90294);
     uVar5 = DAT_00d4c2;
     sVar4 = DAT_00d4c4;
     uVar2 = uVar1 - uVar5;
-    uVar3 = *(short *)(uint3)((ushort)bVar8 * 8 + 0x4296) - sVar4;
+    uVar3 = *(short *)((uint3)bVar8 * 8 + 0x90296) - sVar4;
     uVar1 = (ushort)(uVar1 < uVar5);
     uVar5 = DAT_00d4c6;
     if (uVar3 == uVar1 && (uVar3 != uVar1 || uVar2 <= uVar5)) {
       uVar6 = DAT_00d4c2;
       uVar7 = DAT_00d4c4;
-      FUN_0e827e(uVar6,uVar7,uVar2 >> 1,(short)&DAT_00d4be);
+      sys_word_sum32(uVar6,uVar7,uVar2 >> 1,0xd4be);
       cVar9 = DAT_00e3c0;
       DAT_00e3c0 = cVar9 + '\x01';
       bVar8 = DAT_00e3c0;
       if (bVar8 < 3) {
-        DAT_00d4c2 = *(undefined2 *)(uint3)((short)&DAT_004290 + (ushort)bVar8 * 8);
-        DAT_00d4c4 = *(undefined2 *)(uint3)((short)&DAT_004292 + (ushort)bVar8 * 8);
+        DAT_00d4c2 = *(undefined2 *)((uint3)bVar8 * 8 + 0x90290);
+        DAT_00d4c4 = *(undefined2 *)((uint3)bVar8 * 8 + 0x90292);
       }
     }
     else {
       uVar6 = DAT_00d4c2;
       uVar7 = DAT_00d4c4;
       uVar1 = DAT_00d4c6;
-      FUN_0e827e(uVar6,uVar7,uVar1 >> 1,(short)&DAT_00d4be);
+      sys_word_sum32(uVar6,uVar7,uVar1 >> 1,0xd4be);
       uVar2 = DAT_00d4c6;
       uVar1 = DAT_00d4c2;
       DAT_00d4c2 = uVar1 + (uVar2 & 0xfffe);
@@ -58,30 +60,30 @@ void FUN_0e8080(void)
   }
   bVar8 = DAT_00e3c2;
   if (bVar8 < 2) {
-    uVar1 = *(ushort *)(uint3)((ushort)bVar8 * 8 + 0x42ac);
+    uVar1 = *(ushort *)((uint3)bVar8 * 8 + 0x902ac);
     uVar5 = DAT_00d4d0;
     sVar4 = DAT_00d4d2;
     uVar2 = uVar1 - uVar5;
-    uVar3 = *(short *)(uint3)((ushort)bVar8 * 8 + 0x42ae) - sVar4;
+    uVar3 = *(short *)((uint3)bVar8 * 8 + 0x902ae) - sVar4;
     uVar1 = (ushort)(uVar1 < uVar5);
     uVar5 = DAT_00d4d4;
     if (uVar3 == uVar1 && (uVar3 != uVar1 || uVar2 <= uVar5)) {
       uVar6 = DAT_00d4d0;
       uVar7 = DAT_00d4d2;
-      FUN_0e827e(uVar6,uVar7,uVar2 >> 1,(short)&DAT_00d4cc);
+      sys_word_sum32(uVar6,uVar7,uVar2 >> 1,0xd4cc);
       cVar9 = DAT_00e3c2;
       DAT_00e3c2 = cVar9 + '\x01';
       bVar8 = DAT_00e3c2;
       if (bVar8 < 2) {
-        DAT_00d4d0 = *(undefined2 *)(uint3)((short)&DAT_0042a8 + (ushort)bVar8 * 8);
-        DAT_00d4d2 = *(undefined2 *)(uint3)((short)&DAT_0042aa + (ushort)bVar8 * 8);
+        DAT_00d4d0 = *(undefined2 *)((uint3)bVar8 * 8 + 0x902a8);
+        DAT_00d4d2 = *(undefined2 *)((uint3)bVar8 * 8 + 0x902aa);
       }
     }
     else {
       uVar6 = DAT_00d4d0;
       uVar7 = DAT_00d4d2;
       uVar1 = DAT_00d4d4;
-      FUN_0e827e(uVar6,uVar7,uVar1 >> 1,(short)&DAT_00d4cc);
+      sys_word_sum32(uVar6,uVar7,uVar1 >> 1,0xd4cc);
       uVar2 = DAT_00d4d4;
       uVar1 = DAT_00d4d0;
       DAT_00d4d0 = uVar1 + (uVar2 & 0xfffe);
@@ -91,44 +93,45 @@ void FUN_0e8080(void)
   }
   cVar9 = DAT_00e3c0;
   if ((cVar9 != '\x03') || (cVar9 = DAT_00e3c2, cVar9 != '\x02')) goto LAB_0e825a;
-  uVar6 = DAT_00d4cc;
+  uVar6 = v_l2_cal_sum;
   uVar7 = DAT_00d4ce;
   DAT_00d4c8 = uVar6;
   DAT_00d4ca = uVar7;
-  uVar1 = DAT_00d4be;
+  uVar1 = v_l2_prog_sum;
   sVar4 = DAT_00d4c0;
-  if (sVar4 - _DAT_004282 == (ushort)(uVar1 < _DAT_004280) && uVar1 == _DAT_004280) {
+  if (sVar4 - DAT_090282 == (ushort)(uVar1 < prog_l2_checksum_hdr) && uVar1 == prog_l2_checksum_hdr)
+  {
     uVar1 = DAT_00d4c8;
     sVar4 = DAT_00d4ca;
-    if ((sVar4 - _DAT_003ffe != (ushort)(uVar1 < _DAT_003ffc) || uVar1 != _DAT_003ffc) &&
-       (DAT_0022a0 != -0x5b)) goto LAB_0e8208;
+    if ((sVar4 - DAT_0f3ffe != (ushort)(uVar1 < c_l2_cal_checksum) || uVar1 != c_l2_cal_checksum) &&
+       (c_l2_cal_cks_bypass != -0x5b)) goto LAB_0e8208;
   }
   else {
 LAB_0e8208:
     uVar1 = DAT_00fd98;
     DAT_00fd98 = uVar1 | 0x4000;
-    FUN_0e7796(8);
+    sys_wdm_fault_reset(8);
   }
   uVar1 = DAT_00fd98;
   DAT_00fd98 = uVar1 & 0x7fff;
-  DAT_00d4c2 = _DAT_004290;
-  DAT_00d4c4 = _DAT_004292;
-  DAT_00d4d0 = _DAT_0042a8;
-  DAT_00d4d2 = _DAT_0042aa;
-  DAT_00d4be = _DAT_004284;
-  DAT_00d4c0 = _DAT_004286;
-  DAT_00d4cc = _DAT_00428a;
-  DAT_00d4ce = _DAT_00428c;
+  DAT_00d4c2 = prog_l2_romtest_regions;
+  DAT_00d4c4 = DAT_090292;
+  DAT_00d4d0 = prog_mon_cal_regions;
+  DAT_00d4d2 = DAT_0902aa;
+  v_l2_prog_sum = prog_mon_rom_seed;
+  DAT_00d4c0 = PTR_DAT_090286._0_2_;
+  v_l2_cal_sum = prog_mon_cal_seed;
+  DAT_00d4ce = PTR_DAT_09028c._0_2_;
   DAT_00e3c0 = 0;
   DAT_00e3c2 = 0;
 LAB_0e825a:
   cVar9 = DAT_00e3c8;
   if (cVar9 == '\x03') {
     DAT_00e3c8 = 3;
-    uVar6 = DAT_00fdbe;
-    uVar1 = DAT_00fdbe;
-    uVar2 = DAT_00fdbe;
-    DAT_00fdbe = uVar2 & 0xffdf | ((uVar1 & 0x2000) >> 0xd ^ 1) << 5;
+    uVar6 = v_mon_alive_bits;
+    uVar1 = v_mon_alive_bits;
+    uVar2 = v_mon_alive_bits;
+    v_mon_alive_bits = uVar2 & 0xffdf | ((uVar1 & 0x2000) >> 0xd ^ 1) << 5;
   }
   DAT_00e3c1 = 3;
   return;

@@ -1,24 +1,28 @@
-// FUN_0d37a6 @ 0d37a6  (56 bytes)
+// sens_iat_adc_read @ 0d37a6  (56 bytes)
 
-void FUN_0d37a6(void)
+/* 1 s (slot 5 of 0d394c) & boot (0d3512) IAT NTC linearization: reads mux ADC v_adc_mux -> 0xD284,
+   16-pt u8 map 9389e (0xFDA32: 142.5 to -48 C) -> raw 0xE312 & validated 0xE311 (latched to 0xE313
+   when stopped) */
+
+void sens_iat_adc_read(void)
 
 {
   char cVar1;
   ushort uVar2;
   undefined1 uVar3;
   
-  uVar2 = DAT_00f914;
+  uVar2 = v_adc_mux;
   DAT_00d284 = uVar2 & 0x3ff;
-  uVar3 = FUN_098116(0x789e,uVar2 & 0x3ff);
+  uVar3 = lib_map1d_u8_x16(0x789e,uVar2 & 0x3ff);
   DAT_00e312 = uVar3;
   uVar2 = DAT_00fd78;
-  if (((uVar2 & 2) == 0) && (cVar1 = DAT_00e321, cVar1 == '\0')) {
-    DAT_00e311 = uVar3;
+  if (((uVar2 & 2) == 0) && (cVar1 = v_iat_diag_st, cVar1 == '\0')) {
+    v_iat = uVar3;
   }
-  uVar2 = DAT_00fd30;
+  uVar2 = v_eng_state_flags;
   if ((uVar2 & 0x100) != 0) {
-    uVar3 = DAT_00e311;
-    DAT_00e313 = uVar3;
+    uVar3 = v_iat;
+    v_iat_at_start = uVar3;
   }
   return;
 }

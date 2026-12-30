@@ -1,16 +1,19 @@
-// FUN_0eb36a @ 0eb36a  (32 bytes)
+// crk_trap60_reset @ 0eb36a  (32 bytes)
 
-void FUN_0eb36a(void)
+/* vec 0x60 TRAP 0x60 (bank 0xFB88): resets crank angle state pointers R8 (0x90A14 cam-only /
+   0x90A18 normal) -> R0, R1 */
+
+void crk_trap60_reset(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fda6;
+  uVar1 = v_cam_crk_flags;
   if ((uVar1 & 0x200) != 0) {
-    uVar1 = DAT_00fdd4;
-    DAT_00fdd4 = uVar1 | 0x400;
-    uVar1 = DAT_00fdd4;
-    DAT_00fdd4 = uVar1 | 0x100;
+    uVar1 = v_crk_sync_flags;
+    v_crk_sync_flags = uVar1 | 0x400;
+    uVar1 = v_crk_sync_flags;
+    v_crk_sync_flags = uVar1 | 0x100;
   }
   return;
 }

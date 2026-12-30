@@ -1,35 +1,41 @@
-// FUN_0cef58 @ 0cef58  (158 bytes)
+// lam_o2_down_inhibit_100ms @ 0cef58  (158 bytes)
 
-void FUN_0cef58(void)
+/* Task 0x27 (100 ms): sets/clears downstream O2 response diag inhibit bit 0xCFCE.7 from 30
+   engine/sensor/O2/misfire/injector fault flags */
+
+void lam_o2_down_inhibit_100ms(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd30;
+  uVar1 = v_eng_state_flags;
   if ((((((uVar1 & 0x8000) != 0) && (uVar1 = DAT_00fd78, (uVar1 & 0x800) == 0)) &&
-       (uVar1 = DAT_00fdf4, (uVar1 & 0x2000) == 0)) &&
-      (((uVar1 = DAT_00fd72, (uVar1 & 0x100) == 0 && (uVar1 = DAT_00fd40, (uVar1 & 0x4000) == 0)) &&
-       ((uVar1 = DAT_00fd72, (uVar1 & 0x200) == 0 &&
-        ((uVar1 = DAT_00fd52, (uVar1 & 0x10) == 0 && (uVar1 = DAT_00fd50, (uVar1 & 0x100) == 0))))))
-      )) && (((uVar1 = DAT_00fd2c, (uVar1 & 0x40) == 0 &&
-              (((uVar1 = DAT_00fdf4, (uVar1 & 0x80) == 0 &&
-                (uVar1 = DAT_00fd8c, (uVar1 & 0x10) == 0)) &&
-               (uVar1 = DAT_00fd0e, (uVar1 & 0x8000) == 0)))) &&
-             (((uVar1 = DAT_00fd56, (uVar1 & 8) == 0 && (uVar1 = DAT_00fd56, (uVar1 & 0x20) == 0))
-              && (uVar1 = DAT_00c946, (uVar1 & 0x10) == 0)))))) {
-    uVar1 = DAT_00fd3e;
-    if ((((((uVar1 & 0x100) == 0) && (uVar1 = DAT_00fd3e, (uVar1 & 0x200) == 0)) &&
-         ((uVar1 = DAT_00fd3e, (uVar1 & 0x400) == 0 &&
-          ((((uVar1 = DAT_00fd3e, (uVar1 & 0x800) == 0 && (uVar1 = DAT_00fd5c, (uVar1 & 0x200) == 0)
-             ) && (uVar1 = DAT_00fd88, (uVar1 & 0x100) == 0)) &&
+       (uVar1 = v_sys_cfg_flags, (uVar1 & 0x2000) == 0)) &&
+      (((uVar1 = DAT_00fd72, (uVar1 & 0x100) == 0 && (uVar1 = v_cam_flags_a, (uVar1 & 0x4000) == 0))
+       && ((uVar1 = DAT_00fd72, (uVar1 & 0x200) == 0 &&
+           ((uVar1 = v_mon_flags_fd52, (uVar1 & 0x10) == 0 &&
+            (uVar1 = v_air_maf_fault_flags, (uVar1 & 0x100) == 0)))))))) &&
+     (((uVar1 = v_mon_flags_fd2c, (uVar1 & 0x40) == 0 &&
+       (((uVar1 = v_sys_cfg_flags, (uVar1 & 0x80) == 0 &&
+         (uVar1 = v_vss_tc_flags, (uVar1 & 0x10) == 0)) &&
+        (uVar1 = v_thr_misf_flags, (uVar1 & 0x8000) == 0)))) &&
+      (((uVar1 = v_misf_flags_b, (uVar1 & 8) == 0 && (uVar1 = v_misf_flags_b, (uVar1 & 0x20) == 0))
+       && (uVar1 = v_can_rx_flags_a, (uVar1 & 0x10) == 0)))))) {
+    uVar1 = v_inj_cut_flags;
+    if ((((((uVar1 & 0x100) == 0) && (uVar1 = v_inj_cut_flags, (uVar1 & 0x200) == 0)) &&
+         ((uVar1 = v_inj_cut_flags, (uVar1 & 0x400) == 0 &&
+          ((((uVar1 = v_inj_cut_flags, (uVar1 & 0x800) == 0 &&
+             (uVar1 = v_mon_flags_fd5c, (uVar1 & 0x200) == 0)) &&
+            (uVar1 = v_vid_o2_flags, (uVar1 & 0x100) == 0)) &&
            ((uVar1 = DAT_00fdf8, (uVar1 & 0x40) == 0 && (uVar1 = DAT_00fdf8, (uVar1 & 0x80) == 0))))
-          )))) && ((uVar1 = DAT_00fd5e, (uVar1 & 0x800) == 0 &&
-                   ((uVar1 = DAT_00fd5e, (uVar1 & 0x1000) == 0 &&
-                    (uVar1 = DAT_00fdf6, (uVar1 & 0x400) == 0)))))) &&
+          )))) && ((uVar1 = v_obd_lam_psp_flags, (uVar1 & 0x800) == 0 &&
+                   ((uVar1 = v_obd_lam_psp_flags, (uVar1 & 0x1000) == 0 &&
+                    (uVar1 = v_ign_coil_fault_flags, (uVar1 & 0x400) == 0)))))) &&
        (((uVar1 = DAT_00fdf8, (uVar1 & 8) == 0 &&
-         (((uVar1 = DAT_00fd88, (uVar1 & 0x4000) == 0 && (uVar1 = DAT_00fdf6, (uVar1 & 0x200) == 0))
-          && (uVar1 = DAT_00fd5e, (uVar1 & 0x80) == 0)))) && (uVar1 = DAT_00fdf8, (uVar1 & 4) == 0))
-       )) {
+         (((uVar1 = v_vid_o2_flags, (uVar1 & 0x4000) == 0 &&
+           (uVar1 = v_ign_coil_fault_flags, (uVar1 & 0x200) == 0)) &&
+          (uVar1 = v_obd_lam_psp_flags, (uVar1 & 0x80) == 0)))) &&
+        (uVar1 = DAT_00fdf8, (uVar1 & 4) == 0)))) {
       uVar1 = DAT_00cfce;
       DAT_00cfce = uVar1 & 0xff7f;
       return;

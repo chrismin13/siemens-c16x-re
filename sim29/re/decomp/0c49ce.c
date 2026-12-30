@@ -1,39 +1,43 @@
-// FUN_0c49ce @ 0c49ce  (98 bytes)
+// lam_task_1e_diag_trim @ 0c49ce  (98 bytes)
 
-void FUN_0c49ce(void)
+/* Task 0x1E (10 ms Q1): runs downstream O2 sample (0c64c6) & diag (0c5d5c) at 10 ms, cat O2 purge
+   (0c5590) at 20 ms, post-cat trim (0c4e74) & filters (0c4f3e) at 100 ms, 1 s diag enables (0c751a,
+   0c573c) */
+
+void lam_task_1e_diag_trim(void)
 
 {
   char cVar1;
   
-  cVar1 = DAT_00e244;
+  cVar1 = v_lam_div_100ms;
   if (cVar1 == '\0') {
-    FUN_0c4f3e();
+    lam_stat_filter_100ms();
   }
-  FUN_0c64c6();
-  cVar1 = DAT_00e244;
+  lam_o2_dn_sample_task();
+  cVar1 = v_lam_div_100ms;
   if (cVar1 == '\0') {
-    FUN_0dbecc();
-    FUN_0dbb3e();
+    lam_o2_rear_diag_en();
+    lam_o2_rear_diag();
   }
-  cVar1 = DAT_00e245;
+  cVar1 = v_lam_div_1s;
   if (cVar1 == '\0') {
-    FUN_0c751a();
-    FUN_0ce87c();
-    FUN_0ceff6();
+    lam_o2_dn_diag_en_1s();
+    lam_diag_inhibit_a_upd();
+    lam_o2_up_htr_diag();
   }
-  cVar1 = DAT_00e244;
+  cVar1 = v_lam_div_100ms;
   if (cVar1 == '\0') {
-    FUN_0c4e74();
+    lam_postcat_trim_task();
   }
-  FUN_0c5d5c();
-  cVar1 = DAT_00e245;
+  lam_o2_dn_diag_task();
+  cVar1 = v_lam_div_1s;
   if (cVar1 == '\0') {
-    FUN_0c573c();
+    lam_cat_purge_inhibit_1s();
   }
-  cVar1 = DAT_00e243;
+  cVar1 = v_lam_div_20ms;
   if (cVar1 == '\0') {
-    FUN_0b2602();
-    FUN_0c5590();
+    ign_mon_inhibit_eval();
+    lam_cat_o2_purge_20ms();
   }
   return;
 }

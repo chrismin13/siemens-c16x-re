@@ -1,20 +1,22 @@
-// FUN_0bdcd4 @ 0bdcd4  (74 bytes)
+// obd_m06_rdy_ac @ 0bdcd4  (74 bytes)
 
-undefined2 FUN_0bdcd4(void)
+/* Mode $06 readiness check: tests 0xF68A bit 4 (A/C Refrigerant) [unused] */
+
+undefined2 obd_m06_rdy_ac(void)
 
 {
   ushort uVar1;
   char cVar2;
   undefined2 uVar3;
   
-  cVar2 = FUN_0afa92();
+  cVar2 = obd_readiness_compute();
   if (cVar2 == '\x01') {
     uVar3 = 3;
   }
   else {
-    uVar1 = DAT_00f68a;
+    uVar1 = v_obd_rdy_hi;
     if ((uVar1 & 0x10) == 0x10) {
-      uVar1 = DAT_00f688;
+      uVar1 = v_obd_rdy_lo;
       if ((uVar1 & 0x10) == 0x10) {
         uVar3 = 1;
       }

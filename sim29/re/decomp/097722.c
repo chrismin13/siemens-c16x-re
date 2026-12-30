@@ -1,9 +1,11 @@
-// FUN_097722 @ 097722  (12 bytes)
+// lib_split1d_step_u8 @ 097722  (12 bytes)
 
-undefined1 FUN_097722(short param_1,ushort param_2)
+/* 1D byte data[0xF411] at (R12 off, R13 page), no interpolation */
+
+undefined1 lib_split1d_step_u8(short param_1,ushort param_2)
 
 {
-  return *(undefined1 *)((uint3)(param_1 + (ushort)DAT_00f411) + (uint3)param_2 * 0x4000);
+  return *(undefined1 *)((uint3)(param_1 + (ushort)v_lib_axis_a_idx) + (uint3)param_2 * 0x4000);
 }
 
 

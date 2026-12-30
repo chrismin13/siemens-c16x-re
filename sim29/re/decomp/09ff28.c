@@ -1,6 +1,8 @@
-// FUN_09ff28 @ 09ff28  (4 bytes)
+// obd_inh_main_rly_drv @ 09ff28  (4 bytes)
 
-void FUN_09ff28(void)
+/* Inhibit helper (0a09e2): clears main-relay smart-driver diag inhibit 0xFD20.5 */
+
+void obd_inh_main_rly_drv(void)
 
 {
   ushort uVar1;

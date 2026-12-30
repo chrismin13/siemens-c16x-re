@@ -1,58 +1,62 @@
-// FUN_0d93b4 @ 0d93b4  (222 bytes)
+// tq_actual_model @ 0d93b4  (222 bytes)
 
-void FUN_0d93b4(void)
+/* 10 ms (task 0x14): indicated torque v_tq_act_ind (0xD3BC) = 0xFEB4E(rpm,pred_charge 0xD046);
+   multiplies lambda/vol (0xD01C), cyl-cut (0xD384), ign eff (0xCB0E/10/12) -> 0xD3BE..0xD3D0 (S75
+   0d12a2) */
+
+void tq_actual_model(void)
 
 {
   undefined1 uVar1;
   undefined2 uVar2;
   undefined2 uVar3;
   
-  uVar1 = DAT_00e2c0;
-  FUN_0973ea(0x1249,0x3d,uVar1);
-  uVar3 = DAT_00d046;
-  FUN_097440(0x101e,0x3d,uVar3);
-  uVar2 = FUN_0974f2(0x2b4e,0x3f);
-  DAT_00d3bc = uVar2;
+  uVar1 = v_rpm_u8;
+  lib_axis_set_a_u8(0x1249,0x3d,uVar1);
+  uVar3 = v_air_charge;
+  lib_axis_set_b_u16(0x101e,0x3d,uVar3);
+  uVar2 = lib_split2d_u16(0x2b4e,0x3f);
+  v_tq_act_ind = uVar2;
   uVar3 = DAT_00d01c;
-  uVar2 = FUN_098ba0(uVar2,uVar3);
-  DAT_00d3c2 = uVar2;
-  uVar3 = DAT_00d384;
-  uVar2 = FUN_098ba0(uVar2,uVar3);
-  DAT_00d3c0 = uVar2;
-  uVar3 = DAT_00cb0e;
-  uVar3 = FUN_098ba0(uVar2,uVar3);
-  DAT_00d3be = uVar3;
-  uVar2 = DAT_00d3bc;
-  uVar3 = DAT_00cb0e;
-  uVar2 = FUN_098ba0(uVar2,uVar3);
-  DAT_00d3c6 = uVar2;
+  uVar2 = lib_mul_s16_u16_shr15_sat(uVar2,uVar3);
+  v_tq_act_lam = uVar2;
+  uVar3 = v_tq_cyl_cut_eff;
+  uVar2 = lib_mul_s16_u16_shr15_sat(uVar2,uVar3);
+  v_tq_act_opt_ign = uVar2;
+  uVar3 = v_ign_eff_base;
+  uVar3 = lib_mul_s16_u16_shr15_sat(uVar2,uVar3);
+  v_tq_act_curr = uVar3;
+  uVar2 = v_tq_act_ind;
+  uVar3 = v_ign_eff_base;
+  uVar2 = lib_mul_s16_u16_shr15_sat(uVar2,uVar3);
+  v_tq_act_ign = uVar2;
   uVar3 = DAT_00d01c;
-  uVar3 = FUN_098ba0(uVar2,uVar3);
-  DAT_00d3c4 = uVar3;
-  uVar2 = DAT_00d3c6;
-  uVar3 = DAT_00d384;
-  uVar3 = FUN_098ba0(uVar2,uVar3);
-  DAT_00d3ca = uVar3;
-  uVar2 = DAT_00d3bc;
-  uVar3 = DAT_00d384;
-  uVar3 = FUN_098ba0(uVar2,uVar3);
-  DAT_00d3c8 = uVar3;
-  uVar2 = DAT_00d3c2;
-  uVar3 = DAT_00cb10;
-  uVar3 = FUN_098ba0(uVar2,uVar3);
-  DAT_00d3cc = uVar3;
-  uVar3 = DAT_00cb0e;
+  uVar3 = lib_mul_s16_u16_shr15_sat(uVar2,uVar3);
+  v_tq_act_no_cylcut = uVar3;
+  uVar2 = v_tq_act_ign;
+  uVar3 = v_tq_cyl_cut_eff;
+  uVar3 = lib_mul_s16_u16_shr15_sat(uVar2,uVar3);
+  v_tq_act_ign_cylcut = uVar3;
+  uVar2 = v_tq_act_ind;
+  uVar3 = v_tq_cyl_cut_eff;
+  uVar3 = lib_mul_s16_u16_shr15_sat(uVar2,uVar3);
+  v_tq_act_cylcut = uVar3;
+  uVar2 = v_tq_act_lam;
+  uVar3 = v_ign_eff_retard_lim;
+  uVar3 = lib_mul_s16_u16_shr15_sat(uVar2,uVar3);
+  v_tq_act_min_ign = uVar3;
+  uVar3 = v_ign_eff_base;
   uVar2 = DAT_00d01c;
-  uVar2 = FUN_098c60(uVar3,uVar2);
-  uVar3 = DAT_00d384;
-  uVar3 = FUN_098c60(uVar2,uVar3);
-  DAT_00d3ce = uVar3;
-  uVar3 = DAT_00cb12;
+  uVar2 = lib_mul_u16_shr15_sat(uVar3,uVar2);
+  uVar3 = v_tq_cyl_cut_eff;
+  uVar3 = lib_mul_u16_shr15_sat(uVar2,uVar3);
+  v_tq_eff_comb = uVar3;
+  uVar3 = v_ign_eff_knk_filt;
   uVar2 = DAT_00d01c;
-  uVar2 = FUN_098c60(uVar3,uVar2);
-  uVar3 = DAT_00d384;
-  uVar3 = FUN_098c60(uVar2,uVar3);
-  DAT_00d3d0 = uVar3;
+  uVar2 = lib_mul_u16_shr15_sat(uVar3,uVar2);
+  uVar3 = v_tq_cyl_cut_eff;
+  uVar3 = lib_mul_u16_shr15_sat(uVar2,uVar3);
+  v_tq_eff_air = uVar3;
   return;
 }
 

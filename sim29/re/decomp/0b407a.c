@@ -1,67 +1,68 @@
-// FUN_0b407a @ 0b407a  (142 bytes)
+// ign_coil_dtc_init @ 0b407a  (142 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Cold init (0dd90c): load coil diag thresholds 0xF88E..94 from 0xF1F90/92/1928/192A and sync
+   confirmed coil DTC flags into 0xFDF6.3..8 */
 
-void FUN_0b407a(void)
+void ign_coil_dtc_init(void)
 
 {
   undefined2 uVar1;
   ushort uVar2;
   ushort uVar3;
   
-  DAT_00f88e = _DAT_001f90;
-  DAT_00f890 = _DAT_001f92;
-  DAT_00f892 = _DAT_001928;
-  DAT_00f894 = _DAT_00192a;
+  DAT_00f88e = DAT_0f1f90;
+  DAT_00f890 = DAT_0f1f92;
+  DAT_00f892 = DAT_0f1928;
+  DAT_00f894 = DAT_0f192a;
   uVar1 = PSW;
   uVar2 = PSW;
   uVar3 = PSW;
   PSW = uVar3 & 0xffbf | ((uVar2 & 8) >> 3 ^ 1) << 6;
-  uVar1 = DAT_00fdf6;
+  uVar1 = v_ign_coil_fault_flags;
   uVar3 = PSW;
-  uVar2 = DAT_00fdf6;
-  DAT_00fdf6 = uVar2 & 0xfff7 | ((uVar3 & 0x40) >> 6) << 3;
+  uVar2 = v_ign_coil_fault_flags;
+  v_ign_coil_fault_flags = uVar2 & 0xfff7 | ((uVar3 & 0x40) >> 6) << 3;
   uVar1 = PSW;
   uVar2 = PSW;
   uVar3 = PSW;
   PSW = uVar3 & 0xffbf | ((uVar2 & 8) >> 3 ^ 1) << 6;
-  uVar1 = DAT_00fdf6;
+  uVar1 = v_ign_coil_fault_flags;
   uVar3 = PSW;
-  uVar2 = DAT_00fdf6;
-  DAT_00fdf6 = uVar2 & 0xffef | ((uVar3 & 0x40) >> 6) << 4;
-  uVar2 = DAT_00fdf6;
-  if (((uVar2 & 8) == 0) && (uVar2 = DAT_00fdf6, (uVar2 & 0x10) == 0)) {
-    uVar2 = DAT_00fdf6;
-    DAT_00fdf6 = uVar2 & 0xffdf;
+  uVar2 = v_ign_coil_fault_flags;
+  v_ign_coil_fault_flags = uVar2 & 0xffef | ((uVar3 & 0x40) >> 6) << 4;
+  uVar2 = v_ign_coil_fault_flags;
+  if (((uVar2 & 8) == 0) && (uVar2 = v_ign_coil_fault_flags, (uVar2 & 0x10) == 0)) {
+    uVar2 = v_ign_coil_fault_flags;
+    v_ign_coil_fault_flags = uVar2 & 0xffdf;
   }
   else {
-    uVar2 = DAT_00fdf6;
-    DAT_00fdf6 = uVar2 | 0x20;
+    uVar2 = v_ign_coil_fault_flags;
+    v_ign_coil_fault_flags = uVar2 | 0x20;
   }
   uVar1 = PSW;
   uVar2 = PSW;
   uVar3 = PSW;
   PSW = uVar3 & 0xffbf | ((uVar2 & 8) >> 3 ^ 1) << 6;
-  uVar1 = DAT_00fdf6;
+  uVar1 = v_ign_coil_fault_flags;
   uVar3 = PSW;
-  uVar2 = DAT_00fdf6;
-  DAT_00fdf6 = uVar2 & 0xffbf | uVar3 & 0x40;
+  uVar2 = v_ign_coil_fault_flags;
+  v_ign_coil_fault_flags = uVar2 & 0xffbf | uVar3 & 0x40;
   uVar1 = PSW;
   uVar2 = PSW;
   uVar3 = PSW;
   PSW = uVar3 & 0xffbf | ((uVar2 & 8) >> 3 ^ 1) << 6;
-  uVar1 = DAT_00fdf6;
+  uVar1 = v_ign_coil_fault_flags;
   uVar3 = PSW;
-  uVar2 = DAT_00fdf6;
-  DAT_00fdf6 = uVar2 & 0xff7f | ((uVar3 & 0x40) >> 6) << 7;
-  uVar2 = DAT_00fdf6;
-  if (((uVar2 & 0x40) == 0) && (uVar2 = DAT_00fdf6, (uVar2 & 0x80) == 0)) {
-    uVar2 = DAT_00fdf6;
-    DAT_00fdf6 = uVar2 & 0xfeff;
+  uVar2 = v_ign_coil_fault_flags;
+  v_ign_coil_fault_flags = uVar2 & 0xff7f | ((uVar3 & 0x40) >> 6) << 7;
+  uVar2 = v_ign_coil_fault_flags;
+  if (((uVar2 & 0x40) == 0) && (uVar2 = v_ign_coil_fault_flags, (uVar2 & 0x80) == 0)) {
+    uVar2 = v_ign_coil_fault_flags;
+    v_ign_coil_fault_flags = uVar2 & 0xfeff;
     return;
   }
-  uVar2 = DAT_00fdf6;
-  DAT_00fdf6 = uVar2 | 0x100;
+  uVar2 = v_ign_coil_fault_flags;
+  v_ign_coil_fault_flags = uVar2 | 0x100;
   return;
 }
 

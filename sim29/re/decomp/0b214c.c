@@ -1,6 +1,9 @@
-// FUN_0b214c @ 0b214c  (168 bytes)
+// obd_drive_cycle_end @ 0b214c  (168 bytes)
 
-void FUN_0b214c(void)
+/* End-of-drive-cycle decrement of warmup counters 0xC3E5..0xC3E7 (auto-clearing MIL/distance
+   counters at 0) and clear 0xC81A/0xC81C */
+
+void obd_drive_cycle_end(void)
 
 {
   char cVar1;
@@ -9,34 +12,34 @@ void FUN_0b214c(void)
   undefined2 uVar4;
   undefined4 uVar5;
   
-  uVar3 = DAT_00fd36;
+  uVar3 = v_obd_dc_mil_flags;
   if ((uVar3 & 4) != 0) {
-    uVar4 = DAT_00c2b8;
-    uVar4 = DAT_00c2ba;
-    uVar5 = FUN_0df670();
+    uVar4 = v_odo_total_lo;
+    uVar4 = v_odo_total_hi;
+    uVar5 = lib_rt_div_u32();
     uVar4 = (undefined2)((uint)uVar5 >> 0x10);
     DAT_00c826 = (short)uVar5;
     DAT_00c828 = uVar4;
-    uVar3 = DAT_00fd36;
-    if ((((uVar3 & 0x80) == 0) && (cVar1 = DAT_00c3e5, cVar1 != '\0')) &&
-       (DAT_00c3e5 = cVar1 + -1, (char)(cVar1 + -1) == '\0')) {
+    uVar3 = v_obd_dc_mil_flags;
+    if ((((uVar3 & 0x80) == 0) && (cVar1 = v_obd_mil_warmup_cnt, cVar1 != '\0')) &&
+       (v_obd_mil_warmup_cnt = cVar1 + -1, (char)(cVar1 + -1) == '\0')) {
       uVar2 = DAT_00c826;
       DAT_00c806 = uVar2;
       DAT_00c808 = uVar4;
-      DAT_00c7fe = 0;
-      DAT_00c816 = 0;
+      v_obd_dist_mil = 0;
+      v_obd_time_mil_min = 0;
       DAT_00c3e9 = 0;
     }
-    uVar3 = DAT_00fd36;
+    uVar3 = v_obd_dc_mil_flags;
     if ((((uVar3 & 0x100) == 0) && (cVar1 = DAT_00c3e6, cVar1 != '\0')) &&
        (DAT_00c3e6 = cVar1 + -1, (char)(cVar1 + -1) == '\0')) {
       uVar4 = DAT_00c826;
       uVar2 = DAT_00c828;
       DAT_00c80a = uVar4;
       DAT_00c80c = uVar2;
-      DAT_00c800 = 0;
+      v_obd_dist_since_clr = 0;
     }
-    uVar3 = DAT_00fd36;
+    uVar3 = v_obd_dc_mil_flags;
     if ((((uVar3 & 0x200) == 0) && (cVar1 = DAT_00c3e7, cVar1 != '\0')) &&
        (DAT_00c3e7 = cVar1 + -1, (char)(cVar1 + -1) == '\0')) {
       uVar4 = DAT_00c826;

@@ -1,8 +1,10 @@
-// FUN_09d6a8 @ 09d6a8  (156 bytes)
+// ac_req_and_equip_detect @ 09d6a8  (156 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Called by 09cc72: debounces dual-pressure switch on v_adc_mux[5] (0xF91E vs 700/500 via
+   lib_hyst_u16 0e697e), combines CAN A/C req 0xC946.14 -> v_mon_flags_fd18.5, arms 100 ms timer 4
+   (0xF80E), auto-latches KAM A/C-equipped flag 0xFDF2.0 */
 
-void FUN_09d6a8(void)
+void ac_req_and_equip_detect(void)
 
 {
   ushort uVar1;
@@ -10,22 +12,22 @@ void FUN_09d6a8(void)
   undefined2 uVar3;
   ushort uVar4;
   
-  uVar1 = DAT_00fd18;
-  DAT_00fd18 = uVar1 & 0xfeff;
-  uVar1 = DAT_00fd18;
-  DAT_00fd18 = uVar1 & 0xffbf;
+  uVar1 = v_mon_flags_fd18;
+  v_mon_flags_fd18 = uVar1 & 0xfeff;
+  uVar1 = v_mon_flags_fd18;
+  v_mon_flags_fd18 = uVar1 & 0xffbf;
   uVar1 = DAT_00f91e;
   uVar3 = DAT_00fd9e;
-  FUN_0e697e(uVar1 & 0x3ff,700,500,(byte)uVar3 & 1);
+  lib_hyst_u16(uVar1 & 0x3ff,700,500,(byte)uVar3 & 1);
   uVar2 = PSW;
   uVar1 = DAT_00fd9e;
   DAT_00fd9e = uVar1 & 0xfffe | (uVar2 & 0x40) >> 6;
   uVar2 = DAT_00fd9e;
-  uVar1 = DAT_00fd18;
-  DAT_00fd18 = uVar1 & 0xff7f | (uVar2 & 1) << 7;
-  uVar2 = DAT_00fd18;
-  uVar1 = DAT_00c946;
-  if (((uVar1 & 0x4000) == 0) || (uVar1 = DAT_00fd18, (uVar1 & 0x80) != 0)) {
+  uVar1 = v_mon_flags_fd18;
+  v_mon_flags_fd18 = uVar1 & 0xff7f | (uVar2 & 1) << 7;
+  uVar2 = v_mon_flags_fd18;
+  uVar1 = v_can_rx_flags_a;
+  if (((uVar1 & 0x4000) == 0) || (uVar1 = v_mon_flags_fd18, (uVar1 & 0x80) != 0)) {
     uVar1 = PSW;
     PSW = uVar1 & 0xffbf;
   }
@@ -34,39 +36,40 @@ void FUN_09d6a8(void)
     PSW = uVar1 | 0x40;
   }
   uVar4 = PSW;
-  uVar1 = DAT_00fd18;
-  DAT_00fd18 = uVar1 & 0xffdf | ((uVar4 & 0x40) >> 6) << 5;
-  uVar1 = DAT_00fd18;
+  uVar1 = v_mon_flags_fd18;
+  v_mon_flags_fd18 = uVar1 & 0xffdf | ((uVar4 & 0x40) >> 6) << 5;
+  uVar1 = v_mon_flags_fd18;
   if ((uVar1 & 0x20) == 0) {
     if ((uVar2 & 0x20) != 0) {
-      DAT_00f80e = _DAT_001dec;
+      DAT_00f80e = DAT_0f1dec;
     }
   }
   else {
-    uVar1 = DAT_00fd18;
-    DAT_00fd18 = uVar1 | 0x10;
+    uVar1 = v_mon_flags_fd18;
+    v_mon_flags_fd18 = uVar1 | 0x10;
   }
-  uVar1 = DAT_00fdf2;
+  uVar1 = v_diag_hist_flags;
   if ((uVar1 & 1) == 0) {
-    uVar1 = DAT_00fd18;
+    uVar1 = v_mon_flags_fd18;
     if (((((uVar1 & 0x1000) == 0) && (uVar1 = DAT_00fdaa, (uVar1 & 0x4000) != 0)) &&
-        (uVar1 = DAT_00fd18, (uVar1 & 2) != 0)) && (uVar1 = DAT_00fd22, (uVar1 & 0x20) != 0)) {
-      uVar1 = DAT_00fd18;
-      if (((uVar1 & 4) != 0) && (uVar1 = DAT_00fd22, (uVar1 & 0x10) != 0)) {
-        uVar1 = DAT_00fd18;
-        DAT_00fd18 = uVar1 | 0x800;
+        (uVar1 = v_mon_flags_fd18, (uVar1 & 2) != 0)) &&
+       (uVar1 = v_mon_flags_fd22, (uVar1 & 0x20) != 0)) {
+      uVar1 = v_mon_flags_fd18;
+      if (((uVar1 & 4) != 0) && (uVar1 = v_mon_flags_fd22, (uVar1 & 0x10) != 0)) {
+        uVar1 = v_mon_flags_fd18;
+        v_mon_flags_fd18 = uVar1 | 0x800;
       }
-      uVar1 = DAT_00fd18;
-      DAT_00fd18 = uVar1 | 0x1000;
+      uVar1 = v_mon_flags_fd18;
+      v_mon_flags_fd18 = uVar1 | 0x1000;
     }
-    uVar1 = DAT_00fd30;
-    if (((uVar1 & 0x100) == 0) && (uVar1 = DAT_00c946, (uVar1 & 0x4000) != 0)) {
-      uVar1 = DAT_00fd18;
-      DAT_00fd18 = uVar1 | 0x800;
+    uVar1 = v_eng_state_flags;
+    if (((uVar1 & 0x100) == 0) && (uVar1 = v_can_rx_flags_a, (uVar1 & 0x4000) != 0)) {
+      uVar1 = v_mon_flags_fd18;
+      v_mon_flags_fd18 = uVar1 | 0x800;
     }
-    if ((DAT_002226 != '\0') || (uVar1 = DAT_00fd18, (uVar1 & 0x800) != 0)) {
-      uVar1 = DAT_00fdf2;
-      DAT_00fdf2 = uVar1 | 1;
+    if ((c_ac_force_equip != '\0') || (uVar1 = v_mon_flags_fd18, (uVar1 & 0x800) != 0)) {
+      uVar1 = v_diag_hist_flags;
+      v_diag_hist_flags = uVar1 | 1;
     }
   }
   return;

@@ -1,22 +1,25 @@
-// FUN_0accd6 @ 0accd6  (44 bytes)
+// eng_state_boot_init @ 0accd6  (44 bytes)
 
-void FUN_0accd6(void)
+/* Boot init: initializes engine state SM 0xE118=0 (stopped 0xFD30.8=1), starts 20 ms timer 23
+   (0xF800=2), loads WOT/idle timers 0xE11D/1E */
+
+void eng_state_boot_init(void)
 
 {
   ushort uVar1;
   
-  DAT_00e118 = 0;
-  uVar1 = DAT_00fd30;
-  DAT_00fd30 = uVar1 | 0x100;
-  uVar1 = DAT_00fd32;
-  DAT_00fd32 = uVar1 | 8;
+  v_eng_state = 0;
+  uVar1 = v_eng_state_flags;
+  v_eng_state_flags = uVar1 | 0x100;
+  uVar1 = v_eng_wot_io_flags;
+  v_eng_wot_io_flags = uVar1 | 8;
   DAT_00f800 = 2;
-  DAT_00e11e = DAT_001e48;
-  if (DAT_001e57 == '\0') {
+  DAT_00e11e = DAT_0f1e48;
+  if (DAT_0f1e57 == '\0') {
     DAT_00e11d = 1;
     return;
   }
-  DAT_00e11d = DAT_001e57;
+  DAT_00e11d = DAT_0f1e57;
   return;
 }
 

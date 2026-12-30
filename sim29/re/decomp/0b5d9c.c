@@ -1,44 +1,47 @@
-// FUN_0b5d9c @ 0b5d9c  (156 bytes)
+// imm_auth_pass_unlock @ 0b5d9c  (156 bytes)
 
-void FUN_0b5d9c(void)
+/* Unlock fuel/start (clear 0xFDFE.4, call 0x09A69E), update NVM 0xD7D9/DA, transmit CAN 0x81
+   (0xD7FC=0x7F) */
+
+void imm_auth_pass_unlock(void)
 
 {
   byte bVar1;
   ushort uVar2;
   undefined1 auStack_2 [2];
   
-  FUN_09aad2((short)&DAT_00d7d9,auStack_2,1);
-  FUN_09aad2((short)&DAT_00d7da,auStack_2,1);
-  DAT_00d7fd = DAT_00196a;
-  DAT_00d7f3 = DAT_001954;
+  nvm_eeprom_write_field(0xd7d9,auStack_2,1);
+  nvm_eeprom_write_field(0xd7da,auStack_2,1);
+  DAT_00d7fd = DAT_0f196a;
+  DAT_00d7f3 = DAT_0f1954;
   bVar1 = DAT_00d7f6;
   DAT_00d7f6 = bVar1 | 0x40;
-  uVar2 = DAT_00fdec;
+  uVar2 = v_imm_ctrl_flags;
   if ((uVar2 & 0x2000) != 0) {
-    uVar2 = DAT_00fdec;
-    DAT_00fdec = uVar2 & 0xdfff;
+    uVar2 = v_imm_ctrl_flags;
+    v_imm_ctrl_flags = uVar2 & 0xdfff;
   }
-  uVar2 = DAT_00fdec;
-  DAT_00fdec = uVar2 & 0xfdff;
-  FUN_0b537a();
-  uVar2 = DAT_00fdfe;
+  uVar2 = v_imm_ctrl_flags;
+  v_imm_ctrl_flags = uVar2 & 0xfdff;
+  imm_dtc_report();
+  uVar2 = v_imm_sec_flags;
   if ((uVar2 & 0x20) == 0) {
-    FUN_09aab2((short)&DAT_00e7a9,(short)&UNK_00e7aa,(short)&UNK_00e7ab,0x7f);
+    sys_triple8_write(0xe7a9,0xe7aa,0xe7ab,0x7f);
   }
-  DAT_00d7fc = 0x7f;
-  FUN_0b4c40();
-  FUN_0a4ecc(0x18);
-  uVar2 = DAT_00fdfe;
+  v_imm_status_code = 0x7f;
+  imm_can_tx_build_81();
+  can_tx_send_frame(0x18);
+  uVar2 = v_imm_sec_flags;
   if ((uVar2 & 0x40) == 0) {
-    FUN_09a69e();
-    uVar2 = DAT_00fdfe;
-    DAT_00fdfe = uVar2 & 0xffef;
+    sys_kl15_on_run_flags();
+    uVar2 = v_imm_sec_flags;
+    v_imm_sec_flags = uVar2 & 0xffef;
     DAT_00e7ae = 1;
     DAT_00e7af = 2;
-    uVar2 = DAT_00fdec;
-    DAT_00fdec = uVar2 | 0x10;
-    uVar2 = DAT_00fdfe;
-    DAT_00fdfe = uVar2 | 8;
+    uVar2 = v_imm_ctrl_flags;
+    v_imm_ctrl_flags = uVar2 | 0x10;
+    uVar2 = v_imm_sec_flags;
+    v_imm_sec_flags = uVar2 | 8;
     DAT_00e7ac = 2;
     DAT_00e7ad = 3;
   }

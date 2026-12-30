@@ -1,6 +1,10 @@
-// FUN_0d2458 @ 0d2458  (306 bytes)
+// io_starter_crank_sm @ 0d2458  (306 bytes)
 
-void FUN_0d2458(void)
+/* 10 ms (called by 0d25b8) starter crank-inhibitor state machine (0xE2FF: 0=READY, 1=CRANKING,
+   2=RUNNING, 3=LOCKOUT): cuts starter enable 0xFD70.10 once RPM > 0xD256 for 0xD258 passes or on 30
+   s timeout / Vbat > 0xF215B */
+
+void io_starter_crank_sm(void)
 
 {
   ushort uVar1;
@@ -12,11 +16,11 @@ void FUN_0d2458(void)
   byte bVar7;
   undefined2 uVar8;
   
-  cVar5 = DAT_00e2ff;
+  cVar5 = v_starter_state;
   if (cVar5 == '\0') {
     uVar1 = DAT_00fd70;
     if ((uVar1 & 0x4000) != 0) {
-      DAT_00e2ff = 1;
+      v_starter_state = 1;
       uVar1 = DAT_00fd70;
       DAT_00fd70 = uVar1 & 0xbfff;
       cVar5 = DAT_00e300;
@@ -34,9 +38,9 @@ void FUN_0d2458(void)
   else if (cVar5 == '\x01') {
     uVar1 = DAT_00fd70;
     if (((uVar1 & 0x2000) == 0) || (sVar2 = DAT_00d254, sVar2 != 0)) {
-      bVar7 = DAT_00e382;
-      if ((DAT_00215b < bVar7) || (uVar1 = DAT_00fdaa, (uVar1 & 0x1000) == 0)) {
-        DAT_00e2ff = 2;
+      bVar7 = v_ubatt;
+      if ((DAT_0f215b < bVar7) || (uVar1 = DAT_00fdaa, (uVar1 & 0x1000) == 0)) {
+        v_starter_state = 2;
         uVar1 = DAT_00fd72;
         DAT_00fd72 = uVar1 & 0xfffe;
       }
@@ -44,13 +48,13 @@ void FUN_0d2458(void)
     else {
       uVar1 = DAT_00fd70;
       DAT_00fd70 = uVar1 | 0x800;
-      DAT_00e2ff = 2;
+      v_starter_state = 2;
       uVar1 = DAT_00fd72;
       DAT_00fd72 = uVar1 & 0xfffe;
     }
     uVar1 = DAT_00fd70;
     if (((uVar1 & 0x1000) != 0) || (uVar1 = DAT_00fd70, (uVar1 & 0x8000) != 0)) {
-      DAT_00e2ff = 3;
+      v_starter_state = 3;
       uVar1 = DAT_00fd70;
       DAT_00fd70 = uVar1 & 0x7fff;
       uVar1 = DAT_00fd72;
@@ -58,9 +62,9 @@ void FUN_0d2458(void)
     }
   }
   else if (cVar5 == '\x02') {
-    uVar1 = DAT_00fd30;
+    uVar1 = v_eng_state_flags;
     if ((uVar1 & 0x100) != 0) {
-      DAT_00e2ff = 0;
+      v_starter_state = 0;
       uVar1 = DAT_00fd70;
       DAT_00fd70 = uVar1 & 0xefff;
       uVar1 = DAT_00fd70;
@@ -71,9 +75,9 @@ void FUN_0d2458(void)
   }
   else if (cVar5 == '\x03') {
     uVar1 = DAT_00fdaa;
-    if ((((uVar1 & 0x1000) == 0) || (DAT_002298 != '\0')) &&
-       (uVar1 = DAT_00fd30, (uVar1 & 0x100) != 0)) {
-      DAT_00e2ff = 0;
+    if ((((uVar1 & 0x1000) == 0) || (DAT_0f2298 != '\0')) &&
+       (uVar1 = v_eng_state_flags, (uVar1 & 0x100) != 0)) {
+      v_starter_state = 0;
       uVar1 = DAT_00fd70;
       DAT_00fd70 = uVar1 & 0xefff;
       uVar1 = DAT_00fd70;
@@ -81,15 +85,15 @@ void FUN_0d2458(void)
     }
   }
   else {
-    DAT_00e2ff = 0;
+    v_starter_state = 0;
   }
-  cVar5 = DAT_00e2ff;
+  cVar5 = v_starter_state;
   if (cVar5 == '\0') {
     uVar1 = DAT_00fd70;
     DAT_00fd70 = uVar1 | 0x400;
     uVar1 = DAT_00fdaa;
     if ((uVar1 & 0x2000) != 0) {
-      uVar8 = DAT_00d258;
+      uVar8 = v_starter_hold_cnt;
       DAT_00d254 = uVar8;
       uVar6 = DAT_00e300;
       DAT_00e301 = uVar6;
@@ -110,7 +114,7 @@ void FUN_0d2458(void)
       return;
     }
     if (cVar5 != '\x03') {
-      DAT_00e2ff = 0;
+      v_starter_state = 0;
       return;
     }
     DAT_00d254 = 0;
@@ -119,9 +123,9 @@ void FUN_0d2458(void)
     DAT_00fd70 = uVar1 & 0xfbff;
     return;
   }
-  uVar1 = DAT_00d198;
-  uVar3 = DAT_00d256;
-  uVar4 = DAT_00d256;
+  uVar1 = v_rpm_u16;
+  uVar3 = v_starter_exit_rpm;
+  uVar4 = v_starter_exit_rpm;
   if (uVar1 == uVar4 || uVar1 < uVar3) {
     uVar1 = DAT_00fd70;
     DAT_00fd70 = uVar1 & 0xdfff;
@@ -129,15 +133,15 @@ void FUN_0d2458(void)
   }
   uVar1 = DAT_00fd70;
   if ((uVar1 & 0x2000) == 0) {
-    uVar8 = DAT_00d258;
-    uVar8 = FUN_09909e(uVar8,1);
+    uVar8 = v_starter_hold_cnt;
+    uVar8 = lib_sub_sat_u16(uVar8,1);
     DAT_00d254 = uVar8;
     uVar1 = DAT_00fd70;
     DAT_00fd70 = uVar1 | 0x2000;
     return;
   }
   uVar8 = DAT_00d254;
-  uVar8 = FUN_09909e(uVar8,1);
+  uVar8 = lib_sub_sat_u16(uVar8,1);
   DAT_00d254 = uVar8;
   return;
 }

@@ -1,6 +1,9 @@
-// FUN_0ce642 @ 0ce642  (32 bytes)
+// lam_postcat_diag_boot_init @ 0ce642  (32 bytes)
 
-void FUN_0ce642(void)
+/* Boot init (0dd90c): clears post-cat trim diag state 0xE2D3, 0xD1E6..EC, resets DTC 0x74 via
+   0ae63c, clears 0xFD5C.15 */
+
+void lam_postcat_diag_boot_init(void)
 
 {
   ushort uVar1;
@@ -10,9 +13,9 @@ void FUN_0ce642(void)
   DAT_00d1ea = 0;
   DAT_00d1e8 = 0;
   DAT_00d1e6 = 0;
-  FUN_0ae63c(0x74);
-  uVar1 = DAT_00fd5c;
-  DAT_00fd5c = uVar1 & 0x7fff;
+  obd_fault_status_clr(0x74);
+  uVar1 = v_mon_flags_fd5c;
+  v_mon_flags_fd5c = uVar1 & 0x7fff;
   return;
 }
 

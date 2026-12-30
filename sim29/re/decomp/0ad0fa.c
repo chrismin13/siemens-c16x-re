@@ -1,12 +1,14 @@
-// FUN_0ad0fa @ 0ad0fa  (4 bytes)
+// eng_overrun_dly_cb @ 0ad0fa  (4 bytes)
 
-void FUN_0ad0fa(void)
+/* 10 ms timer 5 callback (0xF7DC): clears overrun fuel-cut entry delay active bit 0xFD32.6 */
+
+void eng_overrun_dly_cb(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd32;
-  DAT_00fd32 = uVar1 & 0xffbf;
+  uVar1 = v_eng_wot_io_flags;
+  v_eng_wot_io_flags = uVar1 & 0xffbf;
   return;
 }
 

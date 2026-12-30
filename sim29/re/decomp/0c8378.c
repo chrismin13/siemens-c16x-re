@@ -1,6 +1,9 @@
-// FUN_0c8378 @ 0c8378  (102 bytes)
+// air_adapt_powerdown_save @ 0c8378  (102 bytes)
 
-void FUN_0c8378(void)
+/* Power-down (0d1460): blends additive (0xC33A), long-term idle (0xC33C), and multiplicative
+   (0xC33E) throttle-area trims with previous key-cycle snapshots 0xD084..0xD088 */
+
+void air_adapt_powerdown_save(void)
 
 {
   short sVar1;
@@ -9,29 +12,29 @@ void FUN_0c8378(void)
   ushort uVar4;
   undefined2 uVar5;
   
-  uVar4 = DAT_00fd4e;
+  uVar4 = v_air_flags;
   if ((uVar4 & 2) != 0) {
-    uVar5 = DAT_00c33a;
+    uVar5 = v_air_area_add_nvm;
     uVar2 = DAT_00d084;
-    uVar5 = FUN_09905a(uVar5,uVar2);
+    uVar5 = lib_absdiff_s16(uVar5,uVar2);
     DAT_00d09c = uVar5;
-    uVar4 = DAT_00fd4e;
+    uVar4 = v_air_flags;
     if ((uVar4 & 0x1000) != 0) {
-      uVar2 = DAT_00c33c;
-      uVar5 = DAT_00c33a;
-      uVar5 = FUN_0985e2(uVar2,uVar5,(ushort)DAT_0018c7 << 8);
-      DAT_00c33c = uVar5;
+      uVar2 = v_air_area_add_lt_nvm;
+      uVar5 = v_air_area_add_nvm;
+      uVar5 = lib_lerp_s16(uVar2,uVar5,(ushort)DAT_0f18c7 << 8);
+      v_air_area_add_lt_nvm = uVar5;
     }
   }
-  sVar1 = DAT_00c33a;
+  sVar1 = v_air_area_add_nvm;
   sVar3 = DAT_00d084;
-  DAT_00c33a = (sVar1 >> 1) + (sVar3 >> 1);
-  sVar1 = DAT_00c33e;
+  v_air_area_add_nvm = (sVar1 >> 1) + (sVar3 >> 1);
+  sVar1 = v_air_area_mult_nvm;
   sVar3 = DAT_00d086;
-  DAT_00c33e = (sVar1 >> 1) + (sVar3 >> 1);
-  sVar1 = DAT_00c33c;
+  v_air_area_mult_nvm = (sVar1 >> 1) + (sVar3 >> 1);
+  sVar1 = v_air_area_add_lt_nvm;
   sVar3 = DAT_00d088;
-  DAT_00c33c = (sVar1 >> 1) + (sVar3 >> 1);
+  v_air_area_add_lt_nvm = (sVar1 >> 1) + (sVar3 >> 1);
   return;
 }
 

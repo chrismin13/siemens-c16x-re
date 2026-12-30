@@ -1,6 +1,9 @@
-// FUN_0c6fe4 @ 0c6fe4  (148 bytes)
+// lam_htr2_task_10ms @ 0c6fe4  (148 bytes)
 
-void FUN_0c6fe4(void)
+/* 10 ms (0d2940): runs 1 s divider (0xE251) for 0c7078 + 0c7110 (heater 2 state machine) and calls
+   0c745a (heater 2 PWM duty) */
+
+void lam_htr2_task_10ms(void)
 
 {
   char cVar1;
@@ -9,16 +12,16 @@ void FUN_0c6fe4(void)
   ushort uVar4;
   short sVar5;
   
-  uVar4 = DAT_00fd36;
-  if (((uVar4 & 1) != 0) && (uVar4 = DAT_00fd4c, (uVar4 & 0x40) == 0)) {
-    uVar4 = DAT_00fd4c;
-    DAT_00fd4c = uVar4 | 0x40;
-    uVar4 = DAT_00fd4c;
-    DAT_00fd4c = uVar4 & 0xffdf;
+  uVar4 = v_obd_dc_mil_flags;
+  if (((uVar4 & 1) != 0) && (uVar4 = v_lam_flags_b, (uVar4 & 0x40) == 0)) {
+    uVar4 = v_lam_flags_b;
+    v_lam_flags_b = uVar4 | 0x40;
+    uVar4 = v_lam_flags_b;
+    v_lam_flags_b = uVar4 & 0xffdf;
     DAT_00cf5c = 0;
-    uVar2 = DAT_00e310;
-    uVar3 = DAT_00e313;
-    sVar5 = FUN_097e3e(0x73de,uVar2,uVar3);
+    uVar2 = v_ect_at_start;
+    uVar3 = v_iat_at_start;
+    sVar5 = lib_map2d_u16_x8y8(0x73de,uVar2,uVar3);
     DAT_00cf5a = sVar5 + -0x8000;
   }
   cVar1 = DAT_00e252;
@@ -27,10 +30,10 @@ void FUN_0c6fe4(void)
     DAT_00e252 = cVar1 + -1;
     cVar1 = DAT_00e251;
     if (cVar1 == '\0') {
-      FUN_0c7078();
+      lam_htr2_enable_check();
       uVar4 = DAT_00fdaa;
-      if (((uVar4 & 0x1000) != 0) || (uVar4 = DAT_00fd30, (uVar4 & 0x8000) != 0)) {
-        FUN_0c7110();
+      if (((uVar4 & 0x1000) != 0) || (uVar4 = v_eng_state_flags, (uVar4 & 0x8000) != 0)) {
+        lam_htr2_ctrl_1s();
       }
       DAT_00e251 = 100;
     }
@@ -39,18 +42,18 @@ void FUN_0c6fe4(void)
       DAT_00e251 = cVar1 + -1;
     }
     uVar4 = DAT_00fdaa;
-    if (((uVar4 & 0x1000) != 0) || (uVar4 = DAT_00fd30, (uVar4 & 0x8000) != 0)) {
-      FUN_0c745a();
+    if (((uVar4 & 0x1000) != 0) || (uVar4 = v_eng_state_flags, (uVar4 & 0x8000) != 0)) {
+      lam_htr2_duty_calc();
     }
     return;
   }
   cVar1 = DAT_00e251;
   if (cVar1 == '\0') {
-    FUN_0c7078();
+    lam_htr2_enable_check();
     uVar4 = DAT_00fdaa;
-    if (((uVar4 & 0x1000) != 0) || (uVar4 = DAT_00fd30, (uVar4 & 0x8000) != 0)) {
-      FUN_0c7110();
-      FUN_0c745a();
+    if (((uVar4 & 0x1000) != 0) || (uVar4 = v_eng_state_flags, (uVar4 & 0x8000) != 0)) {
+      lam_htr2_ctrl_1s();
+      lam_htr2_duty_calc();
     }
     DAT_00e251 = 100;
     return;

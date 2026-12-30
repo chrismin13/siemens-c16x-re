@@ -1,6 +1,10 @@
-// FUN_0d7878 @ 0d7878  (154 bytes)
+// tq_alt_load_calc_10ms @ 0d7878  (154 bytes)
 
-void FUN_0d7878(void)
+/* 10 ms (task 0x30 0d2940) Smart Charge alternator torque load lookup: selects 8x6 u16 RPM x
+   field-duty map 93a3c/93a48/93a54 (0xF632E/8E/EE) by alt type 0xE38C + offset 0xE414 -> 0xD338 &
+   negative drag 0xD336 */
+
+void tq_alt_load_calc_10ms(void)
 
 {
   short sVar1;
@@ -11,48 +15,48 @@ void FUN_0d7878(void)
   ushort uVar6;
   undefined2 unaff_r9;
   
-  uVar6 = DAT_00fd80;
+  uVar6 = v_tq_flags_a;
   if ((uVar6 & 8) != 0) {
     cVar4 = DAT_00e38c;
     if (cVar4 == '\0') {
-      uVar3 = DAT_00e028;
-      uVar2 = DAT_00e027;
-      unaff_r9 = FUN_097e3e(0x7a3c,uVar3,uVar2);
+      uVar3 = v_alt_ref_rpm_u8;
+      uVar2 = v_alt_mon_duty_filt;
+      unaff_r9 = lib_map2d_u16_x8y8(0x7a3c,uVar3,uVar2);
     }
     else {
       cVar4 = DAT_00e38c;
       if (cVar4 == '\x01') {
-        uVar3 = DAT_00e028;
-        uVar2 = DAT_00e027;
-        unaff_r9 = FUN_097e3e(0x7a48,uVar3,uVar2);
+        uVar3 = v_alt_ref_rpm_u8;
+        uVar2 = v_alt_mon_duty_filt;
+        unaff_r9 = lib_map2d_u16_x8y8(0x7a48,uVar3,uVar2);
       }
       else {
         cVar4 = DAT_00e38c;
         if (cVar4 == '\x02') {
-          uVar3 = DAT_00e028;
-          uVar2 = DAT_00e027;
-          unaff_r9 = FUN_097e3e(0x7a54,uVar3,uVar2);
+          uVar3 = v_alt_ref_rpm_u8;
+          uVar2 = v_alt_mon_duty_filt;
+          unaff_r9 = lib_map2d_u16_x8y8(0x7a54,uVar3,uVar2);
         }
       }
     }
-    uVar5 = DAT_00e414;
-    uVar6 = FUN_0984de(unaff_r9,uVar5);
+    uVar5 = v_alt_tq_duty_ofs;
+    uVar6 = lib_add_u16_s16_sat_u16(unaff_r9,uVar5);
     if (uVar6 < 0x7fff) {
-      DAT_00d338 = uVar6;
+      v_tq_alt_load_pos = uVar6;
     }
     else {
-      DAT_00d338 = 0x7fff;
+      v_tq_alt_load_pos = 0x7fff;
     }
   }
-  uVar6 = DAT_00fd80;
+  uVar6 = v_tq_flags_a;
   if ((uVar6 & 0x10) != 0) {
     cVar4 = DAT_00e340;
     if (cVar4 == '\0') {
-      sVar1 = DAT_00d338;
-      DAT_00d336 = -sVar1;
+      sVar1 = v_tq_alt_load_pos;
+      v_tq_alt_load_neg = -sVar1;
     }
     else {
-      DAT_00d336 = 0;
+      v_tq_alt_load_neg = 0;
     }
   }
   return;

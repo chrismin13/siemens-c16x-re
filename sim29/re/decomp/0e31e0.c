@@ -1,6 +1,9 @@
-// FUN_0e31e0 @ 0e31e0  (26 bytes)
+// io_cc14_capture_init @ 0e31e0  (26 bytes)
 
-void FUN_0e31e0(void)
+/* Init CC14 (P2.14) falling-edge capture on T1 (CCM3[11:8]=0xA, CC14IC=0x10); enables CC14IC.IE if
+   P7.7 high */
+
+void io_cc14_capture_init(void)
 
 {
   ushort uVar1;

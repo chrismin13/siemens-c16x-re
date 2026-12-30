@@ -1,6 +1,9 @@
-// FUN_0debb4 @ 0debb4  (716 bytes)
+// nvm_flash_blk_restore @ 0debb4  (716 bytes)
 
-void FUN_0debb4(ushort param_1,ushort param_2,ushort param_3)
+/* boot restore (via 0cd912): scans both 4-slot flash banks via 0df2ba and copies newest valid 2 KB
+   learned-values record into RAM */
+
+void nvm_flash_blk_restore(ushort param_1,ushort param_2,ushort param_3)
 
 {
   short sVar1;
@@ -31,17 +34,17 @@ void FUN_0debb4(ushort param_1,ushort param_2,ushort param_3)
   DAT_00fd90 = uVar4 & 0xfeff;
   uVar4 = DAT_00fd90;
   DAT_00fd90 = uVar4 & 0xf7ff;
-  DAT_00f720 = 0;
+  v_nvm_latest_ptr = 0;
   DAT_00f722 = 0;
-  DAT_00f728 = 0;
+  v_nvm_latest_seq = 0;
   DAT_00f72a = 0;
   DAT_00f72c = 0;
   DAT_00f72e = 0;
   DAT_00f724 = 0;
   DAT_00f726 = 0;
-  FUN_0df2ba();
-  sVar2 = FUN_0deed6(0xf419,4);
-  if ((sVar2 == 4) && (sVar2 = FUN_0deed6(0xf415,4), sVar2 == 4)) {
+  nvm_flash_find_latest();
+  sVar2 = nvm_slot_find_blank(0xf419,4);
+  if ((sVar2 == 4) && (sVar2 = nvm_slot_find_blank(0xf415,4), sVar2 == 4)) {
     uVar4 = DAT_00fd90;
     DAT_00fd90 = uVar4 | 0x10;
   }
@@ -50,42 +53,43 @@ void FUN_0debb4(ushort param_1,ushort param_2,ushort param_3)
   DAT_00fd90 = uVar5 & 0xffdf | ((uVar4 & 0x800) >> 0xb) << 5;
   uVar4 = DAT_00fd90;
   if ((uVar4 & 0x800) != 0) {
-    local_1a = DAT_00f720;
+    local_1a = v_nvm_latest_ptr;
     local_18 = DAT_00f722;
     DAT_00f724 = local_1a + 0x7fcU | local_18 << 0xe;
     DAT_00f726 = local_18 >> 2;
     uVar5 = DAT_00f72c;
     sVar1 = DAT_00f72e;
-    uVar4 = DAT_00f728;
+    uVar4 = v_nvm_latest_seq;
     sVar2 = DAT_00f72a;
     if (sVar1 - sVar2 != (ushort)(uVar5 < uVar4) || uVar5 != uVar4) {
       uVar4 = DAT_00fd90;
       DAT_00fd90 = uVar4 | 0x40;
     }
     local_14 = local_1a + 0xc;
-    uVar4 = *(ushort *)(uint3)param_3;
-    uVar5 = *(ushort *)(uint3)(param_3 + 4);
+    uVar4 = *(ushort *)((uint3)(param_3 & 0x3fff) + 0xf0000);
+    uVar5 = *(ushort *)((uint3)(param_3 + 4 & 0x3fff) + 0xf0000);
     local_1c = param_3;
     for (uVar3 = uVar5; ((uVar4 != 0 || (uVar5 != 0)) && (uVar3 < 0x801)); uVar3 = uVar3 + uVar5) {
       if ((uVar4 == 0) || (uVar5 == 0)) {
-        local_14 = local_14 + *(short *)(uint3)(local_1c + 4);
+        local_14 = local_14 + *(short *)((uint3)(local_1c + 4 & 0x3fff) + 0xf0000);
       }
       else {
         for (local_16 = 0; local_16 < uVar5; local_16 = local_16 + 1) {
-          *(undefined1 *)(uint3)uVar4 = *(undefined1 *)((uint3)local_14 + (uint3)local_18 * 0x4000);
+          *(undefined1 *)((uint3)(uVar4 & 0x3fff) + 0xf0000) =
+               *(undefined1 *)((uint3)local_14 + (uint3)local_18 * 0x4000);
           uVar4 = uVar4 + 1;
           local_14 = local_14 + 1;
         }
       }
-      uVar4 = *(ushort *)(uint3)(local_1c + 6);
-      uVar5 = *(ushort *)(uint3)(local_1c + 10);
+      uVar4 = *(ushort *)((uint3)(local_1c + 6 & 0x3fff) + 0xf0000);
+      uVar5 = *(ushort *)((uint3)(local_1c + 10 & 0x3fff) + 0xf0000);
       local_1c = local_1c + 6;
     }
     if (((uVar4 == 0) && (uVar5 == 0)) && (uVar3 < 0x801)) {
       uVar4 = DAT_00fd90;
       DAT_00fd90 = uVar4 | 8;
     }
-    DAT_00f720 = local_1a + 0x7f4;
+    v_nvm_latest_ptr = local_1a + 0x7f4;
     DAT_00f722 = local_18;
     uVar4 = 0;
     local_6 = param_1;
@@ -138,7 +142,7 @@ void FUN_0debb4(ushort param_1,ushort param_2,ushort param_3)
       } while ((ushort)(sVar1 - sVar2) < 0x178);
       uVar4 = PSW;
       PSW = uVar4 & 0xf7ff;
-      FUN_0de4ee(local_1a + 0x7f4U | local_18 << 0xe,local_18 >> 2,local_1e,2);
+      nvm_flash_prog_call(local_1a + 0x7f4U | local_18 << 0xe,local_18 >> 2,local_1e,2);
       uVar4 = SSCRIC;
       SSCRIC = uVar4 & 0xff7f;
       sVar2 = T1;

@@ -1,24 +1,27 @@
-// FUN_0afeb2 @ 0afeb2  (94 bytes)
+// obd_slot_archive_hist @ 0afeb2  (94 bytes)
 
-void FUN_0afeb2(byte param_1)
+/* Archives deleted slot's DTC code (+0) into history word 0xC7B6 & snapshot via 0b11d8 before slot
+   removal (called by 0b03dc/0b05a4) */
+
+void obd_slot_archive_hist(byte param_1)
 
 {
   char cVar1;
   byte bVar2;
   
-  cVar1 = DAT_00c3d2;
+  cVar1 = v_obd_hist_idx;
   if (cVar1 == '\0') {
-    DAT_00c3d2 = 1;
+    v_obd_hist_idx = 1;
   }
   else {
-    DAT_00c3d2 = 1;
+    v_obd_hist_idx = 1;
   }
-  bVar2 = DAT_00c3d2;
-  *(undefined2 *)(uint3)((short)&UNK_00c7b4 + (ushort)bVar2 * 2) =
-       *(undefined2 *)(uint3)((short)&DAT_00c3ea + (ushort)param_1 * 10);
-  bVar2 = DAT_00c3d2;
-  FUN_0b11d8(param_1);
-  *(undefined1 *)(uint3)((short)&DAT_00c3d0 + (ushort)bVar2) = 0;
+  bVar2 = v_obd_hist_idx;
+  *(undefined2 *)(&UNK_00c7b4 + (uint3)bVar2 * 2) =
+       *(undefined2 *)((uint3)((ushort)param_1 * 10 + 0xc3ea & 0x3fff) + 0xf0000);
+  bVar2 = v_obd_hist_idx;
+  obd_slot_snapshot_del(param_1);
+  *(undefined1 *)((uint3)(bVar2 + 0xc3d0 & 0x3fff) + 0xf0000) = 0;
   return;
 }
 

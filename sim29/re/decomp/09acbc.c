@@ -1,12 +1,17 @@
-// FUN_09acbc @ 09acbc  (28 bytes)
+// sys_triple8_check @ 09acbc  (28 bytes)
 
-void FUN_09acbc(ushort param_1,ushort param_2,ushort param_3)
+/* Validates triplicated 8-bit warm-RAM value [R13]==[R12]+1 && [R14]==[R12]+2; sets PSW.C=1 on
+   mismatch */
+
+void sys_triple8_check(ushort param_1,ushort param_2,ushort param_3)
 
 {
   ushort uVar1;
   
-  if ((*(char *)(uint3)param_2 == (char)(*(char *)(uint3)param_1 + '\x01')) &&
-     (*(char *)(uint3)param_3 == (char)(*(char *)(uint3)param_1 + '\x02'))) {
+  if ((*(char *)((uint3)(param_2 & 0x3fff) + 0xf0000) ==
+       (char)(*(char *)((uint3)(param_1 & 0x3fff) + 0xf0000) + '\x01')) &&
+     (*(char *)((uint3)(param_3 & 0x3fff) + 0xf0000) ==
+      (char)(*(char *)((uint3)(param_1 & 0x3fff) + 0xf0000) + '\x02'))) {
     uVar1 = PSW;
     PSW = uVar1 & 0xffbf;
     return;

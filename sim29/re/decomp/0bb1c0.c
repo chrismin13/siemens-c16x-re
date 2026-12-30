@@ -1,22 +1,25 @@
-// FUN_0bb1c0 @ 0bb1c0  (66 bytes)
+// cam_park_target @ 0bb1c0  (66 bytes)
 
-void FUN_0bb1c0(void)
+/* 1s lookup of park-position offset vs oil temp (0xFCCDE in -> 0xCC7C, 0xFCCD6 ex -> 0xCD92; S75
+   twin 0be5d2) */
+
+void cam_park_target(void)
 
 {
   char cVar1;
   undefined1 uVar2;
   
   uVar2 = DAT_00e2d4;
-  FUN_0973ea(0x1697,0x3d,uVar2);
-  cVar1 = DAT_00cb7e;
+  lib_axis_set_a_u8(0x1697,0x3d,uVar2);
+  cVar1 = v_cam_in_struct;
   if (cVar1 == '\0') {
-    uVar2 = FUN_0975ec(0xcde,0x3f);
-    DAT_00cc7c = uVar2;
+    uVar2 = lib_split1d_u8(0xcde,0x3f);
+    v_cam_in_park_ofs = uVar2;
   }
-  cVar1 = DAT_00cc94;
+  cVar1 = v_cam_ex_struct;
   if (cVar1 == '\0') {
-    uVar2 = FUN_0975ec(0xcd6,0x3f);
-    DAT_00cd92 = uVar2;
+    uVar2 = lib_split1d_u8(0xcd6,0x3f);
+    v_cam_ex_park_ofs = uVar2;
   }
   return;
 }

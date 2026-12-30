@@ -1,6 +1,8 @@
-// FUN_09852c @ 09852c  (18 bytes)
+// lib_add3_sat_u16 @ 09852c  (18 bytes)
 
-short FUN_09852c(ushort param_1,ushort param_2,ushort param_3)
+/* u16 a + b + c, clamp 0xFFFF */
+
+short lib_add3_sat_u16(ushort param_1,ushort param_2,ushort param_3)
 
 {
   if ((!CARRY2(param_1,param_2)) && (!CARRY2(param_1 + param_2,param_3))) {

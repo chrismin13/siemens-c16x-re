@@ -1,28 +1,31 @@
-// FUN_0b8d96 @ 0b8d96  (130 bytes)
+// cam_cold_warm_blend @ 0b8d96  (130 bytes)
 
-void FUN_0b8d96(void)
+/* 1 s / init (0b85e4/0bd132): 4x 8x8 ECT x oil/start-ECT cold/warm blend maps (0xF7CB6/D36 ->
+   intake 0xCC75/76, 0xF7C76/CF6 -> exhaust 0xCD8B/8C) (homolog S75 0c1cdc) */
+
+void cam_cold_warm_blend(void)
 
 {
   undefined1 uVar1;
   char cVar2;
   
-  uVar1 = DAT_00e30e;
-  FUN_0973ea(0x1576,0x3d,uVar1);
-  uVar1 = DAT_00e310;
-  FUN_09738c(0x15e5,0x3d,uVar1);
-  cVar2 = DAT_00cb7e;
+  uVar1 = v_ect;
+  lib_axis_set_a_u8(0x1576,0x3d,uVar1);
+  uVar1 = v_ect_at_start;
+  lib_axis_set_b_u8(0x15e5,0x3d,uVar1);
+  cVar2 = v_cam_in_struct;
   if (cVar2 == '\0') {
-    cVar2 = FUN_097624(0x3cb6,0x3d);
-    DAT_00cc75 = cVar2 + -0x80;
-    cVar2 = FUN_097624(0x3d36,0x3d);
-    DAT_00cc76 = cVar2 + -0x80;
+    cVar2 = lib_split2d_u8(0x3cb6,0x3d);
+    v_cam_in_blend_idle = cVar2 + -0x80;
+    cVar2 = lib_split2d_u8(0x3d36,0x3d);
+    v_cam_in_blend_pl = cVar2 + -0x80;
   }
-  cVar2 = DAT_00cc94;
+  cVar2 = v_cam_ex_struct;
   if (cVar2 == '\0') {
-    cVar2 = FUN_097624(0x3c76,0x3d);
-    DAT_00cd8b = cVar2 + -0x80;
-    cVar2 = FUN_097624(0x3cf6,0x3d);
-    DAT_00cd8c = cVar2 + -0x80;
+    cVar2 = lib_split2d_u8(0x3c76,0x3d);
+    v_cam_ex_blend_idle = cVar2 + -0x80;
+    cVar2 = lib_split2d_u8(0x3cf6,0x3d);
+    v_cam_ex_blend_pl = cVar2 + -0x80;
   }
   return;
 }

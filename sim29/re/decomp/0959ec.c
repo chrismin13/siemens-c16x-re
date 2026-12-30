@@ -1,39 +1,42 @@
-// FUN_0959ec @ 0959ec  (54 bytes)
+// mon_rpm_init @ 0959ec  (54 bytes)
 
-void FUN_0959ec(void)
+/* clears RPM fault 0xFD5C.4 (~0xFDF0.0), mon rpm 0xE2CE (~0xE2D1), counter 0xE2CF (~0xE2D2) (S75
+   0a54d0) */
+
+void mon_rpm_init(void)
 
 {
   char cVar1;
   ushort uVar2;
   
-  uVar2 = DAT_00fd5c;
-  DAT_00fd5c = uVar2 & 0xffef;
-  uVar2 = DAT_00fdf0;
-  DAT_00fdf0 = uVar2 | 1;
-  uVar2 = DAT_00fd5c;
+  uVar2 = v_mon_flags_fd5c;
+  v_mon_flags_fd5c = uVar2 & 0xffef;
+  uVar2 = v_mon_cpl_bits_b;
+  v_mon_cpl_bits_b = uVar2 | 1;
+  uVar2 = v_mon_flags_fd5c;
   if ((uVar2 & 0x10) != 0) {
-    uVar2 = DAT_00fd9a;
-    DAT_00fd9a = uVar2 | 0x80;
-    uVar2 = DAT_00fdf0;
-    DAT_00fdf0 = uVar2 & 0xbfff;
+    uVar2 = v_mon_wdm_flags;
+    v_mon_wdm_flags = uVar2 | 0x80;
+    uVar2 = v_mon_cpl_bits_b;
+    v_mon_cpl_bits_b = uVar2 & 0xbfff;
   }
-  DAT_00e2ce = 0;
-  DAT_00e2d1 = 0xff;
-  cVar1 = DAT_00e2ce;
+  v_mon_rpm = 0;
+  v_mon_rpm_cpl = 0xff;
+  cVar1 = v_mon_rpm;
   if (cVar1 != '\0') {
-    uVar2 = DAT_00fd9a;
-    DAT_00fd9a = uVar2 | 0x80;
-    uVar2 = DAT_00fdf0;
-    DAT_00fdf0 = uVar2 & 0xbfff;
+    uVar2 = v_mon_wdm_flags;
+    v_mon_wdm_flags = uVar2 | 0x80;
+    uVar2 = v_mon_cpl_bits_b;
+    v_mon_cpl_bits_b = uVar2 & 0xbfff;
   }
-  DAT_00e2cf = 0;
-  DAT_00e2d2 = 0xff;
-  cVar1 = DAT_00e2cf;
+  v_mon_rpm_cnt = 0;
+  v_mon_rpm_cnt_cpl = 0xff;
+  cVar1 = v_mon_rpm_cnt;
   if (cVar1 != '\0') {
-    uVar2 = DAT_00fd9a;
-    DAT_00fd9a = uVar2 | 0x80;
-    uVar2 = DAT_00fdf0;
-    DAT_00fdf0 = uVar2 & 0xbfff;
+    uVar2 = v_mon_wdm_flags;
+    v_mon_wdm_flags = uVar2 | 0x80;
+    uVar2 = v_mon_cpl_bits_b;
+    v_mon_cpl_bits_b = uVar2 & 0xbfff;
   }
   return;
 }

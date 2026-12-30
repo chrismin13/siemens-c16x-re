@@ -1,19 +1,22 @@
-// FUN_0ddee4 @ 0ddee4  (46 bytes)
+// sys_nvm_freeze_clear_hook @ 0ddee4  (46 bytes)
 
-void FUN_0ddee4(void)
+/* NVM/clear hook (via 0cd912): calls 11 NVRAM/freeze clear routines (incl. sens_vref_nvram_clear
+   0dadaa, mon_freeze_nvram_clear 094af0) */
+
+void sys_nvm_freeze_clear_hook(void)
 
 {
-  FUN_0b523e();
-  FUN_0cd7d4();
-  FUN_0d0478();
-  FUN_0dadaa();
-  FUN_0d63ae();
-  FUN_09cbbc();
-  FUN_0d350e();
-  FUN_0ab57c();
-  FUN_09e218();
-  FUN_094af0();
-  FUN_09aff4();
+  imm_sec_flags_init();
+  mon_limp_rpm_cap_init();
+  sens_pedal_latch_nvm_clear();
+  sens_vref_nvram_clear();
+  thr_tps_nvm_cold_reset();
+  ac_pulse_flag_clear();
+  sens_ect_cold_reset_flag();
+  odo_freeze_clear();
+  alt_lamp_freeze_clr();
+  mon_freeze_nvram_clear();
+  sys_adapt_reset_flag_clear();
   return;
 }
 

@@ -1,11 +1,13 @@
-// FUN_0cdb80 @ 0cdb80  (16 bytes)
+// nvm_diag_check_wrap @ 0cdb80  (16 bytes)
 
-void FUN_0cdb80(void)
+/* Called by 0cd912/0cdac4: calls diag_runtime_check_wrap (09f35e) and returns status in PSW.USR0 */
+
+void nvm_diag_check_wrap(void)
 
 {
   ushort uVar1;
   
-  FUN_09f35e();
+  diag_runtime_check_wrap();
   uVar1 = PSW;
   if ((uVar1 & 0x40) == 0) {
     uVar1 = PSW;

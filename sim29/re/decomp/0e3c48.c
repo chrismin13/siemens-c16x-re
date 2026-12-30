@@ -1,6 +1,9 @@
-// FUN_0e3c48 @ 0e3c48  (108 bytes)
+// can2_mode_sm_a @ 0e3c48  (108 bytes)
 
-void FUN_0e3c48(ushort param_1)
+/* CAN2 upper layer A state machine (state 0xE6D0: 0 off, 0x20 on): code 0x22 mode 'o' on / 'n' off
+   / 'p' passive; bad code counts 0xE402 (S75 09c06a) */
+
+void can2_mode_sm_a(ushort param_1)
 
 {
   char cVar1;
@@ -8,7 +11,8 @@ void FUN_0e3c48(ushort param_1)
   
   sVar2 = DAT_00e6d0;
   if (sVar2 == 0) {
-    if ((*(char *)(uint3)param_1 == '\"') && (*(char *)(uint3)(param_1 + 2) == 'o')) {
+    if ((*(char *)((uint3)(param_1 & 0x3fff) + 0xf0000) == '\"') &&
+       (*(char *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000) == 'o')) {
       DAT_00e6d0 = 0x20;
       return;
     }
@@ -17,12 +21,12 @@ void FUN_0e3c48(ushort param_1)
     return;
   }
   if (sVar2 == 0x20) {
-    if (*(char *)(uint3)param_1 != '\"') {
+    if (*(char *)((uint3)(param_1 & 0x3fff) + 0xf0000) != '\"') {
       cVar1 = DAT_00e402;
       DAT_00e402 = cVar1 + '\x01';
       return;
     }
-    cVar1 = *(char *)(uint3)(param_1 + 2);
+    cVar1 = *(char *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000);
     if (cVar1 == 'n') {
       DAT_00e6d0 = 0;
       return;

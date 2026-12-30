@@ -1,6 +1,9 @@
-// FUN_0d8f0c @ 0d8f0c  (60 bytes)
+// tq_cyl_cut_eff @ 0d8f0c  (60 bytes)
 
-void FUN_0d8f0c(void)
+/* segment (task 0x0A): counts active injector bits in 0xF54A&0xF, <<13 -> v_tq_cyl_cut_act_eff
+   (0xD386; 4 cyl=0x8000) (S75 0d3c70) */
+
+void tq_cyl_cut_eff(void)
 
 {
   byte bVar1;
@@ -14,7 +17,7 @@ void FUN_0d8f0c(void)
     }
     uVar2 = uVar2 * 2;
   } while (uVar2 < 9);
-  DAT_00d386 = (ushort)bVar1 << 0xd;
+  v_tq_cyl_cut_act_eff = (ushort)bVar1 << 0xd;
   return;
 }
 

@@ -1,6 +1,9 @@
-// FUN_0b087c @ 0b087c  (86 bytes)
+// obd_ff_buf_clear @ 0b087c  (86 bytes)
 
-void FUN_0b087c(byte param_1)
+/* Clears all 10 x 32 B freeze-frame buffers (0xC656..C795) if arg==0xFF, else clears the 32 B
+   buffer assigned to slot +9 (0xC3F3) */
+
+void obd_ff_buf_clear(byte param_1)
 
 {
   byte bVar1;
@@ -12,17 +15,17 @@ void FUN_0b087c(byte param_1)
     do {
       uVar2 = 0;
       do {
-        *(undefined1 *)(uint3)((short)&DAT_00c656 + uVar3 * 0x20 + uVar2) = 0;
+        (&v_obd_ff_bufs)[uVar3 * 0x20 + uVar2] = 0;
         uVar2 = uVar2 + 1;
       } while (uVar2 < 0x20);
       uVar3 = uVar3 + 1;
     } while (uVar3 < 10);
   }
   else {
-    bVar1 = *(byte *)(uint3)((short)&DAT_00c3f3 + (ushort)param_1 * 10);
+    bVar1 = (&UNK_00c3f3)[(ushort)param_1 * 10];
     uVar3 = 0;
     do {
-      *(undefined1 *)(uint3)((short)&DAT_00c656 + (ushort)bVar1 * 0x20 + uVar3) = 0;
+      (&v_obd_ff_bufs)[(ushort)bVar1 * 0x20 + uVar3] = 0;
       uVar3 = uVar3 + 1;
     } while (uVar3 < 0x20);
   }

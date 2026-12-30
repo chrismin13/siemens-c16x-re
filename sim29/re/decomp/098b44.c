@@ -1,6 +1,8 @@
-// FUN_098b44 @ 098b44  (34 bytes)
+// lib_mul_q14_sat @ 098b44  (34 bytes)
 
-short FUN_098b44(short param_1,short param_2)
+/* s16 a * s16 b / 16384 toward zero (Q14), saturated */
+
+short lib_mul_q14_sat(short param_1,short param_2)
 
 {
   short sVar1;

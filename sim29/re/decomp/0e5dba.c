@@ -1,10 +1,12 @@
-// FUN_0e5dba @ 0e5dba  (18 bytes)
+// can_busoff_recover_task @ 0e5dba  (18 bytes)
 
-void FUN_0e5dba(void)
+/* Task 0x22: sends code 0x28 (start/reinit) to can_drv_process 0e4e46 for CAN1 bus-off recovery */
+
+void can_busoff_recover_task(void)
 
 {
   DAT_00f9d0 = 0x28;
-  FUN_0e4e46((short)&DAT_00f9d0);
+  can_drv_process(0xf9d0);
   return;
 }
 

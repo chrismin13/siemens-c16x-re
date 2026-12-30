@@ -1,28 +1,31 @@
-// FUN_0b85e4 @ 0b85e4  (78 bytes)
+// cam_tgt_init @ 0b85e4  (78 bytes)
 
-void FUN_0b85e4(void)
+/* Cold init (0bcfd2): call cam_cold_warm_blend (0b8d96) and seed intake targets 0xCC70..78 =
+   0xF1864 (213) and exhaust targets 0xCD86..8E = 0xF1863 (216) */
+
+void cam_tgt_init(void)
 
 {
   char cVar1;
   
-  FUN_0b8d96();
-  cVar1 = DAT_00cb7e;
+  cam_cold_warm_blend();
+  cVar1 = v_cam_in_struct;
   if (cVar1 == '\0') {
-    DAT_00cc78 = DAT_001864;
-    DAT_00cc74 = DAT_001864;
-    DAT_00cc71 = DAT_001864;
-    DAT_00cc72 = DAT_001864;
-    DAT_00cc73 = DAT_001864;
-    DAT_00cc70 = DAT_001864;
+    DAT_00cc78 = c_cam_in_park;
+    DAT_00cc74 = c_cam_in_park;
+    DAT_00cc71 = c_cam_in_park;
+    DAT_00cc72 = c_cam_in_park;
+    v_cam_in_tgt_raw = c_cam_in_park;
+    v_cam_in_tgt = c_cam_in_park;
   }
-  cVar1 = DAT_00cc94;
+  cVar1 = v_cam_ex_struct;
   if (cVar1 == '\0') {
-    DAT_00cd8e = DAT_001863;
-    DAT_00cd8a = DAT_001863;
-    DAT_00cd87 = DAT_001863;
-    DAT_00cd88 = DAT_001863;
-    DAT_00cd89 = DAT_001863;
-    DAT_00cd86 = DAT_001863;
+    DAT_00cd8e = c_cam_ex_park;
+    DAT_00cd8a = c_cam_ex_park;
+    DAT_00cd87 = c_cam_ex_park;
+    DAT_00cd88 = c_cam_ex_park;
+    v_cam_ex_tgt_raw = c_cam_ex_park;
+    v_cam_ex_tgt = c_cam_ex_park;
   }
   return;
 }

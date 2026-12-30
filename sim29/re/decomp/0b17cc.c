@@ -1,18 +1,24 @@
-// FUN_0b17cc @ 0b17cc  (96 bytes)
+// obd_simcond_mil_sync @ 0b17cc  (96 bytes)
 
-void FUN_0b17cc(short param_1,short param_2)
+/* Sync MIL-active bit (0xC3EE[idx].11) into 10-byte similar-conditions record R12 (+7 bit 3) and
+   reload heal counter 0xF191B for DTC R13 */
+
+void obd_simcond_mil_sync(short param_1,short param_2)
 
 {
   byte bVar1;
   
-  if ((*(ushort *)(uint3)*(ushort *)(uint3)(param_2 * 10 + 0x631c) & 0x80) != 0) {
-    bVar1 = FUN_0b04e2(param_2);
-    if ((*(ushort *)(uint3)((short)&DAT_00c3ee + (ushort)bVar1 * 10) & 0x800) == 0) {
-      *(byte *)(uint3)(param_1 + 7U) = *(byte *)(uint3)(param_1 + 7U) & 0xf7;
+  if ((*(ushort *)((uint3)(*(ushort *)((uint3)(ushort)(param_2 * 10) + 0x9231c) & 0x3fff) + 0xf0000)
+      & 0x80) != 0) {
+    bVar1 = obd_slot_find_by_id(param_2);
+    if ((*(ushort *)((int3)&DAT_00c3ee + (uint3)((ushort)bVar1 * 10)) & 0x800) == 0) {
+      *(byte *)((uint3)(param_1 + 7U & 0x3fff) + 0xf0000) =
+           *(byte *)((uint3)(param_1 + 7U & 0x3fff) + 0xf0000) & 0xf7;
     }
     else {
-      *(byte *)(uint3)(param_1 + 7U) = *(byte *)(uint3)(param_1 + 7U) | 8;
-      *(undefined1 *)(uint3)(param_1 + 6) = DAT_00191b;
+      *(byte *)((uint3)(param_1 + 7U & 0x3fff) + 0xf0000) =
+           *(byte *)((uint3)(param_1 + 7U & 0x3fff) + 0xf0000) | 8;
+      *(undefined1 *)((uint3)(param_1 + 6U & 0x3fff) + 0xf0000) = DAT_0f191b;
     }
   }
   return;

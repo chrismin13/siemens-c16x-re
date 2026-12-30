@@ -1,13 +1,16 @@
-// FUN_09cc08 @ 09cc08  (10 bytes)
+// ac_sm_boot_init @ 09cc08  (10 bytes)
 
-void FUN_09cc08(void)
+/* Boot init (0dd90c): arms 10 ms soft-timer 2 (0xF7D6=1) for task 0x29 and sets 100 ms divider
+   bypass bit 0xFD16.3 */
+
+void ac_sm_boot_init(void)
 
 {
   ushort uVar1;
   
   DAT_00f7d6 = 1;
-  uVar1 = DAT_00fd16;
-  DAT_00fd16 = uVar1 | 8;
+  uVar1 = v_ac_ctrl_flags;
+  v_ac_ctrl_flags = uVar1 | 8;
   return;
 }
 

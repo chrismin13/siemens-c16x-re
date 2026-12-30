@@ -1,6 +1,9 @@
-// FUN_0e40f4 @ 0e40f4  (74 bytes)
+// can2_buf_reset @ 0e40f4  (74 bytes)
 
-void FUN_0e40f4(void)
+/* Marks all CAN2 CCP DAQ buffer slots free (byte+11=3) when cal RAM active (0xFD96.9): 16 slots at
+   0xE594, 8 at 0xE654, 1 at 0xE6B4 (S75 09c548) */
+
+void can2_buf_reset(void)
 
 {
   ushort uVar1;
@@ -9,24 +12,24 @@ void FUN_0e40f4(void)
   
   uVar1 = DAT_00fd96;
   if ((uVar1 & 0x200) != 0) {
-    sVar3 = (short)&UNK_00e594;
+    sVar3 = -0x1a6c;
     sVar2 = 0x10;
     do {
-      *(undefined1 *)(uint3)(sVar3 + 0xb) = 3;
+      *(undefined1 *)((uint3)(sVar3 + 0xbU & 0x3fff) + 0xf0000) = 3;
       sVar3 = sVar3 + 0xc;
       sVar2 = sVar2 + -1;
     } while (sVar2 != 0);
-    sVar3 = (short)&UNK_00e654;
+    sVar3 = -0x19ac;
     sVar2 = 8;
     do {
-      *(undefined1 *)(uint3)(sVar3 + 0xb) = 3;
+      *(undefined1 *)((uint3)(sVar3 + 0xbU & 0x3fff) + 0xf0000) = 3;
       sVar3 = sVar3 + 0xc;
       sVar2 = sVar2 + -1;
     } while (sVar2 != 0);
-    sVar3 = (short)&UNK_00e6b4;
+    sVar3 = -0x194c;
     sVar2 = 1;
     do {
-      *(undefined1 *)(uint3)(sVar3 + 0xb) = 3;
+      *(undefined1 *)((uint3)(sVar3 + 0xbU & 0x3fff) + 0xf0000) = 3;
       sVar3 = sVar3 + 0xc;
       sVar2 = sVar2 + -1;
     } while (sVar2 != 0);

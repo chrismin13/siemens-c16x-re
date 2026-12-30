@@ -1,6 +1,8 @@
-// FUN_098a34 @ 098a34  (12 bytes)
+// lib_max_u16 @ 098a34  (12 bytes)
 
-ushort FUN_098a34(ushort param_1,ushort param_2)
+/* unsigned max(a,b) */
+
+ushort lib_max_u16(ushort param_1,ushort param_2)
 
 {
   if (param_1 <= param_2) {

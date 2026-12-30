@@ -1,6 +1,9 @@
-// FUN_0b5404 @ 0b5404  (38 bytes)
+// imm_lockout_arm @ 0b5404  (38 bytes)
 
-void FUN_0b5404(void)
+/* Arm PATS security lockout timer 0xD7E5 = 0xF1964 (0xD7F8.0) and acquire NVM power-down lock
+   (0xFDEC.3) */
+
+void imm_lockout_arm(void)
 
 {
   byte bVar1;
@@ -8,15 +11,15 @@ void FUN_0b5404(void)
   
   bVar1 = DAT_00d7f8;
   if ((bVar1 & 1) != 1) {
-    DAT_00d7e5 = DAT_001964;
+    DAT_00d7e5 = DAT_0f1964;
     bVar1 = DAT_00d7f8;
     DAT_00d7f8 = bVar1 | 1;
   }
-  uVar2 = DAT_00fdec;
+  uVar2 = v_imm_ctrl_flags;
   if ((uVar2 & 8) == 0) {
-    uVar2 = DAT_00fdec;
-    DAT_00fdec = uVar2 | 8;
-    FUN_0e82f0(0);
+    uVar2 = v_imm_ctrl_flags;
+    v_imm_ctrl_flags = uVar2 | 8;
+    nvm_lock_dispatch(0);
   }
   return;
 }

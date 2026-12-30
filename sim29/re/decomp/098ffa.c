@@ -1,6 +1,8 @@
-// FUN_098ffa @ 098ffa  (28 bytes)
+// lib_sub_u16_sat_s16 @ 098ffa  (28 bytes)
 
-short FUN_098ffa(ushort param_1,ushort param_2)
+/* u16 a - u16 b -> s16, clamp 0x8000..0x7FFF */
+
+short lib_sub_u16_sat_s16(ushort param_1,ushort param_2)
 
 {
   short sVar1;

@@ -1,6 +1,9 @@
-// FUN_0a297e @ 0a297e  (120 bytes)
+// kwp_upload_chunk_send @ 0a297e  (120 bytes)
 
-void FUN_0a297e(void)
+/* KWP $36 TransferData upload packer: copies up to 0x87 bytes from far address 0xC074:0xC076 into
+   $76 response buffer 0xC171, decrements remaining 0xC078:0xC07A, sets 0xFD08.0 at end */
+
+void kwp_upload_chunk_send(void)
 
 {
   undefined2 uVar1;
@@ -10,23 +13,23 @@ void FUN_0a297e(void)
   undefined2 uVar5;
   ushort uVar6;
   
-  DAT_00c170 = 0x76;
+  v_kwp_tx_buf = 0x76;
   uVar2 = DAT_00c078;
   uVar6 = DAT_00c07a;
   if (uVar6 == uVar2 < 0x87 && uVar2 == 0x87 || uVar6 == 0 && uVar2 < 0x87) {
     uVar5 = DAT_00c078;
     uVar1 = DAT_00c074;
     uVar3 = DAT_00c076;
-    FUN_0df57c((short)&DAT_00c171,uVar1,uVar3,uVar5);
+    lib_rt_memcpy_huge_to_near(0xc171,uVar1,uVar3,uVar5);
     sVar4 = DAT_00c078;
-    DAT_00c10e = sVar4 + 1;
-    uVar2 = DAT_00fd08;
-    DAT_00fd08 = uVar2 | 1;
+    v_kwp_tx_len = sVar4 + 1;
+    uVar2 = v_kwp_xfer_flags;
+    v_kwp_xfer_flags = uVar2 | 1;
   }
   else {
     uVar1 = DAT_00c074;
     uVar3 = DAT_00c076;
-    FUN_0df57c((short)&DAT_00c171,uVar1,uVar3,0x87);
+    lib_rt_memcpy_huge_to_near(0xc171,uVar1,uVar3,0x87);
     uVar2 = DAT_00c078;
     DAT_00c078 = uVar2 - 0x87;
     sVar4 = DAT_00c07a;
@@ -34,11 +37,11 @@ void FUN_0a297e(void)
     uVar2 = DAT_00c074;
     DAT_00c074 = uVar2 + 0x87;
     sVar4 = DAT_00c076;
-    DAT_00c076 = sVar4 + (ushort)((ushort)&CC0IC < uVar2);
-    DAT_00c10e = 0x88;
+    DAT_00c076 = sVar4 + (ushort)(0xff78 < uVar2);
+    v_kwp_tx_len = 0x88;
   }
-  uVar2 = DAT_00fd06;
-  DAT_00fd06 = uVar2 | 0x20;
+  uVar2 = v_kwp_flags;
+  v_kwp_flags = uVar2 | 0x20;
   return;
 }
 

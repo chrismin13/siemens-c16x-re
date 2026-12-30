@@ -1,6 +1,9 @@
-// FUN_0b649c @ 0b649c  (98 bytes)
+// imm_task_1s_timers @ 0b649c  (98 bytes)
 
-void FUN_0b649c(void)
+/* 1 s Q3 task 0x43 (0d2af2): step reverify timeout 0b67e2, 10 s limp counter 0b678c, 60 s wait
+   timer 0b56b6, lockout timers 0b5616 */
+
+void imm_task_1s_timers(void)
 
 {
   char cVar1;
@@ -8,13 +11,13 @@ void FUN_0b649c(void)
   
   bVar2 = DAT_00d7f8;
   if ((bVar2 & 4) == 4) {
-    FUN_0b67e2();
+    imm_reverify_timeout();
   }
   bVar2 = DAT_00d7f8;
   if ((bVar2 & 8) == 8) {
     cVar1 = DAT_00d7ee;
     if (cVar1 == '\0') {
-      FUN_0b678c();
+      imm_limp_run_count_inc();
       DAT_00d7ee = 10;
     }
     else {
@@ -26,7 +29,7 @@ void FUN_0b649c(void)
   if ((bVar2 & 0x20) == 0x20) {
     cVar1 = DAT_00d7e9;
     if (cVar1 == '\0') {
-      FUN_0b56b6();
+      imm_1min_wait_timer();
       DAT_00d7e9 = 0x3c;
     }
     else {
@@ -34,7 +37,7 @@ void FUN_0b649c(void)
       DAT_00d7e9 = cVar1 + -1;
     }
   }
-  FUN_0b5616();
+  imm_1s_lockout_timers();
   return;
 }
 

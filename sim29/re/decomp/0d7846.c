@@ -1,38 +1,41 @@
-// FUN_0d7846 @ 0d7846  (50 bytes)
+// tq_alt_load_enable_10ms @ 0d7846  (50 bytes)
 
-void FUN_0d7846(void)
+/* 10 ms (task 0x12 0d2860) Smart Charge alternator load torque enable: checks v_mon_flags_fd18.15,
+   fault 0xFD1A.9, and v_rpm != 0 -> sets 0xE340 & 0xFD80.2..4 */
+
+void tq_alt_load_enable_10ms(void)
 
 {
   short sVar1;
   ushort uVar2;
   
-  uVar2 = DAT_00fd18;
+  uVar2 = v_mon_flags_fd18;
   if ((uVar2 & 0x8000) != 0) {
-    uVar2 = DAT_00fd1a;
+    uVar2 = v_alt_ctrl_flags;
     if ((uVar2 & 0x200) == 0) {
-      uVar2 = DAT_00fd80;
-      DAT_00fd80 = uVar2 | 4;
-      sVar1 = DAT_00d198;
+      uVar2 = v_tq_flags_a;
+      v_tq_flags_a = uVar2 | 4;
+      sVar1 = v_rpm_u16;
       if (sVar1 == 0) {
         DAT_00e340 = 1;
-        uVar2 = DAT_00fd80;
-        DAT_00fd80 = uVar2 & 0xfff7;
+        uVar2 = v_tq_flags_a;
+        v_tq_flags_a = uVar2 & 0xfff7;
       }
       else {
         DAT_00e340 = 0;
-        uVar2 = DAT_00fd80;
-        DAT_00fd80 = uVar2 | 8;
+        uVar2 = v_tq_flags_a;
+        v_tq_flags_a = uVar2 | 8;
       }
     }
     else {
       DAT_00e340 = 1;
-      uVar2 = DAT_00fd80;
-      DAT_00fd80 = uVar2 & 0xfffb;
-      uVar2 = DAT_00fd80;
-      DAT_00fd80 = uVar2 & 0xfff7;
+      uVar2 = v_tq_flags_a;
+      v_tq_flags_a = uVar2 & 0xfffb;
+      uVar2 = v_tq_flags_a;
+      v_tq_flags_a = uVar2 & 0xfff7;
     }
-    uVar2 = DAT_00fd80;
-    DAT_00fd80 = uVar2 | 0x10;
+    uVar2 = v_tq_flags_a;
+    v_tq_flags_a = uVar2 | 0x10;
   }
   return;
 }

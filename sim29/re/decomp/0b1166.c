@@ -1,6 +1,9 @@
-// FUN_0b1166 @ 0b1166  (74 bytes)
+// obd_fault_is_mil_active @ 0b1166  (74 bytes)
 
-ushort FUN_0b1166(byte param_1)
+/* Checks if fault ID has stored bit 7 and slot confirmed/MIL bit 7 set -> returns result in PSW.C
+   [unused] */
+
+ushort obd_fault_is_mil_active(byte param_1)
 
 {
   undefined2 uVar1;
@@ -8,13 +11,13 @@ ushort FUN_0b1166(byte param_1)
   ushort uVar3;
   ushort uVar4;
   
-  uVar3 = *(ushort *)(uint3)((ushort)param_1 * 10 + 0x631c);
-  if ((*(ushort *)(uint3)uVar3 & 0x80) == 0) {
+  uVar3 = *(ushort *)((uint3)((ushort)param_1 * 10) + 0x9231c);
+  if ((*(ushort *)((uint3)(uVar3 & 0x3fff) + 0xf0000) & 0x80) == 0) {
     uVar4 = 0;
   }
   else {
-    uVar3 = FUN_0b04e2(param_1);
-    uVar3 = *(ushort *)(uint3)((short)&DAT_00c3ee + (uVar3 & 0xff) * 10) >> 7 & 1;
+    uVar3 = obd_slot_find_by_id(param_1);
+    uVar3 = *(ushort *)((int3)&DAT_00c3ee + (uint3)((uVar3 & 0xff) * 10)) >> 7 & 1;
     uVar1 = PSW;
     uVar4 = PSW;
     uVar2 = PSW;

@@ -1,11 +1,14 @@
-// FUN_0a2d92 @ 0a2d92  (28 bytes)
+// kwp_did_1621_get @ 0a2d92  (28 bytes)
 
-undefined1 FUN_0a2d92(void)
+/* KWP $22 DID 0x1621 getter (table 0x91444[59]): returns high byte of 0xC352 (after reading 0xC350)
+    */
+
+undefined1 kwp_did_1621_get(void)
 
 {
   undefined2 uVar1;
   
-  uVar1 = DAT_00c350;
+  uVar1 = v_misf_rev_cnt_32;
   uVar1 = DAT_00c352;
   return (char)((ushort)uVar1 >> 8);
 }

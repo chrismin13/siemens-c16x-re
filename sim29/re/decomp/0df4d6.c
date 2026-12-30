@@ -1,14 +1,16 @@
-// FUN_0df4d6 @ 0df4d6  (20 bytes)
+// lib_rt_div_s32_mem @ 0df4d6  (20 bytes)
 
-void FUN_0df4d6(void)
+/* Tasking C166 runtime in-place signed 32-bit divide: *(s32*)R4 /= R11:R10 via 0df60a */
+
+void lib_rt_div_s32_mem(void)
 
 {
   ushort extraout_r3;
   undefined4 uVar1;
   
-  uVar1 = FUN_0df60a();
-  *(short *)(uint3)(extraout_r3 + 2) = (short)((uint)uVar1 >> 0x10);
-  *(short *)(uint3)extraout_r3 = (short)uVar1;
+  uVar1 = lib_rt_div_s32();
+  *(short *)((uint3)(extraout_r3 + 2 & 0x3fff) + 0xf0000) = (short)((uint)uVar1 >> 0x10);
+  *(short *)((uint3)(extraout_r3 & 0x3fff) + 0xf0000) = (short)uVar1;
   return;
 }
 

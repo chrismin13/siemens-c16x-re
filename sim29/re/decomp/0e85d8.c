@@ -1,6 +1,9 @@
-// FUN_0e85d8 @ 0e85d8  (142 bytes)
+// io_odrvB_diag_decode @ 0e85d8  (142 bytes)
 
-void FUN_0e85d8(void)
+/* Decodes 2-bit/ch status word 0xF526 (sync 0xF527==0x96) of secondary SPI output driver into
+   short-to-bat 0xF870, short-to-gnd 0xF872, open-load 0xF874, any-fault 0xF880 */
+
+void io_odrvB_diag_decode(void)
 
 {
   ushort uVar1;
@@ -11,8 +14,9 @@ void FUN_0e85d8(void)
   ushort uVar6;
   ushort uVar7;
   
-  uVar1 = DAT_00fdbc;
-  if ((((uVar1 & 8) == 0) && (uVar1 = DAT_00fdbc, (uVar1 & 0x800) == 0)) && (DAT_00f527 == -0x6a)) {
+  uVar1 = v_ssc_job_flags;
+  if ((((uVar1 & 8) == 0) && (uVar1 = v_ssc_job_flags, (uVar1 & 0x800) == 0)) &&
+     (DAT_00f527 == -0x6a)) {
     uVar1 = DAT_00fd98;
     if ((uVar1 & 0x400) == 0) {
       uVar1 = DAT_00fd98;
@@ -43,8 +47,8 @@ void FUN_0e85d8(void)
     DAT_00fd98 = uVar1 & 0xfbff;
     uVar1 = DAT_00fd98;
     DAT_00fd98 = uVar1 | 0x200;
-    uVar1 = DAT_00fdbc;
-    DAT_00fdbc = uVar1 & 0xfff7;
+    uVar1 = v_ssc_job_flags;
+    v_ssc_job_flags = uVar1 & 0xfff7;
   }
   DAT_00f527 = 0x69;
   return;

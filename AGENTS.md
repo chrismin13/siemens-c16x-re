@@ -12,6 +12,6 @@ Shared reverse-engineering monorepo for **Siemens VDO C166/C167** engine ECUs (*
 ## Key Starting Points
 
 - **Simtec 75 (complete):** `simtec75/re/SUMMARY.md` · `simtec75/re/README.md` · `simtec75/custom/README.md` · `simtec75/docs/FLASHING.md` · `simtec75/mappack/` · `simtec75/forum_z18_o7581/` · `simtec75/tools/` (`simtec_flash`, `ecu_log`, `simtec_cks`, `simtec_seedkey`, `simtec_maps`, `simtec_immo`, `dpid_decode`, `sps_utl`, `simtec_vis`)
-- **Ford SIM29 (in progress):** `sim29/README.md` · `sim29/dumps/README.md`
+- **Ford SIM29 (complete):** `sim29/re/SUMMARY.md` · `sim29/README.md` · `sim29/mappack/` · `sim29/scripts/` (`sim29_cks.py`, `sim29_maps.py`, `cal_variants.py`, `build_cal_map.py`, `build_mappack.py`, `check_wave.py`) · `sim29/dumps/README.md`
 - **Shared Siemens C16x platform:** `common/platform/README.md`
-- **Cross-ECU comparison:** `compare/README.md` · `python3 compare/scripts/match_functions.py`
+- **Cross-ECU comparison:** `compare/SIMTEC75_VS_SIM29.md` · `compare/README.md` · `python3 compare/scripts/match_structural.py`

@@ -1,6 +1,8 @@
-// FUN_0990ec @ 0990ec  (32 bytes)
+// lib_sub_sat_s32 @ 0990ec  (32 bytes)
 
-undefined4 FUN_0990ec(ushort param_1,short param_2,ushort param_3,short param_4)
+/* s32 (R13:R12) - s32 (R15:R14) -> R5:R4, saturated */
+
+undefined4 lib_sub_sat_s32(ushort param_1,short param_2,ushort param_3,short param_4)
 
 {
   short sVar1;

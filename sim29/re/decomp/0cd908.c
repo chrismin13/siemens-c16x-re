@@ -1,10 +1,12 @@
-// FUN_0cd908 @ 0cd908  (10 bytes)
+// nvm_restore_cnt_clear @ 0cd908  (10 bytes)
 
-void FUN_0cd908(void)
+/* NVM DTC clear hook (0ddec8): clears warm/cold NVM restore counters 0xE799/0xE79A */
+
+void nvm_restore_cnt_clear(void)
 
 {
-  DAT_00e799 = 0;
-  DAT_00e79a = 0;
+  v_nvm_warm_restore_cnt = 0;
+  v_nvm_cold_restore_cnt = 0;
   return;
 }
 

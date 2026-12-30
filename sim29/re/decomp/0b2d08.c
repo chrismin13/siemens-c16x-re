@@ -1,38 +1,41 @@
-// FUN_0b2d08 @ 0b2d08  (122 bytes)
+// ign_cyl_angle_crank @ 0b2d08  (122 bytes)
 
-void FUN_0b2d08(void)
+/* 10 ms task 0x13 (0d2882): while cranking/stopped (0xFD30.8|.9), copy crank angle 0xE166 to
+   0xE149..4C, ~0xF52F..32, 0xF534..37 and set 0xFD38.12 */
+
+void ign_cyl_angle_crank(void)
 
 {
-  ushort uVar1;
-  byte bVar2;
-  undefined1 uVar3;
-  undefined2 uVar4;
-  short sVar5;
+  byte bVar1;
+  undefined1 uVar2;
+  undefined2 uVar3;
+  ushort uVar4;
   
-  uVar1 = DAT_00fd38;
-  if (((uVar1 & 0x2000) != 0) &&
-     ((uVar1 = DAT_00fd30, (uVar1 & 0x200) != 0 || (uVar1 = DAT_00fd30, (uVar1 & 0x100) != 0)))) {
-    uVar3 = DAT_00e166;
-    DAT_00e14b = uVar3;
-    DAT_00e14a = uVar3;
-    DAT_00e149 = uVar3;
-    uVar3 = DAT_00e166;
-    DAT_00e14c = uVar3;
-    uVar1 = DAT_00fd38;
-    DAT_00fd38 = uVar1 | 0x1000;
-    uVar3 = DAT_00e166;
-    DAT_00e147 = uVar3;
-    sVar5 = 0;
+  uVar4 = v_ign_flags_a;
+  if (((uVar4 & 0x2000) != 0) &&
+     ((uVar4 = v_eng_state_flags, (uVar4 & 0x200) != 0 ||
+      (uVar4 = v_eng_state_flags, (uVar4 & 0x100) != 0)))) {
+    uVar2 = v_ign_adv_start;
+    DAT_00e14b = uVar2;
+    DAT_00e14a = uVar2;
+    v_ign_angle_cyl_int = uVar2;
+    uVar2 = v_ign_adv_start;
+    DAT_00e14c = uVar2;
+    uVar4 = v_ign_flags_a;
+    v_ign_flags_a = uVar4 | 0x1000;
+    uVar2 = v_ign_adv_start;
+    v_ign_angle_mean = uVar2;
+    uVar4 = 0;
     do {
-      bVar2 = DAT_00e166;
-      *(byte *)(uint3)(ushort)((short)&DAT_00f52f + sVar5) = ~bVar2;
-      bVar2 = FUN_098516(bVar2,(short)DAT_00f533);
-      uVar3 = FUN_099064(~bVar2,5);
-      uVar4 = FUN_098c20(uVar3,0x9999);
-      uVar3 = FUN_0989c6(uVar4,0x90);
-      *(undefined1 *)(uint3)(ushort)((short)&DAT_00f534 + sVar5) = uVar3;
-      sVar5 = sVar5 + 1;
-    } while (sVar5 < 4);
+      bVar1 = v_ign_adv_start;
+      (&v_ign_angle_comp)[uVar4] = ~bVar1;
+      bVar1 = lib_add_u8_s8_sat_u8(bVar1,(short)DAT_00f533);
+      uVar2 = lib_sub_sat_u8(~bVar1,5);
+      uVar3 = lib_mul_u16_shr16(uVar2,0x9999);
+      uVar2 = lib_min_u16(uVar3,0x90);
+      (&v_ign_angle_cyl)[uVar4] = uVar2;
+      uVar4 = uVar4 + 1;
+    } while ((short)uVar4 < 4);
   }
   return;
 }

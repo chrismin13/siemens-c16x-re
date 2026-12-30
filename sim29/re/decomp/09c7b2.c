@@ -1,8 +1,10 @@
-// FUN_09c7b2 @ 09c7b2  (200 bytes)
+// tq_psp_load_res_20ms @ 09c7b2  (200 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 10 ms /2 = 20 ms (task 0x15 0d28aa): computes power-steering pump air torque reserve v_tq_psp_res
+   (0xC8BC -> 0da416) via 2D 9109e * ECT 9107e, and PSP drag loss v_tq_psp_loss (0xC8BA -> 0d8f92)
+   via 91086/9108e * time decay 91096 when PSP switch 0xFD5E.15 active */
 
-void FUN_09c7b2(void)
+void tq_psp_load_res_20ms(void)
 
 {
   char cVar1;
@@ -13,41 +15,41 @@ void FUN_09c7b2(void)
   short sVar6;
   undefined2 uVar7;
   
-  uVar5 = DAT_00fd14;
-  uVar2 = DAT_00fd14;
-  DAT_00fd14 = uVar2 & 0xff7f | ((uVar5 & 0x80) >> 7 ^ 1) << 7;
-  uVar5 = DAT_00fd14;
+  uVar5 = v_tq_revlim_ac_flags;
+  uVar2 = v_tq_revlim_ac_flags;
+  v_tq_revlim_ac_flags = uVar2 & 0xff7f | ((uVar5 & 0x80) >> 7 ^ 1) << 7;
+  uVar5 = v_tq_revlim_ac_flags;
   if ((uVar5 & 0x80) != 0) {
-    uVar7 = DAT_00e48e;
-    uVar4 = FUN_09909e(_DAT_001ed4,uVar7);
-    uVar3 = DAT_00e30e;
-    uVar5 = FUN_0979ca(0x507e,uVar3);
-    uVar7 = DAT_00d198;
-    sVar6 = FUN_09778e(0x509e,uVar4,uVar7);
-    uVar7 = FUN_098d14(sVar6 + -0x8000,(uVar5 & 0xff) << 2);
-    DAT_00c8bc = uVar7;
-    uVar5 = DAT_00fd5e;
+    uVar7 = v_psp_hold_tmr;
+    uVar4 = lib_sub_sat_u16(c_psp_hold_20ms,uVar7);
+    uVar3 = v_ect;
+    uVar5 = lib_map1d_u8_x8(0x507e,uVar3);
+    uVar7 = v_rpm_u16;
+    sVar6 = lib_map2d_u16_x16y16(0x509e,uVar4,uVar7);
+    uVar7 = lib_mul_s16_shr8_sat(sVar6 + -0x8000,(uVar5 & 0xff) << 2);
+    v_tq_psp_res = uVar7;
+    uVar5 = v_obd_lam_psp_flags;
     if ((uVar5 & 0x8000) == 0) {
-      DAT_00c8ba = 0;
+      v_tq_psp_loss = 0;
       DAT_00e010 = 0;
     }
     else {
-      uVar5 = DAT_00fd3c;
+      uVar5 = v_idle_flags;
       if ((uVar5 & 0x10) == 0) {
         uVar3 = DAT_00e010;
-        uVar3 = FUN_0979ca(0x5096,uVar3);
-        uVar7 = DAT_00d198;
-        sVar6 = FUN_097dbc(0x508e,uVar7);
-        uVar7 = FUN_098ab8(sVar6 + -0x8000,uVar3);
-        DAT_00c8ba = uVar7;
+        uVar3 = lib_map1d_u8_x8(0x5096,uVar3);
+        uVar7 = v_rpm_u16;
+        sVar6 = lib_map1d_u16_x16(0x508e,uVar7);
+        uVar7 = lib_mul_s16_u8_shr7_sat(sVar6 + -0x8000,uVar3);
+        v_tq_psp_loss = uVar7;
       }
       else {
         uVar3 = DAT_00e010;
-        uVar3 = FUN_0979ca(0x5096,uVar3);
-        uVar7 = DAT_00d198;
-        sVar6 = FUN_097dbc(0x5086,uVar7);
-        uVar7 = FUN_098ab8(sVar6 + -0x8000,uVar3);
-        DAT_00c8ba = uVar7;
+        uVar3 = lib_map1d_u8_x8(0x5096,uVar3);
+        uVar7 = v_rpm_u16;
+        sVar6 = lib_map1d_u16_x16(0x5086,uVar7);
+        uVar7 = lib_mul_s16_u8_shr7_sat(sVar6 + -0x8000,uVar3);
+        v_tq_psp_loss = uVar7;
       }
       cVar1 = DAT_00e010;
       if (cVar1 != -1) {

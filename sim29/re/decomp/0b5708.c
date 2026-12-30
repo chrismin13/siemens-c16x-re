@@ -1,6 +1,9 @@
-// FUN_0b5708 @ 0b5708  (102 bytes)
+// imm_auth_reset @ 0b5708  (102 bytes)
 
-void FUN_0b5708(void)
+/* Reset PATS auth flags for new key cycle (0xE7A9=1, timeout 0xD7EF=0xF1955, arm fuel cut 0xFDFE.4
+   if paired 0xD7D0==1) */
+
+void imm_auth_reset(void)
 
 {
   char cVar1;
@@ -8,44 +11,44 @@ void FUN_0b5708(void)
   undefined2 uVar3;
   ushort uVar4;
   
-  FUN_09aab2((short)&DAT_00e7a9,(short)&UNK_00e7aa,(short)&UNK_00e7ab,1);
-  DAT_00d7ef = DAT_001955;
-  uVar2 = DAT_00fdec;
-  DAT_00fdec = uVar2 & 0xffdf;
-  uVar2 = DAT_00fdec;
-  DAT_00fdec = uVar2 & 0xffbf;
-  uVar2 = DAT_00fdec;
-  DAT_00fdec = uVar2 & 0xff7f;
-  uVar2 = DAT_00fdec;
-  DAT_00fdec = uVar2 & 0xfeff;
-  uVar2 = DAT_00fdec;
-  DAT_00fdec = uVar2 & 0xfdff;
-  uVar2 = DAT_00fdfe;
+  sys_triple8_write(0xe7a9,0xe7aa,0xe7ab,1);
+  DAT_00d7ef = DAT_0f1955;
+  uVar2 = v_imm_ctrl_flags;
+  v_imm_ctrl_flags = uVar2 & 0xffdf;
+  uVar2 = v_imm_ctrl_flags;
+  v_imm_ctrl_flags = uVar2 & 0xffbf;
+  uVar2 = v_imm_ctrl_flags;
+  v_imm_ctrl_flags = uVar2 & 0xff7f;
+  uVar2 = v_imm_ctrl_flags;
+  v_imm_ctrl_flags = uVar2 & 0xfeff;
+  uVar2 = v_imm_ctrl_flags;
+  v_imm_ctrl_flags = uVar2 & 0xfdff;
+  uVar2 = v_imm_sec_flags;
   if ((uVar2 & 0x40) == 0) {
-    cVar1 = DAT_00d7d0;
+    cVar1 = v_imm_paired_nvm;
     if (cVar1 == '\x01') {
-      FUN_09a690();
-      uVar2 = DAT_00fdfe;
-      DAT_00fdfe = uVar2 | 0x10;
+      sys_kl15_off_run_flags();
+      uVar2 = v_imm_sec_flags;
+      v_imm_sec_flags = uVar2 | 0x10;
       DAT_00e7ae = 2;
       DAT_00e7af = 3;
-      uVar3 = DAT_00fdec;
+      uVar3 = v_imm_ctrl_flags;
       uVar2 = DAT_00fdaa;
-      uVar4 = DAT_00fdec;
-      DAT_00fdec = uVar4 & 0xffef | ((uVar2 & 0x2000) >> 0xd) << 4;
+      uVar4 = v_imm_ctrl_flags;
+      v_imm_ctrl_flags = uVar4 & 0xffef | ((uVar2 & 0x2000) >> 0xd) << 4;
     }
     else {
-      FUN_09a69e();
-      uVar2 = DAT_00fdfe;
-      DAT_00fdfe = uVar2 & 0xffef;
+      sys_kl15_on_run_flags();
+      uVar2 = v_imm_sec_flags;
+      v_imm_sec_flags = uVar2 & 0xffef;
       DAT_00e7ae = 1;
       DAT_00e7af = 2;
-      uVar2 = DAT_00fdec;
-      DAT_00fdec = uVar2 | 0x10;
+      uVar2 = v_imm_ctrl_flags;
+      v_imm_ctrl_flags = uVar2 | 0x10;
     }
   }
-  DAT_00d7f4 = 0;
-  FUN_0b5b2c();
+  v_imm_state = 0;
+  imm_tx_timer_arm();
   return;
 }
 

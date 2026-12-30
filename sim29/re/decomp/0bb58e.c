@@ -1,13 +1,15 @@
-// FUN_0bb58e @ 0bb58e  (16 bytes)
+// cam_deadtime_meas_init @ 0bb58e  (16 bytes)
 
-void FUN_0bb58e(void)
+/* Power-on init of hydraulic dead-time measurement state (+0xA5/+0xA6 = 0) */
+
+void cam_deadtime_meas_init(void)
 
 {
   short sVar1;
   
-  sVar1 = DAT_00cdac;
-  *(undefined1 *)(uint3)(sVar1 + 0xa6) = 0;
-  *(undefined1 *)(uint3)(sVar1 + 0xa5) = 0;
+  sVar1 = v_cam_struct_ptr;
+  *(undefined1 *)((uint3)(sVar1 + 0xa6U & 0x3fff) + 0xf0000) = 0;
+  *(undefined1 *)((uint3)(sVar1 + 0xa5U & 0x3fff) + 0xf0000) = 0;
   return;
 }
 

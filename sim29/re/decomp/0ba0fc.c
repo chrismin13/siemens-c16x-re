@@ -1,26 +1,28 @@
-// FUN_0ba0fc @ 0ba0fc  (76 bytes)
+// cam_pos_ctrl_init @ 0ba0fc  (76 bytes)
 
-void FUN_0ba0fc(void)
+/* Sets bank channel ID (+0x34 = 1 in / 2 ex), clears +0x66, and calls cam_park_target (0bb1c0) */
+
+void cam_pos_ctrl_init(void)
 
 {
   char cVar1;
   short sVar2;
   short sVar3;
   
-  sVar3 = DAT_00cdac;
-  sVar2 = DAT_00cdaa;
-  if (sVar2 == (short)&DAT_00cc6c) {
-    *(undefined2 *)(uint3)(sVar3 + 0x34) = 1;
+  sVar3 = v_cam_struct_ptr;
+  sVar2 = v_cam_param_ptr;
+  if (sVar2 == -0x3394) {
+    *(undefined2 *)((uint3)(sVar3 + 0x34U & 0x3fff) + 0xf0000) = 1;
   }
-  if (sVar2 == (short)&DAT_00cd82) {
-    *(undefined2 *)(uint3)(sVar3 + 0x34) = 2;
+  if (sVar2 == -0x327e) {
+    *(undefined2 *)((uint3)(sVar3 + 0x34U & 0x3fff) + 0xf0000) = 2;
   }
-  *(undefined1 *)(uint3)(sVar3 + 0x66) = 0;
-  if (sVar3 == (short)&DAT_00cb7e) {
-    FUN_0bb1c0();
+  *(undefined1 *)((uint3)(sVar3 + 0x66U & 0x3fff) + 0xf0000) = 0;
+  if (sVar3 == -0x3482) {
+    cam_park_target();
   }
-  if ((sVar3 == (short)&DAT_00cc94) && (cVar1 = DAT_00cb7e, cVar1 != '\0')) {
-    FUN_0bb1c0();
+  if ((sVar3 == -0x336c) && (cVar1 = v_cam_in_struct, cVar1 != '\0')) {
+    cam_park_target();
   }
   return;
 }

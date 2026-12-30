@@ -1,6 +1,9 @@
-// FUN_0e8e36 @ 0e8e36  (104 bytes)
+// nvm_eeprom_queue_write @ 0e8e36  (104 bytes)
 
-void FUN_0e8e36(char param_1)
+/* Queues EEPROM block copy index R12 (even=primary, odd=backup) into 5-entry write FIFO 0xF5A0
+   (count 0xE3B7, deduplicated) and kicks nvm_eeprom_sm_event(3) 0e97ba */
+
+void nvm_eeprom_queue_write(char param_1)
 
 {
   byte bVar1;
@@ -8,23 +11,23 @@ void FUN_0e8e36(char param_1)
   byte bVar3;
   bool bVar4;
   
-  bVar1 = DAT_00e3b7;
+  bVar1 = v_nvm_wr_q_cnt;
   if (bVar1 < 5) {
     if (bVar1 < 2) {
-      bVar1 = DAT_00e3b7;
-      *(char *)(uint3)(bVar1 - 0xa60) = param_1;
-      cVar2 = DAT_00e3b7;
-      DAT_00e3b7 = cVar2 + '\x01';
+      bVar1 = v_nvm_wr_q_cnt;
+      (&DAT_00f5a0)[bVar1] = param_1;
+      cVar2 = v_nvm_wr_q_cnt;
+      v_nvm_wr_q_cnt = cVar2 + '\x01';
     }
     else {
       DAT_00e3b8 = 1;
       bVar4 = false;
       while( true ) {
         bVar3 = DAT_00e3b8;
-        bVar1 = DAT_00e3b7;
+        bVar1 = v_nvm_wr_q_cnt;
         if ((bVar1 <= bVar3) || (bVar4)) break;
         bVar1 = DAT_00e3b8;
-        if (*(char *)(uint3)(bVar1 - 0xa60) == param_1) {
+        if ((&DAT_00f5a0)[bVar1] == param_1) {
           bVar4 = true;
         }
         else {
@@ -33,14 +36,14 @@ void FUN_0e8e36(char param_1)
         }
       }
       if (!bVar4) {
-        bVar1 = DAT_00e3b7;
-        *(char *)(uint3)(bVar1 - 0xa60) = param_1;
-        cVar2 = DAT_00e3b7;
-        DAT_00e3b7 = cVar2 + '\x01';
+        bVar1 = v_nvm_wr_q_cnt;
+        (&DAT_00f5a0)[bVar1] = param_1;
+        cVar2 = v_nvm_wr_q_cnt;
+        v_nvm_wr_q_cnt = cVar2 + '\x01';
       }
     }
   }
-  FUN_0e97ba(3);
+  nvm_eeprom_sm_event(3);
   return;
 }
 

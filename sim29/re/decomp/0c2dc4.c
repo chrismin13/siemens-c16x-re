@@ -1,8 +1,9 @@
-// FUN_0c2dc4 @ 0c2dc4  (174 bytes)
+// knk_gain_err_calc_ch2 @ 0c2dc4  (174 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Compute sensor-2 knock reference gain error v_knk_gain_adapt_err (0xCDF8) vs target 0xF1AA2
+   outside deadband 0xF1AAE under steady RPM/load/ECT window */
 
-void FUN_0c2dc4(void)
+void knk_gain_err_calc_ch2(void)
 
 {
   char cVar1;
@@ -10,37 +11,37 @@ void FUN_0c2dc4(void)
   ushort uVar3;
   ushort uVar4;
   
-  DAT_00cdf8 = 0;
-  uVar4 = DAT_00fd0e;
-  if (((((((uVar4 & 0x2000) == 0) && (uVar4 = DAT_00fd46, (uVar4 & 0x80) == 0)) &&
-        (bVar2 = DAT_00e2c0, bVar2 <= DAT_001aa9)) &&
-       ((DAT_001aaa <= bVar2 && (bVar2 = DAT_00e254, DAT_001aa8 < bVar2)))) &&
-      ((uVar4 = DAT_00cdfa, uVar4 < _DAT_001aa6 &&
-       ((bVar2 = DAT_00e30e, DAT_001aab <= bVar2 && (cVar1 = DAT_00e225, cVar1 == '\0')))))) &&
-     (uVar4 = DAT_00fd48, (uVar4 & 1) != 0)) {
-    uVar4 = DAT_00fd46;
-    DAT_00fd46 = uVar4 | 0x4000;
-    uVar4 = (short)&UNK_00e20d + (ushort)DAT_00f429;
-    if (*(char *)(uint3)uVar4 != '\0') {
-      *(char *)(uint3)uVar4 = *(char *)(uint3)uVar4 + -1;
+  v_knk_gain_adapt_err = 0;
+  uVar4 = v_thr_misf_flags;
+  if (((((((uVar4 & 0x2000) == 0) && (uVar4 = v_knk_flags_a, (uVar4 & 0x80) == 0)) &&
+        (bVar2 = v_rpm_u8, bVar2 <= DAT_0f1aa9)) &&
+       ((DAT_0f1aaa <= bVar2 && (bVar2 = v_air_load_u8, DAT_0f1aa8 < bVar2)))) &&
+      ((uVar4 = v_knk_rpm_grad_filt, uVar4 < DAT_0f1aa6 &&
+       ((bVar2 = v_ect, DAT_0f1aab <= bVar2 && (cVar1 = DAT_00e225, cVar1 == '\0')))))) &&
+     (uVar4 = v_knk_flags_b, (uVar4 & 1) != 0)) {
+    uVar4 = v_knk_flags_a;
+    v_knk_flags_a = uVar4 | 0x4000;
+    uVar4 = v_knk_cyl_idx + 0xe20d;
+    if (*(char *)((uint3)(uVar4 & 0x3fff) + 0xf0000) != '\0') {
+      *(char *)((uint3)(uVar4 & 0x3fff) + 0xf0000) =
+           *(char *)((uint3)(uVar4 & 0x3fff) + 0xf0000) + -1;
     }
-    if (*(char *)(uint3)uVar4 == '\0') {
-      *(undefined1 *)(uint3)uVar4 = DAT_001aa5;
-      uVar3 = FUN_098ffa(*(undefined2 *)(uint3)((short)&DAT_00ce04 + (ushort)DAT_00f429 * 2),
-                         _DAT_001aa2);
+    if (*(char *)((uint3)(uVar4 & 0x3fff) + 0xf0000) == '\0') {
+      *(undefined1 *)((uint3)(uVar4 & 0x3fff) + 0xf0000) = DAT_0f1aa5;
+      uVar3 = lib_sub_u16_sat_s16((&v_knk_noise_floor)[v_knk_cyl_idx],DAT_0f1aa2);
       uVar4 = uVar3;
       if ((short)uVar3 < 0) {
         uVar4 = -uVar3;
       }
-      if (_DAT_001aae < uVar4) {
-        DAT_00cdf8 = uVar3;
+      if (DAT_0f1aae < uVar4) {
+        v_knk_gain_adapt_err = uVar3;
       }
     }
   }
   else {
-    uVar4 = DAT_00fd46;
-    DAT_00fd46 = uVar4 & 0xbfff;
-    *(undefined1 *)(uint3)((short)&UNK_00e20d + (ushort)DAT_00f429) = DAT_001aa5;
+    uVar4 = v_knk_flags_a;
+    v_knk_flags_a = uVar4 & 0xbfff;
+    (&UNK_00e20d)[v_knk_cyl_idx] = DAT_0f1aa5;
   }
   return;
 }

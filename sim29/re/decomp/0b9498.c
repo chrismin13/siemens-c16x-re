@@ -1,14 +1,16 @@
-// FUN_0b9498 @ 0b9498  (30 bytes)
+// cam_hold_adapt_zero_all @ 0b9498  (30 bytes)
 
-void FUN_0b9498(void)
+/* Zeroes both 16-word cam hold-duty adaptation tables 0xC2DE and 0xC2FE */
+
+void cam_hold_adapt_zero_all(void)
 
 {
   byte bVar1;
   
   bVar1 = 0;
   do {
-    *(undefined2 *)(uint3)((short)&DAT_00c2de + (ushort)bVar1 * 2) = 0;
-    *(undefined2 *)(uint3)((short)&DAT_00c2fe + (ushort)bVar1 * 2) = 0;
+    (&v_cam_in_hold_adapt)[bVar1] = 0;
+    (&v_cam_ex_hold_adapt)[bVar1] = 0;
     bVar1 = bVar1 + 1;
   } while (bVar1 < 0x10);
   return;

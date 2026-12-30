@@ -1,6 +1,8 @@
-// FUN_098e22 @ 098e22  (34 bytes)
+// lib_mul_s16_u8_shr8 @ 098e22  (34 bytes)
 
-short FUN_098e22(ushort param_1)
+/* s16 a * u8 b >> 8 toward zero -> s16 */
+
+short lib_mul_s16_u8_shr8(ushort param_1)
 
 {
   undefined1 uVar1;

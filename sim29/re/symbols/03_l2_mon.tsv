@@ -1,0 +1,378 @@
+kind	addr	name	comment	confidence
+# === Functions: Level-2 Torque Monitor (094002..097388, 43 functions = exact ROM-test region #1) ===
+func	094002	mon_cnt_inc	complement-checked byte debounce counter [R12]/~[R13] += R14 clamped to R15; PSW.USR0=limit reached; mismatch->0xFD9A.7/0xFDF0.14 (S75 0a4f16)	high
+func	094046	mon_cnt_dec	complement-checked byte debounce counter [R12]/~[R13] -= 1 down to 0; mismatch->0xFD9A.7/0xFDF0.14 (S75 0a4f50)	high
+func	094074	mon_ped2_init	clears WDM pedal-2 compare fault 0xFD18.14 (~0xFDEE.0) and counter 0xE022 (~0xE023); called by mon_init 09494a (S75 0a4f7a)	high
+func	094082	mon_ped2_compare	slot 0 (40 ms, flow 0xE3C4): |0xE3D0-0xE3CE| > 0xF3F5B (14) debounced 0xF3F02/0xF3F11 (1/12) -> fault 0xFD18.14 sub-code 1 (S75 0a4f88)	high
+func	094100	mon_ext_tq_init	clears AT/TCU ext torque-increase fault 0xFD22.0 (~0xFDEE.1), demand 0xE095, hold 0xE096, cnt 0xE097 (S75 0a5968)	high
+func	09414a	mon_ext_tq_check	slot 2 (40 ms, flow 0xE3C6): gated by 0xFD58.15 & 0xFDF4.3 (AT); checks 0xD462==0xD45E, alive 0xE09D==1, ubatt 0xE382<=0xF3F20 (10.4 V) or !0xFDF4.8, !0xFD84.13; outputs 0xD462>>6->0xE095; debounced 0xF3F04(0=off)/0xF3F13(12) -> 0xFD22.0 sub-code 11 (S75 0a5a72)	high
+func	09429c	mon_cruise_init	clears cruise demand 0xE0F2, fault 0xFD2C.11 (~0xFD2C.12), hold 0xE0F3, cnt 0xE0F4 (S75 0a5fa0)	high
+func	0942e6	mon_cruise_check	slot 2 (40 ms, flow 0xE3C6): gated by 0xFD58.15 & 0xFD88.5; copies 0xE4A8>>8->0xE0F2 while 0xFD6E.3 (+hold 0xF3F47=15); checks brake/clutch/switches, ubatt 0xE382>=0xF3F5E (10.3 V), gear 0xE013>=0xF3F24 (3); debounced 0xF3F03/0xF3F12 (1/5=200 ms) -> 0xFD2C.11 sub-code 12 (S75 0a605e)	high
+func	094418	mon_reaction_init	clears L2 reaction bits 0xFD34.9/.10/.11/.12 and 0xFD9A.8 (~0xFDEE.2-.6) (S75 0a5002)	high
+func	094456	mon_reaction_eval	slot 3 (40 ms, flow 0xE3C7): OR of 12 L2 faults + WDM 0xFD9A.3/.4 -> 0xFD34.9 (any); heavy 0xFD34.11 (all inj off) on 0xFD5C.3 (+0xFD9A.8) or 0xFD9A.3/.4; light 0xFD34.10 (limp 2688 rpm) otherwise; 0xFD34.12 reversible WDM-only (S75 0a5040)	high
+func	0945a8	mon_load_plaus_init	clears TPS/load faults 0xFD52.2/.3 (~0xFDEE.7/.8), PT1 load 0xE474, counters 0xE262/0xE263, copies 0xE25E-0xE261 (S75 0a517e)	high
+func	09464e	mon_load_plaus_check	slot 1 (40 ms, flow 0xE3C5): TPS1/2 -> 0xE25E/0xE25F (fallback 0xF3F5C=240); |TPS1-TPS2|>0xF3F5D (BBC=17, BGA=37) >0xF3F43 -> 0xFD52.3 (sub 9); load model 0xFF6DF*density 0x93F68 PT1 k=0xF3F3A -> 0xE474; main load 0xD047 < model-0xFF71F >0xF3F40 (800 rpm) -> 0xFD52.2 (sub 10) (S75 0a51e8)	high
+func	09494a	mon_init	calls all 19 L2 monitor init routines; called from boot/DTC clear 0dd90c & 0ddb62 (S75 0a63fe)	high
+func	094998	mon_task	scheduler task 0x0F (0d2822, 10 ms): 4-slot dispatcher (0xE28D=0..3 -> 40 ms per check); verifies flow counters 0xE3C4-0xE3C7==0xD0 and 0xE3C3/0xE3C9/0xE3CA==3; toggles WDM alive bits 0xFDBE.0-.4/.6/.7 (S75 0a644c)	high
+func	094a9e	mon_freeze_init	inits freeze bytes 0xE2A5-0xE2A8, DTC pass counters 0xE2A9-0xE2AB from 0xF3F21-0xF3F23; if NVRAM latch 0xE7B8==0xA5 reports DTC 0x25 (S75 0a656a)	high
+func	094af0	mon_freeze_nvram_clear	clears 5 complement-checked NVRAM heavy-fault freeze bytes 0xE7B4-0xE7B8 (~0xE7B9-0xE7BD) via 09aac4; called by 0ddee4	high
+func	094b38	mon_freeze_nvram_check	checks complement integrity of NVRAM heavy-fault freeze bytes 0xE7B4-0xE7B8 vs 0xE7B9-0xE7BD via 09acd8; PSW.USR0=1 if any mismatch; called by 0cdb20	high
+func	094b90	mon_fault_report	slot 3 end (40 ms): encodes active L2 fault sub-code 0xE2A5 (1..12) + freeze 0xE2A6-0xE2A8 -> DTC 0x23; core torque fault 0xFD84.4 -> DTC 0x24; heavy limp-rpm 0xFD5C.3 -> latches NVRAM 0xE7B4-0xE7B8 (0xA5) & reports DTC 0x25 via 0ae4fc (S75 0a657c)	high
+func	0950b8	mon_prep_init	clears 0xFD58.13-.15, 0xFD5A.0-.2 (~0xFDEE.9-.14), 0xD188/0xD18A, speed copy 0xE2B4, ign copies 0xE2AC-0xE2B3, idle target copy 0xD18C, delay 0xE2B9=0xF3F4B; inits WDM reset DTCs 0x29/0x35 (S75 0a6856)	high
+func	095332	mon_prep	slot 0 first (40 ms): updates 0xFD58.13 (run), .14 (limp rpm req), .15 (mon active after 0xF3F4B=25 passes >0xF3F3C=416 rpm), 0xFD5A.0 (brake), .1/.2 (idle ramp-out flags); copies ext tq 0xE095<<6->0xD188, per-cyl ign -> ~0xE2AC-0xE2AF/0xE2B0-0xE2B3, idle target 0xD1AC->0xD18C, speed 0xE39E->0xE2B4, 0xD18A=0; reports WDM reset DTCs 0x35 (>=2) and 0x29 (>=8) (S75 0a6a92)	high
+func	09595c	mon_limp_rpm_init	clears limp-rpm fault 0xFD5C.3 (~0xFDEE.15) and counter 0xE2CC (~0xE2CD) (S75 0a543e)	high
+func	09597e	mon_limp_rpm_check	slot 2 (40 ms, flow 0xE3C6): if 0xFD58.14 (limp req) & mon rpm 0xE2CE > 0xF3F3F (84=2688 rpm) & (0xF54A & 0xF)!=0 (any inj active), debounced 0xF3F10/0xF3F1F (1/12) -> 0xFD5C.3 -> heavy reaction (S75 0a5460)	high
+func	0959ec	mon_rpm_init	clears RPM fault 0xFD5C.4 (~0xFDF0.0), mon rpm 0xE2CE (~0xE2D1), counter 0xE2CF (~0xE2D2) (S75 0a54d0)	high
+func	095a22	mon_rpm_check	slot 0 (40 ms, flow 0xE3C4): independent rpm/32 = round(937500/0xD17A) -> 0xE2D0 vs main 0xE2C0; |diff|>0xF3F3D (19=608 rpm, or 0xE2C0>33 if 0xD17A=0xFFFF) debounced 0xF3F06/0xF3F15 (1/12) -> 0xFD5C.4 sub-code 2; mon rpm 0xE2CE=0xE2C0 (or max if faulted) (S75 0a5506)	high
+func	095b48	mon_pedal_init	clears pedal flags 0xFD64.13-.15, 0xFD66.0 (~0xFDF0.1-.4), pedal vars 0xE2E1-0xE2E7, dyn diff 0xD244/0xD246 (S75 0a55f2)	high
+func	095c1e	mon_pedal_check	slot 1 (40 ms, flow 0xE3C5): rescales APP1 0xD206 (ofs 0xF3F26=6555, gain 0xF3F28=534 >>16)->0xE2E4 and APP2 0xC94C (ofs 0xF3F58=104, gain 0xF3F5A=134 >>8)->0xE2E5; >0xF3F41 (512 rpm) checks dyn PT1 |0xD244|>0xF3F45 (21, 0xF3F07/0xF3F16) & static |APP1-APP2|>max(d1,d2)+0xF3F46 (17, 0xF3F08/0xF3F17) -> 0xFD64.14/0xFD64.13 sub-code 8; degraded clamped to 0xF3F44 (128=50%) or 0 on brake 0xFD5A.0 -> 0xE2E1 (S75 0a560c)	high
+func	096094	mon_err_init	clears global L2 complement/flow error flag 0xFD9A.7 and sets its complement 0xFDF0.14 (S75 0a54ca)	high
+func	09609a	mon_coolant_init	seeds mon coolant 0xE305=0xE30E (~0xE307) and step timer 0xE306=0 (~0xE308) (S75 0a57da)	high
+func	0960ce	mon_coolant_track	slot 0 (40 ms, flow 0xE3C4): when 0xFD58.15 tracks 0xE30E (substitute 0xE7C4 if >0xF3F4D=60 C & 0xE30E<0xF3F4E=19.5 C) rate-limited by 0xF3F4C (13=9.75 C) every 0xF3F49+1 (25 passes=1.0 s) -> 0xE305 (~0xE307) (S75 0a580a)	high
+func	09619a	mon_tq_actual_init	clears actual torque 0xE350 (~0xE351) (S75 0a7534)	high
+func	0961b0	mon_tq_actual	slot 3 (40 ms, flow 0xE3C7): ign_opt 0x93F80(rpm,load)+min(0,0xF3F38) minus mean ~0xE2B0..3 -> ign_eff 0x93F8C -> 0xE353; cyl_fac 0xE355 = max(popcnt(0xF54A&0xF), 4-popcnt((0xF8FA|0xFDD2)&0xF))*32; actual tq 0xE350 = 0x93F74(rpm,load) * ign_eff * cyl_fac / 128^2 (S75 0a755e)	high
+func	096330	mon_tq_cmp_init	clears core torque-check fault 0xFD84.4 (~0xFDF0.5), counter 0xE35F, tol copy 0xE360 (S75 0a58b4)	high
+func	096366	mon_tq_cmp_check	slot 3 (40 ms, flow 0xE3C7): CORE torque comparison: excess 0xE361 = sat(actual 0xE350 - perm_hi 0xD46B); tol 0xE360 = split2d 0xFF76E(rpm 0xFF57B, perm 0xFF5DF); excess>tol debounced 0xF3F0F/0xF3F1E (1/12=480 ms) -> 0xFD84.4 -> light reaction + DTC 0x24 (S75 0a58c2)	high
+func	096444	mon_idle_tq_init	inits idle err 0xE364=0x80 (~0xE36B), clears idle P/I faults 0xFD84.5-.9 (~0xFDF0.6-.10), state 0xE365-0xE36A, torques/bounds 0xD428-0xD43E (S75 0a7772)	high
+func	096590	mon_idle_tq_check	slot 0 (40 ms, flow 0xE3C4): idle err 0xE364 = min(0xD18C>>5, 0x93F94(ECT))-rpm+128; checks P/D max(0xCB26,0xCB28)->0xD428 vs 0x93F9C*0x93FA4/2 (+ramp/off-idle 0xF3F51/52/56/2E/3E) -> 0xFD84.5 (sub 3); checks I 0xCB24->0xD42A vs ramp/caps 0xF3F4F/50/54/57/2C/3E -> 0xFD84.6 (sub 4) (S75 0a78ca)	high
+func	096bd2	mon_loss_tq_init	clears loss-torque fault 0xFD84.10 (~0xFDF0.11), copy 0xD440 (~0xD442), cnt 0xE372, margin 0xE373 (S75 0a7e68)	high
+func	096c1c	mon_loss_tq_check	slot 2 (40 ms, flow 0xE3C6): copies main loss tq 0xD376->0xD440; checks 0xD376 < ~(0x93FAC(rpm,ECT)<<6) debounced 0xF3F0C/0xF3F1B (1/12) -> 0xFD84.10 sub-code 5 (S75 0a7ed8)	high
+func	096d1a	mon_max_tq_init	clears max-torque fault 0xFD84.11 (~0xFDF0.12), copy 0xD444 (~0xD448), excess 0xD446, cnt 0xE376 (S75 0a8172)	high
+func	096d64	mon_max_tq_check	slot 1 (40 ms, flow 0xE3C5): copies v_tq_max 0xD398->0xD444; excess 0xD446 = 0xD398 - (0x93FB8(rpm)<<6) > 0 debounced 0xF3F0D/0xF3F1C (1/12) -> 0xFD84.11 sub-code 7 (S75 0a81a8)	high
+func	096e4e	mon_min_tq_init	clears min-torque fault 0xFD84.12 (~0xFDF0.13), copy 0xD44C, excess 0xD44E, bound 0xD450, cnt 0xE378 (S75 0a8260)	high
+func	096eac	mon_min_tq_check	slot 1 (40 ms, flow 0xE3C5): bound 0xD450 = max((0x93FC0(idle_err)+at_term)*64+idle_i 0xD42A+0xD18A, 0x93FD0(rpm,ECT)+loss 0xD440) (+0x7FFF below 0xF3F42=1248 rpm while !0xFD82.1); v_tq_min 0xD3A2 > bound debounced 0xF3F0E/0xF3F1D (1/12) -> 0xFD84.12 sub-code 6 (S75 0a82d2)	high
+func	097078	mon_perm_tq_init	clears permitted torque 0xD46A (~0xD46C), prev 0xE37B, blend 0xE37D, loads fall hold 0xE37C=0xF3F4A (7) (S75 0a85da)	high
+func	0970d2	mon_perm_tq	slot 3 (40 ms, flow 0xE3C7): blends L2 standstill 0x93FDC & moving 0x93FE8 pedal maps via 0xE37D (vss 0xE2B4 vs 0xF3F5F/60, steps 0xF3F31/30); demand 0xE37E=max(ped, cruise 0xE0F2); perm=max(ext 0xD188, min+(max-min)*demand/128+idleP 0xD428-loss 0xD440)>>6; rises at once, falls after 0xF3F4A (7)+1=8 passes (320 ms) via 2-tap IIR 0xF3F32/34/36 (tau=1.31 s) -> 0xD46A (S75 0a8634)	high
+# === Program ROM: Level-2 Map Descriptors (0x93F66..0x93FF5; ROM-test table 0x90280/0x90290 in 02_sys.tsv) ===
+prog	90284	prog_mon_rom_seed	u32 L2 program ROM-test initial seed (0xA5A5A5A5) + count byte 0x90288 (3 regions)	high
+prog	9028a	prog_mon_cal_seed	u32 L2 calibration ROM-test initial seed (0xA5A5A5A5) + count byte 0x9028E (2 regions)	high
+prog	902a8	prog_mon_cal_regions	2x {start,end} u32 pairs: 0F3F00..0F3F62 (L2 scalars), 0FF542..0FF7DE (L2 maps/axes); read by 0e7f64/0e8080	high
+prog	93f66	prog_mon_desc_start	u16=0x0000 start boundary of L2 ROM-test region #0 (0x93F66..0x93FF4)	high
+map	93f68	m_mon_density	12B desc (DPP1 0x7F68): 2D u8 x8/y16 air density factor (data 0xFF602, x=IAT 0xFF5D8, y=baro 0xFF544); read by mon_load_plaus_check 09464e	high
+map	93f74	m_mon_tq_from_load	12B desc (DPP1 0x7F74): 2D u8 x8/y8 actual torque from load (data 0xFF7AE, x=rpm 0xFF5A0, y=load 0xFF560); read by mon_tq_actual 0961b0	high
+map	93f80	m_mon_ign_opt	12B desc (DPP1 0x7F80): 2D u8 x8/y8 optimum ignition angle (data 0xFF69F, x=rpm 0xFF580, y=load 0xFF557); read by mon_tq_actual 0961b0	high
+map	93f8c	m_mon_ign_eff	8B desc (DPP1 0x7F8C): 1D u8 x8 ignition efficiency (data 0xFF5ED, x=advance loss 0xFF54E, 128=1.0); read by mon_tq_actual 0961b0	high
+map	93f94	m_mon_idle_target_max	8B desc (DPP1 0x7F94): 1D u8 x8 max monitored idle target rpm/32 vs coolant (data 0xFF721: 1280..1088 rpm, x=0xFF5CD); read by mon_idle_tq_check 096590	high
+map	93f9c	m_mon_idle_p_allow	8B desc (DPP1 0x7F9C): 1D u8 x8 idle P/D torque allowance vs idle rpm error (data 0xFF726, x=0xFF5AC); read by mon_idle_tq_check 096590	high
+map	93fa4	m_mon_idle_p_coolant	8B desc (DPP1 0x7FA4): 1D u8 x8 idle P/D coolant multiplier (data 0xFF61A, x=0xFF5C7); read by mon_idle_tq_check 096590	high
+map	93fac	m_mon_loss_tq_max	12B desc (DPP1 0x7FAC): 2D u8 x8/y8 max loss torque magnitude (data 0xFF72A, x=rpm 0xFF575, y=ECT 0xFF5BA); read by mon_loss_tq_check 096c1c	high
+map	93fb8	m_mon_tq_max_curve	8B desc (DPP1 0x7FB8): 1D u8 x8 max engine torque ceiling (data 0xFF743: 82..108 mon units, x=rpm 0xFF592); read by mon_max_tq_check 096d64	high
+map	93fc0	m_mon_min_tq_idle_err	8B desc (DPP1 0x7FC0): 1D u8 x8 min-torque / anti-stall allowance vs idle rpm error (data 0xFF749: 6..232, x=0xFF5A7); read by mon_min_tq_check 096eac	high
+map	93fc8	m_mon_min_tq_cool_k	8B desc (DPP1 0x7FC8): 1D u16 x8 AT converter/creep torque gain vs coolant (data 0xFF5F6: all 0 on manual, x=0xFF5C0); read by mon_min_tq_check 096eac	high
+map	93fd0	m_mon_min_comb_tq	12B desc (DPP1 0x7FD0): 2D u16 x8/y8 min combustion torque floor (data 0xFF77E: all 0, x=rpm 0xFF599, y=ECT 0xFF5D3); read by mon_min_tq_check 096eac	high
+map	93fdc	m_mon_pedal_low	12B desc (DPP1 0x7FDC): 2D u8 x8/y8 L2 standstill/low-speed pedal ceiling (data 0xFF61F, x=rpm 0xFF56C, y=pedal 0xFF5B1, 128=100%); Morgan 8U1LAB differs; read by mon_perm_tq 0970d2	high
+map	93fe8	m_mon_pedal_high	12B desc (DPP1 0x7FE8): 2D u8 x8/y8 L2 moving/high-speed pedal ceiling (data 0xFF65F, x=rpm 0xFF56C, y=pedal 0xFF5B1, 128=100%); Morgan 8U1LAB differs; read by mon_perm_tq 0970d2	high
+prog	93ff4	prog_mon_desc_end	u16=0x0000 end boundary of L2 ROM-test region #0	high
+# === Calibration: L2 Scalar Block (0xF3F00..0xF3F62; bypass 0xF22A0 & sum 0xF3FFC in 02_sys.tsv) ===
+cal	f3f00	c_mon_cal_start	u16=0x0000 start boundary of L2 cal ROM-test region #0 (0xF3F00..0xF3F62)	high
+cal	f3f02	c_mon_ped2_step	u8=1: debounce increment for mon_ped2_compare 094082	high
+cal	f3f03	c_mon_cruise_step	u8=1: debounce increment for mon_cruise_check 0942e6	high
+cal	f3f04	c_mon_ext_tq_step	u8=0: debounce increment for mon_ext_tq_check 09414a (0=disabled on manual Focus/Morgan)	high
+cal	f3f05	c_mon_load_plaus_step	u8=1: debounce increment for load plaus check in mon_load_plaus_check 09464e	high
+cal	f3f06	c_mon_rpm_step	u8=1: debounce increment for mon_rpm_check 095a22	high
+cal	f3f07	c_mon_ped_dyn_step	u8=1: debounce increment for dynamic pedal diff check in mon_pedal_check 095c1e	high
+cal	f3f08	c_mon_ped_stat_step	u8=1: debounce increment for static pedal diff check in mon_pedal_check 095c1e	high
+cal	f3f09	c_mon_tps_diff_step	u8=1: debounce increment for TPS1/TPS2 diff check in mon_load_plaus_check 09464e	high
+cal	f3f0a	c_mon_idle_i_step	u8=1: debounce increment for idle I torque check in mon_idle_tq_check 096590	high
+cal	f3f0b	c_mon_idle_p_step	u8=1: debounce increment for idle P/D torque check in mon_idle_tq_check 096590	high
+cal	f3f0c	c_mon_loss_tq_step	u8=1: debounce increment for mon_loss_tq_check 096c1c	high
+cal	f3f0d	c_mon_max_tq_step	u8=1: debounce increment for mon_max_tq_check 096d64	high
+cal	f3f0e	c_mon_min_tq_step	u8=1: debounce increment for mon_min_tq_check 096eac	high
+cal	f3f0f	c_mon_tq_cmp_step	u8=1: debounce increment for core torque comparison mon_tq_cmp_check 096366	high
+cal	f3f10	c_mon_limp_rpm_step	u8=1: debounce increment for mon_limp_rpm_check 09597e	high
+cal	f3f11	c_mon_ped2_lim	u8=12 (480 ms): debounce limit for mon_ped2_compare 094082	high
+cal	f3f12	c_mon_cruise_lim	u8=5 (200 ms): debounce limit for mon_cruise_check 0942e6	high
+cal	f3f13	c_mon_ext_tq_lim	u8=12 (480 ms): debounce limit for mon_ext_tq_check 09414a	high
+cal	f3f14	c_mon_load_plaus_lim	u8=12 (480 ms): debounce limit for load plaus check in mon_load_plaus_check 09464e	high
+cal	f3f15	c_mon_rpm_lim	u8=12 (480 ms): debounce limit for mon_rpm_check 095a22	high
+cal	f3f16	c_mon_ped_dyn_lim	u8=12 (480 ms): debounce limit for dynamic pedal diff check in mon_pedal_check 095c1e	high
+cal	f3f17	c_mon_ped_stat_lim	u8=12 (480 ms): debounce limit for static pedal diff check in mon_pedal_check 095c1e	high
+cal	f3f18	c_mon_tps_diff_lim	u8=12 (480 ms): debounce limit for TPS1/TPS2 diff check in mon_load_plaus_check 09464e	high
+cal	f3f19	c_mon_idle_i_lim	u8=12 (480 ms): debounce limit for idle I torque check in mon_idle_tq_check 096590	high
+cal	f3f1a	c_mon_idle_p_lim	u8=12 (480 ms): debounce limit for idle P/D torque check in mon_idle_tq_check 096590	high
+cal	f3f1b	c_mon_loss_tq_lim	u8=12 (480 ms): debounce limit for mon_loss_tq_check 096c1c	high
+cal	f3f1c	c_mon_max_tq_lim	u8=12 (480 ms): debounce limit for mon_max_tq_check 096d64	high
+cal	f3f1d	c_mon_min_tq_lim	u8=12 (480 ms): debounce limit for mon_min_tq_check 096eac	high
+cal	f3f1e	c_mon_tq_cmp_lim	u8=12 (480 ms): debounce limit for core torque comparison mon_tq_cmp_check 096366	high
+cal	f3f1f	c_mon_limp_rpm_lim	u8=12 (480 ms): debounce limit for mon_limp_rpm_check 09597e	high
+cal	f3f20	c_mon_ext_tq_ubatt_max	u8=104 (10.4 V): battery voltage gate for mon_ext_tq_check 09414a when 0xFDF4.8 set	high
+cal	f3f21	c_mon_dtc23_ok_cnt	u8=6 (240 ms): pass-debounce reload for DTC 0x23 (0xE2A9) in mon_freeze_init 094a9e	high
+cal	f3f22	c_mon_dtc25_ok_cnt	u8=6 (240 ms): pass-debounce reload for DTC 0x25 (0xE2AB) in mon_freeze_init 094a9e	high
+cal	f3f23	c_mon_dtc24_ok_cnt	u8=6 (240 ms): pass-debounce reload for DTC 0x24 (0xE2AA) in mon_freeze_init 094a9e / mon_fault_report 094b90	high
+cal	f3f24	c_mon_cruise_min_gear	u8=3: minimum gear 0xE013 allowed for cruise torque demand in mon_cruise_check 0942e6	high
+cal	f3f25	c_mon_pad_f3f25	u8=0xFF alignment padding inside L2 cal block [unused]	high
+cal	f3f26	c_mon_app1_offset	u16=6555 (0x199B): APP1 zero offset subtracted from 0xD206 in mon_pedal_check 095c1e	high
+cal	f3f28	c_mon_app1_gain	u16=534 (0x0216): APP1 scale gain (*>>16) in mon_pedal_check 095c1e	high
+cal	f3f2a	c_mon_ped_dyn_filt_k	u8=1 (<<8 = 256/65536): PT1 filter weight for dynamic APP1/APP2 rate diff 0xD244 in mon_pedal_check 095c1e	high
+cal	f3f2b	c_mon_pad_f3f2b	u8=0xFF alignment padding inside L2 cal block [unused]	high
+cal	f3f2c	c_mon_idle_i_ramp_k	u16=320 (0x0140): idle I torque ramp-out decay rate in mon_idle_tq_check 096590	high
+cal	f3f2e	c_mon_idle_p_ramp_k	u16=4000 (0x0FA0): idle P/D torque ramp-out decay rate in mon_idle_tq_check 096590	high
+cal	f3f30	c_mon_ped_blend_dn_step	u8=102: moving->standstill pedal blend decrement per 40 ms when vss < 0xF3F60 in mon_perm_tq 0970d2	high
+cal	f3f31	c_mon_ped_blend_up_step	u8=5: standstill->moving pedal blend increment per 40 ms when vss > 0xF3F5F in mon_perm_tq 0970d2	high
+cal	f3f32	c_mon_perm_iir_b0	s16=0: 2-tap IIR permitted-torque fall filter b0 coeff in mon_perm_tq 0970d2 [s16]	high
+cal	f3f34	c_mon_perm_iir_b1	s16=492 (0x01EC): 2-tap IIR permitted-torque fall filter b1 coeff in mon_perm_tq 0970d2 (492/16384) [s16]	high
+cal	f3f36	c_mon_perm_iir_a1	s16=-15892 (0xC1EC): 2-tap IIR permitted-torque fall filter a1 coeff in mon_perm_tq 0970d2 (tau=1.312 s @ 40 ms) [s16]	high
+cal	f3f38	c_mon_ign_opt_ofs	s8=0: signed offset (clamped <=0) added to m_mon_ign_opt in mon_tq_actual 0961b0 [s8]	high
+cal	f3f39	c_mon_pad_f3f39	u8=0xFF alignment padding inside L2 cal block [unused]	high
+cal	f3f3a	c_mon_load_pt1_k	u16=12452 (0x30A4): rising PT1 filter coeff (12452/65536=0.190/pass) on modelled load 0xE474 in mon_load_plaus_check 09464e	high
+cal	f3f3c	c_mon_active_rpm_min	u8=13 (416 rpm): minimum mon rpm to enable L2 monitor active bit 0xFD58.15 in mon_prep 095332	high
+cal	f3f3d	c_mon_rpm_tol	u8=19 (608 rpm): max |main_rpm - tooth_rpm| tolerance in mon_rpm_check 095a22 (S75 0x73A29=11=352 rpm)	high
+cal	f3f3e	c_mon_idle_err_off_thr	u8=102 (-26 = 832 rpm above target): idle-error threshold separating idle vs off-idle check branches in mon_idle_tq_check 096590	high
+cal	f3f3f	c_mon_limp_rpm_cap	u8=84 (2688 rpm): limp-home rev cap used by light reaction in 0cd7e6 AND verified by mon_limp_rpm_check 09597e (S75 1504/1760 rpm)	high
+cal	f3f40	c_mon_load_plaus_rpm_min	u8=25 (800 rpm): minimum mon rpm to run load-plausibility check in mon_load_plaus_check 09464e (S75 960 rpm)	high
+cal	f3f41	c_mon_pedal_rpm_min	u8=16 (512 rpm): minimum mon rpm to run APP1/APP2 plausibility checks in mon_pedal_check 095c1e	high
+cal	f3f42	c_mon_min_tq_crank_rpm	u8=39 (1248 rpm): mon_min_tq_check 096eac opens bound (+0x7FFF) below this rpm while run-up latch 0xFD82.1 is clear (S75 832 rpm)	high
+cal	f3f43	c_mon_tps_diff_rpm_min	u8=0 (0 rpm): minimum mon rpm to run TPS1/TPS2 diff check in mon_load_plaus_check 09464e (S75 832 rpm)	high
+cal	f3f44	c_mon_pedal_degrad_max	u8=128 (50.2%): degraded pedal clamp on APP fault in mon_pedal_check 095c1e (S75 172=67.5%)	high
+cal	f3f45	c_mon_ped_dyn_tol	u8=21: max |PT1(dAPP1-dAPP2)| tolerance in mon_pedal_check 095c1e	high
+cal	f3f46	c_mon_ped_stat_tol	u8=17: static |APP1-APP2| base tolerance (+max(d1,d2)) in mon_pedal_check 095c1e	high
+cal	f3f47	c_mon_cruise_hold_cnt	u8=15 (600 ms): post-disengage cruise demand hold passes in mon_cruise_check 0942e6 (S75 85=3.4 s)	high
+cal	f3f48	c_mon_ext_tq_hold_cnt	u8=0: post-disengage ext-torque hold passes in mon_ext_tq_check 09414a	high
+cal	f3f49	c_mon_ect_step_div	u8=24 (25 passes=1.0 s): step interval divider for mon_coolant_track 0960ce	high
+cal	f3f4a	c_mon_perm_hold_cnt	u8=7 (7+1=8 passes=320 ms): permitted-torque fall hold passes before IIR decay in mon_perm_tq 0970d2 (S75 0x73A45=7)	high
+cal	f3f4b	c_mon_active_delay_cnt	u8=25 (1.0 s): startup delay passes above 0xF3F3C before setting 0xFD58.15 in mon_prep 095332	high
+cal	f3f4c	c_mon_ect_ratelim	u8=13 (9.75 C): max coolant step per interval in mon_coolant_track 0960ce (S75 0x73A47=13)	high
+cal	f3f4d	c_mon_ect_sub_hi	u8=144 (60.0 C): substitute coolant 0xE7C4 min threshold in mon_coolant_track 0960ce	high
+cal	f3f4e	c_mon_ect_sub_lo	u8=90 (19.5 C): primary coolant 0xE30E max threshold to trigger substitute 0xE7C4 in mon_coolant_track 0960ce	high
+cal	f3f4f	c_mon_idle_i_ramp_ofs	u8=10 (*32=320): initial ramp-out offset added to idle I torque in mon_idle_tq_check 096590	high
+cal	f3f50	c_mon_idle_i_max	u8=29 (*32=928): max allowed idle I torque during idle/ramp-out in mon_idle_tq_check 096590 (S75 60*32=1920)	high
+cal	f3f51	c_mon_idle_p_ramp_ofs	u8=10 (*32=320): initial ramp-out offset added to idle P/D torque in mon_idle_tq_check 096590	high
+cal	f3f52	c_mon_idle_p_margin	u8=20 (*32=640): margin above idle P/D map allowance before ramp-out cap trips in mon_idle_tq_check 096590	high
+cal	f3f53	c_mon_pad_f3f53	u8=0xFF alignment padding inside L2 cal block [unused]	high
+cal	f3f54	c_mon_idle_i_off_max	s16=640 (0x0280): max idle I torque when idle ctrl active but rpm above idle band in mon_idle_tq_check 096590 (S75 1280) [s16]	high
+cal	f3f56	c_mon_idle_p_off_max	u8=29 (*32=928): max idle P/D torque when idle ctrl active but rpm above idle band in mon_idle_tq_check 096590 (S75 40*32=1280)	high
+cal	f3f57	c_mon_idle_i_floor	u8=7 (*32=224): idle I ramp-out floor / off-idle cap in mon_idle_tq_check 096590 (S75 10*32=320)	high
+cal	f3f58	c_mon_app2_offset	u16=104 (0x0068): APP2 zero offset subtracted from 0xC94C in mon_pedal_check 095c1e	high
+cal	f3f5a	c_mon_app2_gain	u8=134 (0x86): APP2 scale gain (*>>8) in mon_pedal_check 095c1e	high
+cal	f3f5b	c_mon_ped2_wdm_tol	u8=14 (0x0E): max |ECU APP2 0xE3D0 - WDM APP2 0xE3CE| tolerance in mon_ped2_compare 094082 (S75 0x73A52=12)	high
+cal	f3f5c	c_mon_tps_fallback	u8=240 (0xF0): substitute TPS angle when both TPS1 & TPS2 fault flags 0xFD7C.12/.11 set in mon_load_plaus_check 09464e	high
+cal	f3f5d	c_mon_tps_diff_tol	u8=17 (0x11 in BBC/AZB/BBB/7U1LBA/8U1LAB; 37=0x25 in 7M51BGA): max |TPS1-TPS2| tolerance in mon_load_plaus_check 09464e (S75 22)	high
+cal	f3f5e	c_mon_cruise_ubatt_min	u8=103 (10.3 V): min battery voltage 0xE382 required for cruise in mon_cruise_check 0942e6	high
+cal	f3f5f	c_mon_ped_blend_vss_hi	u8=5: speed 0xE2B4 threshold above which pedal blend ramps toward moving map 0x93FE8 in mon_perm_tq 0970d2	high
+cal	f3f60	c_mon_ped_blend_vss_lo	u8=6: speed 0xE2B4 threshold below which pedal blend ramps toward standstill map 0x93FDC in mon_perm_tq 0970d2	high
+cal	f3f61	c_mon_pad_f3f61	u8=0xFF alignment padding inside L2 cal block [unused]	high
+cal	f3f62	c_mon_cal_end	u16=0x0000 end boundary of L2 cal ROM-test region #0	high
+# === Calibration: L2 Map Axes & Map Data Block (0xFF542..0xFF7DE) ===
+cal	ff542	c_mon_maps_start	u16=0x0000 start boundary of L2 cal ROM-test region #1 (0xFF542..0xFF7DE)	high
+cal	ff544	ax_mon_density_baro	u16 axis (4 pts: 6085..14454) baro pressure y-axis for m_mon_density 0x93F68	high
+cal	ff54e	ax_mon_ign_eff_dign	u8 axis (8 pts: 0..169) ignition retard loss x-axis for m_mon_ign_eff 0x93F8C	high
+cal	ff557	ax_mon_ign_opt_load	u8 axis (8 pts: 10..92) load y-axis for m_mon_ign_opt 0x93F80	high
+cal	ff560	ax_mon_tq_load_y	u8 axis (8 pts: 3..101) load y-axis for m_mon_tq_from_load 0x93F74	high
+cal	ff569	ax_mon_load_tol_x	u8 axis (2 pts: 9, 46) modelled load x-axis for split 1D m_mon_load_tol 0xFF71F	high
+cal	ff56c	ax_mon_pedal_rpm	u8 axis (8 pts: 17..203 = 544..6496 rpm) shared rpm x-axis for m_mon_pedal_low 0x93FDC & m_mon_pedal_high 0x93FE8	high
+cal	ff575	ax_mon_loss_tq_rpm	u8 axis (5 pts: 17..202 = 544..6464 rpm) rpm x-axis for m_mon_loss_tq_max 0x93FAC	high
+cal	ff57b	ax_mon_tq_tol_rpm	u8 axis (4 pts: 40,41,94,125 = 1280..4000 rpm) rpm x-axis for split 2D m_mon_tq_tol 0xFF76E	high
+cal	ff580	ax_mon_ign_opt_rpm	u8 axis (8 pts: 17..203 = 544..6496 rpm) rpm x-axis for m_mon_ign_opt 0x93F80	high
+cal	ff589	ax_mon_load_model_rpm	u8 axis (8 pts: 23..213 = 736..6816 rpm) rpm x-axis for split 2D m_mon_load_model 0xFF6DF	high
+cal	ff592	ax_mon_tq_max_rpm	u8 axis (6 pts: 17..203 = 544..6496 rpm) rpm x-axis for m_mon_tq_max_curve 0x93FB8	high
+cal	ff599	ax_mon_min_comb_rpm	u8 axis (6 pts: 17..203 = 544..6496 rpm) rpm x-axis for m_mon_min_comb_tq 0x93FD0	high
+cal	ff5a0	ax_mon_tq_load_rpm	u8 axis (6 pts: 17..203 = 544..6496 rpm) rpm x-axis for m_mon_tq_from_load 0x93F74	high
+cal	ff5a7	ax_mon_min_tq_err	u8 axis (4 pts: 128,132,140,145) idle rpm error x-axis for m_mon_min_tq_idle_err 0x93FC0	high
+cal	ff5ac	ax_mon_idle_p_err	u8 axis (4 pts: 119,128,130,137) idle rpm error x-axis for m_mon_idle_p_allow 0x93F9C	high
+cal	ff5b1	ax_mon_pedal_y	u8 axis (8 pts: BBC [1,8,24,33,52,82,112,141], Morgan 8U1LAB [1,6,16,31,58,101,161,244]) shared pedal y-axis for m_mon_pedal_low/high	high
+cal	ff5ba	ax_mon_loss_tq_ect	u8 axis (5 pts: 25..197 = -29.25..99.75 C) coolant y-axis for m_mon_loss_tq_max 0x93FAC	high
+cal	ff5c0	ax_mon_min_tq_cool_ect	u8 axis (6 pts: all 0) coolant x-axis for m_mon_min_tq_cool_k 0x93FC8	high
+cal	ff5c7	ax_mon_idle_p_ect	u8 axis (5 pts: 25..184 = -29.25..90 C) coolant x-axis for m_mon_idle_p_coolant 0x93FA4	high
+cal	ff5cd	ax_mon_idle_tgt_ect	u8 axis (5 pts: 25..177 = -29.25..84.75 C) coolant x-axis for m_mon_idle_target_max 0x93F94	high
+cal	ff5d3	ax_mon_min_comb_ect	u8 axis (4 pts: 65..184 = 0.75..90 C) coolant y-axis for m_mon_min_comb_tq 0x93FD0	high
+cal	ff5d8	ax_mon_density_iat	u8 axis (6 pts: 1..197 = -47.25..99.75 C) IAT x-axis for m_mon_density 0x93F68	high
+cal	ff5df	ax_mon_tq_tol_perm	u8 axis (4 pts: 12,13,25,75) permitted torque y-axis for split 2D m_mon_tq_tol 0xFF76E	high
+cal	ff5e4	ax_mon_load_model_tps	u8 axis (8 pts: 2..162) TPS y-axis for split 2D m_mon_load_model 0xFF6DF	high
+cal	ff5ed	m_mon_ign_eff_data	8B u8 data for m_mon_ign_eff 0x93F8C (128..0)	high
+cal	ff5f5	c_mon_pad_ff5f5	u8=0xFF alignment padding inside L2 map block [unused]	high
+cal	ff5f6	m_mon_min_tq_cool_k_data	12B (6x u16) data for m_mon_min_tq_cool_k 0x93FC8 (all 0)	high
+cal	ff602	m_mon_density_data	24B (6x4 u8) data for m_mon_density 0x93F68	high
+cal	ff61a	m_mon_idle_p_coolant_data	5B u8 data for m_mon_idle_p_coolant 0x93FA4 (64..132)	high
+cal	ff61f	m_mon_pedal_low_data	64B (8x8 u8) standstill L2 pedal ceiling data for m_mon_pedal_low 0x93FDC (Morgan 8U1LAB differs)	high
+cal	ff65f	m_mon_pedal_high_data	64B (8x8 u8) moving L2 pedal ceiling data for m_mon_pedal_high 0x93FE8 (Morgan 8U1LAB differs)	high
+cal	ff69f	m_mon_ign_opt_data	64B (8x8 u8) data for m_mon_ign_opt 0x93F80	high
+map	ff6df	m_mon_load_model_data	64B (8x8 u8) split 2D min-load model (x=0xFF589 rpm, y=0xFF5E4 TPS); read by mon_load_plaus_check 09464e	high
+map	ff71f	m_mon_load_tol_data	2B (2x u8: 18, 37) split 1D load-plaus tolerance (x=0xFF569); read by mon_load_plaus_check 09464e	high
+cal	ff721	m_mon_idle_target_max_data	5B u8 data for m_mon_idle_target_max 0x93F94 (40,40,39,34,34 = 1280..1088 rpm)	high
+cal	ff726	m_mon_idle_p_allow_data	4B u8 data for m_mon_idle_p_allow 0x93F9C (10,21,23,29)	high
+cal	ff72a	m_mon_loss_tq_max_data	25B (5x5 u8) data for m_mon_loss_tq_max 0x93FAC (41..94 mon units)	high
+cal	ff743	m_mon_tq_max_curve_data	6B u8 data for m_mon_tq_max_curve 0x93FB8 (82,100,106,108,107,100 mon units)	high
+cal	ff749	m_mon_min_tq_idle_err_data	4B u8 data for m_mon_min_tq_idle_err 0x93FC0 (6,27,106,232)	high
+cal	ff74d	c_mon_pad_ff74d	u8=0xFF alignment padding inside L2 map block [unused]	high
+map	ff74e	m_mon_tq_softlim_ofs_data	32B (4x4 u16, offset -0x8000 -> +2560/+1600/+1120) split 2D L1 torque soft-limiter offset (x=0xF4577 rpm, y=0xF4E1A perm); inside L2 cal sum, read by 0da866	high
+map	ff76e	m_mon_tq_tol_data	16B (4x4 u8: 25, or 20 at perm<=12 & rpm>=1312) split 2D core torque tolerance (x=0xFF57B rpm, y=0xFF5DF perm); read by mon_tq_cmp_check 096366	high
+cal	ff77e	m_mon_min_comb_tq_data	48B (6x4 u16) data for m_mon_min_comb_tq 0x93FD0 (all 0)	high
+cal	ff7ae	m_mon_tq_from_load_data	48B (6x8 u8) data for m_mon_tq_from_load 0x93F74 (2..109 mon units)	high
+cal	ff7de	c_mon_maps_end	u16=0x0000 end boundary of L2 cal ROM-test region #1	high
+# === RAM: Level-2 Monitor Complement-Checked Variables, Counters & Flags ===
+ram	0d188	v_mon_ext_tq_inc	s16 complement-checked external AT torque increase (0xE095<<6); ~0xD18E; written by mon_prep 095332, read by mon_perm_tq 0970d2	high
+ram	0d18a	v_mon_min_tq_ofs_zero	s16 complement-checked offset unconditionally zeroed in mon_prep 095332 (~0xD190), added in mon_min_tq_check 096eac (S75 0xE140)	high
+ram	0d18c	v_mon_idle_target	u16 complement-checked copy of v_idle_target 0xD1AC (~0xD192); written by mon_prep 095332, read by 096590/096eac	high
+ram	0d18e	v_mon_ext_tq_inc_cpl	s16 bitwise complement of v_mon_ext_tq_inc 0xD188	high
+ram	0d190	v_mon_min_tq_ofs_zero_cpl	s16 bitwise complement of v_mon_min_tq_ofs_zero 0xD18A	high
+ram	0d192	v_mon_idle_target_cpl	u16 bitwise complement of v_mon_idle_target 0xD18C	high
+ram	0d244	v_mon_ped_dyn_filt	s16 complement-checked PT1-filtered dynamic APP1-APP2 rate diff (~0xD248); mon_pedal_check 095c1e	high
+ram	0d246	v_mon_ped_dyn_raw	s16 raw dAPP1-dAPP2 rate difference in mon_pedal_check 095c1e	high
+ram	0d248	v_mon_ped_dyn_filt_cpl	s16 bitwise complement of v_mon_ped_dyn_filt 0xD244	high
+ram	0d428	v_mon_idle_p_tq	s16 complement-checked copy of max(idle P 0xCB26, idle D 0xCB28) (~0xD434); written by 096590, read by 0970d2	high
+ram	0d42a	v_mon_idle_i_tq	s16 complement-checked copy of idle I torque 0xCB24 (~0xD43A); written by 096590, read by 096eac	high
+ram	0d42c	v_mon_idle_p_allow	s16 complement-checked idle P/D torque allowance (~0xD436); mon_idle_tq_check 096590	high
+ram	0d42e	v_mon_idle_i_allow	s16 complement-checked idle I torque allowance (x4) (~0xD43C); mon_idle_tq_check 096590	high
+ram	0d430	v_mon_idle_p_ramp_step	s16 complement-checked idle P/D ramp-out step (~0xD438); mon_idle_tq_check 096590	high
+ram	0d432	v_mon_idle_i_ramp_step	s16 complement-checked idle I ramp-out step (~0xD43E); mon_idle_tq_check 096590	high
+ram	0d434	v_mon_idle_p_tq_cpl	s16 bitwise complement of v_mon_idle_p_tq 0xD428	high
+ram	0d436	v_mon_idle_p_allow_cpl	s16 bitwise complement of v_mon_idle_p_allow 0xD42C	high
+ram	0d438	v_mon_idle_p_ramp_step_cpl	s16 bitwise complement of v_mon_idle_p_ramp_step 0xD430	high
+ram	0d43a	v_mon_idle_i_tq_cpl	s16 bitwise complement of v_mon_idle_i_tq 0xD42A	high
+ram	0d43c	v_mon_idle_i_allow_cpl	s16 bitwise complement of v_mon_idle_i_allow 0xD42E	high
+ram	0d43e	v_mon_idle_i_ramp_step_cpl	s16 bitwise complement of v_mon_idle_i_ramp_step 0xD432	high
+ram	0d440	v_mon_loss_tq	s16 complement-checked copy of main loss torque 0xD376 (~0xD442); written by 096c1c, read by 096eac/0970d2	high
+ram	0d442	v_mon_loss_tq_cpl	s16 bitwise complement of v_mon_loss_tq 0xD440	high
+ram	0d444	v_mon_tq_max	s16 complement-checked copy of v_tq_max 0xD398 (~0xD448); written by 096d64, read by 0970d2	high
+ram	0d446	v_mon_tq_max_excess	s16 complement-checked excess of v_tq_max over curve 0x93FB8 (~0xD44A); mon_max_tq_check 096d64	high
+ram	0d448	v_mon_tq_max_cpl	s16 bitwise complement of v_mon_tq_max 0xD444	high
+ram	0d44a	v_mon_tq_max_excess_cpl	s16 bitwise complement of v_mon_tq_max_excess 0xD446	high
+ram	0d44c	v_mon_tq_min	s16 complement-checked copy of v_tq_min 0xD3A2 (~0xD458); written by 096eac, read by 0970d2	high
+ram	0d44e	v_mon_tq_min_excess	s16 complement-checked excess of v_tq_min over bound 0xD450 (~0xD45A); mon_min_tq_check 096eac	high
+ram	0d450	v_mon_tq_min_bound	s16 complement-checked min-torque / anti-stall upper bound (~0xD45C); mon_min_tq_check 096eac	high
+ram	0d452	v_mon_tq_min_idle_bnd	s16 idle-error branch of min-torque bound in mon_min_tq_check 096eac	high
+ram	0d454	v_mon_tq_min_base_bnd	s16 max(idle-error branch, min-comb branch) before crank open in mon_min_tq_check 096eac	high
+ram	0d456	v_mon_tq_min_crank_ofs	s16 crank-open offset (0x7FFF below 1248 rpm while !0xFD82.1, else 0) in mon_min_tq_check 096eac	high
+ram	0d458	v_mon_tq_min_cpl	s16 bitwise complement of v_mon_tq_min 0xD44C	high
+ram	0d45a	v_mon_tq_min_excess_cpl	s16 bitwise complement of v_mon_tq_min_excess 0xD44E	high
+ram	0d45c	v_mon_tq_min_bound_cpl	s16 bitwise complement of v_mon_tq_min_bound 0xD450	high
+ram	0d46a	v_mon_perm_tq	u16 complement-checked permitted torque x256 (~0xD46C; hi byte 0xD46B in mon units); written by 0970d2, read by 096366/0da866	high
+ram	0d46c	v_mon_perm_tq_cpl	u16 bitwise complement of v_mon_perm_tq 0xD46A	high
+ram	0e022	v_mon_ped2_cnt	u8 complement-checked debounce counter (~0xE023) for mon_ped2_compare 094082	high
+ram	0e023	v_mon_ped2_cnt_cpl	u8 bitwise complement of v_mon_ped2_cnt 0xE022	high
+ram	0e095	v_mon_ext_tq_req	u8 complement-checked monitored AT torque increase demand (~0xE098); written by 09414a, read by 095332	high
+ram	0e096	v_mon_ext_tq_hold	u8 complement-checked post-disengage hold counter (~0xE099) for mon_ext_tq_check 09414a	high
+ram	0e097	v_mon_ext_tq_cnt	u8 complement-checked debounce counter (~0xE09A) for mon_ext_tq_check 09414a	high
+ram	0e098	v_mon_ext_tq_req_cpl	u8 bitwise complement of v_mon_ext_tq_req 0xE095	high
+ram	0e099	v_mon_ext_tq_hold_cpl	u8 bitwise complement of v_mon_ext_tq_hold 0xE096	high
+ram	0e09a	v_mon_ext_tq_cnt_cpl	u8 bitwise complement of v_mon_ext_tq_cnt 0xE097	high
+ram	0e0f2	v_mon_cruise_req	u8 complement-checked monitored cruise torque demand (~0xE0F5); written by 0942e6, read by 0970d2	high
+ram	0e0f3	v_mon_cruise_hold	u8 complement-checked cruise hold counter (~0xE0F6) for mon_cruise_check 0942e6	high
+ram	0e0f4	v_mon_cruise_cnt	u8 complement-checked debounce counter (~0xE0F7) for mon_cruise_check 0942e6	high
+ram	0e0f5	v_mon_cruise_req_cpl	u8 bitwise complement of v_mon_cruise_req 0xE0F2	high
+ram	0e0f6	v_mon_cruise_hold_cpl	u8 bitwise complement of v_mon_cruise_hold 0xE0F3	high
+ram	0e0f7	v_mon_cruise_cnt_cpl	u8 bitwise complement of v_mon_cruise_cnt 0xE0F4	high
+ram	0e25e	v_mon_tps1	u8 complement-checked rescaled TPS1 (~0xE267); mon_load_plaus_check 09464e	high
+ram	0e25f	v_mon_tps2	u8 complement-checked rescaled TPS2 (~0xE268); mon_load_plaus_check 09464e	high
+ram	0e260	v_mon_load_copy	u8 complement-checked copy of main load 0xD047 (~0xE264); written by 09464e, read by 0961b0	high
+ram	0e261	v_mon_load_raw	u8 complement-checked raw throttle-model load (~0xE269); mon_load_plaus_check 09464e	high
+ram	0e262	v_mon_load_plaus_cnt	u8 complement-checked load-plausibility debounce counter (~0xE265); mon_load_plaus_check 09464e	high
+ram	0e263	v_mon_tps_diff_cnt	u8 complement-checked TPS diff debounce counter (~0xE266); mon_load_plaus_check 09464e	high
+ram	0e264	v_mon_load_copy_cpl	u8 bitwise complement of v_mon_load_copy 0xE260	high
+ram	0e265	v_mon_load_plaus_cnt_cpl	u8 bitwise complement of v_mon_load_plaus_cnt 0xE262	high
+ram	0e266	v_mon_tps_diff_cnt_cpl	u8 bitwise complement of v_mon_tps_diff_cnt 0xE263	high
+ram	0e267	v_mon_tps1_cpl	u8 bitwise complement of v_mon_tps1 0xE25E	high
+ram	0e268	v_mon_tps2_cpl	u8 bitwise complement of v_mon_tps2 0xE25F	high
+ram	0e269	v_mon_load_raw_cpl	u8 bitwise complement of v_mon_load_raw 0xE261	high
+ram	0e28d	v_mon_slot_idx	u8 slot dispatcher index (0..3) in mon_task 094998	high
+ram	0e2a5	v_mon_fault_subcode	u8 freeze sub-code (bits 0..4 = 1..12, bits 5..7 = status flags) for DTC 0x23 in mon_fault_report 094b90	high
+ram	0e2a6	v_mon_freeze_b1	u8 freeze byte 1 for DTC 0x23 in mon_fault_report 094b90	high
+ram	0e2a7	v_mon_freeze_b2	u8 freeze byte 2 for DTC 0x23 in mon_fault_report 094b90	high
+ram	0e2a8	v_mon_freeze_b3	u8 freeze byte 3 for DTC 0x23 in mon_fault_report 094b90	high
+ram	0e2a9	v_mon_dtc23_ok_cnt	u8 pass-debounce counter for DTC 0x23 (init 0xF3F21=6) in 094a9e/094b90	high
+ram	0e2aa	v_mon_dtc24_ok_cnt	u8 pass-debounce counter for DTC 0x24 (init 0xF3F23=6) in 094a9e/094b90	high
+ram	0e2ab	v_mon_dtc25_ok_cnt	u8 pass-debounce counter for DTC 0x25 (init 0xF3F22=6) in 094a9e/094b90	high
+ram	0e2ac	v_mon_ign_cyl_cpl	4B complement-checked inverted per-cyl ignition angles 0xE2AC-0xE2AF (~0xE2B5-0xE2B8); mon_prep 095332	high
+ram	0e2b0	v_mon_ign_cyl_snap	4B snapshot of 0xE2AC-0xE2AF (0xE2B0-0xE2B3) read by mon_tq_actual 0961b0	high
+ram	0e2b4	v_mon_vss_copy	u8 complement-checked copy of vehicle speed 0xE39E (~0xE2BF); written by 095332, read by 0970d2	high
+ram	0e2b5	v_mon_ign_cyl_raw	4B complement mirrors (0xE2B5-0xE2B8) of 0xE2AC-0xE2AF	high
+ram	0e2b9	v_mon_active_delay	u8 complement-checked startup delay counter (~0xE2BA, init 0xF3F4B=25) in mon_prep 095332	high
+ram	0e2ba	v_mon_active_delay_cpl	u8 bitwise complement of v_mon_active_delay 0xE2B9	high
+ram	0e2bb	v_mon_ign_clamped	4B per-cyl clamped raw ignition timing (0xE2BB-0xE2BE, min 0x10) in mon_prep 095332	high
+ram	0e2bf	v_mon_vss_copy_cpl	u8 bitwise complement of v_mon_vss_copy 0xE2B4	high
+ram	0e2cc	v_mon_limp_rpm_cnt	u8 complement-checked debounce counter (~0xE2CD) for mon_limp_rpm_check 09597e	high
+ram	0e2cd	v_mon_limp_rpm_cnt_cpl	u8 bitwise complement of v_mon_limp_rpm_cnt 0xE2CC	high
+ram	0e2ce	v_mon_rpm	u8 complement-checked monitored engine speed rpm/32 (~0xE2D1); written by mon_rpm_check 095a22	high
+ram	0e2cf	v_mon_rpm_cnt	u8 complement-checked debounce counter (~0xE2D2) for mon_rpm_check 095a22	high
+ram	0e2d0	v_mon_rpm_tooth	u8 independent tooth-period rpm/32 = round(937500/0xD17A) in mon_rpm_check 095a22	high
+ram	0e2d1	v_mon_rpm_cpl	u8 bitwise complement of v_mon_rpm 0xE2CE	high
+ram	0e2d2	v_mon_rpm_cnt_cpl	u8 bitwise complement of v_mon_rpm_cnt 0xE2CF	high
+ram	0e2e1	v_mon_pedal	u8 complement-checked monitored pedal position 0..255 (~0xE2E8); written by 095c1e, read by 0970d2	high
+ram	0e2e2	v_mon_ped_stat_cnt	u8 complement-checked static pedal diff debounce counter (~0xE2E9) in mon_pedal_check 095c1e	high
+ram	0e2e3	v_mon_ped_dyn_cnt	u8 complement-checked dynamic pedal diff debounce counter (~0xE2EA) in mon_pedal_check 095c1e	high
+ram	0e2e4	v_mon_app1	u8 complement-checked rescaled APP1 (~0xE2EB) in mon_pedal_check 095c1e	high
+ram	0e2e5	v_mon_app2	u8 complement-checked rescaled APP2 (~0xE2EC) in mon_pedal_check 095c1e	high
+ram	0e2e6	v_mon_app1_delta	u8 complement-checked |APP1 - APP1_prev| (~0xE2ED) in mon_pedal_check 095c1e	high
+ram	0e2e7	v_mon_app2_delta	u8 complement-checked |APP2 - APP2_prev| (~0xE2EE) in mon_pedal_check 095c1e	high
+ram	0e2e8	v_mon_pedal_cpl	u8 bitwise complement of v_mon_pedal 0xE2E1	high
+ram	0e2e9	v_mon_ped_stat_cnt_cpl	u8 bitwise complement of v_mon_ped_stat_cnt 0xE2E2	high
+ram	0e2ea	v_mon_ped_dyn_cnt_cpl	u8 bitwise complement of v_mon_ped_dyn_cnt 0xE2E3	high
+ram	0e2eb	v_mon_app1_cpl	u8 bitwise complement of v_mon_app1 0xE2E4	high
+ram	0e2ec	v_mon_app2_cpl	u8 bitwise complement of v_mon_app2 0xE2E5	high
+ram	0e2ed	v_mon_app1_delta_cpl	u8 bitwise complement of v_mon_app1_delta 0xE2E6	high
+ram	0e2ee	v_mon_app2_delta_cpl	u8 bitwise complement of v_mon_app2_delta 0xE2E7	high
+ram	0e305	v_mon_ect	u8 complement-checked rate-limited coolant temp (~0xE307); written by mon_coolant_track 0960ce	high
+ram	0e306	v_mon_ect_timer	u8 complement-checked step divider counter (~0xE308) in mon_coolant_track 0960ce	high
+ram	0e307	v_mon_ect_cpl	u8 bitwise complement of v_mon_ect 0xE305	high
+ram	0e308	v_mon_ect_timer_cpl	u8 bitwise complement of v_mon_ect_timer 0xE306	high
+ram	0e350	v_mon_tq_actual	u8 complement-checked actual torque in mon units (~0xE351); written by 0961b0, read by 096366	high
+ram	0e351	v_mon_tq_actual_cpl	u8 bitwise complement of v_mon_tq_actual 0xE350	high
+ram	0e352	v_mon_ign_eff_cpl	u8 bitwise complement of v_mon_ign_eff 0xE353	high
+ram	0e353	v_mon_ign_eff	u8 complement-checked ignition efficiency factor (128=1.0, ~0xE352) in mon_tq_actual 0961b0	high
+ram	0e354	v_mon_tq_load_base	u8 base torque from m_mon_tq_from_load 0x93F74 in mon_tq_actual 0961b0	high
+ram	0e355	v_mon_cyl_fac	u8 active cylinder factor (0..128, 32/cyl) in mon_tq_actual 0961b0	high
+ram	0e356	v_mon_cyl_fac_inj	u8 cylinder factor from active injector bits 0xF54A&0xF in mon_tq_actual 0961b0	high
+ram	0e357	v_mon_cyl_fac_cut	u8 cylinder factor from un-cut cylinder mask ~(0xF8FA|0xFDD2) in mon_tq_actual 0961b0	high
+ram	0e358	v_mon_ign_opt	u8 optimum ignition angle lookup in mon_tq_actual 0961b0	high
+ram	0e35f	v_mon_tq_cmp_cnt	u8 complement-checked core torque-check debounce counter (~0xE362) in mon_tq_cmp_check 096366	high
+ram	0e360	v_mon_tq_tol	u8 complement-checked torque tolerance lookup (~0xE363) in mon_tq_cmp_check 096366	high
+ram	0e361	v_mon_tq_excess	u8 excess = sat(v_mon_tq_actual - v_mon_perm_tq_hi) in mon_tq_cmp_check 096366	high
+ram	0e362	v_mon_tq_cmp_cnt_cpl	u8 bitwise complement of v_mon_tq_cmp_cnt 0xE35F	high
+ram	0e363	v_mon_tq_tol_cpl	u8 bitwise complement of v_mon_tq_tol 0xE360	high
+ram	0e364	v_mon_idle_err	u8 complement-checked idle rpm error = capped_target - rpm + 128 (~0xE36B); written by 096590, read by 096eac	high
+ram	0e365	v_mon_idle_p_excess	s8 complement-checked idle P/D excess/64 (~0xE36D) in mon_idle_tq_check 096590 [s8]	high
+ram	0e366	v_mon_idle_p_cnt	u8 complement-checked idle P/D debounce counter (~0xE36C) in mon_idle_tq_check 096590	high
+ram	0e367	v_mon_idle_p_reason	u8 complement-checked idle P/D fail reason 0..4 (~0xE36E) in mon_idle_tq_check 096590	high
+ram	0e368	v_mon_idle_i_excess	s8 complement-checked idle I excess/64 (~0xE370) in mon_idle_tq_check 096590 [s8]	high
+ram	0e369	v_mon_idle_i_cnt	u8 complement-checked idle I debounce counter (~0xE36F) in mon_idle_tq_check 096590	high
+ram	0e36a	v_mon_idle_i_reason	u8 complement-checked idle I fail reason 0..4 (~0xE371) in mon_idle_tq_check 096590	high
+ram	0e36b	v_mon_idle_err_cpl	u8 bitwise complement of v_mon_idle_err 0xE364	high
+ram	0e36c	v_mon_idle_p_cnt_cpl	u8 bitwise complement of v_mon_idle_p_cnt 0xE366	high
+ram	0e36d	v_mon_idle_p_excess_cpl	u8 bitwise complement of v_mon_idle_p_excess 0xE365	high
+ram	0e36e	v_mon_idle_p_reason_cpl	u8 bitwise complement of v_mon_idle_p_reason 0xE367	high
+ram	0e36f	v_mon_idle_i_cnt_cpl	u8 bitwise complement of v_mon_idle_i_cnt 0xE369	high
+ram	0e370	v_mon_idle_i_excess_cpl	u8 bitwise complement of v_mon_idle_i_excess 0xE368	high
+ram	0e371	v_mon_idle_i_reason_cpl	u8 bitwise complement of v_mon_idle_i_reason 0xE36A	high
+ram	0e372	v_mon_loss_tq_cnt	u8 complement-checked loss-torque debounce counter (~0xE374) in mon_loss_tq_check 096c1c	high
+ram	0e373	v_mon_loss_tq_margin	s8 complement-checked loss-torque margin (~0xE375) in mon_loss_tq_check 096c1c [s8]	high
+ram	0e374	v_mon_loss_tq_cnt_cpl	u8 bitwise complement of v_mon_loss_tq_cnt 0xE372	high
+ram	0e375	v_mon_loss_tq_margin_cpl	u8 bitwise complement of v_mon_loss_tq_margin 0xE373	high
+ram	0e376	v_mon_max_tq_cnt	u8 complement-checked max-torque debounce counter (~0xE377) in mon_max_tq_check 096d64	high
+ram	0e377	v_mon_max_tq_cnt_cpl	u8 bitwise complement of v_mon_max_tq_cnt 0xE376	high
+ram	0e378	v_mon_min_tq_cnt	u8 complement-checked min-torque debounce counter (~0xE37A) in mon_min_tq_check 096eac	high
+ram	0e379	v_mon_min_tq_at_term	u8 AT converter/creep torque term (0 on manual) in mon_min_tq_check 096eac	high
+ram	0e37a	v_mon_min_tq_cnt_cpl	u8 bitwise complement of v_mon_min_tq_cnt 0xE378	high
+ram	0e37b	v_mon_perm_tq_prev	u8 complement-checked previous raw permitted torque u[k-1] (~0xE380) for 2-tap IIR in mon_perm_tq 0970d2	high
+ram	0e37c	v_mon_perm_hold_cnt	u8 complement-checked permitted-torque fall hold counter (~0xE37F, reload 0xF3F4A=7) in mon_perm_tq 0970d2	high
+ram	0e37d	v_mon_ped_blend	u8 complement-checked standstill/moving pedal blend 0..255 (~0xE381) in mon_perm_tq 0970d2	high
+ram	0e37e	v_mon_demand	u8 combined pedal/cruise demand (128=100%) in mon_perm_tq 0970d2	high
+ram	0e37f	v_mon_perm_hold_cnt_cpl	u8 bitwise complement of v_mon_perm_hold_cnt 0xE37C	high
+ram	0e380	v_mon_perm_tq_prev_cpl	u8 bitwise complement of v_mon_perm_tq_prev 0xE37B	high
+ram	0e381	v_mon_ped_blend_cpl	u8 bitwise complement of v_mon_ped_blend 0xE37D	high
+ram	0e3c3	v_mon_flow_main	u8 program-flow counter (expect 3) for every-call alive bit 0xFDBE.0 in mon_task 094998	high
+ram	0e3c4	v_mon_flow_slot0	u8 program-flow counter (expect 0xD0) for slot 0 alive bit 0xFDBE.1 in mon_task 094998	high
+ram	0e3c5	v_mon_flow_slot1	u8 program-flow counter (expect 0xD0) for slot 1 alive bit 0xFDBE.2 in mon_task 094998	high
+ram	0e3c6	v_mon_flow_slot2	u8 program-flow counter (expect 0xD0) for slot 2 alive bit 0xFDBE.3 in mon_task 094998	high
+ram	0e3c7	v_mon_flow_slot3	u8 program-flow counter (expect 0xD0) for slot 3 alive bit 0xFDBE.4 in mon_task 094998	high
+ram	0e3c9	v_mon_flow_aux6	u8 program-flow counter (expect 3) for alive bit 0xFDBE.6 in mon_task 094998	high
+ram	0e3ca	v_mon_flow_aux7	u8 program-flow counter (expect 3) for alive bit 0xFDBE.7 in mon_task 094998	high
+ram	0e474	v_mon_load_model_filt	u16 complement-checked PT1-filtered modelled load x256 (~0xE476) in mon_load_plaus_check 09464e	high
+ram	0e476	v_mon_load_model_filt_cpl	u16 bitwise complement of v_mon_load_model_filt 0xE474	high
+ram	0e48a	v_mon_dtc_status	u16 diagnostic status flags passed to 0ae4fc in mon_freeze_init 094a9e / mon_fault_report 094b90	high
+ram	0e7b4	v_mon_nvram_frz	5B complement-checked NVRAM heavy-fault freeze block 0xE7B4-0xE7B8 (0xE7B8=0xA5 latched; ~0xE7B9-0xE7BD) in 094a9e/094af0/094b38/094b90	high
+ram	0e7b9	v_mon_nvram_frz_cpl	5B bitwise complement of v_mon_nvram_frz 0xE7B4-0xE7B8 (0xE7B9-0xE7BD)	high
+ram	0fd18	v_mon_flags_fd18	bit-word: .14=ped2 WDM compare fault (~0xFDEE.0)	high
+ram	0fd22	v_mon_flags_fd22	bit-word: .0=AT ext torque-increase fault (~0xFDEE.1)	high
+ram	0fd2c	v_mon_flags_fd2c	bit-word: .11=cruise plausibility fault (~0xFD2C.12)	high
+ram	0fd34	v_mon_reaction_flags	bit-word: .9=any L2 fault (~0xFDEE.2), .10=light reaction 2688 rpm (~0xFDEE.4), .11=heavy reaction all-inj-cut (~0xFDEE.5), .12=reversible WDM-only heavy (~0xFDEE.6)	high
+ram	0fd52	v_mon_flags_fd52	bit-word: .2=load plaus fault (~0xFDEE.7), .3=TPS1/2 diff fault (~0xFDEE.8)	high
+ram	0fd58	v_mon_enable_flags	bit-word: .10-.12=DTC 0x23/24/25 active, .13=engine running (~0xFDEE.9), .14=limp rpm req (~0xFDEE.10), .15=L2 mon active (~0xFDEE.11)	high
+ram	0fd5a	v_mon_state_flags	bit-word: .0=brake (~0xFDEE.12), .1=idle P ramp-out (~0xFDEE.13), .2=idle I ramp-out (~0xFDEE.14)	high
+ram	0fd5c	v_mon_flags_fd5c	bit-word: .3=limp-rpm heavy fault (~0xFDEE.15), .4=RPM plaus fault (~0xFDF0.0)	high
+ram	0fd64	v_mon_ped_flags	bit-word: .13=pedal fault (~0xFDF0.1), .14=pedal degraded (~0xFDF0.2), .15=APP1 fault copy (~0xFDF0.3)	high
+ram	0fd66	v_mon_ped_flags2	bit-word: .0=APP2 fault copy (~0xFDF0.4)	high
+ram	0fd84	v_mon_tq_flags	bit-word: .4=core tq cmp fault (~0xFDF0.5), .5=idle P fault (~0xFDF0.6), .6=idle I fault (~0xFDF0.8), .7=idle P over-margin (~0xFDF0.7), .8/.9=idle ctrl copies (~0xFDF0.9/.10), .10=loss tq fault (~0xFDF0.11), .11=max tq fault (~0xFDF0.12), .12=min tq fault (~0xFDF0.13)	high
+ram	0fd9a	v_mon_wdm_flags	bit-word: .3=WDM comm/7-reset heavy, .4=WDM error req, .7=global L2 complement/flow error (~0xFDF0.14), .8=limp-rpm heavy flag (~0xFDEE.3)	high
+ram	0fdbe	v_mon_alive_bits	bit-word: low byte (.0-.7) toggled vs high byte (.8-.15) from external WDM over SSC (094998 & 0e8080)	high
+ram	0fdee	v_mon_cpl_bits_a	bit-word: bitwise complements of L2 flags (.0=FD18.14, .1=FD22.0, .2=FD34.9, .3=FD9A.8, .4=FD34.10, .5=FD34.11, .6=FD34.12, .7=FD52.2, .8=FD52.3, .9=FD58.13, .10=FD58.14, .11=FD58.15, .12=FD5A.0, .13=FD5A.1, .14=FD5A.2, .15=FD5C.3)	high
+ram	0fdf0	v_mon_cpl_bits_b	bit-word: bitwise complements of L2 flags (.0=FD5C.4, .1=FD64.13, .2=FD64.14, .3=FD64.15, .4=FD66.0, .5=FD84.4, .6=FD84.5, .7=FD84.7, .8=FD84.6, .9=FD84.8, .10=FD84.9, .11=FD84.10, .12=FD84.11, .13=FD84.12, .14=FD9A.7)	high

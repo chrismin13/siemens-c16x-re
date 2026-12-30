@@ -1,18 +1,21 @@
-// FUN_0d23b0 @ 0d23b0  (54 bytes)
+// io_starter_boot_init @ 0d23b0  (54 bytes)
 
-void FUN_0d23b0(void)
+/* Boot init (0dd90c): resets starter SM 0xE2FF=0, loads max crank time 0xE300 (0xF7412=30 s) and
+   warm hold delay 0xD258 (0xF73FE) vs start ECT 0xE310 */
+
+void io_starter_boot_init(void)
 
 {
   undefined1 uVar1;
   undefined2 uVar2;
   
-  DAT_00e2ff = 0;
-  uVar1 = DAT_00e310;
-  FUN_0973ea(0x15fc,0x3d,uVar1);
-  uVar1 = FUN_0975ec(0x3412,0x3d);
+  v_starter_state = 0;
+  uVar1 = v_ect_at_start;
+  lib_axis_set_a_u8(0x15fc,0x3d,uVar1);
+  uVar1 = lib_split1d_u8(0x3412,0x3d);
   DAT_00e300 = uVar1;
-  uVar2 = FUN_0975b4(0x33fe,0x3d);
-  DAT_00d258 = uVar2;
+  uVar2 = lib_split1d_u16(0x33fe,0x3d);
+  v_starter_hold_cnt = uVar2;
   return;
 }
 

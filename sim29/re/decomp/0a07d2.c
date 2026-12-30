@@ -1,8 +1,9 @@
-// FUN_0a07d2 @ 0a07d2  (356 bytes)
+// cool_thst_diag_100ms @ 0a07d2  (356 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 100 ms Q2 (task 0x26 0d2992) mapped-thermostat heater electrical diagnostic: monitors ADC mux
+   0xF918 when heater OFF (DTC 0x05 P2681/2, 0xFD1E.13) and ON (DTC 0x06 P2681/3, 0xFD1E.14) */
 
-ushort FUN_0a07d2(void)
+ushort cool_thst_diag_100ms(void)
 
 {
   short sVar1;
@@ -13,44 +14,47 @@ ushort FUN_0a07d2(void)
   ushort uVar6;
   byte bVar7;
   
-  FUN_09ff18();
+  obd_inh_thst_diag();
   uVar6 = DAT_00f918;
   uVar6 = uVar6 & 0x3ff;
   uVar2 = DAT_00fdaa;
-  if ((((uVar2 & 0x1000) == 0) || (uVar2 = DAT_00fd1e, (uVar2 & 0x200) != 0)) ||
-     (uVar2 = DAT_00fd1e, (uVar2 & 0x8000) != 0)) {
+  if ((((uVar2 & 0x1000) == 0) || (uVar2 = v_eng_thst_flags, (uVar2 & 0x200) != 0)) ||
+     (uVar2 = v_eng_thst_flags, (uVar2 & 0x8000) != 0)) {
     bVar7 = 0;
   }
   else {
     bVar7 = 0x10;
-    if ((uVar6 < _DAT_00182a) && (_DAT_001830 < uVar6)) {
+    if ((uVar6 < DAT_0f182a) && (DAT_0f1830 < uVar6)) {
       bVar7 = 0x12;
     }
-    else if ((uVar6 < _DAT_00182e) && (_DAT_001834 < uVar6)) {
+    else if ((uVar6 < DAT_0f182e) && (DAT_0f1834 < uVar6)) {
       bVar7 = 0x11;
     }
   }
   sVar1 = (short)(bVar7 & 0x10) >> 4;
-  *(ushort *)(uint3)_DAT_00634e = *(ushort *)(uint3)_DAT_00634e & 0xffef | sVar1 << 4;
-  if ((sVar1 != 0) && (((*(ushort *)(uint3)_DAT_00634e & 0x200) == 0 || ((bVar7 & 0xf) != 0)))) {
-    FUN_0ae28c(5,bVar7,DAT_00170b,DAT_001761,1);
+  *(ushort *)((uint3)((ushort)PTR_DAT_09234e & 0x3fff) + 0xf0000) =
+       *(ushort *)((uint3)((ushort)PTR_DAT_09234e & 0x3fff) + 0xf0000) & 0xffef | sVar1 << 4;
+  if ((sVar1 != 0) &&
+     (((*(ushort *)((uint3)((ushort)PTR_DAT_09234e & 0x3fff) + 0xf0000) & 0x200) == 0 ||
+      ((bVar7 & 0xf) != 0)))) {
+    obd_fault_report_deb(5,bVar7,DAT_0f170b,DAT_0f1761,1);
   }
   uVar2 = PSW;
   uVar4 = PSW;
   PSW = uVar4 & 0xffbf | ((uVar2 & 8) >> 3 ^ 1) << 6;
   uVar4 = PSW;
-  uVar2 = DAT_00fd1e;
-  DAT_00fd1e = uVar2 & 0xdfff | ((uVar4 & 0x40) >> 6) << 0xd;
+  uVar2 = v_eng_thst_flags;
+  v_eng_thst_flags = uVar2 & 0xdfff | ((uVar4 & 0x40) >> 6) << 0xd;
   uVar2 = DAT_00fdaa;
-  if ((((uVar2 & 0x1000) == 0) || (uVar2 = DAT_00fd1e, (uVar2 & 0x200) == 0)) ||
-     (uVar2 = DAT_00fd1e, (uVar2 & 0x8000) != 0)) {
+  if ((((uVar2 & 0x1000) == 0) || (uVar2 = v_eng_thst_flags, (uVar2 & 0x200) == 0)) ||
+     (uVar2 = v_eng_thst_flags, (uVar2 & 0x8000) != 0)) {
     bVar7 = 0;
   }
   else {
     bVar7 = 0x10;
     uVar2 = DAT_00fd94;
     if ((uVar2 & 0x800) == 0) {
-      if ((uVar6 < _DAT_00182c) && (_DAT_001832 < uVar6)) {
+      if ((uVar6 < DAT_0f182c) && (DAT_0f1832 < uVar6)) {
         bVar7 = 0x12;
       }
     }
@@ -61,13 +65,15 @@ ushort FUN_0a07d2(void)
     }
   }
   sVar1 = (short)(bVar7 & 0x10) >> 4;
-  *(ushort *)(uint3)_DAT_006358 = *(ushort *)(uint3)_DAT_006358 & 0xffef | sVar1 << 4;
+  *(ushort *)((uint3)((ushort)PTR_DAT_092358 & 0x3fff) + 0xf0000) =
+       *(ushort *)((uint3)((ushort)PTR_DAT_092358 & 0x3fff) + 0xf0000) & 0xffef | sVar1 << 4;
   if (sVar1 == 0) {
-    uVar6 = *(ushort *)(uint3)_DAT_006358 >> 8 & 1;
+    uVar6 = *(ushort *)((uint3)((ushort)PTR_DAT_092358 & 0x3fff) + 0xf0000) >> 8 & 1;
   }
   else {
-    if (((*(ushort *)(uint3)_DAT_006358 & 0x200) == 0) || ((bVar7 & 0xf) != 0)) {
-      FUN_0ae28c(6,bVar7,DAT_00170c,DAT_001762,1);
+    if (((*(ushort *)((uint3)((ushort)PTR_DAT_092358 & 0x3fff) + 0xf0000) & 0x200) == 0) ||
+       ((bVar7 & 0xf) != 0)) {
+      obd_fault_report_deb(6,bVar7,DAT_0f170c,DAT_0f1762,1);
       uVar6 = PSW;
       cVar5 = (char)((uVar6 & 0x40) >> 6);
     }
@@ -80,10 +86,10 @@ ushort FUN_0a07d2(void)
   uVar2 = PSW;
   uVar4 = PSW;
   PSW = uVar4 & 0xffbf | ((uVar2 & 8) >> 3 ^ 1) << 6;
-  uVar3 = DAT_00fd1e;
+  uVar3 = v_eng_thst_flags;
   uVar4 = PSW;
-  uVar2 = DAT_00fd1e;
-  DAT_00fd1e = uVar2 & 0xbfff | ((uVar4 & 0x40) >> 6) << 0xe;
+  uVar2 = v_eng_thst_flags;
+  v_eng_thst_flags = uVar2 & 0xbfff | ((uVar4 & 0x40) >> 6) << 0xe;
   return uVar6;
 }
 

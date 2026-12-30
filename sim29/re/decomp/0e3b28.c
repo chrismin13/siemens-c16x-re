@@ -1,15 +1,18 @@
-// FUN_0e3b28 @ 0e3b28  (50 bytes)
+// can2_nm_cmd @ 0e3b28  (50 bytes)
 
-void FUN_0e3b28(short param_1)
+/* CAN2 NM command wrapper: R12=0 sends 0x2C (start/online), R12=1 sends 0x2D (stop/offline) to
+   can2_nm_sm 0e3b5a; called from sys_main when cal RAM active */
+
+void can2_nm_cmd(short param_1)
 
 {
   if (param_1 == 0) {
     DAT_00e6ee = 0x2c;
-    FUN_0e3b5a((short)&DAT_00e6ee,0);
+    can2_nm_sm(0xe6ee,0);
   }
   else if (param_1 == 1) {
     DAT_00e6ee = 0x2d;
-    FUN_0e3b5a((short)&DAT_00e6ee,1);
+    can2_nm_sm(0xe6ee,1);
   }
   return;
 }

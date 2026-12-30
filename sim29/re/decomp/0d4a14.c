@@ -1,8 +1,9 @@
-// FUN_0d4a14 @ 0d4a14  (188 bytes)
+// sens_iat_circuit_diag @ 0d4a14  (188 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 100 ms (0d2992) & init (0d3512/0d35f4) IAT sensor circuit diag: checks mux ADC v_adc_mux against
+   0xF2006 (open) / 0xF200C (short), reports OBD fault 0x34, sets 0xFD78.1 & status 0xE321 */
 
-void FUN_0d4a14(void)
+void sens_iat_circuit_diag(void)
 
 {
   short sVar1;
@@ -11,15 +12,15 @@ void FUN_0d4a14(void)
   ushort uVar4;
   byte bVar5;
   
-  FUN_0d4ad0();
+  sens_iat_circuit_inhibit();
   uVar2 = DAT_00fd78;
   if ((uVar2 & 4) == 0) {
     bVar5 = 0x10;
-    uVar2 = DAT_00f914;
-    if (_DAT_002006 < (uVar2 & 0x3ff)) {
+    uVar2 = v_adc_mux;
+    if (DAT_0f2006 < (uVar2 & 0x3ff)) {
       bVar5 = 0x11;
     }
-    else if ((uVar2 & 0x3ff) < _DAT_00200c) {
+    else if ((uVar2 & 0x3ff) < DAT_0f200c) {
       bVar5 = 0x12;
     }
   }
@@ -27,9 +28,12 @@ void FUN_0d4a14(void)
     bVar5 = 0;
   }
   sVar1 = (short)(bVar5 & 0x10) >> 4;
-  *(ushort *)(uint3)_DAT_006524 = *(ushort *)(uint3)_DAT_006524 & 0xffef | sVar1 << 4;
-  if ((sVar1 != 0) && (((*(ushort *)(uint3)_DAT_006524 & 0x200) == 0 || ((bVar5 & 0xf) != 0)))) {
-    FUN_0ae28c(0x34,bVar5,DAT_001745,DAT_00179b,1);
+  *(ushort *)((uint3)((ushort)PTR_DAT_092524 & 0x3fff) + 0xf0000) =
+       *(ushort *)((uint3)((ushort)PTR_DAT_092524 & 0x3fff) + 0xf0000) & 0xffef | sVar1 << 4;
+  if ((sVar1 != 0) &&
+     (((*(ushort *)((uint3)((ushort)PTR_DAT_092524 & 0x3fff) + 0xf0000) & 0x200) == 0 ||
+      ((bVar5 & 0xf) != 0)))) {
+    obd_fault_report_deb(0x34,bVar5,DAT_0f1745,DAT_0f179b,1);
     uVar3 = PSW;
   }
   uVar3 = PSW;
@@ -40,7 +44,7 @@ void FUN_0d4a14(void)
   uVar4 = PSW;
   uVar2 = DAT_00fd78;
   DAT_00fd78 = uVar2 & 0xfffd | ((uVar4 & 0x40) >> 6) << 1;
-  DAT_00e321 = (byte)*(undefined2 *)(uint3)_DAT_006524 & 0xf;
+  v_iat_diag_st = (byte)*(undefined2 *)((uint3)((ushort)PTR_DAT_092524 & 0x3fff) + 0xf0000) & 0xf;
   return;
 }
 

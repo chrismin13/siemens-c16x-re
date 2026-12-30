@@ -1,6 +1,9 @@
-// FUN_0ab6ce @ 0ab6ce  (54 bytes)
+// odo_trip_1s @ 0ab6ce  (54 bytes)
 
-undefined4 FUN_0ab6ce(void)
+/* 1 s (task 0x42 0d2aac): computes trip distance since key-on 0xCA3C:3E =
+   saturating_sub_u32(NVM_odo 0xC2B8:BA, keyon_odo 0xCA4C:4E) */
+
+undefined4 odo_trip_1s(void)
 
 {
   short sVar1;
@@ -10,23 +13,23 @@ undefined4 FUN_0ab6ce(void)
   ushort uVar5;
   short sVar6;
   
-  uVar2 = DAT_00c2b8;
-  uVar3 = DAT_00c2ba;
-  uVar4 = DAT_00ca4c;
-  uVar5 = DAT_00ca4e;
+  uVar2 = v_odo_total_lo;
+  uVar3 = v_odo_total_hi;
+  uVar4 = v_odo_keyon_lo;
+  uVar5 = v_odo_keyon_hi;
   sVar1 = (uVar3 - uVar5) - (ushort)(uVar2 < uVar4);
   if (sVar1 == 0 && uVar2 - uVar4 == 0 || (uVar3 < uVar5 || uVar3 == uVar5 && uVar2 < uVar4)) {
-    DAT_00ca3c = 0;
-    DAT_00ca3e = 0;
+    v_odo_trip_lo = 0;
+    v_odo_trip_hi = 0;
     return CONCAT22(sVar1,uVar2 - uVar4);
   }
-  uVar2 = DAT_00c2b8;
-  sVar1 = DAT_00c2ba;
-  uVar3 = DAT_00ca4c;
-  sVar6 = DAT_00ca4e;
+  uVar2 = v_odo_total_lo;
+  sVar1 = v_odo_total_hi;
+  uVar3 = v_odo_keyon_lo;
+  sVar6 = v_odo_keyon_hi;
   sVar1 = (sVar1 - sVar6) - (ushort)(uVar2 < uVar3);
-  DAT_00ca3c = uVar2 - uVar3;
-  DAT_00ca3e = sVar1;
+  v_odo_trip_lo = uVar2 - uVar3;
+  v_odo_trip_hi = sVar1;
   return CONCAT22(sVar1,uVar2 - uVar3);
 }
 

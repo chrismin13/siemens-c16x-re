@@ -1,6 +1,8 @@
-// FUN_0ac194 @ 0ac194  (42 bytes)
+// cool_thst_pwm_init @ 0ac194  (42 bytes)
 
-void FUN_0ac194(void)
+/* Boot init: initializes map-controlled thermostat PWM duty 0xCA50 from 0xF1F63/0xCA52 */
+
+void cool_thst_pwm_init(void)
 
 {
   undefined1 uVar1;
@@ -9,19 +11,19 @@ void FUN_0ac194(void)
   
   DAT_00e10d = 0;
   DAT_00e10e = 0;
-  uVar2 = DAT_00fd2e;
-  DAT_00fd2e = uVar2 & 0xfffb;
-  uVar2 = DAT_00fd2e;
-  DAT_00fd2e = uVar2 | 8;
-  uVar2 = DAT_00fd2e;
-  DAT_00fd2e = uVar2 & 0xffdf;
-  uVar2 = DAT_00fd2e;
-  DAT_00fd2e = uVar2 & 0xffef;
+  uVar2 = v_thst_fpump_flags;
+  v_thst_fpump_flags = uVar2 & 0xfffb;
+  uVar2 = v_thst_fpump_flags;
+  v_thst_fpump_flags = uVar2 | 8;
+  uVar2 = v_thst_fpump_flags;
+  v_thst_fpump_flags = uVar2 & 0xffdf;
+  uVar2 = v_thst_fpump_flags;
+  v_thst_fpump_flags = uVar2 & 0xffef;
   DAT_00e110 = 0;
-  uVar2 = DAT_00fd2e;
-  DAT_00fd2e = uVar2 & 0xffbf;
-  uVar1 = DAT_00e02f;
-  cVar3 = FUN_098c96(uVar1,0xc0);
+  uVar2 = v_thst_fpump_flags;
+  v_thst_fpump_flags = uVar2 & 0xffbf;
+  uVar1 = v_amb_temp;
+  cVar3 = lib_mul_u8_u16_shr8_sat(uVar1,0xc0);
   DAT_00e10f = cVar3 + '\x02';
   return;
 }

@@ -1,16 +1,18 @@
-// FUN_09dc02 @ 09dc02  (6 bytes)
+// alt_kam_flag_mirror @ 09dc02  (6 bytes)
 
-void FUN_09dc02(void)
+/* Called by 09e238: mirrors KAM flag 0xFDF2.1 -> 0xFD1A.2 */
+
+void alt_kam_flag_mirror(void)
 
 {
   undefined2 uVar1;
   ushort uVar2;
   ushort uVar3;
   
-  uVar1 = DAT_00fd1a;
-  uVar3 = DAT_00fdf2;
-  uVar2 = DAT_00fd1a;
-  DAT_00fd1a = uVar2 & 0xfffb | ((uVar3 & 2) >> 1) << 2;
+  uVar1 = v_alt_ctrl_flags;
+  uVar3 = v_diag_hist_flags;
+  uVar2 = v_alt_ctrl_flags;
+  v_alt_ctrl_flags = uVar2 & 0xfffb | ((uVar3 & 2) >> 1) << 2;
   return;
 }
 

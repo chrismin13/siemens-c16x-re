@@ -1,8 +1,9 @@
-// FUN_0b2754 @ 0b2754  (188 bytes)
+// ign_can_fault_diag_100ms @ 0b2754  (188 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 100 ms diagnostic (task 0x51 0d2a86) for DTC 0x1B (0x9242A): check 0xE0A7 == 0xFF when synced,
+   call 0x0AE28C with 0xF1725/0xF177B */
 
-void FUN_0b2754(void)
+void ign_can_fault_diag_100ms(void)
 
 {
   ushort uVar1;
@@ -10,13 +11,13 @@ void FUN_0b2754(void)
   undefined2 uVar3;
   ushort uVar4;
   
-  FUN_0aff60();
+  ign_can_fault_flag_upd();
   uVar4 = DAT_00fdaa;
-  if (((uVar4 & 0x1000) == 0) || (uVar4 = DAT_00fd38, (uVar4 & 0x800) != 0)) {
+  if (((uVar4 & 0x1000) == 0) || (uVar4 = v_ign_flags_a, (uVar4 & 0x800) != 0)) {
     uVar4 = 0;
   }
   else {
-    cVar2 = DAT_00e0a7;
+    cVar2 = v_can_fuel_level;
     if (cVar2 == -1) {
       uVar4 = 0x71;
     }
@@ -25,28 +26,31 @@ void FUN_0b2754(void)
     }
   }
   uVar1 = (uVar4 & 0x10) >> 4;
-  *(ushort *)(uint3)_DAT_00642a = *(ushort *)(uint3)_DAT_00642a & 0xffef | uVar1 << 4;
-  if ((uVar1 != 0) && (((*(ushort *)(uint3)_DAT_00642a & 0x200) == 0 || ((uVar4 & 0xf) != 0)))) {
-    FUN_0ae28c(0x1b,uVar4,DAT_001725,DAT_00177b,1);
+  *(ushort *)((uint3)((ushort)PTR_DAT_09242a & 0x3fff) + 0xf0000) =
+       *(ushort *)((uint3)((ushort)PTR_DAT_09242a & 0x3fff) + 0xf0000) & 0xffef | uVar1 << 4;
+  if ((uVar1 != 0) &&
+     (((*(ushort *)((uint3)((ushort)PTR_DAT_09242a & 0x3fff) + 0xf0000) & 0x200) == 0 ||
+      ((uVar4 & 0xf) != 0)))) {
+    obd_fault_report_deb(0x1b,uVar4,DAT_0f1725,DAT_0f177b,1);
     uVar3 = PSW;
   }
   uVar3 = PSW;
   uVar4 = PSW;
   uVar1 = PSW;
   PSW = uVar1 & 0xffbf | ((uVar4 & 8) >> 3 ^ 1) << 6;
-  uVar3 = DAT_00fd38;
+  uVar3 = v_ign_flags_a;
   uVar1 = PSW;
-  uVar4 = DAT_00fd38;
-  DAT_00fd38 = uVar4 & 0xfbff | ((uVar1 & 0x40) >> 6) << 10;
+  uVar4 = v_ign_flags_a;
+  v_ign_flags_a = uVar4 & 0xfbff | ((uVar1 & 0x40) >> 6) << 10;
   uVar3 = PSW;
   uVar4 = PSW;
   uVar1 = PSW;
   PSW = uVar1 & 0xffbf | ((uVar4 & 8) >> 3 ^ 1) << 6;
-  uVar3 = DAT_00fd38;
+  uVar3 = v_ign_flags_a;
   uVar1 = PSW;
-  uVar4 = DAT_00fd38;
-  DAT_00fd38 = uVar4 & 0xfdff | ((uVar1 & 0x40) >> 6) << 9;
-  DAT_00e146 = (byte)*(undefined2 *)(uint3)_DAT_00642a & 0xf;
+  uVar4 = v_ign_flags_a;
+  v_ign_flags_a = uVar4 & 0xfdff | ((uVar1 & 0x40) >> 6) << 9;
+  DAT_00e146 = (byte)*(undefined2 *)((uint3)((ushort)PTR_DAT_09242a & 0x3fff) + 0xf0000) & 0xf;
   return;
 }
 

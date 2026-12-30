@@ -1,8 +1,9 @@
-// FUN_0a71a4 @ 0a71a4  (202 bytes)
+// can_diag_190_alive @ 0a71a4  (202 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Checks IPC 0x190 alive counter 0xE0A6 vs expected 0xE0BE (mod 16); reports DTC 0x0F
+   (0xF1715/0xF176B) -> 0xFD22.14 */
 
-ushort FUN_0a71a4(void)
+ushort can_diag_190_alive(void)
 
 {
   byte bVar1;
@@ -17,19 +18,19 @@ ushort FUN_0a71a4(void)
   byte bVar10;
   
   uVar9 = DAT_00fdaa;
-  if ((((uVar9 & 0x1000) == 0) || (uVar9 = DAT_00fdf4, (uVar9 & 0x400) != 0)) ||
-     (uVar9 = DAT_00fdf4, (uVar9 & 0x100) != 0)) {
+  if ((((uVar9 & 0x1000) == 0) || (uVar9 = v_sys_cfg_flags, (uVar9 & 0x400) != 0)) ||
+     (uVar9 = v_sys_cfg_flags, (uVar9 & 0x100) != 0)) {
     bVar10 = 0;
     uVar3 = DAT_00e0a6;
     DAT_00e0be = uVar3;
-    uVar9 = DAT_00fd24;
-    DAT_00fd24 = uVar9 & 0xff7f;
+    uVar9 = v_can_cat_flags_fd24;
+    v_can_cat_flags_fd24 = uVar9 & 0xff7f;
   }
   else {
-    uVar9 = DAT_00fd24;
+    uVar9 = v_can_cat_flags_fd24;
     if ((uVar9 & 0x80) == 0) {
-      uVar9 = DAT_00fd24;
-      DAT_00fd24 = uVar9 | 0x80;
+      uVar9 = v_can_cat_flags_fd24;
+      v_can_cat_flags_fd24 = uVar9 | 0x80;
       bVar10 = 0;
       uVar3 = DAT_00e0a6;
       DAT_00e0be = uVar3;
@@ -48,13 +49,15 @@ ushort FUN_0a71a4(void)
     }
   }
   sVar2 = (short)(bVar10 & 0x10) >> 4;
-  *(ushort *)(uint3)_DAT_0063b2 = *(ushort *)(uint3)_DAT_0063b2 & 0xffef | sVar2 << 4;
+  *(ushort *)((uint3)((ushort)PTR_DAT_0923b2 & 0x3fff) + 0xf0000) =
+       *(ushort *)((uint3)((ushort)PTR_DAT_0923b2 & 0x3fff) + 0xf0000) & 0xffef | sVar2 << 4;
   if (sVar2 == 0) {
-    uVar9 = *(ushort *)(uint3)_DAT_0063b2 >> 8 & 1;
+    uVar9 = *(ushort *)((uint3)((ushort)PTR_DAT_0923b2 & 0x3fff) + 0xf0000) >> 8 & 1;
   }
   else {
-    if (((*(ushort *)(uint3)_DAT_0063b2 & 0x200) == 0) || ((bVar10 & 0xf) != 0)) {
-      FUN_0ae28c(0xf,bVar10,DAT_001715,DAT_00176b,1);
+    if (((*(ushort *)((uint3)((ushort)PTR_DAT_0923b2 & 0x3fff) + 0xf0000) & 0x200) == 0) ||
+       ((bVar10 & 0xf) != 0)) {
+      obd_fault_report_deb(0xf,bVar10,DAT_0f1715,DAT_0f176b,1);
       uVar9 = PSW;
       cVar8 = (char)((uVar9 & 0x40) >> 6);
     }
@@ -67,10 +70,10 @@ ushort FUN_0a71a4(void)
   uVar6 = PSW;
   uVar7 = PSW;
   PSW = uVar7 & 0xffbf | ((uVar6 & 8) >> 3 ^ 1) << 6;
-  uVar5 = DAT_00fd22;
+  uVar5 = v_mon_flags_fd22;
   uVar7 = PSW;
-  uVar6 = DAT_00fd22;
-  DAT_00fd22 = uVar6 & 0xbfff | ((uVar7 & 0x40) >> 6) << 0xe;
+  uVar6 = v_mon_flags_fd22;
+  v_mon_flags_fd22 = uVar6 & 0xbfff | ((uVar7 & 0x40) >> 6) << 0xe;
   return uVar9;
 }
 

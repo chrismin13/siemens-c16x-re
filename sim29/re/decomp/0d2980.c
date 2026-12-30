@@ -1,12 +1,15 @@
-// FUN_0d2980 @ 0d2980  (18 bytes)
+// sys_task_31_10ms_obd_res @ 0d2980  (18 bytes)
 
-void FUN_0d2980(void)
+/* Task 0x31 (10 ms Q2 OBD & idle aux reserve): 0a9b52, 0a949e, 0aaac6, tq_idle_aux_reserve 0d8a7a
+    */
+
+void sys_task_31_10ms_obd_res(void)
 
 {
-  FUN_0a9b52();
-  FUN_0a949e();
-  FUN_0aaac6();
-  FUN_0d8a7a();
+  evap_sm_10ms();
+  evap_flow_duty_10ms();
+  evap_pwm_drv_10ms();
+  tq_idle_aux_reserve();
   return;
 }
 

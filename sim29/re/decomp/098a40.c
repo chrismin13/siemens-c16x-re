@@ -1,6 +1,8 @@
-// FUN_098a40 @ 098a40  (20 bytes)
+// lib_ratelim_dn_s16 @ 098a40  (20 bytes)
 
-short FUN_098a40(short param_1,short param_2,ushort param_3)
+/* s16 rate limiter, falling only: max(target, prev-step) */
+
+short lib_ratelim_dn_s16(short param_1,short param_2,ushort param_3)
 
 {
   if ((param_1 < param_2) && (param_3 < (ushort)(param_2 - param_1))) {

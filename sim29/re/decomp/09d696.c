@@ -1,12 +1,14 @@
-// FUN_09d696 @ 09d696  (4 bytes)
+// ac_equip_flag_clear @ 09d696  (4 bytes)
 
-void FUN_09d696(void)
+/* Clear hook (0dde54): clears KAM A/C-equipped flag 0xFDF2.0 */
+
+void ac_equip_flag_clear(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fdf2;
-  DAT_00fdf2 = uVar1 & 0xfffe;
+  uVar1 = v_diag_hist_flags;
+  v_diag_hist_flags = uVar1 & 0xfffe;
   return;
 }
 

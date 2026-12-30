@@ -1,8 +1,11 @@
-// FUN_0c0900 @ 0c0900  (1540 bytes)
+// obd_m06_kwp_fmt @ 0c0900  (1540 bytes)
 
-void FUN_0c0900(undefined1 param_1,ushort param_2,ushort param_3,undefined2 unaff_00000000,
-               undefined2 unaff_00000002,undefined2 unaff_00000004,undefined2 unaff_00000006,
-               undefined1 unaff_00000008,char unaff_0000000e)
+/* Legacy ISO-9141/KWP Mode $06 6-byte test-result formatter (calls readiness cb via 0df536 & scales
+   via 0bd840) [unused] */
+
+void obd_m06_kwp_fmt(undefined1 param_1,ushort param_2,ushort param_3,undefined2 unaff_00000000,
+                    undefined2 unaff_00000002,undefined2 unaff_00000004,undefined2 unaff_00000006,
+                    undefined1 unaff_00000008,char unaff_0000000e)
 
 {
   undefined2 uVar1;
@@ -12,286 +15,292 @@ void FUN_0c0900(undefined1 param_1,ushort param_2,ushort param_3,undefined2 unaf
   undefined1 local_8;
   undefined1 local_7;
   
-  *(undefined1 *)(uint3)param_3 = 0;
+  *(undefined1 *)((uint3)(param_3 & 0x3fff) + 0xf0000) = 0;
   cVar2 = DAT_00e1b6;
   if (cVar2 == '\0') {
-    *(undefined1 *)(uint3)param_2 = 0x46;
-    *(undefined1 *)(uint3)param_3 = 1;
+    *(undefined1 *)((uint3)(param_2 & 0x3fff) + 0xf0000) = 0x46;
+    *(undefined1 *)((uint3)(param_3 & 0x3fff) + 0xf0000) = 1;
     DAT_00e1b6 = 1;
     DAT_00e1b5 = 1;
     param_2 = param_2 + 1;
   }
   uVar3 = param_2 + 1;
-  *(undefined1 *)(uint3)param_2 = param_1;
-  cVar2 = FUN_0df536();
+  *(undefined1 *)((uint3)(param_2 & 0x3fff) + 0xf0000) = param_1;
+  cVar2 = sys_call_far_r4r5();
   if (cVar2 == '\0') {
     if (unaff_00000000._1_1_ == -0x80) {
       uVar4 = param_2 + 2;
-      *(byte *)(uint3)uVar3 = (byte)unaff_00000000 | 0x80;
+      *(byte *)((uint3)(uVar3 & 0x3fff) + 0xf0000) = (byte)unaff_00000000 | 0x80;
       if (unaff_0000000e == '\x02') {
-        uVar3 = FUN_0bd840(unaff_00000002,unaff_00000008);
-        uVar1 = *(undefined2 *)(uint3)uVar3;
+        uVar3 = obd_val_read_scale(unaff_00000002,unaff_00000008);
+        uVar1 = *(undefined2 *)((uint3)(uVar3 & 0x3fff) + 0xf0000);
         local_7 = (undefined1)((ushort)uVar1 >> 8);
-        *(undefined1 *)(uint3)uVar4 = local_7;
+        *(undefined1 *)((uint3)(uVar4 & 0x3fff) + 0xf0000) = local_7;
         local_8 = (undefined1)uVar1;
-        *(undefined1 *)(uint3)(param_2 + 3) = local_8;
-        uVar3 = FUN_0bd840(unaff_00000004,unaff_00000008);
-        uVar1 = *(undefined2 *)(uint3)uVar3;
+        *(undefined1 *)((uint3)(param_2 + 3 & 0x3fff) + 0xf0000) = local_8;
+        uVar3 = obd_val_read_scale(unaff_00000004,unaff_00000008);
+        uVar1 = *(undefined2 *)((uint3)(uVar3 & 0x3fff) + 0xf0000);
         local_7 = (undefined1)((ushort)uVar1 >> 8);
-        *(undefined1 *)(uint3)(param_2 + 4) = local_7;
+        *(undefined1 *)((uint3)(param_2 + 4 & 0x3fff) + 0xf0000) = local_7;
         local_8 = (undefined1)uVar1;
-        *(undefined1 *)(uint3)(param_2 + 5) = local_8;
+        *(undefined1 *)((uint3)(param_2 + 5 & 0x3fff) + 0xf0000) = local_8;
       }
       else if (unaff_0000000e == '\0') {
-        uVar3 = FUN_0bd840(unaff_00000002,unaff_00000008);
-        uVar1 = *(undefined2 *)(uint3)uVar3;
-        *(undefined1 *)(uint3)uVar4 = 0;
+        uVar3 = obd_val_read_scale(unaff_00000002,unaff_00000008);
+        uVar1 = *(undefined2 *)((uint3)(uVar3 & 0x3fff) + 0xf0000);
+        *(undefined1 *)((uint3)(uVar4 & 0x3fff) + 0xf0000) = 0;
         local_8 = (undefined1)uVar1;
-        *(undefined1 *)(uint3)(param_2 + 3) = local_8;
-        uVar3 = FUN_0bd840(unaff_00000004,unaff_00000008);
-        uVar1 = *(undefined2 *)(uint3)uVar3;
-        *(undefined1 *)(uint3)(param_2 + 4) = 0;
+        *(undefined1 *)((uint3)(param_2 + 3 & 0x3fff) + 0xf0000) = local_8;
+        uVar3 = obd_val_read_scale(unaff_00000004,unaff_00000008);
+        uVar1 = *(undefined2 *)((uint3)(uVar3 & 0x3fff) + 0xf0000);
+        *(undefined1 *)((uint3)(param_2 + 4 & 0x3fff) + 0xf0000) = 0;
         local_8 = (undefined1)uVar1;
-        *(undefined1 *)(uint3)(param_2 + 5) = local_8;
+        *(undefined1 *)((uint3)(param_2 + 5 & 0x3fff) + 0xf0000) = local_8;
       }
       else if (unaff_0000000e == '\x03') {
-        uVar3 = FUN_0bd840(unaff_00000002,unaff_00000008);
-        uVar1 = *(undefined2 *)(uint3)uVar3;
+        uVar3 = obd_val_read_scale(unaff_00000002,unaff_00000008);
+        uVar1 = *(undefined2 *)((uint3)(uVar3 & 0x3fff) + 0xf0000);
         local_7 = (undefined1)((ushort)uVar1 >> 8);
-        *(undefined1 *)(uint3)uVar4 = local_7;
+        *(undefined1 *)((uint3)(uVar4 & 0x3fff) + 0xf0000) = local_7;
         local_8 = (undefined1)uVar1;
-        *(undefined1 *)(uint3)(param_2 + 3) = local_8;
-        uVar3 = FUN_0bd840(unaff_00000004,unaff_00000008);
-        uVar1 = *(undefined2 *)(uint3)uVar3;
+        *(undefined1 *)((uint3)(param_2 + 3 & 0x3fff) + 0xf0000) = local_8;
+        uVar3 = obd_val_read_scale(unaff_00000004,unaff_00000008);
+        uVar1 = *(undefined2 *)((uint3)(uVar3 & 0x3fff) + 0xf0000);
         local_7 = (undefined1)((ushort)uVar1 >> 8);
-        *(undefined1 *)(uint3)(param_2 + 4) = local_7;
+        *(undefined1 *)((uint3)(param_2 + 4 & 0x3fff) + 0xf0000) = local_7;
         local_8 = (undefined1)uVar1;
-        *(undefined1 *)(uint3)(param_2 + 5) = local_8;
+        *(undefined1 *)((uint3)(param_2 + 5 & 0x3fff) + 0xf0000) = local_8;
       }
       else if (unaff_0000000e == '\x01') {
-        uVar3 = FUN_0bd840(unaff_00000002,unaff_00000008);
-        uVar1 = *(undefined2 *)(uint3)uVar3;
-        *(undefined1 *)(uint3)uVar4 = 0;
+        uVar3 = obd_val_read_scale(unaff_00000002,unaff_00000008);
+        uVar1 = *(undefined2 *)((uint3)(uVar3 & 0x3fff) + 0xf0000);
+        *(undefined1 *)((uint3)(uVar4 & 0x3fff) + 0xf0000) = 0;
         local_8 = (undefined1)uVar1;
-        *(undefined1 *)(uint3)(param_2 + 3) = local_8;
-        uVar3 = FUN_0bd840(unaff_00000004,unaff_00000008);
-        uVar1 = *(undefined2 *)(uint3)uVar3;
-        *(undefined1 *)(uint3)(param_2 + 4) = 0;
+        *(undefined1 *)((uint3)(param_2 + 3 & 0x3fff) + 0xf0000) = local_8;
+        uVar3 = obd_val_read_scale(unaff_00000004,unaff_00000008);
+        uVar1 = *(undefined2 *)((uint3)(uVar3 & 0x3fff) + 0xf0000);
+        *(undefined1 *)((uint3)(param_2 + 4 & 0x3fff) + 0xf0000) = 0;
         local_8 = (undefined1)uVar1;
-        *(undefined1 *)(uint3)(param_2 + 5) = local_8;
+        *(undefined1 *)((uint3)(param_2 + 5 & 0x3fff) + 0xf0000) = local_8;
       }
       else {
-        *(undefined1 *)(uint3)uVar4 = 0xff;
-        *(undefined1 *)(uint3)(param_2 + 3) = 0xff;
-        *(undefined1 *)(uint3)(param_2 + 4) = 0xff;
-        *(undefined1 *)(uint3)(param_2 + 5) = 0xff;
+        *(undefined1 *)((uint3)(uVar4 & 0x3fff) + 0xf0000) = 0xff;
+        *(undefined1 *)((uint3)(param_2 + 3 & 0x3fff) + 0xf0000) = 0xff;
+        *(undefined1 *)((uint3)(param_2 + 4 & 0x3fff) + 0xf0000) = 0xff;
+        *(undefined1 *)((uint3)(param_2 + 5 & 0x3fff) + 0xf0000) = 0xff;
       }
-      *(char *)(uint3)param_3 = *(char *)(uint3)param_3 + '\x06';
+      *(char *)((uint3)(param_3 & 0x3fff) + 0xf0000) =
+           *(char *)((uint3)(param_3 & 0x3fff) + 0xf0000) + '\x06';
     }
     else if (unaff_00000000._1_1_ == '\0') {
       uVar4 = param_2 + 2;
-      *(byte *)(uint3)uVar3 = (byte)unaff_00000000;
+      *(byte *)((uint3)(uVar3 & 0x3fff) + 0xf0000) = (byte)unaff_00000000;
       if (unaff_0000000e == '\x02') {
-        uVar3 = FUN_0bd840(unaff_00000002,unaff_00000008);
-        uVar1 = *(undefined2 *)(uint3)uVar3;
+        uVar3 = obd_val_read_scale(unaff_00000002,unaff_00000008);
+        uVar1 = *(undefined2 *)((uint3)(uVar3 & 0x3fff) + 0xf0000);
         local_7 = (undefined1)((ushort)uVar1 >> 8);
-        *(undefined1 *)(uint3)uVar4 = local_7;
+        *(undefined1 *)((uint3)(uVar4 & 0x3fff) + 0xf0000) = local_7;
         local_8 = (undefined1)uVar1;
-        *(undefined1 *)(uint3)(param_2 + 3) = local_8;
-        uVar3 = FUN_0bd840(unaff_00000006,unaff_00000008);
-        uVar1 = *(undefined2 *)(uint3)uVar3;
+        *(undefined1 *)((uint3)(param_2 + 3 & 0x3fff) + 0xf0000) = local_8;
+        uVar3 = obd_val_read_scale(unaff_00000006,unaff_00000008);
+        uVar1 = *(undefined2 *)((uint3)(uVar3 & 0x3fff) + 0xf0000);
         local_7 = (undefined1)((ushort)uVar1 >> 8);
-        *(undefined1 *)(uint3)(param_2 + 4) = local_7;
+        *(undefined1 *)((uint3)(param_2 + 4 & 0x3fff) + 0xf0000) = local_7;
         local_8 = (undefined1)uVar1;
-        *(undefined1 *)(uint3)(param_2 + 5) = local_8;
+        *(undefined1 *)((uint3)(param_2 + 5 & 0x3fff) + 0xf0000) = local_8;
       }
       else if (unaff_0000000e == '\0') {
-        uVar3 = FUN_0bd840(unaff_00000002,unaff_00000008);
-        uVar1 = *(undefined2 *)(uint3)uVar3;
-        *(undefined1 *)(uint3)uVar4 = 0;
+        uVar3 = obd_val_read_scale(unaff_00000002,unaff_00000008);
+        uVar1 = *(undefined2 *)((uint3)(uVar3 & 0x3fff) + 0xf0000);
+        *(undefined1 *)((uint3)(uVar4 & 0x3fff) + 0xf0000) = 0;
         local_8 = (undefined1)uVar1;
-        *(undefined1 *)(uint3)(param_2 + 3) = local_8;
-        uVar3 = FUN_0bd840(unaff_00000006,unaff_00000008);
-        uVar1 = *(undefined2 *)(uint3)uVar3;
-        *(undefined1 *)(uint3)(param_2 + 4) = 0;
+        *(undefined1 *)((uint3)(param_2 + 3 & 0x3fff) + 0xf0000) = local_8;
+        uVar3 = obd_val_read_scale(unaff_00000006,unaff_00000008);
+        uVar1 = *(undefined2 *)((uint3)(uVar3 & 0x3fff) + 0xf0000);
+        *(undefined1 *)((uint3)(param_2 + 4 & 0x3fff) + 0xf0000) = 0;
         local_8 = (undefined1)uVar1;
-        *(undefined1 *)(uint3)(param_2 + 5) = local_8;
+        *(undefined1 *)((uint3)(param_2 + 5 & 0x3fff) + 0xf0000) = local_8;
       }
       else if (unaff_0000000e == '\x03') {
-        uVar3 = FUN_0bd840(unaff_00000002,unaff_00000008);
-        uVar1 = *(undefined2 *)(uint3)uVar3;
+        uVar3 = obd_val_read_scale(unaff_00000002,unaff_00000008);
+        uVar1 = *(undefined2 *)((uint3)(uVar3 & 0x3fff) + 0xf0000);
         local_7 = (undefined1)((ushort)uVar1 >> 8);
-        *(undefined1 *)(uint3)uVar4 = local_7;
+        *(undefined1 *)((uint3)(uVar4 & 0x3fff) + 0xf0000) = local_7;
         local_8 = (undefined1)uVar1;
-        *(undefined1 *)(uint3)(param_2 + 3) = local_8;
-        uVar3 = FUN_0bd840(unaff_00000006,unaff_00000008);
-        uVar1 = *(undefined2 *)(uint3)uVar3;
+        *(undefined1 *)((uint3)(param_2 + 3 & 0x3fff) + 0xf0000) = local_8;
+        uVar3 = obd_val_read_scale(unaff_00000006,unaff_00000008);
+        uVar1 = *(undefined2 *)((uint3)(uVar3 & 0x3fff) + 0xf0000);
         local_7 = (undefined1)((ushort)uVar1 >> 8);
-        *(undefined1 *)(uint3)(param_2 + 4) = local_7;
+        *(undefined1 *)((uint3)(param_2 + 4 & 0x3fff) + 0xf0000) = local_7;
         local_8 = (undefined1)uVar1;
-        *(undefined1 *)(uint3)(param_2 + 5) = local_8;
+        *(undefined1 *)((uint3)(param_2 + 5 & 0x3fff) + 0xf0000) = local_8;
       }
       else if (unaff_0000000e == '\x01') {
-        uVar3 = FUN_0bd840(unaff_00000002,unaff_00000008);
-        uVar1 = *(undefined2 *)(uint3)uVar3;
-        *(undefined1 *)(uint3)uVar4 = 0;
+        uVar3 = obd_val_read_scale(unaff_00000002,unaff_00000008);
+        uVar1 = *(undefined2 *)((uint3)(uVar3 & 0x3fff) + 0xf0000);
+        *(undefined1 *)((uint3)(uVar4 & 0x3fff) + 0xf0000) = 0;
         local_8 = (undefined1)uVar1;
-        *(undefined1 *)(uint3)(param_2 + 3) = local_8;
-        uVar3 = FUN_0bd840(unaff_00000006,unaff_00000008);
-        uVar1 = *(undefined2 *)(uint3)uVar3;
-        *(undefined1 *)(uint3)(param_2 + 4) = 0;
+        *(undefined1 *)((uint3)(param_2 + 3 & 0x3fff) + 0xf0000) = local_8;
+        uVar3 = obd_val_read_scale(unaff_00000006,unaff_00000008);
+        uVar1 = *(undefined2 *)((uint3)(uVar3 & 0x3fff) + 0xf0000);
+        *(undefined1 *)((uint3)(param_2 + 4 & 0x3fff) + 0xf0000) = 0;
         local_8 = (undefined1)uVar1;
-        *(undefined1 *)(uint3)(param_2 + 5) = local_8;
+        *(undefined1 *)((uint3)(param_2 + 5 & 0x3fff) + 0xf0000) = local_8;
       }
       else {
-        *(undefined1 *)(uint3)uVar4 = 0xff;
-        *(undefined1 *)(uint3)(param_2 + 3) = 0xff;
-        *(undefined1 *)(uint3)(param_2 + 4) = 0xff;
-        *(undefined1 *)(uint3)(param_2 + 5) = 0xff;
+        *(undefined1 *)((uint3)(uVar4 & 0x3fff) + 0xf0000) = 0xff;
+        *(undefined1 *)((uint3)(param_2 + 3 & 0x3fff) + 0xf0000) = 0xff;
+        *(undefined1 *)((uint3)(param_2 + 4 & 0x3fff) + 0xf0000) = 0xff;
+        *(undefined1 *)((uint3)(param_2 + 5 & 0x3fff) + 0xf0000) = 0xff;
       }
-      *(char *)(uint3)param_3 = *(char *)(uint3)param_3 + '\x06';
+      *(char *)((uint3)(param_3 & 0x3fff) + 0xf0000) =
+           *(char *)((uint3)(param_3 & 0x3fff) + 0xf0000) + '\x06';
     }
     else if (unaff_00000000._1_1_ == -1) {
       uVar4 = param_2 + 2;
-      *(byte *)(uint3)uVar3 = (byte)unaff_00000000 | 0x80;
+      *(byte *)((uint3)(uVar3 & 0x3fff) + 0xf0000) = (byte)unaff_00000000 | 0x80;
       if (unaff_0000000e == '\x02') {
-        uVar3 = FUN_0bd840(unaff_00000002,unaff_00000008);
-        uVar1 = *(undefined2 *)(uint3)uVar3;
+        uVar3 = obd_val_read_scale(unaff_00000002,unaff_00000008);
+        uVar1 = *(undefined2 *)((uint3)(uVar3 & 0x3fff) + 0xf0000);
         local_7 = (undefined1)((ushort)uVar1 >> 8);
-        *(undefined1 *)(uint3)uVar4 = local_7;
+        *(undefined1 *)((uint3)(uVar4 & 0x3fff) + 0xf0000) = local_7;
         local_8 = (undefined1)uVar1;
-        *(undefined1 *)(uint3)(param_2 + 3) = local_8;
-        uVar3 = FUN_0bd840(unaff_00000004,unaff_00000008);
-        uVar1 = *(undefined2 *)(uint3)uVar3;
+        *(undefined1 *)((uint3)(param_2 + 3 & 0x3fff) + 0xf0000) = local_8;
+        uVar3 = obd_val_read_scale(unaff_00000004,unaff_00000008);
+        uVar1 = *(undefined2 *)((uint3)(uVar3 & 0x3fff) + 0xf0000);
         local_7 = (undefined1)((ushort)uVar1 >> 8);
-        *(undefined1 *)(uint3)(param_2 + 4) = local_7;
+        *(undefined1 *)((uint3)(param_2 + 4 & 0x3fff) + 0xf0000) = local_7;
         local_8 = (undefined1)uVar1;
-        *(undefined1 *)(uint3)(param_2 + 5) = local_8;
+        *(undefined1 *)((uint3)(param_2 + 5 & 0x3fff) + 0xf0000) = local_8;
       }
       else if (unaff_0000000e == '\0') {
-        uVar3 = FUN_0bd840(unaff_00000002,unaff_00000008);
-        uVar1 = *(undefined2 *)(uint3)uVar3;
-        *(undefined1 *)(uint3)uVar4 = 0;
+        uVar3 = obd_val_read_scale(unaff_00000002,unaff_00000008);
+        uVar1 = *(undefined2 *)((uint3)(uVar3 & 0x3fff) + 0xf0000);
+        *(undefined1 *)((uint3)(uVar4 & 0x3fff) + 0xf0000) = 0;
         local_8 = (undefined1)uVar1;
-        *(undefined1 *)(uint3)(param_2 + 3) = local_8;
-        uVar3 = FUN_0bd840(unaff_00000004,unaff_00000008);
-        uVar1 = *(undefined2 *)(uint3)uVar3;
-        *(undefined1 *)(uint3)(param_2 + 4) = 0;
+        *(undefined1 *)((uint3)(param_2 + 3 & 0x3fff) + 0xf0000) = local_8;
+        uVar3 = obd_val_read_scale(unaff_00000004,unaff_00000008);
+        uVar1 = *(undefined2 *)((uint3)(uVar3 & 0x3fff) + 0xf0000);
+        *(undefined1 *)((uint3)(param_2 + 4 & 0x3fff) + 0xf0000) = 0;
         local_8 = (undefined1)uVar1;
-        *(undefined1 *)(uint3)(param_2 + 5) = local_8;
+        *(undefined1 *)((uint3)(param_2 + 5 & 0x3fff) + 0xf0000) = local_8;
       }
       else if (unaff_0000000e == '\x03') {
-        uVar3 = FUN_0bd840(unaff_00000002,unaff_00000008);
-        uVar1 = *(undefined2 *)(uint3)uVar3;
+        uVar3 = obd_val_read_scale(unaff_00000002,unaff_00000008);
+        uVar1 = *(undefined2 *)((uint3)(uVar3 & 0x3fff) + 0xf0000);
         local_7 = (undefined1)((ushort)uVar1 >> 8);
-        *(undefined1 *)(uint3)uVar4 = local_7;
+        *(undefined1 *)((uint3)(uVar4 & 0x3fff) + 0xf0000) = local_7;
         local_8 = (undefined1)uVar1;
-        *(undefined1 *)(uint3)(param_2 + 3) = local_8;
-        uVar3 = FUN_0bd840(unaff_00000004,unaff_00000008);
-        uVar1 = *(undefined2 *)(uint3)uVar3;
+        *(undefined1 *)((uint3)(param_2 + 3 & 0x3fff) + 0xf0000) = local_8;
+        uVar3 = obd_val_read_scale(unaff_00000004,unaff_00000008);
+        uVar1 = *(undefined2 *)((uint3)(uVar3 & 0x3fff) + 0xf0000);
         local_7 = (undefined1)((ushort)uVar1 >> 8);
-        *(undefined1 *)(uint3)(param_2 + 4) = local_7;
+        *(undefined1 *)((uint3)(param_2 + 4 & 0x3fff) + 0xf0000) = local_7;
         local_8 = (undefined1)uVar1;
-        *(undefined1 *)(uint3)(param_2 + 5) = local_8;
+        *(undefined1 *)((uint3)(param_2 + 5 & 0x3fff) + 0xf0000) = local_8;
       }
       else if (unaff_0000000e == '\x01') {
-        uVar3 = FUN_0bd840(unaff_00000002,unaff_00000008);
-        uVar1 = *(undefined2 *)(uint3)uVar3;
-        *(undefined1 *)(uint3)uVar4 = 0;
+        uVar3 = obd_val_read_scale(unaff_00000002,unaff_00000008);
+        uVar1 = *(undefined2 *)((uint3)(uVar3 & 0x3fff) + 0xf0000);
+        *(undefined1 *)((uint3)(uVar4 & 0x3fff) + 0xf0000) = 0;
         local_8 = (undefined1)uVar1;
-        *(undefined1 *)(uint3)(param_2 + 3) = local_8;
-        uVar3 = FUN_0bd840(unaff_00000004,unaff_00000008);
-        uVar1 = *(undefined2 *)(uint3)uVar3;
-        *(undefined1 *)(uint3)(param_2 + 4) = 0;
+        *(undefined1 *)((uint3)(param_2 + 3 & 0x3fff) + 0xf0000) = local_8;
+        uVar3 = obd_val_read_scale(unaff_00000004,unaff_00000008);
+        uVar1 = *(undefined2 *)((uint3)(uVar3 & 0x3fff) + 0xf0000);
+        *(undefined1 *)((uint3)(param_2 + 4 & 0x3fff) + 0xf0000) = 0;
         local_8 = (undefined1)uVar1;
-        *(undefined1 *)(uint3)(param_2 + 5) = local_8;
+        *(undefined1 *)((uint3)(param_2 + 5 & 0x3fff) + 0xf0000) = local_8;
       }
       else {
-        *(undefined1 *)(uint3)uVar4 = 0xff;
-        *(undefined1 *)(uint3)(param_2 + 3) = 0xff;
-        *(undefined1 *)(uint3)(param_2 + 4) = 0xff;
-        *(undefined1 *)(uint3)(param_2 + 5) = 0xff;
+        *(undefined1 *)((uint3)(uVar4 & 0x3fff) + 0xf0000) = 0xff;
+        *(undefined1 *)((uint3)(param_2 + 3 & 0x3fff) + 0xf0000) = 0xff;
+        *(undefined1 *)((uint3)(param_2 + 4 & 0x3fff) + 0xf0000) = 0xff;
+        *(undefined1 *)((uint3)(param_2 + 5 & 0x3fff) + 0xf0000) = 0xff;
       }
-      *(char *)(uint3)param_3 = *(char *)(uint3)param_3 + '\x06';
-      *(undefined1 *)(uint3)(param_2 + 6) = param_1;
+      *(char *)((uint3)(param_3 & 0x3fff) + 0xf0000) =
+           *(char *)((uint3)(param_3 & 0x3fff) + 0xf0000) + '\x06';
+      *(undefined1 *)((uint3)(param_2 + 6 & 0x3fff) + 0xf0000) = param_1;
       uVar3 = param_2 + 8;
-      *(byte *)(uint3)(param_2 + 7) = (byte)unaff_00000000;
+      *(byte *)((uint3)(param_2 + 7 & 0x3fff) + 0xf0000) = (byte)unaff_00000000;
       if (unaff_0000000e == '\x02') {
-        uVar4 = FUN_0bd840(unaff_00000002,unaff_00000008);
-        uVar1 = *(undefined2 *)(uint3)uVar4;
+        uVar4 = obd_val_read_scale(unaff_00000002,unaff_00000008);
+        uVar1 = *(undefined2 *)((uint3)(uVar4 & 0x3fff) + 0xf0000);
         local_7 = (undefined1)((ushort)uVar1 >> 8);
-        *(undefined1 *)(uint3)uVar3 = local_7;
+        *(undefined1 *)((uint3)(uVar3 & 0x3fff) + 0xf0000) = local_7;
         local_8 = (undefined1)uVar1;
-        *(undefined1 *)(uint3)(param_2 + 9) = local_8;
-        uVar3 = FUN_0bd840(unaff_00000006,unaff_00000008);
-        uVar1 = *(undefined2 *)(uint3)uVar3;
+        *(undefined1 *)((uint3)(param_2 + 9 & 0x3fff) + 0xf0000) = local_8;
+        uVar3 = obd_val_read_scale(unaff_00000006,unaff_00000008);
+        uVar1 = *(undefined2 *)((uint3)(uVar3 & 0x3fff) + 0xf0000);
         local_7 = (undefined1)((ushort)uVar1 >> 8);
-        *(undefined1 *)(uint3)(param_2 + 10) = local_7;
+        *(undefined1 *)((uint3)(param_2 + 10 & 0x3fff) + 0xf0000) = local_7;
         local_8 = (undefined1)uVar1;
-        *(undefined1 *)(uint3)(param_2 + 0xb) = local_8;
+        *(undefined1 *)((uint3)(param_2 + 0xb & 0x3fff) + 0xf0000) = local_8;
       }
       else if (unaff_0000000e == '\0') {
-        uVar4 = FUN_0bd840(unaff_00000002,unaff_00000008);
-        uVar1 = *(undefined2 *)(uint3)uVar4;
-        *(undefined1 *)(uint3)uVar3 = 0;
+        uVar4 = obd_val_read_scale(unaff_00000002,unaff_00000008);
+        uVar1 = *(undefined2 *)((uint3)(uVar4 & 0x3fff) + 0xf0000);
+        *(undefined1 *)((uint3)(uVar3 & 0x3fff) + 0xf0000) = 0;
         local_8 = (undefined1)uVar1;
-        *(undefined1 *)(uint3)(param_2 + 9) = local_8;
-        uVar3 = FUN_0bd840(unaff_00000006,unaff_00000008);
-        uVar1 = *(undefined2 *)(uint3)uVar3;
-        *(undefined1 *)(uint3)(param_2 + 10) = 0;
+        *(undefined1 *)((uint3)(param_2 + 9 & 0x3fff) + 0xf0000) = local_8;
+        uVar3 = obd_val_read_scale(unaff_00000006,unaff_00000008);
+        uVar1 = *(undefined2 *)((uint3)(uVar3 & 0x3fff) + 0xf0000);
+        *(undefined1 *)((uint3)(param_2 + 10 & 0x3fff) + 0xf0000) = 0;
         local_8 = (undefined1)uVar1;
-        *(undefined1 *)(uint3)(param_2 + 0xb) = local_8;
+        *(undefined1 *)((uint3)(param_2 + 0xb & 0x3fff) + 0xf0000) = local_8;
       }
       else if (unaff_0000000e == '\x03') {
-        uVar4 = FUN_0bd840(unaff_00000002,unaff_00000008);
-        uVar1 = *(undefined2 *)(uint3)uVar4;
+        uVar4 = obd_val_read_scale(unaff_00000002,unaff_00000008);
+        uVar1 = *(undefined2 *)((uint3)(uVar4 & 0x3fff) + 0xf0000);
         local_7 = (undefined1)((ushort)uVar1 >> 8);
-        *(undefined1 *)(uint3)uVar3 = local_7;
+        *(undefined1 *)((uint3)(uVar3 & 0x3fff) + 0xf0000) = local_7;
         local_8 = (undefined1)uVar1;
-        *(undefined1 *)(uint3)(param_2 + 9) = local_8;
-        uVar3 = FUN_0bd840(unaff_00000006,unaff_00000008);
-        uVar1 = *(undefined2 *)(uint3)uVar3;
+        *(undefined1 *)((uint3)(param_2 + 9 & 0x3fff) + 0xf0000) = local_8;
+        uVar3 = obd_val_read_scale(unaff_00000006,unaff_00000008);
+        uVar1 = *(undefined2 *)((uint3)(uVar3 & 0x3fff) + 0xf0000);
         local_7 = (undefined1)((ushort)uVar1 >> 8);
-        *(undefined1 *)(uint3)(param_2 + 10) = local_7;
+        *(undefined1 *)((uint3)(param_2 + 10 & 0x3fff) + 0xf0000) = local_7;
         local_8 = (undefined1)uVar1;
-        *(undefined1 *)(uint3)(param_2 + 0xb) = local_8;
+        *(undefined1 *)((uint3)(param_2 + 0xb & 0x3fff) + 0xf0000) = local_8;
       }
       else if (unaff_0000000e == '\x01') {
-        uVar4 = FUN_0bd840(unaff_00000002,unaff_00000008);
-        uVar1 = *(undefined2 *)(uint3)uVar4;
-        *(undefined1 *)(uint3)uVar3 = 0;
+        uVar4 = obd_val_read_scale(unaff_00000002,unaff_00000008);
+        uVar1 = *(undefined2 *)((uint3)(uVar4 & 0x3fff) + 0xf0000);
+        *(undefined1 *)((uint3)(uVar3 & 0x3fff) + 0xf0000) = 0;
         local_8 = (undefined1)uVar1;
-        *(undefined1 *)(uint3)(param_2 + 9) = local_8;
-        uVar3 = FUN_0bd840(unaff_00000006,unaff_00000008);
-        uVar1 = *(undefined2 *)(uint3)uVar3;
-        *(undefined1 *)(uint3)(param_2 + 10) = 0;
+        *(undefined1 *)((uint3)(param_2 + 9 & 0x3fff) + 0xf0000) = local_8;
+        uVar3 = obd_val_read_scale(unaff_00000006,unaff_00000008);
+        uVar1 = *(undefined2 *)((uint3)(uVar3 & 0x3fff) + 0xf0000);
+        *(undefined1 *)((uint3)(param_2 + 10 & 0x3fff) + 0xf0000) = 0;
         local_8 = (undefined1)uVar1;
-        *(undefined1 *)(uint3)(param_2 + 0xb) = local_8;
+        *(undefined1 *)((uint3)(param_2 + 0xb & 0x3fff) + 0xf0000) = local_8;
       }
       else {
-        *(undefined1 *)(uint3)uVar3 = 0xff;
-        *(undefined1 *)(uint3)(param_2 + 9) = 0xff;
-        *(undefined1 *)(uint3)(param_2 + 10) = 0xff;
-        *(undefined1 *)(uint3)(param_2 + 0xb) = 0xff;
+        *(undefined1 *)((uint3)(uVar3 & 0x3fff) + 0xf0000) = 0xff;
+        *(undefined1 *)((uint3)(param_2 + 9 & 0x3fff) + 0xf0000) = 0xff;
+        *(undefined1 *)((uint3)(param_2 + 10 & 0x3fff) + 0xf0000) = 0xff;
+        *(undefined1 *)((uint3)(param_2 + 0xb & 0x3fff) + 0xf0000) = 0xff;
       }
-      *(char *)(uint3)param_3 = *(char *)(uint3)param_3 + '\x06';
+      *(char *)((uint3)(param_3 & 0x3fff) + 0xf0000) =
+           *(char *)((uint3)(param_3 & 0x3fff) + 0xf0000) + '\x06';
     }
     else {
-      *(undefined1 *)(uint3)uVar3 = 0xff;
-      *(undefined1 *)(uint3)(param_2 + 2) = 0xff;
-      *(undefined1 *)(uint3)(param_2 + 3) = 0xff;
-      *(undefined1 *)(uint3)(param_2 + 4) = 0xff;
-      *(undefined1 *)(uint3)(param_2 + 5) = 0xff;
-      *(char *)(uint3)param_3 = *(char *)(uint3)param_3 + '\x06';
+      *(undefined1 *)((uint3)(uVar3 & 0x3fff) + 0xf0000) = 0xff;
+      *(undefined1 *)((uint3)(param_2 + 2 & 0x3fff) + 0xf0000) = 0xff;
+      *(undefined1 *)((uint3)(param_2 + 3 & 0x3fff) + 0xf0000) = 0xff;
+      *(undefined1 *)((uint3)(param_2 + 4 & 0x3fff) + 0xf0000) = 0xff;
+      *(undefined1 *)((uint3)(param_2 + 5 & 0x3fff) + 0xf0000) = 0xff;
+      *(char *)((uint3)(param_3 & 0x3fff) + 0xf0000) =
+           *(char *)((uint3)(param_3 & 0x3fff) + 0xf0000) + '\x06';
     }
   }
   else {
-    *(byte *)(uint3)uVar3 = (byte)unaff_00000000;
-    *(undefined1 *)(uint3)(param_2 + 2) = 0;
-    *(undefined1 *)(uint3)(param_2 + 3) = 0;
-    *(undefined1 *)(uint3)(param_2 + 4) = 0;
-    *(undefined1 *)(uint3)(param_2 + 5) = 0;
-    *(char *)(uint3)param_3 = *(char *)(uint3)param_3 + '\x06';
+    *(byte *)((uint3)(uVar3 & 0x3fff) + 0xf0000) = (byte)unaff_00000000;
+    *(undefined1 *)((uint3)(param_2 + 2 & 0x3fff) + 0xf0000) = 0;
+    *(undefined1 *)((uint3)(param_2 + 3 & 0x3fff) + 0xf0000) = 0;
+    *(undefined1 *)((uint3)(param_2 + 4 & 0x3fff) + 0xf0000) = 0;
+    *(undefined1 *)((uint3)(param_2 + 5 & 0x3fff) + 0xf0000) = 0;
+    *(char *)((uint3)(param_3 & 0x3fff) + 0xf0000) =
+         *(char *)((uint3)(param_3 & 0x3fff) + 0xf0000) + '\x06';
   }
   return;
 }

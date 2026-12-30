@@ -1,6 +1,8 @@
-// FUN_09854e @ 09854e  (14 bytes)
+// lib_add_sat_u16 @ 09854e  (14 bytes)
 
-short FUN_09854e(ushort param_1,ushort param_2)
+/* u16 a + u16 b, clamp 0xFFFF */
+
+short lib_add_sat_u16(ushort param_1,ushort param_2)
 
 {
   if (CARRY2(param_1,param_2)) {

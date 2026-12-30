@@ -1,6 +1,9 @@
-// FUN_0ac528 @ 0ac528  (146 bytes)
+// sys_selftest_dtc_task @ 0ac528  (146 bytes)
 
-void FUN_0ac528(void)
+/* Task 0x35 (Q2): evaluates ROM/RAM/cal checksum pass flags 0xC088 (bits 10,5,0) & boot status
+   0xCA64 -> reports DTC 0x19 (P0604/P0603/P0605/P0606) via 0ae4fc */
+
+void sys_selftest_dtc_task(void)
 
 {
   ushort uVar1;
@@ -8,46 +11,46 @@ void FUN_0ac528(void)
   byte bVar3;
   ushort uVar4;
   
-  DAT_00e112 = 7;
-  uVar1 = DAT_00c088;
+  v_sys_selftest_chk = 7;
+  uVar1 = v_crc_flags;
   if ((uVar1 & 0x400) == 0) {
-    DAT_00e112 = 0xf;
+    v_sys_selftest_chk = 0xf;
   }
-  uVar1 = DAT_00c088;
+  uVar1 = v_crc_flags;
   if ((uVar1 & 0x20) == 0) {
-    bVar3 = DAT_00e112;
-    DAT_00e112 = bVar3 | 0x10;
+    bVar3 = v_sys_selftest_chk;
+    v_sys_selftest_chk = bVar3 | 0x10;
   }
-  uVar1 = DAT_00c088;
+  uVar1 = v_crc_flags;
   if (((uVar1 & 1) == 0) && (uVar1 = DAT_00fd96, (uVar1 & 0x200) == 0)) {
-    bVar3 = DAT_00e112;
-    DAT_00e112 = bVar3 | 0x20;
+    bVar3 = v_sys_selftest_chk;
+    v_sys_selftest_chk = bVar3 | 0x20;
   }
-  bVar3 = DAT_00e112;
+  bVar3 = v_sys_selftest_chk;
   if ((bVar3 & 0x38) == 0) {
-    uVar1 = DAT_00ca64;
+    uVar1 = v_sys_selftest_stat;
     if ((uVar1 & 4) == 0) {
-      uVar1 = DAT_00ca64;
+      uVar1 = v_sys_selftest_stat;
       if ((uVar1 & 3) != 0) {
-        uVar1 = DAT_00ca64;
-        DAT_00ca64 = uVar1 | 0x43;
+        uVar1 = v_sys_selftest_stat;
+        v_sys_selftest_stat = uVar1 | 0x43;
       }
     }
     else {
-      uVar1 = DAT_00ca64;
-      DAT_00ca64 = uVar1 | 0x44;
+      uVar1 = v_sys_selftest_stat;
+      v_sys_selftest_stat = uVar1 | 0x44;
     }
   }
   else {
-    uVar1 = DAT_00ca64;
-    DAT_00ca64 = uVar1 | 0x48;
+    uVar1 = v_sys_selftest_stat;
+    v_sys_selftest_stat = uVar1 | 0x48;
   }
-  uVar2 = DAT_00ca64;
-  FUN_0ae4fc(0x19,uVar2,1);
-  uVar2 = DAT_00fd2e;
+  uVar2 = v_sys_selftest_stat;
+  obd_fault_report_imm(0x19,uVar2,1);
+  uVar2 = v_thst_fpump_flags;
   uVar4 = PSW;
-  uVar1 = DAT_00fd2e;
-  DAT_00fd2e = uVar1 & 0xfeff | ((uVar4 & 0x40) >> 6) << 8;
+  uVar1 = v_thst_fpump_flags;
+  v_thst_fpump_flags = uVar1 & 0xfeff | ((uVar4 & 0x40) >> 6) << 8;
   return;
 }
 

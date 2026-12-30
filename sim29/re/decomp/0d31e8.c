@@ -1,6 +1,10 @@
-// FUN_0d31e8 @ 0d31e8  (218 bytes)
+// cat_egt_target_calc @ 0d31e8  (218 bytes)
 
-ushort FUN_0d31e8(void)
+/* Steady-state exhaust gas temperature target calculator (called by 0d2cee/0d315a): base 8x8 RPM x
+   load map 93776 (0xFD81E) + spark-efficiency delta 93782 (0xF60E0) * lambda 937a6 * cam/EGR 9378e
+   + ambient 0xD27C, clamp 0x7FF0 */
+
+ushort cat_egt_target_calc(void)
 
 {
   undefined1 uVar1;
@@ -13,38 +17,38 @@ ushort FUN_0d31e8(void)
   undefined2 uVar8;
   ushort uVar9;
   
-  uVar1 = DAT_00e2c0;
-  uVar4 = DAT_00d046._1_1_;
-  sVar5 = FUN_097e3e(0x7776,uVar1,uVar4);
+  uVar1 = v_rpm_u8;
+  uVar4 = v_air_charge._1_1_;
+  sVar5 = lib_map2d_u16_x8y8(0x7776,uVar1,uVar4);
   uVar7 = DAT_00e4ba;
-  uVar8 = DAT_00d0da;
-  sVar6 = FUN_09778e(0x7782,uVar7,uVar8);
+  uVar8 = v_air_maf_pi_ref;
+  sVar6 = lib_map2d_u16_x16y16(0x7782,uVar7,uVar8);
   uVar9 = sVar5 + sVar6;
   if (0x7ff0 < uVar9) {
     uVar9 = 0x7ff0;
   }
-  uVar4 = DAT_00e39e;
-  uVar4 = FUN_0979ca(0x77a6,uVar4);
-  uVar7 = FUN_098e08(uVar9,uVar4);
-  uVar8 = DAT_00d022;
-  uVar8 = FUN_097dbc(0x778e,uVar8);
-  uVar8 = FUN_098cda(uVar7,uVar8,0xe);
+  uVar4 = v_vss_kmh;
+  uVar4 = lib_map1d_u8_x8(0x77a6,uVar4);
+  uVar7 = lib_mul_u16_u8_shr7_sat(uVar9,uVar4);
+  uVar8 = v_lam_target;
+  uVar8 = lib_map1d_u16_x16(0x778e,uVar8);
+  uVar8 = lib_mul_u16_shrn_sat(uVar7,uVar8,0xe);
   uVar4 = DAT_00e30d;
-  uVar4 = FUN_09836c(0x7796,uVar4);
+  uVar4 = lib_step1d_u8_x8(0x7796,uVar4);
   DAT_00e30a = uVar4;
   cVar2 = DAT_00e30a;
-  sVar5 = FUN_098c20(uVar8,(ushort)(byte)(-cVar2 - 0x40) * 0x155);
-  uVar8 = DAT_00d0da;
-  sVar6 = FUN_097dbc(0x779e,uVar8);
-  bVar3 = DAT_00e30e;
+  sVar5 = lib_mul_u16_shr16(uVar8,(ushort)(byte)(-cVar2 - 0x40) * 0x155);
+  uVar8 = v_air_maf_pi_ref;
+  sVar6 = lib_map1d_u16_x16(0x779e,uVar8);
+  bVar3 = v_ect;
   uVar9 = (ushort)bVar3 + sVar6;
   if (uVar9 < 0x40) {
     uVar9 = 0x40;
   }
   bVar3 = DAT_00e30a;
-  sVar6 = FUN_098df0(uVar9 - 0x40,(ushort)bVar3 << 4);
+  sVar6 = lib_mul_u16_shr8_sat(uVar9 - 0x40,(ushort)bVar3 << 4);
   uVar8 = DAT_00d27c;
-  uVar9 = FUN_0984de(sVar5 + sVar6,uVar8);
+  uVar9 = lib_add_u16_s16_sat_u16(sVar5 + sVar6,uVar8);
   if (0x7ff0 < uVar9) {
     uVar9 = 0x7ff0;
   }

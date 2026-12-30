@@ -1,13 +1,16 @@
-// FUN_09f35e @ 09f35e  (18 bytes)
+// diag_runtime_check_wrap @ 09f35e  (18 bytes)
 
-void FUN_09f35e(void)
+/* RAM integrity check wrapper (called by 0cdb80): calls diag_runtime_min_check (09f50a) and returns
+   PSW.USR0 */
+
+void diag_runtime_check_wrap(void)
 
 {
   ushort uVar1;
   undefined2 uVar2;
   ushort uVar3;
   
-  FUN_09f50a();
+  diag_runtime_min_check();
   uVar1 = PSW;
   uVar2 = PSW;
   uVar3 = PSW;

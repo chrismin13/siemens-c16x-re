@@ -1,6 +1,9 @@
-// FUN_0b11d8 @ 0b11d8  (80 bytes)
+// obd_slot_snapshot_del @ 0b11d8  (80 bytes)
 
-ushort FUN_0b11d8(ushort param_1)
+/* Saves deleted slot's fault_id (0xE45C), occurrence count (0xE143) & timestamp bytes (0xE144/45
+   from 0xC2B8:BA) (called by 0afeb2) */
+
+ushort obd_slot_snapshot_del(ushort param_1)
 
 {
   short sVar1;
@@ -8,12 +11,12 @@ ushort FUN_0b11d8(ushort param_1)
   undefined2 uVar3;
   
   sVar1 = (param_1 & 0xff) * 10;
-  DAT_00e45c = *(undefined2 *)(uint3)(ushort)((short)&DAT_00c3ec + sVar1);
-  DAT_00e143 = *(undefined1 *)(uint3)(ushort)((short)&UNK_00c3f0 + sVar1);
-  uVar2 = DAT_00c2b8;
+  DAT_00e45c = *(undefined2 *)((uint3)(sVar1 + 0xc3ecU & 0x3fff) + 0xf0000);
+  DAT_00e143 = *(undefined1 *)((uint3)(sVar1 + 0xc3f0U & 0x3fff) + 0xf0000);
+  uVar2 = v_odo_total_lo;
   DAT_00e145 = (char)(uVar2 >> 6);
-  uVar3 = DAT_00c2b8;
-  uVar2 = DAT_00c2ba;
+  uVar3 = v_odo_total_lo;
+  uVar2 = v_odo_total_hi;
   DAT_00e144 = (byte)((ushort)uVar3 >> 0xe) | (byte)(uVar2 << 2);
   return uVar2 >> 0xe;
 }

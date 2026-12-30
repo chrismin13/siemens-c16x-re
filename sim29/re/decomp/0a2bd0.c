@@ -1,6 +1,10 @@
-// FUN_0a2bd0 @ 0a2bd0  (68 bytes)
+// kwp_state_reset @ 0a2bd0  (68 bytes)
 
-void FUN_0a2bd0(undefined2 param_1)
+/* KWP2000 session & routine state reset: mode 0 resets session 0xC108=1 (default), sec 0xC05C=1
+   (locked), 0xE072=0, calls OBD reset 0bf516; modes 0..2 clear active-routine state 0xFD06.7 &
+   0xC05E..0xC10C */
+
+void kwp_state_reset(undefined2 param_1)
 
 {
   ushort uVar1;
@@ -8,21 +12,21 @@ void FUN_0a2bd0(undefined2 param_1)
   
   cVar2 = (char)param_1;
   if (cVar2 == '\0') {
-    DAT_00c108 = 1;
-    DAT_00c05c = 1;
+    v_kwp_session_mask = 1;
+    v_kwp_sec_mask = 1;
     DAT_00e072 = 0;
-    FUN_0bf516(param_1);
+    obd_isotp_busy_clr(param_1);
   }
   else if ((cVar2 != '\x01') && (cVar2 != '\x02')) {
     return;
   }
-  uVar1 = DAT_00fd06;
-  DAT_00fd06 = uVar1 & 0xff7f;
-  DAT_00c05f = 0;
-  DAT_00c05e = 0;
+  uVar1 = v_kwp_flags;
+  v_kwp_flags = uVar1 & 0xff7f;
+  v_kwp_pend_sub = 0;
+  v_kwp_pend_sid = 0;
   DAT_00c060 = 0;
-  DAT_00c10a = 0;
-  DAT_00c10c = 0;
+  v_kwp_pend_cb_off = 0;
+  v_kwp_pend_cb_seg = 0;
   return;
 }
 

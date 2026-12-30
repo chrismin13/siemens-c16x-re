@@ -1,8 +1,9 @@
-// FUN_0e5648 @ 0e5648  (172 bytes)
+// can_isotp_send_cf @ 0e5648  (172 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Task 0x4A: sends next ISO-TP Consecutive Frame (0x20|seq 0xC05A, pad 0x00, DLC 8) via
+   can_drv_process 0e4e46, re-arms STmin timer 0xF7CE or N_Bs timer 0xF7E4 (S75 0993fa) */
 
-void FUN_0e5648(void)
+void can_isotp_send_cf(void)
 
 {
   char cVar1;
@@ -12,27 +13,27 @@ void FUN_0e5648(void)
   byte bVar5;
   
   bVar5 = DAT_00c057;
-  uVar2 = DAT_00c100;
-  uVar4 = DAT_00c100;
+  uVar2 = v_sys_tick_1ms_b;
+  uVar4 = v_sys_tick_1ms_b;
   if (bVar5 == uVar4 || bVar5 < uVar2) {
     uVar2 = DAT_00c0fe;
     if (uVar2 < 7) {
-      for (bVar5 = 2; bVar5 < DAT_00468d; bVar5 = bVar5 + 1) {
-        *(undefined1 *)(uint3)((short)&DAT_00fb27 + (ushort)bVar5) = 0;
+      for (bVar5 = 2; bVar5 < DAT_09068d; bVar5 = bVar5 + 1) {
+        (&DAT_00fb27)[bVar5] = 0;
       }
-      DAT_00fb26 = DAT_00468d;
+      DAT_00fb26 = DAT_09068d;
     }
     else {
-      DAT_00fb26 = DAT_00468d;
+      DAT_00fb26 = DAT_09068d;
     }
     bVar5 = DAT_00c05a;
     DAT_00fb27 = bVar5 | 0x20;
     bVar5 = 1;
-    while ((bVar5 < DAT_00468d && (sVar3 = DAT_00c0fe, sVar3 != 0))) {
-      uVar2 = DAT_00c0f6;
-      sVar3 = DAT_00c0f6;
-      DAT_00c0f6 = sVar3 + 1;
-      *(undefined1 *)(uint3)((short)&DAT_00fb27 + (ushort)bVar5) = *(undefined1 *)(uint3)uVar2;
+    while ((bVar5 < DAT_09068d && (sVar3 = DAT_00c0fe, sVar3 != 0))) {
+      uVar2 = v_kwp_buf_ptr;
+      sVar3 = v_kwp_buf_ptr;
+      v_kwp_buf_ptr = sVar3 + 1;
+      (&DAT_00fb27)[bVar5] = *(undefined1 *)((uint3)(uVar2 & 0x3fff) + 0xf0000);
       sVar3 = DAT_00c0fe;
       DAT_00c0fe = sVar3 + -1;
       bVar5 = bVar5 + 1;
@@ -43,11 +44,11 @@ void FUN_0e5648(void)
     DAT_00c05a = bVar5 & 0xf;
     cVar1 = DAT_00c05b;
     DAT_00c05b = cVar1 + '\x01';
-    DAT_00c100 = 0;
+    v_sys_tick_1ms_b = 0;
     DAT_00f7e4 = 0x65;
     DAT_00fb22 = 0x2a;
-    DAT_00fb24 = _DAT_004698;
-    FUN_0e4e46((short)&DAT_00fb22);
+    DAT_00fb24 = prog_can1_mo_ptrs;
+    can_drv_process(0xfb22);
   }
   else {
     DAT_00f7ce = 1;

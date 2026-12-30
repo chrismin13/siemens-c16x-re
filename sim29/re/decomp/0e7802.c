@@ -1,14 +1,17 @@
-// FUN_0e7802 @ 0e7802  (16 bytes)
+// sys_wdm_spi_kick @ 0e7802  (16 bytes)
 
-void FUN_0e7802(void)
+/* Starts SPI WDM frame transfer: sets 0xFDBC.14 (WDM request), clears 0xFDBC.6, kicks SSCTIC if bus
+   idle (0xFD98.11==0) */
+
+void sys_wdm_spi_kick(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fdbc;
-  DAT_00fdbc = uVar1 & 0xffbf;
-  uVar1 = DAT_00fdbc;
-  DAT_00fdbc = uVar1 | 0x4000;
+  uVar1 = v_ssc_job_flags;
+  v_ssc_job_flags = uVar1 & 0xffbf;
+  uVar1 = v_ssc_job_flags;
+  v_ssc_job_flags = uVar1 | 0x4000;
   __atomic(2);
   uVar1 = DAT_00fd98;
   if ((uVar1 & 0x800) == 0) {

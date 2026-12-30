@@ -1,18 +1,21 @@
-// FUN_0ac5ba @ 0ac5ba  (78 bytes)
+// sys_qovf_cnt_100ms @ 0ac5ba  (78 bytes)
 
-void FUN_0ac5ba(void)
+/* 100 ms sensor task (0x26): when 0xF2263!=0, increments saturating counter 0xC2C4 on Q1/Q2/Q3
+   queue overflow flags 0xFD96.6..8 */
+
+void sys_qovf_cnt_100ms(void)
 
 {
   ushort uVar1;
   undefined2 uVar2;
   
-  if (DAT_002263 != '\0') {
+  if (DAT_0f2263 != '\0') {
     uVar1 = DAT_00fd96;
     if ((uVar1 & 0x40) != 0) {
       uVar1 = DAT_00fd96;
       DAT_00fd96 = uVar1 & 0xffbf;
       uVar2 = DAT_00c2c4;
-      uVar2 = FUN_09854e(uVar2,1);
+      uVar2 = lib_add_sat_u16(uVar2,1);
       DAT_00c2c4 = uVar2;
     }
     uVar1 = DAT_00fd96;
@@ -20,16 +23,16 @@ void FUN_0ac5ba(void)
       uVar1 = DAT_00fd96;
       DAT_00fd96 = uVar1 & 0xff7f;
       uVar2 = DAT_00c2c4;
-      uVar2 = FUN_09854e(uVar2,1);
+      uVar2 = lib_add_sat_u16(uVar2,1);
       DAT_00c2c4 = uVar2;
     }
     uVar1 = DAT_00fd96;
     if ((uVar1 & 0x100) != 0) {
       uVar1 = DAT_00fd96;
       DAT_00fd96 = uVar1 & 0xfeff;
-      if (DAT_0022a2 != '\0') {
+      if (DAT_0f22a2 != '\0') {
         uVar2 = DAT_00c2c4;
-        uVar2 = FUN_09854e(uVar2,1);
+        uVar2 = lib_add_sat_u16(uVar2,1);
         DAT_00c2c4 = uVar2;
       }
     }

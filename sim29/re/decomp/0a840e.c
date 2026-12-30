@@ -1,8 +1,10 @@
-// FUN_0a840e @ 0a840e  (102 bytes)
+// cool_fan_exercise_1min @ 0a840e  (102 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Task 0x45 (every 60 s): increments fan anti-seize idle-minutes counter 0xC2B4 (capped at
+   0xF1E5C=45); if >0xF1E5A (65535=disabled in stock) sets exercise demand 0xE0CF=0xF1A22; resets
+   after 0xF1E60=10 min run */
 
-void FUN_0a840e(void)
+void cool_fan_exercise_1min(void)
 
 {
   undefined1 uVar1;
@@ -13,35 +15,35 @@ void FUN_0a840e(void)
   
   uVar2 = DAT_00fdaa;
   if ((uVar2 & 0x4000) != 0) {
-    uVar2 = DAT_00c2b4;
-    if (uVar2 < _DAT_001e5c) {
-      sVar3 = DAT_00c2b4;
-      DAT_00c2b4 = sVar3 + 1;
+    uVar2 = v_fan_ex_idle_min;
+    if (uVar2 < DAT_0f1e5c) {
+      sVar3 = v_fan_ex_idle_min;
+      v_fan_ex_idle_min = sVar3 + 1;
     }
     else {
-      DAT_00c2b4 = _DAT_001e5c;
+      v_fan_ex_idle_min = DAT_0f1e5c;
     }
   }
-  uVar2 = DAT_00c2b4;
-  if (_DAT_001e5a < uVar2) {
-    DAT_00e0cf = DAT_001a22;
+  uVar2 = v_fan_ex_idle_min;
+  if (c_fan_ex_intvl_min < uVar2) {
+    v_fan_dem_exercise = DAT_0f1a22;
   }
   else {
-    DAT_00e0cf = 0;
+    v_fan_dem_exercise = 0;
   }
-  cVar4 = DAT_00e0d5;
+  cVar4 = v_fan_stage_cmd;
   if (cVar4 == '\0') {
-    bVar5 = DAT_00c27d;
-    if (DAT_001e60 < bVar5) {
-      DAT_00c27d = 0;
+    bVar5 = v_fan_ex_run_min;
+    if (DAT_0f1e60 < bVar5) {
+      v_fan_ex_run_min = 0;
     }
   }
   else {
-    uVar1 = DAT_00c27d;
-    bVar5 = FUN_09853e(uVar1,1);
-    DAT_00c27d = bVar5;
-    if (DAT_001e60 < bVar5) {
-      DAT_00c2b4 = 0;
+    uVar1 = v_fan_ex_run_min;
+    bVar5 = lib_add_sat_u8(uVar1,1);
+    v_fan_ex_run_min = bVar5;
+    if (DAT_0f1e60 < bVar5) {
+      v_fan_ex_idle_min = 0;
       return;
     }
   }

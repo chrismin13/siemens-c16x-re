@@ -1,6 +1,9 @@
-// FUN_0cc4fc @ 0cc4fc  (66 bytes)
+// misf_gear_ect_enable_100ms @ 0cc4fc  (66 bytes)
 
-undefined2 FUN_0cc4fc(void)
+/* Task 0x27 (100 ms): sets 0xFD56.10 when ECT 0xE30E > 0xF1F53 (50.25 C) and current gear (0xE062
+   MT / 0xE063 AT) is enabled in mask 0xF19BB (0x38 = gears 3..5) */
+
+undefined2 misf_gear_ect_enable_100ms(void)
 
 {
   byte bVar1;
@@ -9,37 +12,37 @@ undefined2 FUN_0cc4fc(void)
   ushort uVar4;
   undefined2 in_r5;
   
-  bVar1 = DAT_00e30e;
-  if (bVar1 <= DAT_001f53) {
-    uVar3 = DAT_00fd56;
-    DAT_00fd56 = uVar3 & 0xfbff;
+  bVar1 = v_ect;
+  if (bVar1 <= c_misf_ect_min) {
+    uVar3 = v_misf_flags_b;
+    v_misf_flags_b = uVar3 & 0xfbff;
     return in_r5;
   }
-  uVar3 = DAT_00fdf4;
+  uVar3 = v_sys_cfg_flags;
   if ((uVar3 & 8) != 0) {
-    bVar1 = DAT_00e063;
+    bVar1 = v_gear_at;
     uVar2 = PSW;
     uVar3 = PSW;
     uVar4 = PSW;
     PSW = uVar4 & 0xffbf | ((uVar3 & 8) >> 3 ^ 1) << 6;
-    uVar2 = DAT_00fd56;
+    uVar2 = v_misf_flags_b;
     uVar4 = PSW;
-    uVar3 = DAT_00fd56;
-    DAT_00fd56 = uVar3 & 0xfbff | ((uVar4 & 0x40) >> 6) << 10;
+    uVar3 = v_misf_flags_b;
+    v_misf_flags_b = uVar3 & 0xfbff | ((uVar4 & 0x40) >> 6) << 10;
     return CONCAT11((char)((ushort)(1 << (ushort)bVar1) >> 8),
-                    (byte)(1 << (ushort)bVar1) & DAT_0019bb);
+                    (byte)(1 << (ushort)bVar1) & c_misf_gear_mask);
   }
-  bVar1 = DAT_00e062;
+  bVar1 = v_gear_mt;
   uVar2 = PSW;
   uVar3 = PSW;
   uVar4 = PSW;
   PSW = uVar4 & 0xffbf | ((uVar3 & 8) >> 3 ^ 1) << 6;
-  uVar2 = DAT_00fd56;
+  uVar2 = v_misf_flags_b;
   uVar4 = PSW;
-  uVar3 = DAT_00fd56;
-  DAT_00fd56 = uVar3 & 0xfbff | ((uVar4 & 0x40) >> 6) << 10;
-  return CONCAT11((char)((ushort)(1 << (ushort)bVar1) >> 8),(byte)(1 << (ushort)bVar1) & DAT_0019bb)
-  ;
+  uVar3 = v_misf_flags_b;
+  v_misf_flags_b = uVar3 & 0xfbff | ((uVar4 & 0x40) >> 6) << 10;
+  return CONCAT11((char)((ushort)(1 << (ushort)bVar1) >> 8),
+                  (byte)(1 << (ushort)bVar1) & c_misf_gear_mask);
 }
 
 

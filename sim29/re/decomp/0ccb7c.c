@@ -1,6 +1,10 @@
-// FUN_0ccb7c @ 0ccb7c  (46 bytes)
+// sys_wdm_qa_pack_result @ 0ccb7c  (46 bytes)
 
-void FUN_0ccb7c(void)
+/* Level-3 WDM Q/A self-test result packer: computes
+   ((0xE485-0xE29C)+0xE29B+0xE295+256*0xE296)^(0xFDBA&0xFF00) -> 0xD4D6 matched against DO-NOT-EDIT
+   table 0xF57BC by 0e7858 (S75 0c799c) */
+
+void sys_wdm_qa_pack_result(void)
 
 {
   byte bVar1;
@@ -10,14 +14,15 @@ void FUN_0ccb7c(void)
   byte bVar5;
   ushort uVar6;
   
-  bVar5 = DAT_00e484._1_1_;
-  bVar4 = DAT_00e29c;
-  bVar3 = DAT_00e29b;
+  bVar5 = v_wdm_qa_perm_tq._1_1_;
+  bVar4 = v_wdm_qa_tq_act;
+  bVar3 = v_wdm_qa_dem_raw;
   bVar1 = DAT_00e295;
   bVar2 = DAT_00e296;
-  uVar6 = DAT_00fdba;
-  DAT_00d4d6 = ((ushort)bVar5 - (ushort)bVar4) + (ushort)bVar3 + (ushort)bVar1 +
-               (ushort)bVar2 * 0x100 ^ uVar6 & 0xff00;
+  uVar6 = v_wdm_qa_flags_b;
+  v_wdm_qa_result =
+       ((ushort)bVar5 - (ushort)bVar4) + (ushort)bVar3 + (ushort)bVar1 + (ushort)bVar2 * 0x100 ^
+       uVar6 & 0xff00;
   return;
 }
 

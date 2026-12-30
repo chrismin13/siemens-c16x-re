@@ -1,8 +1,8 @@
-// FUN_0bb492 @ 0bb492  (138 bytes)
+// cam_ex_sol_fault_rep @ 0bb492  (138 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Reports exhaust VVT solenoid electrical fault id 0x6F (P0013) via 0ae28c (S75 twin 0be85e) */
 
-ushort FUN_0bb492(ushort param_1)
+ushort cam_ex_sol_fault_rep(ushort param_1)
 
 {
   short sVar1;
@@ -11,9 +11,12 @@ ushort FUN_0bb492(ushort param_1)
   ushort uVar4;
   
   sVar1 = (short)(param_1 & 0x10) >> 4;
-  *(ushort *)(uint3)_DAT_006772 = *(ushort *)(uint3)_DAT_006772 & 0xffef | sVar1 << 4;
-  if ((sVar1 != 0) && (((*(ushort *)(uint3)_DAT_006772 & 0x200) == 0 || ((param_1 & 0xf) != 0)))) {
-    FUN_0ae28c(0x6f,param_1 & 0xff,DAT_00173f,DAT_001795,1);
+  *(ushort *)((uint3)((ushort)PTR_DAT_092772 & 0x3fff) + 0xf0000) =
+       *(ushort *)((uint3)((ushort)PTR_DAT_092772 & 0x3fff) + 0xf0000) & 0xffef | sVar1 << 4;
+  if ((sVar1 != 0) &&
+     (((*(ushort *)((uint3)((ushort)PTR_DAT_092772 & 0x3fff) + 0xf0000) & 0x200) == 0 ||
+      ((param_1 & 0xf) != 0)))) {
+    obd_fault_report_deb(0x6f,param_1 & 0xff,DAT_0f173f,DAT_0f1795,1);
     uVar2 = PSW;
   }
   uVar2 = PSW;
@@ -24,7 +27,7 @@ ushort FUN_0bb492(ushort param_1)
   uVar3 = PSW;
   uVar4 = PSW;
   PSW = uVar4 & 0xffbf | ((uVar3 & 8) >> 3 ^ 1) << 6;
-  return *(ushort *)(uint3)_DAT_006772 >> 8 & 1;
+  return *(ushort *)((uint3)((ushort)PTR_DAT_092772 & 0x3fff) + 0xf0000) >> 8 & 1;
 }
 
 

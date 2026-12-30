@@ -1,9 +1,11 @@
-// FUN_0db584 @ 0db584  (6 bytes)
+// obd_vid_diag_boot @ 0db584  (6 bytes)
 
-void FUN_0db584(void)
+/* boot init (0dd90c): wrapper calling obd_vid_diag_report (0db590) */
+
+void obd_vid_diag_boot(void)
 
 {
-  FUN_0db590();
+  obd_vid_diag_report();
   return;
 }
 

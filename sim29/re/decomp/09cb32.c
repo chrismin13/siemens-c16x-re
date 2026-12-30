@@ -1,19 +1,22 @@
-// FUN_09cb32 @ 09cb32  (24 bytes)
+// tq_gear_sel_10ms @ 09cb32  (24 bytes)
 
-void FUN_09cb32(void)
+/* 10 ms (task 0x12 0d2860): updates unified active gear index v_tq_gear_act (0xE013) from v_gear_mt
+   (0xE062) or v_gear_at (0xE063) via 0xFDF4.3 */
+
+void tq_gear_sel_10ms(void)
 
 {
   undefined1 uVar1;
   ushort uVar2;
   
-  uVar2 = DAT_00fdf4;
+  uVar2 = v_sys_cfg_flags;
   if ((uVar2 & 8) == 0) {
-    uVar1 = DAT_00e062;
-    DAT_00e013 = uVar1;
+    uVar1 = v_gear_mt;
+    v_tq_gear_act = uVar1;
     return;
   }
-  uVar1 = DAT_00e063;
-  DAT_00e013 = uVar1;
+  uVar1 = v_gear_at;
+  v_tq_gear_act = uVar1;
   return;
 }
 

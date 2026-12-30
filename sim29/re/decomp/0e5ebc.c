@@ -1,6 +1,9 @@
-// FUN_0e5ebc @ 0e5ebc  (46 bytes)
+// crk_capture_stop @ 0e5ebc  (46 bytes)
 
-void FUN_0e5ebc(void)
+/* Crank/cam capture HW stop: disables crank/cam/GPT2/T0/T7 interrupts & timers, sets standstill
+   flags 0xFDD4.6..7, clears CCM7[7:4] and ESFR 0xF184 (S75 094396) */
+
+void crk_capture_stop(void)
 
 {
   short sVar1;
@@ -26,10 +29,10 @@ void FUN_0e5ebc(void)
   T01CON = uVar2 & 0xffbf;
   uVar2 = T78CON;
   T78CON = uVar2 & 0xffbf;
-  uVar2 = DAT_00fdd4;
-  DAT_00fdd4 = uVar2 | 0x80;
-  uVar2 = DAT_00fdd4;
-  DAT_00fdd4 = uVar2 | 0x40;
+  uVar2 = v_crk_sync_flags;
+  v_crk_sync_flags = uVar2 | 0x80;
+  uVar2 = v_crk_sync_flags;
+  v_crk_sync_flags = uVar2 | 0x40;
   sVar1 = DAT_00f99a;
   DAT_00f99a = sVar1 + 1;
   uVar2 = CCM7;

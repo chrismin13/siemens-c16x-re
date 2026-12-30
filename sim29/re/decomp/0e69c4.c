@@ -1,6 +1,10 @@
-// FUN_0e69c4 @ 0e69c4  (132 bytes)
+// io_port_init @ 0e69c4  (132 bytes)
 
-void FUN_0e69c4(void)
+/* Safe port state at boot & shutdown: configures P2/P3/P4/P6/P7/P8 directions, safe levels &
+   push-pull ODPx, sets main relay v_odrvA_out (0xFDC4)=0x0100, sends ASIC init frame via 0e6bf4
+   (S75 0963b8) */
+
+void io_port_init(void)
 
 {
   undefined2 uVar1;
@@ -55,9 +59,9 @@ void FUN_0e69c4(void)
   DP7 = uVar2 | 0x80;
   uVar2 = DP8;
   DP8 = uVar2 | 1;
-  DAT_00fdc4 = 0x100;
-  uVar1 = DAT_00fdc4;
-  FUN_0e6bf4(uVar1);
+  v_odrvA_out = 0x100;
+  uVar1 = v_odrvA_out;
+  io_odrvA_cfg_send(uVar1);
   return;
 }
 

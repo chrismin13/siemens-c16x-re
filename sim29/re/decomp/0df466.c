@@ -1,13 +1,16 @@
-// FUN_0df466 @ 0df466  (78 bytes)
+// lib_rand @ 0df466  (78 bytes)
 
-void FUN_0df466(void)
+/* ANSI C LCG PRNG: v_rand_seed (0xF71C:1E) = seed*1103515245 + 12345; returns (seed >> 16) % 32768
+    */
+
+void lib_rand(void)
 
 {
   ushort uVar1;
   ushort uVar2;
   short sVar3;
   
-  uVar2 = DAT_00f71c;
+  uVar2 = v_rand_seed;
   sVar3 = DAT_00f71e;
   if (sVar3 == 0) {
     sVar3 = 0;
@@ -16,11 +19,11 @@ void FUN_0df466(void)
     sVar3 = sVar3 * 0x4e6d;
   }
   uVar1 = (ushort)((uint)uVar2 * 0x4e6d);
-  DAT_00f71c = uVar1 + 0x3039;
+  v_rand_seed = uVar1 + 0x3039;
   DAT_00f71e = sVar3 + uVar2 * 0x41c6 + (short)((uint)uVar2 * 0x4e6d >> 0x10) +
-               (ushort)((ushort)&UNK_00cfc6 < uVar1);
-  FUN_0df670();
-  FUN_0df6e2();
+               (ushort)(0xcfc6 < uVar1);
+  lib_rt_div_u32();
+  lib_rt_mod_s32();
   return;
 }
 

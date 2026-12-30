@@ -1,8 +1,9 @@
-// FUN_0e9af6 @ 0e9af6  (210 bytes)
+// crk_isr_cc24_angle @ 0e9af6  (210 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* vec 0x38 CC24IC (bank 0xFB88): 36-1 crank angle resumable state machine; Phase A T7=1 tbl
+   0x90A30, Phase B T7=37 tbl 0x90AA2, 72 teeth/cycle */
 
-void FUN_0e9af6(void)
+void crk_isr_cc24_angle(void)
 
 {
   short sVar1;
@@ -15,12 +16,12 @@ void FUN_0e9af6(void)
   short unaff_r6;
   ushort unaff_r8;
   
-  uVar3 = DAT_00fdd4;
+  uVar3 = v_crk_sync_flags;
   if ((uVar3 & 0x200) == 0) {
     sVar5 = (*(code *)(ZEXT23(&stack0xfffe) | 0xe0000))();
-    uVar3 = DAT_00fdd4;
+    uVar3 = v_crk_sync_flags;
     if ((uVar3 & 0x40) == 0) {
-      uVar3 = DAT_00fdd4;
+      uVar3 = v_crk_sync_flags;
       if ((uVar3 & 0x200) == 0) {
         sVar5 = CC24;
         CC24 = sVar5 + 1;
@@ -32,22 +33,22 @@ void FUN_0e9af6(void)
         }
       }
       else {
-        uVar3 = DAT_00fdd4;
+        uVar3 = v_crk_sync_flags;
         if ((uVar3 & 0x4000) == 0) {
           uVar3 = T78CON;
           T78CON = uVar3 & 0xffbf;
-          DAT_00f982 = unaff_r6;
-          DAT_00f984 = unaff_r6;
+          v_crk_tooth_per = unaff_r6;
+          v_crk_tooth_per_sh = unaff_r6;
           uVar2 = CC15;
-          DAT_00d508 = uVar2;
-          sVar1 = DAT_00d508;
-          DAT_00d508 = sVar1 - unaff_r6;
+          v_crk_prev_stamp = uVar2;
+          sVar1 = v_crk_prev_stamp;
+          v_crk_prev_stamp = sVar1 - unaff_r6;
           uVar2 = CC15;
           DAT_00f994 = uVar2;
           sVar1 = DAT_00f994;
           DAT_00f994 = sVar1 - sVar5;
-          CC24 = _DAT_004a30;
-          uVar3 = DAT_00fdd4;
+          CC24 = DAT_0f0a30;
+          uVar3 = v_crk_sync_flags;
           if ((uVar3 & 0x8000) != 0) {
             __atomic(1);
             uVar3 = CC15IC;
@@ -64,18 +65,18 @@ void FUN_0e9af6(void)
         else {
           uVar3 = T78CON;
           T78CON = uVar3 & 0xffbf;
-          DAT_00f982 = unaff_r6;
-          DAT_00f984 = unaff_r6;
+          v_crk_tooth_per = unaff_r6;
+          v_crk_tooth_per_sh = unaff_r6;
           uVar2 = CC15;
-          DAT_00d508 = uVar2;
-          sVar1 = DAT_00d508;
-          DAT_00d508 = sVar1 - unaff_r6;
+          v_crk_prev_stamp = uVar2;
+          sVar1 = v_crk_prev_stamp;
+          v_crk_prev_stamp = sVar1 - unaff_r6;
           uVar2 = CC15;
           DAT_00f994 = uVar2;
           sVar1 = DAT_00f994;
           DAT_00f994 = sVar1 - sVar5;
-          CC24 = _DAT_004aa2;
-          uVar3 = DAT_00fdd4;
+          CC24 = DAT_0f0aa2;
+          uVar3 = v_crk_sync_flags;
           if ((uVar3 & 0x8000) != 0) {
             __atomic(1);
             uVar3 = CC15IC;
@@ -93,19 +94,19 @@ void FUN_0e9af6(void)
       (*(code *)((uint3)extraout_r1 | 0xe0000))();
     }
     else {
-      uVar3 = DAT_00fdd4;
-      DAT_00fdd4 = uVar3 & 0xffbf;
+      uVar3 = v_crk_sync_flags;
+      v_crk_sync_flags = uVar3 & 0xffbf;
     }
-    uVar3 = DAT_00fdd4;
+    uVar3 = v_crk_sync_flags;
     if ((uVar3 & 0x20) != 0) {
-      uVar3 = DAT_00fdd4;
-      DAT_00fdd4 = uVar3 & 0xffdf;
+      uVar3 = v_crk_sync_flags;
+      v_crk_sync_flags = uVar3 & 0xffdf;
     }
   }
   else {
     (*(code *)(ZEXT23(&stack0xfffe) | 0xe0000))();
     (*(code *)((uint3)extraout_r1_00 | 0xe0000))();
-    CC24 = *(undefined2 *)(uint3)unaff_r8;
+    CC24 = *(undefined2 *)((uint3)(unaff_r8 & 0x3fff) + 0xf0000);
     uVar3 = T0;
     uVar4 = CC24;
     if (uVar4 <= uVar3) {

@@ -1,6 +1,8 @@
-// FUN_099c12 @ 099c12  (14 bytes)
+// nvm_vid_overlay_restore @ 099c12  (14 bytes)
 
-void FUN_099c12(void)
+/* Restores calibration-RAM overlay registers atomically: ADDRSEL2=0xF04, DPP2=0x3F */
+
+void nvm_vid_overlay_restore(void)
 
 {
   __atomic(3);

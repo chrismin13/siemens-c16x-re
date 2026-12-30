@@ -1,8 +1,10 @@
-// FUN_0aa840 @ 0aa840  (210 bytes)
+// evap_vapor_gain_calc @ 0aa840  (210 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Computes adaptive EVAP vapor PT1 filter gain 0xCA1C from airflow map 0x91E4E (0xF701C); switches
+   to fast-decay mode (0xFD2A.11, maps 0xF7028/0xFBDD8) on large lambda PI excursion (>0xF193E/42)
+    */
 
-void FUN_0aa840(void)
+void evap_vapor_gain_calc(void)
 
 {
   short sVar1;
@@ -11,41 +13,41 @@ void FUN_0aa840(void)
   undefined2 uVar4;
   undefined2 uVar5;
   
-  uVar3 = DAT_00fd28;
-  if ((((uVar3 & 0x20) != 0) && (sVar1 = DAT_00c984, _DAT_001d50 < sVar1)) &&
-     (uVar3 = DAT_00c992, _DAT_001a4e < uVar3)) {
-    uVar4 = DAT_00d04a;
-    uVar2 = FUN_097dbc(0x5e4e,uVar4);
-    uVar3 = DAT_00fd2a;
+  uVar3 = v_fan_evap_flags_fd28;
+  if ((((uVar3 & 0x20) != 0) && (sVar1 = v_evap_dp, DAT_0f1d50 < sVar1)) &&
+     (uVar3 = v_evap_flow_raw, DAT_0f1a4e < uVar3)) {
+    uVar4 = v_air_cyl_flow;
+    uVar2 = lib_map1d_u16_x16(0x5e4e,uVar4);
+    uVar3 = v_evap_flags_fd2a;
     if ((uVar3 & 0x800) == 0) {
       sVar1 = DAT_00c9f6;
-      if ((sVar1 < _DAT_00193e) && (_DAT_001942 < sVar1)) {
-        DAT_00ca1c = uVar2;
+      if ((sVar1 < DAT_0f193e) && (DAT_0f1942 < sVar1)) {
+        v_evap_vapor_gain = uVar2;
       }
       else {
-        uVar3 = DAT_00fd2a;
-        DAT_00fd2a = uVar3 | 0x800;
-        uVar4 = DAT_00c9f0;
-        uVar4 = FUN_097dbc(0x5dde,uVar4);
-        DAT_00ca1c = uVar4;
+        uVar3 = v_evap_flags_fd2a;
+        v_evap_flags_fd2a = uVar3 | 0x800;
+        uVar4 = v_evap_vapor_conc;
+        uVar4 = lib_map1d_u16_x16(0x5dde,uVar4);
+        v_evap_vapor_gain = uVar4;
       }
     }
     else {
-      uVar4 = DAT_00c9f0;
-      FUN_09749e(0xf40,0x3d,uVar4);
-      uVar4 = FUN_0975b4(0x3028,0x3d);
-      FUN_09909e(uVar4,uVar2);
-      FUN_0975b4(0x3dd8,0x3e);
-      uVar5 = FUN_0df5ea();
-      uVar4 = DAT_00ca1c;
-      uVar3 = FUN_09909e(uVar4,uVar5);
+      uVar4 = v_evap_vapor_conc;
+      lib_axis_set_a_u16(0xf40,0x3d,uVar4);
+      uVar4 = lib_split1d_u16(0x3028,0x3d);
+      lib_sub_sat_u16(uVar4,uVar2);
+      lib_split1d_u16(0x3dd8,0x3e);
+      uVar5 = lib_rt_mul_32x32();
+      uVar4 = v_evap_vapor_gain;
+      uVar3 = lib_sub_sat_u16(uVar4,uVar5);
       if (uVar2 < uVar3) {
-        DAT_00ca1c = uVar3;
+        v_evap_vapor_gain = uVar3;
       }
       else {
-        uVar3 = DAT_00fd2a;
-        DAT_00fd2a = uVar3 & 0xf7ff;
-        DAT_00ca1c = uVar2;
+        uVar3 = v_evap_flags_fd2a;
+        v_evap_flags_fd2a = uVar3 & 0xf7ff;
+        v_evap_vapor_gain = uVar2;
       }
     }
   }

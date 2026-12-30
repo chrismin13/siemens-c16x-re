@@ -1,6 +1,9 @@
-// FUN_0bca1c @ 0bca1c  (74 bytes)
+// cam_alt_bank_sched @ 0bca1c  (74 bytes)
 
-void FUN_0bca1c(void)
+/* Intake cam event 10 helper (0de038): above 3712 rpm (0xF1C8A) toggles 0xFD42.14/.15 on
+   alternating revolutions to share CPU load between banks */
+
+void cam_alt_bank_sched(void)
 
 {
   byte bVar1;
@@ -10,48 +13,48 @@ void FUN_0bca1c(void)
   undefined2 uVar5;
   byte bVar6;
   
-  uVar3 = DAT_00fd30;
-  if (((uVar3 & 0x8000) != 0) && (uVar3 = DAT_00fd44, (uVar3 & 0x200) == 0)) {
-    uVar3 = DAT_00fd44;
-    DAT_00fd44 = uVar3 & 0xfffe;
-    uVar3 = DAT_00fd42;
-    DAT_00fd42 = uVar3 & 0xbfff;
-    uVar3 = DAT_00fd42;
-    DAT_00fd42 = uVar3 & 0x7fff;
-    uVar3 = DAT_00fd44;
-    DAT_00fd44 = uVar3 | 0x200;
+  uVar3 = v_eng_state_flags;
+  if (((uVar3 & 0x8000) != 0) && (uVar3 = v_cam_flags_c, (uVar3 & 0x200) == 0)) {
+    uVar3 = v_cam_flags_c;
+    v_cam_flags_c = uVar3 & 0xfffe;
+    uVar3 = v_cam_flags_b;
+    v_cam_flags_b = uVar3 & 0xbfff;
+    uVar3 = v_cam_flags_b;
+    v_cam_flags_b = uVar3 & 0x7fff;
+    uVar3 = v_cam_flags_c;
+    v_cam_flags_c = uVar3 | 0x200;
   }
-  uVar3 = DAT_00fd44;
+  uVar3 = v_cam_flags_c;
   if ((uVar3 & 0x200) != 0) {
-    bVar1 = DAT_00e2c0;
-    if (DAT_001c8a < bVar1) {
-      uVar3 = DAT_00fd44;
-      DAT_00fd44 = uVar3 | 1;
+    bVar1 = v_rpm_u8;
+    if (c_cam_alt_bank_rpm < bVar1) {
+      uVar3 = v_cam_flags_c;
+      v_cam_flags_c = uVar3 | 1;
     }
     else {
-      bVar6 = FUN_099064(DAT_001c8a,DAT_001c8f);
-      bVar1 = DAT_00e2c0;
-      bVar2 = DAT_00e2c0;
+      bVar6 = lib_sub_sat_u8(c_cam_alt_bank_rpm,DAT_0f1c8e._1_1_);
+      bVar1 = v_rpm_u8;
+      bVar2 = v_rpm_u8;
       if (bVar6 != bVar2 && bVar1 <= bVar6) {
-        uVar3 = DAT_00fd44;
-        DAT_00fd44 = uVar3 & 0xfffe;
+        uVar3 = v_cam_flags_c;
+        v_cam_flags_c = uVar3 & 0xfffe;
       }
     }
-    uVar3 = DAT_00fd44;
+    uVar3 = v_cam_flags_c;
     if ((uVar3 & 1) != 0) {
-      uVar3 = DAT_00fd42;
-      uVar4 = DAT_00fd42;
-      DAT_00fd42 = uVar4 & 0xbfff | ((uVar3 & 0x4000) >> 0xe ^ 1) << 0xe;
-      uVar5 = DAT_00fd42;
-      uVar3 = DAT_00fd42;
-      uVar4 = DAT_00fd42;
-      DAT_00fd42 = uVar4 & 0x7fff | ((uVar3 & 0x4000) >> 0xe ^ 1) << 0xf;
+      uVar3 = v_cam_flags_b;
+      uVar4 = v_cam_flags_b;
+      v_cam_flags_b = uVar4 & 0xbfff | ((uVar3 & 0x4000) >> 0xe ^ 1) << 0xe;
+      uVar5 = v_cam_flags_b;
+      uVar3 = v_cam_flags_b;
+      uVar4 = v_cam_flags_b;
+      v_cam_flags_b = uVar4 & 0x7fff | ((uVar3 & 0x4000) >> 0xe ^ 1) << 0xf;
       return;
     }
-    uVar3 = DAT_00fd42;
-    DAT_00fd42 = uVar3 & 0xbfff;
-    uVar3 = DAT_00fd42;
-    DAT_00fd42 = uVar3 & 0x7fff;
+    uVar3 = v_cam_flags_b;
+    v_cam_flags_b = uVar3 & 0xbfff;
+    uVar3 = v_cam_flags_b;
+    v_cam_flags_b = uVar3 & 0x7fff;
   }
   return;
 }

@@ -1,6 +1,9 @@
-// FUN_09749e @ 09749e  (84 bytes)
+// lib_axis_set_a_u16 @ 09749e  (84 bytes)
 
-void FUN_09749e(short *param_1,undefined2 param_2,ushort param_3)
+/* split axis A, word axis (R12 off, R13 page, R14 x) -> idx 0xF411, frac 0xF718; restores DPP0=0x3C
+    */
+
+void lib_axis_set_a_u16(short *param_1,undefined2 param_2,ushort param_3)
 
 {
   ushort *puVar1;
@@ -19,15 +22,16 @@ void FUN_09749e(short *param_1,undefined2 param_2,ushort param_3)
     } while (param_3 < *puVar1);
     puVar4 = puVar1;
     if (param_3 != *puVar1) {
-      DAT_00f411 = (char)((ushort)((short)puVar1 - (short)puVar2) >> 1);
-      DAT_00f718 = (short)(((uint)(param_3 - *puVar1) << 0x10) /
-                          (uint)(*(short *)ZEXT23(puVar3) - *puVar1));
+      v_lib_axis_a_idx = (char)((ushort)((short)puVar1 - (short)puVar2) >> 1);
+      v_lib_axis_a_frac =
+           (short)(((uint)(param_3 - *puVar1) << 0x10) /
+                  (uint)(*(short *)((uint3)((ushort)puVar3 & 0x3fff) + 0xf0000) - *puVar1));
       DPP0 = 0x3c;
       return;
     }
   }
-  DAT_00f411 = (char)((ushort)((short)puVar4 - (short)puVar2) >> 1);
-  DAT_00f718 = 0;
+  v_lib_axis_a_idx = (char)((ushort)((short)puVar4 - (short)puVar2) >> 1);
+  v_lib_axis_a_frac = 0;
   DPP0 = 0x3c;
   return;
 }

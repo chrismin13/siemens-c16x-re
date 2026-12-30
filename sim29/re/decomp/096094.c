@@ -1,14 +1,17 @@
-// FUN_096094 @ 096094  (6 bytes)
+// mon_err_init @ 096094  (6 bytes)
 
-void FUN_096094(void)
+/* clears global L2 complement/flow error flag 0xFD9A.7 and sets its complement 0xFDF0.14 (S75
+   0a54ca) */
+
+void mon_err_init(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd9a;
-  DAT_00fd9a = uVar1 & 0xff7f;
-  uVar1 = DAT_00fdf0;
-  DAT_00fdf0 = uVar1 | 0x4000;
+  uVar1 = v_mon_wdm_flags;
+  v_mon_wdm_flags = uVar1 & 0xff7f;
+  uVar1 = v_mon_cpl_bits_b;
+  v_mon_cpl_bits_b = uVar1 | 0x4000;
   return;
 }
 

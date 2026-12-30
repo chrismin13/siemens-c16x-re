@@ -1,6 +1,9 @@
-// FUN_0c83f8 @ 0c83f8  (58 bytes)
+// air_maf_model_err_calc @ 0c83f8  (58 bytes)
 
-void FUN_0c83f8(void)
+/* Segment (0c7c3e): lags modelled throttle airflow 0xD048 by MAF time constant 0xD09E ->
+   0xD08A/0xD094, computes MAF-model error 0xD08C = 0xD0DA - 0xD08A */
+
+void air_maf_model_err_calc(void)
 
 {
   short sVar1;
@@ -12,17 +15,17 @@ void FUN_0c83f8(void)
   ushort uVar7;
   
   uVar3 = DAT_00d094;
-  uVar2 = DAT_00d048;
-  uVar5 = DAT_00d09e;
-  uVar7 = FUN_098580(uVar3,uVar2,uVar5);
+  uVar2 = v_air_thr_flow;
+  uVar5 = v_air_maf_lag_gain;
+  uVar7 = lib_lerp_u16(uVar3,uVar2,uVar5);
   uVar4 = DAT_00d094;
   sVar1 = (uVar7 >> 1) + (uVar4 >> 1);
-  DAT_00d08a = sVar1;
+  v_air_thr_flow_lag = sVar1;
   DAT_00d094 = uVar7;
-  uVar4 = DAT_00fd4e;
+  uVar4 = v_air_flags;
   if ((uVar4 & 0x800) != 0) {
-    sVar6 = DAT_00d0da;
-    DAT_00d08c = -(sVar1 - sVar6);
+    sVar6 = v_air_maf_pi_ref;
+    v_air_maf_err = -(sVar1 - sVar6);
   }
   return;
 }

@@ -1,9 +1,11 @@
-// FUN_0b0392 @ 0b0392  (6 bytes)
+// obd_dc_end_hook @ 0b0392  (6 bytes)
 
-void FUN_0b0392(void)
+/* Boot / KL15 / powerdown hook wrapper calling 0afc48 (obd_dc_end_eval) */
+
+void obd_dc_end_hook(void)
 
 {
-  FUN_0afc48();
+  obd_dc_end_eval();
   return;
 }
 

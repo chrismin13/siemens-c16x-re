@@ -1,6 +1,9 @@
-// FUN_0d49bc @ 0d49bc  (26 bytes)
+// fuel_warmup_ect_1s @ 0d49bc  (26 bytes)
 
-void FUN_0d49bc(void)
+/* 1 s (0d3c98) & run-start (0d49b0): looks up warmup ECT factor 0xE31F from 12x8 ECT x start-ECT
+   map 9392a (0xF8000) when 0xFD76.15 active */
+
+void fuel_warmup_ect_1s(void)
 
 {
   undefined1 uVar1;
@@ -9,9 +12,9 @@ void FUN_0d49bc(void)
   
   uVar2 = DAT_00fd76;
   if ((uVar2 & 0x8000) != 0) {
-    uVar3 = DAT_00e30e;
-    uVar1 = DAT_00e310;
-    uVar3 = FUN_0978a6(0x792a,uVar3,uVar1);
+    uVar3 = v_ect;
+    uVar1 = v_ect_at_start;
+    uVar3 = lib_map2d_u8_x8y8(0x792a,uVar3,uVar1);
     DAT_00e31f = uVar3;
   }
   return;

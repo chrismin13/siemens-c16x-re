@@ -1,6 +1,10 @@
-// FUN_09a6d2 @ 09a6d2  (458 bytes)
+// sys_sched_tick @ 09a6d2  (458 bytes)
 
-void FUN_09a6d2(void)
+/* 5 ms scheduler dispatcher (called from sys_scheduler 09a92c): runs 5/10/100/1s slot queue
+   builders (099376/0993ac/09977c/0998b0), decrements all 4 soft-timer groups, and computes 100 ms
+   CPU load v_cpu_load 0xF83A & peak 0xC37E from v_idle_cnt vs 0x6304 */
+
+void sys_sched_tick(void)
 
 {
   short sVar1;
@@ -9,91 +13,91 @@ void FUN_09a6d2(void)
   short sVar4;
   byte bVar5;
   
-  FUN_099376();
-  for (bVar5 = 0; bVar5 < DAT_004786; bVar5 = bVar5 + 1) {
-    sVar1 = *(short *)(uint3)((short)&DAT_00f7ca + (ushort)bVar5 * 2);
+  sys_sched_slot_5ms();
+  for (bVar5 = 0; bVar5 < DAT_090786; bVar5 = bVar5 + 1) {
+    sVar1 = *(short *)((uint3)((ushort)bVar5 * 2 - 0x836 & 0x3fff) + 0xf0000);
     if (sVar1 != 0) {
       sVar1 = sVar1 + -1;
       if (sVar1 == 0) {
-        *(undefined2 *)(uint3)((short)&DAT_00f7ca + (ushort)bVar5 * 2) = 0;
-        FUN_0df536();
+        (&v_swtmr_5ms)[bVar5] = 0;
+        sys_call_far_r4r5();
       }
       else {
-        *(short *)(uint3)((short)&DAT_00f7ca + (ushort)bVar5 * 2) = sVar1;
+        (&v_swtmr_5ms)[bVar5] = sVar1;
       }
     }
   }
-  DAT_00f42d = DAT_00f42d + -1;
-  if (DAT_00f42d == '\0') {
-    DAT_00f42d = '\x02';
-    FUN_0993ac();
-    for (bVar5 = 0; bVar5 < DAT_0047f0; bVar5 = bVar5 + 1) {
-      sVar1 = *(short *)(uint3)((short)&DAT_00f7d2 + (ushort)bVar5 * 2);
+  v_sched_div10 = v_sched_div10 + -1;
+  if (v_sched_div10 == '\0') {
+    v_sched_div10 = '\x02';
+    sys_sched_slot_10ms();
+    for (bVar5 = 0; bVar5 < DAT_0907f0; bVar5 = bVar5 + 1) {
+      sVar1 = *(short *)((uint3)((ushort)bVar5 * 2 - 0x82e & 0x3fff) + 0xf0000);
       if (sVar1 != 0) {
         sVar1 = sVar1 + -1;
         if (sVar1 == 0) {
-          *(undefined2 *)(uint3)((short)&DAT_00f7d2 + (ushort)bVar5 * 2) = 0;
-          FUN_0df536();
+          (&v_swtmr_10ms)[bVar5] = 0;
+          sys_call_far_r4r5();
         }
         else {
-          *(short *)(uint3)((short)&DAT_00f7d2 + (ushort)bVar5 * 2) = sVar1;
+          (&v_swtmr_10ms)[bVar5] = sVar1;
         }
       }
     }
   }
-  DAT_00f42e = DAT_00f42e + -1;
-  if (DAT_00f42e == '\0') {
-    DAT_00f42e = '\x14';
+  v_sched_div100 = v_sched_div100 + -1;
+  if (v_sched_div100 == '\0') {
+    v_sched_div100 = '\x14';
     uVar2 = DAT_00fd96;
     if ((uVar2 & 0x20) == 0) {
-      uVar2 = DAT_00c088;
-      if ((((uVar2 & 0x2000) != 0) && (uVar2 = DAT_00c088, (uVar2 & 0x100) != 0)) &&
-         (uVar2 = DAT_00c088, (uVar2 & 8) != 0)) {
+      uVar2 = v_crc_flags;
+      if ((((uVar2 & 0x2000) != 0) && (uVar2 = v_crc_flags, (uVar2 & 0x100) != 0)) &&
+         (uVar2 = v_crc_flags, (uVar2 & 8) != 0)) {
         uVar2 = DAT_00fd96;
         DAT_00fd96 = uVar2 | 0x20;
       }
     }
     else {
-      uVar2 = DAT_00f83c;
+      uVar2 = v_idle_cnt;
       sVar1 = (short)(((uint)uVar2 << 0x10) / 0x6304);
       uVar2 = -sVar1;
-      DAT_00f83a = uVar2;
-      uVar3 = DAT_00c37e;
-      sVar4 = DAT_00c37e;
+      v_cpu_load = uVar2;
+      uVar3 = v_cpu_load_peak;
+      sVar4 = v_cpu_load_peak;
       if (-sVar4 != sVar1 && uVar3 <= uVar2) {
-        DAT_00c37e = uVar2;
+        v_cpu_load_peak = uVar2;
       }
     }
-    DAT_00f83c = 0;
-    FUN_09977c();
-    for (bVar5 = 0; bVar5 < DAT_00483e; bVar5 = bVar5 + 1) {
-      sVar1 = *(short *)(uint3)((short)&DAT_00f806 + (ushort)bVar5 * 2);
+    v_idle_cnt = 0;
+    sys_sched_slot_100ms();
+    for (bVar5 = 0; bVar5 < DAT_09083e; bVar5 = bVar5 + 1) {
+      sVar1 = *(short *)((uint3)((ushort)bVar5 * 2 - 0x7fa & 0x3fff) + 0xf0000);
       if (sVar1 != 0) {
         sVar1 = sVar1 + -1;
         if (sVar1 == 0) {
-          *(undefined2 *)(uint3)((short)&DAT_00f806 + (ushort)bVar5 * 2) = 0;
-          FUN_0df536();
+          (&v_swtmr_100ms)[bVar5] = 0;
+          sys_call_far_r4r5();
         }
         else {
-          *(short *)(uint3)((short)&DAT_00f806 + (ushort)bVar5 * 2) = sVar1;
+          (&v_swtmr_100ms)[bVar5] = sVar1;
         }
       }
     }
   }
-  DAT_00f42f = DAT_00f42f + -1;
-  if (DAT_00f42f == '\0') {
-    DAT_00f42f = -0x38;
-    FUN_0998b0();
-    for (bVar5 = 0; bVar5 < DAT_00485c; bVar5 = bVar5 + 1) {
-      sVar1 = *(short *)(uint3)((short)&DAT_00f82c + (ushort)bVar5 * 2);
+  v_sched_div1s = v_sched_div1s + -1;
+  if (v_sched_div1s == '\0') {
+    v_sched_div1s = -0x38;
+    sys_sched_slot_1s();
+    for (bVar5 = 0; bVar5 < DAT_09085c; bVar5 = bVar5 + 1) {
+      sVar1 = *(short *)((uint3)((ushort)bVar5 * 2 - 0x7d4 & 0x3fff) + 0xf0000);
       if (sVar1 != 0) {
         sVar1 = sVar1 + -1;
         if (sVar1 == 0) {
-          *(undefined2 *)(uint3)((short)&DAT_00f82c + (ushort)bVar5 * 2) = 0;
-          FUN_0df536();
+          (&v_swtmr_1s)[bVar5] = 0;
+          sys_call_far_r4r5();
         }
         else {
-          *(short *)(uint3)((short)&DAT_00f82c + (ushort)bVar5 * 2) = sVar1;
+          (&v_swtmr_1s)[bVar5] = sVar1;
         }
       }
     }

@@ -1,15 +1,17 @@
-// FUN_0e77e4 @ 0e77e4  (30 bytes)
+// sys_wdm_frame_xor @ 0e77e4  (30 bytes)
 
-byte FUN_0e77e4(ushort param_1)
+/* Computes 8-byte XOR checksum over SPI WDM frame at [R12..R12+7] */
+
+byte sys_wdm_frame_xor(ushort param_1)
 
 {
   byte bVar1;
   char cVar2;
   
-  bVar1 = *(byte *)(uint3)param_1;
+  bVar1 = *(byte *)((uint3)(param_1 & 0x3fff) + 0xf0000);
   for (cVar2 = '\0'; cVar2 != '\a'; cVar2 = cVar2 + '\x01') {
     param_1 = param_1 + 1;
-    bVar1 = bVar1 ^ *(byte *)(uint3)param_1;
+    bVar1 = bVar1 ^ *(byte *)((uint3)(param_1 & 0x3fff) + 0xf0000);
   }
   return bVar1;
 }

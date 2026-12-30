@@ -1,6 +1,8 @@
-// FUN_099a66 @ 099a66  (2 bytes)
+// sys_task53_stub @ 099a66  (2 bytes)
 
-void FUN_099a66(void)
+/* Empty RETS entry in prog_sched_task_table[0x53] (unused) */
+
+void sys_task53_stub(void)
 
 {
   return;

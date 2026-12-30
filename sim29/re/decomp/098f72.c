@@ -1,6 +1,8 @@
-// FUN_098f72 @ 098f72  (38 bytes)
+// lib_shr_u32_to_u16_sat @ 098f72  (38 bytes)
 
-uint FUN_098f72(ushort param_1,ushort param_2,ushort param_3)
+/* u32 (R13:R12) >> (n & 15) -> u16, clamp 0xFFFF */
+
+uint lib_shr_u32_to_u16_sat(ushort param_1,ushort param_2,ushort param_3)
 
 {
   short in_r3;

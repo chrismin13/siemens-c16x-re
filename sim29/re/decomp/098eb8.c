@@ -1,6 +1,8 @@
-// FUN_098eb8 @ 098eb8  (22 bytes)
+// lib_shr_u32 @ 098eb8  (22 bytes)
 
-undefined4 FUN_098eb8(ushort param_1,ushort param_2,ushort param_3)
+/* u32 (R13:R12) >> (n & 15) logical -> R5:R4 */
+
+undefined4 lib_shr_u32(ushort param_1,ushort param_2,ushort param_3)
 
 {
   param_3 = param_3 & 0xf;

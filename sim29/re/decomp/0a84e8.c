@@ -1,8 +1,9 @@
-// FUN_0a84e8 @ 0a84e8  (398 bytes)
+// cool_fan_relay_pwm_10ms @ 0a84e8  (398 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 10 ms timer 19 (0xF7F8) callback: relay-mode fan driver on P7.6 CC30 PWM; switches between 0% and
+   95% (0xF332) after 100 ms debounce (0xF1E28=10) when 0xFD26.6 set */
 
-undefined4 FUN_0a84e8(void)
+undefined4 cool_fan_relay_pwm_10ms(void)
 
 {
   ushort uVar1;
@@ -13,19 +14,19 @@ undefined4 FUN_0a84e8(void)
   undefined2 uVar6;
   undefined2 in_r5;
   
-  uVar1 = DAT_00fd26;
+  uVar1 = v_fan_flags_fd26;
   if ((uVar1 & 0x40) != 0) {
-    uVar1 = DAT_00fd26;
-    if (((uVar1 & 0x80) == 0) && (uVar1 = DAT_00c976, _DAT_001e28 <= uVar1)) {
-      uVar1 = DAT_00fd26;
-      DAT_00fd26 = uVar1 | 0x80;
-      uVar1 = DAT_00c980;
+    uVar1 = v_fan_flags_fd26;
+    if (((uVar1 & 0x80) == 0) && (uVar1 = DAT_00c976, c_fan_relay_delay <= uVar1)) {
+      uVar1 = v_fan_flags_fd26;
+      v_fan_flags_fd26 = uVar1 | 0x80;
+      uVar1 = v_fan_pwm_freq;
       DAT_00f7b0 = uVar1;
       DAT_00f7b2 = 0;
       uVar4 = DAT_00f7b4;
       sVar5 = DAT_00f7b6;
       if (-sVar5 == (ushort)(uVar1 < uVar4) && uVar1 == uVar4) {
-        uVar1 = DAT_00f7b8;
+        uVar1 = v_cc30_pwm_per;
         in_r5 = (undefined2)((uint)uVar1 * 0xf332 >> 0x10);
         DAT_00f7ba = in_r5;
       }
@@ -47,7 +48,7 @@ undefined4 FUN_0a84e8(void)
         DAT_00fd94 = uVar1 | 0x8000;
         uVar1 = DAT_00f7b0;
         uVar1 = (short)(0x5b8d8 / (uint)uVar1) - 1;
-        DAT_00f7b8 = uVar1;
+        v_cc30_pwm_per = uVar1;
         DAT_00f7ba = (short)((uint)uVar1 * 0xf332 >> 0x10);
         uVar1 = DAT_00fd94;
         DAT_00fd94 = uVar1 & 0x7fff;
@@ -58,20 +59,20 @@ undefined4 FUN_0a84e8(void)
       }
     }
     uVar1 = DAT_00c976;
-    if ((uVar1 < _DAT_001e26) && (uVar4 = DAT_00fd26, (uVar4 & 0x1000) == 0)) {
+    if ((uVar1 < DAT_0f1e26) && (uVar4 = v_fan_flags_fd26, (uVar4 & 0x1000) == 0)) {
       DAT_00c976 = uVar1 + 1;
     }
     else {
-      uVar1 = DAT_00fd26;
-      DAT_00fd26 = uVar1 | 0x1000;
+      uVar1 = v_fan_flags_fd26;
+      v_fan_flags_fd26 = uVar1 | 0x1000;
       DAT_00c976 = 0;
     }
     DAT_00f7f8 = 1;
     return CONCAT22(in_r5,1);
   }
-  uVar1 = DAT_00fd26;
-  DAT_00fd26 = uVar1 & 0xff7f;
-  uVar1 = DAT_00c980;
+  uVar1 = v_fan_flags_fd26;
+  v_fan_flags_fd26 = uVar1 & 0xff7f;
+  uVar1 = v_fan_pwm_freq;
   DAT_00f7b0 = uVar1;
   DAT_00f7b2 = 0;
   uVar4 = DAT_00f7b4;
@@ -97,7 +98,7 @@ undefined4 FUN_0a84e8(void)
     uVar1 = DAT_00fd94;
     DAT_00fd94 = uVar1 | 0x8000;
     uVar1 = DAT_00f7b0;
-    DAT_00f7b8 = (short)(0x5b8d8 / (uint)uVar1) + -1;
+    v_cc30_pwm_per = (short)(0x5b8d8 / (uint)uVar1) + -1;
     DAT_00f7ba = 0;
     uVar1 = DAT_00fd94;
     DAT_00fd94 = uVar1 & 0x7fff;
@@ -108,8 +109,8 @@ undefined4 FUN_0a84e8(void)
     DAT_00f7b6 = uVar6;
   }
   DAT_00c976 = 0;
-  uVar1 = DAT_00fd26;
-  DAT_00fd26 = uVar1 & 0xefff;
+  uVar1 = v_fan_flags_fd26;
+  v_fan_flags_fd26 = uVar1 & 0xefff;
   return uVar2;
 }
 

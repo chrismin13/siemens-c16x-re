@@ -1,16 +1,19 @@
-// FUN_0bbfa0 @ 0bbfa0  (50 bytes)
+// cam_diag_temp_limits @ 0bbfa0  (50 bytes)
 
-void FUN_0bbfa0(void)
+/* 1s lookup of cam diagnostic RPM min/max (0xFBCAE->0xE1A5, 0xFBC4C->0xE1A6, 1504..4992 rpm) vs oil
+   temp 0xE2D4 (S75 twin 0bf636) */
+
+void cam_diag_temp_limits(void)
 
 {
   undefined1 uVar1;
   
   uVar1 = DAT_00e2d4;
-  FUN_0973ea(0x16a7,0x3d,uVar1);
-  uVar1 = FUN_0975ec(0x3cae,0x3e);
-  DAT_00e1a5 = uVar1;
-  uVar1 = FUN_0975ec(0x3c4c,0x3e);
-  DAT_00e1a6 = uVar1;
+  lib_axis_set_a_u8(0x16a7,0x3d,uVar1);
+  uVar1 = lib_split1d_u8(0x3cae,0x3e);
+  v_cam_diag_rpm_min = uVar1;
+  uVar1 = lib_split1d_u8(0x3c4c,0x3e);
+  v_cam_diag_rpm_max = uVar1;
   return;
 }
 

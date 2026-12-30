@@ -1,18 +1,21 @@
-// FUN_09c638 @ 09c638  (60 bytes)
+// tq_cold_drag_win_timer_cb @ 09c638  (60 bytes)
 
-void FUN_09c638(void)
+/* 100 ms soft-timer 18 callback (0xF82A, table 0x9083A): while 0xFD14.6==0 re-queues task 0x3F
+   (09c674) into Q2 and reloads 0xF82A=1 */
+
+void tq_cold_drag_win_timer_cb(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd14;
+  uVar1 = v_tq_revlim_ac_flags;
   if ((uVar1 & 0x40) == 0) {
-    *(undefined1 *)(uint3)(DAT_00f433 - 0xbaa) = 0x3f;
+    *(undefined1 *)((uint3)DAT_00f433 + 0xf456) = 0x3f;
     DAT_00f433 = DAT_00f433 + 1 & 0x7f;
-    if (DAT_00f433 == DAT_00f432) {
+    if (DAT_00f433 == v_sched_q2_head) {
       uVar1 = DAT_00fd96;
       DAT_00fd96 = uVar1 | 0x80;
-      DAT_00f432 = DAT_00f432 + 1 & 0x7f;
+      v_sched_q2_head = v_sched_q2_head + 1 & 0x7f;
     }
     DAT_00f82a = 1;
   }

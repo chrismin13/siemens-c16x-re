@@ -1,0 +1,346 @@
+kind	addr	name	comment	confidence
+# 06_0a4: CCP 2.1 DAQ & cal-page switcher, A/C pressure sensor diag, Ford HS-CAN1 TX/RX app & NM/alive diag, catalyst heating SM, cooling fan PWM/relay ctrl & diag, UDS $27 seed-key, EVAP canister purge/vapor-adapt/PWM/time-share SM, CKP tooth/1 ms ADC peak-to-peak diag, low-tq flag, odometer/distance (0x0A49BA..0x0AB73B; 146 funcs + 3 verified CAN1 RX gap funcs)
+# --- Functions (146 from functions.tsv + 3 verified CAN1 RX gap funcs: 0a6044, 0a64e4, 0a66e2) ---
+func	0a49ba	ccp_task_05_rx_tx_dispatch	Task 0x05 (event bit 4, dev mode): dispatches CCP RX flag 0xFDA8.14 -> Q2 task 0x23 (0a38b6) and TX-complete flag 0xFDA8.15 -> Q1 task 0x04 (0a4b4a)	high
+func	0a4a26	ccp_daq_list_send	Sends pending ODTs for CCP DAQ list R12 (0..5) via can2_daq_queue_send 0e3f5c using DPP2 state array 0xBF38 (8B/list) and ROM table 0x91C6A; returns 1 when complete, 0 if partial	high
+func	0a4acc	ccp_task_07_crk_daq	Task 0x07 (crank-sync CCP DAQ): sends DAQ list 0xE2C3 via 0a4a26; if incomplete sets pending bit 0x8000>>list in DPP2 0xB84E	high
+func	0a4ae8	ccp_task_25_10ms_daq	Task 0x25 (10 ms Q1 CCP DAQ, dev mode): sends DAQ list 4 via 0a4a26; if incomplete sets pending bit 0x0800 in DPP2 0xB84E	high
+func	0a4afc	ccp_task_24_100ms_daq	Task 0x24 (100 ms Q2 CCP DAQ, dev mode): sends 1 ODT per tick for DAQ list 5 (DPP2 0xBF60, desc 0x91C88 -> 0xBB78) via can2_daq_queue_send 0e3f5c, wrapping next_odt	high
+func	0a4b4a	ccp_task_04_daq_drain	Task 0x04 (Q1 CCP TX-complete drain): uses PRIOR on pending mask DPP2 0xB84E to resume highest-priority unfinished DAQ list via 0a4a26, clearing its bit when complete	high
+func	0a4b70	ccp_odt_init_entry	Entry thunk jumping to ccp_odt_init_loop 0a4ba2	high
+func	0a4ba2	ccp_odt_init_loop	Initializes R13 CCP ODT structs (16B each at [R12]): byte0=0, byte1=PID++ (R14), 7 element ptrs=0x599E dummy	high
+func	0a4bac	ccp_copy_ranges	Copies bytes from 6B-entry {off14, page, len} table [R13] via EXTP until len==0 into [R12++], returning total bytes copied	high
+func	0a4be2	ccp_addr_perm_check	Validates 24-bit CCP address range (R13:R12, len R14, write=R15) against ROM tables 0x91A24 (7 read) / 0x919FC (4 write); returns perm byte (0xBC denied) and sets 0xFD20.13	high
+func	0a4c68	ccp_crc16_ccitt	Computes CRC-16-CCITT (poly 0x1021, init 0xFFFF, table 0x91A6A) over R14 bytes at far address R13:R12 (CCP BUILD_CHKSUM)	high
+func	0a4c98	ccp_daq_list_find	Looks up CCP event channel R12 in 6-byte ROM table 0x91CB6 ([1,2,3,4,30,31]), returning DAQ list index 0..5 or 6 if not found (S75 ccp_daq_list_index)	high
+func	0a4cae	ccp_far_to_dpp_ptr	Converts 24-bit physical address (R13:R12) to 16-bit DPP-relative pointer by matching against DPP0..DPP3 (0xFE00..0xFE06), returning 0 if unmapped	high
+func	0a4d04	ccp_far_write_u32	Writes 32-bit value (R14, R15) to far segment address R13:R12 using EXTS	high
+func	0a4d0e	ac_press_diag_boot_init	Boot init (0dd90c): copies A/C pressure sensor DTC status word *(0x92326) (0xC452) bit 8 into v_mon_flags_fd22.3 (ACPS fault)	high
+func	0a4d24	ac_press_detect_kl15_init	KL15-on init (0ddb62): clears ACPS autodetect flags 0xFD22.4/.5 and sample counters 0xE09B/0xE09C	high
+func	0a4d32	ac_press_diag_100ms	100 ms (0d29d4): calls 09ff80; checks ACPS ADC mux ch7 (0xF922&0x3FF) against max 0xF17BC (1004) / min 0xF17C0 (14) when A/C fitted & 0xF2225==1; debounces DTC 1 (0ae28c) -> 0xFD22.3	high
+func	0a4dec	ac_press_autodetect_100ms	100 ms (0d29d4): when A/C disabled (0xFDF2.0==0) & 0xF2225==1, counts ACPS ADC > 14 (0xF17C0) over 10 samples (0xF18F9); >=5 (0xF18F8) sets 0xFD22.4 (ACPS present) and latches 0xFD22.5	high
+func	0a4e4c	ac_press_autodetect_reset	Called from 09b054: clears ACPS autodetect flags 0xFD22.4 and 0xFD22.5	high
+func	0a4e52	can_app_boot_init	Boot init (0dd90c): sets 0xFD22.11, opens CAN1 API (code 0x0F via can_api_request 0e4200), calls can_app_vars_init 0a69de	high
+func	0a4e68	can_app_powerdown	Powerdown hook (0d1460): clears 0xFD22.11 and closes CAN1 API (code 0x10 via can_api_request 0e4200)	high
+func	0a4e7c	can_app_kl15_on	KL15-on init (0ddb62): clears 0xC946 bits 0/2, ensures CAN1 open, latches 0xC966.7 -> 0xFD22.12, syncs 0xC95A=0xC956, clears 0xC970	high
+func	0a4eba	can_app_kl15_off	KL15-off hook (0ddc80): clears 0xFD22.12	high
+func	0a4ebe	can_rx_defaults_reset	Resets all 3 Ford HS-CAN1 RX node groups to safe defaults: ABS/ESP (0a6596), IPC/BCM (0a61d0), and TCM (0a68a6)	high
+func	0a4ecc	can_tx_send_frame	Sends CAN1 TX frame for API index R12 via can_api_request 0e4200 (code 0x14, DLC from 0x904C6+idx*18+5); for idx 0x18 (ID 0x040 PATS TX) copies 0xF3DF..0xF3E6 unless 0xFD22.10 set	high
+func	0a4f50	can_tx_200_tq	CAN1 TX 0x200 (10 ms, 8B, table 0x912D0[0]): packs gear-ratio-scaled actual/min/driver torques (0xC968/6A/6C), fault bit 0xC966.0, 0x80, and abs(v_tq_loss 0xD376>>5) into 0xC938..0xC93F	high
+func	0a51a2	can_tx_201_rpm_vss_ped	CAN1 TX 0x201 (10 ms, 8B, table 0x912D0[1]): packs RPM 0xD198, signed dRPM 0xE2C1, VSS 0xD474, pedal 0xE0B3 (cruise synthetic 16x16 map 0x91D12/0xFC19A when 0xFD82.4, else 0xE2D7*25/32), and 5-sample pedal rate 0xE0B2	high
+func	0a52ee	can_tx_205_tq_status	CAN1 TX 0x205 (10 ms, 8B, table 0x912D0[2]): packs severe/minor PCM fault bits (0xFD3A/52/50/2C/F4/5C/2E + DTCs 0x92740/54), net torque 0xC8D4, min torque 0xD3A2, drive state 0xE35B, and max torque	high
+func	0a54fa	can_tx_420_ect_mil_warn	CAN1 TX 0x420 (100 ms, 8B, table 0x912D0[5]): packs cluster ECT (0xE30E), rolling distance 0xE7A6, fuel flow 0xE120, baro 0xD0D8, MIL/ETC/immo lamps, oil-press switch (ADC 0xF920 hyst 700/500), shift-up lamp (map 0x91D02), battery/AC status	high
+func	0a5888	can_tx_231_gear_ratio	CAN1 TX 0x231 (10 ms, 7B, table 0x912D0[3]): packs gear (0xE341 / AT 0xE0A0), gear ratio (0xD33A / AT 0xC96E), converter eff (100 / 0xE0BB), wheel torque 0xE0B6, shift-step map 0x91D0A (0xF57D0), and clutch/neutral bits	high
+func	0a5a46	can_tx_428_baro_iat_oil	CAN1 TX 0x428 (100 ms, 4B, table 0x912D0[7]): packs MAP/baro 0xD1AC/10, battery/IAT 0xE382*51/50, 0xE428 scaled via 0df670, and temp 0xC296>>8 - 10	high
+func	0a5b0e	can_tx_4f0_cfg_a	CAN1 TX 0x4F0 (1000 ms, 6B, table 0x912D0[8]): broadcasts PCM config/variant ID A from cal 0xF187F..0xF1887 + byte5 override 0xF188D (0x40 in Morgan/Caterham, 0 in Focus) or runtime 0xE38F/90	high
+func	0a5baa	can_tx_4f1_cfg_b	CAN1 TX 0x4F1 (1000 ms, 8B, table 0x912D0[9]): broadcasts PCM config/variant ID B (0xF1880/81/8A/8B), final-drive/tire factor 0xE4F8*100/1024, and fuel/ratio byte 0xE0AA from 0xE4F2	high
+func	0a5c92	can_tx_4f3_cfg_c	CAN1 TX 0x4F3 (1000 ms, 8B, table 0x912D0[10]): broadcasts 8 VID/config bytes from 0xF0058 and 0xF005A..0xF0060 (all 0xFF in stock 7M51BBC)	high
+func	0a5cd4	can_tx_280_cruise	CAN1 TX 0x280 (50 ms, 8B, table 0x912D0[4]): packs cruise set speed 0xE490/100, cruise state/delta flags (0xE0B7/0xE0B8, hyst 0xF21CE, 0xC966.3), and 0xE121	high
+func	0a5e48	can_tx_424_diag_stat	CAN1 TX 0x424 (100 ms, 8B, table 0x912D0[6]): packs single PCM diagnostic/status byte 0xC3D6 into byte 2 (0xC93A), zeroing bytes 0-1 and 3-7	high
+func	0a5e6e	can_rx_190_ipc_status	CAN1 RX 0x190 (api[0]): unpacks IPC/BCM flags (0xC946 bits 1/2/3/6), 10-bit value 0xC94C, and alive counter 0xE0A6 (mod 16); triggers can_diag_190_alive 0a71a4	high
+func	0a5f22	can_rx_433_bcm_ac	CAN1 RX 0x433 (api[1]): unpacks BCM/climate 10-bit ambient/evap value 0xC960, A/C/blower/rear-defog/clutch flags into 0xC948/0xC94A/0xC946 (.8, .14)	high
+func	0a600a	can_rx_430_fuel_level	CAN1 RX 0x430 (api[2]): stores IPC fuel tank level 0xC938 -> 0xE0A7; sets low-fuel flag 0xC946.4 when 0xE0A7 != 0xFF and < c_can_fuel_low_thr 0xF1A58	high
+func	0a6044	can_rx_275_cruise_sw	CAN1 RX 0x275 (api[3], verified gap 0a6044..0a61cf): unpacks steering-wheel cruise control switch pairs & alive counter 0xE0A8 into 0xC948/0xC94A/0xC946 and calls cruise switch diag 0a73c2/0a756e	high
+func	0a61d0	can_rx_ipc_defaults	Resets all IPC/BCM/cruise-switch RX signals (0x190/0x433/0x430/0x275) in 0xC946/48/4A/4C/60 and 0xE0A6/A7/A8 to safe timeout defaults	high
+func	0a6286	can_rx_4b0_abs_wss	CAN1 RX 0x4B0 (api[4]): unpacks 4 ABS wheel speeds (0xC938..0xC93F), checks 0xFFFF wheel faults (0xC94A.2/.3), averages front (or fallback rear) pair minus 10000 -> 0xC95C	high
+func	0a637e	can_rx_211_esp_tq	CAN1 RX 0x211 (api[5]): unpacks ESP/ABS torque intervention request 0xC95E, TCS/MSR/ESP request bits (0xC946.11, 0xC966.4/.5/.6), and alive counter 0xE0BA	high
+func	0a64e4	can_rx_212_esp_status	CAN1 RX 0x212 (api[6], verified gap 0a64e4..0a6595): unpacks ABS/ESP status & brake-switch / stability intervention flags	high
+func	0a6596	can_rx_abs_defaults	Resets all ABS/ESP RX signals (0x4B0/0x211/0x212) including 0xC95C/0xC95E and fault/intervention flags in 0xC946/0xC94A/0xC966 to safe timeout defaults	high
+func	0a65ec	can_rx_220_tcm_fast	CAN1 RX 0x220 (api[7]): unpacks TCM fast torque intervention requests (0xC94E/50/52/54), gear ratio 0xC96E, alive counter 0xE09E, and calls can_diag_220_alive 0a726e	high
+func	0a66e2	can_rx_222_tcm_tq	CAN1 RX 0x222 (api[8], verified gap 0a66e2..0a6793): unpacks TCM torque-converter efficiency 0xE0BB, clutch/shift state 0xE09F, and TCM torque limits 0xC956/0xC958	high
+func	0a6794	can_rx_3e9_tcm_slow	CAN1 RX 0x3E9 (api[9]): unpacks TCM slow status (0xC966.7 -> 0xFD22.12, 0xC94A.4, 0xFD1C.15, 0xC948.10), AT gear 0xE0A0, 0xE0A1..A5, 0xE0BC, and AT oil temp fan demand 0xE0A5	high
+func	0a68a6	can_rx_tcm_defaults	Resets all TCM RX signals (0x220/0x222/0x3E9) including 0xC94E..5A/6E/70 and 0xE09D..A5/BB/BC to safe timeout defaults	high
+func	0a6964	can_rx_flag_set_init	Sets CAN RX initialization flag bit 0xC948.3 (called from 0a6a04 and 0a6a30)	high
+func	0a696c	can_rx_046_pats_ipc	CAN1 RX 0x046 (api[12]): PATS immobiliser RX from IPC; copies 6B 0xC938..0xC93D -> 0xF3D9..0xF3DE and calls imm_can_rx_dispatch 0b4710 (if byte0==6 also computes 0xC962 = (B6:B7)^2/0x3C00)	high
+func	0a69de	can_app_vars_init	Initializes CAN1 app variables on boot (0xE0B6=0xFF, 0xC95C/5E/62=0xFFFF, 0xE0A7=0xFE, 0xC95A=0xC956, 0xE0A4=0xFF)	high
+func	0a6a04	can_nm_boot_init	Boot init (0dd90c): sets 0xFD24.4/.6, opens CAN1 NM (can_nm_sm 0e5ac2 code 0x18), configures monitored IDs (0a76ce), resets RX defaults (0a4ebe), reloads diag delay 0xE0BD=0xF1E3A	high
+func	0a6a30	can_nm_kl15_on	KL15-on init (0ddb62): opens CAN1 NM if closed, sets 0xFD24.6, clears alive-diag faults 0xFD22.14/.15 & 0xFD24.0/.1, seeds expected alive counters 0xE0BE/BF/C0	high
+func	0a6a7e	can_nm_kl15_off	KL15-off hook (0ddc80): clears 0xFD24.6/.3, reloads 0xE0BD=0xF1E3A, flushes alive/plausibility diagnostics (0a71a4/0a726e/0a73c2/0a756e)	high
+func	0a6a9c	can_nm_powerdown	Powerdown hook (0d1460): clears 0xFD24.4/.3/.6, closes CAN1 NM (can_nm_sm 0e5ac2 code 0x19), reloads 0xE0BD=0xF1E3A	high
+func	0a6abc	can_nm_eng_stop	Engine-stop hook (0ddcb2): clears CAN fault-diag enable 0xFD24.3 and reloads delay 0xE0BD=0xF1E3A	high
+func	0a6ac8	can_diag_en_10ms	10 ms (task 0x17 0d28e2): counts down 0xE0BD while RPM 0xD198 > c_can_diag_rpm_min 0xF1CF6 -> 0xFD24.5; enables CAN fault diag 0xFD24.3 when KL15 on (0xFD24.6), no bus-off (0xFDF4.8==0), and 0xFD24.5	high
+func	0a6b04	can_nm_rx_timeout_cb	CAN1 NM timeout callback (from can_nm_sm 0e5ac2): debounces node-loss DTCs for api[0] 0x190 IPC (DTC 0x0C, 0xFDF4.10), api[4] 0x4B0 ABS (DTC 0x10, 0xFDF4.9), api[7] 0x220 TCM (DTC 0x0A, 0xFDF4.11), api[14] 0x201 (DTC 0x0E); resets defaults	high
+func	0a6e1e	can_nm_rx_ok_cb	CAN1 NM frame-OK callback (from can_nm_sm 0e5ac2): clears bus-off DTC 0x0B (0xFDF4.8) and heals corresponding node-timeout DTC (0x0C/0x10/0x0A/0x0E)	high
+func	0a70fc	can_nm_busoff_cb	CAN1 NM bus-off callback (from can_nm_sm 0e5ac2): reports bus-off DTC 0x0B (0xF1711/0xF1767), sets 0xFDF4.8, and resets all 3 RX node groups to safe defaults	high
+func	0a71a2	can_nm_noop_cb	Empty CAN1 NM callback stub (rets) called from can_nm_sm 0e5ac2	high
+func	0a71a4	can_diag_190_alive	Checks IPC 0x190 alive counter 0xE0A6 vs expected 0xE0BE (mod 16); reports DTC 0x0F (0xF1715/0xF176B) -> 0xFD22.14	high
+func	0a726e	can_diag_220_alive	Checks TCM 0x220 alive counter 0xE09E vs expected 0xE0BF; reports DTC 0x11 (0xF1717/0xF176D) -> 0xFD22.15	high
+func	0a73c2	can_diag_275_cruise_alive	Checks 0x275 cruise-switch alive counter 0xE0A8 (mod 8) vs 0xE0C0 and complementary switch bit pairs in 0xC948/0xC94A; reports DTC 0x0D (0xF1713/0xF1769) -> 0xFD24.0	high
+func	0a756e	can_diag_275_cruise_plaus	Checks 0x275 cruise-switch simultaneous-press plausibility on 0xC948 bits 0/1/2/7/14; reports DTC 0x12 (0xF1718/0xF176E) -> 0xFD24.1	high
+func	0a76ce	can_nm_monitor_config	Configures CAN1 NM supervised RX mask via can_nm_sm 0e5ac2 (codes 0x16/0x17) and can_rx_flag_set 0e5d58 for api indices 0 (0x190), 4 (0x4B0), 7 (0x220), 14 (0x201)	high
+func	0a773e	cat_heat_run_exit_reset	Engine run-exit hook (0dddec): invokes cat_heat_state_reset 0a7968	high
+func	0a7744	cat_heat_crank_reset	Crank-start hook (0ddd88): invokes cat_heat_state_reset 0a7968	high
+func	0a774a	cat_heat_stop_reset	Engine-stop hook (0ddcb2): invokes cat_heat_state_reset 0a7968	high
+func	0a7750	cat_heat_sm_100ms	100 ms (task 0x26 0d2992): dual catalyst-heating SM (0xE0C2 warmup wait for 0xD2C8==0x4000; 0xE0C3 cat-heat active 0xFD24.12 / phase1 0xFD24.11 using start-ECT timers 0xF5D9E/0xF5D7A & min RPM 0xFBCAA -> done 0xFD24.13)	high
+func	0a78ae	cat_heat_factor_100ms	100 ms (task 0x51 0d2a86): computes cat-heat factor 0xE0C1 (0..255) from cat temp 0xD262 (exit >0xF1FBE -> 0xFD26.1, map 0x91D1E/0xF86EC); for AT scales by 8x8 maps 0x91D26/0x91D32	high
+func	0a7942	cat_heat_timer_chk	100 ms timer task 0x28 (0acd66): compares engine run timer 0xC92A against cat-heat phase-1 limit 0xC972 (-> 0xFD24.14) and max limit 0xC974 (-> 0xFD24.15)	high
+func	0a7968	cat_heat_state_reset	Resets catalyst-heating SM states 0xE0C2/0xE0C3, flags 0xFD24.11..15 & 0xFD26.0, timers 0xC972/0xC974, then calls cat_heat_sm_100ms 0a7750	high
+func	0a798a	ccp_cal_page_magic	Returns 32-bit signature 0x54454544 ("DEET") identifying Siemens VDO ETK/CCP calibration-RAM page switcher	high
+func	0a7994	ccp_cal_page_cap_a	Calibration page switcher capability stub returning 1	high
+func	0a7998	ccp_cal_page_cap_b	Calibration page switcher capability stub returning 1	high
+func	0a799c	ccp_cal_page_cap_c	Calibration page switcher capability stub returning 1	high
+func	0a79a0	ccp_cal_page_select	Switches calibration page: seg 0x0F -> Flash reference (099c12, DPP2=0x3F, 0xE456=0); seg 0x07 -> Emulation RAM working page (atomic ADDRSEL2=0x504, DPP2=0x417, 0xE456=0xF6); returns 1 on success	high
+func	0a79f8	ccp_cal_page_to_flash	Helper switching calibration overlay back to Flash reference page via ccp_cal_page_select(0, 0x0F)	high
+func	0a7a02	ccp_cal_page_get	Queries active calibration page: returns 0x00070000 if ADDRSEL2==0x504 (RAM working page), else 0x000F0000 (Flash reference page)	high
+func	0a7a1c	cool_fan_nvm_boot_load	Boot init (0ddf18): loads NVM fan-event latch/counter 0xC2B2/0xC2B3 -> 0xE092/0xE093 (sets 0xFDAA.4 if nonzero, auto-clears after 3 key cycles)	high
+func	0a7a56	cool_fan_nvm_powerdown	Powerdown hook (0d1460): saves 0xE092/0xE093 back to NVM 0xC2B2/0xC2B3	high
+func	0a7a68	cool_fan_afterrun_reset	Start-to-run hook (0dde06): clears after-run fan timer 0xC97E, demand 0xE0D0, and active bit 0xFD26.9	high
+func	0a7a74	cool_fan_soak_reset	Engine-stop hook (0ddcb2): clears IAT heat-soak fan demand 0xE0DE/DF/E0 and enable bit 0xFD26.13	high
+func	0a7a84	cool_fan_exercise_nvm_clr	NVM adapt-clear hook (0dde54): clears cooling fan anti-seize exercise timers 0xC2B4 and 0xC27D	high
+func	0a7a8e	cool_fan_boot_init	Boot init (0dd90c): initializes P7.6 CC30 soft-PWM frequency 0xC980=110 Hz (0x6E), sets 0xFD96.2 (relay default), 0xC978=0x4000, 0xE0D2=0x40, starts 60 s timer 0xF838 and queues Q2 task 0x45 (0a840e)	high
+func	0a7b84	cool_fan_ctrl_100ms	100 ms (0d29d4, 2128B): full cooling fan controller arbitrating 5 demands (ECT PID 0xE0C7, ACPS 0xE0CD, IAT soak 0xE0DE, AT oil 0xE0CE, exercise 0xE0CF + after-run 0xE0D0); drives P7.6 CC30 PWM (1000 Hz soft-start / 110 Hz run) or relay mode (0a84e8)	high
+func	0a83d4	cool_fan_1min_timer_cb	1 s timer 6 (0xF838) callback: reloads 0xF838=60 s (0x3C) and queues Q2 task 0x45 (cool_fan_exercise_1min 0a840e)	high
+func	0a840e	cool_fan_exercise_1min	Task 0x45 (every 60 s): increments fan anti-seize idle-minutes counter 0xC2B4 (capped at 0xF1E5C=45); if >0xF1E5A (65535=disabled in stock) sets exercise demand 0xE0CF=0xF1A22; resets after 0xF1E60=10 min run	high
+func	0a8474	cool_fan_hot_ect_1s	1 s round-robin (0d394c slot 2): decrements fault-retry hold 0xE0DA; evaluates high-ECT flags 0xFD26.4 (running >114.75 C) and 0xFD26.5 (off >114.75 C) with 5.25 C hyst (0xF1F40/5D/41)	high
+func	0a84e8	cool_fan_relay_pwm_10ms	10 ms timer 19 (0xF7F8) callback: relay-mode fan driver on P7.6 CC30 PWM; switches between 0% and 95% (0xF332) after 100 ms debounce (0xF1E28=10) when 0xFD26.6 set	high
+func	0a8676	cool_fan_diag_boot_init	Boot init (0dd90c): initializes fan output-stage fault flags 0xFD28.0 (PWM mode, DTC 0x5A) and 0xFD28.1 (relay mode, DTC 0x5B) from DTC status words	high
+func	0a86a0	cool_fan_diag_kl15_init	KL15-on init (0ddb62): clears fan diagnostic latch 0xFD28.2	high
+func	0a86a4	cool_fan_diag_task	Diagnoses P7.6 cooling fan smart-FET driver faults (0xF858/5A/5C/5E/60 bit 11: S2G/S2B/OL) for PWM mode (DTC 0x5A, duty 0xF1997..96 -> 0xFD28.0, 0xE0E1) and relay mode (DTC 0x5B -> 0xFD28.1)	high
+func	0a8a7e	diag_sec_seed_key_gen	Called from 0a24a6 (UDS/KWP $27 SecurityAccess): generates 24-bit seed from T1*T1 (0xE080..82 or 0xE088..8A) and computes expected 24-bit key via 64-step LFSR (init 0xC541A9) into 0xE083..85 / 0xE08B..8D	high
+func	0a9246	evap_cond_stop_reset	Engine-stop hook (0ddcb2): clears EVAP enable/condition flags 0xFD28.3..11, steady-state counter 0xC986, and delay timers 0xF81A/1C/34	high
+func	0a926a	evap_ect_en_100ms	100 ms (task 0x32 0d2a3e): latches EVAP warm-engine enable 0xFD28.3 once running without ECT fault (0xFD74.11==0) and ECT 0xE30E > c_evap_ect_en_min 0xF1F4E (60.0 C)	high
+func	0a9284	evap_cond_arbitrate_20ms	Called every 20 ms from evap_sm_10ms 0a9b52: computes manifold dP 0xC984=baro-MAP, high-RPM cut 0xFD28.7, steady-state 0xFD28.5, DFCO/lambda-window timers 0xF81A/1C/34 -> purge mode 0xE0E4 (0..4)	high
+func	0a9430	evap_lam_timer_cb	Timer callback (0xF834): clears EVAP lambda-excursion inhibit bit 0xFD28.10	high
+func	0a9434	evap_cl_timer_cb	Timer callback (0xF81C): clears EVAP closed-loop wait inhibit bit 0xFD28.9	high
+func	0a9438	evap_dfco_timer_cb	Timer callback (0xF81A): clears EVAP post-DFCO inhibit bit 0xFD28.6	high
+func	0a943c	evap_flow_stop_reset	Engine-stop hook (0ddcb2): zeroes EVAP duty 0xE0E5 and purge flow/mass states 0xC98C..0xC994	high
+func	0a9456	evap_delay_buf_boot_init	Boot init (0dd90c): initializes EVAP 25-entry transport-delay ring-buffer pointer 0xC9D8 = 0xC9A6	high
+func	0a9460	evap_air_dens_corr_1s	1 s round-robin (0d394c slot 7): computes EVAP purge-flow baro/temp air density correction 0xE0E6 from maps 0x91D96 (baro 0xD0D8) x 0x91D9E (temp 0xE26B)	high
+func	0a949e	evap_flow_duty_10ms	10 ms (task 0x31 0d2980): runs 25-sample transport-delay ring buffer (0xC9A6, delay/PT1 maps 0x91DAE/B6), computes purge flow 0xC992 & cylinder purge charge 0xC98C, looks up valve duty 0xE0E5 from 12x12 u8 map 0x91D82 (0xF7052)	high
+func	0a97ea	evap_biquad_filt_100ms	100 ms (task 0x32 0d2a3e): 2nd-order digital biquad transport filter (coeff from 0xFCCFA) + PT1 (0xF1BBE/0xF1A4C) on manifold total air 0xC9E0 -> 0xC996 and purge vapor flow 0xC992 -> 0xC998	high
+func	0a9966	evap_biquad_init_both	Initializes both EVAP biquad filter delay lines (air 0xC9E2..E8/96 and vapor 0xC99A/EA..EE/98) to current 0xC9E0 and 0xC992=0xC9F4*0xD04A>>8	high
+func	0a99a6	evap_biquad_init_vapor	Resets EVAP vapor biquad delay line (0xC998/9A/EA/EC/EE) to current purge flow 0xC992	high
+func	0a99c0	evap_valve_drv_diag	Diagnoses EVAP purge solenoid smart-FET driver faults (0xF858/5A/5C/5E/60 bit 4: S2G/S2B/OL) -> DTC 0x5E (0xF1724/0xF177A), sets 0xFDF4.13 and fallback duty 0xE0E8 (0xF18C4/C5)	high
+func	0a9af8	evap_sm_boot_init	Boot init (0dd90c): sets EVAP purge-off timer 0xCA28=0xFFFF and saved vapor concentration 0xCA1E=c_evap_vapor_init 0xF18A0	high
+func	0a9b06	evap_sm_stop_reset	Engine-stop hook (0ddcb2): resets EVAP purge SM states 0xE0E9/EA/EB, purge fractions/vapor vars 0xC9F0..CA1A, flags 0xFD28.12..15, 0xCA28=0xFFFF, 0xCA1E=0xF18A0	high
+func	0a9b40	evap_off_timer_100ms	100 ms (task 0x32 0d2a3e): saturating increment of EVAP purge-off elapsed timer 0xCA28 (compared against 0xF1E36=65 s in Focus, 0 in Morgan)	high
+func	0a9b52	evap_sm_10ms	10 ms (task 0x31 0d2980, 2136B): main 8-state EVAP canister purge SM (0xE0E9=0..7, substate 0xE0EA); calls 0a9284 every 20 ms, looks up max air frac 0xC9FC (12x12 u16 0xFC2F4) & min frac 0xFC534, coordinates vapor learning & purge ramp	high
+func	0aa3aa	evap_sm_flags_clr	Clears EVAP SM transition/ramp bits 0xFD2A.9 and 0xFD2A.10	high
+func	0aa3b0	evap_resume_mode_clr	Clears EVAP purge resume-mode flag 0xE0EB = 0	high
+func	0aa3b6	evap_hold_flag_set	Sets EVAP purge hold/freeze request bit 0xFD28.12	high
+func	0aa3ba	evap_ramp_sched_100ms	100 ms (task 0x32 0d2a3e): executes EVAP purge fraction ramping for SM states 1..7 using target 12x12 u16 map 0xFC414, min map 0xFC534, ramp rate maps 0xFC2AC..E8, and vapor estimator 0aa706/0aa840	high
+func	0aa5e4	evap_lam_pi_hook	Called from lam_pi_ctrl_core 0c3360: clears EVAP lambda-settle flag 0xFD2A.1 and counter 0xC9FE	high
+func	0aa5ec	evap_vapor_adapt_init	Initializes EVAP vapor concentration estimator (0xC9F0=0xCA1A=0xCA1E, 0xCA0A=0xC9F8 baseline lambda PI, 0xCA12=0xC9F0, clears accumulators)	high
+func	0aa646	evap_vapor_save_a	Snapshots learned EVAP vapor concentration 0xC9F0->0xCA1E, 0xCA20->0xCA22, purge frac 0xC9F4->0xCA02, clamps 0xC9F4<=0xC9FC, clears 0xFD28.15	high
+func	0aa680	evap_vapor_save_b	Snapshots 0xC9F0->0xCA1E and 0xC9F4->0xCA02, clamps 0xC9F4<=0xC9FC, clears 0xFD28.12/.13 and timer 0xF836	high
+func	0aa6b0	evap_max_fuel_flow_calc	Computes max allowed EVAP purge fuel flow 0xCA08 from 12x12 u16 map 0x91DE6 (0xFC654) x ECT mult 0x91E46 (0xFC774) x cylinder fuel flow 0xCA10 x RPM	high
+func	0aa706	evap_vapor_conc_est	Estimates canister hydrocarbon vapor concentration 0xCA1A and PT1-filtered 0xC9F0 (gain 0xCA1C) from lambda PI excursion 0xC9F6=0xCA0A-0xC9F8 and purge/air ratio (0xC996/98/92)	high
+func	0aa840	evap_vapor_gain_calc	Computes adaptive EVAP vapor PT1 filter gain 0xCA1C from airflow map 0x91E4E (0xF701C); switches to fast-decay mode (0xFD2A.11, maps 0xF7028/0xFBDD8) on large lambda PI excursion (>0xF193E/42)	high
+func	0aa912	evap_frac_ratelim	Rate-limits EVAP purge air fraction 0xC9F4 toward target R12 with step (R14*R13)>>14	high
+func	0aa962	evap_pwm_boot_init	Boot init (0dd90c): initializes EVAP purge valve CC29 soft-PWM freq 0xCA2C=0xF18BB (16 Hz) -> v_evap_pwm_per 0xF7A8 & 0xF7AA, sets 0xFD2A.12	high
+func	0aaa12	evap_pwm_stop_reset	Engine-stop hook (0ddcb2): zeroes EVAP duty 0xE0EC=0 & 0xF7AA=0, resets freq 0xCA2C=0xF18BB (16 Hz), clears 0xFD2A.13, sets 0xFD2A.12	high
+func	0aaac6	evap_pwm_drv_10ms	10 ms (task 0x31 0d2980): dual-frequency EVAP PWM selector (16 Hz 0xF18BB / test 10 Hz 0xF18BD) + battery-voltage linearization & deadtime maps (0xF70E2/EA/F2/FA) -> 0xE0EC, v_evap_pwm_per 0xF7A8, 0xF7AA	high
+func	0aad7e	evap_timeshare_stop_reset	Engine-stop hook (0ddcb2): resets EVAP/lambda-adapt time-sharing SM state 0xE0F0=0, timers 0xCA2E..34=0, clears 0xFD2A.14/.15	high
+func	0aad98	evap_timeshare_100ms	100 ms (task 0x32 0d2a3e): 6-state EVAP vs lambda-adaptation time-sharing arbiter (0xE0F0=0..5) alternating purge window (0xFD2A.15, 240 s/50 s) and lambda-adapt pause (0xFD2A.14, 50 s) using 0xFD48.10/.12	high
+func	0aaf56	evap_timeshare_dur_calc	Computes EVAP purge phase duration 0xCA2E/0xCA30 from vapor concentration 0xC9F0 via map 0x91EC6 (0xFD484) and thresholds 0xF189C/0xF189E (halved in Caterham 7U1LBA)	high
+func	0aafce	crk_diag_boot_init	Boot init (0dd90c): loads 4 CKP DTC states into 0xFD2C.2/.3/.4 & 0xFDF4.14, updates combined fault 0xFD2C.6 & limp flag v_cam_crk_flags.10 (0xF225E), requests first ADC ch13 inject (0x4000), clears 0xCA36..3A	high
+func	0ab07e	crk_diag_stop_reset	Engine-stop hook (0ddcb2): runs crk_diag_evt05_teeth 0ab12c once and resets CKP ADC peak-to-peak accumulators (0xE0F1=0, 0xCA36=0, 0xCA38=0x3FF, 0xCA3A=0)	high
+func	0ab098	crk_diag_kl15_init	KL15-on init (0ddb62): refreshes CKP DTC status flags 0xFD2C.2/.3/.4, 0xFDF4.14, combined 0xFD2C.6, and limp flag v_cam_crk_flags.10	high
+func	0ab12c	crk_diag_evt05_teeth	Event bit 5 (sys_evt05_crk_cam_err 0de1ec): diagnoses crank tooth error bytes 0xF962 (DTC 0x16 tooth count -> 0xFD2C.3; DTC 0x15 >2 misses -> 0xFD2C.4) and sync loss (DTC 0x14 -> 0xFD2C.2); updates 0xFD2C.6 & limp flag	high
+func	0ab30c	crk_diag_1ms_adc_pp	Task 0x49 (1 ms event bit 12): samples injected ADC ch13 0xF90A (CKP bias/signal) over 50 ms (0xF1BD2=50), tracks max 0xCA36/min 0xCA38/pp 0xCA3A (lifetime 0xC2B6), flags DTC 0x13 if outside [250..509] or pp>66, re-triggers inject 0x4000	high
+func	0ab460	crk_diag_inhibit_kl15_init	KL15-on init (0ddb62): clears CKP diagnostic inhibit flags 0xFD2C.7..10	high
+func	0ab46a	crk_diag_inhibit_evt_sync	Called by crk_diag_evt05_teeth 0ab12c: propagates supply/crank inhibit 0xFDF4.7 into CKP tooth/sync diag inhibit flags 0xFD2C.9/.8/.7	high
+func	0ab478	crk_diag_inhibit_adc_sync	Called by crk_diag_1ms_adc_pp 0ab30c: propagates supply/crank inhibit 0xFDF4.7 into CKP ADC diag inhibit flag 0xFD2C.10	high
+func	0ab47e	tq_low_load_flag_40ms	Called every 40 ms by thr_tps_grad_10ms 0d5dee: compares driver+cruise torque 0xD3BA against 3-pt RPM map 0xF902A (hyst 0xF1A04=131) -> sets/clears low-torque/overrun flag 0xFD2C.13 (cleared if v_mon_state_flags.8)	high
+func	0ab4c6	io_drv_fault_bits_pop	Reads 4-word smart-FET driver fault descriptor [R12]={mask, s2g_ptr, s2b_ptr, ol_ptr}, extracts 3-bit fault code (bit2=OL, bit1=S2B, bit0=S2G), and atomically clears mask bits	high
+func	0ab548	odo_kl15_init	KL15-on init (0ddb62): resets triplicated rolling distance 0xE7A6..A8=0 (via 09aab2), clears 0xCA3C..42, latches key-on odometer baseline 0xCA4C:4E = NVM 0xC2B8:BA	high
+func	0ab57c	odo_freeze_clear	NVM freeze-clear hook (0ddee4): clears triplicated CAN 0x420 rolling distance counter 0xE7A6..A8 = 0	high
+func	0ab590	odo_boot_init	Boot init (0dd90c): zeroes triplicated rolling distance 0xE7A6..A8 and trip distance 0xCA3C:3E, latches baseline 0xCA4C:4E = NVM odometer 0xC2B8:BA	high
+func	0ab5bc	odo_triple_check	Called from 0cdb20: validates/repairs triplicated rolling distance bytes 0xE7A6/E7A7/E7A8 via 09acbc	high
+func	0ab5ce	odo_dist_10ms	10 ms (task 0x2F 0d2932): integrates v_vss_kmh 0xE39E into 0xC2BC (every 36000 -> increments 32-bit NVM odometer 0xC2B8:BA) and integrates 0xD474 into 0..254 rolling distance 0xCA42 -> triplicated 0xE7A6..A8 (broadcast in CAN 0x420 B1)	high
+func	0ab6ce	odo_trip_1s	1 s (task 0x42 0d2aac): computes trip distance since key-on 0xCA3C:3E = saturating_sub_u32(NVM_odo 0xC2B8:BA, keyon_odo 0xCA4C:4E)	high
+func	0ab704	vss_timer3_cb	10 ms soft-timer 3 (0xF7D8) callback: reloads 0xF7D8=1 and queues Q3 task 0x46 (0ab73c, VSS/driver event task)	high
+# --- Program Page 0 ROM Tables ---
+prog	912d0	prog_can1_tx_enc_tbl	11 x far-ptr table of Ford HS-CAN1 periodic TX frame encoders (0x200, 0x201, 0x205, 0x231, 0x280, 0x420, 0x424, 0x428, 0x4F0, 0x4F1, 0x4F3)	high
+prog	919fc	prog_ccp_write_ranges	4 x 10B CCP write-access address range permission table (used by ccp_addr_perm_check 0a4be2)	high
+prog	91a24	prog_ccp_read_ranges	7 x 10B CCP read-access address range permission table (used by ccp_addr_perm_check 0a4be2)	high
+prog	91a6a	prog_ccp_crc16_tbl	256 x u16 CRC-16-CCITT (poly 0x1021) lookup table used by ccp_crc16_ccitt 0a4c68	high
+prog	91c6a	prog_ccp_daq_descs	6 x 6B CCP DAQ list descriptors (4 crank-sync 10-ODT, 1 10 ms 10-ODT, 1 100 ms 60-ODT; used by 0a4a26/0a4afc)	high
+prog	91cb6	prog_ccp_evt_ch_tbl	6-byte CCP event channel ID table [1, 2, 3, 4, 30, 31] searched by ccp_daq_list_find 0a4c98	high
+# --- RAM Variables ---
+ram	0c27d	v_fan_ex_run_min	u8 cooling fan exercise consecutive run minutes counter (0a840e, cleared 0a7a84)	high
+ram	0c2b2	v_fan_nvm_flag	u8 NVM cooling fan event latch copied to/from 0xE092 (0a7a1c/0a7a56)	high
+ram	0c2b3	v_fan_nvm_cnt	u8 NVM cooling fan event key-cycle counter (auto-clears at 3; 0a7a1c/0a7a56)	high
+ram	0c2b4	v_fan_ex_idle_min	u16 NVM cooling fan anti-seize elapsed minutes counter (0a840e, cleared 0a7a84)	high
+ram	0c2b6	v_ckp_adc_pp_max_nvm	u16 NVM lifetime max CKP injected ADC peak-to-peak amplitude (0ab30c)	high
+ram	0c2b8	v_odo_total_lo	u16 lower 16 bits of 32-bit NVM total odometer (0.1 km / 100 m units; 0ab5ce, 0ab6ce)	high
+ram	0c2ba	v_odo_total_hi	u16 upper 16 bits of 32-bit NVM total odometer (0ab5ce, 0ab6ce)	high
+ram	0c2bc	v_odo_sub_acc	u16 NVM sub-unit distance accumulator (overflows at 36000 -> increments 0xC2B8:BA; 0ab5ce)	high
+ram	0c946	v_can_rx_flags_a	u16 bitfield of Ford HS-CAN1 RX status flags (.0=0x046, .1/.2/.3/.6=0x190, .4=low fuel, .8/.14=0x433 A/C, .9=tq valid, .10/.12/.13=TCM, .11=ESP)	high
+ram	0c948	v_can_rx_flags_b	u16 bitfield of CAN1 RX flags (cruise switches 0x275, BCM 0x433, TCM 0x3E9; .3=init flag 0a6964)	high
+ram	0c94a	v_can_rx_flags_c	u16 bitfield of CAN1 RX flags (ABS wheel faults .2/.3, TCM .4, BCM .5, cruise switch complements .0/.1)	high
+ram	0c95c	v_can_abs_vss	u16 ABS front-wheel-averaged speed from CAN 0x4B0 minus 10000 (0xFFFF on fault; 0a6286)	high
+ram	0c95e	v_can_esp_tq_req	u16 ESP/ABS torque intervention request from CAN 0x211 (0a637e)	high
+ram	0c966	v_can_tx_flags	u16 CAN1 TX/status flags (.0=0x200 fault, .1=oil press lamp, .2=shift-up lamp, .3=cruise active, .4..6=ESP, .7=TCM 0x3E9)	high
+ram	0c968	v_can_tx_tq_act	u16 gear-scaled actual torque for CAN 0x200 bytes 0-1 (0a4f50)	high
+ram	0c96a	v_can_tx_tq_min	u16 gear-scaled min torque for CAN 0x200 bytes 2-3 (0a4f50)	high
+ram	0c96c	v_can_tx_tq_drv	u16 gear-scaled driver torque for CAN 0x200 bytes 4-5 (0a4f50)	high
+ram	0c96e	v_can_tcm_gear_ratio	u16 TCM gear ratio from CAN 0x220 (0xFFF on fault; 0a65ec, 0a4f50, 0a5888)	high
+ram	0c972	v_cat_heat_t_ph1	u16 catalyst heating phase-1 duration limit (100 ms ticks from 0xF5D9E; 0a7750, 0a7942)	high
+ram	0c974	v_cat_heat_t_max	u16 catalyst heating max duration limit (100 ms ticks from 0xF5D7A; 0a7750, 0a7942)	high
+ram	0c978	v_fan_ect_filt	u16 PT1-filtered ECT for cooling fan D-term (0a7b84, init 0x4000 in 0a7a8e)	high
+ram	0c97e	v_fan_afterrun_tmr	u16 cooling fan key-off after-run elapsed timer (100 ms ticks, max 0xF1E5E=1800; 0a7b84, 0a7a68)	high
+ram	0c980	v_fan_pwm_freq	u16 cooling fan P7.6 CC30 PWM frequency in Hz (110 Hz run / 1000 Hz soft-start; 0a7a8e, 0a7b84, 0a84e8)	high
+ram	0c982	v_fan_ac_press_filt	u16 PT1-filtered A/C pressure for cooling fan demand (0a7b84)	high
+ram	0c984	v_evap_dp	s16 pressure drop across EVAP purge valve (baro 0xD0D8 - MAP 0xD05C; 0a9284, 0a949e, 0aa706)	high
+ram	0c98e	v_evap_flow_delayed	u16 transport-delayed EVAP purge mass flow output from 25-sample ring buffer (0a949e)	high
+ram	0c992	v_evap_flow_raw	u16 instantaneous EVAP purge mass flow (0a949e, 0a97ea, 0a9966, 0aa706)	high
+ram	0c996	v_evap_air_biquad	u16 biquad+PT1 filtered manifold+purge total airflow (0a97ea, 0aa706)	high
+ram	0c998	v_evap_vap_biquad	u16 biquad+PT1 filtered EVAP purge vapor flow (0a97ea, 0aa706)	high
+ram	0c9a6	v_evap_delay_ring	25 x u16 EVAP purge transport-delay ring buffer (0xC9A6..0xC9D7, ptr 0xC9D8; 0a9456, 0a949e)	high
+ram	0c9d8	v_evap_delay_ptr	u16 current write pointer into EVAP delay ring buffer 0xC9A6 (0a9456, 0a949e)	high
+ram	0c9f0	v_evap_vapor_conc	u16 PT1-filtered EVAP canister hydrocarbon vapor concentration (0aa706, 0a9b52, 0aaf56)	high
+ram	0c9f4	v_evap_air_frac	u16 rate-limited EVAP purge air fraction command (Q16; 0aa912, 0aa3ba, 0a949e)	high
+ram	0c9fc	v_evap_max_air_frac	u16 max allowed EVAP purge air fraction from 12x12 u16 map 0xFC2F4 (0a9b52, 0a949e, 0aa646)	high
+ram	0ca08	v_evap_max_fuel_flow	u16 max allowed EVAP purge fuel flow (from 12x12 u16 map 0xFC654 x ECT map 0xFC774; 0aa6b0)	high
+ram	0ca1a	v_evap_vapor_raw	u16 instantaneous estimated EVAP canister vapor concentration (0aa706)	high
+ram	0ca1c	v_evap_vapor_gain	u16 adaptive PT1 filter gain for EVAP vapor concentration 0xC9F0 (0aa840, 0aa706)	high
+ram	0ca1e	v_evap_vapor_saved	u16 saved EVAP vapor concentration snapshot between purge cycles (0a9af8, 0a9b52, 0aa646/80)	high
+ram	0ca28	v_evap_off_tmr	u16 EVAP purge-off elapsed timer in 100 ms ticks (0a9b40, 0a9b52)	high
+ram	0ca2c	v_evap_pwm_freq	u16 EVAP purge valve CC29 soft-PWM frequency in Hz (16 Hz normal / 10 Hz test; 0aa962, 0aaac6)	high
+ram	0ca2e	v_evap_ts_tmr_a	u16 EVAP/lambda-adapt time-share active purge phase timer (100 ms ticks; 0aad98, 0aaf56)	high
+ram	0ca32	v_evap_ts_pause_tmr	u16 EVAP/lambda-adapt time-share purge-pause timer (100 ms ticks; 0aad98, 0aaf56)	high
+ram	0ca36	v_ckp_adc_max	u16 CKP injected ADC ch13 50-sample window maximum (0ab30c, 0aafce, 0ab07e)	high
+ram	0ca38	v_ckp_adc_min	u16 CKP injected ADC ch13 50-sample window minimum (0ab30c, 0aafce, 0ab07e)	high
+ram	0ca3a	v_ckp_adc_pp	u16 CKP injected ADC ch13 50-sample window peak-to-peak amplitude (max-min; 0ab30c)	high
+ram	0ca3c	v_odo_trip_lo	u16 lower 16 bits of 32-bit key-on trip distance (0ab6ce, 0ab548, 0ab590)	high
+ram	0ca3e	v_odo_trip_hi	u16 upper 16 bits of 32-bit key-on trip distance (0ab6ce, 0ab548, 0ab590)	high
+ram	0ca42	v_odo_roll_cnt	u16 rolling distance counter (0..254) copied to triplicated 0xE7A6..A8 for CAN 0x420 B1 (0ab5ce)	high
+ram	0ca4c	v_odo_keyon_lo	u16 lower 16 bits of key-on odometer baseline (0ab548, 0ab590, 0ab6ce)	high
+ram	0ca4e	v_odo_keyon_hi	u16 upper 16 bits of key-on odometer baseline (0ab548, 0ab590, 0ab6ce)	high
+ram	0e080	v_diag_sec_seed_l1	3-byte UDS/KWP $27 SecurityAccess level-1 seed (0xE080..0xE082; expected key 0xE083..0xE085; 0a8a7e)	high
+ram	0e083	v_diag_sec_key_l1	3-byte UDS/KWP $27 SecurityAccess level-1 expected key (0xE083..0xE085; 0a8a7e)	high
+ram	0e088	v_diag_sec_seed_l2	3-byte UDS/KWP $27 SecurityAccess alt-level seed (0xE088..0xE08A; expected key 0xE08B..0xE08D; 0a8a7e)	high
+ram	0e08b	v_diag_sec_key_l2	3-byte UDS/KWP $27 SecurityAccess alt-level expected key (0xE08B..0xE08D; 0a8a7e)	high
+ram	0e09b	v_acps_det_total	u8 ACPS presence autodetect total sample counter (0..10; 0a4dec, 0a4d24)	high
+ram	0e09c	v_acps_det_hits	u8 ACPS presence autodetect valid-voltage hit counter (0a4dec, 0a4d24)	high
+ram	0e0a7	v_can_fuel_level	u8 fuel tank level received from IPC CAN 0x430 byte 0 (0xFF=invalid; 0a600a, 0a61d0)	high
+ram	0e0b2	v_can_ped_rate	u8 5-sample accelerator pedal rate of change for CAN 0x201 byte 7 (0..254, 128=zero; 0a51a2)	high
+ram	0e0b3	v_can_ped_pos	u8 accelerator pedal position for CAN 0x201 byte 6 (0..200 = 0..100%; synthetic from 0xFC19A during cruise; 0a51a2)	high
+ram	0e0bd	v_can_diag_delay	u8 CAN1 fault-diagnostic RPM-above-threshold delay counter (10 ms ticks, reload 0xF1E3A; 0a6ac8)	high
+ram	0e0c1	v_cat_heat_fac	u8 catalyst heating authority factor (0..255; 0a78ae -> read by tq_cat_heat_reserve_100ms 0d81a6)	high
+ram	0e0c2	v_cat_heat_wu_st	u8 catalyst heating warmup sub-state (0..2; 0a7750, 0a7968)	high
+ram	0e0c3	v_cat_heat_sm_st	u8 catalyst heating main state (0=wait, 1=active, 2=done; 0a7750, 0a7968)	high
+ram	0e0c6	v_fan_duty_ramp	u8 slew-limited cooling fan PWM duty before min/max clamp (0a7b84, 0a86a4)	high
+ram	0e0c7	v_fan_dem_ect	u8 ECT PID cooling fan demand (0..31; 0a7b84)	high
+ram	0e0cd	v_fan_dem_ac	u8 A/C refrigerant pressure cooling fan demand (0..31; 0a7b84)	high
+ram	0e0ce	v_fan_dem_tcm	u8 AT oil temp cooling fan demand from CAN 0x3E9 (0..31; 0a7b84)	high
+ram	0e0cf	v_fan_dem_exercise	u8 periodic anti-seize cooling fan exercise demand (0a840e -> 0a7b84)	high
+ram	0e0d0	v_fan_dem_afterrun	u8 key-off after-run cooling fan demand (0a7b84, 0a7a68)	high
+ram	0e0d3	v_fan_dem_max	u8 max-selected cooling fan demand across all 5 sources (0..31; 0a7b84)	high
+ram	0e0d5	v_fan_stage_cmd	u8 filtered cooling fan speed command (0..31; 0a7b84, 0a840e)	high
+ram	0e0dc	v_fan_pwm_duty	u8 final clamped cooling fan PWM duty (0..242) written to CC30 on-time 0xF7BA (0a7b84)	high
+ram	0e0de	v_fan_dem_soak	u8 IAT-minus-ambient underhood heat-soak cooling fan demand (0a7b84, 0a7a74)	high
+ram	0e0e1	v_fan_diag_stat	u8 cooling fan PWM output-stage DTC status low nibble (0a86a4, 0a8474)	high
+ram	0e0e4	v_evap_cond_mode	u8 EVAP purge operating condition mode (0..4; 0a9284 -> 0a9b52)	high
+ram	0e0e5	v_evap_duty_req	u8 requested EVAP purge valve duty cycle from 12x12 u8 flow map 0xF7052 (0a949e -> 0aaac6)	high
+ram	0e0e6	v_evap_dens_corr	u8 EVAP purge flow baro/temp air density correction factor (0a9460 -> 0a949e)	high
+ram	0e0e9	v_evap_sm_state	u8 main EVAP canister purge state machine state (0..7; 0a9b52, 0aa3ba, 0a9b06)	high
+ram	0e0ea	v_evap_sm_sub	u8 EVAP purge state machine sub-state (0a9b52, 0aa3ba, 0a9b06)	high
+ram	0e0ec	v_evap_pwm_duty	u8 final voltage-compensated EVAP purge solenoid PWM duty (0aaac6, 0aaa12, 0a99c0)	high
+ram	0e0f0	v_evap_ts_state	u8 EVAP vs lambda-adaptation time-sharing arbiter state (0..5; 0aad98, 0aad7e, 0aaf56)	high
+ram	0e0f1	v_ckp_adc_cnt	u8 CKP 1 ms injected ADC sample counter (0..50; 0ab30c, 0aafce, 0ab07e)	high
+ram	0e7a6	v_odo_roll_triple	3-byte triplicated rolling distance byte (0xE7A6/E7A7/E7A8; written 0ab5ce/0ab548, checked 0ab5bc, sent in CAN 0x420 B1 0a54fa)	high
+ram	0f90a	v_adc_ckp_inj	u16 injected ADC ch13 CKP sensor bias/signal sample (read 1 ms in crk_diag_1ms_adc_pp 0ab30c)	high
+ram	0f922	v_adc_ac_press	u16 external mux ch7 (v_adc_mux[7]) 10-bit A/C refrigerant pressure sensor ADC sample (0a4d32, 0a4dec, 09d750)	high
+ram	0fd24	v_can_cat_flags_fd24	u16 bit-addressable flags: .0/.1=cruise sw diag, .3..6=CAN1 NM/diag en, .11=cat-heat ph1, .12=cat-heat active, .13=cat-heat done, .14/.15=cat-heat timers	high
+ram	0fd26	v_fan_flags_fd26	u16 bit-addressable flags: .0/.1=cat-heat exit, .2=fan run, .3=afterrun done, .4/.5=high-ECT, .6/.7/.12=relay fan, .8=AC fan hold, .9=afterrun active, .13=soak en	high
+ram	0fd28	v_fan_evap_flags_fd28	u16 bit-addressable flags: .0/.1/.2=fan driver faults, .3=EVAP warm en, .5=EVAP steady, .6/.9/.10=EVAP inhibits, .7=EVAP hi-RPM cut, .12..15=EVAP SM flags	high
+ram	0fd2a	v_evap_flags_fd2a	u16 bit-addressable flags: .1=lam-PI hook, .2=20ms toggle, .11=fast vapor decay, .12/.13=EVAP PWM, .14=lam-adapt pause, .15=EVAP timeshare en	high
+# --- Map Descriptors (DPP1 = 0x24 -> 0x90000+) ---
+map	91d02	m_can_shift_lamp	desc -> 0xF5B44 (8 u8 step, x u8 @ 0xF4280): cluster shift-up indicator RPM threshold per gear (0a54fa)	high
+map	91d0a	m_can_gear_231	desc -> 0xF57D0 (8 u8 step, x u8 @ 0xF4277): CAN 0x231 gear/shift byte lookup (0a5888)	high
+map	91d12	m_can_cruise_ped	desc -> 0xFC19A (16x16 u8, RPM/32 @ 0xF4623 x tq @ 0xF41F6): synthetic accelerator pedal 0..200 for CAN 0x201 B6 during cruise (0a51a2)	high
+map	91d1e	m_cat_heat_temp_fac	desc -> 0xF86EC (6 u8, cat temp u16 @ 0xF4BE0): catalyst-heating authority vs modelled catalyst temperature (0a78ae)	high
+map	91d26	m_cat_heat_at_idle	desc -> 0xF7DD4 (8x8 u8, RPM @ 0xF45C4 x load @ 0xF4DC4): AT idle catalyst-heating authority map (0a78ae)	high
+map	91d32	m_cat_heat_at_drv	desc -> 0xF7D94 (8x8 u8, RPM @ 0xF45BB x load @ 0xF4DB2): AT drive catalyst-heating authority map (0a78ae)	high
+map	91d3e	m_fan_ect_d	desc -> 0xF94D6 (8 u8, dECT u16 @ 0xF41B4): cooling fan ECT derivative-term map (0a7b84)	high
+map	91d46	m_fan_ect_p	desc -> 0xF94CE (8 u8, ECT err u8 @ 0xF4A84): cooling fan ECT proportional-term map (0a7b84)	high
+map	91d4e	m_fan_afterrun	desc -> 0xF94DE (6x6 u8, time u16 @ 0xF5516 x ECT u8 @ 0xF4A93): key-off after-run cooling fan demand map (0a7b84)	high
+map	91d5a	m_fan_vss_lim	desc -> 0xF950A (6 u8, VSS u8 @ 0xF4EB1): vehicle-speed cooling fan demand limit/scale (0a7b84)	high
+map	91d62	m_fan_stage_to_duty	desc -> 0xF7421 (3 u8, stage u8 @ 0xF4218): cooling fan stage (0..31) to PWM duty (0..255) map (0a7b84)	high
+map	91d6a	m_fan_ac_press	desc -> 0xF94C8 (6 u8, filt ACPS u16 @ 0xF4026): cooling fan demand vs filtered A/C refrigerant pressure (0a7b84)	high
+map	91d72	m_fan_ac_press_d	desc -> 0xF94C2 (6 u8, dACPS u8 @ 0xF4034): cooling fan demand vs A/C pressure rise delta (0a7b84)	high
+map	91d7a	m_fan_iat_soak	desc -> 0xF9502 (8 u8, IAT-amb u8 @ 0xF4C36): underhood heat-soak cooling fan demand map (0a7b84)	high
+map	91d82	m_evap_valve_duty	desc -> 0xF7052 (12x12 u8, flow u16 @ 0xF421C x dP u16 @ 0xF54B4): EVAP purge valve flow-to-duty characterization map (0a949e)	high
+map	91d96	m_evap_baro_corr	desc -> 0xF7C46 (6 u8, baro u16 @ 0xF4056): EVAP purge flow barometric density correction (0a9460)	high
+map	91d9e	m_evap_temp_corr	desc -> 0xF85C2 (6 u8, temp u8 @ 0xF4C6D): EVAP purge flow intake-temp density correction (0a9460)	high
+map	91da6	m_evap_max_flow_dp	desc -> 0xF9516 (12 u16, dP u16 @ 0xF54B4): EVAP purge valve wide-open max mass flow vs manifold dP (0a949e)	high
+map	91dae	m_evap_delay_steps	desc -> 0xF9556 (6 u8, RPM @ 0xF534F): EVAP purge transport-delay ring-buffer tap offset vs RPM (0a949e)	high
+map	91db6	m_evap_delay_pt1	desc -> 0xF955C (6 u8, RPM @ 0xF534F): EVAP purge transport-delay PT1 filter constant vs RPM (0a949e)	high
+map	91dde	m_evap_vap_gain_fast	desc -> 0xF7028 (3 u16, vapor u16 @ 0xF4F40): fast-mode EVAP vapor PT1 gain vs concentration (0aa840, 0a9b52)	high
+map	91de6	m_evap_max_fuel_frac	desc -> 0xFC654 (12x12 u16, RPM @ 0xF5356 x charge @ 0xF50DB): max allowed EVAP purge fuel fraction (4..20% of cylinder fuel; 0aa6b0)	high
+map	91df2	m_evap_tgt_air_frac	desc -> 0xFC414 (12x12 u16, RPM @ 0xF5356 x charge @ 0xF50DB): target EVAP purge air fraction in normal purge state 3 (0..10.5%; 0aa3ba)	high
+map	91e0e	m_evap_ramp_dn	desc -> 0xFC2AC (6 u16, cyl airflow u16 @ 0xF5084): EVAP purge ramp-down rate vs airflow (0aa3ba)	high
+map	91e16	m_evap_ramp_vap_k	desc -> 0xFC2D0 (6 u16, vapor u16 @ 0xF40F8): EVAP purge ramp scaling factor vs vapor concentration (0aa3ba)	high
+map	91e1e	m_evap_ramp_st4	desc -> 0xFC2DC (6 u16, cyl airflow u16 @ 0xF5084): EVAP fast-learn state 4 purge increment vs airflow (0aa3ba)	high
+map	91e2e	m_evap_max_air_frac	desc -> 0xFC2F4 (12x12 u16, RPM @ 0xF5356 x charge @ 0xF50DB): max allowed EVAP purge air fraction (0..18.0% of airflow; 0a9b52)	high
+map	91e3a	m_evap_min_air_frac	desc -> 0xFC534 (12x12 u16, RPM @ 0xF5356 x charge @ 0xF50DB): minimum EVAP purge air fraction floor (0.05..0.20%; 0a9b52, 0aa3ba)	high
+map	91e46	m_evap_ect_mult	desc -> 0xFC774 (5 u8, ECT @ 0xF4AE1): EVAP purge fuel-fraction ECT gate (0 <=59.25 C, 255 >=60.0 C; 0aa6b0)	high
+map	91e4e	m_evap_vap_gain_norm	desc -> 0xF701C (6 u16, cyl airflow u16 @ 0xF5084): normal EVAP vapor PT1 filter gain vs airflow (0aa3ba, 0aa840)	high
+map	91e56	m_evap_vap_gain_st3	desc -> 0xF703A (6 u16, cyl airflow u16 @ 0xF5084): state-3 EVAP vapor PT1 filter gain vs airflow (0aa3ba)	high
+map	91e5e	m_evap_vap_gain_st4	desc -> 0xF702E (6 u16, cyl airflow u16 @ 0xF5084): state-4 fast-learn EVAP vapor PT1 filter gain vs airflow (0aa3ba)	high
+map	91ea6	m_evap_duty_lin	desc -> 0xF70E2 (8 u8, duty u8 @ 0xF412B): EVAP purge valve duty linearization curve (0aaac6)	high
+map	91ec6	m_evap_ts_dur	desc -> 0xFD484 (6 u16, vapor u16 @ 0xF4118): EVAP purge phase duration (100 ms ticks) vs vapor concentration (0aaf56)	high
+# --- Key Calibration Maps (Data) & Scalars ---
+cal	f17bc	c_ac_press_adc_max	u16 ACPS ADC max valid threshold (1004 = 4.90 V; 0a4d32, 09d750)	high
+cal	f17c0	c_ac_press_adc_min	u16 ACPS ADC min valid threshold (14 = 0.07 V; 0a4d32, 0a4dec, 09d750)	high
+cal	f188d	c_can_4f0_b5_ovr	u8 CAN 0x4F0 byte 5 override (0x00 Focus auto, 0x40 in Morgan 8U1LAB & Caterham 7U1LBA; 0a5b0e)	high
+cal	f1896	c_evap_vap_step_lim	u16 EVAP vapor concentration threshold/step (1311=2% Focus, 2621=4% Morgan 8U1LAB; 0a9b52)	high
+cal	f189c	c_evap_ts_vap_lo	u16 EVAP time-share low-vapor threshold (3277=5% Focus, 1638=2.5% Caterham 7U1LBA; 0aaf56)	high
+cal	f189e	c_evap_ts_vap_hi	u16 EVAP time-share high-vapor threshold (19661=30% Focus, 9830=15% Caterham 7U1LBA; 0aaf56)	high
+cal	f18a0	c_evap_vap_init	u16 initial EVAP canister vapor concentration at boot/stop (0a9af8, 0a9b06)	high
+cal	f18bb	c_evap_pwm_freq_hi	u8 EVAP purge valve primary PWM frequency (16 Hz; 0aa962, 0aaa12, 0aaac6)	high
+cal	f18bd	c_evap_pwm_freq_test	u8 EVAP purge valve diagnostic/test PWM frequency (10 Hz; 0aaac6)	high
+cal	f18f8	c_acps_det_min_hits	u8 ACPS autodetect minimum valid samples (5 of 10; 0a4dec)	high
+cal	f18f9	c_acps_det_samples	u8 ACPS autodetect total sample window (10 x 100 ms = 1 s; 0a4dec)	high
+cal	f195e	c_evap_steady_cnt	u16 EVAP steady-state debounce count (300 Focus, 150 Morgan 8U1LAB; 0a9284)	high
+cal	f1992	c_fan_hw_mode	u8 cooling fan HW mode (0=PWM when A/C fitted else relay, 3=always PWM; stock 0; 0a7b84)	high
+cal	f1994	c_fan_relay_on_thr	u8 relay-mode cooling fan turn-on threshold (26, hyst 0xF1993=25; 0a7b84)	high
+cal	f1998	c_fan_softstart_init	u8 PWM cooling fan soft-start initial duty (26 = 10.2% at 1000 Hz; 0a7b84)	high
+cal	f1999	c_fan_slew_dn	u8 PWM cooling fan ramp-down slew rate per 100 ms (26; 0a7b84)	high
+cal	f199a	c_fan_slew_up	u8 PWM cooling fan ramp-up slew rate per 100 ms (5; 0a7b84)	high
+cal	f199c	c_fan_duty_max	u8 PWM cooling fan max duty clamp (242 = 94.9%; 0a7b84)	high
+cal	f19a1	c_fan_ect_d_min	u8 cooling fan ECT D-term enable threshold (197 = 99.75 C; 0a7b84)	high
+cal	f19a2	c_fan_ect_setpoint	u8 cooling fan ECT PID base setpoint (184 = 90.00 C; 0a7b84)	high
+cal	f1a04	c_tq_low_load_hyst	u16 hysteresis for low-torque/overrun flag 0xFD2C.13 (131; 0ab47e)	high
+cal	f1a58	c_can_fuel_low_thr	u8 low-fuel level threshold on CAN 0x430 byte 0 (0a600a)	high
+cal	f1b6c	c_evap_chg_delta_max	u16 EVAP steady-state max charge delta (7077 Focus, 9436 Morgan 8U1LAB; 0a9284)	high
+cal	f1bd2	c_ckp_adc_win_len	u8 CKP 1 ms injected ADC peak-to-peak window length (50 samples = 50 ms; 0ab30c)	high
+cal	f1c95	c_evap_rpm_min	u8 EVAP purge min RPM/32 (38 = 1216 RPM Focus, 22 = 704 RPM Caterham 7U1LBA; 0a9284)	high
+cal	f1cf6	c_can_diag_rpm_min	u16 min RPM to arm CAN1 RX/alive fault diagnostics (0a6ac8)	high
+cal	f1de6	c_evap_ts_ph1_dur	u16 EVAP time-share phase-1 purge duration (2400 x 100 ms = 240 s; 0aad98)	high
+cal	f1de8	c_evap_ts_ph2_dur	u16 EVAP time-share phase-2 purge duration (500 x 100 ms = 50 s; 0aad98)	high
+cal	f1e1e	c_evap_sm_tmr_a	u16 EVAP purge SM timer A (350 Focus, 450 Morgan 8U1LAB; 0a9b52)	high
+cal	f1e22	c_evap_sm_tmr_b	u16 EVAP fast-learn timer B (30 Focus, 15 Morgan 8U1LAB; 0a9b52)	high
+cal	f1e28	c_fan_relay_delay	u16 relay-mode cooling fan turn-on debounce (10 x 10 ms = 100 ms; 0a84e8)	high
+cal	f1e36	c_evap_relearn_win	u16 EVAP purge-off window to skip re-learn (650 = 65 s Focus, 0 Morgan 8U1LAB; 0a9b52)	high
+cal	f1e3a	c_can_diag_delay	u8 CAN1 fault-diagnostic arming delay in 10 ms ticks (0a6a04..0a6ac8)	high
+cal	f1e5a	c_fan_ex_intvl_min	u16 cooling fan anti-seize exercise interval in minutes (65535 = disabled in stock; 0a840e)	high
+cal	f1e5e	c_fan_afterrun_max	u16 cooling fan key-off after-run max duration (1800 x 100 ms = 180 s; 0a7b84)	high
+cal	f1ea0	c_evap_ts_pause_dur	u16 EVAP time-share lambda-adapt pause duration (500 x 100 ms = 50 s; 0aad98, 0aaf56)	high
+cal	f1f40	c_fan_ect_hot_run	u8 cooling fan hot-ECT threshold running (217 = 114.75 C, hyst 0xF1F41 = 5.25 C; 0a8474)	high
+cal	f1f4e	c_evap_ect_en_min	u8 EVAP purge warm-engine enable ECT threshold (144 = 60.00 C; 0a926a)	high
+cal	f1f5d	c_fan_ect_hot_off	u8 cooling fan hot-ECT threshold engine-off (217 = 114.75 C; 0a8474)	high
+cal	f1fbe	c_cat_heat_temp_exit	u16 catalyst temperature ceiling exiting catalyst heating (-> 0xFD26.1; 0a78ae)	high
+cal	f200a	c_evap_idle_temp_min	u8 EVAP idle enable temperature threshold (251 Focus, 84 Caterham 7U1LBA; 0a9284)	high
+cal	f2100	c_ckp_adc_pp_max	u16 CKP 1 ms injected ADC max peak-to-peak amplitude (66 = 0.32 V; 0ab30c)	high
+cal	f2102	c_ckp_adc_hi_max	u16 CKP 1 ms injected ADC max DC bias ceiling (509 = 2.49 V; 0ab30c)	high
+cal	f2104	c_ckp_adc_lo_min	u16 CKP 1 ms injected ADC min DC bias floor (250 = 1.22 V; 0ab30c)	high
+cal	f21ce	c_can_280_cru_hyst	u16 CAN 0x280 cruise set-speed display delta threshold (0a5cd4)	high
+cal	f21d1	c_odo_vss_fault_inc	u8 fallback odometer increment per 10 ms on VSS fault (0 in stock; 0ab5ce)	high
+cal	f225e	c_ckp_limp_bypass	u8 CKP fault cam-only limp latch bypass flag (1 in stock 7M51BBC; 0aafce, 0ab098, 0ab12c, 0ab30c)	high
+cal	f5d7a	m_cat_heat_t_max_data	8 u16 split step curve (start ECT 0xF55A2): catalyst heating max time [300..0 s] (0a7750)	high
+cal	f5d9e	m_cat_heat_t_ph1_data	8 u16 split step curve (start ECT 0xF55A2): catalyst heating phase-1 time (65 s @ 0 C; 0a7750)	high
+cal	f7052	m_evap_valve_duty_data	12x12 u8 EVAP purge valve flow-to-duty characterization map (desc 91d82; identical across all 6 variants; 0a949e)	high
+cal	f902a	m_tq_low_load_th_data	3 u16 split curve (RPM 0xF4506=[1504,5696,6496]): low-torque/overrun threshold [655,3867,4751] (0ab47e)	high
+cal	f94ce	m_fan_ect_p_data	8 u8 cooling fan ECT proportional demand curve (desc 91d46; 0a7b84)	high
+cal	f94de	m_fan_afterrun_data	6x6 u8 cooling fan key-off after-run demand map (desc 91d4e; 0a7b84)	high
+cal	fbcaa	m_cat_heat_rpm_min_data	4 u8 split curve (start ECT 0xF4B27): catalyst heating min RPM [512 RPM] (0a7750)	high
+cal	fc19a	m_can_cruise_ped_data	16x16 u8 synthetic pedal (0..200) for CAN 0x201 B6 during cruise (desc 91d12; RPM 512..6496 x tq 0..32440; identical across all 6 variants; 0a51a2)	high
+cal	fc2f4	m_evap_max_air_frac_data	12x12 u16 max allowed EVAP purge air fraction (0..18.0% Q16; desc 91e2e; RPM 512..5440 x charge 9..83; identical across all 6 variants; 0a9b52)	high
+cal	fc414	m_evap_tgt_air_frac_data	12x12 u16 target EVAP purge air fraction (0..10.5% Q16; desc 91df2; RPM 512..5440 x charge 9..83; identical across all 6 variants; 0aa3ba)	high
+cal	fc534	m_evap_min_air_frac_data	12x12 u16 min EVAP purge air fraction floor (0.05..0.20% Q16; desc 91e3a; identical across all 6 variants; 0a9b52, 0aa3ba)	high
+cal	fc654	m_evap_max_fuel_frac_data	12x12 u16 max allowed EVAP purge fuel fraction (4..20% Q16; desc 91de6; identical across all 6 variants; 0aa6b0)	high
+cal	fc774	m_evap_ect_mult_data	5 u8 EVAP purge fuel-fraction ECT gate (0 <=59.25 C, 255 >=60.0 C; desc 91e46; 0aa6b0)	high
+cal	fd484	m_evap_ts_dur_data	6 u16 EVAP purge phase duration vs vapor concentration (desc 91ec6; 0aaf56)	high

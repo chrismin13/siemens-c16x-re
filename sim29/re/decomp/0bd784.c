@@ -1,33 +1,47 @@
-// FUN_0bd784 @ 0bd784  (188 bytes)
+// obd_pid_read_scale @ 0bd784  (188 bytes)
 
-undefined2 FUN_0bd784(ushort param_1)
+/* Reads live PID RAM variable from descriptor table 0x92FEC (type table 0x92AAA) and scales via
+   0b23d8 -> 0xCDD4 */
+
+undefined2 obd_pid_read_scale(ushort param_1)
 
 {
   char cVar1;
   undefined2 uVar2;
   
-  DAT_00cdd0 = 0;
-  cVar1 = *(char *)(uint3)((ushort)*(byte *)(uint3)((param_1 & 0xff) * 4 + 0x6fee) * 10 + 0x6aaa);
+  v_obd_scale_out = 0;
+  cVar1 = *(char *)((uint3)((ushort)*(byte *)((uint3)((param_1 & 0xff) * 4 + 0x6fee & 0x3fff) +
+                                             0xf0000) * 10) + 0x92aaa);
   if (cVar1 == '\0') {
-    DAT_00cdd2._0_1_ = *(undefined1 *)(uint3)*(ushort *)(uint3)((param_1 & 0xff) * 4 + 0x6fec);
+    DAT_00cdd2._0_1_ =
+         *(undefined1 *)
+          ((uint3)(*(ushort *)((uint3)((param_1 & 0xff) << 2) + 0x92fec) & 0x3fff) + 0xf0000);
   }
   else if (cVar1 == '\x01') {
-    DAT_00cdd2._0_1_ = *(undefined1 *)(uint3)*(ushort *)(uint3)((param_1 & 0xff) * 4 + 0x6fec);
+    DAT_00cdd2._0_1_ =
+         *(undefined1 *)
+          ((uint3)(*(ushort *)((uint3)((param_1 & 0xff) << 2) + 0x92fec) & 0x3fff) + 0xf0000);
   }
   else if (cVar1 == '\x02') {
-    DAT_00cdd2 = *(undefined2 *)(uint3)*(ushort *)(uint3)((param_1 & 0xff) * 4 + 0x6fec);
+    DAT_00cdd2 = *(undefined2 *)
+                  ((uint3)(*(ushort *)((uint3)((param_1 & 0xff) << 2) + 0x92fec) & 0x3fff) + 0xf0000
+                  );
   }
   else if (cVar1 == '\x03') {
-    DAT_00cdd2 = *(undefined2 *)(uint3)*(ushort *)(uint3)((param_1 & 0xff) * 4 + 0x6fec);
+    DAT_00cdd2 = *(undefined2 *)
+                  ((uint3)(*(ushort *)((uint3)((param_1 & 0xff) << 2) + 0x92fec) & 0x3fff) + 0xf0000
+                  );
   }
   else {
-    DAT_00cdd2._0_1_ = *(undefined1 *)(uint3)*(ushort *)(uint3)((param_1 & 0xff) * 4 + 0x6fec);
+    DAT_00cdd2._0_1_ =
+         *(undefined1 *)
+          ((uint3)(*(ushort *)((uint3)((param_1 & 0xff) << 2) + 0x92fec) & 0x3fff) + 0xf0000);
   }
   uVar2 = DAT_00cdd2;
-  FUN_0b23d8(uVar2,(short)&DAT_00cdd0,*(undefined1 *)(uint3)((param_1 & 0xff) * 4 + 0x6fee));
-  uVar2 = DAT_00cdd0;
+  diag_pid_scale(uVar2,0xcdd0,*(undefined1 *)((uint3)((param_1 & 0xff) << 2) + 0x92fee));
+  uVar2 = v_obd_scale_out;
   DAT_00cdd4 = uVar2;
-  return (short)&DAT_00cdd4;
+  return 0xcdd4;
 }
 
 

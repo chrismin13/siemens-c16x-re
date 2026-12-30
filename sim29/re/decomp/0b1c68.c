@@ -1,6 +1,9 @@
-// FUN_0b1c68 @ 0b1c68  (40 bytes)
+// obd_simcond_is_tracked @ 0b1c68  (40 bytes)
 
-void FUN_0b1c68(short param_1)
+/* Check whether DTC index R12 appears in 5-entry similar-conditions table 0x92A6C; returns match
+   bool in PSW.6 */
+
+void obd_simcond_is_tracked(short param_1)
 
 {
   undefined2 uVar1;
@@ -10,7 +13,7 @@ void FUN_0b1c68(short param_1)
   uVar3 = 0;
   bVar2 = false;
   while ((uVar3 < 5 && (!bVar2))) {
-    if (*(short *)(uint3)(uVar3 * 4 + 0x6a6c) == param_1) {
+    if (*(short *)((uint3)(uVar3 << 2) + 0x92a6c) == param_1) {
       bVar2 = true;
     }
     uVar3 = uVar3 + 1;

@@ -1,13 +1,17 @@
-// FUN_09aa26 @ 09aa26  (24 bytes)
+// sys_ram_csum_write_u8 @ 09aa26  (24 bytes)
 
-void FUN_09aa26(ushort param_1,byte param_2)
+/* Writes byte R13 to [R12] inside protected warm-RAM block 0xE780..0xE79F and updates running byte
+   checksum v_ram_blk_csum 0xE776 += old - new */
+
+void sys_ram_csum_write_u8(ushort param_1,byte param_2)
 
 {
   short sVar1;
   
-  sVar1 = DAT_00e776;
-  DAT_00e776 = ((ushort)*(byte *)(uint3)param_1 + sVar1) - (ushort)param_2;
-  *(byte *)(uint3)param_1 = param_2;
+  sVar1 = v_ram_blk_csum;
+  v_ram_blk_csum =
+       ((ushort)*(byte *)((uint3)(param_1 & 0x3fff) + 0xf0000) + sVar1) - (ushort)param_2;
+  *(byte *)((uint3)(param_1 & 0x3fff) + 0xf0000) = param_2;
   return;
 }
 

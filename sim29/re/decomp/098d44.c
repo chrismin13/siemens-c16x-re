@@ -1,6 +1,8 @@
-// FUN_098d44 @ 098d44  (78 bytes)
+// lib_mul_s32_u16_sat @ 098d44  (78 bytes)
 
-undefined4 FUN_098d44(ushort param_1,ushort param_2,ushort param_3)
+/* s32 (R13:R12) * u16 R14 -> s32 R5:R4, saturated */
+
+undefined4 lib_mul_s32_u16_sat(ushort param_1,ushort param_2,ushort param_3)
 
 {
   ushort uVar1;

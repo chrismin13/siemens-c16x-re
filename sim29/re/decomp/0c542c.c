@@ -1,28 +1,32 @@
-// FUN_0c542c @ 0c542c  (66 bytes)
+// lam_pi_steady_check @ 0c542c  (66 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Checks lambda PI mean stability |PI - prev| < 0xF1B18 -> sets 0xFDAE.5 (called on PI switch in
+   0c31be) */
 
-void FUN_0c542c(void)
+void lam_pi_steady_check(void)
 
 {
   short sVar1;
   ushort uVar2;
   
-  sVar1 = DAT_00d008;
-  uVar2 = DAT_00fdae;
+  sVar1 = v_lam_bank_ptr;
+  uVar2 = v_lam_cl_flags;
   if ((uVar2 & 1) == 0) {
-    *(undefined2 *)(uint3)(sVar1 + 0x44) = *(undefined2 *)(uint3)(sVar1 + 8);
+    *(undefined2 *)((uint3)(sVar1 + 0x44U & 0x3fff) + 0xf0000) =
+         *(undefined2 *)((uint3)(sVar1 + 8U & 0x3fff) + 0xf0000);
   }
   else {
-    uVar2 = FUN_09905a(*(undefined2 *)(uint3)(sVar1 + 8U),*(undefined2 *)(uint3)(sVar1 + 0x44U));
-    if (uVar2 < _DAT_001b18) {
-      uVar2 = DAT_00fdae;
-      DAT_00fdae = uVar2 | 0x20;
+    uVar2 = lib_absdiff_s16(*(undefined2 *)((uint3)(sVar1 + 8U & 0x3fff) + 0xf0000),
+                            *(undefined2 *)((uint3)(sVar1 + 0x44U & 0x3fff) + 0xf0000));
+    if (uVar2 < DAT_0f1b18) {
+      uVar2 = v_lam_cl_flags;
+      v_lam_cl_flags = uVar2 | 0x20;
     }
     else {
-      uVar2 = DAT_00fdae;
-      DAT_00fdae = uVar2 & 0xffdf;
-      *(undefined2 *)(uint3)(sVar1 + 0x44U) = *(undefined2 *)(uint3)(sVar1 + 8U);
+      uVar2 = v_lam_cl_flags;
+      v_lam_cl_flags = uVar2 & 0xffdf;
+      *(undefined2 *)((uint3)(sVar1 + 0x44U & 0x3fff) + 0xf0000) =
+           *(undefined2 *)((uint3)(sVar1 + 8U & 0x3fff) + 0xf0000);
     }
   }
   return;

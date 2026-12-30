@@ -1,15 +1,16 @@
-// FUN_0a4ae8 @ 0a4ae8  (20 bytes)
+// ccp_task_25_10ms_daq @ 0a4ae8  (20 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Task 0x25 (10 ms Q1 CCP DAQ, dev mode): sends DAQ list 4 via 0a4a26; if incomplete sets pending
+   bit 0x0800 in DPP2 0xB84E */
 
-void FUN_0a4ae8(void)
+void ccp_task_25_10ms_daq(void)
 
 {
   char cVar1;
   
-  cVar1 = FUN_0a4a26(4);
+  cVar1 = ccp_daq_list_send(4);
   if (cVar1 == '\0') {
-    _DAT_00b84e = _DAT_00b84e | 0x800;
+    DAT_0ff84e = DAT_0ff84e | 0x800;
   }
   return;
 }

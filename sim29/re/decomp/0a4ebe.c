@@ -1,11 +1,14 @@
-// FUN_0a4ebe @ 0a4ebe  (14 bytes)
+// can_rx_defaults_reset @ 0a4ebe  (14 bytes)
 
-void FUN_0a4ebe(void)
+/* Resets all 3 Ford HS-CAN1 RX node groups to safe defaults: ABS/ESP (0a6596), IPC/BCM (0a61d0),
+   and TCM (0a68a6) */
+
+void can_rx_defaults_reset(void)
 
 {
-  FUN_0a6596();
-  FUN_0a61d0();
-  FUN_0a68a6();
+  can_rx_abs_defaults();
+  can_rx_ipc_defaults();
+  can_rx_tcm_defaults();
   return;
 }
 

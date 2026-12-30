@@ -1,16 +1,18 @@
-// FUN_0d12e6 @ 0d12e6  (50 bytes)
+// sys_powerdown_tmr_cb @ 0d12e6  (50 bytes)
 
-void FUN_0d12e6(void)
+/* 100 ms timer 1 callback: queues task 0x18 (0d1318) into Q1 */
+
+void sys_powerdown_tmr_cb(void)
 
 {
   ushort uVar1;
   
-  *(undefined1 *)(uint3)(DAT_00f431 - 0xbca) = 0x18;
+  *(undefined1 *)((uint3)DAT_00f431 + 0xf436) = 0x18;
   DAT_00f431 = DAT_00f431 + 1 & 0x1f;
-  if (DAT_00f431 == DAT_00f430) {
+  if (DAT_00f431 == v_sched_q1_head) {
     uVar1 = DAT_00fd96;
     DAT_00fd96 = uVar1 | 0x40;
-    DAT_00f430 = DAT_00f430 + 1 & 0x1f;
+    v_sched_q1_head = v_sched_q1_head + 1 & 0x1f;
   }
   return;
 }

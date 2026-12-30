@@ -1,14 +1,17 @@
-// FUN_0e3df0 @ 0e3df0  (48 bytes)
+// can2_mode_broadcast @ 0e3df0  (48 bytes)
 
-void FUN_0e3df0(undefined1 param_1)
+/* Broadcasts CAN2 mode command 0x22 with char R12 ('o' on, 'n' off, 'p' passive) to can2_mode_sm_b
+   0e3cb4 and can2_mode_sm_a 0e3c48 (S75 09c288) */
+
+void can2_mode_broadcast(undefined1 param_1)
 
 {
   DAT_00e6ea = 0x22;
   DAT_00e6ec = param_1;
-  FUN_0e3cb4((short)&DAT_00e6ea);
+  can2_mode_sm_b(0xe6ea);
   DAT_00e6de = 0x22;
   DAT_00e6e0 = param_1;
-  FUN_0e3c48((short)&DAT_00e6de);
+  can2_mode_sm_a(0xe6de);
   return;
 }
 

@@ -1,6 +1,9 @@
-// FUN_0af982 @ 0af982  (98 bytes)
+// obd_dtc_clear_svc @ 0af982  (98 bytes)
 
-undefined2 FUN_0af982(short param_1)
+/* Mode $04 / KWP clear DTCs (called by 0bda08): if mask==1 calls 0b03dc(0xFFFF) full clear, else
+   clears matching slots + obd_dtc_trip_arm_all + obd_counters_reset_all */
+
+undefined2 obd_dtc_clear_svc(short param_1)
 
 {
   ushort uVar1;
@@ -11,24 +14,25 @@ undefined2 FUN_0af982(short param_1)
   byte bVar4;
   
   uVar3 = 1;
-  bVar4 = DAT_00c3d0;
+  bVar4 = v_obd_dtc_slot_cnt;
   if (param_1 == 1) {
-    FUN_0b03dc(0xffff);
+    obd_dtc_clear_id_or_all(0xffff);
     uVar3 = 0;
     uVar2 = extraout_RH4_00;
   }
   else {
     while (bVar4 != 0) {
       bVar4 = bVar4 - 1;
-      FUN_0ae684((short)&DAT_00c3ea + (ushort)bVar4 * 10,param_1);
+      obd_slot_filter_match((ushort)bVar4 * 10 + -0x3c16,param_1);
       uVar1 = PSW;
       if ((uVar1 & 0x40) != 0) {
-        FUN_0b03dc(*(undefined2 *)(uint3)((short)&DAT_00c3ec + (ushort)bVar4 * 10));
+        obd_dtc_clear_id_or_all
+                  (*(undefined2 *)((uint3)((ushort)bVar4 * 10 + 0xc3ec & 0x3fff) + 0xf0000));
         uVar3 = 0;
       }
     }
-    FUN_0b1794();
-    FUN_0b2048();
+    obd_dtc_trip_arm_all();
+    obd_counters_reset_all();
     uVar2 = extraout_RH4;
   }
   return CONCAT11(uVar2,uVar3);

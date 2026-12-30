@@ -1,8 +1,9 @@
-// FUN_0c752a @ 0c752a  (116 bytes)
+// lam_o2_up_crank_init @ 0c752a  (116 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Crank init (0c4aea/0ddd88): seeds upstream O2 ADC envelopes (0xCEB4..0xCEBC), clears switching
+   counters & 6-sample slope ring 0xCEC6[0..5] */
 
-void FUN_0c752a(void)
+void lam_o2_up_crank_init(void)
 
 {
   byte bVar1;
@@ -14,11 +15,11 @@ void FUN_0c752a(void)
   DAT_00ceb0 = 0;
   DAT_00ceaf = 0;
   DAT_00ced5 = 0xff;
-  DAT_00ceb8 = _DAT_0021b2 << 6;
-  DAT_00ceba = _DAT_0021b4 << 6;
-  DAT_00ceb4 = _DAT_0021b2;
-  DAT_00ceb6 = _DAT_0021b4;
-  DAT_00cebc = _DAT_0021ca;
+  DAT_00ceb8 = DAT_0f21b2 << 6;
+  DAT_00ceba = DAT_0f21b4 << 6;
+  DAT_00ceb4 = DAT_0f21b2;
+  DAT_00ceb6 = DAT_0f21b4;
+  DAT_00cebc = DAT_0f21ca;
   DAT_00ced4 = 0;
   DAT_00ced2 = 0;
   DAT_00cec2 = 0;
@@ -26,7 +27,7 @@ void FUN_0c752a(void)
   DAT_00cebe = 0;
   bVar1 = 0;
   do {
-    *(undefined2 *)(uint3)((short)&DAT_00cec6 + (ushort)bVar1 * 2) = 0;
+    (&DAT_00cec6)[bVar1] = 0;
     bVar1 = bVar1 + 1;
   } while (bVar1 < 6);
   return;

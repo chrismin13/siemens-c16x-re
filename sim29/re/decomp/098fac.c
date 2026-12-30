@@ -1,6 +1,8 @@
-// FUN_098fac @ 098fac  (14 bytes)
+// lib_u16_to_u8_sat @ 098fac  (14 bytes)
 
-undefined2 FUN_098fac(undefined2 param_1)
+/* u16 -> u8, clamp 255 */
+
+undefined2 lib_u16_to_u8_sat(undefined2 param_1)
 
 {
   char cVar1;

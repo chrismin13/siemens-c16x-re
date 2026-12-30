@@ -1,19 +1,22 @@
-// FUN_0aff10 @ 0aff10  (32 bytes)
+// obd_hist_clr_cal_chk @ 0aff10  (32 bytes)
 
-void FUN_0aff10(void)
+/* 1 s OBD task (0b039e): edge-triggered on cal flag 0xF223A!=0 to clear deleted-DTC history via
+   0aff30 */
+
+void obd_hist_clr_cal_chk(void)
 
 {
   ushort uVar1;
   
-  if ((DAT_00223a != '\0') && (uVar1 = DAT_00fd36, (uVar1 & 8) == 0)) {
-    FUN_0aff30();
-    uVar1 = DAT_00fd36;
-    DAT_00fd36 = uVar1 | 8;
+  if ((DAT_0f223a != '\0') && (uVar1 = v_obd_dc_mil_flags, (uVar1 & 8) == 0)) {
+    obd_hist_clr_all();
+    uVar1 = v_obd_dc_mil_flags;
+    v_obd_dc_mil_flags = uVar1 | 8;
     return;
   }
-  if (DAT_00223a == '\0') {
-    uVar1 = DAT_00fd36;
-    DAT_00fd36 = uVar1 & 0xfff7;
+  if (DAT_0f223a == '\0') {
+    uVar1 = v_obd_dc_mil_flags;
+    v_obd_dc_mil_flags = uVar1 & 0xfff7;
   }
   return;
 }

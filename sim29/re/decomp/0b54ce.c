@@ -1,6 +1,8 @@
-// FUN_0b54ce @ 0b54ce  (72 bytes)
+// imm_keyon_lockout_upd @ 0b54ce  (72 bytes)
 
-void FUN_0b54ce(void)
+/* Key-on lockout/retry update for 0xD7DD == 'U' or 0xAA (arms/releases 0xFDEC.3 NVM lock) */
+
+void imm_keyon_lockout_upd(void)
 
 {
   char cVar1;
@@ -8,23 +10,23 @@ void FUN_0b54ce(void)
   ushort uVar3;
   undefined1 auStack_2 [2];
   
-  cVar1 = DAT_00d7dd;
+  cVar1 = v_imm_sec_mode_nvm;
   if (cVar1 == 'U') {
     uVar2 = DAT_00d7df;
-    FUN_09aad2((short)&DAT_00d7df,auStack_2,1);
-    FUN_0b542a();
+    nvm_eeprom_write_field(0xd7df,auStack_2,1);
+    imm_retry_lockout_chk();
   }
   else if (cVar1 == -0x56) {
     uVar3 = DAT_00fdaa;
     if ((uVar3 & 0x4000) == 0) {
-      FUN_0b5404();
+      imm_lockout_arm();
     }
     else {
-      uVar3 = DAT_00fdec;
+      uVar3 = v_imm_ctrl_flags;
       if ((uVar3 & 8) != 0) {
-        uVar3 = DAT_00fdec;
-        DAT_00fdec = uVar3 & 0xfff7;
-        FUN_0e82f0(1);
+        uVar3 = v_imm_ctrl_flags;
+        v_imm_ctrl_flags = uVar3 & 0xfff7;
+        nvm_lock_dispatch(1);
       }
     }
   }

@@ -1,16 +1,18 @@
-// FUN_0b23d8 @ 0b23d8  (542 bytes)
+// diag_pid_scale @ 0b23d8  (542 bytes)
 
 /* WARNING: Removing unreachable block (ram,0x0b25c6) */
 /* WARNING: Removing unreachable block (ram,0x0b259a) */
 /* WARNING: Removing unreachable block (ram,0x0b24ea) */
 /* WARNING: Removing unreachable block (ram,0x0b2540) */
 /* WARNING: Removing unreachable block (ram,0x0b2518) */
+/* Generic OBD/diagnostic PID linear scaler using 10-byte descriptor table 0x92AAA (u8/s8/u16/s16
+   sign, mul, div, offset) */
 
-void FUN_0b23d8(ushort unaff_00000000,ushort unaff_00000002,byte unaff_00000004)
+void diag_pid_scale(ushort unaff_00000000,ushort unaff_00000002,byte unaff_00000004)
 
 {
   bool bVar1;
-  short sVar2;
+  ushort uVar2;
   int iVar3;
   byte bVar4;
   undefined1 uVar5;
@@ -18,7 +20,7 @@ void FUN_0b23d8(ushort unaff_00000000,ushort unaff_00000002,byte unaff_00000004)
   undefined2 uVar7;
   ushort local_a;
   
-  bVar4 = *(byte *)(uint3)((ushort)unaff_00000004 * 10 + 0x6aaa);
+  bVar4 = *(byte *)((uint3)((ushort)unaff_00000004 * 10) + 0x92aaa);
   if ((bVar4 != 2) && (bVar4 != 3)) {
     if (bVar4 == 1) {
       unaff_00000000 = (ushort)(char)unaff_00000000;
@@ -40,8 +42,8 @@ void FUN_0b23d8(ushort unaff_00000000,ushort unaff_00000002,byte unaff_00000004)
   if (bVar4 != 0) {
     unaff_00000000 = -unaff_00000000;
   }
-  sVar2 = (ushort)unaff_00000004 * 10;
-  local_a = *(ushort *)(uint3)(sVar2 + 0x6aac);
+  uVar2 = (ushort)unaff_00000004 * 10;
+  local_a = *(ushort *)((uint3)uVar2 + 0x92aac);
   if ((short)local_a < 0) {
     bVar4 = ~bVar4;
     local_a = -local_a;
@@ -50,9 +52,9 @@ void FUN_0b23d8(ushort unaff_00000000,ushort unaff_00000002,byte unaff_00000004)
   if (bVar4 != 0) {
     iVar3 = CONCAT22(-((short)((uint)iVar3 >> 0x10) + (ushort)((short)iVar3 != 0)),-(short)iVar3);
   }
-  iVar3 = iVar3 + CONCAT22(*(undefined2 *)(uint3)(sVar2 + 0x6ab0),
-                           *(undefined2 *)(uint3)(sVar2 + 0x6aae));
-  uVar6 = (ushort)*(byte *)(uint3)(sVar2 + 0x6ab2);
+  iVar3 = iVar3 + CONCAT22(*(undefined2 *)((uint3)uVar2 + 0x92ab0),
+                           *(undefined2 *)((uint3)uVar2 + 0x92aae));
+  uVar6 = (ushort)*(byte *)((uint3)uVar2 + 0x92ab2);
   while( true ) {
     uVar7 = (undefined2)iVar3;
     bVar1 = uVar6 == 0;
@@ -62,58 +64,58 @@ void FUN_0b23d8(ushort unaff_00000000,ushort unaff_00000002,byte unaff_00000004)
   }
   uVar5 = (undefined1)iVar3;
   if ((iVar3 < 0) || (iVar3 == 0)) {
-    if (*(char *)(uint3)(sVar2 + 0x6ab3U) == '\x01') {
+    if (*(char *)((uint3)(uVar2 + 0x6ab3 & 0x3fff) + 0xf0000) == '\x01') {
       if (iVar3 < -0x80) {
-        *(undefined1 *)(uint3)unaff_00000002 = 0x80;
+        *(undefined1 *)((uint3)(unaff_00000002 & 0x3fff) + 0xf0000) = 0x80;
       }
       else {
-        *(undefined1 *)(uint3)unaff_00000002 = uVar5;
+        *(undefined1 *)((uint3)(unaff_00000002 & 0x3fff) + 0xf0000) = uVar5;
       }
     }
-    else if (*(char *)(uint3)(sVar2 + 0x6ab3U) == '\x03') {
+    else if (*(char *)((uint3)(uVar2 + 0x6ab3 & 0x3fff) + 0xf0000) == '\x03') {
       if (iVar3 < -0x8000) {
-        *(undefined2 *)(uint3)unaff_00000002 = 0x8000;
+        *(undefined2 *)((uint3)(unaff_00000002 & 0x3fff) + 0xf0000) = 0x8000;
       }
       else {
-        *(undefined2 *)(uint3)unaff_00000002 = uVar7;
+        *(undefined2 *)((uint3)(unaff_00000002 & 0x3fff) + 0xf0000) = uVar7;
       }
     }
     else {
-      *(undefined2 *)(uint3)unaff_00000002 = 0;
+      *(undefined2 *)((uint3)(unaff_00000002 & 0x3fff) + 0xf0000) = 0;
     }
   }
   else {
-    uVar6 = sVar2 + 0x6ab3;
-    if ((*(byte *)(uint3)uVar6 & 1) == 0) {
-      if (*(char *)(uint3)uVar6 == '\0') {
+    uVar2 = uVar2 + 0x6ab3;
+    if ((*(byte *)((uint3)(uVar2 & 0x3fff) + 0xf0000) & 1) == 0) {
+      if (*(char *)((uint3)(uVar2 & 0x3fff) + 0xf0000) == '\0') {
         if (iVar3 < 0x100) {
-          *(undefined1 *)(uint3)unaff_00000002 = uVar5;
+          *(undefined1 *)((uint3)(unaff_00000002 & 0x3fff) + 0xf0000) = uVar5;
         }
         else {
-          *(undefined1 *)(uint3)unaff_00000002 = 0xff;
+          *(undefined1 *)((uint3)(unaff_00000002 & 0x3fff) + 0xf0000) = 0xff;
         }
       }
-      else if (((*(char *)(uint3)uVar6 == '\x02') && (-1 < iVar3)) &&
+      else if (((*(char *)((uint3)(uVar2 & 0x3fff) + 0xf0000) == '\x02') && (-1 < iVar3)) &&
               ((short)((uint)iVar3 >> 0x10) != 0)) {
-        *(undefined2 *)(uint3)unaff_00000002 = 0xffff;
+        *(undefined2 *)((uint3)(unaff_00000002 & 0x3fff) + 0xf0000) = 0xffff;
       }
       else {
-        *(undefined2 *)(uint3)unaff_00000002 = uVar7;
+        *(undefined2 *)((uint3)(unaff_00000002 & 0x3fff) + 0xf0000) = uVar7;
       }
     }
-    else if (*(char *)(uint3)uVar6 == '\x01') {
+    else if (*(char *)((uint3)(uVar2 & 0x3fff) + 0xf0000) == '\x01') {
       if (iVar3 < 0x80) {
-        *(undefined1 *)(uint3)unaff_00000002 = uVar5;
+        *(undefined1 *)((uint3)(unaff_00000002 & 0x3fff) + 0xf0000) = uVar5;
       }
       else {
-        *(undefined1 *)(uint3)unaff_00000002 = 0x7f;
+        *(undefined1 *)((uint3)(unaff_00000002 & 0x3fff) + 0xf0000) = 0x7f;
       }
     }
-    else if ((*(char *)(uint3)uVar6 == '\x03') && (0x7fff < iVar3)) {
-      *(undefined2 *)(uint3)unaff_00000002 = 0x7fff;
+    else if ((*(char *)((uint3)(uVar2 & 0x3fff) + 0xf0000) == '\x03') && (0x7fff < iVar3)) {
+      *(undefined2 *)((uint3)(unaff_00000002 & 0x3fff) + 0xf0000) = 0x7fff;
     }
     else {
-      *(undefined2 *)(uint3)unaff_00000002 = uVar7;
+      *(undefined2 *)((uint3)(unaff_00000002 & 0x3fff) + 0xf0000) = uVar7;
     }
   }
   return;

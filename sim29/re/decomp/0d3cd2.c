@@ -1,12 +1,15 @@
-// FUN_0d3cd2 @ 0d3cd2  (16 bytes)
+// fuel_crank_first_tooth @ 0d3cd2  (16 bytes)
 
-void FUN_0d3cd2(void)
+/* Event-3 crank-sync hook (0ddf2e): computes crank-start hot-soak factors (0d41ae), cranking
+   injection pulsewidth (0d46a4), and cranking EOI angle (0d457a) */
+
+void fuel_crank_first_tooth(void)
 
 {
-  FUN_0d41ae();
-  FUN_0d46a4();
-  FUN_0d457a();
-  func_0x0001bc();
+  fuel_hotsoak_crank_fac();
+  fuel_crank_ti_calc();
+  fuel_crank_eoi_calc();
+  FUN_0001bc();
   return;
 }
 

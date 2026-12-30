@@ -1,26 +1,30 @@
-// FUN_09b89e @ 09b89e  (48 bytes)
+// thr_pid_rate_sel_5ms @ 09b89e  (48 bytes)
 
-void FUN_09b89e(void)
+/* 5 ms (task 0x1D 0d27b4): selects 5 ms vs 10 ms ETC PID rate via hysteresis on v_rpm_u8 0xE2C0 vs
+   c_thr_pid_10ms_rpm 0xF1C87 (255=always 5 ms stock) -> 0xFD0E.5, toggles phase bit 0xFD0E.6 */
+
+void thr_pid_rate_sel_5ms(void)
 
 {
   byte bVar1;
   ushort uVar2;
   ushort uVar3;
   
-  bVar1 = DAT_00e2c0;
-  if (DAT_001c87 < bVar1) {
-    uVar2 = DAT_00fd0e;
-    DAT_00fd0e = uVar2 | 0x20;
+  bVar1 = v_rpm_u8;
+  if (c_thr_pid_10ms_rpm < bVar1) {
+    uVar2 = v_thr_misf_flags;
+    v_thr_misf_flags = uVar2 | 0x20;
   }
-  else if ((DAT_001c88 <= DAT_001c87) &&
-          (bVar1 = DAT_00e2c0,
-          (short)(ushort)bVar1 < (short)((ushort)DAT_001c87 - (ushort)DAT_001c88))) {
-    uVar2 = DAT_00fd0e;
-    DAT_00fd0e = uVar2 & 0xffdf;
+  else if ((c_thr_pid_10ms_hyst <= c_thr_pid_10ms_rpm) &&
+          (bVar1 = v_rpm_u8,
+          (short)(ushort)bVar1 < (short)((ushort)c_thr_pid_10ms_rpm - (ushort)c_thr_pid_10ms_hyst)))
+  {
+    uVar2 = v_thr_misf_flags;
+    v_thr_misf_flags = uVar2 & 0xffdf;
   }
-  uVar2 = DAT_00fd0e;
-  uVar3 = DAT_00fd0e;
-  DAT_00fd0e = uVar3 & 0xffbf | ((uVar2 & 0x40) >> 6 ^ 1) << 6;
+  uVar2 = v_thr_misf_flags;
+  uVar3 = v_thr_misf_flags;
+  v_thr_misf_flags = uVar3 & 0xffbf | ((uVar2 & 0x40) >> 6 ^ 1) << 6;
   return;
 }
 

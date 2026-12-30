@@ -1,25 +1,28 @@
-// FUN_0b523e @ 0b523e  (76 bytes)
+// imm_sec_flags_init @ 0b523e  (76 bytes)
 
-void FUN_0b523e(void)
+/* Cold-boot init (0ddee4): initialize PATS security bits 0xFDFE.3..6, shadow pairs 0xE7AC..E7B3,
+   and triple 0xE7A9..AB */
+
+void imm_sec_flags_init(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fdfe;
-  DAT_00fdfe = uVar1 | 8;
+  uVar1 = v_imm_sec_flags;
+  v_imm_sec_flags = uVar1 | 8;
   DAT_00e7ac = 2;
   DAT_00e7ad = 3;
-  FUN_09aab2((short)&DAT_00e7a9,(short)&UNK_00e7aa,(short)&UNK_00e7ab,1);
-  uVar1 = DAT_00fdfe;
-  DAT_00fdfe = uVar1 & 0xffdf;
+  sys_triple8_write(0xe7a9,0xe7aa,0xe7ab,1);
+  uVar1 = v_imm_sec_flags;
+  v_imm_sec_flags = uVar1 & 0xffdf;
   DAT_00e7b0 = 1;
   DAT_00e7b1 = 2;
-  uVar1 = DAT_00fdfe;
-  DAT_00fdfe = uVar1 & 0xffbf;
+  uVar1 = v_imm_sec_flags;
+  v_imm_sec_flags = uVar1 & 0xffbf;
   DAT_00e7b2 = 1;
   DAT_00e7b3 = 2;
-  uVar1 = DAT_00fdfe;
-  DAT_00fdfe = uVar1 | 0x10;
+  uVar1 = v_imm_sec_flags;
+  v_imm_sec_flags = uVar1 | 0x10;
   DAT_00e7ae = 2;
   DAT_00e7af = 3;
   return;

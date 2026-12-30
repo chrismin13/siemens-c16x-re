@@ -1,6 +1,9 @@
-// FUN_0c6842 @ 0c6842  (64 bytes)
+// lam_o2_dn_ready_deb_1s @ 0c6842  (64 bytes)
 
-ushort FUN_0c6842(void)
+/* 1 s (0d2aac): debounces downstream O2 ready + heated (0xCF52==4) for cal[0xF1E47] s -> sets
+   0xFD4A.13 */
+
+ushort lam_o2_dn_ready_deb_1s(void)
 
 {
   ushort uVar1;
@@ -12,21 +15,21 @@ ushort FUN_0c6842(void)
   
   uVar1 = DAT_00cede;
   if ((uVar1 & 1) != 0) {
-    sVar2 = DAT_00cf52;
+    sVar2 = v_lam_htr2_state;
     if (sVar2 == 4) {
       bVar3 = DAT_00e24c;
-      if (bVar3 < DAT_001e47) {
+      if (bVar3 < DAT_0f1e47) {
         DAT_00e24c = bVar3 + 1;
       }
       else {
-        uVar1 = DAT_00fd4a;
-        DAT_00fd4a = uVar1 | 0x2000;
+        uVar1 = v_lam_flags_a;
+        v_lam_flags_a = uVar1 | 0x2000;
       }
     }
     else {
       DAT_00e24c = 0;
-      uVar1 = DAT_00fd4a;
-      DAT_00fd4a = uVar1 & 0xdfff;
+      uVar1 = v_lam_flags_a;
+      v_lam_flags_a = uVar1 & 0xdfff;
     }
   }
   uVar1 = DAT_00cede;
@@ -34,10 +37,10 @@ ushort FUN_0c6842(void)
   uVar5 = PSW;
   uVar6 = PSW;
   PSW = uVar6 & 0xffbf | ((uVar5 & 8) >> 3 ^ 1) << 6;
-  uVar4 = DAT_00fd4a;
+  uVar4 = v_lam_flags_a;
   uVar6 = PSW;
-  uVar5 = DAT_00fd4a;
-  DAT_00fd4a = uVar5 & 0xbfff | ((uVar6 & 0x40) >> 6) << 0xe;
+  uVar5 = v_lam_flags_a;
+  v_lam_flags_a = uVar5 & 0xbfff | ((uVar6 & 0x40) >> 6) << 0xe;
   return uVar1 & 1;
 }
 

@@ -1,6 +1,9 @@
-// FUN_0a5a46 @ 0a5a46  (200 bytes)
+// can_tx_428_baro_iat_oil @ 0a5a46  (200 bytes)
 
-void FUN_0a5a46(void)
+/* CAN1 TX 0x428 (100 ms, 4B, table 0x912D0[7]): packs MAP/baro 0xD1AC/10, battery/IAT 0xE382*51/50,
+   0xE428 scaled via 0df670, and temp 0xC296>>8 - 10 */
+
+void can_tx_428_baro_iat_oil(void)
 
 {
   byte bVar1;
@@ -8,18 +11,18 @@ void FUN_0a5a46(void)
   undefined1 uVar3;
   ushort uVar4;
   
-  uVar4 = DAT_00d1ac;
+  uVar4 = v_idle_rpm_target;
   if (uVar4 < 0x9ec) {
-    uVar4 = DAT_00d1ac;
-    uVar3 = FUN_098fac(uVar4 / 10);
+    uVar4 = v_idle_rpm_target;
+    uVar3 = lib_u16_to_u8_sat(uVar4 / 10);
   }
   else {
     uVar3 = 0xfe;
   }
   DAT_00c938 = uVar3;
-  uVar4 = DAT_00fd86;
+  uVar4 = v_sens_pwr_flags;
   if ((uVar4 & 8) == 0) {
-    bVar1 = DAT_00e382;
+    bVar1 = v_ubatt;
     uVar4 = ((ushort)bVar1 * 0x33) / 0x32;
     if (0xfd < uVar4) {
       uVar4 = 0xfe;
@@ -29,22 +32,22 @@ void FUN_0a5a46(void)
     uVar4 = 0xff;
   }
   DAT_00c939 = (char)uVar4;
-  uVar4 = DAT_00e428;
+  uVar4 = v_alt_com_volt_cmd;
   if (uVar4 < 1000) {
-    uVar2 = DAT_00e428;
-    uVar3 = FUN_0df670();
+    uVar2 = v_alt_com_volt_cmd;
+    uVar3 = lib_rt_div_u32();
   }
   else {
     uVar3 = 0xfe;
   }
   DAT_00c93a = uVar3;
-  uVar4 = DAT_00c296;
+  uVar4 = v_nvm_batt_temp_u16;
   if (uVar4 < 0x9f8) {
     uVar3 = 0;
   }
   else {
-    uVar4 = DAT_00c296;
-    uVar3 = FUN_099064(uVar4 >> 8,10);
+    uVar4 = v_nvm_batt_temp_u16;
+    uVar3 = lib_sub_sat_u8(uVar4 >> 8,10);
   }
   DAT_00c93b = uVar3;
   return;

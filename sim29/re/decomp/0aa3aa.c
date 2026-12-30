@@ -1,14 +1,16 @@
-// FUN_0aa3aa @ 0aa3aa  (6 bytes)
+// evap_sm_flags_clr @ 0aa3aa  (6 bytes)
 
-void FUN_0aa3aa(void)
+/* Clears EVAP SM transition/ramp bits 0xFD2A.9 and 0xFD2A.10 */
+
+void evap_sm_flags_clr(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd2a;
-  DAT_00fd2a = uVar1 & 0xfdff;
-  uVar1 = DAT_00fd2a;
-  DAT_00fd2a = uVar1 & 0xfbff;
+  uVar1 = v_evap_flags_fd2a;
+  v_evap_flags_fd2a = uVar1 & 0xfdff;
+  uVar1 = v_evap_flags_fd2a;
+  v_evap_flags_fd2a = uVar1 & 0xfbff;
   return;
 }
 

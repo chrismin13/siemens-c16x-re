@@ -1,6 +1,9 @@
-// FUN_0e8666 @ 0e8666  (44 bytes)
+// io_odrvB_init @ 0e8666  (44 bytes)
 
-void FUN_0e8666(void)
+/* Initializes secondary SPI output driver RAM: clears fault words 0xF870..0xF880, sets mask
+   0xF87C=0xFFFF, sync byte 0xF527=0x96 */
+
+void io_odrvB_init(void)
 
 {
   ushort uVar1;

@@ -1,6 +1,10 @@
-// FUN_0e787e @ 0e787e  (108 bytes)
+// sys_wdm_init @ 0e787e  (108 bytes)
 
-void FUN_0e787e(void)
+/* Boot init for external watchdog monitor & L2 flow check: sets PEC/SSC pointers 0xFCF6/0xFCF0,
+   arms 0xFD9A.0/.2, sets flow-check pattern 0xFDBE=0xA5A5, 8 slot counters 0xE3C3..0xE3CA=3, calls
+   sys_l2_romtest_init 0e7f64 */
+
+void sys_wdm_init(void)
 
 {
   undefined2 uVar1;
@@ -9,25 +13,25 @@ void FUN_0e787e(void)
   
   DAT_00fcf6 = 0xf0b0;
   DAT_00fcf0 = 0xf0b2;
-  uVar3 = DAT_00fd9a;
-  DAT_00fd9a = uVar3 | 1;
-  uVar3 = DAT_00fd9a;
-  DAT_00fd9a = uVar3 | 4;
+  uVar3 = v_mon_wdm_flags;
+  v_mon_wdm_flags = uVar3 | 1;
+  uVar3 = v_mon_wdm_flags;
+  v_mon_wdm_flags = uVar3 | 4;
   DAT_00d4da._0_1_ = 0xa5;
   DAT_00d4da._1_1_ = 0xa5;
   uVar1 = DAT_00d4da;
-  DAT_00fdbe = uVar1;
-  DAT_00e3c3 = 3;
-  DAT_00e3c4 = 3;
-  DAT_00e3c5 = 3;
-  DAT_00e3c6 = 3;
-  DAT_00e3c7 = 3;
+  v_mon_alive_bits = uVar1;
+  v_mon_flow_main = 3;
+  v_mon_flow_slot0 = 3;
+  v_mon_flow_slot1 = 3;
+  v_mon_flow_slot2 = 3;
+  v_mon_flow_slot3 = 3;
   DAT_00e3c8 = 3;
-  DAT_00e3c9 = 3;
-  DAT_00e3ca = 3;
+  v_mon_flow_aux6 = 3;
+  v_mon_flow_aux7 = 3;
   bVar2 = DAT_00e3ce;
   DAT_00e3cf = ~bVar2;
-  FUN_0e7f64();
+  sys_l2_romtest_init();
   return;
 }
 

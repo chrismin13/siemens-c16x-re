@@ -1,28 +1,31 @@
-// FUN_0a2790 @ 0a2790  (68 bytes)
+// kwp_selftest_poll_1s @ 0a2790  (68 bytes)
 
-void FUN_0a2790(void)
+/* Task 0x4C (Q3 via 0a275e) KWP $31 self-test poller: polls 0ad4be(2, arg); rearms 1 s timer
+   0xF832=1 while running (3), else clears 0xFD06.7 & stores completion result 0xC945 */
+
+void kwp_selftest_poll_1s(void)
 
 {
   byte bVar1;
   ushort uVar2;
   char cVar3;
   
-  uVar2 = DAT_00fd06;
+  uVar2 = v_kwp_flags;
   if ((uVar2 & 0x80) != 0) {
-    bVar1 = DAT_00c940;
-    cVar3 = FUN_0ad4be(2,*(undefined1 *)(uint3)((ushort)bVar1 * 0xe + 0x531d));
+    bVar1 = v_kwp_rid_idx;
+    cVar3 = diag_io_seq_test_svc(2,*(undefined1 *)((uint3)((ushort)bVar1 * 0xe) + 0x9131d));
     if (cVar3 == '\x03') {
       DAT_00f832 = 1;
     }
     else if (cVar3 == '\x02') {
-      uVar2 = DAT_00fd06;
-      DAT_00fd06 = uVar2 & 0xff7f;
-      DAT_00c945 = 0;
+      uVar2 = v_kwp_flags;
+      v_kwp_flags = uVar2 & 0xff7f;
+      v_kwp_rid_result = 0;
     }
     else {
-      uVar2 = DAT_00fd06;
-      DAT_00fd06 = uVar2 & 0xff7f;
-      DAT_00c945 = 1;
+      uVar2 = v_kwp_flags;
+      v_kwp_flags = uVar2 & 0xff7f;
+      v_kwp_rid_result = 1;
     }
   }
   return;

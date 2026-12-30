@@ -1,28 +1,31 @@
-// FUN_0cdac4 @ 0cdac4  (92 bytes)
+// nvm_powerdown_save_mgr @ 0cdac4  (92 bytes)
 
-void FUN_0cdac4(short param_1)
+/* Called by sys_powerdown_hooks (0d1460): verifies runtime/RAM checksums and writes NVM flash block
+   via nvm_flash_blk_write (0de55a) with tag 0xAC53 (R12==0x5AA5) or 0x53AC */
+
+void nvm_powerdown_save_mgr(short param_1)
 
 {
   ushort uVar1;
   
-  FUN_0cdb80();
+  nvm_diag_check_wrap();
   uVar1 = PSW;
   if ((uVar1 & 0x40) == 0) {
-    FUN_0e99ca();
+    sys_check_stub_b();
     uVar1 = PSW;
     if ((uVar1 & 0x40) == 0) {
-      FUN_09acec();
+      sys_ram_blk_csum_check();
       uVar1 = PSW;
       if ((uVar1 & 0x40) == 0) {
-        FUN_0e99b6();
+        sys_check_stub_a();
         uVar1 = PSW;
         if ((uVar1 & 0x40) == 0) {
           if (param_1 == 0x5aa5) {
-            FUN_0de55a(0x122,0x24,0x7632,0xac53);
+            nvm_flash_blk_write(0x122,0x24,0x7632,0xac53);
           }
           else {
-            FUN_09a3cc();
-            FUN_0de55a(0x122,0x24,0x7632,0x53ac);
+            sys_rst_fallback_clear();
+            nvm_flash_blk_write(0x122,0x24,0x7632,0x53ac);
           }
         }
       }

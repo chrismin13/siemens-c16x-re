@@ -1,6 +1,9 @@
-// FUN_0eb38a @ 0eb38a  (100 bytes)
+// io_isr_adc_inject @ 0eb38a  (100 bytes)
 
-void FUN_0eb38a(void)
+/* vec 0x29 ADEIC (bank 0xFBD8): priority-queued ADC injected conversion ISR; 0xF924 via 0x90B1E
+   (ch0 knock -> 0xF908, ch13 -> 0xF90A); S75 09ddfa */
+
+void io_isr_adc_inject(void)
 
 {
   ushort uVar1;
@@ -15,7 +18,7 @@ void FUN_0eb38a(void)
       __atomic(2);
       ADCON = 0x2af;
       uVar3 = T1;
-      DAT_00f926 = uVar3;
+      v_adc_scan_t1 = uVar3;
       uVar1 = DAT_00fda4;
       DAT_00fda4 = uVar1 & 0xfdff;
     }
@@ -28,7 +31,7 @@ void FUN_0eb38a(void)
     DAT_00fda4 = uVar1 & 0xfbff;
   }
   __atomic(3);
-  sVar2 = DAT_00f924;
+  sVar2 = v_adc_inj_req;
   if (sVar2 == 0) {
     uVar1 = DAT_00fda4;
     DAT_00fda4 = uVar1 & 0xff7f;
@@ -40,8 +43,8 @@ void FUN_0eb38a(void)
     if (sVar2 != 0) {
       puVar4 = (undefined1 *)LZCOUNT(sVar2);
     }
-    uVar1 = DAT_00f924;
-    DAT_00f924 = uVar1 & (0x7fffU >> (short)puVar4 | 0x7fff << 0x10 - (short)puVar4);
+    uVar1 = v_adc_inj_req;
+    v_adc_inj_req = uVar1 & (0x7fffU >> (short)puVar4 | 0x7fff << 0x10 - (short)puVar4);
     DAT_00f92a = (undefined2 *)((short)puVar4 * 4 + 0x4b1e);
     ADDAT2 = *(undefined2 *)((short)puVar4 * 4 + 0x4b1e);
     uVar1 = ADCON;

@@ -1,13 +1,15 @@
-// FUN_0bfb38 @ 0bfb38  (26 bytes)
+// knk_ic_gain_adapt_clear @ 0bfb38  (26 bytes)
 
-void FUN_0bfb38(void)
+/* NVM adaptive clear hook (09b054): zeroes 0xE794[0..3] via protected NVM write 09aa26 */
+
+void knk_ic_gain_adapt_clear(void)
 
 {
   ushort uVar1;
   
   uVar1 = 0;
   do {
-    FUN_09aa26((short)&DAT_00e794 + uVar1,0);
+    sys_ram_csum_write_u8(uVar1 + 0xe794,0);
     uVar1 = uVar1 + 1;
   } while (uVar1 < 4);
   return;

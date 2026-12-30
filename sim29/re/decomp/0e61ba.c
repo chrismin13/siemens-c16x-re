@@ -1,19 +1,22 @@
-// FUN_0e61ba @ 0e61ba  (28 bytes)
+// nvm_eeprom_ewds @ 0e61ba  (28 bytes)
 
-void FUN_0e61ba(void)
+/* Microwire 93C86 SPI EEPROM EWDS (write disable): loads cmd 0x1000 into 0xFB4A, sets 0xFDBC.8 and
+   kicks SSCTIC */
+
+void nvm_eeprom_ewds(void)
 
 {
   ushort uVar1;
   
   DAT_00fb4a = 0x1000;
-  uVar1 = DAT_00fdbc;
-  DAT_00fdbc = uVar1 & 0xfffe;
+  uVar1 = v_ssc_job_flags;
+  v_ssc_job_flags = uVar1 & 0xfffe;
   uVar1 = DAT_00fdaa;
   DAT_00fdaa = uVar1 & 0xff7f;
   uVar1 = DAT_00fdaa;
   DAT_00fdaa = uVar1 & 0xffbf;
-  uVar1 = DAT_00fdbc;
-  DAT_00fdbc = uVar1 | 0x100;
+  uVar1 = v_ssc_job_flags;
+  v_ssc_job_flags = uVar1 | 0x100;
   __atomic(2);
   uVar1 = DAT_00fd98;
   if ((uVar1 & 0x800) == 0) {

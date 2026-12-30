@@ -1,30 +1,31 @@
-// FUN_0b576e @ 0b576e  (230 bytes)
+// imm_nvm_factory_reset @ 0b576e  (230 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Reset PATS NVM block (0xD7D0..0xD7E1), clear 0xC2C6..CA, and initialize key block via 0b5ad8 or
+   0b5e38 on 0xFD0A.9 */
 
-void FUN_0b576e(void)
+void imm_nvm_factory_reset(void)
 
 {
   undefined1 auStack_2 [2];
   
-  FUN_09aad2((short)&UNK_00d7dc,auStack_2,1);
-  FUN_0b5476();
-  FUN_09aad2((short)&DAT_00d7da,auStack_2,1);
+  nvm_eeprom_write_field(0xd7dc,auStack_2,1);
+  imm_nvm_write_diag_vars();
+  nvm_eeprom_write_field(0xd7da,auStack_2,1);
   DAT_00c2c6 = 0;
   DAT_00c2c8 = 0;
   DAT_00c2ca = 0;
-  if (*(char *)((uint3)(_DAT_000212 + 7) +
-               (uint3)(_DAT_000214 + (ushort)(0xfff8 < _DAT_000212)) * 0x10000) == -0x56) {
-    FUN_09aad2((short)&DAT_00d7d0,auStack_2,1);
-    FUN_0b5ad8();
-    FUN_09aad2((short)&UNK_00d7db,auStack_2,1);
+  if (*(char *)((uint3)(DAT_000212 + 7) +
+               (uint3)(DAT_000214 + (ushort)(0xfff8 < DAT_000212)) * 0x10000) == -0x56) {
+    nvm_eeprom_write_field(0xd7d0,auStack_2,1);
+    imm_nvm_save_key_default();
+    nvm_eeprom_write_field(0xd7db,auStack_2,1);
   }
   else {
-    FUN_09aad2((short)&DAT_00d7d0,auStack_2,1);
-    FUN_0b5e38();
-    FUN_09aad2((short)&UNK_00d7db,auStack_2,1);
+    nvm_eeprom_write_field(0xd7d0,auStack_2,1);
+    imm_key_generate_save();
+    nvm_eeprom_write_field(0xd7db,auStack_2,1);
   }
-  FUN_09aad2((short)&DAT_00d7d9,auStack_2,1);
+  nvm_eeprom_write_field(0xd7d9,auStack_2,1);
   return;
 }
 

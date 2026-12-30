@@ -1,14 +1,16 @@
-// FUN_0b79bc @ 0b79bc  (6 bytes)
+// idle_ctrl_flags_init @ 0b79bc  (6 bytes)
 
-void FUN_0b79bc(void)
+/* Set idle init flag 0xFD3C.11 and clear preseed latch 0xFD3C.12 */
+
+void idle_ctrl_flags_init(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd3c;
-  DAT_00fd3c = uVar1 | 0x800;
-  uVar1 = DAT_00fd3c;
-  DAT_00fd3c = uVar1 & 0xefff;
+  uVar1 = v_idle_flags;
+  v_idle_flags = uVar1 | 0x800;
+  uVar1 = v_idle_flags;
+  v_idle_flags = uVar1 & 0xefff;
   return;
 }
 

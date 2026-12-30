@@ -1,6 +1,10 @@
-// FUN_0c8fb6 @ 0c8fb6  (170 bytes)
+// air_maf_seg_task @ 0c8fb6  (170 bytes)
 
-void FUN_0c8fb6(void)
+/* 180 degCA segment group A (0d2714): applies 20x20 pulsation correction 0x934FE (0xFAF46, RPMxTPS)
+   to MAF 0xF764 (or fallback 0xD0F2 on 0xFD50.9), PT1-filters via 8x5 map 0x9350A (0xFB136) ->
+   0xD0E6, computes peak-to-peak pulsation 0xD0EE */
+
+void air_maf_seg_task(void)
 
 {
   ushort uVar1;
@@ -12,37 +16,37 @@ void FUN_0c8fb6(void)
   undefined2 uVar7;
   short sVar8;
   
-  uVar7 = DAT_00d198;
+  uVar7 = v_rpm_u16;
   uVar3 = DAT_00f6e2;
-  uVar6 = FUN_0981a0(0x74fe,uVar7,uVar3);
-  DAT_00e25c = uVar6;
-  uVar1 = DAT_00fd50;
+  uVar6 = lib_map2d_u8_x16y16(0x74fe,uVar7,uVar3);
+  v_air_maf_puls_corr = uVar6;
+  uVar1 = v_air_maf_fault_flags;
   if ((uVar1 & 0x200) == 0) {
     uVar7 = DAT_00f764;
     DAT_00d0e8 = uVar7;
   }
   else {
-    uVar7 = DAT_00d0f2;
+    uVar7 = v_air_maf_fallback;
     DAT_00d0e8 = uVar7;
   }
   uVar7 = DAT_00d0e8;
-  uVar6 = DAT_00e25c;
-  uVar7 = FUN_098e08(uVar7,uVar6);
+  uVar6 = v_air_maf_puls_corr;
+  uVar7 = lib_mul_u16_u8_shr7_sat(uVar7,uVar6);
   DAT_00d0ea = uVar7;
-  uVar1 = DAT_00d064;
-  uVar2 = DAT_00d064;
-  if (DAT_001d28 == uVar2 || DAT_001d28 < uVar1) {
-    uVar6 = DAT_00e2c0;
-    sVar8 = DAT_00d0ca;
-    sVar8 = FUN_097a54(0x750a,uVar6,sVar8 + -0x8000);
-    uVar7 = DAT_00d0e6;
+  uVar1 = v_air_seg_cnt;
+  uVar2 = v_air_seg_cnt;
+  if (DAT_0f1d28 == uVar2 || DAT_0f1d28 < uVar1) {
+    uVar6 = v_rpm_u8;
+    sVar8 = v_air_thr_rate;
+    sVar8 = lib_map2d_u8_x8y16(0x750a,uVar6,sVar8 + -0x8000);
+    uVar7 = v_air_maf_filt;
     uVar3 = DAT_00d0ea;
-    uVar7 = FUN_098580(uVar7,uVar3,sVar8 << 8);
-    DAT_00d0e6 = uVar7;
+    uVar7 = lib_lerp_u16(uVar7,uVar3,sVar8 << 8);
+    v_air_maf_filt = uVar7;
   }
   else {
     uVar7 = DAT_00d0ea;
-    DAT_00d0e6 = uVar7;
+    v_air_maf_filt = uVar7;
     DAT_00d0ec = 0;
   }
   DAT_00c342 = 0;
@@ -50,9 +54,9 @@ void FUN_0c8fb6(void)
   DAT_00e25d = 0;
   sVar4 = DAT_00f766;
   sVar5 = DAT_00f768;
-  sVar8 = DAT_00d198;
-  uVar7 = FUN_098794(sVar4 - sVar5,0xc000,sVar8 << 3);
-  DAT_00d0ee = uVar7;
+  sVar8 = v_rpm_u16;
+  uVar7 = lib_muldiv_u16_rnd_sat(sVar4 - sVar5,0xc000,sVar8 << 3);
+  v_air_maf_puls_amp = uVar7;
   DAT_00f768 = 0xffff;
   DAT_00f766 = 0;
   return;

@@ -1,6 +1,9 @@
-// FUN_0d4d80 @ 0d4d80  (94 bytes)
+// cool_oil_temp_boot_init @ 0d4d80  (94 bytes)
 
-void FUN_0d4d80(void)
+/* Boot init (0dd90c): converts ECT 0xE30E (0.75 C - 48) -> oil temp 1 C - 40 in 0xE328/0xE329 & PT1
+   states 0xD2DA..0xD2DE, zeroes integrators 0xD2E2..0xD2F4 */
+
+void cool_oil_temp_boot_init(void)
 
 {
   undefined1 uVar1;
@@ -8,11 +11,11 @@ void FUN_0d4d80(void)
   byte bVar3;
   short sVar4;
   
-  uVar1 = DAT_00e30e;
-  sVar4 = FUN_098e08(uVar1,0xc0);
-  bVar3 = FUN_099064(sVar4 + 1U >> 1 & 0xff,8);
+  uVar1 = v_ect;
+  sVar4 = lib_mul_u16_u8_shr7_sat(uVar1,0xc0);
+  bVar3 = lib_sub_sat_u8(sVar4 + 1U >> 1 & 0xff,8);
   DAT_00e329 = bVar3;
-  DAT_00e328 = bVar3;
+  v_oil_temp_model = bVar3;
   sVar4 = (ushort)bVar3 << 8;
   DAT_00d2de = sVar4;
   DAT_00d2dc = sVar4;

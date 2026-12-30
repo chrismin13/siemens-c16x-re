@@ -1,6 +1,9 @@
-// FUN_0ef8a4 @ 0ef8a4  (74 bytes)
+// lam_isr_cc18_htr1_pwm @ 0ef8a4  (74 bytes)
 
-void FUN_0ef8a4(void)
+/* vec 0x32 CC18IC (P8.2, bank 0xFC68): 8.0 Hz (0xB71B=46875 T8 ticks=125 ms) soft PWM on P8.2 (duty
+   0xF7C0, upstream O2 heater 1) */
+
+void lam_isr_cc18_htr1_pwm(void)
 
 {
   short sVar1;
@@ -10,7 +13,7 @@ void FUN_0ef8a4(void)
   
   uVar2 = P8;
   if ((uVar2 & 4) == 0) {
-    uVar2 = DAT_00f7c0;
+    uVar2 = v_lam_htr1_duty;
     sVar3 = CC18;
     sVar1 = CC18;
     CC18 = sVar1 + uVar2;

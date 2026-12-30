@@ -1,6 +1,9 @@
-// FUN_0b5c48 @ 0b5c48  (216 bytes)
+// imm_state_challenge_send @ 0b5c48  (216 bytes)
 
-void FUN_0b5c48(void)
+/* Enter PATS state 2: generate 32-bit challenge (0b5ec8), compute expected response (0b601c),
+   transmit CAN 0x07 (0b4bfa) */
+
+void imm_state_challenge_send(void)
 
 {
   char cVar1;
@@ -14,53 +17,53 @@ void FUN_0b5c48(void)
   
   cVar1 = DAT_00d7da;
   if (cVar1 == '\0') {
-    uVar4 = DAT_00fdfe;
-    if (((uVar4 & 0x40) == 0) && (uVar4 = DAT_00fdfe, (uVar4 & 0x20) == 0)) {
-      FUN_09a690();
-      uVar4 = DAT_00fdfe;
-      DAT_00fdfe = uVar4 | 0x10;
+    uVar4 = v_imm_sec_flags;
+    if (((uVar4 & 0x40) == 0) && (uVar4 = v_imm_sec_flags, (uVar4 & 0x20) == 0)) {
+      sys_kl15_off_run_flags();
+      uVar4 = v_imm_sec_flags;
+      v_imm_sec_flags = uVar4 | 0x10;
       DAT_00e7ae = 2;
       DAT_00e7af = 3;
-      uVar4 = DAT_00fdec;
-      DAT_00fdec = uVar4 & 0xffef;
-      uVar4 = DAT_00fdfe;
-      DAT_00fdfe = uVar4 & 0xfff7;
+      uVar4 = v_imm_ctrl_flags;
+      v_imm_ctrl_flags = uVar4 & 0xffef;
+      uVar4 = v_imm_sec_flags;
+      v_imm_sec_flags = uVar4 & 0xfff7;
       DAT_00e7ac = 1;
       DAT_00e7ad = 2;
     }
   }
   else {
-    uVar4 = DAT_00fdfe;
-    DAT_00fdfe = uVar4 & 0xffbf;
+    uVar4 = v_imm_sec_flags;
+    v_imm_sec_flags = uVar4 & 0xffbf;
     DAT_00e7b2 = 1;
     DAT_00e7b3 = 2;
-    FUN_09a69e();
-    uVar4 = DAT_00fdfe;
-    DAT_00fdfe = uVar4 & 0xffef;
+    sys_kl15_on_run_flags();
+    uVar4 = v_imm_sec_flags;
+    v_imm_sec_flags = uVar4 & 0xffef;
     DAT_00e7ae = 1;
     DAT_00e7af = 2;
-    uVar4 = DAT_00fdec;
-    DAT_00fdec = uVar4 | 0x10;
-    uVar4 = DAT_00fdfe;
-    DAT_00fdfe = uVar4 | 8;
+    uVar4 = v_imm_ctrl_flags;
+    v_imm_ctrl_flags = uVar4 | 0x10;
+    uVar4 = v_imm_sec_flags;
+    v_imm_sec_flags = uVar4 | 8;
     DAT_00e7ac = 2;
     DAT_00e7ad = 3;
     uVar2 = DAT_00d7da;
-    FUN_09aad2((short)&DAT_00d7da,auStack_6,1);
+    nvm_eeprom_write_field(0xd7da,auStack_6,1);
   }
-  uVar7 = FUN_0b5ec8();
+  uVar7 = imm_rand32();
   uVar6 = (undefined2)((uint)uVar7 >> 0x10);
   uVar5 = (undefined2)uVar7;
   DAT_00d7cc = uVar5;
   DAT_00d7ce = uVar6;
-  FUN_0b601c(uVar5,uVar6);
-  FUN_0b4bfa(uVar5,uVar6);
-  FUN_0a4ecc(0x18);
+  imm_challenge_cipher(uVar5,uVar6);
+  imm_can_tx_build_07(uVar5,uVar6);
+  can_tx_send_frame(0x18);
   DAT_00d7f5 = 2;
-  uVar4 = DAT_00fdec;
-  DAT_00fdec = uVar4 | 0x400;
-  DAT_00d7f0 = DAT_001951;
-  DAT_00d7f1 = DAT_001952;
+  uVar4 = v_imm_ctrl_flags;
+  v_imm_ctrl_flags = uVar4 | 0x400;
+  DAT_00d7f0 = DAT_0f1951;
+  DAT_00d7f1 = DAT_0f1952;
   bVar3 = DAT_00d7f6;
   DAT_00d7f6 = bVar3 | 8;
   bVar3 = DAT_00d7f6;

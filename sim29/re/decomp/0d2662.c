@@ -1,8 +1,9 @@
-// FUN_0d2662 @ 0d2662  (170 bytes)
+// io_starter_relay_diag @ 0d2662  (170 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Starter relay feedback ADC monitor (0xD4E2 -> 0xD25A vs 0xF1DD6=246 when 0xFDAA.14 active):
+   reports OBD fault 0x31 via 0ae28c, latches 0xFD72.5/.6 */
 
-ushort FUN_0d2662(void)
+ushort io_starter_relay_diag(void)
 
 {
   undefined2 uVar1;
@@ -11,7 +12,7 @@ ushort FUN_0d2662(void)
   ushort uVar4;
   ushort uVar5;
   
-  FUN_0d2710();
+  io_starter_diag_inhibit_clr();
   uVar4 = DAT_00fdaa;
   if (((uVar4 & 0x4000) == 0) || (uVar4 = DAT_00fd72, (uVar4 & 0x80) != 0)) {
     uVar5 = 0;
@@ -20,17 +21,19 @@ ushort FUN_0d2662(void)
     uVar4 = DAT_00d4e2;
     DAT_00d25a = uVar4 & 0x3ff;
     uVar5 = 0x10;
-    if (_DAT_001dd6 < (uVar4 & 0x3ff)) {
+    if (c_starter_fb_adc_max < (uVar4 & 0x3ff)) {
       uVar5 = 0x11;
     }
   }
-  *(ushort *)(uint3)_DAT_006506 = *(ushort *)(uint3)_DAT_006506 & 0xffef | (uVar5 >> 4) << 4;
+  *(ushort *)((uint3)((ushort)PTR_DAT_092506 & 0x3fff) + 0xf0000) =
+       *(ushort *)((uint3)((ushort)PTR_DAT_092506 & 0x3fff) + 0xf0000) & 0xffef | (uVar5 >> 4) << 4;
   if (uVar5 >> 4 == 0) {
-    uVar4 = *(ushort *)(uint3)_DAT_006506 >> 8 & 1;
+    uVar4 = *(ushort *)((uint3)((ushort)PTR_DAT_092506 & 0x3fff) + 0xf0000) >> 8 & 1;
   }
   else {
-    if (((*(ushort *)(uint3)_DAT_006506 & 0x200) == 0) || ((uVar5 & 0xf) != 0)) {
-      FUN_0ae28c(0x31,uVar5,DAT_001742,DAT_001798,1);
+    if (((*(ushort *)((uint3)((ushort)PTR_DAT_092506 & 0x3fff) + 0xf0000) & 0x200) == 0) ||
+       ((uVar5 & 0xf) != 0)) {
+      obd_fault_report_deb(0x31,uVar5,DAT_0f1742,DAT_0f1798,1);
       uVar4 = PSW;
       cVar3 = (char)((uVar4 & 0x40) >> 6);
     }

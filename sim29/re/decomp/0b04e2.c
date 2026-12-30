@@ -1,6 +1,9 @@
-// FUN_0b04e2 @ 0b04e2  (42 bytes)
+// obd_slot_find_by_id @ 0b04e2  (42 bytes)
 
-ushort FUN_0b04e2(short param_1)
+/* Searches active DTC slots 0..0xC3D0-1 (0xC3EA, stride 10) for matching fault_id at +2; returns
+   slot index 0..9 or 0xFF if not found */
+
+ushort obd_slot_find_by_id(short param_1)
 
 {
   byte bVar1;
@@ -8,13 +11,13 @@ ushort FUN_0b04e2(short param_1)
   short sVar3;
   
   uVar2 = 0;
-  sVar3 = (short)&DAT_00c3ea;
+  sVar3 = -0x3c16;
   while( true ) {
-    bVar1 = DAT_00c3d0;
+    bVar1 = v_obd_dtc_slot_cnt;
     if (bVar1 <= uVar2) {
       return 0xff;
     }
-    if (*(short *)(uint3)(sVar3 + 2) == param_1) break;
+    if (*(short *)((uint3)(sVar3 + 2U & 0x3fff) + 0xf0000) == param_1) break;
     sVar3 = sVar3 + 10;
     uVar2 = uVar2 + 1;
   }

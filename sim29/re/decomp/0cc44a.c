@@ -1,17 +1,19 @@
-// FUN_0cc44a @ 0cc44a  (56 bytes)
+// misf_50ms_tmr_cb @ 0cc44a  (56 bytes)
 
-void FUN_0cc44a(void)
+/* 10 ms timer 10 callback: reloads 0xF7FA=5 (50 ms) and queues task 0x1A (0cc482) to Q1 */
+
+void misf_50ms_tmr_cb(void)
 
 {
   ushort uVar1;
   
-  DAT_00f7fa = 5;
-  *(undefined1 *)(uint3)(DAT_00f431 - 0xbca) = 0x1a;
+  v_tmr_10ms_10_misf = 5;
+  *(undefined1 *)((uint3)DAT_00f431 + 0xf436) = 0x1a;
   DAT_00f431 = DAT_00f431 + 1 & 0x1f;
-  if (DAT_00f431 == DAT_00f430) {
+  if (DAT_00f431 == v_sched_q1_head) {
     uVar1 = DAT_00fd96;
     DAT_00fd96 = uVar1 | 0x40;
-    DAT_00f430 = DAT_00f430 + 1 & 0x1f;
+    v_sched_q1_head = v_sched_q1_head + 1 & 0x1f;
   }
   return;
 }

@@ -1,6 +1,8 @@
-// FUN_0b159e @ 0b159e  (2 bytes)
+// obd_hook_stub_0b159e @ 0b159e  (2 bytes)
 
-void FUN_0b159e(void)
+/* Empty RETS hook called by 0b0c10 on MIL activation */
+
+void obd_hook_stub_0b159e(void)
 
 {
   return;

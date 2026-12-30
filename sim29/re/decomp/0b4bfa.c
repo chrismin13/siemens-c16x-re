@@ -1,6 +1,8 @@
-// FUN_0b4bfa @ 0b4bfa  (70 bytes)
+// imm_can_tx_build_07 @ 0b4bfa  (70 bytes)
 
-void FUN_0b4bfa(undefined2 param_1,undefined2 param_2)
+/* Build PATS CAN TX frame opcode 0x07 containing 32-bit big-endian challenge (R13:R12) */
+
+void imm_can_tx_build_07(undefined2 param_1,undefined2 param_2)
 
 {
   DAT_00f3df = 7;

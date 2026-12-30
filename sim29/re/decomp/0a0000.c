@@ -1,13 +1,15 @@
-// FUN_0a0000 @ 0a0000  (8 bytes)
+// gear_boot_init @ 0a0000  (8 bytes)
 
-void FUN_0a0000(void)
+/* Boot init (0dd90c): clears gear flag 0xFD1C.11 and sets v_gear_at (0xE063)=0xFF */
+
+void gear_boot_init(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd1c;
-  DAT_00fd1c = uVar1 & 0xf7ff;
-  DAT_00e063 = 0xff;
+  uVar1 = v_baro_hist_flags;
+  v_baro_hist_flags = uVar1 & 0xf7ff;
+  v_gear_at = 0xff;
   return;
 }
 

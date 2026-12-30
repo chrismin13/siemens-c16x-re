@@ -1,17 +1,20 @@
-// FUN_0a2c94 @ 0a2c94  (50 bytes)
+// kwp_s3_timeout_tmr9_cb @ 0a2c94  (50 bytes)
 
-void FUN_0a2c94(void)
+/* 100 ms soft-timer 9 callback (0xF818): on 5.0 s S3 diagnostic inactivity timeout, calls
+   kwp_session_exit_hook (0a21b0) and resets session 0xC108=1 & security 0xC05C=1 */
+
+void kwp_s3_timeout_tmr9_cb(void)
 
 {
   char cVar1;
   short sVar2;
   
-  sVar2 = DAT_00c108;
-  if ((((sVar2 != 1) || (cVar1 = DAT_00c05c, cVar1 != '\x01')) ||
+  sVar2 = v_kwp_session_mask;
+  if ((((sVar2 != 1) || (cVar1 = v_kwp_sec_mask, cVar1 != '\x01')) ||
       (cVar1 = DAT_00e072, cVar1 != '\0')) || (cVar1 = DAT_00e073, cVar1 == '\x02')) {
-    FUN_0a21b0();
-    DAT_00c108 = 1;
-    DAT_00c05c = 1;
+    kwp_session_exit_hook();
+    v_kwp_session_mask = 1;
+    v_kwp_sec_mask = 1;
   }
   return;
 }

@@ -1,8 +1,9 @@
-// FUN_0e55bc @ 0e55bc  (90 bytes)
+// can_isotp_send_fc @ 0e55bc  (90 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Send ISO-TP Flow Control on 0x7E8: 0x30 0x03 0x02 0x00.. (BS=3, STmin=2 ms, pad 0x00, DLC from
+   0x9068D=8), arms 10 ms soft-timer N_Cr (0xF7E4=101 -> 1.01 s) (S75 099376) */
 
-void FUN_0e55bc(void)
+void can_isotp_send_fc(void)
 
 {
   byte bVar1;
@@ -10,15 +11,15 @@ void FUN_0e55bc(void)
   DAT_00fb27 = 0x30;
   DAT_00fb28 = 3;
   DAT_00fb29 = 2;
-  for (bVar1 = 3; bVar1 < DAT_00468d; bVar1 = bVar1 + 1) {
-    *(undefined1 *)(uint3)((short)&DAT_00fb27 + (ushort)bVar1) = 0;
+  for (bVar1 = 3; bVar1 < DAT_09068d; bVar1 = bVar1 + 1) {
+    (&DAT_00fb27)[bVar1] = 0;
   }
-  DAT_00fb26 = DAT_00468d;
+  DAT_00fb26 = DAT_09068d;
   DAT_00fb22 = 0x2a;
-  DAT_00fb24 = _DAT_004698;
-  DAT_00c100 = 0;
+  DAT_00fb24 = prog_can1_mo_ptrs;
+  v_sys_tick_1ms_b = 0;
   DAT_00f7e4 = 0x65;
-  FUN_0e4e46((short)&DAT_00fb22);
+  can_drv_process(0xfb22);
   return;
 }
 

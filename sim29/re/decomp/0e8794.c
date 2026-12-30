@@ -1,6 +1,10 @@
-// FUN_0e8794 @ 0e8794  (30 bytes)
+// sys_tick_init @ 0e8794  (30 bytes)
 
-void FUN_0e8794(void)
+/* Start 1 ms hardware tick: ESFR CC26IC (0xF174)=0x5B (ILVL 6, GLVL 3), CCM6[11:8]=0xD (compare
+   mode 5 on T8), CC26=T1+0x177 (375 ticks = exact 1.000 ms @ 375 kHz), v_tick_div5 (0xF4F6)=5 (S75
+   096538) */
+
+void sys_tick_init(void)
 
 {
   short sVar1;
@@ -11,7 +15,7 @@ void FUN_0e8794(void)
   CCM6 = uVar2 & 0xf0ff | 0xd00;
   sVar1 = T1;
   CC26 = sVar1 + 0x177;
-  DAT_00f4f6 = 5;
+  v_tick_div5 = 5;
   return;
 }
 

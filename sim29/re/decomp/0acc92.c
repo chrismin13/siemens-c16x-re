@@ -1,43 +1,46 @@
-// FUN_0acc92 @ 0acc92  (68 bytes)
+// eng_stationary_mon_1s @ 0acc92  (68 bytes)
 
-void FUN_0acc92(void)
+/* 1 s Q3 task (0x42): counts seconds at VSS 0xE382 < 0xF2157 (83) in 0xE117 vs 0xF1F0D (20 s) ->
+   sets 0xFD30.5 & clears 0xFDAC.1 (used by A/C clutch 09cc72) */
+
+void eng_stationary_mon_1s(void)
 
 {
   char cVar1;
   byte bVar2;
   ushort uVar3;
   
-  bVar2 = DAT_00e382;
-  if (bVar2 < DAT_002157) {
-    cVar1 = DAT_00e117;
+  bVar2 = v_ubatt;
+  if (bVar2 < c_eng_stat_vss_th) {
+    cVar1 = v_eng_stat_sec_cnt;
     if (cVar1 != -1) {
-      DAT_00e117 = cVar1 + '\x01';
+      v_eng_stat_sec_cnt = cVar1 + '\x01';
     }
   }
   else {
-    DAT_00e117 = 0;
+    v_eng_stat_sec_cnt = 0;
   }
-  bVar2 = DAT_00e117;
-  if (bVar2 < DAT_001f0d) {
-    uVar3 = DAT_00fd30;
-    DAT_00fd30 = uVar3 | 0x40;
+  bVar2 = v_eng_stat_sec_cnt;
+  if (bVar2 < c_eng_stat_ac_time) {
+    uVar3 = v_eng_state_flags;
+    v_eng_state_flags = uVar3 | 0x40;
   }
   else {
-    uVar3 = DAT_00fd30;
-    DAT_00fd30 = uVar3 & 0xffbf;
+    uVar3 = v_eng_state_flags;
+    v_eng_state_flags = uVar3 & 0xffbf;
   }
-  uVar3 = DAT_00fd30;
-  if (((uVar3 & 0x80) != 0) && (uVar3 = DAT_00fd30, (uVar3 & 0x40) != 0)) {
+  uVar3 = v_eng_state_flags;
+  if (((uVar3 & 0x80) != 0) && (uVar3 = v_eng_state_flags, (uVar3 & 0x40) != 0)) {
     uVar3 = DAT_00fdac;
     DAT_00fdac = uVar3 & 0xfffd;
-    uVar3 = DAT_00fd30;
-    DAT_00fd30 = uVar3 | 0x20;
+    uVar3 = v_eng_state_flags;
+    v_eng_state_flags = uVar3 | 0x20;
     return;
   }
   uVar3 = DAT_00fdac;
   DAT_00fdac = uVar3 | 2;
-  uVar3 = DAT_00fd30;
-  DAT_00fd30 = uVar3 & 0xffdf;
+  uVar3 = v_eng_state_flags;
+  v_eng_state_flags = uVar3 & 0xffdf;
   return;
 }
 

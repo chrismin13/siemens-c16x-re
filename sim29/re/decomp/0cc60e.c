@@ -1,6 +1,10 @@
-// FUN_0cc60e @ 0cc60e  (336 bytes)
+// sys_wdm_qa_load_inputs @ 0cc60e  (336 bytes)
 
-void FUN_0cc60e(void)
+/* Level-3 WDM Q/A self-test input loader: loads element [v_wdm_qa_group 0xE3CB] (0..9) from 23
+   DO-NOT-EDIT page-0x3D test arrays (0xF57A8..0xF5F33) into RAM 0xE28E..9A, 0xE47A..88, 0xFDB8/BA
+   (S75 0c738a) */
+
+void sys_wdm_qa_load_inputs(void)
 
 {
   short sVar1;
@@ -9,31 +13,31 @@ void FUN_0cc60e(void)
   
   bVar3 = DAT_00e3cb;
   uVar2 = (ushort)bVar3;
-  DAT_00e28e = *(undefined1 *)((uint3)(uVar2 + 0x1c2c) + 0xf4000);
-  DAT_00e28f = *(undefined1 *)((uint3)((short)&DAT_0018f0 + uVar2) + 0xf4000);
-  DAT_00e290 = *(undefined1 *)((uint3)((short)&DAT_001b3a + uVar2) + 0xf4000);
+  v_wdm_qa_pedal = *(undefined1 *)((uint3)((short)&DAT_0f1c2c + uVar2) + 0xf4000);
+  DAT_00e28f = *(undefined1 *)((uint3)((short)&DAT_0f18f0 + uVar2) + 0xf4000);
+  DAT_00e290 = *(undefined1 *)((uint3)((short)&DAT_0f1b3a + uVar2) + 0xf4000);
   sVar1 = uVar2 * 2;
-  DAT_00e47a = *(undefined2 *)((uint3)(ushort)((short)&DAT_001f02 + sVar1) + 0xf4000);
-  DAT_00e299 = *(undefined1 *)((uint3)((short)&DAT_0018ba + uVar2) + 0xf4000);
-  DAT_00e298 = *(undefined1 *)((uint3)((short)&DAT_001f2a + uVar2) + 0xf4000);
-  DAT_00e47c = *(undefined2 *)((uint3)(ushort)((short)&DAT_001e86 + sVar1) + 0xf4000);
-  DAT_00e47e = *(undefined2 *)((uint3)(ushort)((short)&DAT_001eae + sVar1) + 0xf4000);
-  DAT_00e480 = *(undefined2 *)((uint3)(sVar1 + 0x1e9a) + 0xf4000);
+  DAT_00e47a = *(undefined2 *)((uint3)(ushort)((short)&c_thr_pid_aw_tmr + sVar1) + 0xf4000);
+  DAT_00e299 = *(undefined1 *)((uint3)((short)&DAT_0f18ba + uVar2) + 0xf4000);
+  DAT_00e298 = *(undefined1 *)((uint3)((short)&DAT_0f1f2a + uVar2) + 0xf4000);
+  DAT_00e47c = *(undefined2 *)((uint3)(ushort)((short)&DAT_0f1e86 + sVar1) + 0xf4000);
+  DAT_00e47e = *(undefined2 *)((uint3)(ushort)((short)&DAT_0f1eae + sVar1) + 0xf4000);
+  DAT_00e480 = *(undefined2 *)((uint3)(ushort)((short)&c_pwrdn_wdm_t + sVar1) + 0xf4000);
   DAT_00e482 = *(undefined2 *)((uint3)(sVar1 + 0x1e72) + 0xf4000);
-  DAT_00e484._1_1_ = *(undefined1 *)((uint3)((short)&DAT_001f20 + uVar2) + 0xf4000);
-  DAT_00e484._0_1_ = 0;
-  DAT_00e29a = *(undefined1 *)((uint3)((short)&DAT_001f16 + uVar2) + 0xf4000);
-  DAT_00e291 = *(undefined1 *)((uint3)((short)&DAT_001dfc + uVar2) + 0xf4000);
-  DAT_00e292 = *(undefined1 *)((uint3)((short)&DAT_001a00 + uVar2) + 0xf4000);
-  DAT_00e293 = *(undefined1 *)((uint3)((short)&DAT_00196a + uVar2) + 0xf4000);
-  DAT_00e294 = *(undefined1 *)((uint3)((short)&DAT_001974 + uVar2) + 0xf4000);
-  DAT_00e295 = *(undefined1 *)((uint3)((short)&DAT_0017a8 + uVar2) + 0xf4000);
-  DAT_00e296 = *(undefined1 *)((uint3)((short)&DAT_0017b2 + uVar2) + 0xf4000);
-  DAT_00e486 = *(undefined2 *)((uint3)(ushort)((short)&DAT_0019a0 + sVar1) + 0xf4000);
-  DAT_00e488 = *(undefined1 *)((uint3)((short)&DAT_001c12 + uVar2) + 0xf4000);
-  DAT_00fdb8 = *(undefined2 *)((uint3)(ushort)((short)&DAT_001d44 + sVar1) + 0xf4000);
-  DAT_00fdba = *(undefined2 *)((uint3)(sVar1 + 0x1d58) + 0xf4000);
-  DAT_00e297 = *(undefined1 *)((uint3)((short)&DAT_001996 + uVar2) + 0xf4000);
+  v_wdm_qa_perm_tq._1_1_ = *(undefined1 *)((uint3)((short)&DAT_0f1f20 + uVar2) + 0xf4000);
+  v_wdm_qa_perm_tq._0_1_ = 0;
+  DAT_00e29a = *(undefined1 *)((uint3)((short)&DAT_0f1f16 + uVar2) + 0xf4000);
+  DAT_00e291 = *(undefined1 *)((uint3)((short)&DAT_0f1dfc + uVar2) + 0xf4000);
+  DAT_00e292 = *(undefined1 *)((uint3)((short)&DAT_0f1a00 + uVar2) + 0xf4000);
+  DAT_00e293 = *(undefined1 *)((uint3)((short)&DAT_0f196a + uVar2) + 0xf4000);
+  DAT_00e294 = *(undefined1 *)((uint3)((short)&DAT_0f1974 + uVar2) + 0xf4000);
+  DAT_00e295 = *(undefined1 *)((uint3)((short)&DAT_0f17a8 + uVar2) + 0xf4000);
+  DAT_00e296 = *(undefined1 *)((uint3)((short)&DAT_0f17b2 + uVar2) + 0xf4000);
+  DAT_00e486 = *(undefined2 *)((uint3)(ushort)((short)&DAT_0f19a0 + sVar1) + 0xf4000);
+  DAT_00e488 = *(undefined1 *)((uint3)((short)&c_misf_cut_max_cyl + uVar2) + 0xf4000);
+  v_wdm_qa_flags_a = *(undefined2 *)((uint3)(ushort)((short)&DAT_0f1d44 + sVar1) + 0xf4000);
+  v_wdm_qa_flags_b = *(undefined2 *)((uint3)(ushort)((short)&DAT_0f1d58 + sVar1) + 0xf4000);
+  DAT_00e297 = *(undefined1 *)((uint3)((short)&DAT_0f1996 + uVar2) + 0xf4000);
   return;
 }
 

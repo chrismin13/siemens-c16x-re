@@ -1,17 +1,20 @@
-// FUN_0c7b22 @ 0c7b22  (30 bytes)
+// lam_o2_up_exh_delay_100ms @ 0c7b22  (30 bytes)
 
-void FUN_0c7b22(void)
+/* 100 ms Q3 (0d2a86): looks up exhaust gas transport delay 0xE253 from 8x8 map 0x9341E (0xFC8F2,
+   RPM x air charge) */
+
+void lam_o2_up_exh_delay_100ms(void)
 
 {
   undefined2 uVar1;
   ushort uVar2;
   undefined1 uVar3;
   
-  uVar2 = DAT_00fd30;
-  if (((uVar2 & 0x100) == 0) && (uVar2 = DAT_00fd30, (uVar2 & 0x8000) != 0)) {
-    uVar3 = DAT_00e2c0;
-    uVar1 = DAT_00d046;
-    uVar3 = FUN_097a54(0x741e,uVar3,uVar1);
+  uVar2 = v_eng_state_flags;
+  if (((uVar2 & 0x100) == 0) && (uVar2 = v_eng_state_flags, (uVar2 & 0x8000) != 0)) {
+    uVar3 = v_rpm_u8;
+    uVar1 = v_air_charge;
+    uVar3 = lib_map2d_u8_x8y16(0x741e,uVar3,uVar1);
     DAT_00e253 = uVar3;
   }
   return;

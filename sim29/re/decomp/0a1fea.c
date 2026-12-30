@@ -1,31 +1,35 @@
-// FUN_0a1fea @ 0a1fea  (88 bytes)
+// kwp_svc_85_dtc_setting @ 0a1fea  (88 bytes)
 
-void FUN_0a1fea(void)
+/* KWP2000 $85 ControlDTCSetting handler (0x91866[19]): toggles DTC logging on/off via 0afa4c and
+   returns $C5 */
+
+void kwp_svc_85_dtc_setting(void)
 
 {
   char cVar1;
   short sVar2;
   ushort uVar3;
   
-  sVar2 = DAT_00c0f6;
-  if (*(char *)(uint3)(sVar2 + 1) == '\x01') {
-    FUN_0afa4c(0);
+  sVar2 = v_kwp_buf_ptr;
+  cVar1 = *(char *)((uint3)(sVar2 + 1U & 0x3fff) + 0xf0000);
+  if (cVar1 == '\x01') {
+    obd_dtc_freeze_or_clr(0);
   }
-  else if (*(char *)(uint3)(sVar2 + 1) == '\x02') {
-    FUN_0afa4c(1);
+  else if (cVar1 == '\x02') {
+    obd_dtc_freeze_or_clr(1);
   }
   else {
-    DAT_00c061 = 0x12;
+    v_kwp_nrc = 0x12;
   }
-  cVar1 = DAT_00c061;
+  cVar1 = v_kwp_nrc;
   if (cVar1 != '\x12') {
-    sVar2 = DAT_00c0f6;
-    DAT_00e073 = *(undefined1 *)(uint3)(sVar2 + 1U);
-    uVar3 = DAT_00fd06;
-    DAT_00fd06 = uVar3 | 0x20;
-    DAT_00c170 = 0xc5;
-    DAT_00c171 = *(undefined1 *)(uint3)(sVar2 + 1U);
-    DAT_00c10e = 2;
+    sVar2 = v_kwp_buf_ptr;
+    DAT_00e073 = *(undefined1 *)((uint3)(sVar2 + 1U & 0x3fff) + 0xf0000);
+    uVar3 = v_kwp_flags;
+    v_kwp_flags = uVar3 | 0x20;
+    v_kwp_tx_buf = 0xc5;
+    DAT_00c171 = *(undefined1 *)((uint3)(sVar2 + 1U & 0x3fff) + 0xf0000);
+    v_kwp_tx_len = 2;
   }
   return;
 }

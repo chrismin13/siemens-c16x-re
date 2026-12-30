@@ -1,6 +1,9 @@
-// FUN_0efc2c @ 0efc2c  (172 bytes)
+// cam_ex_isr_cc11_dither @ 0efc2c  (172 bytes)
 
-void FUN_0efc2c(void)
+/* vec 0x1B CC11IC (P7.3, bank 0xFC96): exhaust VVT solenoid CC11 dither/kick on P7.3 before handoff
+   to 300 Hz PWM3 (0xFB7C, tbl 0x90C98); S75 0a24b6 */
+
+void cam_ex_isr_cc11_dither(void)
 
 {
   undefined2 uVar1;
@@ -32,20 +35,20 @@ void FUN_0efc2c(void)
     PW3 = uVar1;
     sVar2 = CC11;
     if (sVar2 < 0) {
-      sVar5 = DAT_00f7c6;
+      sVar5 = v_sys_t1_ovf;
       sVar3 = T1;
       if (-1 - sVar3 < 0) {
         __atomic(2);
         uVar4 = T1IC;
         if ((uVar4 & 0x80) == 0) {
-          sVar5 = DAT_00f7c6;
+          sVar5 = v_sys_t1_ovf;
           sVar5 = sVar5 + -1;
         }
       }
     }
     else {
       __atomic(2);
-      sVar5 = DAT_00f7c6;
+      sVar5 = v_sys_t1_ovf;
       uVar4 = T1IC;
       if ((uVar4 & 0x80) != 0) {
         sVar5 = sVar5 + 1;

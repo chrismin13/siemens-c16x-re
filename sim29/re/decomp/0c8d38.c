@@ -1,8 +1,10 @@
-// FUN_0c8d38 @ 0c8d38  (430 bytes)
+// air_model_flags_10ms @ 0c8d38  (430 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 10 ms (0c7d9a, 430B): runs pulsation detect 0c9060, sets PI enable 0xFD4E.11, adapt enable
+   0xFD4E.12, fault inhibit 0xFD4E.7, calls 0c8824, updates flow gradient 0xD0CC/0xD0CE & throttle
+   rate 0xD0CA */
 
-void FUN_0c8d38(void)
+void air_model_flags_10ms(void)
 
 {
   short sVar1;
@@ -14,69 +16,71 @@ void FUN_0c8d38(void)
   ushort uVar7;
   undefined1 uVar8;
   
-  FUN_0c9060();
-  uVar4 = DAT_00fd4e;
+  air_pulsation_detect();
+  uVar4 = v_air_flags;
   if ((uVar4 & 0x4000) == 0) {
-    uVar4 = DAT_00fd4e;
-    DAT_00fd4e = uVar4 | 0x800;
+    uVar4 = v_air_flags;
+    v_air_flags = uVar4 | 0x800;
   }
   else {
-    uVar4 = DAT_00fd4e;
-    DAT_00fd4e = uVar4 & 0xf7ff;
+    uVar4 = v_air_flags;
+    v_air_flags = uVar4 & 0xf7ff;
   }
-  if (DAT_002251 == '\0') {
-    uVar4 = DAT_00fd4e;
-    DAT_00fd4e = uVar4 & 0xefff;
+  if (DAT_0f2251 == '\0') {
+    uVar4 = v_air_flags;
+    v_air_flags = uVar4 & 0xefff;
   }
   else {
-    uVar4 = DAT_00fd4e;
-    DAT_00fd4e = uVar4 | 0x1000;
+    uVar4 = v_air_flags;
+    v_air_flags = uVar4 | 0x1000;
   }
   uVar4 = DAT_00fd7c;
   if ((((((uVar4 & 0x800) == 0) || (uVar4 = DAT_00fd7c, (uVar4 & 0x1000) == 0)) &&
        (uVar4 = DAT_00fd7c, (uVar4 & 0x8000) == 0)) &&
       ((((uVar4 = DAT_00fd7e, (uVar4 & 1) == 0 && (uVar4 = DAT_00fd78, (uVar4 & 0x8000) == 0)) &&
         ((uVar4 = DAT_00fd78, (uVar4 & 2) == 0 &&
-         ((uVar4 = DAT_00fd2c, (uVar4 & 0x40) == 0 && (uVar4 = DAT_00fd50, (uVar4 & 0x100) == 0)))))
-        ) && (uVar4 = DAT_00fd18, (uVar4 & 0x4000) == 0)))) &&
-     (((uVar4 = DAT_00fd5c, (uVar4 & 0x10) == 0 && (uVar4 = DAT_00fd52, (uVar4 & 8) == 0)) &&
-      (uVar4 = DAT_00fd50, (uVar4 & 0x40) == 0)))) {
-    uVar4 = DAT_00fd4e;
-    DAT_00fd4e = uVar4 & 0xff7f;
+         ((uVar4 = v_mon_flags_fd2c, (uVar4 & 0x40) == 0 &&
+          (uVar4 = v_air_maf_fault_flags, (uVar4 & 0x100) == 0)))))) &&
+       (uVar4 = v_mon_flags_fd18, (uVar4 & 0x4000) == 0)))) &&
+     (((uVar4 = v_mon_flags_fd5c, (uVar4 & 0x10) == 0 &&
+       (uVar4 = v_mon_flags_fd52, (uVar4 & 8) == 0)) &&
+      (uVar4 = v_air_maf_fault_flags, (uVar4 & 0x40) == 0)))) {
+    uVar4 = v_air_flags;
+    v_air_flags = uVar4 & 0xff7f;
   }
   else {
-    uVar4 = DAT_00fd4e;
-    DAT_00fd4e = uVar4 | 0x80;
+    uVar4 = v_air_flags;
+    v_air_flags = uVar4 | 0x80;
   }
-  uVar4 = DAT_00fd50;
+  uVar4 = v_air_maf_fault_flags;
   if ((uVar4 & 0x40) == 0) {
-    uVar4 = DAT_00fd4e;
-    DAT_00fd4e = uVar4 & 0xfdff;
+    uVar4 = v_air_flags;
+    v_air_flags = uVar4 & 0xfdff;
   }
   else {
-    uVar4 = DAT_00fd4e;
-    DAT_00fd4e = uVar4 | 0x200;
+    uVar4 = v_air_flags;
+    v_air_flags = uVar4 | 0x200;
   }
-  uVar4 = DAT_00fd4e;
-  DAT_00fd4e = uVar4 & 0xfeff;
-  uVar4 = DAT_00fd4e;
-  DAT_00fd4e = uVar4 & 0xfbff;
-  FUN_0c8824();
+  uVar4 = v_air_flags;
+  v_air_flags = uVar4 & 0xfeff;
+  uVar4 = v_air_flags;
+  v_air_flags = uVar4 & 0xfbff;
+  air_pi_int_filter();
   cVar2 = DAT_00e25a;
   if (cVar2 == '\0') {
-    DAT_00e25a = DAT_001e34;
+    DAT_00e25a = DAT_0f1e34;
   }
   else {
     cVar2 = DAT_00e25a;
     DAT_00e25a = cVar2 + -1;
   }
-  uVar6 = DAT_00d04a;
+  uVar6 = v_air_cyl_flow;
   uVar5 = DAT_00d0d0;
-  uVar4 = FUN_099070(uVar6,uVar5);
-  if (_DAT_001b5a < uVar4) {
-    uVar6 = DAT_00d04a;
+  uVar4 = lib_absdiff_u16(uVar6,uVar5);
+  if (DAT_0f1b5a < uVar4) {
+    uVar6 = v_air_cyl_flow;
     uVar5 = DAT_00d0d0;
-    uVar6 = FUN_098ffa(uVar6,uVar5);
+    uVar6 = lib_sub_u16_sat_s16(uVar6,uVar5);
     DAT_00d0cc = uVar6;
   }
   else {
@@ -85,39 +89,39 @@ void FUN_0c8d38(void)
   cVar2 = DAT_00e25a;
   if (cVar2 == '\0') {
     uVar6 = DAT_00d0cc;
-    uVar5 = FUN_098d14(uVar6,(ushort)DAT_001b5c << 6);
+    uVar5 = lib_mul_s16_shr8_sat(uVar6,(ushort)DAT_0f1b5c << 6);
     uVar6 = DAT_00d0ce;
-    uVar6 = FUN_098e22(uVar6,DAT_001b5d);
-    uVar6 = FUN_0984b2(uVar6,uVar5);
+    uVar6 = lib_mul_s16_u8_shr8(uVar6,DAT_0f1b5d);
+    uVar6 = lib_add_sat_s16(uVar6,uVar5);
     DAT_00d0ce = uVar6;
   }
   else {
     uVar6 = DAT_00d0cc;
-    uVar5 = FUN_098d14(uVar6,(ushort)DAT_001b5c << 6);
+    uVar5 = lib_mul_s16_shr8_sat(uVar6,(ushort)DAT_0f1b5c << 6);
     uVar6 = DAT_00d0ce;
-    uVar6 = FUN_0984b2(uVar6,uVar5);
+    uVar6 = lib_add_sat_s16(uVar6,uVar5);
     DAT_00d0ce = uVar6;
   }
-  uVar6 = DAT_00d04a;
+  uVar6 = v_air_cyl_flow;
   DAT_00d0d0 = uVar6;
-  uVar4 = DAT_00fd4e;
+  uVar4 = v_air_flags;
   if ((uVar4 & 0x2000) == 0) {
     uVar6 = DAT_00f6e0;
     DAT_00d0d4 = uVar6;
-    uVar4 = DAT_00fd4e;
-    DAT_00fd4e = uVar4 | 0x2000;
+    uVar4 = v_air_flags;
+    v_air_flags = uVar4 | 0x2000;
   }
   uVar5 = DAT_00f6e0;
   uVar6 = DAT_00d0d4;
-  uVar7 = FUN_098ffa(uVar5,uVar6);
+  uVar7 = lib_sub_u16_sat_s16(uVar5,uVar6);
   uVar6 = DAT_00f6e0;
   DAT_00d0d4 = uVar6;
   uVar4 = uVar7;
   if ((short)uVar7 < 0) {
     uVar4 = -uVar7;
   }
-  if (uVar4 < _DAT_002032) {
-    uVar6 = FUN_098e22(uVar7,DAT_002034);
+  if (uVar4 < DAT_0f2032) {
+    uVar6 = lib_mul_s16_u8_shr8(uVar7,DAT_0f2034);
     DAT_00d0d2 = uVar6;
   }
   else {
@@ -125,24 +129,24 @@ void FUN_0c8d38(void)
   }
   sVar1 = DAT_00d0d2;
   if (sVar1 < 1) {
-    uVar8 = DAT_00e2c0;
-    bVar3 = FUN_0979ca(0x74e6,uVar8);
+    uVar8 = v_rpm_u8;
+    bVar3 = lib_map1d_u8_x8(0x74e6,uVar8);
   }
   else {
-    uVar8 = DAT_00e2c0;
-    bVar3 = FUN_0979ca(0x74de,uVar8);
+    uVar8 = v_rpm_u8;
+    bVar3 = lib_map1d_u8_x8(0x74de,uVar8);
   }
-  sVar1 = DAT_00d0ca;
-  uVar8 = DAT_002040;
+  sVar1 = v_air_thr_rate;
+  uVar8 = DAT_0f2040;
   if (sVar1 < 1) {
-    uVar8 = DAT_00203f;
+    uVar8 = DAT_0f203e._1_1_;
   }
   uVar6 = DAT_00d0d2;
-  uVar5 = FUN_098d14(uVar6,(ushort)bVar3 << 2);
-  uVar6 = DAT_00d0ca;
-  uVar6 = FUN_098e22(uVar6,uVar8);
-  uVar6 = FUN_0984b2(uVar6,uVar5);
-  DAT_00d0ca = uVar6;
+  uVar5 = lib_mul_s16_shr8_sat(uVar6,(ushort)bVar3 << 2);
+  uVar6 = v_air_thr_rate;
+  uVar6 = lib_mul_s16_u8_shr8(uVar6,uVar8);
+  uVar6 = lib_add_sat_s16(uVar6,uVar5);
+  v_air_thr_rate = uVar6;
   return;
 }
 

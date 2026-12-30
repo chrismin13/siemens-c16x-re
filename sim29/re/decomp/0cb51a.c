@@ -1,13 +1,14 @@
-// FUN_0cb51a @ 0cb51a  (140 bytes)
+// misf_adapt_state_reset @ 0cb51a  (140 bytes)
 
-void FUN_0cb51a(void)
+/* Resets flywheel adaptation & roughness filter state (0xD10C..0xD13C, 0xE274=1,
+   v_mon_flags_fd52.6/.7/.10/.11) and reloads 0xD12A/0xD132 from NVM 0xC344/0xC348 */
+
+void misf_adapt_state_reset(void)
 
 {
   undefined2 uVar1;
-  short sVar2;
-  short sVar3;
-  ushort uVar4;
-  byte bVar5;
+  ushort uVar2;
+  byte bVar3;
   
   DAT_00e274 = 0;
   DAT_00d10c = 0;
@@ -18,32 +19,30 @@ void FUN_0cb51a(void)
   DAT_00d11c = 0;
   DAT_00d11e = 0;
   DAT_00d126 = 0;
-  uVar4 = DAT_00fd52;
-  DAT_00fd52 = uVar4 | 0x40;
-  uVar4 = DAT_00fd54;
-  DAT_00fd54 = uVar4 | 0x40;
-  uVar4 = DAT_00fd52;
-  DAT_00fd52 = uVar4 & 0xfbff;
-  uVar4 = DAT_00fd52;
-  DAT_00fd52 = uVar4 & 0xf7ff;
+  uVar2 = v_mon_flags_fd52;
+  v_mon_flags_fd52 = uVar2 | 0x40;
+  uVar2 = v_misf_flags_a;
+  v_misf_flags_a = uVar2 | 0x40;
+  uVar2 = v_mon_flags_fd52;
+  v_mon_flags_fd52 = uVar2 & 0xfbff;
+  uVar2 = v_mon_flags_fd52;
+  v_mon_flags_fd52 = uVar2 & 0xf7ff;
   DAT_00e274 = 1;
   DAT_00e275 = 0;
-  uVar4 = DAT_00fd52;
-  DAT_00fd52 = uVar4 & 0xff7f;
-  bVar5 = 0;
+  uVar2 = v_mon_flags_fd52;
+  v_mon_flags_fd52 = uVar2 & 0xff7f;
+  bVar3 = 0;
   do {
-    sVar2 = (ushort)bVar5 * 2;
-    *(undefined2 *)(uint3)(ushort)((short)&DAT_00d138 + sVar2) = 0;
-    *(undefined2 *)(uint3)(ushort)((short)&DAT_00d13c + sVar2) = 0;
-    uVar1 = *(undefined2 *)(uint3)(ushort)((short)&DAT_00c344 + sVar2);
-    sVar3 = (ushort)bVar5 * 4;
-    *(undefined2 *)(uint3)(ushort)((short)&DAT_00d128 + sVar3) = 0;
-    *(undefined2 *)(uint3)(ushort)((short)&DAT_00d12a + sVar3) = uVar1;
-    uVar1 = *(undefined2 *)(uint3)(ushort)((short)&DAT_00c348 + sVar2);
-    *(undefined2 *)(uint3)(ushort)((short)&DAT_00d130 + sVar3) = 0;
-    *(undefined2 *)(uint3)(ushort)((short)&DAT_00d132 + sVar3) = uVar1;
-    bVar5 = bVar5 + 1;
-  } while (bVar5 < 2);
+    (&DAT_00d138)[bVar3] = 0;
+    (&DAT_00d13c)[bVar3] = 0;
+    uVar1 = (&v_misf_fw_adapt_a_nvm)[bVar3];
+    (&DAT_00d128)[(uint3)bVar3 * 2] = 0;
+    (&DAT_00d12a)[(uint3)bVar3 * 2] = uVar1;
+    uVar1 = (&v_misf_fw_adapt_b_nvm)[bVar3];
+    (&DAT_00d130)[(uint3)bVar3 * 2] = 0;
+    (&DAT_00d132)[(uint3)bVar3 * 2] = uVar1;
+    bVar3 = bVar3 + 1;
+  } while (bVar3 < 2);
   DAT_00e275 = 1;
   return;
 }

@@ -1,8 +1,9 @@
-// FUN_0ac066 @ 0ac066  (302 bytes)
+// cool_thst_diag_cb @ 0ac066  (302 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Output-driver diag table 0x91EDA[7]: map-controlled thermostat heater electrical diag (0xF858..60
+   bit 6) -> DTC 0x5C (P0599/P0598/P0597, disabled in Focus, enabled in Caterham) */
 
-ushort FUN_0ac066(void)
+ushort cool_thst_diag_cb(void)
 
 {
   undefined2 uVar1;
@@ -11,17 +12,17 @@ ushort FUN_0ac066(void)
   ushort uVar4;
   ushort uVar5;
   
-  FUN_0ac3ea();
+  cool_thst_diag_inh_upd();
   uVar4 = DAT_00f860;
   if ((uVar4 & 0x40) == 0) {
-    uVar4 = DAT_00fd2e;
+    uVar4 = v_thst_fpump_flags;
     if ((((uVar4 & 0x80) == 0) && (uVar4 = DAT_00fdaa, (uVar4 & 0x1000) != 0)) &&
-       (uVar4 = DAT_00fd86, (uVar4 & 4) != 0)) {
-      uVar4 = DAT_00ca50;
-      uVar5 = DAT_00ca50;
-      if (((_DAT_0019a8 == uVar5 || _DAT_0019a8 < uVar4) &&
-          (uVar4 = DAT_00ca50, uVar4 <= _DAT_0019a6)) || (uVar4 = DAT_00f85e, (uVar4 & 0x40) != 0))
-      {
+       (uVar4 = v_sens_pwr_flags, (uVar4 & 4) != 0)) {
+      uVar4 = v_cool_thst_pwm_out;
+      uVar5 = v_cool_thst_pwm_out;
+      if (((DAT_0f19a8 == uVar5 || DAT_0f19a8 < uVar4) &&
+          (uVar4 = v_cool_thst_pwm_out, uVar4 <= DAT_0f19a6)) ||
+         (uVar4 = DAT_00f85e, (uVar4 & 0x40) != 0)) {
         uVar5 = 0x10;
         uVar4 = DAT_00f85e;
         if ((uVar4 & 0x40) != 0) {
@@ -63,13 +64,15 @@ ushort FUN_0ac066(void)
     uVar5 = 0;
   }
 LAB_0ac118:
-  *(ushort *)(uint3)_DAT_0066b4 = *(ushort *)(uint3)_DAT_0066b4 & 0xffef | (uVar5 >> 4) << 4;
+  *(ushort *)((uint3)((ushort)PTR_DAT_0926b4 & 0x3fff) + 0xf0000) =
+       *(ushort *)((uint3)((ushort)PTR_DAT_0926b4 & 0x3fff) + 0xf0000) & 0xffef | (uVar5 >> 4) << 4;
   if (uVar5 >> 4 == 0) {
-    uVar4 = *(ushort *)(uint3)_DAT_0066b4 >> 8 & 1;
+    uVar4 = *(ushort *)((uint3)((ushort)PTR_DAT_0926b4 & 0x3fff) + 0xf0000) >> 8 & 1;
   }
   else {
-    if (((*(ushort *)(uint3)_DAT_0066b4 & 0x200) == 0) || ((uVar5 & 0xf) != 0)) {
-      FUN_0ae28c(0x5c,uVar5,DAT_001721,DAT_001777,1);
+    if (((*(ushort *)((uint3)((ushort)PTR_DAT_0926b4 & 0x3fff) + 0xf0000) & 0x200) == 0) ||
+       ((uVar5 & 0xf) != 0)) {
+      obd_fault_report_deb(0x5c,uVar5,DAT_0f1721,DAT_0f1777,1);
       uVar4 = PSW;
       cVar3 = (char)((uVar4 & 0x40) >> 6);
     }
@@ -82,14 +85,14 @@ LAB_0ac118:
   uVar5 = PSW;
   uVar2 = PSW;
   PSW = uVar2 & 0xffbf | ((uVar5 & 8) >> 3 ^ 1) << 6;
-  uVar1 = DAT_00fd2e;
+  uVar1 = v_thst_fpump_flags;
   uVar2 = PSW;
-  uVar5 = DAT_00fd2e;
-  DAT_00fd2e = uVar5 & 0xfffe | (uVar2 & 0x40) >> 6;
-  uVar1 = DAT_00fd2e;
-  uVar5 = DAT_00fd2e;
-  uVar2 = DAT_00fd2e;
-  DAT_00fd2e = uVar2 & 0xfffd | (uVar5 & 1) << 1;
+  uVar5 = v_thst_fpump_flags;
+  v_thst_fpump_flags = uVar5 & 0xfffe | (uVar2 & 0x40) >> 6;
+  uVar1 = v_thst_fpump_flags;
+  uVar5 = v_thst_fpump_flags;
+  uVar2 = v_thst_fpump_flags;
+  v_thst_fpump_flags = uVar2 & 0xfffd | (uVar5 & 1) << 1;
   return uVar4;
 }
 

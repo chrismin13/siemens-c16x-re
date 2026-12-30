@@ -1,27 +1,30 @@
-// FUN_0c8eee @ 0c8eee  (64 bytes)
+// air_upstream_pres_10ms @ 0c8eee  (64 bytes)
 
-void FUN_0c8eee(void)
+/* 10 ms (0c7d9a): loads ambient baro 0xD0D8 = 0xC8EA (unless 0xF2230) and subtracts intake drop
+   curve 0x934EE (0xF6454) -> upstream throttle pressure 0xD0D6 */
+
+void air_upstream_pres_10ms(void)
 
 {
   undefined2 uVar1;
   undefined2 uVar2;
   
-  if (DAT_002230 == '\0') {
-    uVar2 = DAT_00c8ea;
-    DAT_00d0d8 = uVar2;
+  if (c_baro_sens_en == '\0') {
+    uVar2 = v_air_baro_filt;
+    v_air_p_ambient = uVar2;
   }
   else {
-    DAT_00d0d8 = 0;
+    v_air_p_ambient = 0;
   }
-  if (DAT_00228e == '\0') {
-    uVar2 = DAT_00d04a;
-    uVar1 = FUN_097dbc(0x74ee,uVar2);
-    uVar2 = DAT_00d0d8;
-    uVar2 = FUN_09909e(uVar2,uVar1);
-    DAT_00d0d6 = uVar2;
+  if (c_baro_map_start_en == '\0') {
+    uVar2 = v_air_cyl_flow;
+    uVar1 = lib_map1d_u16_x16(0x74ee,uVar2);
+    uVar2 = v_air_p_ambient;
+    uVar2 = lib_sub_sat_u16(uVar2,uVar1);
+    v_air_p_upstream = uVar2;
     return;
   }
-  DAT_00d0d6 = 0;
+  v_air_p_upstream = 0;
   return;
 }
 

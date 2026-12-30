@@ -1,10 +1,12 @@
-// FUN_0d8b4e @ 0d8b4e  (350 bytes)
+// tq_gear_limit_calc @ 0d8b4e  (350 bytes)
 
 /* WARNING: Removing unreachable block (ram,0x0d8c72) */
 /* WARNING: Removing unreachable block (ram,0x0d8c88) */
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 10 ms (task 0x14): gear/over-rev torque cap v_tq_gear_lim (0xD370) in 1500..7500 rpm from MT map
+   0x93B32(rpm16,gear)-loss+J*dn/dt (caps g1=4640, >6000 rpm taper), fallback 0x93B3E, or AT
+   0xE0A2*160-loss */
 
-void FUN_0d8b4e(void)
+void tq_gear_limit_calc(void)
 
 {
   ushort uVar1;
@@ -20,41 +22,41 @@ void FUN_0d8b4e(void)
   undefined4 uVar11;
   int iVar12;
   
-  cVar6 = DAT_00e2c1;
-  uVar7 = DAT_00d372;
-  uVar7 = FUN_0985e2(uVar7,(short)cVar6 << 7,_DAT_001e10);
-  DAT_00d372 = uVar7;
-  sVar9 = _DAT_001ff2 + -32000;
-  sVar2 = DAT_00d372;
-  sVar3 = DAT_00d372;
+  cVar6 = v_rpm_accel_s8;
+  uVar7 = v_tq_rpm_grad_filt;
+  uVar7 = lib_lerp_s16(uVar7,(short)cVar6 << 7,DAT_0f1e10);
+  v_tq_rpm_grad_filt = uVar7;
+  sVar9 = DAT_0f1ff2 + -32000;
+  sVar2 = v_tq_rpm_grad_filt;
+  sVar3 = v_tq_rpm_grad_filt;
   if (sVar9 == sVar3 || sVar9 - sVar3 < 0 != SBORROW2(sVar9,sVar2)) {
-    sVar9 = DAT_00d372;
-    DAT_00d374 = sVar9 + 32000;
+    sVar9 = v_tq_rpm_grad_filt;
+    v_tq_rpm_grad_ofs = sVar9 + 32000;
   }
   else {
-    DAT_00d372 = sVar9;
-    DAT_00d374 = _DAT_001ff2;
+    v_tq_rpm_grad_filt = sVar9;
+    v_tq_rpm_grad_ofs = DAT_0f1ff2;
   }
-  uVar1 = DAT_00d198;
-  if ((uVar1 < _DAT_001c0a) || (_DAT_001bd0 < uVar1)) {
-    DAT_00d370 = 0x7fff;
+  uVar1 = v_rpm_u16;
+  if ((uVar1 < c_tq_gear_lim_rpm_lo) || (c_tq_gear_lim_rpm_hi < uVar1)) {
+    v_tq_gear_lim = 0x7fff;
   }
   else {
-    uVar1 = DAT_00fdf4;
+    uVar1 = v_sys_cfg_flags;
     if ((uVar1 & 8) == 0) {
-      uVar1 = DAT_00c946;
+      uVar1 = v_can_rx_flags_a;
       if ((uVar1 & 0x100) == 0) {
-        uVar7 = DAT_00d372;
-        uVar10 = FUN_098bfa(uVar7,_DAT_0019b6);
-        FUN_098d44((short)uVar10,(short)((uint)uVar10 >> 0x10),DAT_0019b8);
-        uVar10 = FUN_0df60a();
-        uVar7 = DAT_00d198;
-        uVar4 = DAT_00e062;
-        uVar7 = FUN_097c9a(0x7b32,uVar7,uVar4);
-        sVar9 = DAT_00d376;
-        uVar11 = FUN_0990ec(uVar7,0,sVar9 >> 0xf);
-        iVar12 = FUN_098480((short)uVar10,(short)((uint)uVar10 >> 0x10),(short)uVar11,
-                            (short)((uint)uVar11 >> 0x10));
+        uVar7 = v_tq_rpm_grad_filt;
+        uVar10 = lib_mul_s16_u16_s32(uVar7,DAT_0f19b6);
+        lib_mul_s32_u16_sat((short)uVar10,(short)((uint)uVar10 >> 0x10),DAT_0f19b8);
+        uVar10 = lib_rt_div_s32();
+        uVar7 = v_rpm_u16;
+        uVar4 = v_gear_mt;
+        uVar7 = lib_map2d_u16_x16y8(0x7b32,uVar7,uVar4);
+        sVar9 = v_tq_loss;
+        uVar11 = lib_sub_sat_s32(uVar7,0,sVar9 >> 0xf);
+        iVar12 = lib_add_sat_s32((short)uVar10,(short)((uint)uVar10 >> 0x10),(short)uVar11,
+                                 (short)((uint)uVar11 >> 0x10));
         if (0x7ffe < iVar12) {
           iVar12 = 0x7fff;
         }
@@ -62,27 +64,27 @@ void FUN_0d8b4e(void)
         if (iVar12 < 1) {
           uVar7 = 0;
         }
-        DAT_00d370 = uVar7;
+        v_tq_gear_lim = uVar7;
       }
       else {
-        uVar7 = DAT_00d198;
-        uVar8 = FUN_097dbc(0x7b3e,uVar7);
-        uVar7 = DAT_00d376;
-        sVar9 = FUN_0990c6(uVar8,uVar7);
+        uVar7 = v_rpm_u16;
+        uVar8 = lib_map1d_u16_x16(0x7b3e,uVar7);
+        uVar7 = v_tq_loss;
+        sVar9 = lib_sub_u16_s16_sat_s16(uVar8,uVar7);
         if (sVar9 < 1) {
           sVar9 = 0;
         }
-        DAT_00d370 = sVar9;
+        v_tq_gear_lim = sVar9;
       }
     }
     else {
       bVar5 = DAT_00e0a2;
-      uVar7 = DAT_00d376;
-      sVar9 = FUN_0990c6((ushort)bVar5 * 0xa0,uVar7);
+      uVar7 = v_tq_loss;
+      sVar9 = lib_sub_u16_s16_sat_s16((ushort)bVar5 * 0xa0,uVar7);
       if (sVar9 < 0) {
         sVar9 = 0;
       }
-      DAT_00d370 = sVar9;
+      v_tq_gear_lim = sVar9;
     }
   }
   return;

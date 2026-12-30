@@ -1,6 +1,9 @@
-// FUN_0e621e @ 0e621e  (64 bytes)
+// ign_hw_off @ 0e621e  (64 bytes)
 
-void FUN_0e621e(void)
+/* All ignition coils off: disables CC8IC, ESFR CC20IC, CC12IC, CC13IC, drives P2.12 & P2.13 low
+   push-pull, clears coil state bits 0xFDA0.1..6 (S75 095c94) */
+
+void ign_hw_off(void)
 
 {
   ushort uVar1;

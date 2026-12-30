@@ -1,6 +1,10 @@
-// FUN_0a51a2 @ 0a51a2  (332 bytes)
+// can_tx_201_rpm_vss_ped @ 0a51a2  (332 bytes)
 
-void FUN_0a51a2(void)
+/* CAN1 TX 0x201 (10 ms, 8B, table 0x912D0[1]): packs RPM 0xD198, signed dRPM 0xE2C1, VSS 0xD474,
+   pedal 0xE0B3 (cruise synthetic 16x16 map 0x91D12/0xFC19A when 0xFD82.4, else 0xE2D7*25/32), and
+   5-sample pedal rate 0xE0B2 */
+
+void can_tx_201_rpm_vss_ped(void)
 
 {
   ushort uVar1;
@@ -11,19 +15,19 @@ void FUN_0a51a2(void)
   short sVar6;
   undefined2 uVar7;
   
-  uVar7 = DAT_00d198;
+  uVar7 = v_rpm_u16;
   bVar3 = (byte)((ushort)uVar7 >> 8) & 0x7f;
   DAT_00c938 = bVar3;
-  uVar1 = DAT_00fd2c;
+  uVar1 = v_mon_flags_fd2c;
   if ((uVar1 & 0x40) != 0) {
     DAT_00c938 = bVar3 | 0x80;
   }
   DAT_00c939 = (char)uVar7;
-  cVar5 = DAT_00e2c1;
+  cVar5 = v_rpm_accel_s8;
   sVar6 = cVar5 * 0x20 + 0x4000;
   bVar3 = (byte)((ushort)sVar6 >> 8) & 0x7f;
   DAT_00c93a = bVar3;
-  uVar1 = DAT_00fd2c;
+  uVar1 = v_mon_flags_fd2c;
   if ((uVar1 & 0x40) != 0) {
     DAT_00c93a = bVar3 | 0x80;
   }
@@ -36,29 +40,30 @@ void FUN_0a51a2(void)
     uVar7 = 0x7fff;
   }
   DAT_00c93c = (byte)((ushort)uVar7 >> 8) & 0x7f;
-  uVar1 = DAT_00fd8c;
+  uVar1 = v_vss_tc_flags;
   if (((uVar1 & 0x10) != 0) ||
-     ((uVar1 = DAT_00fd5c, (uVar1 & 2) != 0 && (uVar1 = DAT_00fd8a, (uVar1 & 0x8000) != 0)))) {
+     ((uVar1 = v_mon_flags_fd5c, (uVar1 & 2) != 0 && (uVar1 = v_o2_vss_flags, (uVar1 & 0x8000) != 0)
+      ))) {
     bVar3 = DAT_00c93c;
     DAT_00c93c = bVar3 | 0x80;
   }
   DAT_00c93d = (char)uVar7;
-  uVar1 = DAT_00fd82;
+  uVar1 = v_tq_flags_b;
   if ((uVar1 & 0x10) == 0) {
-    bVar3 = DAT_00e2d7;
+    bVar3 = v_pedal_u8;
     uVar1 = (ushort)bVar3 * 0x19 >> 5;
     if (uVar1 < 200) {
-      DAT_00e0b3 = (char)uVar1;
+      v_can_ped_pos = (char)uVar1;
     }
     else {
-      DAT_00e0b3 = 200;
+      v_can_ped_pos = 200;
     }
   }
   else {
-    uVar4 = DAT_00e2c0;
-    uVar7 = DAT_00d3b6;
-    uVar4 = FUN_097a54(0x5d12,uVar4,uVar7);
-    DAT_00e0b3 = uVar4;
+    uVar4 = v_rpm_u8;
+    uVar7 = v_tq_demand_raw;
+    uVar4 = lib_map2d_u8_x8y16(0x5d12,uVar4,uVar7);
+    v_can_ped_pos = uVar4;
   }
   uVar2 = DAT_00e0b0;
   DAT_00e0b1 = uVar2;
@@ -68,20 +73,20 @@ void FUN_0a51a2(void)
   DAT_00e0af = uVar4;
   uVar4 = DAT_00e0ad;
   DAT_00e0ae = uVar4;
-  uVar4 = DAT_00e0b3;
+  uVar4 = v_can_ped_pos;
   DAT_00e0ad = uVar4;
-  uVar4 = DAT_00e0b3;
-  sVar6 = FUN_098ffa(uVar4,uVar2);
-  uVar7 = FUN_098e8e(((ushort)((int)sVar6 * 0x19) >> 2 |
-                     (short)((uint)((int)sVar6 * 0x19) >> 0x10) << 0xe) + 0x80);
-  cVar5 = FUN_098fac(uVar7);
-  DAT_00e0b2 = cVar5;
+  uVar4 = v_can_ped_pos;
+  sVar6 = lib_sub_u16_sat_s16(uVar4,uVar2);
+  uVar7 = lib_s16_max0(((ushort)((int)sVar6 * 0x19) >> 2 |
+                       (short)((uint)((int)sVar6 * 0x19) >> 0x10) << 0xe) + 0x80);
+  cVar5 = lib_u16_to_u8_sat(uVar7);
+  v_can_ped_rate = cVar5;
   if (cVar5 == -1) {
-    DAT_00e0b2 = 0xfe;
+    v_can_ped_rate = 0xfe;
   }
-  uVar4 = DAT_00e0b3;
+  uVar4 = v_can_ped_pos;
   DAT_00c93e = uVar4;
-  uVar4 = DAT_00e0b2;
+  uVar4 = v_can_ped_rate;
   DAT_00c93f = uVar4;
   return;
 }

@@ -1,8 +1,9 @@
-// FUN_0a5cd4 @ 0a5cd4  (372 bytes)
+// can_tx_280_cruise @ 0a5cd4  (372 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* CAN1 TX 0x280 (50 ms, 8B, table 0x912D0[4]): packs cruise set speed 0xE490/100, cruise
+   state/delta flags (0xE0B7/0xE0B8, hyst 0xF21CE, 0xC966.3), and 0xE121 */
 
-void FUN_0a5cd4(void)
+void can_tx_280_cruise(void)
 
 {
   byte bVar1;
@@ -15,7 +16,7 @@ void FUN_0a5cd4(void)
   short sVar8;
   
   uVar6 = 0;
-  uVar7 = DAT_00fd88;
+  uVar7 = v_vid_o2_flags;
   if ((uVar7 & 0x20) != 0) {
     uVar7 = DAT_00e490;
     if (uVar7 < 0x639c) {
@@ -28,19 +29,19 @@ void FUN_0a5cd4(void)
   }
   DAT_00c938 = uVar6;
   DAT_00c939 = 0;
-  uVar7 = DAT_00fd88;
+  uVar7 = v_vid_o2_flags;
   if ((uVar7 & 0x20) != 0) {
     uVar7 = DAT_00fd6e;
     if ((uVar7 & 4) == 0) {
       uVar7 = DAT_00fd6e;
       if ((uVar7 & 8) != 0) {
         uVar4 = DAT_00e490;
-        uVar5 = DAT_00e4a2;
-        uVar7 = FUN_098ffa(uVar4,uVar5);
+        uVar5 = v_cru_vss_filt;
+        uVar7 = lib_sub_u16_sat_s16(uVar4,uVar5);
         if ((short)uVar7 < 0) {
           uVar7 = -uVar7;
         }
-        if (uVar7 < _DAT_0021ce) {
+        if (uVar7 < c_can_280_cru_hyst) {
           DAT_00e0b7 = 1;
         }
         else {
@@ -48,17 +49,17 @@ void FUN_0a5cd4(void)
           if ((uVar7 & 0x2000) == 0) {
             uVar7 = DAT_00fd6e;
             if ((uVar7 & 0x8000) == 0) {
-              uVar5 = DAT_00e4a2;
+              uVar5 = v_cru_vss_filt;
               uVar4 = DAT_00e490;
-              uVar7 = FUN_09909e(uVar5,uVar4);
-              if (_DAT_0021ce < uVar7) {
+              uVar7 = lib_sub_sat_u16(uVar5,uVar4);
+              if (c_can_280_cru_hyst < uVar7) {
                 DAT_00e0b7 = 4;
               }
               else {
                 uVar4 = DAT_00e490;
-                uVar5 = DAT_00e4a2;
-                uVar7 = FUN_09909e(uVar4,uVar5);
-                if (_DAT_0021ce < uVar7) {
+                uVar5 = v_cru_vss_filt;
+                uVar7 = lib_sub_sat_u16(uVar4,uVar5);
+                if (c_can_280_cru_hyst < uVar7) {
                   DAT_00e0b7 = 5;
                 }
               }
@@ -80,7 +81,7 @@ void FUN_0a5cd4(void)
   cVar2 = DAT_00e0b7;
   bVar1 = DAT_00c939;
   DAT_00c939 = bVar1 | cVar2 << 5;
-  uVar7 = DAT_00fd88;
+  uVar7 = v_vid_o2_flags;
   if ((uVar7 & 0x20) != 0) {
     uVar7 = DAT_00fd6e;
     if ((uVar7 & 2) == 0) {
@@ -102,12 +103,12 @@ void FUN_0a5cd4(void)
   bVar3 = DAT_00e0b8;
   bVar1 = DAT_00c939;
   DAT_00c939 = bVar1 | (bVar3 & 3) << 3;
-  uVar7 = DAT_00fd88;
+  uVar7 = v_vid_o2_flags;
   if (((uVar7 & 0x20) != 0) && (uVar7 = DAT_00fd6e, (uVar7 & 0x10) != 0)) {
     bVar1 = DAT_00c939;
     DAT_00c939 = bVar1 | 4;
   }
-  uVar7 = DAT_00fd88;
+  uVar7 = v_vid_o2_flags;
   if ((uVar7 & 0x20) != 0) {
     uVar7 = DAT_00fd6e;
     if (((uVar7 & 8) == 0) && (uVar7 = DAT_00fd6e, (uVar7 & 0x10) == 0)) {
@@ -116,15 +117,15 @@ void FUN_0a5cd4(void)
     else {
       sVar8 = 1;
     }
-    uVar7 = DAT_00c966;
-    DAT_00c966 = uVar7 & 0xfff7 | sVar8 << 3;
+    uVar7 = v_can_tx_flags;
+    v_can_tx_flags = uVar7 & 0xfff7 | sVar8 << 3;
   }
-  uVar7 = DAT_00c966;
+  uVar7 = v_can_tx_flags;
   if ((uVar7 & 8) != 0) {
     bVar1 = DAT_00c939;
     DAT_00c939 = bVar1 | 2;
   }
-  uVar7 = DAT_00fd3e;
+  uVar7 = v_inj_cut_flags;
   if ((uVar7 & 0x1000) == 0) {
     uVar6 = DAT_00e121;
   }

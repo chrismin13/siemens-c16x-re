@@ -1,6 +1,9 @@
-// FUN_0b7c06 @ 0b7c06  (314 bytes)
+// fuel_cut_pattern @ 0b7c06  (314 bytes)
 
-void FUN_0b7c06(void)
+/* Write hardware cut mask 0xFDD2 (heavy reaction 0xFD6E.11, sync, overrun, 0xE007|0xE18E) and 4-bit
+   skip pattern via 0x92E76 + nibble popcount 0x92E66 (homolog S75 0bb0dc) */
+
+void fuel_cut_pattern(void)
 
 {
   char cVar1;
@@ -21,89 +24,90 @@ void FUN_0b7c06(void)
   else {
     DAT_00e18a = 0;
   }
-  uVar8 = DAT_00fd34;
+  uVar8 = v_mon_reaction_flags;
   if ((uVar8 & 0x800) == 0) {
     DAT_00e18c = 0;
   }
   else {
     DAT_00e18c = 0xff;
   }
-  uVar8 = DAT_00fd30;
-  if (((uVar8 & 0x2000) == 0) || (uVar8 = DAT_00fd3a, (uVar8 & 0x200) != 0)) {
+  uVar8 = v_eng_state_flags;
+  if (((uVar8 & 0x2000) == 0) || (uVar8 = v_ign_flags_b, (uVar8 & 0x200) != 0)) {
     DAT_00e18b = 0;
   }
   else {
     DAT_00e18b = 0xff;
   }
-  uVar8 = DAT_00fd34;
+  uVar8 = v_mon_reaction_flags;
   if ((((uVar8 & 0x800) == 0) && (uVar8 = DAT_00fdaa, (uVar8 & 0x1000) != 0)) &&
-     ((uVar8 = DAT_00fd30, (uVar8 & 0x2000) == 0 || (uVar8 = DAT_00fd3a, (uVar8 & 0x200) != 0)))) {
-    bVar9 = DAT_00e007;
-    bVar3 = DAT_00e18e;
+     ((uVar8 = v_eng_state_flags, (uVar8 & 0x2000) == 0 ||
+      (uVar8 = v_ign_flags_b, (uVar8 & 0x200) != 0)))) {
+    bVar9 = v_misf_cut_cyl_mask;
+    bVar3 = v_inj_cyl_disable_mask;
     bVar9 = bVar9 | bVar3;
   }
   else {
     bVar9 = 0xf;
   }
   Ram00fdd2 = (ushort)bVar9;
-  bVar3 = DAT_00e187;
-  bVar9 = DAT_00e179;
-  bVar4 = DAT_00e34f;
-  bVar5 = DAT_00e34f;
+  bVar3 = v_inj_skip_idx;
+  bVar9 = v_fuel_cut_ramp_idx;
+  bVar4 = v_tq_cyl_cut_cnt;
+  bVar5 = v_tq_cyl_cut_cnt;
   if (bVar9 == bVar5 || bVar9 < bVar4) {
-    uVar7 = DAT_00e34f;
+    uVar7 = v_tq_cyl_cut_cnt;
   }
   else {
-    uVar7 = DAT_00e179;
+    uVar7 = v_fuel_cut_ramp_idx;
   }
-  DAT_00e187 = uVar7;
-  uVar8 = FUN_098332(0x6e76,uVar7);
-  bVar9 = DAT_00e187;
+  v_inj_skip_idx = uVar7;
+  uVar8 = lib_step1d_u16_x8(0x6e76,uVar7);
+  bVar9 = v_inj_skip_idx;
   if (bVar3 < bVar9) {
     uVar10 = uVar8 | 0x8000;
   }
   else {
-    uVar6 = DAT_00f8fa;
-    uVar10 = DAT_00f8fa;
+    uVar6 = v_inj_skip_pattern;
+    uVar10 = v_inj_skip_pattern;
     uVar10 = (uVar6 ^ uVar8) & 0x7fff ^ uVar10;
   }
-  DAT_00f8fa = uVar10;
-  bVar9 = DAT_00fdd2;
-  cVar1 = *(char *)(uint3)((bVar9 & 0xf) + 0x6e66) + *(char *)(uint3)((bVar9 >> 4) + 0x6e66);
+  v_inj_skip_pattern = uVar10;
+  bVar9 = v_inj_cut_mask;
+  cVar1 = *(char *)((uint3)(bVar9 & 0xf) + 0x92e66) + *(char *)((uint3)(bVar9 >> 4) + 0x92e66);
   DAT_00e189 = cVar1;
-  DAT_00e18d = *(char *)(uint3)((bVar9 & 0xf) + 0x6e66) + *(char *)(uint3)((bVar9 >> 4) + 0x6e66);
-  uVar8 = DAT_00f8fa;
-  cVar2 = *(char *)(uint3)((uVar8 & 0xf) + 0x6e66) + *(char *)(uint3)((uVar8 >> 4) + 0x6e66);
+  DAT_00e18d = *(char *)((uint3)(bVar9 & 0xf) + 0x92e66) + *(char *)((uint3)(bVar9 >> 4) + 0x92e66);
+  uVar8 = v_inj_skip_pattern;
+  cVar2 = *(char *)((uint3)(uVar8 & 0xf) + 0x92e66) + *(char *)((uint3)(uVar8 >> 4) + 0x92e66);
   DAT_00e188 = cVar2;
   if ((cVar1 == '\0') && (cVar2 == '\0')) {
-    uVar8 = DAT_00fd3e;
-    DAT_00fd3e = uVar8 & 0xffbf;
-    uVar8 = DAT_00fd3e;
-    DAT_00fd3e = uVar8 & 0xffdf;
-    uVar8 = DAT_00fd3e;
-    DAT_00fd3e = uVar8 & 0xffef;
+    uVar8 = v_inj_cut_flags;
+    v_inj_cut_flags = uVar8 & 0xffbf;
+    uVar8 = v_inj_cut_flags;
+    v_inj_cut_flags = uVar8 & 0xffdf;
+    uVar8 = v_inj_cut_flags;
+    v_inj_cut_flags = uVar8 & 0xffef;
   }
   else {
-    uVar8 = DAT_00fd3e;
-    DAT_00fd3e = uVar8 | 0x10;
+    uVar8 = v_inj_cut_flags;
+    v_inj_cut_flags = uVar8 | 0x10;
     cVar1 = DAT_00e189;
     if ((cVar1 == '\x04') || (cVar1 = DAT_00e188, cVar1 == '\x04')) {
-      uVar8 = DAT_00fd3e;
-      DAT_00fd3e = uVar8 | 0x40;
-      uVar8 = DAT_00fd3e;
-      DAT_00fd3e = uVar8 | 0x20;
+      uVar8 = v_inj_cut_flags;
+      v_inj_cut_flags = uVar8 | 0x40;
+      uVar8 = v_inj_cut_flags;
+      v_inj_cut_flags = uVar8 | 0x20;
     }
     else {
-      uVar8 = DAT_00fd3e;
-      DAT_00fd3e = uVar8 & 0xffdf;
+      uVar8 = v_inj_cut_flags;
+      v_inj_cut_flags = uVar8 & 0xffdf;
       cVar1 = DAT_00e18d;
       if (cVar1 == '\0') {
-        uVar8 = DAT_00fd3e;
-        DAT_00fd3e = uVar8 & 0xffbf;
+        uVar8 = v_inj_cut_flags;
+        v_inj_cut_flags = uVar8 & 0xffbf;
       }
       else {
-        uVar8 = DAT_00fd3e;
-        DAT_00fd3e = uVar8 | 0x40;
+        uVar8 = v_inj_cut_flags;
+        v_inj_cut_flags = uVar8 | 0x40;
       }
     }
   }

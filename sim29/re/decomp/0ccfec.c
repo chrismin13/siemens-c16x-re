@@ -1,24 +1,27 @@
-// FUN_0ccfec @ 0ccfec  (58 bytes)
+// crk_rpm_boot_init @ 0ccfec  (58 bytes)
 
-void FUN_0ccfec(void)
+/* Boot init (0dd90c): zeros RPM variables 0xD198/9A/9C, 0xE2C0..C2 and fills 180 deg period ring
+   0xD1A0[0..3], 0xD19E/A8/AA=0xFFFF */
+
+void crk_rpm_boot_init(void)
 
 {
   short sVar1;
   
-  DAT_00d19c = 0;
-  DAT_00d19a = 0;
-  DAT_00e2c0 = 0;
-  DAT_00d198 = 0;
+  v_rpm_u16_copy = 0;
+  v_rpm_x8 = 0;
+  v_rpm_u8 = 0;
+  v_rpm_u16 = 0;
   sVar1 = 0;
   do {
-    *(undefined2 *)(uint3)(ushort)((short)&DAT_00d1a0 + sVar1 * 2) = 0xffff;
+    *(undefined2 *)((int3)&v_crk_seg_ring + (uint3)(ushort)(sVar1 << 1)) = 0xffff;
     sVar1 = sVar1 + 1;
   } while (sVar1 < 4);
-  DAT_00d19e = 0xffff;
+  v_crk_seg_period_sc = 0xffff;
   DAT_00d1aa = 0xffff;
   DAT_00d1a8 = 0xffff;
   DAT_00e2c2 = 0;
-  DAT_00e2c1 = 0;
+  v_rpm_accel_s8 = 0;
   return;
 }
 

@@ -1,6 +1,8 @@
-// FUN_098c60 @ 098c60  (26 bytes)
+// lib_mul_u16_shr15_sat @ 098c60  (26 bytes)
 
-ushort FUN_098c60(ushort param_1,ushort param_2)
+/* u16 a * u16 b >> 15, clamp 0xFFFF (0x8000 = x1.0) */
+
+ushort lib_mul_u16_shr15_sat(ushort param_1,ushort param_2)
 
 {
   int iVar1;

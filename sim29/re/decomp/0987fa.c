@@ -1,6 +1,8 @@
-// FUN_0987fa @ 0987fa  (72 bytes)
+// lib_div_s16_u16_rnd @ 0987fa  (72 bytes)
 
-ushort FUN_0987fa(ushort param_1,ushort param_2)
+/* s16 a / u16 b (DIVU), rounded half away from zero, clamp s16 */
+
+ushort lib_div_s16_u16_rnd(ushort param_1,ushort param_2)
 
 {
   ushort uVar1;

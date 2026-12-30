@@ -1,8 +1,10 @@
-// FUN_0cd7e6 @ 0cd7e6  (276 bytes)
+// mon_limp_rpm_cap_100ms @ 0cd7e6  (276 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Task 0x27 (100 ms): computes complement-checked rev limit 0xE7E0/0xE7E2 from MT base 0xF1CF0<<5
+   (6784 rpm) / AT 0xE0A3*50, ETC limp pedal-scaled cap (1344+4*ped <= 2688 rpm), MAF fault 0xF1CEA
+   (6784), and L2 light reaction 0xFD34.10 -> min(0xF3F3F<<5=2688, 0xF1CDA=1500 rpm) */
 
-void FUN_0cd7e6(void)
+void mon_limp_rpm_cap_100ms(void)
 
 {
   byte bVar1;
@@ -12,11 +14,11 @@ void FUN_0cd7e6(void)
   ushort uVar5;
   
   uVar5 = DAT_00fd78;
-  uVar3 = DAT_00fd5c;
-  DAT_00fd5c = uVar3 & 0xfffb | ((uVar5 & 0x800) >> 0xb) << 2;
-  uVar3 = DAT_00fdf4;
+  uVar3 = v_mon_flags_fd5c;
+  v_mon_flags_fd5c = uVar3 & 0xfffb | ((uVar5 & 0x800) >> 0xb) << 2;
+  uVar3 = v_sys_cfg_flags;
   if ((uVar3 & 8) == 0) {
-    FUN_09aa76((short)&DAT_00e7e0,(short)&UNK_00e7e2,(ushort)DAT_001cf0 << 5);
+    sys_pair16_write(0xe7e0,0xe7e2,(ushort)c_limp_rpm_cap_base << 5);
   }
   else {
     bVar1 = DAT_00e0a3;
@@ -26,44 +28,45 @@ void FUN_0cd7e6(void)
     else {
       uVar4 = 0xa3;
     }
-    uVar2 = FUN_098d34(uVar4,0x32);
-    FUN_09aa76((short)&DAT_00e7e0,(short)&UNK_00e7e2,uVar2);
+    uVar2 = lib_mul_sat_u16(uVar4,0x32);
+    sys_pair16_write(0xe7e0,0xe7e2,uVar2);
   }
-  uVar3 = DAT_00fd58;
+  uVar3 = v_mon_enable_flags;
   if ((((uVar3 & 0x8000) == 0) && (uVar3 = DAT_00fd78, (uVar3 & 0x800) == 0)) &&
-     (uVar3 = DAT_00e7e0, uVar3 != _DAT_001cda)) {
-    FUN_09aa76((short)&DAT_00e7e0,(short)&UNK_00e7e2,_DAT_001cee);
+     (uVar3 = v_rpm_limp_cap, uVar3 != c_limp_rpm_l2_min)) {
+    sys_pair16_write(0xe7e0,0xe7e2,c_limp_rpm_fallback);
   }
   uVar3 = DAT_00fd78;
   if ((uVar3 & 0x800) != 0) {
-    bVar1 = DAT_00e2d7;
-    uVar3 = FUN_09854e((ushort)DAT_001cf2 << 5,(ushort)DAT_001ce8 * (ushort)bVar1);
-    if ((ushort)DAT_003f3f * 0x20 < uVar3) {
-      uVar3 = (ushort)DAT_003f3f << 5;
+    bVar1 = v_pedal_u8;
+    uVar3 = lib_add_sat_u16((ushort)c_limp_rpm_etc_base << 5,
+                            (ushort)c_limp_rpm_etc_ped_k * (ushort)bVar1);
+    if ((ushort)c_mon_limp_rpm_cap * 0x20 < uVar3) {
+      uVar3 = (ushort)c_mon_limp_rpm_cap << 5;
     }
-    FUN_09aa76((short)&DAT_00e7e0,(short)&UNK_00e7e2,uVar3);
+    sys_pair16_write(0xe7e0,0xe7e2,uVar3);
   }
-  uVar3 = DAT_00fd52;
+  uVar3 = v_mon_flags_fd52;
   if ((uVar3 & 1) != 0) {
-    uVar3 = DAT_00e7e0;
-    uVar5 = _DAT_001cea;
-    if (uVar3 <= _DAT_001cea) {
-      uVar5 = DAT_00e7e0;
+    uVar3 = v_rpm_limp_cap;
+    uVar5 = c_limp_rpm_maf_cap;
+    if (uVar3 <= c_limp_rpm_maf_cap) {
+      uVar5 = v_rpm_limp_cap;
     }
-    FUN_09aa76((short)&DAT_00e7e0,(short)&UNK_00e7e2,uVar5);
+    sys_pair16_write(0xe7e0,0xe7e2,uVar5);
   }
-  uVar3 = DAT_00fd34;
+  uVar3 = v_mon_reaction_flags;
   if ((uVar3 & 0x400) != 0) {
-    uVar3 = (ushort)DAT_003f3f * 0x20;
-    uVar5 = DAT_00e7e0;
+    uVar3 = (ushort)c_mon_limp_rpm_cap * 0x20;
+    uVar5 = v_rpm_limp_cap;
     if (uVar5 <= uVar3) {
-      uVar3 = DAT_00e7e0;
+      uVar3 = v_rpm_limp_cap;
     }
-    uVar5 = _DAT_001cda;
-    if (uVar3 <= _DAT_001cda) {
+    uVar5 = c_limp_rpm_l2_min;
+    if (uVar3 <= c_limp_rpm_l2_min) {
       uVar5 = uVar3;
     }
-    FUN_09aa76((short)&DAT_00e7e0,(short)&UNK_00e7e2,uVar5);
+    sys_pair16_write(0xe7e0,0xe7e2,uVar5);
   }
   return;
 }

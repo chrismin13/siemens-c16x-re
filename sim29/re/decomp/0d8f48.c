@@ -1,9 +1,11 @@
-// FUN_0d8f48 @ 0d8f48  (6 bytes)
+// tq_runup_floor_init @ 0d8f48  (6 bytes)
 
-void FUN_0d8f48(void)
+/* boot init (0dd90c): clears v_tq_runup_floor (0xD38A) */
+
+void tq_runup_floor_init(void)
 
 {
-  DAT_00d38a = 0;
+  v_tq_runup_floor = 0;
   return;
 }
 

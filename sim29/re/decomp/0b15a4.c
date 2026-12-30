@@ -1,6 +1,8 @@
-// FUN_0b15a4 @ 0b15a4  (6 bytes)
+// obd_rdy_hook_0b15a4 @ 0b15a4  (6 bytes)
 
-undefined2 FUN_0b15a4(void)
+/* Returns 0xFFFF (all-permitted mask) to obd_readiness_step_wrap (0b220a) */
+
+undefined2 obd_rdy_hook_0b15a4(void)
 
 {
   return 0xffff;

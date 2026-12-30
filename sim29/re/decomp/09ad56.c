@@ -1,26 +1,29 @@
-// FUN_09ad56 @ 09ad56  (106 bytes)
+// sys_warm_ram_clear @ 09ad56  (106 bytes)
 
-void FUN_09ad56(void)
+/* Zeroes protected warm-RAM ranges (0xE76E..0xE7FF, 0xFDFC..0xFDFF) and sets v_ram_blk_csum
+   0xE776=0xFFFF (called by 0d1460, 0e8352) */
+
+void sys_warm_ram_clear(void)
 
 {
   ushort uVar1;
   
-  for (uVar1 = (ushort)&DAT_00e7a0; uVar1 < 0xe7ff; uVar1 = uVar1 + 2) {
-    *(undefined2 *)(uint3)uVar1 = 0;
+  for (uVar1 = 0xe7a0; uVar1 < 0xe7ff; uVar1 = uVar1 + 2) {
+    *(undefined2 *)((uint3)(uVar1 & 0x3fff) + 0xf0000) = 0;
   }
-  for (uVar1 = (ushort)&DAT_00fdfe; uVar1 < 0xfdff; uVar1 = uVar1 + 2) {
-    *(undefined2 *)(uint3)uVar1 = 0;
+  for (uVar1 = 0xfdfe; uVar1 < 0xfdff; uVar1 = uVar1 + 2) {
+    *(undefined2 *)((uint3)(uVar1 & 0x3fff) + 0xf0000) = 0;
   }
-  for (uVar1 = (ushort)&DAT_00e76e; uVar1 < (ushort)&UNK_00e77f; uVar1 = uVar1 + 2) {
-    *(undefined2 *)(uint3)uVar1 = 0;
+  for (uVar1 = 0xe76e; uVar1 < 0xe77f; uVar1 = uVar1 + 2) {
+    *(undefined2 *)((uint3)(uVar1 & 0x3fff) + 0xf0000) = 0;
   }
-  for (uVar1 = (ushort)&DAT_00fdfc; uVar1 < 0xfdfd; uVar1 = uVar1 + 2) {
-    *(undefined2 *)(uint3)uVar1 = 0;
+  for (uVar1 = 0xfdfc; uVar1 < 0xfdfd; uVar1 = uVar1 + 2) {
+    *(undefined2 *)((uint3)(uVar1 & 0x3fff) + 0xf0000) = 0;
   }
-  for (uVar1 = (ushort)&DAT_00e780; uVar1 < (ushort)&UNK_00e79f; uVar1 = uVar1 + 2) {
-    *(undefined2 *)(uint3)uVar1 = 0;
+  for (uVar1 = 0xe780; uVar1 < 0xe79f; uVar1 = uVar1 + 2) {
+    *(undefined2 *)((uint3)(uVar1 & 0x3fff) + 0xf0000) = 0;
   }
-  DAT_00e776 = 0xffff;
+  v_ram_blk_csum = 0xffff;
   return;
 }
 

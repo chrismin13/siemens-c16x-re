@@ -1,6 +1,9 @@
-// FUN_0e600e @ 0e600e  (216 bytes)
+// io_odrv_diag_mask_update @ 0e600e  (216 bytes)
 
-short FUN_0e600e(void)
+/* Computes valid-diagnosis channel masks v_odrvA_diag_mask (0xF868) and v_odrvB_diag_mask (0xF87E)
+   from 24-ms supply-voltage shift registers 0xF848..0xF856 (ch11 & ch14 > 0xD4/0x162) */
+
+short io_odrv_diag_mask_update(void)
 
 {
   ushort uVar1;

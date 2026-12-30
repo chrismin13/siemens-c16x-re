@@ -1,24 +1,28 @@
-// FUN_0e3f5c @ 0e3f5c  (408 bytes)
+// can2_daq_queue_send @ 0e3f5c  (408 bytes)
 
-ushort FUN_0e3f5c(short param_1,short param_2,ushort param_3)
+/* CAN2 CCP DAQ buffer allocator & TX submitter: finds free 12-byte slot (status==3) in pool
+   0x90364[R13] (16+8+1 slots), packs 8 bytes and calls can2_drv_api 0e32ee (0x26) */
+
+ushort can2_daq_queue_send(short param_1,short param_2,ushort param_3)
 
 {
-  short sVar1;
+  ushort uVar1;
   char cVar2;
   ushort uVar3;
   ushort local_10;
   short local_6;
   ushort local_2;
   
-  uVar3 = DAT_00fdaa;
+  uVar1 = DAT_00fdaa;
   local_2 = param_3;
-  if ((uVar3 & 1) != 0) {
-    sVar1 = param_2 * 6;
-    cVar2 = *(char *)(uint3)(sVar1 + 0x4366);
-    for (local_10 = *(ushort *)(uint3)(sVar1 + 0x4364);
-        (uVar3 = 0, cVar2 != '\0' && (uVar3 = local_10, *(char *)(uint3)(local_10 + 0xb) != '\x03'))
-        ; local_10 = local_10 + 0xc) {
+  if ((uVar1 & 1) != 0) {
+    uVar1 = param_2 * 6;
+    local_10 = *(ushort *)((uint3)uVar1 + 0x90364);
+    cVar2 = *(char *)((uint3)uVar1 + 0x90366);
+    while ((uVar3 = 0, cVar2 != '\0' &&
+           (uVar3 = local_10, *(char *)((uint3)(local_10 + 0xb & 0x3fff) + 0xf0000) != '\x03'))) {
       cVar2 = cVar2 + -1;
+      local_10 = local_10 + 0xc;
     }
     local_6 = param_1;
     if (cVar2 == '\0') {
@@ -26,24 +30,39 @@ ushort FUN_0e3f5c(short param_1,short param_2,ushort param_3)
     }
     else {
       DAT_00e6c0 = 0x26;
-      DAT_00e6c2 = *(undefined1 *)(uint3)(sVar1 + 0x4367);
+      DAT_00e6c2 = *(undefined1 *)((uint3)uVar1 + 0x90367);
       DAT_00e6c4 = local_10;
       while ((cVar2 != '\0' && (local_2 != 0))) {
-        if (*(char *)(uint3)(uVar3 + 0xb) == '\x03') {
-          *(undefined1 *)(uint3)(uVar3 + 2) = 0;
-          *(undefined1 *)(uint3)(uVar3 + 0xb) = 5;
-          *(undefined1 *)(uint3)(uVar3 + 3) = *(undefined1 *)(uint3)(local_6 + 1);
-          *(undefined1 *)(uint3)(uVar3 + 4) = *(undefined1 *)(uint3)*(ushort *)(uint3)(local_6 + 2);
-          *(undefined1 *)(uint3)(uVar3 + 5) = *(undefined1 *)(uint3)*(ushort *)(uint3)(local_6 + 4);
-          *(undefined1 *)(uint3)(uVar3 + 6) = *(undefined1 *)(uint3)*(ushort *)(uint3)(local_6 + 6);
-          *(undefined1 *)(uint3)(uVar3 + 7) = *(undefined1 *)(uint3)*(ushort *)(uint3)(local_6 + 8);
-          *(undefined1 *)(uint3)(uVar3 + 8) = *(undefined1 *)(uint3)*(ushort *)(uint3)(local_6 + 10)
+        if (*(char *)((uint3)(uVar3 + 0xb & 0x3fff) + 0xf0000) == '\x03') {
+          *(undefined1 *)((uint3)(uVar3 + 2 & 0x3fff) + 0xf0000) = 0;
+          *(undefined1 *)((uint3)(uVar3 + 0xb & 0x3fff) + 0xf0000) = 5;
+          *(undefined1 *)((uint3)(uVar3 + 3 & 0x3fff) + 0xf0000) =
+               *(undefined1 *)((uint3)(local_6 + 1U & 0x3fff) + 0xf0000);
+          *(undefined1 *)((uint3)(uVar3 + 4 & 0x3fff) + 0xf0000) =
+               *(undefined1 *)
+                ((uint3)(*(ushort *)((uint3)(local_6 + 2U & 0x3fff) + 0xf0000) & 0x3fff) + 0xf0000);
+          *(undefined1 *)((uint3)(uVar3 + 5 & 0x3fff) + 0xf0000) =
+               *(undefined1 *)
+                ((uint3)(*(ushort *)((uint3)(local_6 + 4U & 0x3fff) + 0xf0000) & 0x3fff) + 0xf0000);
+          *(undefined1 *)((uint3)(uVar3 + 6 & 0x3fff) + 0xf0000) =
+               *(undefined1 *)
+                ((uint3)(*(ushort *)((uint3)(local_6 + 6U & 0x3fff) + 0xf0000) & 0x3fff) + 0xf0000);
+          *(undefined1 *)((uint3)(uVar3 + 7 & 0x3fff) + 0xf0000) =
+               *(undefined1 *)
+                ((uint3)(*(ushort *)((uint3)(local_6 + 8U & 0x3fff) + 0xf0000) & 0x3fff) + 0xf0000);
+          *(undefined1 *)((uint3)(uVar3 + 8 & 0x3fff) + 0xf0000) =
+               *(undefined1 *)
+                ((uint3)(*(ushort *)((uint3)(local_6 + 10U & 0x3fff) + 0xf0000) & 0x3fff) + 0xf0000)
           ;
-          *(undefined1 *)(uint3)(uVar3 + 9) =
-               *(undefined1 *)(uint3)*(ushort *)(uint3)(local_6 + 0xc);
-          *(undefined1 *)(uint3)(uVar3 + 10) =
-               *(undefined1 *)(uint3)*(ushort *)(uint3)(local_6 + 0xe);
-          *(ushort *)(uint3)local_10 = uVar3;
+          *(undefined1 *)((uint3)(uVar3 + 9 & 0x3fff) + 0xf0000) =
+               *(undefined1 *)
+                ((uint3)(*(ushort *)((uint3)(local_6 + 0xcU & 0x3fff) + 0xf0000) & 0x3fff) + 0xf0000
+                );
+          *(undefined1 *)((uint3)(uVar3 + 10 & 0x3fff) + 0xf0000) =
+               *(undefined1 *)
+                ((uint3)(*(ushort *)((uint3)(local_6 + 0xeU & 0x3fff) + 0xf0000) & 0x3fff) + 0xf0000
+                );
+          *(ushort *)((uint3)(local_10 & 0x3fff) + 0xf0000) = uVar3;
           local_6 = local_6 + 0x10;
           local_2 = local_2 - 1;
           local_10 = uVar3;
@@ -51,12 +70,13 @@ ushort FUN_0e3f5c(short param_1,short param_2,ushort param_3)
         uVar3 = uVar3 + 0xc;
         cVar2 = cVar2 + -1;
       }
-      *(undefined2 *)(uint3)local_10 = 0;
-      cVar2 = *(char *)(uint3)(sVar1 + 0x4368);
+      *(undefined2 *)((uint3)(local_10 & 0x3fff) + 0xf0000) = 0;
+      cVar2 = *(char *)((uint3)uVar1 + 0x90368);
       if ((local_2 != 0) && (cVar2 != '\0')) {
-        *(byte *)(uint3)(local_10 + 2) = *(byte *)(uint3)(local_10 + 2) | 0x80;
+        *(byte *)((uint3)(local_10 + 2 & 0x3fff) + 0xf0000) =
+             *(byte *)((uint3)(local_10 + 2 & 0x3fff) + 0xf0000) | 0x80;
       }
-      FUN_0e32ee((short)&DAT_00e6c0,param_2);
+      can2_drv_api(0xe6c0,param_2);
     }
     if ((local_2 != 0) && (cVar2 == '\0')) {
       DAT_00e584 = 0;
@@ -64,7 +84,7 @@ ushort FUN_0e3f5c(short param_1,short param_2,ushort param_3)
       DAT_00e587 = 0xfe;
       DAT_00e588 = 1;
       DAT_00e589 = 0;
-      DAT_00e58a = *(undefined1 *)(uint3)(local_6 + 1);
+      DAT_00e58a = *(undefined1 *)((uint3)(local_6 + 1U & 0x3fff) + 0xf0000);
       DAT_00e58b = 0x44;
       DAT_00e58c = 0x45;
       DAT_00e58d = 0x41;
@@ -73,7 +93,7 @@ ushort FUN_0e3f5c(short param_1,short param_2,ushort param_3)
       DAT_00e6c0 = 0x26;
       DAT_00e6c2 = 1;
       DAT_00e6c4 = 0xe584;
-      FUN_0e32ee((short)&DAT_00e6c0,param_2);
+      can2_drv_api(0xe6c0,param_2);
     }
   }
   return local_2 & 0xff;

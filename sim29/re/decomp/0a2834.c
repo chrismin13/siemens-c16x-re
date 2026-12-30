@@ -1,16 +1,19 @@
-// FUN_0a2834 @ 0a2834  (50 bytes)
+// kwp_selftest_tmr11_cb @ 0a2834  (50 bytes)
 
-void FUN_0a2834(void)
+/* 10 ms soft-timer 11 callback (0xF7E8): pushes task 0x4D (0a2866, KWP $32 delayed stop response)
+   onto Q3 */
+
+void kwp_selftest_tmr11_cb(void)
 
 {
   ushort uVar1;
   
-  *(undefined1 *)(uint3)(DAT_00f435 - 0xb2a) = 0x4d;
+  *(undefined1 *)((uint3)DAT_00f435 + 0xf4d6) = 0x4d;
   DAT_00f435 = DAT_00f435 + 1 & 0x1f;
-  if (DAT_00f435 == DAT_00f434) {
+  if (DAT_00f435 == v_sched_q3_head) {
     uVar1 = DAT_00fd96;
     DAT_00fd96 = uVar1 | 0x100;
-    DAT_00f434 = DAT_00f434 + 1 & 0x1f;
+    v_sched_q3_head = v_sched_q3_head + 1 & 0x1f;
   }
   return;
 }

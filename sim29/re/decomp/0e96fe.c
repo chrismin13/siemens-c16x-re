@@ -1,27 +1,30 @@
-// FUN_0e96fe @ 0e96fe  (108 bytes)
+// nvm_eeprom_5ms_cb @ 0e96fe  (108 bytes)
 
-void FUN_0e96fe(void)
+/* 5 ms soft-timer 1 callback (0xF7CC, table 0x9077A): queues task 0x00 (if 0xFD90.2 write-wait) or
+   task 0x02 (nvm_eeprom_task) into Q3 and reloads 0xF7CC=60 (300 ms) */
+
+void nvm_eeprom_5ms_cb(void)
 
 {
   ushort uVar1;
   
   uVar1 = DAT_00fd90;
   if ((uVar1 & 4) == 0) {
-    *(undefined1 *)(uint3)(DAT_00f435 - 0xb2a) = 2;
+    *(undefined1 *)((uint3)DAT_00f435 + 0xf4d6) = 2;
     DAT_00f435 = DAT_00f435 + 1 & 0x1f;
-    if (DAT_00f435 == DAT_00f434) {
+    if (DAT_00f435 == v_sched_q3_head) {
       uVar1 = DAT_00fd96;
       DAT_00fd96 = uVar1 | 0x100;
-      DAT_00f434 = DAT_00f434 + 1 & 0x1f;
+      v_sched_q3_head = v_sched_q3_head + 1 & 0x1f;
     }
   }
   else {
-    *(undefined1 *)(uint3)(DAT_00f435 - 0xb2a) = 0;
+    *(undefined1 *)((uint3)DAT_00f435 + 0xf4d6) = 0;
     DAT_00f435 = DAT_00f435 + 1 & 0x1f;
-    if (DAT_00f435 == DAT_00f434) {
+    if (DAT_00f435 == v_sched_q3_head) {
       uVar1 = DAT_00fd96;
       DAT_00fd96 = uVar1 | 0x100;
-      DAT_00f434 = DAT_00f434 + 1 & 0x1f;
+      v_sched_q3_head = v_sched_q3_head + 1 & 0x1f;
     }
   }
   DAT_00f7cc = 0x3c;

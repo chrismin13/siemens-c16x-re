@@ -1,11 +1,14 @@
-// FUN_0ef990 @ 0ef990  (40 bytes)
+// sys_trap6a_rst_c1fd @ 0ef990  (40 bytes)
 
-void FUN_0ef990(void)
+/* vec 0x6A TRAP 0x6A: diagnostic software reset trap; logs complement-protected counter ptr 0xC1FD
+   to 0xE7F4/6, WDTCON=0xFF00, SRVWDT, SRST */
+
+void sys_trap6a_rst_c1fd(void)
 
 {
   short sVar1;
   
-  DAT_00e7f4 = 0xc1fd;
+  v_sys_rst_reason = 0xc1fd;
   DAT_00e7f6 = 0x5e6a;
   WDTCON = 0xff00;
   __service_watchdog();

@@ -1,6 +1,10 @@
-// FUN_0ab5ce @ 0ab5ce  (256 bytes)
+// odo_dist_10ms @ 0ab5ce  (256 bytes)
 
-void FUN_0ab5ce(void)
+/* 10 ms (task 0x2F 0d2932): integrates v_vss_kmh 0xE39E into 0xC2BC (every 36000 -> increments
+   32-bit NVM odometer 0xC2B8:BA) and integrates 0xD474 into 0..254 rolling distance 0xCA42 ->
+   triplicated 0xE7A6..A8 (broadcast in CAN 0x420 B1) */
+
+void odo_dist_10ms(void)
 
 {
   short sVar1;
@@ -11,50 +15,51 @@ void FUN_0ab5ce(void)
   undefined2 uVar6;
   short sVar7;
   
-  uVar2 = DAT_00fd8c;
+  uVar2 = v_vss_tc_flags;
   if (((uVar2 & 0x10) == 0) &&
-     ((uVar2 = DAT_00c94a, (uVar2 & 8) == 0 || (uVar2 = DAT_00fd8a, (uVar2 & 0x8000) == 0)))) {
-    bVar4 = DAT_00e39e;
-    sVar1 = DAT_00c2bc;
-    DAT_00c2bc = sVar1 + (ushort)bVar4;
+     ((uVar2 = v_can_rx_flags_c, (uVar2 & 8) == 0 || (uVar2 = v_o2_vss_flags, (uVar2 & 0x8000) == 0)
+      ))) {
+    bVar4 = v_vss_kmh;
+    sVar1 = v_odo_sub_acc;
+    v_odo_sub_acc = sVar1 + (ushort)bVar4;
     uVar6 = DAT_00d474;
-    uVar5 = FUN_0df670();
+    uVar5 = lib_rt_div_u32();
     DAT_00ca46 = uVar5;
     uVar6 = DAT_00ca44;
-    uVar6 = FUN_09854e(uVar6,uVar5);
+    uVar6 = lib_add_sat_u16(uVar6,uVar5);
     DAT_00ca40 = uVar6;
-    sVar7 = FUN_0df670();
+    sVar7 = lib_rt_div_u32();
     DAT_00ca48 = sVar7;
     DAT_00ca4a = 0;
     sVar1 = Ram00ca42;
     Ram00ca42 = sVar1 + sVar7;
-    FUN_0df5ea();
-    sVar7 = FUN_0df670();
+    lib_rt_mul_32x32();
+    sVar7 = lib_rt_div_u32();
     sVar1 = DAT_00ca40;
     DAT_00ca44 = sVar1 - sVar7;
     uVar2 = Ram00ca42;
     if (0xfe < uVar2) {
       Ram00ca42 = uVar2 - 0xff;
     }
-    uVar3 = DAT_00ca42;
-    FUN_09aab2((short)&DAT_00e7a6,(short)&UNK_00e7a7,(short)&UNK_00e7a8,uVar3);
+    uVar3 = v_odo_roll_cnt;
+    sys_triple8_write(0xe7a6,0xe7a7,0xe7a8,uVar3);
   }
   else {
-    uVar2 = DAT_00fd30;
-    if ((((uVar2 & 0x100) == 0) && (uVar2 = DAT_00fd30, (uVar2 & 0x200) == 0)) &&
-       (uVar2 = DAT_00fd30, (uVar2 & 0x400) == 0)) {
-      sVar1 = DAT_00c2bc;
-      DAT_00c2bc = sVar1 + (ushort)DAT_0021d1;
+    uVar2 = v_eng_state_flags;
+    if ((((uVar2 & 0x100) == 0) && (uVar2 = v_eng_state_flags, (uVar2 & 0x200) == 0)) &&
+       (uVar2 = v_eng_state_flags, (uVar2 & 0x400) == 0)) {
+      sVar1 = v_odo_sub_acc;
+      v_odo_sub_acc = sVar1 + (ushort)c_odo_vss_fault_inc;
     }
-    FUN_09aab2((short)&DAT_00e7a6,(short)&UNK_00e7a7,(short)&UNK_00e7a8,0xff);
+    sys_triple8_write(0xe7a6,0xe7a7,0xe7a8,0xff);
   }
-  uVar2 = DAT_00c2bc;
+  uVar2 = v_odo_sub_acc;
   if (36000 < uVar2) {
-    sVar1 = DAT_00c2b8;
-    DAT_00c2b8 = sVar1 + 1;
-    sVar7 = DAT_00c2ba;
-    DAT_00c2ba = (sVar7 + 1) - (ushort)(sVar1 != -1);
-    DAT_00c2bc = uVar2 + 0x7360;
+    sVar1 = v_odo_total_lo;
+    v_odo_total_lo = sVar1 + 1;
+    sVar7 = v_odo_total_hi;
+    v_odo_total_hi = (sVar7 + 1) - (ushort)(sVar1 != -1);
+    v_odo_sub_acc = uVar2 + 0x7360;
   }
   return;
 }

@@ -1,6 +1,9 @@
-// FUN_0b56b6 @ 0b56b6  (82 bytes)
+// imm_1min_wait_timer @ 0b56b6  (82 bytes)
 
-void FUN_0b56b6(void)
+/* 1 min decrement of PATS security wait timer 0xD7E7 (0xD7F8.5); transitions 0xD7DD & saves to NVM
+   on expiry */
+
+void imm_1min_wait_timer(void)
 
 {
   undefined1 uVar1;
@@ -19,14 +22,14 @@ void FUN_0b56b6(void)
       DAT_00d7f8 = bVar3 & 0xdf;
       uVar1 = DAT_00d7de;
       DAT_00d7e7 = uVar1;
-      FUN_09aad2((short)&DAT_00d7dd,auStack_2,1);
-      uVar4 = DAT_00fdec;
-      DAT_00fdec = uVar4 & 0xfffd;
+      nvm_eeprom_write_field(0xd7dd,auStack_2,1);
+      uVar4 = v_imm_ctrl_flags;
+      v_imm_ctrl_flags = uVar4 & 0xfffd;
       bVar3 = DAT_00d7f7;
       DAT_00d7f7 = bVar3 | 2;
       uVar4 = DAT_00fdaa;
       if ((uVar4 & 0x4000) == 0) {
-        FUN_0b5404();
+        imm_lockout_arm();
       }
     }
   }

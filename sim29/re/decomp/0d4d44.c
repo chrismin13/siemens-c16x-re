@@ -1,6 +1,9 @@
-// FUN_0d4d44 @ 0d4d44  (60 bytes)
+// cam_oil_temp_1s @ 0d4d44  (60 bytes)
 
-void FUN_0d4d44(void)
+/* 1 s VVT Q3 task (0bd132): updates 0xE326 (map 9394a), classifies into 16-bin axis 0xF5678 ->
+   0xE327, sets 0xFD78.3 on bin change */
+
+void cam_oil_temp_1s(void)
 
 {
   undefined1 uVar1;
@@ -9,21 +12,21 @@ void FUN_0d4d44(void)
   undefined1 uVar4;
   
   uVar4 = DAT_00e2d4;
-  uVar1 = DAT_00e30e;
-  uVar4 = FUN_0978a6(0x794a,uVar4,uVar1);
-  DAT_00e326 = uVar4;
+  uVar1 = v_ect;
+  uVar4 = lib_map2d_u8_x8y8(0x794a,uVar4,uVar1);
+  v_cam_oil_temp = uVar4;
   uVar3 = DAT_00fd78;
   if ((uVar3 & 8) != 0) {
     uVar3 = DAT_00fd78;
     DAT_00fd78 = uVar3 & 0xfff7;
   }
-  uVar4 = DAT_00e326;
-  FUN_0973ea(0x1678,0x3d,uVar4);
+  uVar4 = v_cam_oil_temp;
+  lib_axis_set_a_u8(0x1678,0x3d,uVar4);
   cVar2 = DAT_00e327;
-  if (DAT_00f411 != cVar2) {
+  if (v_lib_axis_a_idx != cVar2) {
     uVar3 = DAT_00fd78;
     DAT_00fd78 = uVar3 | 8;
-    DAT_00e327 = DAT_00f411;
+    DAT_00e327 = v_lib_axis_a_idx;
   }
   return;
 }

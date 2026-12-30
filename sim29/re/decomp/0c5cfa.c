@@ -1,14 +1,14 @@
-// FUN_0c5cfa @ 0c5cfa  (98 bytes)
+// lam_o2_up_diag_boot_init @ 0c5cfa  (98 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Boot init (0dd90c): resets upstream O2 diagnostic state/counters (identical to 0c5c98) */
 
-void FUN_0c5cfa(void)
+void lam_o2_up_diag_boot_init(void)
 
 {
   DAT_00cf0a = 0;
-  DAT_00f55e = DAT_001e13;
-  DAT_00f55d = DAT_001e19;
-  DAT_00cf4e = _DAT_001e16;
+  DAT_00f55e = DAT_0f1e13;
+  DAT_00f55d = DAT_0f1e19;
+  DAT_00cf4e = DAT_0f1e16;
   DAT_00cf0c = 0;
   DAT_00cf1c = 0;
   DAT_00cf1a = 0;

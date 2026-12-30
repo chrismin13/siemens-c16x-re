@@ -1,6 +1,8 @@
-// FUN_098e8e @ 098e8e  (12 bytes)
+// lib_s16_max0 @ 098e8e  (12 bytes)
 
-ushort FUN_098e8e(ushort param_1)
+/* s16 x < 0 -> 0, else x */
+
+ushort lib_s16_max0(ushort param_1)
 
 {
   if ((param_1 & 0x8000) != 0) {

@@ -1,17 +1,20 @@
-// FUN_0a2d56 @ 0a2d56  (54 bytes)
+// kwp_did_0200_dtc_cnt @ 0a2d56  (54 bytes)
 
-short FUN_0a2d56(void)
+/* KWP $22 DID 0x0200 & 0x0202 getter (table 0x91444[0/1]): counts stored/pending/confirmed DTCs
+   across status masks 0x220/0x240/0x280 via 0af596 */
+
+short kwp_did_0200_dtc_cnt(void)
 
 {
   ushort uVar1;
   ushort uVar2;
   
-  FUN_0af596(0x220,2);
-  uVar1 = (ushort)DAT_00f3ea;
-  FUN_0af596(0x240,2);
-  uVar2 = (ushort)DAT_00f3ea;
-  FUN_0af596(0x280,2);
-  return uVar1 + uVar2 + (ushort)DAT_00f3ea;
+  obd_dtc_count_filtered(0x220,2);
+  uVar1 = (ushort)v_obd_dtc_cnt_last;
+  obd_dtc_count_filtered(0x240,2);
+  uVar2 = (ushort)v_obd_dtc_cnt_last;
+  obd_dtc_count_filtered(0x280,2);
+  return uVar1 + uVar2 + (ushort)v_obd_dtc_cnt_last;
 }
 
 

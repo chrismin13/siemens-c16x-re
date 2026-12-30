@@ -1,6 +1,8 @@
-// FUN_098fd0 @ 098fd0  (30 bytes)
+// lib_shl4_sat_s16 @ 098fd0  (30 bytes)
 
-short FUN_098fd0(short param_1)
+/* s16 x << 4, saturated (clamps at -0x800..0x7FF) */
+
+short lib_shl4_sat_s16(short param_1)
 
 {
   if (param_1 < -0x800) {

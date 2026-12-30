@@ -1,9 +1,12 @@
-// FUN_0a9456 @ 0a9456  (10 bytes)
+// evap_delay_buf_boot_init @ 0a9456  (10 bytes)
 
-void FUN_0a9456(void)
+/* Boot init (0dd90c): initializes EVAP 25-entry transport-delay ring-buffer pointer 0xC9D8 = 0xC9A6
+    */
+
+void evap_delay_buf_boot_init(void)
 
 {
-  DAT_00c9d8 = 0xc9a6;
+  v_evap_delay_ptr = 0xc9a6;
   return;
 }
 

@@ -1,6 +1,9 @@
-// FUN_0bbfd2 @ 0bbfd2  (736 bytes)
+// cam_pwm_init @ 0bbfd2  (736 bytes)
 
-ushort FUN_0bbfd2(short param_1)
+/* Initializes 300 Hz VVT solenoid PWM (PW2 intake / PW3 exhaust), ubatt/sol-temp duty scale tables
+   & initial park duty (0x92F7C/0x92F8E; S75 twin 0c0000) */
+
+ushort cam_pwm_init(short param_1)
 
 {
   ushort uVar1;
@@ -12,37 +15,42 @@ ushort FUN_0bbfd2(short param_1)
   byte bVar7;
   ushort uVar8;
   
-  sVar2 = DAT_00cdac;
-  sVar6 = DAT_00cdaa;
-  *(undefined2 *)(uint3)(sVar2 + 0xd6) = 0x8000;
-  uVar4 = DAT_00e382;
-  FUN_0973ea((short)&DAT_00174a,0x3d,uVar4);
-  uVar5 = FUN_0975b4(0x1546,0x3e);
-  DAT_00cb6a = uVar5;
-  uVar5 = FUN_0975b4(0x154e,0x3e);
-  DAT_00cb6c = uVar5;
-  uVar4 = DAT_00e382;
-  FUN_0973ea((short)&DAT_001738,0x3d,uVar4);
-  uVar4 = DAT_00e326;
-  FUN_09738c(0x168e,0x3d,uVar4);
-  uVar4 = FUN_097624(0x3ef5,0x3d);
-  DAT_00e1ab = uVar4;
-  uVar4 = FUN_097624(0x3eb5,0x3d);
-  DAT_00e1ac = uVar4;
-  *(undefined1 *)(uint3)(sVar6 + 0x14) = *(undefined1 *)(uint3)*(ushort *)(uint3)(param_1 + 4U);
-  bVar7 = *(byte *)(uint3)*(ushort *)(uint3)(param_1 + 6U);
-  *(byte *)(uint3)(sVar6 + 0x15) = bVar7;
-  if (sVar6 == (short)&DAT_00cc6c) {
-    bVar7 = *(byte *)(uint3)*(ushort *)(uint3)(param_1 + 4U);
-    *(ushort *)(uint3)(sVar2 + 0xd2) = (ushort)bVar7 << 8;
+  sVar2 = v_cam_struct_ptr;
+  sVar6 = v_cam_param_ptr;
+  *(undefined2 *)((uint3)(sVar2 + 0xd6U & 0x3fff) + 0xf0000) = 0x8000;
+  uVar4 = v_ubatt;
+  lib_axis_set_a_u8((short)&c_wdm_qa_tq_step,0x3d,uVar4);
+  uVar5 = lib_split1d_u16(0x1546,0x3e);
+  v_cam_pwm_freq_a = uVar5;
+  uVar5 = lib_split1d_u16(0x154e,0x3e);
+  v_cam_pwm_freq_b = uVar5;
+  uVar4 = v_ubatt;
+  lib_axis_set_a_u8((short)&DAT_0f1738,0x3d,uVar4);
+  uVar4 = v_cam_oil_temp;
+  lib_axis_set_b_u8(0x168e,0x3d,uVar4);
+  uVar4 = lib_split2d_u8(0x3ef5,0x3d);
+  v_cam_pwm_scale_a = uVar4;
+  uVar4 = lib_split2d_u8(0x3eb5,0x3d);
+  v_cam_pwm_scale_b = uVar4;
+  *(undefined1 *)((uint3)(sVar6 + 0x14U & 0x3fff) + 0xf0000) =
+       *(undefined1 *)
+        ((uint3)(*(ushort *)((uint3)(param_1 + 4U & 0x3fff) + 0xf0000) & 0x3fff) + 0xf0000);
+  bVar7 = *(byte *)((uint3)(*(ushort *)((uint3)(param_1 + 6U & 0x3fff) + 0xf0000) & 0x3fff) +
+                   0xf0000);
+  *(byte *)((uint3)(sVar6 + 0x15U & 0x3fff) + 0xf0000) = bVar7;
+  if (sVar6 == -0x3394) {
+    bVar7 = *(byte *)((uint3)(*(ushort *)((uint3)(param_1 + 4U & 0x3fff) + 0xf0000) & 0x3fff) +
+                     0xf0000);
+    *(ushort *)((uint3)(sVar2 + 0xd2U & 0x3fff) + 0xf0000) = (ushort)bVar7 << 8;
   }
-  if (sVar6 == (short)&DAT_00cd82) {
-    bVar7 = *(byte *)(uint3)*(ushort *)(uint3)(param_1 + 6U);
-    *(ushort *)(uint3)(sVar2 + 0xd2) = (ushort)bVar7 << 8;
+  if (sVar6 == -0x327e) {
+    bVar7 = *(byte *)((uint3)(*(ushort *)((uint3)(param_1 + 6U & 0x3fff) + 0xf0000) & 0x3fff) +
+                     0xf0000);
+    *(ushort *)((uint3)(sVar2 + 0xd2U & 0x3fff) + 0xf0000) = (ushort)bVar7 << 8;
   }
   uVar8 = (ushort)bVar7;
-  if (sVar2 == (short)&DAT_00cb7e) {
-    sVar6 = DAT_00cb6a;
+  if (sVar2 == -0x3482) {
+    sVar6 = v_cam_pwm_freq_a;
     sVar3 = DAT_00fb62;
     if (sVar6 == sVar3) {
       uVar8 = DAT_00cc50;
@@ -66,38 +74,38 @@ ushort FUN_0bbfd2(short param_1)
           sVar6 = DAT_00fb60;
           uVar1 = DAT_00cc50;
           uVar8 = 0;
-          DAT_00fb5e = (short)((uint)(sVar6 + 1) * (uint)uVar1 >> 0x10);
+          v_vvt_in_pwm2_duty = (short)((uint)(sVar6 + 1) * (uint)uVar1 >> 0x10);
         }
         goto LAB_0bc1a0;
       }
     }
-    uVar1 = DAT_00cb6a;
+    uVar1 = v_cam_pwm_freq_a;
     if (4 < uVar1) {
       DAT_00fb62 = uVar1;
       uVar5 = DAT_00cc50;
       DAT_00fb64 = uVar5;
       DAT_00f5a8 = 0;
       if (0x16d < uVar1) {
-        uVar5 = DAT_00cb6a;
-        sVar6 = FUN_0df60a();
+        uVar5 = v_cam_pwm_freq_a;
+        sVar6 = lib_rt_div_s32();
         DAT_00fb60 = sVar6 + -1;
       }
       else {
-        uVar5 = DAT_00cb6a;
-        sVar6 = FUN_0df60a();
+        uVar5 = v_cam_pwm_freq_a;
+        sVar6 = lib_rt_div_s32();
         DAT_00fb60 = sVar6 + -1;
       }
       DAT_00f5a9 = 0x16d >= uVar1;
       sVar6 = DAT_00fb60;
       uVar1 = DAT_00cc50;
       uVar8 = 0;
-      DAT_00fb5e = (short)((uint)(sVar6 + 1) * (uint)uVar1 >> 0x10);
+      v_vvt_in_pwm2_duty = (short)((uint)(sVar6 + 1) * (uint)uVar1 >> 0x10);
       DAT_00f5a8 = '\x01';
     }
   }
 LAB_0bc1a0:
-  if (sVar2 == (short)&DAT_00cc94) {
-    sVar6 = DAT_00cb6a;
+  if (sVar2 == -0x336c) {
+    sVar6 = v_cam_pwm_freq_a;
     sVar2 = DAT_00fb78;
     if (sVar6 == sVar2) {
       uVar8 = DAT_00cd66;
@@ -106,7 +114,7 @@ LAB_0bc1a0:
         if (DAT_00f5ad != '\0') {
           sVar6 = DAT_00fb76;
           uVar8 = DAT_00cd66;
-          DAT_00fb74 = (short)((uint)(sVar6 + 1) * (uint)uVar8 >> 0x10);
+          v_vvt_ex_pwm3_duty = (short)((uint)(sVar6 + 1) * (uint)uVar8 >> 0x10);
           return 0;
         }
         if (DAT_00f5b0 == '\0') {
@@ -121,27 +129,27 @@ LAB_0bc1a0:
         return 0;
       }
     }
-    uVar1 = DAT_00cb6a;
+    uVar1 = v_cam_pwm_freq_a;
     if (4 < uVar1) {
       DAT_00fb78 = uVar1;
       uVar5 = DAT_00cd66;
       DAT_00fb7a = uVar5;
       DAT_00f5ad = 0;
       if (0x16d < uVar1) {
-        uVar5 = DAT_00cb6a;
-        sVar6 = FUN_0df60a();
+        uVar5 = v_cam_pwm_freq_a;
+        sVar6 = lib_rt_div_s32();
         DAT_00fb76 = sVar6 + -1;
       }
       else {
-        uVar5 = DAT_00cb6a;
-        sVar6 = FUN_0df60a();
+        uVar5 = v_cam_pwm_freq_a;
+        sVar6 = lib_rt_div_s32();
         DAT_00fb76 = sVar6 + -1;
       }
       DAT_00f5ae = 0x16d >= uVar1;
       sVar6 = DAT_00fb76;
       uVar1 = DAT_00cd66;
       uVar8 = 0;
-      DAT_00fb74 = (short)((uint)(sVar6 + 1) * (uint)uVar1 >> 0x10);
+      v_vvt_ex_pwm3_duty = (short)((uint)(sVar6 + 1) * (uint)uVar1 >> 0x10);
       DAT_00f5ad = '\x01';
     }
   }

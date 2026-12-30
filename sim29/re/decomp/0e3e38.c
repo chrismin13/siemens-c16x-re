@@ -1,20 +1,23 @@
-// FUN_0e3e38 @ 0e3e38  (44 bytes)
+// can2_nm_bus_off @ 0e3e38  (44 bytes)
 
-void FUN_0e3e38(void)
+/* CAN2 NM bus-off handler: sends 0x1F (reinit) to can2_il_request, broadcasts 'p' (passive), resets
+   rx timeouts, sets 0xFDAA.1 and state 0xE6D4=0x30 (S75 09c2ce) */
+
+void can2_nm_bus_off(void)
 
 {
   ushort uVar1;
   
   DAT_00e6cc = 0x1f;
-  FUN_0e3216((short)&DAT_00e6cc);
-  FUN_0e3df0(0x70);
-  FUN_0e3e20();
+  can2_il_request(0xe6cc);
+  can2_mode_broadcast(0x70);
+  can2_rx_timeout_init();
   uVar1 = DAT_00fdaa;
   if ((uVar1 & 2) == 0) {
     uVar1 = DAT_00fdaa;
     DAT_00fdaa = uVar1 | 2;
   }
-  DAT_00e6d4 = 0x30;
+  v_can2_nm_state = 0x30;
   return;
 }
 

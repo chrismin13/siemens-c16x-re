@@ -1,30 +1,39 @@
-// FUN_0ab4c6 @ 0ab4c6  (92 bytes)
+// io_drv_fault_bits_pop @ 0ab4c6  (92 bytes)
 
-ushort FUN_0ab4c6(ushort param_1)
+/* Reads 4-word smart-FET driver fault descriptor [R12]={mask, s2g_ptr, s2b_ptr, ol_ptr}, extracts
+   3-bit fault code (bit2=OL, bit1=S2B, bit0=S2G), and atomically clears mask bits */
+
+ushort io_drv_fault_bits_pop(ushort param_1)
 
 {
   ushort uVar1;
   ushort uVar2;
   ushort uVar3;
   
-  uVar1 = *(ushort *)(uint3)param_1;
+  uVar1 = *(ushort *)((uint3)(param_1 & 0x3fff) + 0xf0000);
   uVar3 = 0;
-  if ((*(ushort *)(uint3)*(ushort *)(uint3)(param_1 + 6) & uVar1) != 0) {
+  if ((*(ushort *)((uint3)(*(ushort *)((uint3)(param_1 + 6 & 0x3fff) + 0xf0000) & 0x3fff) + 0xf0000)
+      & uVar1) != 0) {
     uVar3 = 4;
   }
-  if ((*(ushort *)(uint3)*(ushort *)(uint3)(param_1 + 4) & uVar1) != 0) {
+  if ((*(ushort *)((uint3)(*(ushort *)((uint3)(param_1 + 4 & 0x3fff) + 0xf0000) & 0x3fff) + 0xf0000)
+      & uVar1) != 0) {
     uVar3 = uVar3 | 2;
   }
-  if ((*(ushort *)(uint3)*(ushort *)(uint3)(param_1 + 2) & uVar1) != 0) {
+  if ((*(ushort *)((uint3)(*(ushort *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000) & 0x3fff) + 0xf0000)
+      & uVar1) != 0) {
     uVar3 = uVar3 | 1;
   }
   uVar1 = ~uVar1;
-  uVar2 = *(ushort *)(uint3)(param_1 + 6);
-  *(ushort *)(uint3)uVar2 = *(ushort *)(uint3)uVar2 & uVar1;
-  uVar2 = *(ushort *)(uint3)(param_1 + 4);
-  *(ushort *)(uint3)uVar2 = *(ushort *)(uint3)uVar2 & uVar1;
-  uVar2 = *(ushort *)(uint3)(param_1 + 2);
-  *(ushort *)(uint3)uVar2 = *(ushort *)(uint3)uVar2 & uVar1;
+  uVar2 = *(ushort *)((uint3)(param_1 + 6 & 0x3fff) + 0xf0000);
+  *(ushort *)((uint3)(uVar2 & 0x3fff) + 0xf0000) =
+       *(ushort *)((uint3)(uVar2 & 0x3fff) + 0xf0000) & uVar1;
+  uVar2 = *(ushort *)((uint3)(param_1 + 4 & 0x3fff) + 0xf0000);
+  *(ushort *)((uint3)(uVar2 & 0x3fff) + 0xf0000) =
+       *(ushort *)((uint3)(uVar2 & 0x3fff) + 0xf0000) & uVar1;
+  uVar2 = *(ushort *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000);
+  *(ushort *)((uint3)(uVar2 & 0x3fff) + 0xf0000) =
+       *(ushort *)((uint3)(uVar2 & 0x3fff) + 0xf0000) & uVar1;
   return uVar3;
 }
 

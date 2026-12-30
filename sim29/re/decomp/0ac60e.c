@@ -1,9 +1,11 @@
-// FUN_0ac60e @ 0ac60e  (6 bytes)
+// air_ve_baro_boot_init @ 0ac60e  (6 bytes)
 
-void FUN_0ac60e(void)
+/* Boot init: calls 0ac614 to compute initial barometric VE correction factors */
+
+void air_ve_baro_boot_init(void)
 
 {
-  FUN_0ac614();
+  air_ve_baro_corr_calc();
   return;
 }
 

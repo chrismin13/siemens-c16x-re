@@ -1,6 +1,8 @@
-// FUN_0984a0 @ 0984a0  (18 bytes)
+// lib_add_u8_s8_sat_s8 @ 0984a0  (18 bytes)
 
-short FUN_0984a0(short param_1,short param_2)
+/* u8 a + s8 b -> s8, clamp high to 127 */
+
+short lib_add_u8_s8_sat_s8(short param_1,short param_2)
 
 {
   if (0x7f < param_1 + param_2) {

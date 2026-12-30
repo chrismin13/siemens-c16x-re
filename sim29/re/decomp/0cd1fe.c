@@ -1,6 +1,9 @@
-// FUN_0cd1fe @ 0cd1fe  (226 bytes)
+// idle_target_boot_init @ 0cd1fe  (226 bytes)
 
-void FUN_0cd1fe(void)
+/* Boot init (0dd90c): seeds idle target 0xD1AC (0x935F8), base 0xE2CB (0x935EC), rate limiters
+   0xD1BC/BE, moving hyst 0xE2CA, and all 6 cached 2D idle target tables 0xD1C2..CC */
+
+void idle_target_boot_init(void)
 
 {
   short sVar1;
@@ -9,40 +12,40 @@ void FUN_0cd1fe(void)
   undefined1 uVar4;
   undefined2 uVar5;
   
-  uVar3 = DAT_00e30e;
-  uVar4 = DAT_00e02f;
-  uVar5 = FUN_097e3e(0x75f8,uVar3,uVar4);
-  DAT_00d1ac = uVar5;
-  uVar3 = DAT_00e30e;
-  uVar4 = DAT_00e02f;
-  uVar4 = FUN_0978a6(0x75ec,uVar3,uVar4);
-  DAT_00e2cb = uVar4;
-  sVar1 = DAT_00d1ac;
+  uVar3 = v_ect;
+  uVar4 = v_amb_temp;
+  uVar5 = lib_map2d_u16_x8y8(0x75f8,uVar3,uVar4);
+  v_idle_rpm_target = uVar5;
+  uVar3 = v_ect;
+  uVar4 = v_amb_temp;
+  uVar4 = lib_map2d_u8_x8y8(0x75ec,uVar3,uVar4);
+  v_idle_rpm_base_u8 = uVar4;
+  sVar1 = v_idle_rpm_target;
   DAT_00d1bc = sVar1 << 2;
-  sVar1 = DAT_00d1b8;
+  sVar1 = v_idle_psp_boost;
   DAT_00d1be = sVar1 << 2;
-  bVar2 = DAT_00e2cb;
-  DAT_00d1b6 = (ushort)bVar2 << 5;
+  bVar2 = v_idle_rpm_base_u8;
+  v_idle_base_err = (ushort)bVar2 << 5;
   DAT_00e2c7 = 0xff;
-  uVar4 = FUN_09853e(DAT_001d1c,DAT_001d1d);
+  uVar4 = lib_add_sat_u8(c_idle_vss_mov_thr,c_idle_vss_mov_hys);
   DAT_00e2ca = uVar4;
   DAT_00e2c9 = 9;
-  uVar4 = DAT_00e30e;
-  FUN_0973ea(0x159b,0x3d,uVar4);
-  uVar4 = DAT_00e02f;
-  FUN_09738c(0x1545,0x3d,uVar4);
-  uVar5 = FUN_0974f2(0x3cd0,0x3e);
-  DAT_00d1c2 = uVar5;
-  uVar5 = FUN_0974f2((short)&DAT_001f4a,0x3d);
-  DAT_00d1c4 = uVar5;
-  uVar5 = FUN_0974f2(0x7dc,0x3f);
-  DAT_00d1c6 = uVar5;
-  uVar5 = FUN_0974f2(0x794,0x3f);
-  DAT_00d1c8 = uVar5;
-  uVar5 = FUN_0974f2(0x3d6c,0x3e);
-  DAT_00d1cc = uVar5;
-  uVar5 = FUN_0974f2(0x3d24,0x3e);
-  DAT_00d1ca = uVar5;
+  uVar4 = v_ect;
+  lib_axis_set_a_u8(0x159b,0x3d,uVar4);
+  uVar4 = v_amb_temp;
+  lib_axis_set_b_u8(0x1545,0x3d,uVar4);
+  uVar5 = lib_split2d_u16(0x3cd0,0x3e);
+  v_idle_tgt_stat_noac = uVar5;
+  uVar5 = lib_split2d_u16((short)&DAT_0f1f4a,0x3d);
+  v_idle_tgt_stat_ac = uVar5;
+  uVar5 = lib_split2d_u16(0x7dc,0x3f);
+  v_idle_tgt_mov_noac = uVar5;
+  uVar5 = lib_split2d_u16(0x794,0x3f);
+  v_idle_tgt_mov_ac = uVar5;
+  uVar5 = lib_split2d_u16(0x3d6c,0x3e);
+  v_idle_tgt_psp_mov = uVar5;
+  uVar5 = lib_split2d_u16(0x3d24,0x3e);
+  v_idle_tgt_psp_stat = uVar5;
   return;
 }
 

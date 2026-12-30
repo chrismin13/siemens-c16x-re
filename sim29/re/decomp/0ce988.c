@@ -1,10 +1,12 @@
-// FUN_0ce988 @ 0ce988  (404 bytes)
+// lam_o2_down_resp_20ms @ 0ce988  (404 bytes)
 
 /* WARNING: Removing unreachable block (ram,0x0ce9a6) */
 /* WARNING: Removing unreachable block (ram,0x0cea70) */
 /* WARNING: Removing unreachable block (ram,0x0cea96) */
+/* Task 0x30 (10 ms, toggles 0xFD5E.8 -> 20 ms): checks ECT/VSS/cat-temp window, invokes 0ceb7a
+   (DFCO fall -> DTC 0x76) and 0cedba (post-DFCO rise -> DTC 0x75) via 0ae4fc */
 
-void FUN_0ce988(void)
+void lam_o2_down_resp_20ms(void)
 
 {
   ushort uVar1;
@@ -15,9 +17,9 @@ void FUN_0ce988(void)
   short unaff_r8;
   undefined2 local_a;
   
-  uVar1 = DAT_00fd5e;
+  uVar1 = v_obd_lam_psp_flags;
   if ((uVar1 & 0x100) != 0) {
-    uVar1 = DAT_00fd5e;
+    uVar1 = v_obd_lam_psp_flags;
     if ((uVar1 & 0x20) == 0) {
       uVar1 = PSW;
       uVar3 = PSW;
@@ -27,45 +29,42 @@ void FUN_0ce988(void)
       uVar4 = PSW;
       PSW = uVar4 & 0xffbf | ((uVar3 & 8) >> 3 ^ 1) << 6;
       uVar3 = PSW;
-      uVar4 = DAT_00cfce;
-      if (((((uVar4 & 0x80) == 0) && (bVar2 = DAT_00e30e, DAT_001f57 < bVar2)) &&
-          (uVar4 = DAT_00cede, (uVar4 & 1) != 0)) &&
-         (((bVar2 = DAT_00e39e, DAT_0021f1 <= bVar2 && (bVar2 <= DAT_0021e9)) &&
-          (bVar2 = DAT_00d262._1_1_, DAT_001fc4 < bVar2)))) {
-        uVar4 = DAT_00cfce;
-        DAT_00cfce = uVar4 | 0x100;
+      if (((((DAT_0f0fce & 0x80) == 0) && (bVar2 = v_ect, DAT_0f1f57 < bVar2)) &&
+          ((DAT_0f0ede & 1) != 0)) &&
+         (((bVar2 = v_vss_kmh, DAT_0f21f1 <= bVar2 && (bVar2 <= DAT_0f21e9)) &&
+          (bVar2 = DAT_00d262._1_1_, DAT_0f1fc4 < bVar2)))) {
+        DAT_0f0fce = DAT_0f0fce | 0x100;
         if ((uVar1 & 0x40) == 0) {
-          uVar5 = FUN_0ceb7a(0);
+          uVar5 = lam_o2_down_dfco_fall_sm(0);
         }
         else {
           uVar5 = 0;
-          DAT_00cfd0 = 1;
+          PTR_DAT_0f0fd0._0_1_ = 1;
         }
         if ((uVar3 & 0x40) == 0) {
-          local_a = FUN_0cedba(0);
+          local_a = lam_o2_down_dfco_rise_sm(0);
         }
         else {
           local_a = 0;
-          DAT_00cfe6 = 1;
+          PTR_DAT_0f0fe6._0_1_ = 1;
         }
       }
       else {
-        uVar1 = DAT_00cfce;
-        DAT_00cfce = uVar1 & 0xfeff;
-        DAT_00cfd0 = 1;
-        DAT_00cfe6 = 1;
+        DAT_0f0fce = DAT_0f0fce & 0xfeff;
+        PTR_DAT_0f0fd0._0_1_ = 1;
+        PTR_DAT_0f0fe6._0_1_ = 1;
         uVar5 = 0;
         local_a = 0;
       }
-      FUN_0ae4fc(0x76,uVar5,1);
-      uVar5 = DAT_00fd5e;
+      obd_fault_report_imm(0x76,uVar5,1);
+      uVar5 = v_obd_lam_psp_flags;
       uVar3 = PSW;
-      uVar1 = DAT_00fd5e;
-      DAT_00fd5e = uVar1 & 0xffbf | uVar3 & 0x40;
-      FUN_0ae4fc(0x75,local_a,1);
+      uVar1 = v_obd_lam_psp_flags;
+      v_obd_lam_psp_flags = uVar1 & 0xffbf | uVar3 & 0x40;
+      obd_fault_report_imm(0x75,local_a,1);
       uVar3 = PSW;
-      uVar1 = DAT_00fd5e;
-      DAT_00fd5e = uVar1 & 0xff7f | ((uVar3 & 0x40) >> 6) << 7;
+      uVar1 = v_obd_lam_psp_flags;
+      v_obd_lam_psp_flags = uVar1 & 0xff7f | ((uVar3 & 0x40) >> 6) << 7;
       uVar1 = PSW;
       uVar3 = PSW;
       PSW = uVar3 & 0xffbf | ((uVar1 & 8) >> 3 ^ 1) << 6;
@@ -76,43 +75,44 @@ void FUN_0ce988(void)
         PSW = uVar3 & 0xffbf | ((uVar1 & 8) >> 3 ^ 1) << 6;
         uVar1 = PSW;
         if ((uVar1 & 0x40) != 0) {
-          uVar1 = DAT_00fd5e;
-          DAT_00fd5e = uVar1 | 0x20;
-          FUN_0ae4fc(0x76,0,1);
-          uVar5 = DAT_00fd5e;
+          uVar1 = v_obd_lam_psp_flags;
+          v_obd_lam_psp_flags = uVar1 | 0x20;
+          obd_fault_report_imm(0x76,0,1);
+          uVar5 = v_obd_lam_psp_flags;
           uVar3 = PSW;
-          uVar1 = DAT_00fd5e;
-          DAT_00fd5e = uVar1 & 0xffbf | uVar3 & 0x40;
-          FUN_0ae4fc(0x75,0,1);
-          uVar5 = DAT_00fd5e;
+          uVar1 = v_obd_lam_psp_flags;
+          v_obd_lam_psp_flags = uVar1 & 0xffbf | uVar3 & 0x40;
+          obd_fault_report_imm(0x75,0,1);
+          uVar5 = v_obd_lam_psp_flags;
           uVar3 = PSW;
-          uVar1 = DAT_00fd5e;
-          DAT_00fd5e = uVar1 & 0xff7f | ((uVar3 & 0x40) >> 6) << 7;
-          uVar1 = DAT_00fd5e;
-          DAT_00fd5e = uVar1 & 0xffef;
+          uVar1 = v_obd_lam_psp_flags;
+          v_obd_lam_psp_flags = uVar1 & 0xff7f | ((uVar3 & 0x40) >> 6) << 7;
+          uVar1 = v_obd_lam_psp_flags;
+          v_obd_lam_psp_flags = uVar1 & 0xffef;
           goto LAB_0ceb0c;
         }
       }
       uVar1 = DAT_00cfce;
       if ((uVar1 & 0x100) == 0) {
-        uVar1 = DAT_00fd5e;
-        DAT_00fd5e = uVar1 & 0xffef;
+        uVar1 = v_obd_lam_psp_flags;
+        v_obd_lam_psp_flags = uVar1 & 0xffef;
       }
       else {
-        uVar1 = DAT_00fd5e;
-        DAT_00fd5e = uVar1 | 0x10;
+        uVar1 = v_obd_lam_psp_flags;
+        v_obd_lam_psp_flags = uVar1 | 0x10;
       }
     }
     else {
-      uVar1 = DAT_00fd5e;
-      DAT_00fd5e = uVar1 & 0xffef;
-      *(ushort *)(uint3)(unaff_r8 + 0x1a6U) = *(ushort *)(uint3)(unaff_r8 + 0x1a6U) & 0xfeff;
+      uVar1 = v_obd_lam_psp_flags;
+      v_obd_lam_psp_flags = uVar1 & 0xffef;
+      *(ushort *)((uint3)(unaff_r8 + 0x1a6U & 0x3fff) + 0xf0000) =
+           *(ushort *)((uint3)(unaff_r8 + 0x1a6U & 0x3fff) + 0xf0000) & 0xfeff;
     }
   }
 LAB_0ceb0c:
-  uVar1 = DAT_00fd5e;
-  uVar3 = DAT_00fd5e;
-  DAT_00fd5e = uVar3 & 0xfeff | ((uVar1 & 0x100) >> 8 ^ 1) << 8;
+  uVar1 = v_obd_lam_psp_flags;
+  uVar3 = v_obd_lam_psp_flags;
+  v_obd_lam_psp_flags = uVar3 & 0xfeff | ((uVar1 & 0x100) >> 8 ^ 1) << 8;
   return;
 }
 

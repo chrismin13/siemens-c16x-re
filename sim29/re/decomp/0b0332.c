@@ -1,11 +1,13 @@
-// FUN_0b0332 @ 0b0332  (14 bytes)
+// obd_kl15_init_group @ 0b0332  (14 bytes)
 
-void FUN_0b0332(void)
+/* Boot & KL15 init wrapper: calls 0ae02e, 0b0bfe & 0b0c10 (MIL evaluation) */
+
+void obd_kl15_init_group(void)
 
 {
-  FUN_0ae02e();
-  FUN_0b0bfe();
-  FUN_0b0c10();
+  obd_fault_kl15_init();
+  obd_mil_kl15_clr();
+  obd_mil_sm_eval();
   return;
 }
 

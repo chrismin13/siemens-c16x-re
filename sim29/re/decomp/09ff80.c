@@ -1,6 +1,9 @@
-// FUN_09ff80 @ 09ff80  (22 bytes)
+// obd_inh_ac_press_diag @ 09ff80  (22 bytes)
 
-void FUN_09ff80(void)
+/* Inhibit helper (0a4d32): when running & c_ac_tq_mode==1, copies VREF fault 0xFD86.12 into A/C
+   pressure diag inhibit 0xFD22.2 */
+
+void obd_inh_ac_press_diag(void)
 
 {
   undefined2 uVar1;
@@ -8,12 +11,12 @@ void FUN_09ff80(void)
   ushort uVar3;
   
   uVar2 = DAT_00fdaa;
-  if ((((uVar2 & 0x4000) != 0) && (uVar2 = DAT_00fdf2, (uVar2 & 1) != 0)) && (DAT_002225 == '\x01'))
-  {
-    uVar1 = DAT_00fd22;
-    uVar3 = DAT_00fd86;
-    uVar2 = DAT_00fd22;
-    DAT_00fd22 = uVar2 & 0xfffb | ((uVar3 & 0x1000) >> 0xc) << 2;
+  if ((((uVar2 & 0x4000) != 0) && (uVar2 = v_diag_hist_flags, (uVar2 & 1) != 0)) &&
+     (c_ac_tq_mode == '\x01')) {
+    uVar1 = v_mon_flags_fd22;
+    uVar3 = v_sens_pwr_flags;
+    uVar2 = v_mon_flags_fd22;
+    v_mon_flags_fd22 = uVar2 & 0xfffb | ((uVar3 & 0x1000) >> 0xc) << 2;
   }
   return;
 }

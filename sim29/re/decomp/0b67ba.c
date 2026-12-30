@@ -1,6 +1,9 @@
-// FUN_0b67ba @ 0b67ba  (40 bytes)
+// imm_reverify_timer_arm @ 0b67ba  (40 bytes)
 
-void FUN_0b67ba(void)
+/* Arm running-engine PATS re-verify countdown 0xD7FD = 0xF196A (0xD7F8.2) when not in bypass state
+   5 */
+
+void imm_reverify_timer_arm(void)
 
 {
   char cVar1;
@@ -8,9 +11,9 @@ void FUN_0b67ba(void)
   
   cVar1 = DAT_00d7fd;
   if (cVar1 == '\0') {
-    DAT_00d7fd = DAT_00196a;
+    DAT_00d7fd = DAT_0f196a;
   }
-  cVar1 = DAT_00d7f4;
+  cVar1 = v_imm_state;
   if (cVar1 != '\x05') {
     bVar2 = DAT_00d7f7;
     DAT_00d7f7 = bVar2 & 0xfe;

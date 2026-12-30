@@ -1,8 +1,9 @@
-// FUN_0b1518 @ 0b1518  (110 bytes)
+// obd_simcond_fuel_eval @ 0b1518  (110 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Called by fuel trim diag 0ce3d8: when 0xF225A!=0, updates similar-conditions envelope & evaluates
+   fuel-trim DTC 0x72 via 0b18d4/0b1992/0b1c22 */
 
-void FUN_0b1518(void)
+void obd_simcond_fuel_eval(void)
 
 {
   undefined1 uVar1;
@@ -10,22 +11,23 @@ void FUN_0b1518(void)
   ushort uVar3;
   byte bVar4;
   
-  if (DAT_00225a != '\0') {
-    uVar1 = DAT_00c3d6;
-    DAT_00c3d7 = uVar1;
-    bVar4 = (*(ushort *)(uint3)_DAT_006790 & 0x10) != 0;
-    if ((*(ushort *)(uint3)_DAT_006790 & 0x100) != 0) {
+  if (c_obd_simcond_en != '\0') {
+    uVar1 = v_obd_calc_load;
+    v_obd_calc_load_prev = uVar1;
+    bVar4 = (*(ushort *)((uint3)((ushort)PTR_DAT_092790 & 0x3fff) + 0xf0000) & 0x10) != 0;
+    if ((*(ushort *)((uint3)((ushort)PTR_DAT_092790 & 0x3fff) + 0xf0000) & 0x100) != 0) {
       bVar4 = bVar4 | 2;
     }
     bVar2 = DAT_00c7d3;
     if ((bVar2 & 1) != 0) {
       bVar4 = bVar4 | 4;
     }
-    FUN_0b18d4(0,bVar4);
-    uVar3 = DAT_00fd5c;
+    obd_simcond_env_update(0,bVar4);
+    uVar3 = v_mon_flags_fd5c;
     if ((uVar3 & 0x400) != 0) {
-      FUN_0b1992(0x72,(short)&UNK_00c7cc,0,*(ushort *)(uint3)_DAT_006790 >> 8 & 1,0);
-      FUN_0b1c22(0);
+      obd_simcond_eval(0x72,0xc7cc,0,
+                       *(ushort *)((uint3)((ushort)PTR_DAT_092790 & 0x3fff) + 0xf0000) >> 8 & 1,0);
+      obd_simcond_bucket_clr(0);
     }
   }
   return;

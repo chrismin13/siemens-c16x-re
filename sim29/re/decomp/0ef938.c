@@ -1,6 +1,9 @@
-// FUN_0ef938 @ 0ef938  (48 bytes)
+// thr_trap7b_pwm0_hbridge @ 0ef938  (48 bytes)
 
-void FUN_0ef938(void)
+/* vec 0x7B TRAP 0x7B (PWM0, bank 0xFC7A): ETC throttle H-bridge direction (P7.0/P6.5) & PW0
+   (0xF784) update; inhibit 0xFD92.14, lock 0xFD92.13 */
+
+void thr_trap7b_pwm0_hbridge(void)
 
 {
   undefined2 uVar1;
@@ -24,7 +27,7 @@ void FUN_0ef938(void)
   if ((uVar2 & 0x4000) == 0) {
     uVar2 = DAT_00fd92;
     if ((uVar2 & 0x2000) == 0) {
-      uVar1 = DAT_00f784;
+      uVar1 = v_thr_pwm0_duty;
       PW0 = uVar1;
       uVar1 = DAT_00fd94;
       uVar2 = DAT_00fd92;

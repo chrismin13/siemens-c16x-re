@@ -1,6 +1,8 @@
-// FUN_098e08 @ 098e08  (26 bytes)
+// lib_mul_u16_u8_shr7_sat @ 098e08  (26 bytes)
 
-undefined2 FUN_098e08(ushort param_1,short param_2)
+/* u16 a * u8 b >> 7 (via shl #1 then >>8), clamp 0xFFFF (128 = x1.0) */
+
+undefined2 lib_mul_u16_u8_shr7_sat(ushort param_1,short param_2)
 
 {
   int iVar1;

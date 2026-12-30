@@ -1,23 +1,24 @@
-// FUN_09e606 @ 09e606  (68 bytes)
+// alt_com_boot_init @ 09e606  (68 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Boot init (0dd90c) for Smart Charge ALT_COM voltage controller: arms 10 ms timer 13 (0xF7EC=3 ->
+   30 ms) & pushes task 0x4F (09e68e), sets ramp 0xE42A=0xF2138<<6 & inhibit 0xFD1A.10 */
 
-void FUN_09e606(void)
+void alt_com_boot_init(void)
 
 {
   ushort uVar1;
   
   DAT_00f7ec = 3;
-  *(undefined1 *)(uint3)(DAT_00f435 - 0xb2a) = 0x4f;
+  *(undefined1 *)((uint3)DAT_00f435 + 0xf4d6) = 0x4f;
   DAT_00f435 = DAT_00f435 + 1 & 0x1f;
-  if (DAT_00f435 == DAT_00f434) {
+  if (DAT_00f435 == v_sched_q3_head) {
     uVar1 = DAT_00fd96;
     DAT_00fd96 = uVar1 | 0x100;
-    DAT_00f434 = DAT_00f434 + 1 & 0x1f;
+    v_sched_q3_head = v_sched_q3_head + 1 & 0x1f;
   }
-  DAT_00e42a = _DAT_002138 << 6;
-  uVar1 = DAT_00fd1a;
-  DAT_00fd1a = uVar1 | 0x400;
+  v_alt_com_ramp_acc = c_alt_volt_ramp_start << 6;
+  uVar1 = v_alt_ctrl_flags;
+  v_alt_ctrl_flags = uVar1 | 0x400;
   return;
 }
 

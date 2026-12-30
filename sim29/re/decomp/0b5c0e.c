@@ -1,22 +1,25 @@
-// FUN_0b5c0e @ 0b5c0e  (58 bytes)
+// imm_state_pass_enter @ 0b5c0e  (58 bytes)
 
-void FUN_0b5c0e(void)
+/* Enter PATS state 3 (auth passed): clear 0xFDFE.6, arm TX 0xFDEC.10, start 10 s limp counter if
+   0xFDFE.5 active */
+
+void imm_state_pass_enter(void)
 
 {
   byte bVar1;
   ushort uVar2;
   
-  DAT_00d7f4 = 3;
-  uVar2 = DAT_00fdfe;
-  DAT_00fdfe = uVar2 & 0xffbf;
+  v_imm_state = 3;
+  uVar2 = v_imm_sec_flags;
+  v_imm_sec_flags = uVar2 & 0xffbf;
   DAT_00e7b2 = 1;
   DAT_00e7b3 = 2;
   DAT_00d7f5 = 2;
-  uVar2 = DAT_00fdec;
-  DAT_00fdec = uVar2 | 0x400;
+  uVar2 = v_imm_ctrl_flags;
+  v_imm_ctrl_flags = uVar2 | 0x400;
   bVar1 = DAT_00d7f6;
   DAT_00d7f6 = bVar1 | 1;
-  uVar2 = DAT_00fdfe;
+  uVar2 = v_imm_sec_flags;
   if ((char)((uVar2 & 0x20) >> 5) == '\x01') {
     bVar1 = DAT_00d7f8;
     DAT_00d7f8 = bVar1 | 8;

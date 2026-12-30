@@ -1,6 +1,9 @@
-// FUN_0d419e @ 0d419e  (16 bytes)
+// fuel_hotsoak_afterstart_end @ 0d419e  (16 bytes)
 
-void FUN_0d419e(void)
+/* Segment (0d3ca2): clears hot-soak active flag 0xFDF8.4 on rising edge of afterstart-done
+   0xFD74.12 (tracked in 0xFD76.5) */
+
+void fuel_hotsoak_afterstart_end(void)
 
 {
   ushort uVar1;

@@ -1,24 +1,27 @@
-// FUN_0bd33e @ 0bd33e  (94 bytes)
+// cam_ex_ctrl_task @ 0bd33e  (94 bytes)
 
-void FUN_0bd33e(void)
+/* Task 0x39 (exhaust cam event): mode, disp, pos_ctrl, adapt, drift, hold_learn, PWM, overlap,
+   deadtime (0xCC94/0xCD82; S75 match 0c0db4) */
+
+void cam_ex_ctrl_task(void)
 
 {
   char cVar1;
   
-  cVar1 = DAT_00cc94;
+  cVar1 = v_cam_ex_struct;
   if (cVar1 == '\0') {
-    DAT_00cdaa = 0xcd82;
-    DAT_00cdac = 0xcc94;
-    FUN_0b98e2(0x6ef2);
-    FUN_0bcf58();
-    FUN_0ba1f6(0x6f24);
-    FUN_0b8e5e(0x6ea6);
-    FUN_0b94c4(0x6ed2);
-    FUN_0b937a();
-    FUN_0bc2b2(0x6f8e);
-    FUN_0bcd42();
-    if (DAT_002253 != '\0') {
-      FUN_0bb5f0(0x6f4c);
+    v_cam_param_ptr = 0xcd82;
+    v_cam_struct_ptr = 0xcc94;
+    cam_ctrl_mode(0x6ef2);
+    cam_park_disp_calc();
+    cam_pos_ctrl(0x6f24);
+    cam_adapt(0x6ea6);
+    cam_drift_meas(0x6ed2);
+    cam_hold_adapt_learn();
+    cam_pwm_output(0x6f8e);
+    cam_overlap_calc();
+    if (c_cam_dt_meas_en != '\0') {
+      cam_deadtime_meas(0x6f4c);
     }
   }
   return;

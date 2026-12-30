@@ -1,8 +1,10 @@
-// FUN_0bf890 @ 0bf890  (178 bytes)
+// obd_mode09_proc @ 0bf890  (178 bytes)
 
 /* WARNING: Removing unreachable block (ram,0x0bf8ae) */
+/* OBD-II Mode $09 (Vehicle Information) dispatcher: matches infotype in table 0x931B4
+   (0x00/0x02/0x04/0x06) and calls via 0df536 */
 
-void FUN_0bf890(void)
+void obd_mode09_proc(void)
 
 {
   short sVar1;
@@ -16,22 +18,22 @@ void FUN_0bf890(void)
   
   DAT_00e1b6 = 0;
   DAT_00e1b5 = 0;
-  bVar6 = DAT_00e1ee;
-  sVar7 = DAT_00cdf6;
-  bVar5 = DAT_00e1ee;
+  bVar6 = v_obd_req_len;
+  sVar7 = v_obd_out_ptr;
+  bVar5 = v_obd_req_len;
   if (bVar5 < 8) {
     DAT_00e1ba = 1;
     while( true ) {
       bVar5 = DAT_00e1ba;
-      bVar3 = DAT_00e1ee;
+      bVar3 = v_obd_req_len;
       if (bVar3 <= bVar5) break;
-      for (bVar5 = 0; bVar5 < DAT_0071cc; bVar5 = bVar5 + 1) {
-        sVar1 = DAT_00cdf4;
+      for (bVar5 = 0; bVar5 < DAT_0931cc; bVar5 = bVar5 + 1) {
+        sVar1 = v_obd_req_ptr;
         bVar3 = DAT_00e1ba;
-        if (*(char *)(uint3)(sVar1 + (ushort)bVar3) == *(char *)(uint3)((ushort)bVar5 * 6 + 0x71b4))
-        {
-          sVar1 = DAT_00cdf0;
-          FUN_0df536(sVar7,local_8,sVar1 - (ushort)bVar6 & 0xff);
+        if (*(char *)((uint3)(sVar1 + (ushort)bVar3 & 0x3fff) + 0xf0000) ==
+            *(char *)((uint3)((ushort)bVar5 * 6) + 0x931b4)) {
+          sVar1 = v_obd_resp_maxlen;
+          sys_call_far_r4r5(sVar7,local_8,sVar1 - (ushort)bVar6 & 0xff);
           sVar7 = sVar7 + (ushort)local_8[0];
           bVar6 = bVar6 + local_8[0];
           break;
@@ -41,10 +43,10 @@ void FUN_0bf890(void)
       DAT_00e1ba = cVar4 + '\x01';
     }
   }
-  cVar4 = DAT_00e1ee;
-  DAT_00e1ef = bVar6 - cVar4;
-  uVar2 = DAT_00cdf6;
-  FUN_0bf26e(uVar2);
+  cVar4 = v_obd_req_len;
+  v_obd_out_len = bVar6 - cVar4;
+  uVar2 = v_obd_out_ptr;
+  obd_nrc_write(uVar2);
   return;
 }
 

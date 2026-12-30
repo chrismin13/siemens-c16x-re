@@ -1,30 +1,33 @@
-// FUN_0db242 @ 0db242  (62 bytes)
+// sens_vref_state_reset @ 0db242  (62 bytes)
 
-void FUN_0db242(void)
+/* helper (0dad9a/0dadf2): clears VREF flags 0xFD86.4..13, resets min/max trackers 0xE385..0xE388,
+   seeds 0xE4EA/0xE4EC from ADC mux 0xF91A/0xF91C */
+
+void sens_vref_state_reset(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd86;
-  DAT_00fd86 = uVar1 & 0xfbff;
-  uVar1 = DAT_00fd86;
-  DAT_00fd86 = uVar1 & 0xf7ff;
-  uVar1 = DAT_00fd86;
-  DAT_00fd86 = uVar1 & 0xefff;
-  uVar1 = DAT_00fd86;
-  DAT_00fd86 = uVar1 & 0xdfff;
-  uVar1 = DAT_00fd86;
-  DAT_00fd86 = uVar1 & 0xfdff;
-  uVar1 = DAT_00fd86;
-  DAT_00fd86 = uVar1 & 0xffef;
-  uVar1 = DAT_00fd86;
-  DAT_00fd86 = uVar1 & 0xffdf;
-  uVar1 = DAT_00fd86;
-  DAT_00fd86 = uVar1 & 0xff7f;
-  uVar1 = DAT_00fd86;
-  DAT_00fd86 = uVar1 & 0xfeff;
-  uVar1 = DAT_00fd86;
-  DAT_00fd86 = uVar1 & 0xffbf;
+  uVar1 = v_sens_pwr_flags;
+  v_sens_pwr_flags = uVar1 & 0xfbff;
+  uVar1 = v_sens_pwr_flags;
+  v_sens_pwr_flags = uVar1 & 0xf7ff;
+  uVar1 = v_sens_pwr_flags;
+  v_sens_pwr_flags = uVar1 & 0xefff;
+  uVar1 = v_sens_pwr_flags;
+  v_sens_pwr_flags = uVar1 & 0xdfff;
+  uVar1 = v_sens_pwr_flags;
+  v_sens_pwr_flags = uVar1 & 0xfdff;
+  uVar1 = v_sens_pwr_flags;
+  v_sens_pwr_flags = uVar1 & 0xffef;
+  uVar1 = v_sens_pwr_flags;
+  v_sens_pwr_flags = uVar1 & 0xffdf;
+  uVar1 = v_sens_pwr_flags;
+  v_sens_pwr_flags = uVar1 & 0xff7f;
+  uVar1 = v_sens_pwr_flags;
+  v_sens_pwr_flags = uVar1 & 0xfeff;
+  uVar1 = v_sens_pwr_flags;
+  v_sens_pwr_flags = uVar1 & 0xffbf;
   DAT_00e385 = 0xff;
   DAT_00e386 = 0xff;
   DAT_00e387 = 0;

@@ -1,16 +1,19 @@
-// FUN_0d27b4 @ 0d27b4  (34 bytes)
+// sys_task_1d_5ms_etc @ 0d27b4  (34 bytes)
 
-void FUN_0d27b4(void)
+/* Task 0x1D (5 ms ETC & safety Q1): 0ccee4, 09b89e, ETC adapt/TPS diag 0d5212, 09b8d4, ETC PID
+   09b0a0, 0ccbb6, 09b8f4, torque/ETC dispatch 0c48e6 */
+
+void sys_task_1d_5ms_etc(void)
 
 {
-  FUN_0ccee4();
-  FUN_09b89e();
-  FUN_0d5212();
-  FUN_09b8d4();
-  FUN_09b0a0();
-  FUN_0ccbb6();
-  FUN_09b8f4();
-  FUN_0c48e6();
+  thr_safety_pin_ctrl_5ms();
+  thr_pid_rate_sel_5ms();
+  thr_adapt_sm_5ms();
+  thr_limp_flag_5ms();
+  thr_pid_ctrl_5ms();
+  thr_track_diag_5ms();
+  thr_cutoff_flag_5ms();
+  lam_5ms_sched_div();
   return;
 }
 

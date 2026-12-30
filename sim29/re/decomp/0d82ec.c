@@ -1,16 +1,19 @@
-// FUN_0d82ec @ 0d82ec  (56 bytes)
+// at_tc_tq_20ms_tmr_cb @ 0d82ec  (56 bytes)
 
-void FUN_0d82ec(void)
+/* 10 ms soft-timer 16 (0xF7F2) callback: pushes task 0x21 (0d8324) to Q2 ring 0xF456 and reloads
+   0xF7F2 = 2 (20 ms) */
+
+void at_tc_tq_20ms_tmr_cb(void)
 
 {
   ushort uVar1;
   
-  *(undefined1 *)(uint3)(DAT_00f433 - 0xbaa) = 0x21;
+  *(undefined1 *)((uint3)DAT_00f433 + 0xf456) = 0x21;
   DAT_00f433 = DAT_00f433 + 1 & 0x7f;
-  if (DAT_00f433 == DAT_00f432) {
+  if (DAT_00f433 == v_sched_q2_head) {
     uVar1 = DAT_00fd96;
     DAT_00fd96 = uVar1 | 0x80;
-    DAT_00f432 = DAT_00f432 + 1 & 0x7f;
+    v_sched_q2_head = v_sched_q2_head + 1 & 0x7f;
   }
   DAT_00f7f2 = 2;
   return;

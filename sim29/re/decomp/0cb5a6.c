@@ -1,18 +1,21 @@
-// FUN_0cb5a6 @ 0cb5a6  (42 bytes)
+// misf_seg_hist_clear @ 0cb5a6  (42 bytes)
 
-void FUN_0cb5a6(void)
+/* Clears 30 degCA segment period, speed, and load history shift registers 0xD108..0xD11A,
+   0xD140..0xD142 */
+
+void misf_seg_hist_clear(void)
 
 {
   DAT_00d140 = 0;
   DAT_00d112 = 0;
   DAT_00d142 = 0;
   DAT_00d114 = 0;
-  DAT_00d110 = 0;
+  v_misf_seg_per = 0;
   DAT_00d116 = 0;
   DAT_00d118 = 0;
   DAT_00d10a = 0;
   DAT_00d11a = 0;
-  DAT_00d108 = 0;
+  v_misf_seg_rpm = 0;
   return;
 }
 

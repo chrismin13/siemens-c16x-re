@@ -1,8 +1,9 @@
-// FUN_0bdbb2 @ 0bdbb2  (84 bytes)
+// obd_m06_rdy_cat @ 0bdbb2  (84 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Mode $06 readiness check (table 0x93188, MID $21 Catalyst): tests 0xF68A bit 0 & fault word
+   [0x92786] */
 
-undefined2 FUN_0bdbb2(void)
+undefined2 obd_m06_rdy_cat(void)
 
 {
   ushort uVar1;
@@ -10,12 +11,12 @@ undefined2 FUN_0bdbb2(void)
   char cVar3;
   undefined2 uVar4;
   
-  cVar3 = FUN_0afa92();
+  cVar3 = obd_readiness_compute();
   if (cVar3 == '\x01') {
     uVar4 = 3;
   }
   else {
-    uVar1 = DAT_00f68a;
+    uVar1 = v_obd_rdy_hi;
     if ((uVar1 & 1) == 1) {
       uVar4 = PSW;
       uVar1 = PSW;

@@ -1,16 +1,19 @@
-// FUN_0ac614 @ 0ac614  (34 bytes)
+// air_ve_baro_corr_calc @ 0ac614  (34 bytes)
 
-void FUN_0ac614(void)
+/* Looks up ambient pressure (0xD0D8) 1D maps 91f9e -> 0xCA66 (VE offset baro factor) & 91fa6 ->
+   0xCA68 (VE slope baro factor) */
+
+void air_ve_baro_corr_calc(void)
 
 {
   undefined2 uVar1;
   
-  uVar1 = DAT_00d0d8;
-  uVar1 = FUN_097dbc(0x5f9e,uVar1);
-  DAT_00ca66 = uVar1;
-  uVar1 = DAT_00d0d8;
-  uVar1 = FUN_097dbc(0x5fa6,uVar1);
-  DAT_00ca68 = uVar1;
+  uVar1 = v_air_p_ambient;
+  uVar1 = lib_map1d_u16_x16(0x5f9e,uVar1);
+  v_air_ve_baro_ofs = uVar1;
+  uVar1 = v_air_p_ambient;
+  uVar1 = lib_map1d_u16_x16(0x5fa6,uVar1);
+  v_air_ve_baro_slope = uVar1;
   return;
 }
 

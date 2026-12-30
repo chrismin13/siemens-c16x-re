@@ -1,9 +1,11 @@
-// FUN_097748 @ 097748  (14 bytes)
+// lib_split1d_step_u16 @ 097748  (14 bytes)
 
-undefined2 FUN_097748(short param_1,ushort param_2)
+/* 1D word data[0xF411] at (R12 off, R13 page), no interpolation */
+
+undefined2 lib_split1d_step_u16(short param_1,ushort param_2)
 
 {
-  return *(undefined2 *)((uint3)(param_1 + (ushort)DAT_00f411 * 2) + (uint3)param_2 * 0x4000);
+  return *(undefined2 *)((uint3)(param_1 + (ushort)v_lib_axis_a_idx * 2) + (uint3)param_2 * 0x4000);
 }
 
 

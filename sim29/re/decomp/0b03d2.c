@@ -1,10 +1,13 @@
-// FUN_0b03d2 @ 0b03d2  (10 bytes)
+// obd_task_100ms_group @ 0b03d2  (10 bytes)
 
-void FUN_0b03d2(void)
+/* 100 ms ctrl task (0x27): calls MIL state machine (0b0c10) & incremental readiness scan
+   (obd_readiness_step_wrap 0b220a) */
+
+void obd_task_100ms_group(void)
 
 {
-  FUN_0b0c10();
-  FUN_0b220a();
+  obd_mil_sm_eval();
+  obd_readiness_step_wrap();
   return;
 }
 

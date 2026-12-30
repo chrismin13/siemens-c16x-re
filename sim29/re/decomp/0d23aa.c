@@ -1,6 +1,8 @@
-// FUN_0d23aa @ 0d23aa  (4 bytes)
+// cru_if_boot_init @ 0d23aa  (4 bytes)
 
-void FUN_0d23aa(void)
+/* Boot init (0dd90c): sets 0xFD70.7 */
+
+void cru_if_boot_init(void)
 
 {
   ushort uVar1;

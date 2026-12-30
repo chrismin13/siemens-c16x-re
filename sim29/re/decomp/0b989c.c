@@ -1,22 +1,28 @@
-// FUN_0b989c @ 0b989c  (70 bytes)
+// cam_park_nvm_clear @ 0b989c  (70 bytes)
 
-void FUN_0b989c(ushort param_1)
+/* NVM clear: re-binds park pointers (0xC31E..0xC324), resets stored park byte to cal park and
+   offset word to 0 */
+
+void cam_park_nvm_clear(ushort param_1)
 
 {
   short sVar1;
   
-  sVar1 = DAT_00cdac;
-  if (sVar1 == (short)&DAT_00cb7e) {
-    Ram00cb88 = 0xc31e;
-    Ram00cb8e = 0xc320;
+  sVar1 = v_cam_struct_ptr;
+  if (sVar1 == -0x3482) {
+    uRam0f0b88 = 0xc31e;
+    uRam0f0b8e = 0xc320;
   }
-  if (sVar1 == (short)&DAT_00cc94) {
-    Ram00cc9e = 0xc322;
-    Ram00cca4 = 0xc324;
+  if (sVar1 == -0x336c) {
+    uRam0f0c9e = 0xc322;
+    uRam0f0ca4 = 0xc324;
   }
-  *(undefined1 *)(uint3)(*(short *)(uint3)(sVar1 + 10) + 1) =
-       *(undefined1 *)(uint3)*(ushort *)(uint3)param_1;
-  *(undefined2 *)(uint3)*(ushort *)(uint3)(sVar1 + 0x10) = 0;
+  *(undefined1 *)
+   ((uint3)(*(short *)((uint3)(sVar1 + 10U & 0x3fff) + 0xf0000) + 1U & 0x3fff) + 0xf0000) =
+       *(undefined1 *)((uint3)(*(ushort *)((uint3)(param_1 & 0x3fff) + 0xf0000) & 0x3fff) + 0xf0000)
+  ;
+  *(undefined2 *)
+   ((uint3)(*(ushort *)((uint3)(sVar1 + 0x10U & 0x3fff) + 0xf0000) & 0x3fff) + 0xf0000) = 0;
   return;
 }
 

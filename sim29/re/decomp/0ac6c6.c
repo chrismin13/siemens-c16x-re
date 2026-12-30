@@ -1,6 +1,9 @@
-// FUN_0ac6c6 @ 0ac6c6  (72 bytes)
+// air_dens_temp_corr @ 0ac6c6  (72 bytes)
 
-void FUN_0ac6c6(void)
+/* Looks up ideal-gas charge density 2D map 91fb6 (RPM 0xE2C0 x port temp 0xE26A -> 0xCA70),
+   optionally filters via 91fae (0xF224F!=0) -> 0xCA6E */
+
+void air_dens_temp_corr(void)
 
 {
   undefined2 uVar1;
@@ -9,21 +12,21 @@ void FUN_0ac6c6(void)
   undefined2 uVar4;
   short sVar5;
   
-  uVar3 = DAT_00e2c0;
-  uVar2 = DAT_00e26a;
-  uVar4 = FUN_097e3e(0x5fb6,uVar3,uVar2);
-  DAT_00ca70 = uVar4;
-  if (DAT_00224f == '\0') {
-    uVar4 = DAT_00ca70;
-    DAT_00ca6e = uVar4;
+  uVar3 = v_rpm_u8;
+  uVar2 = v_air_port_temp_cyl;
+  uVar4 = lib_map2d_u16_x8y8(0x5fb6,uVar3,uVar2);
+  v_air_dens_temp_raw = uVar4;
+  if (c_air_dens_filt_en == '\0') {
+    uVar4 = v_air_dens_temp_raw;
+    v_air_dens_temp_fac = uVar4;
     return;
   }
-  uVar2 = DAT_00e2c0;
-  sVar5 = FUN_0979ca(0x5fae,uVar2);
-  uVar4 = DAT_00ca6e;
-  uVar1 = DAT_00ca70;
-  uVar4 = FUN_098580(uVar4,uVar1,sVar5 << 8);
-  DAT_00ca6e = uVar4;
+  uVar2 = v_rpm_u8;
+  sVar5 = lib_map1d_u8_x8(0x5fae,uVar2);
+  uVar4 = v_air_dens_temp_fac;
+  uVar1 = v_air_dens_temp_raw;
+  uVar4 = lib_lerp_u16(uVar4,uVar1,sVar5 << 8);
+  v_air_dens_temp_fac = uVar4;
   return;
 }
 

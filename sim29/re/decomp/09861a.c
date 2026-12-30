@@ -1,6 +1,9 @@
-// FUN_09861a @ 09861a  (42 bytes)
+// lib_pt1_hl32_u16 @ 09861a  (42 bytes)
 
-int FUN_09861a(ushort param_1,ushort param_2,ushort param_3,ushort param_4)
+/* PT1 with 32-bit unsigned state (R13:R12, hi=u16 value, lo=frac), x=R14, k=R15; x==hi -> lo=0x8000
+    */
+
+int lib_pt1_hl32_u16(ushort param_1,ushort param_2,ushort param_3,ushort param_4)
 
 {
   ushort uVar1;

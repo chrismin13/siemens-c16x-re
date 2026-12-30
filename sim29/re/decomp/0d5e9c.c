@@ -1,6 +1,9 @@
-// FUN_0d5e9c @ 0d5e9c  (48 bytes)
+// thr_adapt_finish_cleanup @ 0d5e9c  (48 bytes)
 
-void FUN_0d5e9c(void)
+/* Helper (0d5212): commits limp-home opening 0xF6F2 -> 0xE78C, releases NVM lock via
+   nvm_lock_dispatch(1), stops throttle PWM if KL15 off */
+
+void thr_adapt_finish_cleanup(void)
 
 {
   undefined2 uVar1;
@@ -15,7 +18,7 @@ void FUN_0d5e9c(void)
   uVar2 = DAT_00fd7c;
   if ((uVar2 & 1) != 0) {
     uVar1 = DAT_00f6f2;
-    FUN_09aa3e((short)&DAT_00e78c,uVar1);
+    sys_ram_csum_write_u16(0xe78c,uVar1);
     uVar2 = DAT_00fd7c;
     DAT_00fd7c = uVar2 & 0xfffe;
   }
@@ -23,13 +26,13 @@ void FUN_0d5e9c(void)
   if ((uVar2 & 0x100) != 0) {
     uVar2 = DAT_00fd7a;
     DAT_00fd7a = uVar2 & 0xfeff;
-    FUN_0e82f0(1);
+    nvm_lock_dispatch(1);
   }
   uVar2 = DAT_00fdaa;
   if ((uVar2 & 0x1000) == 0) {
     uVar2 = PWMCON0;
     PWMCON0 = uVar2 & 0xfeff;
-    FUN_0e6fe8();
+    io_thr_pwm_stop();
   }
   return;
 }

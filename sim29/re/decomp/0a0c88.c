@@ -1,10 +1,13 @@
-// FUN_0a0c88 @ 0a0c88  (18 bytes)
+// cam_crk_tooth_nvm_clear @ 0a0c88  (18 bytes)
 
-void FUN_0a0c88(void)
+/* NVM adapt-clear hook (0dde54): resets learned intake cam edge tooth positions
+   0xC27B=c_cam_in_tooth_nom0 (0xF185C=12) & 0xC27C=c_cam_in_tooth_nom1 (0xF185D=48) */
+
+void cam_crk_tooth_nvm_clear(void)
 
 {
-  DAT_00c27b = DAT_00185c;
-  DAT_00c27c = DAT_00185d;
+  v_nvm_cam_in_tooth0 = c_cam_in_tooth_nom0;
+  v_nvm_cam_in_tooth1 = c_cam_in_tooth_nom1;
   return;
 }
 

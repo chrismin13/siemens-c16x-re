@@ -1,6 +1,10 @@
-// FUN_09f286 @ 09f286  (110 bytes)
+// diag_hist_on_new_dtc @ 09f286  (110 bytes)
 
-undefined2 FUN_09f286(void)
+/* Called by DTC storage (0b11b0): when DTC count 0xC3D0>0xC204, captures 29-byte fault snapshot via
+   09fac2, checks initial distance 0xC2B8:A>=400 (0xFDF2.2), increments 0xC202 & updates flags
+   09f9f6 */
+
+undefined2 diag_hist_on_new_dtc(void)
 
 {
   char cVar1;
@@ -17,56 +21,56 @@ undefined2 FUN_09f286(void)
   undefined1 uVar9;
   
   uVar9 = 2;
-  bVar6 = DAT_00c3d0;
+  bVar6 = v_obd_dtc_slot_cnt;
   uVar8 = (undefined1)((ushort)in_r4 >> 8);
-  bVar2 = DAT_00c204;
-  bVar3 = DAT_00c204;
+  bVar2 = v_nvm_hist_dtc_last;
+  bVar3 = v_nvm_hist_dtc_last;
   if (bVar6 == bVar3 || bVar6 < bVar2) {
-    uVar7 = DAT_00c3d0;
-    DAT_00c204 = uVar7;
+    uVar7 = v_obd_dtc_slot_cnt;
+    v_nvm_hist_dtc_last = uVar7;
   }
   else {
-    DAT_00c204 = bVar6;
-    uVar4 = DAT_00fdf2;
+    v_nvm_hist_dtc_last = bVar6;
+    uVar4 = v_diag_hist_flags;
     if ((uVar4 & 4) == 0) {
-      uVar4 = DAT_00c2b8;
-      uVar5 = DAT_00c2ba;
+      uVar4 = v_odo_total_lo;
+      uVar5 = v_odo_total_hi;
       if ((uVar5 != uVar4 < 400 || uVar4 != 400) && (uVar5 != 0 || uVar4 >= 400)) {
-        uVar4 = DAT_00fdf2;
-        DAT_00fdf2 = uVar4 | 4;
-        uVar4 = DAT_00fd1c;
-        DAT_00fd1c = uVar4 | 0x10;
-        FUN_09fc26();
-        FUN_09fac2();
-        cVar1 = DAT_00c202;
-        DAT_00c202 = cVar1 + '\x01';
-        FUN_09f9f6();
-        uVar4 = DAT_00fd1c;
+        uVar4 = v_diag_hist_flags;
+        v_diag_hist_flags = uVar4 | 4;
+        uVar4 = v_baro_hist_flags;
+        v_baro_hist_flags = uVar4 | 0x10;
+        diag_hist_slots_reset_idx();
+        diag_hist_slot_sm();
+        cVar1 = v_nvm_hist_dtc_cnt;
+        v_nvm_hist_dtc_cnt = cVar1 + '\x01';
+        diag_hist_flags_update();
+        uVar4 = v_baro_hist_flags;
         uVar8 = extraout_RH4;
         if ((uVar4 & 0x10) == 0) {
           uVar9 = 1;
         }
         else {
-          uVar4 = DAT_00fd1c;
-          DAT_00fd1c = uVar4 & 0xffef;
+          uVar4 = v_baro_hist_flags;
+          v_baro_hist_flags = uVar4 & 0xffef;
         }
         goto LAB_09f2ee;
       }
     }
-    uVar4 = DAT_00fd1c;
-    DAT_00fd1c = uVar4 | 0x10;
-    FUN_09fac2();
-    cVar1 = DAT_00c202;
-    DAT_00c202 = cVar1 + '\x01';
-    FUN_09f9f6();
-    uVar4 = DAT_00fd1c;
+    uVar4 = v_baro_hist_flags;
+    v_baro_hist_flags = uVar4 | 0x10;
+    diag_hist_slot_sm();
+    cVar1 = v_nvm_hist_dtc_cnt;
+    v_nvm_hist_dtc_cnt = cVar1 + '\x01';
+    diag_hist_flags_update();
+    uVar4 = v_baro_hist_flags;
     uVar8 = extraout_RH4_00;
     if ((uVar4 & 0x10) == 0) {
       uVar9 = 1;
     }
     else {
-      uVar4 = DAT_00fd1c;
-      DAT_00fd1c = uVar4 & 0xffef;
+      uVar4 = v_baro_hist_flags;
+      v_baro_hist_flags = uVar4 & 0xffef;
     }
   }
 LAB_09f2ee:

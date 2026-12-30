@@ -1,6 +1,8 @@
-// FUN_098842 @ 098842  (30 bytes)
+// lib_div_shl8_sat_u8 @ 098842  (30 bytes)
 
-char FUN_098842(ushort param_1,ushort param_2)
+/* round(u16 a * 256 / u16 b) -> u8, clamp 255 */
+
+char lib_div_shl8_sat_u8(ushort param_1,ushort param_2)
 
 {
   bool bVar1;

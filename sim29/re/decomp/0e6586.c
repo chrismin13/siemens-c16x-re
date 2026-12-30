@@ -1,6 +1,9 @@
-// FUN_0e6586 @ 0e6586  (174 bytes)
+// inj_hw_init @ 0e6586  (174 bytes)
 
-void FUN_0e6586(void)
+/* 4-cylinder injection HW init: configures injector channels 0..3 (P2.5/CC5, P2.6/CC6, P2.1/CC1,
+   P2.4/CC4), clears skip/cut state 0xF8FC..0xF904, 0xF557..0xF55A, sets 0xFDD0 bits (S75 095eda) */
+
+void inj_hw_init(void)
 
 {
   ushort uVar1;
@@ -12,34 +15,34 @@ void FUN_0e6586(void)
   uVar1 = DAT_00fda2;
   DAT_00fda2 = uVar1 & 0xfdff;
   DAT_00f8fe = 0;
-  DAT_00f8fc = 8;
+  v_inj_skip_rot = 8;
   DAT_00f54a = 0xf;
-  uVar1 = DAT_00fdd0;
-  DAT_00fdd0 = uVar1 | 1;
+  uVar1 = v_inj_fired_flags;
+  v_inj_fired_flags = uVar1 | 1;
   uVar1 = DAT_00fda2;
   DAT_00fda2 = uVar1 & 0xefff;
   uVar1 = DAT_00fda2;
   DAT_00fda2 = uVar1 & 0xdfff;
   DAT_00f900 = 0;
-  DAT_00f557 = 0;
-  uVar1 = DAT_00fdd0;
-  DAT_00fdd0 = uVar1 | 2;
+  v_inj_cyl_state = 0;
+  uVar1 = v_inj_fired_flags;
+  v_inj_fired_flags = uVar1 | 2;
   uVar1 = DAT_00fda2;
   DAT_00fda2 = uVar1 & 0xbfff;
   uVar1 = DAT_00fda2;
   DAT_00fda2 = uVar1 & 0x7fff;
   DAT_00f902 = 0;
   DAT_00f558 = 0;
-  uVar1 = DAT_00fdd0;
-  DAT_00fdd0 = uVar1 | 4;
+  uVar1 = v_inj_fired_flags;
+  v_inj_fired_flags = uVar1 | 4;
   uVar1 = DAT_00fda4;
   DAT_00fda4 = uVar1 & 0xfffe;
   uVar1 = DAT_00fda4;
   DAT_00fda4 = uVar1 & 0xfffd;
   DAT_00f904 = 0;
   DAT_00f559 = 0;
-  uVar1 = DAT_00fdd0;
-  DAT_00fdd0 = uVar1 | 8;
+  uVar1 = v_inj_fired_flags;
+  v_inj_fired_flags = uVar1 | 8;
   uVar1 = DAT_00fda4;
   DAT_00fda4 = uVar1 & 0xfffb;
   uVar1 = DAT_00fda4;

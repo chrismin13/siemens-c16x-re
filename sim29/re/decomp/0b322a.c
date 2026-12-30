@@ -1,9 +1,11 @@
-// FUN_0b322a @ 0b322a  (6 bytes)
+// ign_knk_retard_lim_init @ 0b322a  (6 bytes)
 
-void FUN_0b322a(void)
+/* Cold init (0dd90c): set knock-derived max retard ceiling 0xE15A = 0xFF */
+
+void ign_knk_retard_lim_init(void)
 
 {
-  DAT_00e15a = 0xff;
+  v_ign_knk_ret_ceil = 0xff;
   return;
 }
 

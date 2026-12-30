@@ -1,43 +1,46 @@
-// FUN_0ac98a @ 0ac98a  (108 bytes)
+// io_fpump_fb_mon_100ms @ 0ac98a  (108 bytes)
 
-void FUN_0ac98a(void)
+/* 100 ms ctrl task (0x27): monitors fuel-pump relay feedback pin 0xC948.11 vs commanded 0xFD2E.9
+   with debounce timers 0xE114/15 -> 0xFD2E.10 */
+
+void io_fpump_fb_mon_100ms(void)
 
 {
   ushort uVar1;
   char cVar2;
   
-  uVar1 = DAT_00fdf4;
-  if (((uVar1 & 0x400) != 0) || (uVar1 = DAT_00fd24, (uVar1 & 8) == 0)) {
-    DAT_00e114 = DAT_001960;
-    DAT_00e115 = DAT_001956;
+  uVar1 = v_sys_cfg_flags;
+  if (((uVar1 & 0x400) != 0) || (uVar1 = v_can_cat_flags_fd24, (uVar1 & 8) == 0)) {
+    DAT_00e114 = c_fpump_fb_on_deb;
+    DAT_00e115 = c_fpump_fb_off_deb;
     return;
   }
-  uVar1 = DAT_00fd2e;
-  if (((uVar1 & 0x200) == 0) || (uVar1 = DAT_00c948, (uVar1 & 0x800) != 0)) {
-    DAT_00e114 = DAT_001960;
+  uVar1 = v_thst_fpump_flags;
+  if (((uVar1 & 0x200) == 0) || (uVar1 = v_can_rx_flags_b, (uVar1 & 0x800) != 0)) {
+    DAT_00e114 = c_fpump_fb_on_deb;
   }
   else {
     cVar2 = DAT_00e114;
     if (cVar2 == '\0') {
-      uVar1 = DAT_00fd2e;
-      DAT_00fd2e = uVar1 | 0x400;
+      uVar1 = v_thst_fpump_flags;
+      v_thst_fpump_flags = uVar1 | 0x400;
     }
     else {
       DAT_00e114 = cVar2 + -1;
     }
   }
-  uVar1 = DAT_00fd2e;
-  if (((uVar1 & 0x200) != 0) && (uVar1 = DAT_00c948, (uVar1 & 0x800) != 0)) {
+  uVar1 = v_thst_fpump_flags;
+  if (((uVar1 & 0x200) != 0) && (uVar1 = v_can_rx_flags_b, (uVar1 & 0x800) != 0)) {
     cVar2 = DAT_00e115;
     if (cVar2 != '\0') {
       DAT_00e115 = cVar2 + -1;
       return;
     }
-    uVar1 = DAT_00fd2e;
-    DAT_00fd2e = uVar1 & 0xfbff;
+    uVar1 = v_thst_fpump_flags;
+    v_thst_fpump_flags = uVar1 & 0xfbff;
     return;
   }
-  DAT_00e115 = DAT_001956;
+  DAT_00e115 = c_fpump_fb_off_deb;
   return;
 }
 

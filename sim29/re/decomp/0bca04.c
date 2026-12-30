@@ -1,11 +1,11 @@
-// FUN_0bca04 @ 0bca04  (10 bytes)
+// cam_flush_tmr_boot_init @ 0bca04  (10 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Boot hook (0dd90c): initializes flush elapsed counter 0xCB7A = 0xF1E2A (200) */
 
-void FUN_0bca04(void)
+void cam_flush_tmr_boot_init(void)
 
 {
-  DAT_00cb7a = _DAT_001e2a;
+  v_cam_flush_elap_cnt = DAT_0f1e2a;
   return;
 }
 

@@ -1,18 +1,21 @@
-// FUN_0e78ea @ 0e78ea  (74 bytes)
+// sys_wdm_spi_recover @ 0e78ea  (74 bytes)
 
-void FUN_0e78ea(void)
+/* SSC SPI bus recovery on WDM timeout: disables SSC, pulls P3.3 CS high, waits 18 T1 ticks (48 us),
+   re-inits SSCCON=0x4610, SSCTIC=0x6A, SSCRIC=0x69, re-enables SSC & kicks SSCTIC */
+
+void sys_wdm_spi_recover(void)
 
 {
   ushort uVar1;
   short sVar2;
   short sVar3;
   
-  uVar1 = DAT_00fdbc;
-  DAT_00fdbc = uVar1 & 0xffbf;
-  uVar1 = DAT_00fdbc;
-  DAT_00fdbc = uVar1 & 0xbfff;
-  uVar1 = DAT_00fd9a;
-  DAT_00fd9a = uVar1 & 0xfdff;
+  uVar1 = v_ssc_job_flags;
+  v_ssc_job_flags = uVar1 & 0xffbf;
+  uVar1 = v_ssc_job_flags;
+  v_ssc_job_flags = uVar1 & 0xbfff;
+  uVar1 = v_mon_wdm_flags;
+  v_mon_wdm_flags = uVar1 & 0xfdff;
   DAT_00e3d2 = 0;
   uVar1 = SSCEIC;
   SSCEIC = uVar1 & 0xffbf;

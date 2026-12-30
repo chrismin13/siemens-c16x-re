@@ -1,6 +1,9 @@
-// FUN_0deef2 @ 0deef2  (968 bytes)
+// nvm_flash_bank_scan @ 0deef2  (968 bytes)
 
-void FUN_0deef2(short param_1,ushort param_2,short param_3,ushort param_4)
+/* scans R15 x 2 KB slots in flash bank (R14:R13), checks blankness (0deebe) and CRC-16 (0dee80) at
+   +0x7F6/+0x7FE, tracks newest valid slot & seq 0xF728:2A */
+
+void nvm_flash_bank_scan(short param_1,ushort param_2,short param_3,ushort param_4)
 
 {
   ushort uVar1;
@@ -24,21 +27,24 @@ void FUN_0deef2(short param_1,ushort param_2,short param_3,ushort param_4)
     uVar3 = param_2 + uVar10 * 0x800;
     uVar5 = (param_3 + (ushort)CARRY2(param_2,uVar10 * 0x800)) * 4 | uVar3 >> 0xe;
     uVar3 = uVar3 & 0x3fff;
-    *(undefined1 *)(uint3)(param_1 + uVar10) = 0;
-    sVar9 = thunk_FUN_0deec4(uVar3,uVar5,0x800);
+    *(undefined1 *)((uint3)(param_1 + uVar10 & 0x3fff) + 0xf0000) = 0;
+    sVar9 = nvm_flash_blank_check_thunk(uVar3,uVar5,0x800);
     if (sVar9 == 0) {
-      *(byte *)(uint3)(param_1 + uVar10) = *(byte *)(uint3)(param_1 + uVar10) | 1;
+      *(byte *)((uint3)(param_1 + uVar10 & 0x3fff) + 0xf0000) =
+           *(byte *)((uint3)(param_1 + uVar10 & 0x3fff) + 0xf0000) | 1;
     }
     else {
       if ((0xc < *(ushort *)((uint3)(uVar3 + 0x7f6) + (uint3)uVar5 * 0x4000)) &&
          (*(ushort *)((uint3)(uVar3 + 0x7f6) + (uint3)uVar5 * 0x4000) < 0x7f3)) {
-        sVar9 = FUN_0dee80(0,uVar3,uVar5,
-                           *(undefined2 *)((uint3)(uVar3 + 0x7f6) + (uint3)uVar5 * 0x4000));
+        sVar9 = lib_crc16_arc_far(0,uVar3,uVar5,
+                                  *(undefined2 *)((uint3)(uVar3 + 0x7f6) + (uint3)uVar5 * 0x4000));
         if (sVar9 == *(short *)((uint3)(uVar3 + 0x7fe) + (uint3)uVar5 * 0x4000)) {
-          *(byte *)(uint3)(param_1 + uVar10) = *(byte *)(uint3)(param_1 + uVar10) | 2;
+          *(byte *)((uint3)(param_1 + uVar10 & 0x3fff) + 0xf0000) =
+               *(byte *)((uint3)(param_1 + uVar10 & 0x3fff) + 0xf0000) | 2;
         }
         else if (*(short *)((uint3)(uVar3 + 10) + (uint3)uVar5 * 0x4000) == -1) {
-          *(byte *)(uint3)(param_1 + uVar10) = *(byte *)(uint3)(param_1 + uVar10) | 4;
+          *(byte *)((uint3)(param_1 + uVar10 & 0x3fff) + 0xf0000) =
+               *(byte *)((uint3)(param_1 + uVar10 & 0x3fff) + 0xf0000) | 4;
         }
       }
       sVar9 = *(short *)((uint3)uVar3 + (uint3)uVar5 * 0x4000);
@@ -47,7 +53,8 @@ void FUN_0deef2(short param_1,ushort param_2,short param_3,ushort param_4)
          (uVar4 = uVar3 + 0x7f8, sVar9 = *(short *)((uint3)uVar4 + (uint3)uVar5 * 0x4000),
          *(short *)((uint3)(uVar3 + 0x7fa) + (uint3)uVar5 * 0x4000) + 1U == (ushort)(sVar9 != -1) &&
          sVar9 == -1)) {
-        *(byte *)(uint3)(param_1 + uVar10) = *(byte *)(uint3)(param_1 + uVar10) | 0x80;
+        *(byte *)((uint3)(param_1 + uVar10 & 0x3fff) + 0xf0000) =
+             *(byte *)((uint3)(param_1 + uVar10 & 0x3fff) + 0xf0000) | 0x80;
       }
       else {
         uVar1 = *(ushort *)((uint3)uVar4 + (uint3)uVar5 * 0x4000);
@@ -56,16 +63,17 @@ void FUN_0deef2(short param_1,ushort param_2,short param_3,ushort param_4)
         if (*(short *)((uint3)(uVar3 + 2) + (uint3)uVar5 * 0x4000) -
             ((0x5cb4 - *(short *)((uint3)(uVar3 + 0x7fa) + (uint3)uVar5 * 0x4000)) -
             (ushort)(0xa746 < uVar1)) == (ushort)(uVar2 < uVar6) && uVar2 == uVar6) {
-          *(byte *)(uint3)(param_1 + uVar10) = *(byte *)(uint3)(param_1 + uVar10) | 8;
+          *(byte *)((uint3)(param_1 + uVar10 & 0x3fff) + 0xf0000) =
+               *(byte *)((uint3)(param_1 + uVar10 & 0x3fff) + 0xf0000) | 8;
           uVar2 = *(ushort *)((uint3)(uVar3 + 2) + (uint3)uVar5 * 0x4000);
           uVar1 = *(ushort *)((uint3)uVar3 + (uint3)uVar5 * 0x4000);
-          uVar6 = DAT_00f728;
+          uVar6 = v_nvm_latest_seq;
           uVar7 = DAT_00f72a;
           if ((uVar2 - uVar7 != (ushort)(uVar1 < uVar6) || uVar1 != uVar6) &&
               (uVar7 <= uVar2 && (uVar2 != uVar7 || uVar1 >= uVar6))) {
-            DAT_00f728 = *(undefined2 *)((uint3)uVar3 + (uint3)uVar5 * 0x4000);
+            v_nvm_latest_seq = *(undefined2 *)((uint3)uVar3 + (uint3)uVar5 * 0x4000);
             DAT_00f72a = *(undefined2 *)((uint3)(uVar3 + 2) + (uint3)uVar5 * 0x4000);
-            if ((*(byte *)(uint3)(param_1 + uVar10) & 4) == 0) {
+            if ((*(byte *)((uint3)(param_1 + uVar10 & 0x3fff) + 0xf0000) & 4) == 0) {
               uVar1 = DAT_00fd90;
               DAT_00fd90 = uVar1 & 0xfbff;
             }
@@ -74,7 +82,7 @@ void FUN_0deef2(short param_1,ushort param_2,short param_3,ushort param_4)
               DAT_00fd90 = uVar1 | 0x400;
             }
           }
-          if ((*(byte *)(uint3)(param_1 + uVar10) & 2) != 0) {
+          if ((*(byte *)((uint3)(param_1 + uVar10 & 0x3fff) + 0xf0000) & 2) != 0) {
             uVar2 = *(ushort *)((uint3)(uVar3 + 2) + (uint3)uVar5 * 0x4000);
             uVar1 = *(ushort *)((uint3)uVar3 + (uint3)uVar5 * 0x4000);
             uVar6 = DAT_00f72c;
@@ -83,7 +91,7 @@ void FUN_0deef2(short param_1,ushort param_2,short param_3,ushort param_4)
                 (uVar7 <= uVar2 && (uVar2 != uVar7 || uVar1 >= uVar6))) {
               DAT_00f72c = *(undefined2 *)((uint3)uVar3 + (uint3)uVar5 * 0x4000);
               DAT_00f72e = *(undefined2 *)((uint3)(uVar3 + 2) + (uint3)uVar5 * 0x4000);
-              DAT_00f720 = uVar3;
+              v_nvm_latest_ptr = uVar3;
               DAT_00f722 = uVar5;
               uVar1 = DAT_00fd90;
               DAT_00fd90 = uVar1 | 0x800;
@@ -118,20 +126,21 @@ void FUN_0deef2(short param_1,ushort param_2,short param_3,ushort param_4)
                     ((0x5cb4 - (sVar9 + (ushort)(0xfffe < uVar6))) - (ushort)(0xa746 < uVar6 + 1))
                     != (ushort)(uVar1 < uVar2) || uVar1 != uVar2) goto LAB_0df252;
               }
-              *(byte *)(uint3)(param_1 + uVar10) = *(byte *)(uint3)(param_1 + uVar10) | 0x20;
+              *(byte *)((uint3)(param_1 + uVar10 & 0x3fff) + 0xf0000) =
+                   *(byte *)((uint3)(param_1 + uVar10 & 0x3fff) + 0xf0000) | 0x20;
               uVar1 = *(ushort *)((uint3)uVar4 + (uint3)uVar5 * 0x4000);
               uVar2 = 0xa746 - uVar1;
               uVar1 = (0x5cb4 - *(short *)((uint3)(uVar3 + 0x7fa) + (uint3)uVar5 * 0x4000)) -
                       (ushort)(0xa746 < uVar1);
-              uVar6 = DAT_00f728;
+              uVar6 = v_nvm_latest_seq;
               uVar7 = DAT_00f72a;
               if ((uVar1 - uVar7 != (ushort)(uVar2 < uVar6) || uVar2 != uVar6) &&
                   (uVar7 <= uVar1 && (uVar1 != uVar7 || uVar2 >= uVar6))) {
                 uVar1 = *(ushort *)((uint3)uVar4 + (uint3)uVar5 * 0x4000);
-                DAT_00f728 = -0x58ba - uVar1;
+                v_nvm_latest_seq = -0x58ba - uVar1;
                 DAT_00f72a = (0x5cb4 - *(short *)((uint3)(uVar3 + 0x7fa) + (uint3)uVar5 * 0x4000)) -
                              (ushort)(0xa746 < uVar1);
-                if ((*(byte *)(uint3)(param_1 + uVar10) & 4) == 0) {
+                if ((*(byte *)((uint3)(param_1 + uVar10 & 0x3fff) + 0xf0000) & 4) == 0) {
                   uVar1 = DAT_00fd90;
                   DAT_00fd90 = uVar1 & 0xfbff;
                 }
@@ -140,7 +149,7 @@ void FUN_0deef2(short param_1,ushort param_2,short param_3,ushort param_4)
                   DAT_00fd90 = uVar1 | 0x400;
                 }
               }
-              if ((*(byte *)(uint3)(param_1 + uVar10) & 2) != 0) {
+              if ((*(byte *)((uint3)(param_1 + uVar10 & 0x3fff) + 0xf0000) & 2) != 0) {
                 uVar1 = *(ushort *)((uint3)uVar4 + (uint3)uVar5 * 0x4000);
                 uVar2 = 0xa746 - uVar1;
                 uVar1 = (0x5cb4 - *(short *)((uint3)(uVar3 + 0x7fa) + (uint3)uVar5 * 0x4000)) -
@@ -153,7 +162,7 @@ void FUN_0deef2(short param_1,ushort param_2,short param_3,ushort param_4)
                   DAT_00f72c = -0x58ba - uVar1;
                   DAT_00f72e = (0x5cb4 - *(short *)((uint3)(uVar3 + 0x7fa) + (uint3)uVar5 * 0x4000))
                                - (ushort)(0xa746 < uVar1);
-                  DAT_00f720 = uVar3;
+                  v_nvm_latest_ptr = uVar3;
                   DAT_00f722 = uVar5;
                   uVar1 = DAT_00fd90;
                   DAT_00fd90 = uVar1 | 0x800;
@@ -162,16 +171,17 @@ void FUN_0deef2(short param_1,ushort param_2,short param_3,ushort param_4)
               goto LAB_0df252;
             }
           }
-          *(byte *)(uint3)(param_1 + uVar10) = *(byte *)(uint3)(param_1 + uVar10) | 0x10;
+          *(byte *)((uint3)(param_1 + uVar10 & 0x3fff) + 0xf0000) =
+               *(byte *)((uint3)(param_1 + uVar10 & 0x3fff) + 0xf0000) | 0x10;
           uVar2 = *(ushort *)((uint3)(uVar3 + 2) + (uint3)uVar5 * 0x4000);
           uVar1 = *(ushort *)((uint3)uVar3 + (uint3)uVar5 * 0x4000);
-          uVar6 = DAT_00f728;
+          uVar6 = v_nvm_latest_seq;
           uVar7 = DAT_00f72a;
           if ((uVar2 - uVar7 != (ushort)(uVar1 < uVar6) || uVar1 != uVar6) &&
               (uVar7 <= uVar2 && (uVar2 != uVar7 || uVar1 >= uVar6))) {
-            DAT_00f728 = *(undefined2 *)((uint3)uVar3 + (uint3)uVar5 * 0x4000);
+            v_nvm_latest_seq = *(undefined2 *)((uint3)uVar3 + (uint3)uVar5 * 0x4000);
             DAT_00f72a = *(undefined2 *)((uint3)(uVar3 + 2) + (uint3)uVar5 * 0x4000);
-            if ((*(byte *)(uint3)(param_1 + uVar10) & 4) == 0) {
+            if ((*(byte *)((uint3)(param_1 + uVar10 & 0x3fff) + 0xf0000) & 4) == 0) {
               uVar1 = DAT_00fd90;
               DAT_00fd90 = uVar1 & 0xfbff;
             }
@@ -180,7 +190,7 @@ void FUN_0deef2(short param_1,ushort param_2,short param_3,ushort param_4)
               DAT_00fd90 = uVar1 | 0x400;
             }
           }
-          if ((*(byte *)(uint3)(param_1 + uVar10) & 2) != 0) {
+          if ((*(byte *)((uint3)(param_1 + uVar10 & 0x3fff) + 0xf0000) & 2) != 0) {
             uVar2 = *(ushort *)((uint3)(uVar3 + 2) + (uint3)uVar5 * 0x4000);
             uVar1 = *(ushort *)((uint3)uVar3 + (uint3)uVar5 * 0x4000);
             uVar6 = DAT_00f72c;
@@ -189,7 +199,7 @@ void FUN_0deef2(short param_1,ushort param_2,short param_3,ushort param_4)
                 (uVar7 <= uVar2 && (uVar2 != uVar7 || uVar1 >= uVar6))) {
               DAT_00f72c = *(undefined2 *)((uint3)uVar3 + (uint3)uVar5 * 0x4000);
               DAT_00f72e = *(undefined2 *)((uint3)(uVar3 + 2) + (uint3)uVar5 * 0x4000);
-              DAT_00f720 = uVar3;
+              v_nvm_latest_ptr = uVar3;
               DAT_00f722 = uVar5;
               uVar1 = DAT_00fd90;
               DAT_00fd90 = uVar1 | 0x800;

@@ -1,10 +1,15 @@
-// FUN_0cc5fe @ 0cc5fe  (16 bytes)
+// sys_wdm_qa_cnt_dec @ 0cc5fe  (16 bytes)
 
-void FUN_0cc5fe(ushort param_1)
+/* Level-3 WDM Q/A self-test byte debounce decrement helper (-1 down to 0) */
+
+void sys_wdm_qa_cnt_dec(ushort param_1)
 
 {
-  if (*(char *)(uint3)param_1 != '\0') {
-    *(char *)(uint3)param_1 = *(char *)(uint3)param_1 + -1;
+  char cVar1;
+  
+  cVar1 = *(char *)((uint3)(param_1 & 0x3fff) + 0xf0000);
+  if (cVar1 != '\0') {
+    *(char *)((uint3)(param_1 & 0x3fff) + 0xf0000) = cVar1 + -1;
   }
   return;
 }

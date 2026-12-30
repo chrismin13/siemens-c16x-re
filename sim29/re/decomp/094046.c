@@ -1,26 +1,32 @@
-// FUN_094046 @ 094046  (46 bytes)
+// mon_cnt_dec @ 094046  (46 bytes)
 
-void FUN_094046(ushort param_1,ushort param_2)
+/* complement-checked byte debounce counter [R12]/~[R13] -= 1 down to 0;
+   mismatch->0xFD9A.7/0xFDF0.14 (S75 0a4f50) */
+
+void mon_cnt_dec(ushort param_1,ushort param_2)
 
 {
-  byte bVar1;
-  ushort uVar2;
+  char cVar1;
+  byte bVar2;
+  ushort uVar3;
   
-  if (*(byte *)(uint3)param_1 != (byte)~*(byte *)(uint3)param_2) {
-    uVar2 = DAT_00fd9a;
-    DAT_00fd9a = uVar2 | 0x80;
-    uVar2 = DAT_00fdf0;
-    DAT_00fdf0 = uVar2 & 0xbfff;
+  cVar1 = *(char *)((uint3)(param_1 & 0x3fff) + 0xf0000);
+  if (*(byte *)((uint3)(param_1 & 0x3fff) + 0xf0000) !=
+      (byte)~*(byte *)((uint3)(param_2 & 0x3fff) + 0xf0000)) {
+    uVar3 = v_mon_wdm_flags;
+    v_mon_wdm_flags = uVar3 | 0x80;
+    uVar3 = v_mon_cpl_bits_b;
+    v_mon_cpl_bits_b = uVar3 & 0xbfff;
   }
-  if (*(char *)(uint3)param_1 != '\0') {
-    bVar1 = *(char *)(uint3)param_1 - 1;
-    *(byte *)(uint3)param_1 = bVar1;
-    *(byte *)(uint3)param_2 = ~bVar1;
-    if (*(byte *)(uint3)param_1 != bVar1) {
-      uVar2 = DAT_00fd9a;
-      DAT_00fd9a = uVar2 | 0x80;
-      uVar2 = DAT_00fdf0;
-      DAT_00fdf0 = uVar2 & 0xbfff;
+  if (cVar1 != '\0') {
+    bVar2 = cVar1 - 1;
+    *(byte *)((uint3)(param_1 & 0x3fff) + 0xf0000) = bVar2;
+    *(byte *)((uint3)(param_2 & 0x3fff) + 0xf0000) = ~bVar2;
+    if (*(byte *)((uint3)(param_1 & 0x3fff) + 0xf0000) != bVar2) {
+      uVar3 = v_mon_wdm_flags;
+      v_mon_wdm_flags = uVar3 | 0x80;
+      uVar3 = v_mon_cpl_bits_b;
+      v_mon_cpl_bits_b = uVar3 & 0xbfff;
     }
   }
   return;

@@ -1,15 +1,18 @@
-// FUN_0d28f4 @ 0d28f4  (30 bytes)
+// sys_task_2c_10ms_act_test @ 0d28f4  (30 bytes)
 
-void FUN_0d28f4(void)
+/* Task 0x2C (10 ms Q2 starter & actuator tests): starter relay 0d25b8, 09e576, 09ef48 (if
+   0xF2230==0), inj test 0d3d4e, coil test 0b3336 */
+
+void sys_task_2c_10ms_act_test(void)
 
 {
-  FUN_0d25b8();
-  FUN_09e576();
-  if (DAT_002230 == '\0') {
-    FUN_09ef48();
+  io_starter_relay_10ms();
+  alt_mon_pwm_scale_10ms();
+  if (c_baro_sens_en == '\0') {
+    air_baro_est_10ms();
   }
-  FUN_0d3d4e();
-  FUN_0b3336();
+  inj_devctl_test_10ms();
+  ign_coil_devctl_test();
   return;
 }
 

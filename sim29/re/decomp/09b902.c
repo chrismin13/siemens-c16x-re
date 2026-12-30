@@ -1,16 +1,18 @@
-// FUN_09b902 @ 09b902  (136 bytes)
+// thr_diag_inhibit_1s @ 09b902  (136 bytes)
 
 /* WARNING: Removing unreachable block (ram,0x09b93e) */
+/* 1 s (task 0x42 0d2aac): aggregates TPS/APP/L2/supply fault flags into ETC diagnostic inhibit bits
+   0xFD0E.11/.12/.13 */
 
-void FUN_09b902(void)
+void thr_diag_inhibit_1s(void)
 
 {
   ushort uVar1;
   undefined2 uVar2;
   ushort uVar3;
   
-  uVar1 = DAT_00fd2c;
-  if (((uVar1 & 0x40) == 0) && (uVar1 = DAT_00fdf4, (uVar1 & 0x80) == 0)) {
+  uVar1 = v_mon_flags_fd2c;
+  if (((uVar1 & 0x40) == 0) && (uVar1 = v_sys_cfg_flags, (uVar1 & 0x80) == 0)) {
     uVar1 = PSW;
     PSW = uVar1 & 0xffbf;
   }
@@ -19,11 +21,11 @@ void FUN_09b902(void)
     PSW = uVar1 | 0x40;
   }
   uVar3 = PSW;
-  uVar1 = DAT_00fd0e;
-  DAT_00fd0e = uVar1 & 0xf7ff | ((uVar3 & 0x40) >> 6) << 0xb;
-  uVar1 = DAT_00fdf4;
-  if ((((uVar1 & 0x80) == 0) && (uVar1 = DAT_00fd2c, (uVar1 & 0x40) == 0)) &&
-     (uVar1 = DAT_00fd46, (uVar1 & 1) == 0)) {
+  uVar1 = v_thr_misf_flags;
+  v_thr_misf_flags = uVar1 & 0xf7ff | ((uVar3 & 0x40) >> 6) << 0xb;
+  uVar1 = v_sys_cfg_flags;
+  if ((((uVar1 & 0x80) == 0) && (uVar1 = v_mon_flags_fd2c, (uVar1 & 0x40) == 0)) &&
+     (uVar1 = v_knk_flags_a, (uVar1 & 1) == 0)) {
     uVar1 = PSW;
     PSW = uVar1 & 0xffbf;
   }
@@ -32,17 +34,18 @@ void FUN_09b902(void)
     PSW = uVar1 | 0x40;
   }
   uVar3 = PSW;
-  uVar1 = DAT_00fd0e;
-  DAT_00fd0e = uVar1 & 0xefff | ((uVar3 & 0x40) >> 6) << 0xc;
+  uVar1 = v_thr_misf_flags;
+  v_thr_misf_flags = uVar1 & 0xefff | ((uVar3 & 0x40) >> 6) << 0xc;
   uVar1 = DAT_00fd72;
-  if ((((((uVar1 & 0x100) == 0) && (uVar1 = DAT_00fd3e, (uVar1 & 0x1000) == 0)) &&
-       ((uVar1 = DAT_00fdf4, (uVar1 & 0x80) == 0 &&
-        ((uVar1 = DAT_00fd2c, (uVar1 & 0x40) == 0 && (uVar1 = DAT_00fd40, (uVar1 & 0x4000) == 0)))))
-       ) && (uVar1 = DAT_00fd3a, (uVar1 & 0x100) == 0)) &&
-     ((((uVar1 = DAT_00fd46, (uVar1 & 1) == 0 && (uVar1 = DAT_00fd44, (uVar1 & 0x8000) == 0)) &&
-       (uVar1 = DAT_00fd5a, (uVar1 & 0x100) == 0)) &&
-      ((uVar1 = DAT_00fd86, (uVar1 & 0x1000) == 0 && (uVar1 = DAT_00fd86, (uVar1 & 0x2000) == 0)))))
-     ) {
+  if ((((((uVar1 & 0x100) == 0) && (uVar1 = v_inj_cut_flags, (uVar1 & 0x1000) == 0)) &&
+       ((uVar1 = v_sys_cfg_flags, (uVar1 & 0x80) == 0 &&
+        ((uVar1 = v_mon_flags_fd2c, (uVar1 & 0x40) == 0 &&
+         (uVar1 = v_cam_flags_a, (uVar1 & 0x4000) == 0)))))) &&
+      (uVar1 = v_ign_flags_b, (uVar1 & 0x100) == 0)) &&
+     ((((uVar1 = v_knk_flags_a, (uVar1 & 1) == 0 && (uVar1 = v_cam_flags_c, (uVar1 & 0x8000) == 0))
+       && (uVar1 = v_mon_state_flags, (uVar1 & 0x100) == 0)) &&
+      ((uVar1 = v_sens_pwr_flags, (uVar1 & 0x1000) == 0 &&
+       (uVar1 = v_sens_pwr_flags, (uVar1 & 0x2000) == 0)))))) {
     uVar1 = PSW;
     PSW = uVar1 & 0xffbf;
   }
@@ -50,10 +53,10 @@ void FUN_09b902(void)
     uVar1 = PSW;
     PSW = uVar1 | 0x40;
   }
-  uVar2 = DAT_00fd0e;
+  uVar2 = v_thr_misf_flags;
   uVar3 = PSW;
-  uVar1 = DAT_00fd0e;
-  DAT_00fd0e = uVar1 & 0xdfff | ((uVar3 & 0x40) >> 6) << 0xd;
+  uVar1 = v_thr_misf_flags;
+  v_thr_misf_flags = uVar1 & 0xdfff | ((uVar3 & 0x40) >> 6) << 0xd;
   return;
 }
 

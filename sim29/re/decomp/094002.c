@@ -1,6 +1,9 @@
-// FUN_094002 @ 094002  (68 bytes)
+// mon_cnt_inc @ 094002  (68 bytes)
 
-void FUN_094002(ushort param_1,ushort param_2,short param_3,ushort param_4)
+/* complement-checked byte debounce counter [R12]/~[R13] += R14 clamped to R15; PSW.USR0=limit
+   reached; mismatch->0xFD9A.7/0xFDF0.14 (S75 0a4f16) */
+
+void mon_cnt_inc(ushort param_1,ushort param_2,short param_3,ushort param_4)
 
 {
   undefined2 uVar1;
@@ -8,24 +11,25 @@ void FUN_094002(ushort param_1,ushort param_2,short param_3,ushort param_4)
   byte bVar3;
   ushort uVar4;
   
-  if (*(byte *)(uint3)param_1 != (byte)~*(byte *)(uint3)param_2) {
-    uVar4 = DAT_00fd9a;
-    DAT_00fd9a = uVar4 | 0x80;
-    uVar4 = DAT_00fdf0;
-    DAT_00fdf0 = uVar4 & 0xbfff;
+  if (*(byte *)((uint3)(param_1 & 0x3fff) + 0xf0000) !=
+      (byte)~*(byte *)((uint3)(param_2 & 0x3fff) + 0xf0000)) {
+    uVar4 = v_mon_wdm_flags;
+    v_mon_wdm_flags = uVar4 | 0x80;
+    uVar4 = v_mon_cpl_bits_b;
+    v_mon_cpl_bits_b = uVar4 & 0xbfff;
   }
-  uVar4 = (ushort)*(byte *)(uint3)param_1 + param_3;
+  uVar4 = (ushort)*(byte *)((uint3)(param_1 & 0x3fff) + 0xf0000) + param_3;
   if (param_4 <= uVar4) {
     uVar4 = param_4;
   }
   bVar3 = (byte)uVar4;
-  *(byte *)(uint3)param_1 = bVar3;
-  *(byte *)(uint3)param_2 = ~bVar3;
-  if (*(byte *)(uint3)param_1 != bVar3) {
-    uVar4 = DAT_00fd9a;
-    DAT_00fd9a = uVar4 | 0x80;
-    uVar4 = DAT_00fdf0;
-    DAT_00fdf0 = uVar4 & 0xbfff;
+  *(byte *)((uint3)(param_1 & 0x3fff) + 0xf0000) = bVar3;
+  *(byte *)((uint3)(param_2 & 0x3fff) + 0xf0000) = ~bVar3;
+  if (*(byte *)((uint3)(param_1 & 0x3fff) + 0xf0000) != bVar3) {
+    uVar4 = v_mon_wdm_flags;
+    v_mon_wdm_flags = uVar4 | 0x80;
+    uVar4 = v_mon_cpl_bits_b;
+    v_mon_cpl_bits_b = uVar4 & 0xbfff;
   }
   uVar1 = PSW;
   uVar4 = PSW;

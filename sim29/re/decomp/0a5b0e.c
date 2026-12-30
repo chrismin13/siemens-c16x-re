@@ -1,17 +1,21 @@
-// FUN_0a5b0e @ 0a5b0e  (156 bytes)
+// can_tx_4f0_cfg_a @ 0a5b0e  (156 bytes)
 
-void FUN_0a5b0e(void)
+/* CAN1 TX 0x4F0 (1000 ms, 6B, table 0x912D0[8]): broadcasts PCM config/variant ID A from cal
+   0xF187F..0xF1887 + byte5 override 0xF188D (0x40 in Morgan/Caterham, 0 in Focus) or runtime
+   0xE38F/90 */
+
+void can_tx_4f0_cfg_a(void)
 
 {
   char cVar1;
   
-  DAT_00c938 = DAT_001883;
-  DAT_00c939 = DAT_001885 << 3 | DAT_001886 & 7;
-  DAT_00c93a = DAT_00187f << 4 | DAT_001884 & 0xf;
-  DAT_00c93b = DAT_001887;
-  DAT_00c93c = DAT_001882;
-  if (DAT_002237 != '\0') {
-    DAT_00c93d = DAT_00188d;
+  DAT_00c938 = DAT_0f1883;
+  DAT_00c939 = DAT_0f1885 << 3 | DAT_0f1886 & 7;
+  DAT_00c93a = DAT_0f187f << 4 | DAT_0f1884 & 0xf;
+  DAT_00c93b = DAT_0f1887;
+  DAT_00c93c = DAT_0f1882;
+  if (DAT_0f2237 != '\0') {
+    DAT_00c93d = c_can_4f0_b5_ovr;
     return;
   }
   cVar1 = DAT_00e38f;

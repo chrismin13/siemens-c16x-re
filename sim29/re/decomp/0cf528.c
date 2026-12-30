@@ -1,25 +1,28 @@
-// FUN_0cf528 @ 0cf528  (60 bytes)
+// lam_o2_up_resp_kl15_init @ 0cf528  (60 bytes)
 
-void FUN_0cf528(void)
+/* KL15 init (0ddb62): clears 0xFD5E.9..12, resets DTCs 0x77/0x78 via 0ae63c, zeros 0xCF9A..CD (52
+   B), sets 0xCF9A.3 */
+
+void lam_o2_up_resp_kl15_init(void)
 
 {
   byte bVar1;
   ushort uVar2;
   
-  uVar2 = DAT_00fd5e;
-  DAT_00fd5e = uVar2 & 0xfdff;
-  uVar2 = DAT_00fd5e;
-  DAT_00fd5e = uVar2 & 0xfbff;
-  FUN_0ae63c(0x78);
-  uVar2 = DAT_00fd5e;
-  DAT_00fd5e = uVar2 & 0xf7ff;
-  FUN_0ae63c(0x77);
-  uVar2 = DAT_00fd5e;
-  DAT_00fd5e = uVar2 & 0xefff;
-  uVar2 = (ushort)&DAT_00cf9a;
+  uVar2 = v_obd_lam_psp_flags;
+  v_obd_lam_psp_flags = uVar2 & 0xfdff;
+  uVar2 = v_obd_lam_psp_flags;
+  v_obd_lam_psp_flags = uVar2 & 0xfbff;
+  obd_fault_status_clr(0x78);
+  uVar2 = v_obd_lam_psp_flags;
+  v_obd_lam_psp_flags = uVar2 & 0xf7ff;
+  obd_fault_status_clr(0x77);
+  uVar2 = v_obd_lam_psp_flags;
+  v_obd_lam_psp_flags = uVar2 & 0xefff;
+  uVar2 = 0xcf9a;
   bVar1 = 0;
   do {
-    *(undefined1 *)(uint3)uVar2 = 0;
+    *(undefined1 *)((uint3)(uVar2 & 0x3fff) + 0xf0000) = 0;
     uVar2 = uVar2 + 1;
     bVar1 = bVar1 + 1;
   } while (bVar1 < 0x34);

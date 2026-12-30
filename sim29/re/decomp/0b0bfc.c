@@ -1,6 +1,8 @@
-// FUN_0b0bfc @ 0b0bfc  (2 bytes)
+// obd_mil_boot_stub @ 0b0bfc  (2 bytes)
 
-void FUN_0b0bfc(void)
+/* Empty RETS stub called by obd_boot_init_group (0b031c) */
+
+void obd_mil_boot_stub(void)
 
 {
   return;

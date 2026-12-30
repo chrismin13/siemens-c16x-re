@@ -1,6 +1,9 @@
-// FUN_0d457a @ 0d457a  (280 bytes)
+// fuel_crank_eoi_calc @ 0d457a  (280 bytes)
 
-undefined2 FUN_0d457a(void)
+/* Event-3 crank hook (0d3cd2): computes cranking EOI target 0xD2B5 (map 0xFC8AA vs crank ti & RPM)
+   -> crank tooth 0xF555 and offset 0xF556 */
+
+undefined2 fuel_crank_eoi_calc(void)
 
 {
   char cVar1;
@@ -10,7 +13,7 @@ undefined2 FUN_0d457a(void)
   undefined2 uVar5;
   short sVar6;
   
-  if (DAT_0022f3 == '\0') {
+  if (DAT_0f22f3 == '\0') {
     uVar2 = DAT_00fd76;
     DAT_00fd76 = uVar2 & 0xefff;
   }
@@ -20,8 +23,8 @@ undefined2 FUN_0d457a(void)
   }
   uVar5 = DAT_00fd76;
   DAT_00f54c = ((byte)((ushort)uVar5 >> 8) & 0x10) >> 4;
-  bVar4 = DAT_00e30e;
-  if (DAT_001f4b < bVar4) {
+  bVar4 = v_ect;
+  if (DAT_0f1f4b < bVar4) {
     uVar2 = DAT_00fd76;
     DAT_00fd76 = uVar2 & 0xf7ff;
   }
@@ -31,13 +34,13 @@ undefined2 FUN_0d457a(void)
   }
   uVar5 = DAT_00fd76;
   DAT_00f54b = ((byte)((ushort)uVar5 >> 8) & 8) >> 3;
-  uVar2 = DAT_00d2b8;
-  uVar5 = FUN_098f4e(uVar2 * 4,CARRY2(uVar2,uVar2) * '\x02' + CARRY2(uVar2 * 2,uVar2 * 2));
-  FUN_09749e(0xbfc,0x3d,uVar5);
-  uVar3 = DAT_00e2c0;
-  FUN_09738c(0x642,0x3d,uVar3);
-  uVar3 = FUN_097624(0x8aa,0x3f);
-  sVar6 = FUN_0984b2(uVar3,(short)DAT_001dd3);
+  uVar2 = v_fuel_crank_ti;
+  uVar5 = lib_u32_to_u16_sat(uVar2 * 4,CARRY2(uVar2,uVar2) * '\x02' + CARRY2(uVar2 * 2,uVar2 * 2));
+  lib_axis_set_a_u16(0xbfc,0x3d,uVar5);
+  uVar3 = v_rpm_u8;
+  lib_axis_set_b_u8(0x642,0x3d,uVar3);
+  uVar3 = lib_split2d_u8(0x8aa,0x3f);
+  sVar6 = lib_add_sat_s16(uVar3,(short)DAT_0f1dd3);
   if (sVar6 < 0) {
     DAT_00d2b5 = 0;
   }
@@ -55,12 +58,12 @@ undefined2 FUN_0d457a(void)
     bVar4 = DAT_00d2b5;
     DAT_00f555 = (char)((uint)bVar4 * 0x999a >> 0x10) + (0x7fff < (ushort)((uint)bVar4 * 0x999a));
   }
-  uVar2 = DAT_00fdf4;
-  uVar3 = DAT_0019b9;
+  uVar2 = v_sys_cfg_flags;
+  uVar3 = DAT_0f19b9;
   if ((uVar2 & 0x80) != 0) {
     uVar3 = 0;
   }
-  bVar4 = FUN_098a74(uVar3,0,0x28);
+  bVar4 = lib_clamp_u8(uVar3,0,0x28);
   DAT_00d2b4 = bVar4;
   DAT_00f556 = (char)((uint)bVar4 * 0x999a >> 0x10) + (0x7fff < (ushort)((uint)bVar4 * 0x999a));
   return 0;

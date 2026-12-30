@@ -1,6 +1,8 @@
-// FUN_0e99b6 @ 0e99b6  (4 bytes)
+// sys_check_stub_a @ 0e99b6  (4 bytes)
 
-void FUN_0e99b6(void)
+/* Stub returning PSW.C=0 (no error); called during startup/warm-reset checks */
+
+void sys_check_stub_a(void)
 
 {
   ushort uVar1;

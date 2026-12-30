@@ -1,9 +1,11 @@
-// FUN_0b39f4 @ 0b39f4  (8 bytes)
+// ign_vct_corr_init @ 0b39f4  (8 bytes)
 
-void FUN_0b39f4(void)
+/* Cold init (0dd90c): set Ti-VCT spark-offset state 0xE170 = 1 */
+
+void ign_vct_corr_init(void)
 
 {
-  DAT_00e170 = 1;
+  v_ign_vct_mode = 1;
   return;
 }
 

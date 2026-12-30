@@ -1,6 +1,9 @@
-// FUN_0b404a @ 0b404a  (48 bytes)
+// ign_adv_sum @ 0b404a  (48 bytes)
 
-void FUN_0b404a(void)
+/* 10 ms (0b30dc): 0xE171 = clamp_u8(0xE15C [base] + s8(0xE175) [temp] + s8(0xE16E) [VCT]) (homolog
+   S75 0b9be0) */
+
+void ign_adv_sum(void)
 
 {
   short sVar1;
@@ -9,9 +12,9 @@ void FUN_0b404a(void)
   char cVar4;
   undefined1 uVar5;
   
-  bVar2 = DAT_00e15c;
-  cVar4 = DAT_00e175;
-  cVar3 = DAT_00e16e;
+  bVar2 = v_ign_base_map_out;
+  cVar4 = v_ign_temp_corr_base;
+  cVar3 = v_ign_vct_ofs_base;
   sVar1 = (ushort)bVar2 + (short)cVar4 + (short)cVar3;
   if (sVar1 < 0x100) {
     if (sVar1 < 0) {
@@ -24,7 +27,7 @@ void FUN_0b404a(void)
   else {
     uVar5 = 0xff;
   }
-  DAT_00e171 = uVar5;
+  v_ign_base_sum = uVar5;
   return;
 }
 

@@ -1,12 +1,14 @@
-// FUN_0ce796 @ 0ce796  (4 bytes)
+// lam_postcat_inhibit_boot_init @ 0ce796  (4 bytes)
 
-void FUN_0ce796(void)
+/* Boot init (0dd90c): clears post-cat trim diag inhibit bit 0xFD5E.0 */
+
+void lam_postcat_inhibit_boot_init(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd5e;
-  DAT_00fd5e = uVar1 | 1;
+  uVar1 = v_obd_lam_psp_flags;
+  v_obd_lam_psp_flags = uVar1 | 1;
   return;
 }
 

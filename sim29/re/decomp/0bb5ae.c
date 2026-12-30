@@ -1,23 +1,26 @@
-// FUN_0bb5ae @ 0bb5ae  (66 bytes)
+// cam_deadtime_cal_load @ 0bb5ae  (66 bytes)
 
-void FUN_0bb5ae(void)
+/* Loads cal dead-time defaults (0xF1950/0xF1966 -> 0xCC7E/7F in, 0xF194F/0xF1965 -> 0xCD94/95 ex)
+   in closed-loop run */
+
+void cam_deadtime_cal_load(void)
 
 {
   short sVar1;
   char cVar2;
   ushort uVar3;
   
-  sVar1 = DAT_00cb58;
+  sVar1 = v_cam_ctrl_state;
   if (sVar1 == 2) {
-    uVar3 = DAT_00fd42;
-    if (((uVar3 & 0x4000) == 0) && (cVar2 = DAT_00cb7e, cVar2 == '\0')) {
-      DAT_00cc7e = DAT_001950;
-      DAT_00cc7f = DAT_001966;
+    uVar3 = v_cam_flags_b;
+    if (((uVar3 & 0x4000) == 0) && (cVar2 = v_cam_in_struct, cVar2 == '\0')) {
+      DAT_00cc7e = DAT_0f1950;
+      DAT_00cc7f = DAT_0f1966;
     }
-    uVar3 = DAT_00fd42;
-    if (((uVar3 & 0x8000) == 0) && (cVar2 = DAT_00cc94, cVar2 == '\0')) {
-      DAT_00cd94 = DAT_00194f;
-      DAT_00cd95 = DAT_001965;
+    uVar3 = v_cam_flags_b;
+    if (((uVar3 & 0x8000) == 0) && (cVar2 = v_cam_ex_struct, cVar2 == '\0')) {
+      DAT_00cd94 = DAT_0f194f;
+      DAT_00cd95 = DAT_0f1965;
     }
   }
   return;

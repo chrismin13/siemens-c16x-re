@@ -1,6 +1,9 @@
-// FUN_0ee62e @ 0ee62e  (62 bytes)
+// io_isr_ssc_tx @ 0ee62e  (62 bytes)
 
-void FUN_0ee62e(void)
+/* vec 0x2D SSCTIC (bank 0xFC0C): priority-queued 8-ch SPI/SSC TX arbiter (0xFDBC.15..8 -> TX tbl
+   0x90C2E, RX tbl 0x90C3E: knock, WDM, drv IC, aux, SPI7) */
+
+void io_isr_ssc_tx(void)
 
 {
   ushort uVar1;
@@ -13,7 +16,7 @@ void FUN_0ee62e(void)
   puVar5 = &stack0xfffe;
   uVar1 = DAT_00fd98;
   if ((uVar1 & 0x800) == 0) {
-    uVar1 = DAT_00fdbc;
+    uVar1 = v_ssc_job_flags;
     uVar1 = uVar1 & 0xff00;
     if (uVar1 != 0) {
       uVar2 = DAT_00fd98;
@@ -27,7 +30,7 @@ void FUN_0ee62e(void)
         DAT_00fd98 = uVar1 | 0x2000;
       }
       (*(code *)(ZEXT23(puVar5) | 0xe0000))();
-      sVar3 = DAT_00fdbc;
+      sVar3 = v_ssc_job_flags;
       if (-1 < sVar3 << extraout_r3) {
         uVar1 = DAT_00fd98;
         DAT_00fd98 = uVar1 & 0xdfff;

@@ -1,6 +1,8 @@
-// FUN_098bee @ 098bee  (12 bytes)
+// lib_mul_u16_u8_shr8 @ 098bee  (12 bytes)
 
-undefined2 FUN_098bee(void)
+/* u16 a * u8 b >> 8 -> u16 (bits 8..23, no clamp) */
+
+undefined2 lib_mul_u16_u8_shr8(void)
 
 {
   undefined1 uVar1;

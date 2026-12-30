@@ -1,25 +1,28 @@
-// FUN_0cb612 @ 0cb612  (60 bytes)
+// misf_qual_reset @ 0cb612  (60 bytes)
 
-void FUN_0cb612(void)
+/* Resets misfire qualification state 0xE27A=1, 0xE273=0, 0xD162=0, blanking timer 0xF7E2=0, and
+   flags 0xFD54.7..10, v_mon_flags_fd52.8/.9 */
+
+void misf_qual_reset(void)
 
 {
   char cVar1;
   ushort uVar2;
   
   DAT_00e27a = 0;
-  DAT_00e273 = 0;
-  uVar2 = DAT_00fd54;
-  DAT_00fd54 = uVar2 & 0xfdff;
-  uVar2 = DAT_00fd54;
-  DAT_00fd54 = uVar2 & 0xfeff;
-  uVar2 = DAT_00fd54;
-  DAT_00fd54 = uVar2 & 0xff7f;
-  uVar2 = DAT_00fd52;
-  DAT_00fd52 = uVar2 & 0xfeff;
-  uVar2 = DAT_00fd52;
-  DAT_00fd52 = uVar2 & 0xfdff;
-  uVar2 = DAT_00fd54;
-  DAT_00fd54 = uVar2 & 0xfbff;
+  v_misf_det_level = 0;
+  uVar2 = v_misf_flags_a;
+  v_misf_flags_a = uVar2 & 0xfdff;
+  uVar2 = v_misf_flags_a;
+  v_misf_flags_a = uVar2 & 0xfeff;
+  uVar2 = v_misf_flags_a;
+  v_misf_flags_a = uVar2 & 0xff7f;
+  uVar2 = v_mon_flags_fd52;
+  v_mon_flags_fd52 = uVar2 & 0xfeff;
+  uVar2 = v_mon_flags_fd52;
+  v_mon_flags_fd52 = uVar2 & 0xfdff;
+  uVar2 = v_misf_flags_a;
+  v_misf_flags_a = uVar2 & 0xfbff;
   DAT_00d162 = 0;
   DAT_00e27a = 1;
   cVar1 = DAT_00e279;

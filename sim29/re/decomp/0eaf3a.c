@@ -1,6 +1,9 @@
-// FUN_0eaf3a @ 0eaf3a  (228 bytes)
+// cam_ex_isr_cc29 @ 0eaf3a  (228 bytes)
 
-void FUN_0eaf3a(void)
+/* vec 0x44 CC29IC (P7.5, bank 0xFBB6): exhaust cam ISR; T8 stamp 0xF97A/C, tooth+36 mod 72 ->
+   0xF56A, fine angle 0xF97E (1/16 tooth = 0.625 degCA), sets 0xFDA6.3 */
+
+void cam_ex_isr_cc29(void)
 
 {
   bool bVar1;
@@ -15,33 +18,33 @@ void FUN_0eaf3a(void)
   undefined2 in_MDH;
   undefined2 in_MDL;
   
-  uVar4 = DAT_00fda6;
+  uVar4 = v_cam_crk_flags;
   if ((uVar4 & 0x200) == 0) {
     uVar9 = P7;
-    uVar4 = DAT_00fda6;
-    DAT_00fda6 = uVar4 & 0xffef | ((uVar9 & 0x20) >> 5) << 4;
+    uVar4 = v_cam_crk_flags;
+    v_cam_crk_flags = uVar4 & 0xffef | ((uVar9 & 0x20) >> 5) << 4;
     sVar8 = DAT_00f980;
     DAT_00f980 = sVar8 + 1;
-    sVar8 = DAT_00f7c8;
+    sVar8 = v_sys_t8_ovf;
     uVar4 = CC29;
     if (((uVar4 & 0x8000) != 0) && (uVar9 = T8, (uVar9 & 0x8000) == 0)) {
       do {
         uVar9 = CC2IC;
       } while ((uVar9 & 0x80) != 0);
-      sVar8 = DAT_00f7c8;
+      sVar8 = v_sys_t8_ovf;
       sVar8 = sVar8 + -1;
     }
     DAT_00f97a = uVar4;
     DAT_00f97c = sVar8;
     sVar5 = CC15;
-    sVar8 = DAT_00d508;
+    sVar8 = v_crk_prev_stamp;
     uVar9 = sVar5 - sVar8;
     sVar8 = CC15;
     if ((sVar5 == sVar8) && (0x4b < uVar9)) {
-      DAT_00f984 = uVar9;
+      v_crk_tooth_per_sh = uVar9;
     }
     else {
-      uVar9 = DAT_00f984;
+      uVar9 = v_crk_tooth_per_sh;
     }
     puVar6 = (undefined1 *)T7;
     sVar8 = CC15;
@@ -64,16 +67,16 @@ void FUN_0eaf3a(void)
     if (0x48 < bVar2) {
       puVar7 = (undefined1 *)CONCAT11((char)((ushort)puVar6 >> 8),(char)puVar6 + -0x24);
     }
-    DAT_00f56a = (byte)puVar7;
-    uVar4 = DAT_00fda6;
-    DAT_00fda6 = uVar4 | 8;
+    v_cam_ex_tooth = (byte)puVar7;
+    uVar4 = v_cam_crk_flags;
+    v_cam_crk_flags = uVar4 | 8;
     *(undefined2 *)(puVar7 + -2) = 0;
     *(undefined2 *)(puVar7 + -4) = in_MDH;
     *(undefined2 *)(puVar7 + -6) = in_MDL;
     uVar4 = DAT_00f976;
     uVar9 = DAT_00f978;
-    DAT_00f97e = (ushort)DAT_00f56a * 0x10 +
-                 (short)(CONCAT22(uVar4 >> 0xc,uVar4 << 4) / (uint)uVar9);
+    v_cam_ex_angle =
+         (ushort)v_cam_ex_tooth * 0x10 + (short)(CONCAT22(uVar4 >> 0xc,uVar4 << 4) / (uint)uVar9);
   }
   return;
 }

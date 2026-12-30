@@ -1,6 +1,8 @@
-// FUN_0b159c @ 0b159c  (2 bytes)
+// obd_hook_stub_0b159c @ 0b159c  (2 bytes)
 
-void FUN_0b159c(void)
+/* Empty RETS hook called by 0b036a on driving-cycle end */
+
+void obd_hook_stub_0b159c(void)
 
 {
   return;

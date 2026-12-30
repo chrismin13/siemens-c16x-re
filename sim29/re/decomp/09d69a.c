@@ -1,9 +1,12 @@
-// FUN_09d69a @ 09d69a  (10 bytes)
+// ac_press_boot_init @ 09d69a  (10 bytes)
 
-void FUN_09d69a(void)
+/* Boot init (0dd90c): initializes A/C refrigerant pressure v_ac_press (0xE01B) = default cal
+   0xF17C2 */
+
+void ac_press_boot_init(void)
 
 {
-  DAT_00e01b = DAT_0017c2;
+  v_ac_press = DAT_0f17c2;
   return;
 }
 

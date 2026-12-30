@@ -1,14 +1,17 @@
-// FUN_0a4e68 @ 0a4e68  (20 bytes)
+// can_app_powerdown @ 0a4e68  (20 bytes)
 
-void FUN_0a4e68(void)
+/* Powerdown hook (0d1460): clears 0xFD22.11 and closes CAN1 API (code 0x10 via can_api_request
+   0e4200) */
+
+void can_app_powerdown(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd22;
-  DAT_00fd22 = uVar1 & 0xf7ff;
+  uVar1 = v_mon_flags_fd22;
+  v_mon_flags_fd22 = uVar1 & 0xf7ff;
   DAT_00c934 = 0x10;
-  FUN_0e4200((short)&DAT_00c934);
+  can_api_request(0xc934);
   return;
 }
 

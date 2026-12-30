@@ -1,6 +1,8 @@
-// FUN_098a88 @ 098a88  (36 bytes)
+// lib_ratelim_u16 @ 098a88  (36 bytes)
 
-ushort FUN_098a88(ushort param_1,ushort param_2,ushort param_3)
+/* u16 rate limiter: target R12 limited to prev R13 +/- step R14 */
+
+ushort lib_ratelim_u16(ushort param_1,ushort param_2,ushort param_3)
 
 {
   if (param_2 < param_1) {

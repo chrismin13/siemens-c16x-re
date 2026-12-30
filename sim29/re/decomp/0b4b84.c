@@ -1,6 +1,8 @@
-// FUN_0b4b84 @ 0b4b84  (38 bytes)
+// imm_can_tx_build_c8 @ 0b4b84  (38 bytes)
 
-void FUN_0b4b84(void)
+/* Build 8-byte PATS CAN TX frame in 0xF3DF..E6 with opcode 0xC8 (running re-verify request) */
+
+void imm_can_tx_build_c8(void)
 
 {
   DAT_00f3df = 200;

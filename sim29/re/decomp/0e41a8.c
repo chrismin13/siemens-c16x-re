@@ -1,11 +1,14 @@
-// FUN_0e41a8 @ 0e41a8  (14 bytes)
+// can_api_init @ 0e41a8  (14 bytes)
 
-void FUN_0e41a8(void)
+/* CAN1 (0xEF00, Ford HS-CAN) boot init: sets message layer 0xFB3C, ISO-TP layer 0xFA9E, and
+   controller driver 0xF9F2 states to 0 (S75 0981a4) */
+
+void can_api_init(void)
 
 {
-  DAT_00fb3c = 0;
-  DAT_00fa9e = 0;
-  DAT_00f9f2 = 0;
+  v_can_api_state = 0;
+  v_can_tp_layer_st = 0;
+  v_can_drv_state = 0;
   return;
 }
 

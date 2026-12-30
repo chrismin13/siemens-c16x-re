@@ -1,6 +1,9 @@
-// FUN_0d22ca @ 0d22ca  (56 bytes)
+// cru_10ms_phase_dispatch @ 0d22ca  (56 bytes)
 
-void FUN_0d22ca(void)
+/* 10 ms (task 0x12 0d2860) 4-phase cruise scheduler (0xF3F9: 0->0d2124, 1->0d162e, 2->0d1bf6,
+   3->idle; effective 40 ms period) */
+
+void cru_10ms_phase_dispatch(void)
 
 {
   char cVar1;
@@ -8,17 +11,17 @@ void FUN_0d22ca(void)
   cVar1 = DAT_00f3f9 + '\x01';
   if (DAT_00f3f9 == '\0') {
     DAT_00f3f9 = cVar1;
-    FUN_0d2124();
+    cru_switch_decode();
     return;
   }
   if (DAT_00f3f9 == '\x01') {
     DAT_00f3f9 = cVar1;
-    FUN_0d162e();
+    cru_target_speed_mgr();
     return;
   }
   if (DAT_00f3f9 == '\x02') {
     DAT_00f3f9 = cVar1;
-    FUN_0d1bf6();
+    cru_state_machine();
     return;
   }
   if (DAT_00f3f9 == '\x03') {

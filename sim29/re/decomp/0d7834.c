@@ -1,6 +1,8 @@
-// FUN_0d7834 @ 0d7834  (4 bytes)
+// tq_antijerk_100ms_tmr_cb @ 0d7834  (4 bytes)
 
-void FUN_0d7834(void)
+/* 100 ms soft-timer 3 (0xF80C) callback: sets anti-jerk timer elapsed flag 0xFD7E.13 */
+
+void tq_antijerk_100ms_tmr_cb(void)
 
 {
   ushort uVar1;

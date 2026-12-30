@@ -1,8 +1,9 @@
-// FUN_0d6290 @ 0d6290  (222 bytes)
+// thr_limphome_learn_step @ 0d6290  (222 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Helper (0d5212): 5 ms limp-home rest min/max tracker (0xD302..0xD308) verifying TPS1/TPS2
+   stability within band 0xF2120 */
 
-void FUN_0d6290(void)
+void thr_limphome_learn_step(void)
 
 {
   undefined2 uVar1;
@@ -20,18 +21,18 @@ void FUN_0d6290(void)
     uVar7 = 0;
     goto LAB_0d6366;
   }
-  uVar7 = DAT_00d2f6;
+  uVar7 = v_tps1_adc;
   uVar2 = DAT_00d30a;
   uVar3 = DAT_00d30a;
   if ((uVar7 == uVar3 || uVar7 < uVar2) && (uVar2 = DAT_00d30c, uVar2 <= uVar7)) {
-    uVar2 = DAT_00d2f8;
+    uVar2 = v_tps2_adc;
     uVar3 = DAT_00d30e;
     uVar6 = DAT_00d30e;
     if ((uVar2 != uVar6 && uVar3 <= uVar2) || (uVar3 = DAT_00d310, uVar2 < uVar3)) goto LAB_0d635e;
     uVar2 = DAT_00d302;
     uVar3 = DAT_00d302;
     if (uVar7 == uVar3 || uVar7 < uVar2) {
-      uVar7 = DAT_00d2f6;
+      uVar7 = v_tps1_adc;
       uVar2 = DAT_00d306;
       if (uVar7 < uVar2) {
         DAT_00d306 = uVar7;
@@ -40,11 +41,11 @@ void FUN_0d6290(void)
     else {
       DAT_00d302 = uVar7;
     }
-    uVar7 = DAT_00d2f8;
+    uVar7 = v_tps2_adc;
     uVar2 = DAT_00d304;
     uVar3 = DAT_00d304;
     if (uVar7 == uVar3 || uVar7 < uVar2) {
-      uVar7 = DAT_00d2f8;
+      uVar7 = v_tps2_adc;
       uVar2 = DAT_00d308;
       if (uVar7 < uVar2) {
         DAT_00d308 = uVar7;
@@ -55,17 +56,17 @@ void FUN_0d6290(void)
     }
     sVar4 = DAT_00d302;
     sVar5 = DAT_00d306;
-    if (_DAT_002120 < (ushort)(sVar4 - sVar5)) {
+    if (DAT_0f2120 < (ushort)(sVar4 - sVar5)) {
 LAB_0d632a:
-      DAT_00f404 = DAT_001efe;
-      uVar1 = DAT_00d2f6;
+      DAT_00f404 = DAT_0f1efe;
+      uVar1 = v_tps1_adc;
       DAT_00e4c0 = uVar1;
-      uVar1 = DAT_00d2f8;
+      uVar1 = v_tps2_adc;
       DAT_00e4c2 = uVar1;
-      uVar1 = DAT_00d2f6;
+      uVar1 = v_tps1_adc;
       DAT_00d306 = uVar1;
       DAT_00d302 = uVar1;
-      uVar1 = DAT_00d2f8;
+      uVar1 = v_tps2_adc;
       DAT_00d308 = uVar1;
       DAT_00d304 = uVar1;
       uVar7 = unaff_r9 | 1;
@@ -73,7 +74,7 @@ LAB_0d632a:
     else {
       sVar4 = DAT_00d304;
       sVar5 = DAT_00d308;
-      if (_DAT_002120 < (ushort)(sVar4 - sVar5)) goto LAB_0d632a;
+      if (DAT_0f2120 < (ushort)(sVar4 - sVar5)) goto LAB_0d632a;
       if (DAT_00f404 == '\0') {
         uVar7 = DAT_00fd7a;
         DAT_00fd7a = uVar7 | 0x8000;

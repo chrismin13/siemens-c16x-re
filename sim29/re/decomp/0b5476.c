@@ -1,15 +1,17 @@
-// FUN_0b5476 @ 0b5476  (88 bytes)
+// imm_nvm_write_diag_vars @ 0b5476  (88 bytes)
 
-void FUN_0b5476(void)
+/* Persist 5 PATS diagnostic/lockout bytes 0xD7DD..0xD7E1 to NVM via 0x09AAD2 */
+
+void imm_nvm_write_diag_vars(void)
 
 {
   undefined1 auStack_2 [2];
   
-  FUN_09aad2((short)&DAT_00d7dd,auStack_2,1);
-  FUN_09aad2((short)&DAT_00d7de,auStack_2,1);
-  FUN_09aad2((short)&DAT_00d7df,auStack_2,1);
-  FUN_09aad2((short)&DAT_00d7e0,auStack_2,1);
-  FUN_09aad2((short)&DAT_00d7e1,auStack_2,1);
+  nvm_eeprom_write_field(0xd7dd,auStack_2,1);
+  nvm_eeprom_write_field(0xd7de,auStack_2,1);
+  nvm_eeprom_write_field(0xd7df,auStack_2,1);
+  nvm_eeprom_write_field(0xd7e0,auStack_2,1);
+  nvm_eeprom_write_field(0xd7e1,auStack_2,1);
   return;
 }
 

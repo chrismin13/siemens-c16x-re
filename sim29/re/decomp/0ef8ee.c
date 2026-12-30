@@ -1,6 +1,9 @@
-// FUN_0ef8ee @ 0ef8ee  (74 bytes)
+// lam_isr_cc23_htr2_pwm @ 0ef8ee  (74 bytes)
 
-void FUN_0ef8ee(void)
+/* vec 0x37 CC23IC (P8.7, bank 0xFC68): 8.0 Hz (0xB71B=46875 T8 ticks=125 ms) soft PWM on P8.7 (duty
+   0xF7C2, downstream O2 heater 2) */
+
+void lam_isr_cc23_htr2_pwm(void)
 
 {
   short sVar1;
@@ -10,7 +13,7 @@ void FUN_0ef8ee(void)
   
   uVar2 = P8;
   if ((uVar2 & 0x80) == 0) {
-    uVar2 = DAT_00f7c2;
+    uVar2 = v_lam_htr2_duty;
     sVar3 = CC23;
     sVar1 = CC23;
     CC23 = sVar1 + uVar2;

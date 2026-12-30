@@ -1,10 +1,13 @@
-// FUN_09f4ec @ 09f4ec  (30 bytes)
+// diag_runtime_min_clear @ 09f4ec  (30 bytes)
 
-void FUN_09f4ec(void)
+/* Helper (09f358): zeroes dual-redundant 32-bit ECU runtime minute counter 0xE76E:0xE770 and
+   mirrors 0xE772:0xE774 via 09aa76 */
+
+void diag_runtime_min_clear(void)
 
 {
-  FUN_09aa76((short)&DAT_00e770,(short)&UNK_00e774,0);
-  FUN_09aa76((short)&DAT_00e76e,(short)&UNK_00e772,0);
+  sys_pair16_write(0xe770,0xe774,0);
+  sys_pair16_write(0xe76e,0xe772,0);
   return;
 }
 

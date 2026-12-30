@@ -1,8 +1,9 @@
-// FUN_09e1e6 @ 09e1e6  (50 bytes)
+// alt_diag_boot_init @ 09e1e6  (50 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Boot init (0dd90c) for Smart Charge OBD diagnostics: refreshes DTC 2/3 fault flags 0xFD1A.8/.9 &
+   arms start-delay counter 0xE02A=c_alt_diag_delay (0xF1DF4) */
 
-void FUN_09e1e6(void)
+void alt_diag_boot_init(void)
 
 {
   undefined2 uVar1;
@@ -13,19 +14,19 @@ void FUN_09e1e6(void)
   uVar2 = PSW;
   uVar3 = PSW;
   PSW = uVar3 & 0xffbf | ((uVar2 & 8) >> 3 ^ 1) << 6;
-  uVar1 = DAT_00fd1a;
+  uVar1 = v_alt_ctrl_flags;
   uVar3 = PSW;
-  uVar2 = DAT_00fd1a;
-  DAT_00fd1a = uVar2 & 0xfeff | ((uVar3 & 0x40) >> 6) << 8;
+  uVar2 = v_alt_ctrl_flags;
+  v_alt_ctrl_flags = uVar2 & 0xfeff | ((uVar3 & 0x40) >> 6) << 8;
   uVar1 = PSW;
   uVar2 = PSW;
   uVar3 = PSW;
   PSW = uVar3 & 0xffbf | ((uVar2 & 8) >> 3 ^ 1) << 6;
-  uVar1 = DAT_00fd1a;
+  uVar1 = v_alt_ctrl_flags;
   uVar3 = PSW;
-  uVar2 = DAT_00fd1a;
-  DAT_00fd1a = uVar2 & 0xfdff | ((uVar3 & 0x40) >> 6) << 9;
-  DAT_00e02a = DAT_001df4;
+  uVar2 = v_alt_ctrl_flags;
+  v_alt_ctrl_flags = uVar2 & 0xfdff | ((uVar3 & 0x40) >> 6) << 9;
+  v_alt_diag_delay_cnt = DAT_0f1df4;
   return;
 }
 

@@ -1,6 +1,9 @@
-// FUN_0a4c68 @ 0a4c68  (48 bytes)
+// ccp_crc16_ccitt @ 0a4c68  (48 bytes)
 
-ushort FUN_0a4c68(ushort param_1,ushort param_2,short param_3)
+/* Computes CRC-16-CCITT (poly 0x1021, init 0xFFFF, table 0x91A6A) over R14 bytes at far address
+   R13:R12 (CCP BUILD_CHKSUM) */
+
+ushort ccp_crc16_ccitt(ushort param_1,ushort param_2,short param_3)
 
 {
   bool bVar1;
@@ -10,9 +13,8 @@ ushort FUN_0a4c68(ushort param_1,ushort param_2,short param_3)
   for (; param_3 != 0; param_3 = param_3 + -1) {
     uVar2 = uVar2 << 8 ^
             *(ushort *)
-             (uint3)((ushort)(byte)((byte)(uVar2 >> 8) ^
-                                   *(byte *)((uint3)param_1 + (uint3)param_2 * 0x10000)) * 2 +
-                    0x5a6a);
+             ((uint3)(byte)((byte)(uVar2 >> 8) ^
+                           *(byte *)((uint3)param_1 + (uint3)param_2 * 0x10000)) * 2 + 0x91a6a);
     bVar1 = 0xfffe < param_1;
     param_1 = param_1 + 1;
     param_2 = param_2 + bVar1;

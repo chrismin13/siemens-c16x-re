@@ -1,8 +1,9 @@
-// FUN_0c8162 @ 0c8162  (280 bytes)
+// air_cyl_step_and_pred @ 0c8162  (280 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Segment (0c7c3e): computes instantaneous cylinder flow 0xD04A & charge 0xD04C, throttle flow
+   0xD048, dp/dt 0xD062, and lead-predicted manifold pressure 0xD060 (lead 0xE255) */
 
-void FUN_0c8162(void)
+void air_cyl_step_and_pred(void)
 
 {
   ushort uVar1;
@@ -14,59 +15,59 @@ void FUN_0c8162(void)
   undefined2 uVar7;
   ushort uVar8;
   
-  uVar6 = DAT_00d05c;
-  uVar6 = FUN_0c827a(uVar6);
-  DAT_00d04a = uVar6;
-  sVar4 = DAT_00d198;
-  uVar6 = FUN_098794(uVar6,0xc000,sVar4 << 2);
+  uVar6 = v_air_map_model;
+  uVar6 = air_cyl_flow_calc(uVar6);
+  v_air_cyl_flow = uVar6;
+  sVar4 = v_rpm_u16;
+  uVar6 = lib_muldiv_u16_rnd_sat(uVar6,0xc000,sVar4 << 2);
   DAT_00d04c = uVar6;
-  uVar6 = DAT_00d062;
+  uVar6 = v_air_map_dpdt;
   DAT_00d072 = uVar6;
-  uVar8 = DAT_00d058;
-  if ((_DAT_001d4e < uVar8) || (DAT_00225d != '\0')) {
-    uVar8 = DAT_00fd4e;
-    DAT_00fd4e = uVar8 | 1;
-    uVar6 = DAT_00d04a;
+  uVar8 = v_air_pratio;
+  if ((DAT_0f1d4e < uVar8) || (c_air_maf_direct_en != '\0')) {
+    uVar8 = v_air_flags;
+    v_air_flags = uVar8 | 1;
+    uVar6 = v_air_cyl_flow;
     uVar8 = DAT_00c990;
-    uVar6 = FUN_09909e(uVar6,uVar8 >> 8);
-    DAT_00d048 = uVar6;
-    DAT_00d062 = 0;
+    uVar6 = lib_sub_sat_u16(uVar6,uVar8 >> 8);
+    v_air_thr_flow = uVar6;
+    v_air_map_dpdt = 0;
   }
   else {
-    uVar8 = DAT_00fd4e;
-    DAT_00fd4e = uVar8 & 0xfffe;
-    uVar6 = DAT_00d056;
-    uVar7 = DAT_00d058;
-    uVar7 = FUN_098c20(uVar6,uVar7);
-    uVar6 = DAT_00d054;
-    uVar7 = FUN_09909e(uVar6,uVar7);
+    uVar8 = v_air_flags;
+    v_air_flags = uVar8 & 0xfffe;
+    uVar6 = v_air_psi_slope;
+    uVar7 = v_air_pratio;
+    uVar7 = lib_mul_u16_shr16(uVar6,uVar7);
+    uVar6 = v_air_psi_intercept;
+    uVar7 = lib_sub_sat_u16(uVar6,uVar7);
     uVar6 = DAT_00d076;
-    uVar7 = FUN_098e68(uVar6,uVar7,0xb);
-    uVar6 = DAT_00d0d6;
-    uVar7 = FUN_098e68(uVar7,uVar6,0xb);
-    DAT_00d048 = uVar7;
-    uVar6 = DAT_00d04a;
-    uVar6 = FUN_098ffa(uVar7,uVar6);
+    uVar7 = lib_mul_u16_shrn_sat_b(uVar6,uVar7,0xb);
+    uVar6 = v_air_p_upstream;
+    uVar7 = lib_mul_u16_shrn_sat_b(uVar7,uVar6,0xb);
+    v_air_thr_flow = uVar7;
+    uVar6 = v_air_cyl_flow;
+    uVar6 = lib_sub_u16_sat_s16(uVar7,uVar6);
     uVar8 = DAT_00c990;
-    uVar7 = FUN_098570(uVar8 >> 8,uVar6);
-    uVar6 = DAT_00d070;
-    uVar6 = FUN_098ece(uVar7,uVar6,0xe);
-    DAT_00d062 = uVar6;
+    uVar7 = lib_add_u16_s16_sat_s16(uVar8 >> 8,uVar6);
+    uVar6 = v_air_manif_vol_fac;
+    uVar6 = lib_mul_s16_u16_shrn_sat(uVar7,uVar6,0xe);
+    v_air_map_dpdt = uVar6;
   }
   uVar6 = DAT_00d0c6;
-  bVar5 = DAT_00e255;
-  uVar6 = FUN_098df0(uVar6,(ushort)bVar5 << 5);
-  uVar8 = DAT_00fd50;
+  bVar5 = v_air_pred_lead;
+  uVar6 = lib_mul_u16_shr8_sat(uVar6,(ushort)bVar5 << 5);
+  uVar8 = v_air_maf_fault_flags;
   if ((uVar8 & 0x40) == 0) {
-    uVar7 = DAT_00d062;
+    uVar7 = v_air_map_dpdt;
     uVar3 = DAT_00d072;
-    uVar7 = FUN_0984b2(uVar7,uVar3);
-    uVar7 = FUN_098cfc(uVar7,uVar6);
-    uVar6 = DAT_00d05c;
-    uVar8 = FUN_0984de(uVar6,uVar7);
+    uVar7 = lib_add_sat_s16(uVar7,uVar3);
+    uVar7 = lib_mul_s16_u16_shr16(uVar7,uVar6);
+    uVar6 = v_air_map_model;
+    uVar8 = lib_add_u16_s16_sat_u16(uVar6,uVar7);
   }
   else {
-    uVar8 = DAT_00d05c;
+    uVar8 = v_air_map_model;
   }
   uVar1 = DAT_00d06c;
   if (uVar8 < uVar1) {
@@ -74,15 +75,15 @@ void FUN_0c8162(void)
     uVar2 = DAT_00d06e;
     if (uVar8 == uVar2 || uVar8 < uVar1) {
       uVar6 = DAT_00d06e;
-      DAT_00d060 = uVar6;
+      v_air_map_pred = uVar6;
     }
     else {
-      DAT_00d060 = uVar8;
+      v_air_map_pred = uVar8;
     }
   }
   else {
     uVar6 = DAT_00d06c;
-    DAT_00d060 = uVar6;
+    v_air_map_pred = uVar6;
   }
   return;
 }

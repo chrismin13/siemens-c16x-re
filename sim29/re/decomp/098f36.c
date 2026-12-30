@@ -1,6 +1,8 @@
-// FUN_098f36 @ 098f36  (14 bytes)
+// lib_s32_to_u16_sat @ 098f36  (14 bytes)
 
-ushort FUN_098f36(ushort param_1,short param_2)
+/* s32 (R13:R12) -> u16: hi=0 -> lo, hi>0 -> 0xFFFF, hi<0 -> 0 */
+
+ushort lib_s32_to_u16_sat(ushort param_1,short param_2)
 
 {
   if (param_2 != 0) {

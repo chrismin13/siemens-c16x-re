@@ -1,42 +1,45 @@
-// FUN_09f49c @ 09f49c  (80 bytes)
+// diag_hist_counters_clear @ 09f49c  (80 bytes)
 
-void FUN_09f49c(void)
+/* Helper (09f34a): clears history status bits 0xFDF2.4..14, DTC/clear counters 0xC202/3/5/6, and
+   both 5-entry event timestamp rings 0xC29A..0xC2A2 & 0xC2A4..0xC2AC */
+
+void diag_hist_counters_clear(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fdf2;
-  DAT_00fdf2 = uVar1 & 0xffef;
-  uVar1 = DAT_00fdf2;
-  DAT_00fdf2 = uVar1 & 0xffdf;
-  uVar1 = DAT_00fdf2;
-  DAT_00fdf2 = uVar1 & 0xffbf;
-  uVar1 = DAT_00fdf2;
-  DAT_00fdf2 = uVar1 & 0xff7f;
-  uVar1 = DAT_00fdf2;
-  DAT_00fdf2 = uVar1 & 0xfeff;
-  uVar1 = DAT_00fdf2;
-  DAT_00fdf2 = uVar1 & 0xfdff;
-  uVar1 = DAT_00fdf2;
-  DAT_00fdf2 = uVar1 & 0xfbff;
-  uVar1 = DAT_00fdf2;
-  DAT_00fdf2 = uVar1 & 0xf7ff;
-  uVar1 = DAT_00fdf2;
-  DAT_00fdf2 = uVar1 & 0xefff;
-  uVar1 = DAT_00fdf2;
-  DAT_00fdf2 = uVar1 & 0xdfff;
-  uVar1 = DAT_00fdf2;
-  DAT_00fdf2 = uVar1 & 0xbfff;
-  DAT_00c202 = 0;
-  DAT_00c203 = 0;
-  DAT_00c205 = 0;
-  DAT_00c29a = 0;
+  uVar1 = v_diag_hist_flags;
+  v_diag_hist_flags = uVar1 & 0xffef;
+  uVar1 = v_diag_hist_flags;
+  v_diag_hist_flags = uVar1 & 0xffdf;
+  uVar1 = v_diag_hist_flags;
+  v_diag_hist_flags = uVar1 & 0xffbf;
+  uVar1 = v_diag_hist_flags;
+  v_diag_hist_flags = uVar1 & 0xff7f;
+  uVar1 = v_diag_hist_flags;
+  v_diag_hist_flags = uVar1 & 0xfeff;
+  uVar1 = v_diag_hist_flags;
+  v_diag_hist_flags = uVar1 & 0xfdff;
+  uVar1 = v_diag_hist_flags;
+  v_diag_hist_flags = uVar1 & 0xfbff;
+  uVar1 = v_diag_hist_flags;
+  v_diag_hist_flags = uVar1 & 0xf7ff;
+  uVar1 = v_diag_hist_flags;
+  v_diag_hist_flags = uVar1 & 0xefff;
+  uVar1 = v_diag_hist_flags;
+  v_diag_hist_flags = uVar1 & 0xdfff;
+  uVar1 = v_diag_hist_flags;
+  v_diag_hist_flags = uVar1 & 0xbfff;
+  v_nvm_hist_dtc_cnt = 0;
+  v_nvm_hist_clr_cnt = 0;
+  v_nvm_ipc_loss_cnt = 0;
+  v_nvm_ipc_loss_ring = 0;
   DAT_00c29c = 0;
   DAT_00c29e = 0;
   DAT_00c2a0 = 0;
   DAT_00c2a2 = 0;
-  DAT_00c206 = 0;
-  DAT_00c2a4 = 0;
+  v_nvm_low_fuel_cnt = 0;
+  v_nvm_low_fuel_ring = 0;
   DAT_00c2a6 = 0;
   DAT_00c2a8 = 0;
   DAT_00c2aa = 0;

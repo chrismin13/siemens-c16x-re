@@ -1,35 +1,38 @@
-// FUN_0b5b86 @ 0b5b86  (92 bytes)
+// imm_state_fail_enter @ 0b5b86  (92 bytes)
 
-void FUN_0b5b86(void)
+/* Enter PATS state 4 (auth failed): assert fuel cut 0xFDFE.4, report DTC 0b537a, send CAN 0x01
+   (0b4c6a) on obj 0x18 */
+
+void imm_state_fail_enter(void)
 
 {
   byte bVar1;
   ushort uVar2;
   
-  DAT_00d7f4 = 4;
-  uVar2 = DAT_00fdfe;
+  v_imm_state = 4;
+  uVar2 = v_imm_sec_flags;
   if ((uVar2 & 0x40) == 0) {
-    FUN_09a690();
-    uVar2 = DAT_00fdfe;
-    DAT_00fdfe = uVar2 | 0x10;
+    sys_kl15_off_run_flags();
+    uVar2 = v_imm_sec_flags;
+    v_imm_sec_flags = uVar2 | 0x10;
     DAT_00e7ae = 2;
     DAT_00e7af = 3;
-    uVar2 = DAT_00fdfe;
-    DAT_00fdfe = uVar2 & 0xfff7;
+    uVar2 = v_imm_sec_flags;
+    v_imm_sec_flags = uVar2 & 0xfff7;
     DAT_00e7ac = 1;
     DAT_00e7ad = 2;
   }
-  DAT_00d7f3 = DAT_001954;
+  DAT_00d7f3 = DAT_0f1954;
   bVar1 = DAT_00d7f6;
   DAT_00d7f6 = bVar1 | 0x40;
   bVar1 = DAT_00d7f6;
   DAT_00d7f6 = bVar1 & 0xdf;
   DAT_00d7f5 = 2;
-  uVar2 = DAT_00fdec;
-  DAT_00fdec = uVar2 | 0x400;
-  FUN_0b537a();
-  FUN_0b4c6a();
-  FUN_0a4ecc(0x18);
+  uVar2 = v_imm_ctrl_flags;
+  v_imm_ctrl_flags = uVar2 | 0x400;
+  imm_dtc_report();
+  imm_can_tx_build_01();
+  can_tx_send_frame(0x18);
   return;
 }
 

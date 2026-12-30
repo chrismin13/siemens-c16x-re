@@ -1,6 +1,9 @@
-// FUN_0eece4 @ 0eece4  (140 bytes)
+// drv_isr_cc28_app_pwm @ 0eece4  (140 bytes)
 
-void FUN_0eece4(void)
+/* vec 0x3C CC28IC (P7.4, bank 0xFC32): debounced (98.7 us T8) PWM input on P7.4 (Ford APP1 pedal
+   PWM); high 0xF78A, period 0xF78C, min edges cal 0xF190E */
+
+void drv_isr_cc28_app_pwm(void)
 
 {
   short sVar1;
@@ -38,14 +41,14 @@ void FUN_0eece4(void)
         uVar2 = DAT_00fd94;
         if ((uVar2 & 0x100) == 0) {
           sVar1 = DAT_00f790;
-          DAT_00f78a = in_r1 - sVar1;
+          v_app1_pwm_high = in_r1 - sVar1;
           sVar1 = DAT_00f78e;
-          DAT_00f78c = in_r1 - sVar1;
+          v_app1_pwm_per = in_r1 - sVar1;
           uVar2 = DAT_00fd94;
           DAT_00fd94 = uVar2 & 0xff7f;
           uVar2 = DAT_00fd94;
           if ((uVar2 & 0x40) == 0) {
-            if (DAT_00f42b < DAT_0f190e) {
+            if (DAT_00f42b < c_app1_pwm_min_edges) {
               DAT_00f42b = DAT_00f42b + 1;
             }
             else {

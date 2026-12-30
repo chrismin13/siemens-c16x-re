@@ -1,9 +1,11 @@
-// FUN_0df4b4 @ 0df4b4  (14 bytes)
+// lib_srand @ 0df4b4  (14 bytes)
 
-void FUN_0df4b4(undefined2 param_1)
+/* seeds PRNG v_rand_seed (0xF71C = R12, 0xF71E = 0) */
+
+void lib_srand(undefined2 param_1)
 
 {
-  DAT_00f71c = param_1;
+  v_rand_seed = param_1;
   DAT_00f71e = 0;
   return;
 }

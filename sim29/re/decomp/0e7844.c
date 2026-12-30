@@ -1,13 +1,16 @@
-// FUN_0e7844 @ 0e7844  (20 bytes)
+// sys_wdm_err_heal @ 0e7844  (20 bytes)
 
-void FUN_0e7844(ushort param_1)
+/* Decrements error counter byte [R12] by 1 (clamped at 0) on good WDM cycle */
+
+void sys_wdm_err_heal(ushort param_1)
 
 {
-  if (*(byte *)(uint3)param_1 < 2) {
-    *(undefined1 *)(uint3)param_1 = 0;
+  if (*(byte *)((uint3)(param_1 & 0x3fff) + 0xf0000) < 2) {
+    *(undefined1 *)((uint3)(param_1 & 0x3fff) + 0xf0000) = 0;
     return;
   }
-  *(char *)(uint3)param_1 = *(char *)(uint3)param_1 + -1;
+  *(char *)((uint3)(param_1 & 0x3fff) + 0xf0000) =
+       *(char *)((uint3)(param_1 & 0x3fff) + 0xf0000) + -1;
   return;
 }
 

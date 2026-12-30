@@ -1,6 +1,8 @@
-// FUN_0b537a @ 0b537a  (138 bytes)
+// imm_dtc_report @ 0b537a  (138 bytes)
 
-void FUN_0b537a(void)
+/* Aggregate PATS fault word 0xD7C8 bits and report PATS DTC via 0x0AE4FC */
+
+void imm_dtc_report(void)
 
 {
   ushort uVar1;
@@ -9,49 +11,49 @@ void FUN_0b537a(void)
   ushort uVar4;
   
   uVar1 = DAT_00fdaa;
-  if (((uVar1 & 0x1000) == 0) || (cVar3 = DAT_00d7d0, cVar3 != '\x01')) {
-    DAT_00d7c8 = 0;
+  if (((uVar1 & 0x1000) == 0) || (cVar3 = v_imm_paired_nvm, cVar3 != '\x01')) {
+    v_imm_fault_mask = 0;
   }
   else {
-    uVar1 = DAT_00d7c8;
-    DAT_00d7c8 = uVar1 | 0x10;
-    uVar1 = DAT_00d7c8;
+    uVar1 = v_imm_fault_mask;
+    v_imm_fault_mask = uVar1 | 0x10;
+    uVar1 = v_imm_fault_mask;
     if ((uVar1 & 2) == 2) {
-      uVar1 = DAT_00d7c8;
-      DAT_00d7c8 = uVar1 | 0x60;
+      uVar1 = v_imm_fault_mask;
+      v_imm_fault_mask = uVar1 | 0x60;
     }
     else {
-      uVar1 = DAT_00d7c8;
+      uVar1 = v_imm_fault_mask;
       if ((uVar1 & 4) == 4) {
-        uVar1 = DAT_00d7c8;
-        DAT_00d7c8 = uVar1 | 0x60;
+        uVar1 = v_imm_fault_mask;
+        v_imm_fault_mask = uVar1 | 0x60;
       }
       else {
-        uVar1 = DAT_00d7c8;
+        uVar1 = v_imm_fault_mask;
         if ((uVar1 & 8) == 8) {
-          uVar1 = DAT_00d7c8;
-          DAT_00d7c8 = uVar1 | 0x60;
+          uVar1 = v_imm_fault_mask;
+          v_imm_fault_mask = uVar1 | 0x60;
         }
         else {
-          uVar1 = DAT_00d7c8;
+          uVar1 = v_imm_fault_mask;
           if ((uVar1 & 1) == 1) {
-            uVar1 = DAT_00d7c8;
-            DAT_00d7c8 = uVar1 | 0x60;
+            uVar1 = v_imm_fault_mask;
+            v_imm_fault_mask = uVar1 | 0x60;
           }
           else {
-            uVar1 = DAT_00d7c8;
-            DAT_00d7c8 = uVar1 | 0xa0;
+            uVar1 = v_imm_fault_mask;
+            v_imm_fault_mask = uVar1 | 0xa0;
           }
         }
       }
     }
   }
-  uVar2 = DAT_00d7c8;
-  FUN_0ae4fc(0x55,uVar2,1);
-  uVar2 = DAT_00fdec;
+  uVar2 = v_imm_fault_mask;
+  obd_fault_report_imm(0x55,uVar2,1);
+  uVar2 = v_imm_ctrl_flags;
   uVar4 = PSW;
-  uVar1 = DAT_00fdec;
-  DAT_00fdec = uVar1 & 0xfffe | (uVar4 & 0x40) >> 6;
+  uVar1 = v_imm_ctrl_flags;
+  v_imm_ctrl_flags = uVar1 & 0xfffe | (uVar4 & 0x40) >> 6;
   return;
 }
 

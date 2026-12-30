@@ -1,11 +1,14 @@
-// FUN_0a2eda @ 0a2eda  (18 bytes)
+// kwp_did_0003_fuel_sys @ 0a2eda  (18 bytes)
 
-byte FUN_0a2eda(void)
+/* KWP $22 DID 0x0003 getter (table 0x91444[104]): returns OBD-II Fuel System Status (0xE248 & 0x1F)
+    */
+
+byte kwp_did_0003_fuel_sys(void)
 
 {
   byte bVar1;
   
-  bVar1 = DAT_00e248;
+  bVar1 = v_obd_fuel_sys_stat;
   return bVar1 & 0x1f;
 }
 

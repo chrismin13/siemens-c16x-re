@@ -1,6 +1,9 @@
-// FUN_0a5f22 @ 0a5f22  (232 bytes)
+// can_rx_433_bcm_ac @ 0a5f22  (232 bytes)
 
-void FUN_0a5f22(void)
+/* CAN1 RX 0x433 (api[1]): unpacks BCM/climate 10-bit ambient/evap value 0xC960,
+   A/C/blower/rear-defog/clutch flags into 0xC948/0xC94A/0xC946 (.8, .14) */
+
+void can_rx_433_bcm_ac(void)
 
 {
   ushort uVar1;
@@ -12,7 +15,7 @@ void FUN_0a5f22(void)
   ushort uVar7;
   undefined2 uVar8;
   
-  uVar1 = DAT_00fdf4;
+  uVar1 = v_sys_cfg_flags;
   if ((uVar1 & 0x400) == 0) {
     bVar3 = DAT_00c939;
     bVar5 = DAT_00c93a;
@@ -24,24 +27,24 @@ void FUN_0a5f22(void)
     PSW = uVar2 & 0xffbf | ((uVar1 & 8) >> 3 ^ 1) << 6;
     uVar1 = PSW;
     uVar1 = ((uVar1 & 0x40) >> 6) << 0xc;
-    uVar6 = DAT_00c948;
-    DAT_00c948 = uVar6 & 0xefff | uVar1;
+    uVar6 = v_can_rx_flags_b;
+    v_can_rx_flags_b = uVar6 & 0xefff | uVar1;
     uVar4 = DAT_00c93b;
     uVar8 = PSW;
     uVar2 = PSW;
     uVar7 = PSW;
     PSW = uVar7 & 0xffbf | ((uVar2 & 8) >> 3 ^ 1) << 6;
     uVar7 = PSW;
-    uVar2 = DAT_00c94a;
-    DAT_00c94a = uVar2 & 0xffdf | ((uVar7 & 0x40) >> 6) << 5;
+    uVar2 = v_can_rx_flags_c;
+    v_can_rx_flags_c = uVar2 & 0xffdf | ((uVar7 & 0x40) >> 6) << 5;
     uVar4 = DAT_00c93b;
     uVar8 = PSW;
     uVar2 = PSW;
     uVar7 = PSW;
     PSW = uVar7 & 0xffbf | ((uVar2 & 8) >> 3 ^ 1) << 6;
     uVar7 = PSW;
-    uVar2 = DAT_00c946;
-    DAT_00c946 = uVar2 & 0xfeff | ((uVar7 & 0x40) >> 6) << 8;
+    uVar2 = v_can_rx_flags_a;
+    v_can_rx_flags_a = uVar2 & 0xfeff | ((uVar7 & 0x40) >> 6) << 8;
     uVar4 = DAT_00c93b;
     uVar8 = PSW;
     uVar2 = PSW;
@@ -49,17 +52,17 @@ void FUN_0a5f22(void)
     PSW = uVar7 & 0xffbf | ((uVar2 & 8) >> 3 ^ 1) << 6;
     uVar2 = PSW;
     uVar2 = ((uVar2 & 0x40) >> 6) << 0xb;
-    DAT_00c948 = uVar6 & 0xe7ff | uVar1 | uVar2;
-    uVar7 = DAT_00c948;
-    DAT_00c948 = uVar6 & 0xe7ef | uVar1 | uVar2 | (uVar7 >> 0xb & 1) << 4;
+    v_can_rx_flags_b = uVar6 & 0xe7ff | uVar1 | uVar2;
+    uVar7 = v_can_rx_flags_b;
+    v_can_rx_flags_b = uVar6 & 0xe7ef | uVar1 | uVar2 | (uVar7 >> 0xb & 1) << 4;
     uVar4 = DAT_00c93b;
     uVar8 = PSW;
     uVar1 = PSW;
     uVar2 = PSW;
     PSW = uVar2 & 0xffbf | ((uVar1 & 8) >> 3 ^ 1) << 6;
     uVar2 = PSW;
-    uVar1 = DAT_00c946;
-    DAT_00c946 = uVar1 & 0xbfff | ((uVar2 & 0x40) >> 6) << 0xe;
+    uVar1 = v_can_rx_flags_a;
+    v_can_rx_flags_a = uVar1 & 0xbfff | ((uVar2 & 0x40) >> 6) << 0xe;
   }
   return;
 }

@@ -1,6 +1,9 @@
-// FUN_0eede2 @ 0eede2  (274 bytes)
+// drv_isr_cc17_vss @ 0eede2  (274 bytes)
 
-void FUN_0eede2(void)
+/* vec 0x31 CC17IC (PECC2=4, bank 0xFC36): VSS capture every 4 pulses on T8 -> 8-entry 32-bit period
+   ring 0xF744..0xF763, pulse counter 0xF426 */
+
+void drv_isr_cc17_vss(void)
 
 {
   short sVar1;
@@ -12,7 +15,7 @@ void FUN_0eede2(void)
   ushort in_r2;
   ushort uVar7;
   short unaff_r7;
-  short unaff_r8;
+  ushort unaff_r8;
   
   uVar6 = PSW;
   PSW = uVar6 & 0x7ff | 0xc800;
@@ -29,12 +32,12 @@ void FUN_0eede2(void)
       }
     }
     else {
-      sVar1 = DAT_00f7c8;
+      sVar1 = v_sys_t8_ovf;
       uVar6 = CC2IC;
       if ((uVar6 & 0x80) == 0) {
         __atomic(3);
-        uVar2 = DAT_00f7c6;
-        sVar4 = DAT_00f7c6;
+        uVar2 = v_sys_t1_ovf;
+        sVar4 = v_sys_t1_ovf;
         if (sVar1 == sVar4) {
           uVar2 = T1IC;
         }
@@ -44,20 +47,20 @@ void FUN_0eede2(void)
   else {
     uVar6 = CC17;
     if ((short)uVar6 < 0) {
-      uVar7 = DAT_00f7c8;
+      uVar7 = v_sys_t8_ovf;
       sVar1 = T8;
       if ((-1 - sVar1 < 0) && (uVar3 = T8IC, (uVar3 & 0x80) == 0)) {
-        sVar1 = DAT_00f7c8;
+        sVar1 = v_sys_t8_ovf;
         uVar7 = sVar1 - 1;
       }
     }
     else {
-      uVar7 = DAT_00f7c8;
+      uVar7 = v_sys_t8_ovf;
       uVar3 = CC2IC;
       if ((uVar3 & 0x80) == 0) {
         __atomic(3);
-        uVar3 = DAT_00f7c6;
-        uVar5 = DAT_00f7c6;
+        uVar3 = v_sys_t1_ovf;
+        uVar5 = v_sys_t1_ovf;
         if (uVar7 == uVar5) {
           uVar3 = T1IC;
           if ((uVar3 & 0x80) != 0) {
@@ -72,8 +75,8 @@ void FUN_0eede2(void)
         uVar7 = uVar7 + 1;
       }
     }
-    *(ushort *)(uint3)(ushort)((short)&DAT_00f744 + unaff_r8) = uVar6 - in_r2;
-    *(ushort *)(uint3)(ushort)((short)&DAT_00f746 + unaff_r8) =
+    *(ushort *)((int3)&v_vss_period_ring + (uint3)unaff_r8) = uVar6 - in_r2;
+    *(ushort *)((int3)&v_vss_period_ring + (uint3)(unaff_r8 + 2)) =
          (uVar7 - unaff_r7) - (ushort)(uVar6 < in_r2);
     sVar1 = CC17;
     if (sVar1 < 0) {
@@ -83,12 +86,12 @@ void FUN_0eede2(void)
       }
     }
     else {
-      sVar1 = DAT_00f7c8;
+      sVar1 = v_sys_t8_ovf;
       uVar6 = CC2IC;
       if ((uVar6 & 0x80) == 0) {
         __atomic(3);
-        uVar2 = DAT_00f7c6;
-        sVar4 = DAT_00f7c6;
+        uVar2 = v_sys_t1_ovf;
+        sVar4 = v_sys_t1_ovf;
         if (sVar1 == sVar4) {
           uVar2 = T1IC;
         }

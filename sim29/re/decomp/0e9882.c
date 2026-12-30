@@ -1,6 +1,11 @@
-// FUN_0e9882 @ 0e9882  (308 bytes)
+// sys_main @ 0e9882  (308 bytes)
 
-void FUN_0e9882(void)
+/* Boot-table entry 0x90200 (application C main): checks cal-RAM/dev signature 0xC051/0xC052
+   (0xA5->0xFD96.9), initializes
+   timers/tick/ADC/SPI/CAN/ports/WDM/ign/inj/crk/PWM/CC17/CC28/CC3/CC14, enables IEN, waits KL15 &
+   first 5 ms tick, enters sys_scheduler 09a92c (S75 09796c) */
+
+void sys_main(void)
 
 {
   char cVar1;
@@ -10,16 +15,16 @@ void FUN_0e9882(void)
   
   uVar2 = DAT_00fd96;
   DAT_00fd96 = uVar2 | 0x400;
-  FUN_09acd8((short)&DAT_00c051,(short)&UNK_00c052);
+  sys_pair8_check(0xc051,0xc052);
   uVar2 = PSW;
   if ((uVar2 & 0x40) == 0) {
-    cVar1 = DAT_00c051;
+    cVar1 = v_calram_sig;
     if (cVar1 == -0x5b) {
       uVar2 = DAT_00fd96;
       DAT_00fd96 = uVar2 | 0x200;
     }
     else {
-      cVar1 = DAT_00c051;
+      cVar1 = v_calram_sig;
       if (cVar1 != 'i') {
         uVar2 = DAT_00c0b6;
         DAT_00c0b6 = uVar2 | 4;
@@ -40,80 +45,80 @@ void FUN_0e9882(void)
   }
   else {
     DAT_00f4f7 = 3;
-    FUN_099a8a();
-    FUN_099acc();
-    FUN_099a68();
-    FUN_0e31fe();
+    nvm_cal_flash_to_ram();
+    nvm_cal_tail_to_ram();
+    nvm_vid_ram_clear();
+    can2_init();
   }
-  FUN_0e87b2();
-  FUN_0e88c4();
-  FUN_0e8794();
-  FUN_0e302a();
-  FUN_0e6a48();
-  FUN_0e8764();
-  FUN_0e68ea();
-  FUN_0e41a8();
+  sys_timer_init();
+  io_kl15_init();
+  sys_tick_init();
+  io_adc_init();
+  io_adc_lin_tab_init();
+  io_spi_init();
+  io_dig_inputs_sample();
+  can_api_init();
   uVar2 = PSW;
   PSW = uVar2 | 0x800;
   DAT_00f564 = 0xc;
   DAT_00f565 = 0x30;
-  FUN_0e69c4();
-  FUN_0e699e();
-  FUN_0e3084();
-  FUN_0e8782();
-  FUN_0e8692();
-  FUN_0ddf18();
+  io_port_init();
+  io_kl15_wait_boot();
+  io_adc_mux_prime();
+  io_p2_10_output_sync();
+  crk_boot_running_detect();
+  sys_app_boot_init();
   uVar2 = DAT_00fd0a;
   if ((uVar2 & 0x80) == 0) {
-    sVar3 = DAT_00c380;
-    DAT_00c380 = sVar3 + 1;
+    sVar3 = v_boot_cnt_32;
+    v_boot_cnt_32 = sVar3 + 1;
     sVar4 = DAT_00c382;
     DAT_00c382 = (sVar4 + 1) - (ushort)(sVar3 != -1);
   }
   else {
-    sVar3 = DAT_00e778;
-    DAT_00e778 = sVar3 + 1;
+    sVar3 = v_run_reset_cnt;
+    v_run_reset_cnt = sVar3 + 1;
   }
-  FUN_09a2ae();
-  FUN_0e787e();
-  uVar2 = DAT_00c088;
-  DAT_00c088 = uVar2 | 0x1084;
-  FUN_0e6634();
-  FUN_0e6586();
-  FUN_0e6340(0x80);
-  FUN_0e621e();
-  FUN_0e61d6();
-  FUN_0e638a();
-  FUN_0e6896();
-  FUN_0e5dcc();
-  FUN_0e8a9c();
-  FUN_0e839c();
-  FUN_0e5ff0();
-  FUN_0e6fb0();
-  FUN_0e319c();
-  FUN_0e82aa();
-  FUN_0e31e0();
-  uVar2 = DAT_00fd02;
-  DAT_00fd02 = uVar2 | 0x1000;
-  FUN_0e639c();
+  sys_rst_reason_eval();
+  sys_wdm_init();
+  uVar2 = v_crc_flags;
+  v_crc_flags = uVar2 | 0x1084;
+  inj_hw_off();
+  inj_hw_init();
+  ign_coil_fault_decay(0x80);
+  ign_hw_off();
+  ign_hw_init();
+  ign_coil_adc_peak_reset();
+  knk_window_hw_init();
+  crk_capture_init();
+  io_cc17_vss_init();
+  io_pwm_init();
+  io_odrv_diag_init();
+  io_safety_pin_boot_init();
+  io_cc3_alt_mon_init();
+  io_cc28_app1_init();
+  io_cc14_capture_init();
+  uVar2 = v_sched_evt_en;
+  v_sched_evt_en = uVar2 | 0x1000;
+  ign_coil_diag_init();
   uVar2 = DAT_00fd96;
   if ((uVar2 & 0x200) != 0) {
-    uVar2 = DAT_00fd02;
-    DAT_00fd02 = uVar2 | 0x10;
-    FUN_0e3b28(0);
-    uVar2 = DAT_00fd02;
-    DAT_00fd02 = uVar2 | 0x100;
+    uVar2 = v_sched_evt_en;
+    v_sched_evt_en = uVar2 | 0x10;
+    can2_nm_cmd(0);
+    uVar2 = v_sched_evt_en;
+    v_sched_evt_en = uVar2 | 0x100;
   }
-  FUN_09a6ba();
+  sys_sched_init();
   uVar2 = DAT_00fd96;
   DAT_00fd96 = uVar2 | 0x800;
-  FUN_0e89d0();
+  io_ubatt_timer_init();
   uVar2 = DAT_00fd96;
   DAT_00fd96 = uVar2 & 0xffef;
   do {
     uVar2 = DAT_00fd96;
   } while ((uVar2 & 0x10) == 0);
-  FUN_09a92c();
+  sys_scheduler();
   return;
 }
 

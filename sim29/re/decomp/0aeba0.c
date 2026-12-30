@@ -1,6 +1,9 @@
-// FUN_0aeba0 @ 0aeba0  (126 bytes)
+// obd_dtc_buf_append @ 0aeba0  (126 bytes)
 
-undefined2 FUN_0aeba0(undefined2 unaff_00000000)
+/* Appends 16-bit DTC code (plus optional status/env byte) to diagnostic response buffer
+   0xCAFA/0xE124 with length limit 0xE140/0xE141 (called by 0aec1e) */
+
+undefined2 obd_dtc_buf_append(undefined2 unaff_00000000)
 
 {
   short sVar1;
@@ -18,9 +21,9 @@ undefined2 FUN_0aeba0(undefined2 unaff_00000000)
     uVar5 = sVar1 - 2;
     if ((uVar5 < uVar6) || (bVar7)) break;
     uVar5 = uVar6 + 1;
-    if (unaff_00000000._1_1_ == *(char *)(uint3)uVar6) {
+    if (unaff_00000000._1_1_ == *(char *)((uint3)(uVar6 & 0x3fff) + 0xf0000)) {
       uVar6 = uVar6 + 2;
-      if ((char)unaff_00000000 == *(char *)(uint3)uVar5) {
+      if ((char)unaff_00000000 == *(char *)((uint3)(uVar5 & 0x3fff) + 0xf0000)) {
         bVar7 = true;
       }
     }
@@ -39,11 +42,11 @@ undefined2 FUN_0aeba0(undefined2 unaff_00000000)
       uVar6 = DAT_00cafa;
       sVar1 = DAT_00cafa;
       DAT_00cafa = sVar1 + 1;
-      *(char *)(uint3)uVar6 = unaff_00000000._1_1_;
+      *(char *)((uint3)(uVar6 & 0x3fff) + 0xf0000) = unaff_00000000._1_1_;
       uVar6 = DAT_00cafa;
       sVar1 = DAT_00cafa;
       DAT_00cafa = sVar1 + 1;
-      *(char *)(uint3)uVar6 = (char)unaff_00000000;
+      *(char *)((uint3)(uVar6 & 0x3fff) + 0xf0000) = (char)unaff_00000000;
       uVar5 = CONCAT11((char)(uVar5 >> 8),2);
       cVar3 = DAT_00e141;
       DAT_00e141 = cVar3 + '\x02';

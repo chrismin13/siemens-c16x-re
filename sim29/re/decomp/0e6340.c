@@ -1,6 +1,9 @@
-// FUN_0e6340 @ 0e6340  (74 bytes)
+// ign_coil_fault_decay @ 0e6340  (74 bytes)
 
-void FUN_0e6340(byte param_1)
+/* Saturating-subtracts R12 from 2-coil fault counters 0xC28B and 0xC28D; sets/clears 0xFDCE.0 and
+   0xFDCE.1 against threshold 0x80 */
+
+void ign_coil_fault_decay(byte param_1)
 
 {
   byte bVar1;
@@ -19,12 +22,12 @@ void FUN_0e6340(byte param_1)
   }
   bVar1 = DAT_00c28b;
   if (bVar1 < 0x80) {
-    uVar4 = DAT_00fdce;
-    DAT_00fdce = uVar4 & 0xfffe;
+    uVar4 = v_ign_coil_diag_cut;
+    v_ign_coil_diag_cut = uVar4 & 0xfffe;
   }
   else {
-    uVar4 = DAT_00fdce;
-    DAT_00fdce = uVar4 | 1;
+    uVar4 = v_ign_coil_diag_cut;
+    v_ign_coil_diag_cut = uVar4 | 1;
   }
   bVar1 = DAT_00c28d;
   bVar2 = DAT_00c28d;
@@ -37,12 +40,12 @@ void FUN_0e6340(byte param_1)
   }
   bVar1 = DAT_00c28d;
   if (bVar1 < 0x80) {
-    uVar4 = DAT_00fdce;
-    DAT_00fdce = uVar4 & 0xfffd;
+    uVar4 = v_ign_coil_diag_cut;
+    v_ign_coil_diag_cut = uVar4 & 0xfffd;
     return;
   }
-  uVar4 = DAT_00fdce;
-  DAT_00fdce = uVar4 | 2;
+  uVar4 = v_ign_coil_diag_cut;
+  v_ign_coil_diag_cut = uVar4 | 2;
   return;
 }
 

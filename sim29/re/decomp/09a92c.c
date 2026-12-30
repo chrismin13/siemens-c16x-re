@@ -1,6 +1,10 @@
-// FUN_09a92c @ 09a92c  (244 bytes)
+// sys_scheduler @ 09a92c  (244 bytes)
 
-void FUN_09a92c(void)
+/* Main cooperative non-preemptive OS loop (entered from sys_main 0e9882, never returns): 5 ms tick
+   0xFD96.4 -> pending events 0xFD00 (PRIOR + 0x90736) -> Q1 (32 B) -> Q2 (128 B) -> Q3 (32 B) ->
+   idle bg CRC 0999a4 + v_idle_cnt++ (S75 096668) */
+
+void sys_scheduler(void)
 
 {
   short sVar1;
@@ -12,41 +16,41 @@ void FUN_09a92c(void)
     if ((uVar2 & 0x10) != 0) {
       uVar2 = DAT_00fd96;
       DAT_00fd96 = uVar2 & 0xffef;
-      FUN_09a65e();
-      FUN_09a6d2();
+      sys_afterrun_timeout_tick();
+      sys_sched_tick();
     }
-    while (sVar1 = DAT_00fd00, sVar1 != 0) {
+    while (sVar1 = v_os_event_pend, sVar1 != 0) {
       sVar3 = 0;
       if (sVar1 != 0) {
         sVar3 = LZCOUNT(sVar1);
       }
-      uVar2 = DAT_00fd00;
-      DAT_00fd00 = uVar2 & *(ushort *)(uint3)(sVar3 * 2 + 0x49f4);
-      FUN_0df536();
+      uVar2 = v_os_event_pend;
+      v_os_event_pend = uVar2 & *(ushort *)((uint3)(ushort)(sVar3 << 1) + 0x909f4);
+      sys_call_far_r4r5();
     }
-    if (DAT_00f430 == DAT_00f431) {
-      if (DAT_00f432 == DAT_00f433) {
-        if (DAT_00f434 == DAT_00f435) {
-          FUN_0999a4();
-          sVar1 = DAT_00f83c;
-          DAT_00f83c = sVar1 + 1;
+    if (v_sched_q1_head == DAT_00f431) {
+      if (v_sched_q2_head == DAT_00f433) {
+        if (v_sched_q3_head == DAT_00f435) {
+          sys_bg_crc_task();
+          sVar1 = v_idle_cnt;
+          v_idle_cnt = sVar1 + 1;
         }
         else {
-          DAT_00e7d5 = *(undefined1 *)(uint3)(DAT_00f434 - 0xb2a);
-          DAT_00f434 = DAT_00f434 + 1 & 0x1f;
-          FUN_0df536();
+          v_sched_cur_task = *(undefined1 *)((uint3)(v_sched_q3_head - 0xb2a & 0x3fff) + 0xf0000);
+          v_sched_q3_head = v_sched_q3_head + 1 & 0x1f;
+          sys_call_far_r4r5();
         }
       }
       else {
-        DAT_00e7d5 = *(undefined1 *)(uint3)(DAT_00f432 - 0xbaa);
-        DAT_00f432 = DAT_00f432 + 1 & 0x7f;
-        FUN_0df536();
+        v_sched_cur_task = *(undefined1 *)((uint3)(v_sched_q2_head - 0xbaa & 0x3fff) + 0xf0000);
+        v_sched_q2_head = v_sched_q2_head + 1 & 0x7f;
+        sys_call_far_r4r5();
       }
     }
     else {
-      DAT_00e7d5 = *(undefined1 *)(uint3)(DAT_00f430 - 0xbca);
-      DAT_00f430 = DAT_00f430 + 1 & 0x1f;
-      FUN_0df536();
+      v_sched_cur_task = *(undefined1 *)((uint3)(v_sched_q1_head - 0xbca & 0x3fff) + 0xf0000);
+      v_sched_q1_head = v_sched_q1_head + 1 & 0x1f;
+      sys_call_far_r4r5();
     }
   } while( true );
 }

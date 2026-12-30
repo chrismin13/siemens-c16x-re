@@ -1,14 +1,18 @@
-// FUN_09ff36 @ 09ff36  (28 bytes)
+// obd_inh_cam_diag @ 09ff36  (28 bytes)
 
-void FUN_09ff36(void)
+/* Event 6 hook (0de1fa): sets cam-sensor diag inhibit 0xFD20.12 if RPM plaus (0xFD5C.4), main-relay
+   (0xFD20.0/.1), Ubatt (0xFD86.3), or 0xFD2C.6 fault active */
+
+void obd_inh_cam_diag(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd5c;
+  uVar1 = v_mon_flags_fd5c;
   if (((((uVar1 & 0x10) == 0) && (uVar1 = DAT_00fd20, (uVar1 & 1) == 0)) &&
       (uVar1 = DAT_00fd20, (uVar1 & 2) == 0)) &&
-     ((uVar1 = DAT_00fd86, (uVar1 & 8) == 0 && (uVar1 = DAT_00fd2c, (uVar1 & 0x40) == 0)))) {
+     ((uVar1 = v_sens_pwr_flags, (uVar1 & 8) == 0 && (uVar1 = v_mon_flags_fd2c, (uVar1 & 0x40) == 0)
+      ))) {
     uVar1 = DAT_00fd20;
     DAT_00fd20 = uVar1 & 0xefff;
     return;

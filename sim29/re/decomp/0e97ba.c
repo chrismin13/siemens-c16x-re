@@ -1,6 +1,9 @@
-// FUN_0e97ba @ 0e97ba  (200 bytes)
+// nvm_eeprom_sm_event @ 0e97ba  (200 bytes)
 
-void FUN_0e97ba(short param_1)
+/* EEPROM state-machine event trigger: R12=0 stop (state 0), 1 start (state 2/3, arm 60 s verify
+   timer), 3 start pending write, 8 start background verify */
+
+void nvm_eeprom_sm_event(short param_1)
 
 {
   short sVar1;
@@ -8,44 +11,44 @@ void FUN_0e97ba(short param_1)
   ushort uVar3;
   
   if (param_1 == 0) {
-    DAT_00d4aa = 0;
+    v_nvm_state = 0;
   }
   else if (param_1 == 1) {
-    cVar2 = DAT_00e3b7;
+    cVar2 = v_nvm_wr_q_cnt;
     if (cVar2 == '\0') {
-      DAT_00d4aa = 2;
+      v_nvm_state = 2;
     }
     else {
-      DAT_00d4aa = 3;
-      FUN_0e8e9e(1);
+      v_nvm_state = 3;
+      nvm_eeprom_task(1);
     }
-    DAT_00f82c = 0x3c;
+    v_swtmr_1s = 0x3c;
   }
   else if (param_1 == 3) {
-    sVar1 = DAT_00d4aa;
-    if ((sVar1 == 2) && (cVar2 = DAT_00e3b7, cVar2 != '\0')) {
-      DAT_00d4aa = 3;
-      FUN_0e8e9e(3);
+    sVar1 = v_nvm_state;
+    if ((sVar1 == 2) && (cVar2 = v_nvm_wr_q_cnt, cVar2 != '\0')) {
+      v_nvm_state = 3;
+      nvm_eeprom_task(3);
     }
     else {
-      sVar1 = DAT_00d4aa;
+      sVar1 = v_nvm_state;
       if ((sVar1 == 8) || (sVar1 == 9)) {
-        DAT_00d4aa = 3;
-        *(undefined1 *)(uint3)(DAT_00f435 - 0xb2a) = 2;
+        v_nvm_state = 3;
+        *(undefined1 *)((uint3)DAT_00f435 + 0xf4d6) = 2;
         DAT_00f435 = DAT_00f435 + 1 & 0x1f;
-        if (DAT_00f435 == DAT_00f434) {
+        if (DAT_00f435 == v_sched_q3_head) {
           uVar3 = DAT_00fd96;
           DAT_00fd96 = uVar3 | 0x100;
-          DAT_00f434 = DAT_00f434 + 1 & 0x1f;
+          v_sched_q3_head = v_sched_q3_head + 1 & 0x1f;
         }
         DAT_00f7cc = 0x3c;
       }
     }
   }
-  else if (((param_1 == 8) && (sVar1 = DAT_00d4aa, sVar1 == 2)) &&
-          (cVar2 = DAT_00e3b7, cVar2 == '\0')) {
-    DAT_00d4aa = 8;
-    FUN_0e8e9e(8);
+  else if (((param_1 == 8) && (sVar1 = v_nvm_state, sVar1 == 2)) &&
+          (cVar2 = v_nvm_wr_q_cnt, cVar2 == '\0')) {
+    v_nvm_state = 8;
+    nvm_eeprom_task(8);
   }
   return;
 }

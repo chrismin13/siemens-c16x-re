@@ -1,22 +1,25 @@
-// FUN_0a6a04 @ 0a6a04  (44 bytes)
+// can_nm_boot_init @ 0a6a04  (44 bytes)
 
-void FUN_0a6a04(void)
+/* Boot init (0dd90c): sets 0xFD24.4/.6, opens CAN1 NM (can_nm_sm 0e5ac2 code 0x18), configures
+   monitored IDs (0a76ce), resets RX defaults (0a4ebe), reloads diag delay 0xE0BD=0xF1E3A */
+
+void can_nm_boot_init(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd24;
-  DAT_00fd24 = uVar1 | 0x10;
+  uVar1 = v_can_cat_flags_fd24;
+  v_can_cat_flags_fd24 = uVar1 | 0x10;
   DAT_00f9c8 = 0x18;
-  FUN_0e5ac2((short)&DAT_00f9c8);
-  FUN_0a76ce();
-  FUN_0a4ebe();
-  FUN_0a6964();
-  DAT_00e0bd = DAT_001e3a;
-  uVar1 = DAT_00fd24;
-  DAT_00fd24 = uVar1 & 0xfff7;
-  uVar1 = DAT_00fd24;
-  DAT_00fd24 = uVar1 | 0x40;
+  can_nm_sm(0xf9c8);
+  can_nm_monitor_config();
+  can_rx_defaults_reset();
+  can_rx_flag_set_init();
+  v_can_diag_delay = c_can_diag_delay;
+  uVar1 = v_can_cat_flags_fd24;
+  v_can_cat_flags_fd24 = uVar1 & 0xfff7;
+  uVar1 = v_can_cat_flags_fd24;
+  v_can_cat_flags_fd24 = uVar1 | 0x40;
   return;
 }
 

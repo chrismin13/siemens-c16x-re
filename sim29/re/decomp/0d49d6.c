@@ -1,6 +1,9 @@
-// FUN_0d49d6 @ 0d49d6  (62 bytes)
+// fuel_warmup_seg_calc @ 0d49d6  (62 bytes)
 
-void FUN_0d49d6(void)
+/* Segment (0d3ca2): multiplies warmup ECT factor 0xE31F by 8x8 RPM x load map 93936 (0xF8060) +
+   0x4000 -> 0xD2C8; finishes (sets 0xFD78.0) when 0xD2C8 == 0x4000 */
+
+void fuel_warmup_seg_calc(void)
 
 {
   short sVar1;
@@ -11,15 +14,15 @@ void FUN_0d49d6(void)
   
   uVar5 = DAT_00fd76;
   if ((uVar5 & 0x8000) == 0) {
-    DAT_00d2c8 = 0x4000;
+    v_fuel_warmup_fac = 0x4000;
   }
   else {
-    uVar3 = DAT_00e2c0;
-    uVar2 = DAT_00d046._1_1_;
-    uVar5 = FUN_0978a6(0x7936,uVar3,uVar2);
+    uVar3 = v_rpm_u8;
+    uVar2 = v_air_charge._1_1_;
+    uVar5 = lib_map2d_u8_x8y8(0x7936,uVar3,uVar2);
     bVar4 = DAT_00e31f;
     sVar1 = (uVar5 & 0xff) * (ushort)bVar4 + 0x4000;
-    DAT_00d2c8 = sVar1;
+    v_fuel_warmup_fac = sVar1;
     if (sVar1 == 0x4000) {
       uVar5 = DAT_00fd76;
       DAT_00fd76 = uVar5 & 0x7fff;

@@ -1,6 +1,8 @@
-// FUN_0d4342 @ 0d4342  (36 bytes)
+// fuel_eoi_boot_init @ 0d4342  (36 bytes)
 
-undefined2 FUN_0d4342(void)
+/* Boot init (0dd90c): clears EOI flag 0xFD76.10 and zeroes crank EOI tooth offset 0xF556 */
+
+undefined2 fuel_eoi_boot_init(void)
 
 {
   ushort uVar1;

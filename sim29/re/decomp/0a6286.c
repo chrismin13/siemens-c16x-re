@@ -1,6 +1,9 @@
-// FUN_0a6286 @ 0a6286  (248 bytes)
+// can_rx_4b0_abs_wss @ 0a6286  (248 bytes)
 
-void FUN_0a6286(void)
+/* CAN1 RX 0x4B0 (api[4]): unpacks 4 ABS wheel speeds (0xC938..0xC93F), checks 0xFFFF wheel faults
+   (0xC94A.2/.3), averages front (or fallback rear) pair minus 10000 -> 0xC95C */
+
+void can_rx_4b0_abs_wss(void)
 
 {
   ushort uVar1;
@@ -13,7 +16,7 @@ void FUN_0a6286(void)
   undefined2 uVar8;
   ushort local_c;
   
-  uVar1 = DAT_00fdf4;
+  uVar1 = v_sys_cfg_flags;
   if ((uVar1 & 0x200) == 0) {
     uVar6 = DAT_00c939;
     uVar5 = DAT_00c938;
@@ -27,43 +30,43 @@ void FUN_0a6286(void)
     uVar6 = DAT_00c93f;
     uVar5 = DAT_00c93e;
     uVar4 = CONCAT11(uVar5,uVar6);
-    uVar7 = DAT_00fd8a;
+    uVar7 = v_o2_vss_flags;
     if ((uVar7 & 0x8000) == 0) {
-      DAT_00c95c = 0xffff;
+      v_can_abs_vss = 0xffff;
     }
     else {
       if ((uVar1 == 0xffff) || (uVar2 == 0xffff)) {
-        uVar7 = DAT_00c94a;
-        DAT_00c94a = uVar7 | 4;
+        uVar7 = v_can_rx_flags_c;
+        v_can_rx_flags_c = uVar7 | 4;
         if ((uVar3 == 0xffff) || (uVar4 == 0xffff)) {
-          uVar7 = DAT_00c94a;
-          DAT_00c94a = uVar7 | 8;
+          uVar7 = v_can_rx_flags_c;
+          v_can_rx_flags_c = uVar7 | 8;
         }
         else {
-          uVar7 = DAT_00c94a;
-          DAT_00c94a = uVar7 & 0xfff7;
+          uVar7 = v_can_rx_flags_c;
+          v_can_rx_flags_c = uVar7 & 0xfff7;
         }
       }
       else {
-        uVar7 = DAT_00c94a;
-        DAT_00c94a = uVar7 & 0xfffb;
-        uVar7 = DAT_00c94a;
-        DAT_00c94a = uVar7 & 0xfff7;
+        uVar7 = v_can_rx_flags_c;
+        v_can_rx_flags_c = uVar7 & 0xfffb;
+        uVar7 = v_can_rx_flags_c;
+        v_can_rx_flags_c = uVar7 & 0xfff7;
       }
-      uVar7 = DAT_00c94a;
+      uVar7 = v_can_rx_flags_c;
       if ((uVar7 & 8) == 0) {
-        uVar7 = DAT_00c94a;
+        uVar7 = v_can_rx_flags_c;
         if ((uVar7 & 4) == 0) {
           local_c = uVar1 + uVar2 >> 1 | (ushort)CARRY2(uVar1,uVar2) << 0xf;
         }
         else {
           local_c = uVar3 + uVar4 >> 1 | (ushort)CARRY2(uVar3,uVar4) << 0xf;
         }
-        uVar8 = FUN_099032(local_c,0,10000,0);
-        DAT_00c95c = uVar8;
+        uVar8 = lib_sub_u32_sat_u16(local_c,0,10000,0);
+        v_can_abs_vss = uVar8;
       }
       else {
-        DAT_00c95c = 0xffff;
+        v_can_abs_vss = 0xffff;
       }
     }
   }

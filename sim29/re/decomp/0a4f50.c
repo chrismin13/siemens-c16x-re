@@ -1,6 +1,9 @@
-// FUN_0a4f50 @ 0a4f50  (594 bytes)
+// can_tx_200_tq @ 0a4f50  (594 bytes)
 
-void FUN_0a4f50(void)
+/* CAN1 TX 0x200 (10 ms, 8B, table 0x912D0[0]): packs gear-ratio-scaled actual/min/driver torques
+   (0xC968/6A/6C), fault bit 0xC966.0, 0x80, and abs(v_tq_loss 0xD376>>5) into 0xC938..0xC93F */
+
+void can_tx_200_tq(void)
 
 {
   undefined2 uVar1;
@@ -13,24 +16,24 @@ void FUN_0a4f50(void)
   undefined4 uVar8;
   int iVar9;
   
-  uVar6 = DAT_00c946;
+  uVar6 = v_can_rx_flags_a;
   if ((uVar6 & 0x200) != 0) {
-    uVar6 = DAT_00c94a;
-    if (((uVar6 & 4) == 0) && (uVar6 = DAT_00fd2c, (uVar6 & 0x40) == 0)) {
-      uVar6 = DAT_00fdf4;
+    uVar6 = v_can_rx_flags_c;
+    if (((uVar6 & 4) == 0) && (uVar6 = v_mon_flags_fd2c, (uVar6 & 0x40) == 0)) {
+      uVar6 = v_sys_cfg_flags;
       if ((uVar6 & 8) == 0) {
-        uVar1 = DAT_00d33a;
+        uVar1 = v_gbox_ratio_nom;
         DAT_00c964 = uVar1;
       }
       else {
-        sVar7 = DAT_00c96e;
+        sVar7 = v_can_tcm_gear_ratio;
         if ((sVar7 == 0xfff) || (cVar5 = DAT_00e0bb, cVar5 == -1)) {
           DAT_00c964 = 0xffff;
         }
         else {
-          uVar1 = DAT_00c96e;
+          uVar1 = v_can_tcm_gear_ratio;
           uVar2 = DAT_00e0bb;
-          uVar6 = FUN_098794(uVar1,uVar2,100);
+          uVar6 = lib_muldiv_u16_rnd_sat(uVar1,uVar2,100);
           if (uVar6 < 10) {
             DAT_00c964 = 10;
           }
@@ -43,74 +46,74 @@ void FUN_0a4f50(void)
         }
       }
       sVar7 = DAT_00c8d4;
-      sVar3 = DAT_00d340;
-      uVar8 = FUN_098480(sVar7 >> 0xf,sVar3 >> 0xf);
+      sVar3 = v_tq_gbox_loss;
+      uVar8 = lib_add_sat_s32(sVar7 >> 0xf,sVar3 >> 0xf);
       uVar1 = DAT_00c964;
-      iVar9 = FUN_098d44((short)uVar8,(short)((uint)uVar8 >> 0x10),uVar1);
-      uVar8 = FUN_098480((short)(iVar9 >> 5),(short)((uint)(iVar9 >> 5) >> 0x10),0x4240,0xf);
-      uVar6 = FUN_098860((short)uVar8,(short)((uint)uVar8 >> 0x10),100);
+      iVar9 = lib_mul_s32_u16_sat((short)uVar8,(short)((uint)uVar8 >> 0x10),uVar1);
+      uVar8 = lib_add_sat_s32((short)(iVar9 >> 5),(short)((uint)(iVar9 >> 5) >> 0x10),0x4240,0xf);
+      uVar6 = lib_div_s32_u16_rnd_u16((short)uVar8,(short)((uint)uVar8 >> 0x10),100);
       if (0x7fff < uVar6) {
         uVar6 = 0x7fff;
       }
-      DAT_00c968 = uVar6;
-      sVar3 = DAT_00d3a2;
-      sVar7 = DAT_00d340;
-      uVar8 = FUN_098480(sVar3 >> 0xf,sVar7 >> 0xf);
+      v_can_tx_tq_act = uVar6;
+      sVar3 = v_tq_min;
+      sVar7 = v_tq_gbox_loss;
+      uVar8 = lib_add_sat_s32(sVar3 >> 0xf,sVar7 >> 0xf);
       uVar1 = DAT_00c964;
-      iVar9 = FUN_098d44((short)uVar8,(short)((uint)uVar8 >> 0x10),uVar1);
-      uVar8 = FUN_098480((short)(iVar9 >> 5),(short)((uint)(iVar9 >> 5) >> 0x10),0x4240,0xf);
-      uVar6 = FUN_098860((short)uVar8,(short)((uint)uVar8 >> 0x10),100);
+      iVar9 = lib_mul_s32_u16_sat((short)uVar8,(short)((uint)uVar8 >> 0x10),uVar1);
+      uVar8 = lib_add_sat_s32((short)(iVar9 >> 5),(short)((uint)(iVar9 >> 5) >> 0x10),0x4240,0xf);
+      uVar6 = lib_div_s32_u16_rnd_u16((short)uVar8,(short)((uint)uVar8 >> 0x10),100);
       if (0x7fff < uVar6) {
         uVar6 = 0x7fff;
       }
-      DAT_00c96a = uVar6;
-      uVar1 = DAT_00d466;
-      sVar7 = DAT_00d340;
-      uVar8 = FUN_098480(uVar1,0,sVar7 >> 0xf);
+      v_can_tx_tq_min = uVar6;
+      uVar1 = v_tq_can_net_curr;
+      sVar7 = v_tq_gbox_loss;
+      uVar8 = lib_add_sat_s32(uVar1,0,sVar7 >> 0xf);
       uVar1 = DAT_00c964;
-      iVar9 = FUN_098d44((short)uVar8,(short)((uint)uVar8 >> 0x10),uVar1);
-      uVar8 = FUN_098480((short)(iVar9 >> 5),(short)((uint)(iVar9 >> 5) >> 0x10),0x4240,0xf);
-      uVar6 = FUN_098860((short)uVar8,(short)((uint)uVar8 >> 0x10),100);
+      iVar9 = lib_mul_s32_u16_sat((short)uVar8,(short)((uint)uVar8 >> 0x10),uVar1);
+      uVar8 = lib_add_sat_s32((short)(iVar9 >> 5),(short)((uint)(iVar9 >> 5) >> 0x10),0x4240,0xf);
+      uVar6 = lib_div_s32_u16_rnd_u16((short)uVar8,(short)((uint)uVar8 >> 0x10),100);
       if (0x7fff < uVar6) {
         uVar6 = 0x7fff;
       }
-      DAT_00c96c = uVar6;
-      uVar6 = DAT_00c966;
-      DAT_00c966 = uVar6 & 0xfffe;
+      v_can_tx_tq_drv = uVar6;
+      uVar6 = v_can_tx_flags;
+      v_can_tx_flags = uVar6 & 0xfffe;
     }
     else {
-      DAT_00c968 = 0x7fff;
-      DAT_00c96a = 0;
-      DAT_00c96c = 0x7fff;
-      uVar6 = DAT_00c966;
-      DAT_00c966 = uVar6 | 1;
+      v_can_tx_tq_act = 0x7fff;
+      v_can_tx_tq_min = 0;
+      v_can_tx_tq_drv = 0x7fff;
+      uVar6 = v_can_tx_flags;
+      v_can_tx_flags = uVar6 | 1;
       DAT_00c964 = 0xffff;
     }
   }
-  uVar1 = DAT_00c968;
+  uVar1 = v_can_tx_tq_act;
   bVar4 = (byte)((ushort)uVar1 >> 8) & 0x7f;
-  uVar6 = DAT_00c966;
+  uVar6 = v_can_tx_flags;
   if ((uVar6 & 1) != 0) {
     bVar4 = bVar4 | 0x80;
   }
   DAT_00c938 = bVar4;
-  uVar2 = DAT_00c968._0_1_;
+  uVar2 = v_can_tx_tq_act._0_1_;
   DAT_00c939 = uVar2;
-  uVar1 = DAT_00c96a;
+  uVar1 = v_can_tx_tq_min;
   DAT_00c93a = (char)((ushort)uVar1 >> 8);
-  uVar2 = DAT_00c96a._0_1_;
+  uVar2 = v_can_tx_tq_min._0_1_;
   DAT_00c93b = uVar2;
-  uVar1 = DAT_00c96c;
+  uVar1 = v_can_tx_tq_drv;
   DAT_00c93c = (char)((ushort)uVar1 >> 8);
-  uVar2 = DAT_00c96c._0_1_;
+  uVar2 = v_can_tx_tq_drv._0_1_;
   DAT_00c93d = uVar2;
   DAT_00c93e = 0x80;
-  sVar7 = DAT_00d376;
+  sVar7 = v_tq_loss;
   sVar7 = sVar7 >> 5;
   if (sVar7 < 0) {
     sVar7 = -sVar7;
   }
-  cVar5 = FUN_098fac(sVar7,bVar4);
+  cVar5 = lib_u16_to_u8_sat(sVar7,bVar4);
   DAT_00c93f = cVar5;
   if (cVar5 == -1) {
     DAT_00c93f = 0xfe;

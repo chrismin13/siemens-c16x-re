@@ -1,9 +1,12 @@
-// FUN_0e6698 @ 0e6698  (8 bytes)
+// inj_prime_enable @ 0e6698  (8 bytes)
 
-void FUN_0e6698(void)
+/* Enables prime injection for all 4 cylinders: sets v_inj_prime_mask (0xE7DC) = 0x0F (S75 095ffe)
+    */
+
+void inj_prime_enable(void)
 
 {
-  DAT_00e7dc = 0xf;
+  v_inj_prime_mask = 0xf;
   return;
 }
 

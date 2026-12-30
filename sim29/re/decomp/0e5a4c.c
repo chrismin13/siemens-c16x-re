@@ -1,6 +1,9 @@
-// FUN_0e5a4c @ 0e5a4c  (90 bytes)
+// can_decode_id @ 0e5a4c  (90 bytes)
 
-undefined4 FUN_0e5a4c(ushort param_1,ushort param_2,ushort param_3)
+/* Decode C167 CAN UAR (R12), LAR (R13), MCFG (R14) into 11-bit standard or 29-bit extended CAN ID
+   in R4:R5 (exact match to S75 can_decode_id) */
+
+undefined4 can_decode_id(ushort param_1,ushort param_2,ushort param_3)
 
 {
   ushort uVar1;

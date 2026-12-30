@@ -1,17 +1,20 @@
-// FUN_0e89d8 @ 0e89d8  (56 bytes)
+// io_ubatt_timer_cb @ 0e89d8  (56 bytes)
 
-void FUN_0e89d8(void)
+/* 10 ms soft-timer 6 callback (0xF7DE, table 0x907A0): re-arms 0xF7DE=3 (30 ms) and queues task
+   0x2B (io_ubatt_plaus_task 0e8a10) into Q2 */
+
+void io_ubatt_timer_cb(void)
 
 {
   ushort uVar1;
   
   DAT_00f7de = 3;
-  *(undefined1 *)(uint3)(DAT_00f433 - 0xbaa) = 0x2b;
+  *(undefined1 *)((uint3)DAT_00f433 + 0xf456) = 0x2b;
   DAT_00f433 = DAT_00f433 + 1 & 0x7f;
-  if (DAT_00f433 == DAT_00f432) {
+  if (DAT_00f433 == v_sched_q2_head) {
     uVar1 = DAT_00fd96;
     DAT_00fd96 = uVar1 | 0x80;
-    DAT_00f432 = DAT_00f432 + 1 & 0x7f;
+    v_sched_q2_head = v_sched_q2_head + 1 & 0x7f;
   }
   return;
 }

@@ -1,15 +1,18 @@
-// FUN_0c682c @ 0c682c  (22 bytes)
+// lam_o2_dn_ready_rst_100ms @ 0c682c  (22 bytes)
 
-void FUN_0c682c(void)
+/* 100 ms (0d29d4): clears downstream O2 debounce counter 0xE24C & 0xFD4A.13 if 0xFD4A.14 set while
+   unready */
+
+void lam_o2_dn_ready_rst_100ms(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd4a;
+  uVar1 = v_lam_flags_a;
   if (((uVar1 & 0x4000) != 0) && (uVar1 = DAT_00cede, (uVar1 & 1) == 0)) {
     DAT_00e24c = 0;
-    uVar1 = DAT_00fd4a;
-    DAT_00fd4a = uVar1 & 0xdfff;
+    uVar1 = v_lam_flags_a;
+    v_lam_flags_a = uVar1 & 0xdfff;
   }
   return;
 }

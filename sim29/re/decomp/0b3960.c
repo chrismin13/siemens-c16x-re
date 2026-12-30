@@ -1,10 +1,12 @@
-// FUN_0b3960 @ 0b3960  (10 bytes)
+// ign_exh_retard_init @ 0b3960  (10 bytes)
 
-void FUN_0b3960(void)
+/* Cold init (0dd90c): init exhaust-temp retard limit 0xE16C = 0xE16D = 0xFF */
+
+void ign_exh_retard_init(void)
 
 {
   DAT_00e16c = 0xff;
-  DAT_00e16d = 0xff;
+  v_ign_exh_ret_lim = 0xff;
   return;
 }
 

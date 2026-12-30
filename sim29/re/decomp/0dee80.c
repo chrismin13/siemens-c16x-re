@@ -1,6 +1,9 @@
-// FUN_0dee80 @ 0dee80  (34 bytes)
+// lib_crc16_arc_far @ 0dee80  (34 bytes)
 
-void FUN_0dee80(ushort param_1,short param_2)
+/* table-driven reflected CRC-16/ARC over far buffer (R12=init, R13=off, R14=page, R15=len) using
+   prog_crc16_arc_table at 0x90C9E (DPP1/EXTP 0x24) */
+
+void lib_crc16_arc_far(ushort param_1,short param_2)
 
 {
   ushort uVar1;

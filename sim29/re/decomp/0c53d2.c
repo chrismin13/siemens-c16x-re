@@ -1,8 +1,9 @@
-// FUN_0c53d2 @ 0c53d2  (90 bytes)
+// lam_steady_rpm_load_check @ 0c53d2  (90 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Checks RPM (0xE472) & load (0xE249) stability within 0xF1CBE/0xF1B68 -> sets steady flag 0xFD4A.7
+   (called on PI switch in 0c31be) */
 
-void FUN_0c53d2(void)
+void lam_steady_rpm_load_check(void)
 
 {
   undefined1 uVar1;
@@ -12,41 +13,41 @@ void FUN_0c53d2(void)
   byte bVar5;
   ushort uVar6;
   
-  uVar6 = DAT_00fdae;
+  uVar6 = v_lam_cl_flags;
   if ((uVar6 & 1) == 0) {
-    uVar6 = DAT_00fd4a;
-    DAT_00fd4a = uVar6 | 0x80;
-    uVar6 = DAT_00fdae;
-    DAT_00fdae = uVar6 & 0xffdf;
-    uVar2 = DAT_00d198;
+    uVar6 = v_lam_flags_a;
+    v_lam_flags_a = uVar6 | 0x80;
+    uVar6 = v_lam_cl_flags;
+    v_lam_cl_flags = uVar6 & 0xffdf;
+    uVar2 = v_rpm_u16;
     DAT_00e472 = uVar2;
-    uVar1 = DAT_00d046._1_1_;
+    uVar1 = v_air_charge._1_1_;
     DAT_00e249 = uVar1;
     return;
   }
-  uVar2 = DAT_00d198;
+  uVar2 = v_rpm_u16;
   uVar4 = DAT_00e472;
-  uVar6 = FUN_099070(uVar2,uVar4);
-  if (uVar6 < _DAT_001cbe) {
-    uVar1 = DAT_00d046._1_1_;
+  uVar6 = lib_absdiff_u16(uVar2,uVar4);
+  if (uVar6 < DAT_0f1cbe) {
+    uVar1 = v_air_charge._1_1_;
     uVar3 = DAT_00e249;
-    bVar5 = FUN_0990e2(uVar1,uVar3);
-    if (bVar5 < DAT_001b68) {
-      uVar6 = DAT_00fd4a;
-      DAT_00fd4a = uVar6 | 0x80;
+    bVar5 = lib_absdiff_u8(uVar1,uVar3);
+    if (bVar5 < DAT_0f1b68) {
+      uVar6 = v_lam_flags_a;
+      v_lam_flags_a = uVar6 | 0x80;
       goto LAB_0c5400;
     }
   }
-  uVar6 = DAT_00fd4a;
-  DAT_00fd4a = uVar6 & 0xff7f;
+  uVar6 = v_lam_flags_a;
+  v_lam_flags_a = uVar6 & 0xff7f;
 LAB_0c5400:
-  uVar6 = DAT_00fd4a;
+  uVar6 = v_lam_flags_a;
   if ((uVar6 & 0x80) != 0) {
     return;
   }
-  uVar2 = DAT_00d198;
+  uVar2 = v_rpm_u16;
   DAT_00e472 = uVar2;
-  uVar1 = DAT_00d046._1_1_;
+  uVar1 = v_air_charge._1_1_;
   DAT_00e249 = uVar1;
   return;
 }

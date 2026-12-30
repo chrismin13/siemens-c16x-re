@@ -1,46 +1,53 @@
-// FUN_0983a4 @ 0983a4  (108 bytes)
+// lib_step2d_u8_x8y8 @ 0983a4  (108 bytes)
 
-undefined1 FUN_0983a4(ushort param_1,byte param_2,byte param_3)
+/* 2D step lookup: u8 data, u8 x (RL13), u8 y (RL14) */
+
+undefined1 lib_step2d_u8_x8y8(ushort param_1,byte param_2,byte param_3)
 
 {
   byte *pbVar1;
   ushort uVar2;
   ushort uVar3;
-  byte *pbVar4;
-  byte *pbVar5;
+  undefined2 uVar4;
+  ushort uVar5;
+  byte *pbVar6;
+  byte *pbVar7;
   
-  pbVar5 = *(byte **)(uint3)param_1;
-  uVar2 = *(ushort *)(uint3)(param_1 + 4);
-  uVar3 = *(ushort *)(uint3)(param_1 + 8);
-  DPP0 = *(undefined2 *)(uint3)(param_1 + 10);
-  DPP0 = *(undefined2 *)(uint3)(param_1 + 6);
-  pbVar4 = (byte *)(*(byte *)(uint3)uVar2 + uVar2);
-  if (param_2 < *pbVar4) {
+  pbVar7 = *(byte **)((uint3)(param_1 & 0x3fff) + 0xf0000);
+  uVar2 = *(ushort *)((uint3)(param_1 + 4 & 0x3fff) + 0xf0000);
+  uVar3 = *(ushort *)((uint3)(param_1 + 8 & 0x3fff) + 0xf0000);
+  uVar4 = *(undefined2 *)((uint3)(param_1 + 10 & 0x3fff) + 0xf0000);
+  DPP0 = uVar4;
+  uVar5 = (ushort)*(byte *)((uint3)(uVar3 & 0x3fff) + 0xf0000);
+  DPP0 = *(undefined2 *)((uint3)(param_1 + 6 & 0x3fff) + 0xf0000);
+  pbVar6 = (byte *)(*(byte *)((uint3)(uVar2 & 0x3fff) + 0xf0000) + uVar2);
+  if (param_2 < *pbVar6) {
     pbVar1 = (byte *)(uVar2 + 1);
     if (param_2 != *pbVar1 && *pbVar1 <= param_2) {
       do {
-        pbVar4 = pbVar4 + -1;
-      } while (param_2 < *pbVar4);
+        pbVar6 = pbVar6 + -1;
+      } while (param_2 < *pbVar6);
       goto LAB_0983e0;
     }
   }
   else {
 LAB_0983e0:
-    pbVar5 = pbVar5 + ((short)pbVar4 - (short)(uVar2 + 1)) * (ushort)*(byte *)(uint3)uVar3;
+    pbVar7 = pbVar7 + ((short)pbVar6 - (short)(uVar2 + 1)) * uVar5;
   }
-  DPP0 = *(undefined2 *)(uint3)(param_1 + 10);
-  pbVar4 = (byte *)(*(byte *)(uint3)uVar3 + uVar3);
-  if (param_3 < *pbVar4) {
+  DPP0 = uVar4;
+  pbVar6 = (byte *)(uVar5 + uVar3);
+  if (param_3 < *pbVar6) {
     pbVar1 = (byte *)(uVar3 + 1);
     if (param_3 == *pbVar1 || param_3 < *pbVar1) goto LAB_098406;
     do {
-      pbVar4 = pbVar4 + -1;
-    } while (param_3 < *pbVar4);
+      pbVar6 = pbVar6 + -1;
+    } while (param_3 < *pbVar6);
   }
-  pbVar5 = pbVar4 + ((short)pbVar5 - (short)(uVar3 + 1));
+  pbVar7 = pbVar6 + ((short)pbVar7 - (short)(uVar3 + 1));
 LAB_098406:
   DPP0 = 0x3c;
-  return *(undefined1 *)(ZEXT23(pbVar5) + (uint3)*(ushort *)(uint3)(param_1 + 2) * 0x4000);
+  return *(undefined1 *)
+          (ZEXT23(pbVar7) + (uint3)*(ushort *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000) * 0x4000);
 }
 
 

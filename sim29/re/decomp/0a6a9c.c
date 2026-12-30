@@ -1,19 +1,22 @@
-// FUN_0a6a9c @ 0a6a9c  (32 bytes)
+// can_nm_powerdown @ 0a6a9c  (32 bytes)
 
-void FUN_0a6a9c(void)
+/* Powerdown hook (0d1460): clears 0xFD24.4/.3/.6, closes CAN1 NM (can_nm_sm 0e5ac2 code 0x19),
+   reloads 0xE0BD=0xF1E3A */
+
+void can_nm_powerdown(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd24;
-  DAT_00fd24 = uVar1 & 0xffef;
+  uVar1 = v_can_cat_flags_fd24;
+  v_can_cat_flags_fd24 = uVar1 & 0xffef;
   DAT_00f9c8 = 0x19;
-  FUN_0e5ac2((short)&DAT_00f9c8);
-  DAT_00e0bd = DAT_001e3a;
-  uVar1 = DAT_00fd24;
-  DAT_00fd24 = uVar1 & 0xfff7;
-  uVar1 = DAT_00fd24;
-  DAT_00fd24 = uVar1 & 0xffbf;
+  can_nm_sm(0xf9c8);
+  v_can_diag_delay = c_can_diag_delay;
+  uVar1 = v_can_cat_flags_fd24;
+  v_can_cat_flags_fd24 = uVar1 & 0xfff7;
+  uVar1 = v_can_cat_flags_fd24;
+  v_can_cat_flags_fd24 = uVar1 & 0xffbf;
   return;
 }
 

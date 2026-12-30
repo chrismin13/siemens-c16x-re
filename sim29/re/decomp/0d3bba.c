@@ -1,6 +1,9 @@
-// FUN_0d3bba @ 0d3bba  (128 bytes)
+// fuel_afterstart_decay_seg @ 0d3bba  (128 bytes)
 
-void FUN_0d3bba(void)
+/* Segment (0d3ca2) after-start fuel enrichment decay: decays 0xD29A -> 0xD29C via 6x12 rev-count x
+   ECT map (93902 MT / 9390e AT); clears 0xFD74.11 & sets 0xFD74.12 when done */
+
+void fuel_afterstart_decay_seg(void)
 
 {
   short sVar1;
@@ -13,27 +16,27 @@ void FUN_0d3bba(void)
   
   uVar5 = DAT_00fd74;
   if ((uVar5 & 0x1000) == 0) {
-    uVar5 = DAT_00fdf4;
+    uVar5 = v_sys_cfg_flags;
     if ((uVar5 & 8) == 0) {
-      uVar6 = DAT_00c92c;
-      uVar3 = DAT_00e30e;
-      uVar5 = FUN_097f66(0x7902,uVar6,uVar3);
+      uVar6 = v_eng_sync_seg_cnt;
+      uVar3 = v_ect;
+      uVar5 = lib_map2d_u8_x16y8(0x7902,uVar6,uVar3);
     }
     else {
-      uVar6 = DAT_00c92c;
-      uVar3 = DAT_00e30e;
-      uVar5 = FUN_097f66(0x790e,uVar6,uVar3);
+      uVar6 = v_eng_sync_seg_cnt;
+      uVar3 = v_ect;
+      uVar5 = lib_map2d_u8_x16y8(0x790e,uVar6,uVar3);
     }
     bVar4 = DAT_00e316;
-    uVar7 = DAT_00fd0e;
+    uVar7 = v_thr_misf_flags;
     if ((uVar7 & 4) == 0) {
       uVar7 = 0x80;
     }
     else {
-      bVar2 = DAT_00e003;
+      bVar2 = v_fuel_vid_ast_fac;
       uVar7 = (ushort)bVar2;
     }
-    uVar6 = FUN_098df0((ushort)bVar4 * (uVar5 & 0xff),uVar7 << 2);
+    uVar6 = lib_mul_u16_shr8_sat((ushort)bVar4 * (uVar5 & 0xff),uVar7 << 2);
     DAT_00d29a = uVar6;
     uVar5 = DAT_00fdf8;
     if ((uVar5 & 0x10) == 0) {

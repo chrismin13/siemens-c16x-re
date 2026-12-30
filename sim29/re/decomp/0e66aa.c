@@ -1,13 +1,16 @@
-// FUN_0e66aa @ 0e66aa  (296 bytes)
+// inj_test_pulse @ 0e66aa  (296 bytes)
 
-void FUN_0e66aa(byte param_1,ushort param_2)
+/* Single injector actuator test pulse: R12=0..3 (CC5/P2.5, CC6/P2.6, CC1/P2.1, CC4/P2.4), R13=open
+   duration in T1 ticks (2.667 us); requires state 0xF557[i]==0x0E (S75 09603e) */
+
+void inj_test_pulse(byte param_1,ushort param_2)
 
 {
   short sVar1;
   short sVar2;
   ushort uVar3;
   
-  if (*(char *)(uint3)((short)&DAT_00f557 + (ushort)param_1) == '\x0e') {
+  if ((&v_inj_cyl_state)[param_1] == '\x0e') {
     if (param_1 == 0) {
       CC5IC = 0;
       uVar3 = CCM1;

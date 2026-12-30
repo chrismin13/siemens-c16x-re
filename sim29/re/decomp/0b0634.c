@@ -1,59 +1,67 @@
-// FUN_0b0634 @ 0b0634  (314 bytes)
+// obd_slot_create_or_upd @ 0b0634  (314 bytes)
 
-void FUN_0b0634(short param_1)
+/* Creates new slot or updates existing slot in 0xC3EA: increments occurrence count (+6), reloads
+   aging=40 (0xF190F -> +7), updates symptoms (0afdc4/0afca0) & captures freeze frame (0b08d2) */
+
+void obd_slot_create_or_upd(short param_1)
 
 {
-  ushort uVar1;
-  short sVar2;
-  char cVar3;
-  byte bVar4;
-  undefined1 uVar5;
-  ushort uVar6;
+  short sVar1;
+  char cVar2;
+  byte bVar3;
+  undefined1 uVar4;
+  ushort uVar5;
   
-  if ((*(ushort *)(uint3)*(ushort *)(uint3)(param_1 * 10 + 0x631c) & 0x80) == 0) {
-    bVar4 = DAT_00c3d0;
-    sVar2 = (ushort)bVar4 * 10;
-    cVar3 = DAT_00c3d0;
-    DAT_00c3d0 = cVar3 + '\x01';
-    uVar1 = *(ushort *)(uint3)(param_1 * 10 + 0x631c);
-    *(ushort *)(uint3)uVar1 = *(ushort *)(uint3)uVar1 & 0xff7f | 0x80;
-    *(short *)(uint3)(ushort)((short)&DAT_00c3ec + sVar2) = param_1;
-    *(undefined1 *)(uint3)(ushort)((short)&UNK_00c3f0 + sVar2) = 1;
-    *(undefined1 *)(uint3)(ushort)((short)&DAT_00c3f1 + sVar2) = DAT_00190f;
-    FUN_0afca0(bVar4);
-    FUN_0afdc4(bVar4);
-    uVar5 = FUN_0b08d2(bVar4);
-    *(undefined1 *)(uint3)(ushort)((short)&DAT_00c3f3 + sVar2) = uVar5;
-    uVar1 = DAT_00fd34;
-    if ((uVar1 & 0x4000) != 0) {
-      uVar1 = (short)&DAT_00c3ee + sVar2;
-      *(ushort *)(uint3)uVar1 = *(ushort *)(uint3)uVar1 & 0xffbf | 0x40;
+  if ((*(ushort *)
+        ((uint3)(*(ushort *)((uint3)(param_1 * 10 + 0x631cU & 0x3fff) + 0xf0000) & 0x3fff) + 0xf0000
+        ) & 0x80) == 0) {
+    bVar3 = v_obd_dtc_slot_cnt;
+    sVar1 = (ushort)bVar3 * 10;
+    cVar2 = v_obd_dtc_slot_cnt;
+    v_obd_dtc_slot_cnt = cVar2 + '\x01';
+    uVar5 = *(ushort *)((uint3)(ushort)(param_1 * 10) + 0x9231c);
+    *(ushort *)((uint3)(uVar5 & 0x3fff) + 0xf0000) =
+         *(ushort *)((uint3)(uVar5 & 0x3fff) + 0xf0000) & 0xff7f | 0x80;
+    *(short *)((uint3)(sVar1 + 0xc3ecU & 0x3fff) + 0xf0000) = param_1;
+    *(undefined1 *)((uint3)(sVar1 + 0xc3f0U & 0x3fff) + 0xf0000) = 1;
+    *(undefined1 *)((uint3)(sVar1 + 0xc3f1U & 0x3fff) + 0xf0000) = c_obd_aging_cycles;
+    obd_slot_latch_sym(bVar3);
+    obd_slot_update_pend_sym(bVar3);
+    uVar4 = obd_ff_capture_slot(bVar3);
+    *(undefined1 *)((uint3)(sVar1 + 0xc3f3U & 0x3fff) + 0xf0000) = uVar4;
+    uVar5 = v_mon_reaction_flags;
+    if ((uVar5 & 0x4000) != 0) {
+      *(ushort *)((uint3)(sVar1 + 0xc3eeU & 0x3fff) + 0xf0000) =
+           *(ushort *)((uint3)(sVar1 + 0xc3eeU & 0x3fff) + 0xf0000) & 0xffbf | 0x40;
     }
-    uVar1 = (short)&DAT_00c3ee + sVar2;
-    *(ushort *)(uint3)uVar1 = *(ushort *)(uint3)uVar1 & 0xfbff | 0x400;
-    uVar1 = (short)&DAT_00c3ee + (ushort)bVar4 * 10;
-    *(ushort *)(uint3)uVar1 = *(ushort *)(uint3)uVar1 & 0xffdf | 0x20;
+    *(ushort *)((uint3)(sVar1 + 0xc3eeU & 0x3fff) + 0xf0000) =
+         *(ushort *)((uint3)(sVar1 + 0xc3eeU & 0x3fff) + 0xf0000) & 0xfbff | 0x400;
+    uVar5 = (ushort)bVar3 * 10 + 0xc3ee;
+    *(ushort *)((uint3)(uVar5 & 0x3fff) + 0xf0000) =
+         *(ushort *)((uint3)(uVar5 & 0x3fff) + 0xf0000) & 0xffdf | 0x20;
   }
   else {
-    bVar4 = FUN_0b04e2(param_1);
-    if (bVar4 < 10) {
-      sVar2 = (ushort)bVar4 * 10;
-      uVar1 = (short)&UNK_00c3f0 + sVar2;
-      uVar6 = *(byte *)(uint3)uVar1 + 1;
-      if (0xff < uVar6) {
-        uVar6 = 0xff;
+    bVar3 = obd_slot_find_by_id(param_1);
+    if (bVar3 < 10) {
+      sVar1 = (ushort)bVar3 * 10;
+      uVar5 = *(byte *)((uint3)(sVar1 + 0xc3f0U & 0x3fff) + 0xf0000) + 1;
+      if (0xff < uVar5) {
+        uVar5 = 0xff;
       }
-      *(char *)(uint3)uVar1 = (char)uVar6;
-      *(undefined1 *)(uint3)(ushort)((short)&DAT_00c3f1 + sVar2) = DAT_00190f;
-      FUN_0afdc4(bVar4);
-      uVar5 = FUN_0b08d2(bVar4);
-      *(undefined1 *)(uint3)(ushort)((short)&DAT_00c3f3 + sVar2) = uVar5;
-      uVar1 = (short)&DAT_00c3ee + (ushort)bVar4 * 10;
-      *(ushort *)(uint3)uVar1 = *(ushort *)(uint3)uVar1 & 0xffdf | 0x20;
-      if ((*(ushort *)(uint3)(ushort)((short)&DAT_00c3ee + sVar2) & 0x100) != 0) {
-        *(ushort *)(uint3)uVar1 = *(ushort *)(uint3)uVar1 & 0xfeff;
-        *(ushort *)(uint3)uVar1 = *(ushort *)(uint3)uVar1 & 0xfbff | 0x400;
-        FUN_0afca0(bVar4);
+      *(char *)((uint3)(sVar1 + 0xc3f0U & 0x3fff) + 0xf0000) = (char)uVar5;
+      *(undefined1 *)((uint3)(sVar1 + 0xc3f1U & 0x3fff) + 0xf0000) = c_obd_aging_cycles;
+      obd_slot_update_pend_sym(bVar3);
+      uVar4 = obd_ff_capture_slot(bVar3);
+      *(undefined1 *)((uint3)(sVar1 + 0xc3f3U & 0x3fff) + 0xf0000) = uVar4;
+      uVar5 = (ushort)bVar3 * 10 + 0xc3ee;
+      *(ushort *)((uint3)(uVar5 & 0x3fff) + 0xf0000) =
+           *(ushort *)((uint3)(uVar5 & 0x3fff) + 0xf0000) & 0xffdf | 0x20;
+      if ((*(ushort *)((uint3)(sVar1 + 0xc3eeU & 0x3fff) + 0xf0000) & 0x100) != 0) {
+        *(ushort *)((uint3)(uVar5 & 0x3fff) + 0xf0000) =
+             *(ushort *)((uint3)(uVar5 & 0x3fff) + 0xf0000) & 0xfeff;
+        *(ushort *)((uint3)(uVar5 & 0x3fff) + 0xf0000) =
+             *(ushort *)((uint3)(uVar5 & 0x3fff) + 0xf0000) & 0xfbff | 0x400;
+        obd_slot_latch_sym(bVar3);
       }
     }
   }

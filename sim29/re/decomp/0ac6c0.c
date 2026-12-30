@@ -1,9 +1,11 @@
-// FUN_0ac6c0 @ 0ac6c0  (6 bytes)
+// air_dens_boot_init @ 0ac6c0  (6 bytes)
 
-void FUN_0ac6c0(void)
+/* Boot init: calls 0ac6c6 to initialize charge-temperature air density factor */
+
+void air_dens_boot_init(void)
 
 {
-  FUN_0ac6c6();
+  air_dens_temp_corr();
   return;
 }
 

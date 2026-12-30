@@ -1,64 +1,66 @@
-// FUN_094418 @ 094418  (62 bytes)
+// mon_reaction_init @ 094418  (62 bytes)
 
-void FUN_094418(void)
+/* clears L2 reaction bits 0xFD34.9/.10/.11/.12 and 0xFD9A.8 (~0xFDEE.2-.6) (S75 0a5002) */
+
+void mon_reaction_init(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd34;
-  DAT_00fd34 = uVar1 & 0xfdff;
-  uVar1 = DAT_00fdee;
-  DAT_00fdee = uVar1 | 4;
-  uVar1 = DAT_00fd34;
+  uVar1 = v_mon_reaction_flags;
+  v_mon_reaction_flags = uVar1 & 0xfdff;
+  uVar1 = v_mon_cpl_bits_a;
+  v_mon_cpl_bits_a = uVar1 | 4;
+  uVar1 = v_mon_reaction_flags;
   if ((uVar1 & 0x200) != 0) {
-    uVar1 = DAT_00fd9a;
-    DAT_00fd9a = uVar1 | 0x80;
-    uVar1 = DAT_00fdf0;
-    DAT_00fdf0 = uVar1 & 0xbfff;
+    uVar1 = v_mon_wdm_flags;
+    v_mon_wdm_flags = uVar1 | 0x80;
+    uVar1 = v_mon_cpl_bits_b;
+    v_mon_cpl_bits_b = uVar1 & 0xbfff;
   }
-  uVar1 = DAT_00fd34;
-  DAT_00fd34 = uVar1 & 0xfbff;
-  uVar1 = DAT_00fdee;
-  DAT_00fdee = uVar1 | 0x10;
-  uVar1 = DAT_00fd34;
+  uVar1 = v_mon_reaction_flags;
+  v_mon_reaction_flags = uVar1 & 0xfbff;
+  uVar1 = v_mon_cpl_bits_a;
+  v_mon_cpl_bits_a = uVar1 | 0x10;
+  uVar1 = v_mon_reaction_flags;
   if ((uVar1 & 0x400) != 0) {
-    uVar1 = DAT_00fd9a;
-    DAT_00fd9a = uVar1 | 0x80;
-    uVar1 = DAT_00fdf0;
-    DAT_00fdf0 = uVar1 & 0xbfff;
+    uVar1 = v_mon_wdm_flags;
+    v_mon_wdm_flags = uVar1 | 0x80;
+    uVar1 = v_mon_cpl_bits_b;
+    v_mon_cpl_bits_b = uVar1 & 0xbfff;
   }
-  uVar1 = DAT_00fd34;
-  DAT_00fd34 = uVar1 & 0xf7ff;
-  uVar1 = DAT_00fdee;
-  DAT_00fdee = uVar1 | 0x20;
-  uVar1 = DAT_00fd34;
+  uVar1 = v_mon_reaction_flags;
+  v_mon_reaction_flags = uVar1 & 0xf7ff;
+  uVar1 = v_mon_cpl_bits_a;
+  v_mon_cpl_bits_a = uVar1 | 0x20;
+  uVar1 = v_mon_reaction_flags;
   if ((uVar1 & 0x800) != 0) {
-    uVar1 = DAT_00fd9a;
-    DAT_00fd9a = uVar1 | 0x80;
-    uVar1 = DAT_00fdf0;
-    DAT_00fdf0 = uVar1 & 0xbfff;
+    uVar1 = v_mon_wdm_flags;
+    v_mon_wdm_flags = uVar1 | 0x80;
+    uVar1 = v_mon_cpl_bits_b;
+    v_mon_cpl_bits_b = uVar1 & 0xbfff;
   }
-  uVar1 = DAT_00fd9a;
-  DAT_00fd9a = uVar1 & 0xfeff;
-  uVar1 = DAT_00fdee;
-  DAT_00fdee = uVar1 | 8;
-  uVar1 = DAT_00fd9a;
+  uVar1 = v_mon_wdm_flags;
+  v_mon_wdm_flags = uVar1 & 0xfeff;
+  uVar1 = v_mon_cpl_bits_a;
+  v_mon_cpl_bits_a = uVar1 | 8;
+  uVar1 = v_mon_wdm_flags;
   if ((uVar1 & 0x100) != 0) {
-    uVar1 = DAT_00fd9a;
-    DAT_00fd9a = uVar1 | 0x80;
-    uVar1 = DAT_00fdf0;
-    DAT_00fdf0 = uVar1 & 0xbfff;
+    uVar1 = v_mon_wdm_flags;
+    v_mon_wdm_flags = uVar1 | 0x80;
+    uVar1 = v_mon_cpl_bits_b;
+    v_mon_cpl_bits_b = uVar1 & 0xbfff;
   }
-  uVar1 = DAT_00fd34;
-  DAT_00fd34 = uVar1 & 0xefff;
-  uVar1 = DAT_00fdee;
-  DAT_00fdee = uVar1 | 0x40;
-  uVar1 = DAT_00fd34;
+  uVar1 = v_mon_reaction_flags;
+  v_mon_reaction_flags = uVar1 & 0xefff;
+  uVar1 = v_mon_cpl_bits_a;
+  v_mon_cpl_bits_a = uVar1 | 0x40;
+  uVar1 = v_mon_reaction_flags;
   if ((uVar1 & 0x1000) != 0) {
-    uVar1 = DAT_00fd9a;
-    DAT_00fd9a = uVar1 | 0x80;
-    uVar1 = DAT_00fdf0;
-    DAT_00fdf0 = uVar1 & 0xbfff;
+    uVar1 = v_mon_wdm_flags;
+    v_mon_wdm_flags = uVar1 | 0x80;
+    uVar1 = v_mon_cpl_bits_b;
+    v_mon_cpl_bits_b = uVar1 & 0xbfff;
   }
   return;
 }

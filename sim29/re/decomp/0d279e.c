@@ -1,13 +1,15 @@
-// FUN_0d279e @ 0d279e  (22 bytes)
+// sys_task_1b_per_rev @ 0d279e  (22 bytes)
 
-void FUN_0d279e(void)
+/* Task 0x1B (per-rev phase Q1): 0cc046, 0c9e4e, 0cb9ce, 09b98a, 0cbb90 */
+
+void sys_task_1b_per_rev(void)
 
 {
-  FUN_0cc046();
-  FUN_0c9e4e();
-  FUN_0cb9ce();
-  FUN_09b98a();
-  FUN_0cbb90();
+  misf_per_rev_enable_and_thresh();
+  misf_detect_task();
+  misf_cat_damage_eval();
+  misf_eval_rev();
+  misf_dtc_report();
   return;
 }
 

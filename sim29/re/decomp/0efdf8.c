@@ -1,6 +1,9 @@
-// FUN_0efdf8 @ 0efdf8  (52 bytes)
+// io_isr_cc14_trip_latch @ 0efdf8  (52 bytes)
 
-void FUN_0efdf8(void)
+/* vec 0x1E CC14IC (P2.14, bank 0xFCA4): debounced (200 us T1) falling-edge overcurrent trip latch
+   on P2.14 -> sets 0xFD94.11, clears P7.7; unknown: load on P7.7 */
+
+void io_isr_cc14_trip_latch(void)
 
 {
   ushort uVar1;

@@ -1,44 +1,46 @@
-// FUN_09fc34 @ 09fc34  (76 bytes)
+// diag_hist_slots_clear_all @ 09fc34  (76 bytes)
 
-undefined4 FUN_09fc34(void)
+/* Helper (09f34a): zeroes all four 29-byte NVM history slots (0xC207..0xC27A), resets 0xC2AE=0 &
+   valid bits, and updates 0xFDF2.2 from distance 0xC2B8:A>=400 */
+
+undefined4 diag_hist_slots_clear_all(void)
 
 {
   short sVar1;
-  short sVar2;
-  ushort uVar3;
-  short sVar4;
+  ushort uVar2;
+  short sVar3;
+  ushort uVar4;
   byte bVar5;
   
-  DAT_00c2ae = 0;
-  uVar3 = DAT_00fdf2;
-  DAT_00fdf2 = uVar3 & 0x7fff;
-  uVar3 = DAT_00fdf4;
-  DAT_00fdf4 = uVar3 & 0xfffe;
-  uVar3 = DAT_00fdf4;
-  DAT_00fdf4 = uVar3 & 0xfffd;
-  uVar3 = DAT_00fdf4;
-  DAT_00fdf4 = uVar3 & 0xfffb;
+  v_nvm_hist_sm_state = 0;
+  uVar2 = v_diag_hist_flags;
+  v_diag_hist_flags = uVar2 & 0x7fff;
+  uVar2 = v_sys_cfg_flags;
+  v_sys_cfg_flags = uVar2 & 0xfffe;
+  uVar2 = v_sys_cfg_flags;
+  v_sys_cfg_flags = uVar2 & 0xfffd;
+  uVar2 = v_sys_cfg_flags;
+  v_sys_cfg_flags = uVar2 & 0xfffb;
   bVar5 = 0;
   do {
-    *(undefined1 *)(uint3)((short)&DAT_00c207 + (ushort)bVar5) = 0;
-    *(undefined1 *)(uint3)((short)&DAT_00c224 + (ushort)bVar5) = 0;
-    *(undefined1 *)(uint3)((short)&DAT_00c241 + (ushort)bVar5) = 0;
-    *(undefined1 *)(uint3)((short)&DAT_00c25e + (ushort)bVar5) = 0;
+    (&v_nvm_hist_slot0)[bVar5] = 0;
+    (&v_nvm_hist_slot1)[bVar5] = 0;
+    (&v_nvm_hist_slot2)[bVar5] = 0;
+    (&v_nvm_hist_slot3)[bVar5] = 0;
     bVar5 = bVar5 + 1;
   } while (bVar5 < 0x1d);
-  uVar3 = DAT_00c2b8;
-  sVar4 = DAT_00c2ba;
-  sVar1 = (short)&CC24 + uVar3;
-  sVar2 = sVar4 - (ushort)(uVar3 < 400);
-  if (sVar2 == 0 && sVar1 == 0 || sVar4 == 0 && uVar3 < 400) {
-    uVar3 = DAT_00fdf2;
-    DAT_00fdf2 = uVar3 & 0xfffb;
+  uVar2 = v_odo_total_lo;
+  sVar3 = v_odo_total_hi;
+  sVar1 = sVar3 - (ushort)(uVar2 < 400);
+  if (sVar1 == 0 && uVar2 - 400 == 0 || sVar3 == 0 && uVar2 < 400) {
+    uVar4 = v_diag_hist_flags;
+    v_diag_hist_flags = uVar4 & 0xfffb;
   }
   else {
-    uVar3 = DAT_00fdf2;
-    DAT_00fdf2 = uVar3 | 4;
+    uVar4 = v_diag_hist_flags;
+    v_diag_hist_flags = uVar4 | 4;
   }
-  return CONCAT22(sVar2,sVar1);
+  return CONCAT22(sVar1,uVar2 - 400);
 }
 
 

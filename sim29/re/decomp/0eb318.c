@@ -1,6 +1,9 @@
-// FUN_0eb318 @ 0eb318  (82 bytes)
+// crk_isr_cc15_tooth @ 0eb318  (82 bytes)
 
-void FUN_0eb318(void)
+/* vec 0x1F CC15IC (bank 0xFB88): crank tooth capture guard; in-gap unexpected tooth flags
+   0xFDD4.0/12, out-of-gap reload T4=0xF996 & stall if period>0x5161 (30 rpm) */
+
+void crk_isr_cc15_tooth(void)
 
 {
   short sVar1;
@@ -8,12 +11,12 @@ void FUN_0eb318(void)
   ushort uVar3;
   short sVar4;
   
-  uVar3 = DAT_00fdd4;
+  uVar3 = v_crk_sync_flags;
   if ((uVar3 & 4) == 0) {
     uVar2 = DAT_00f996;
     T4 = uVar2;
     sVar4 = CC15;
-    sVar1 = DAT_00d508;
+    sVar1 = v_crk_prev_stamp;
     if (0x5161 < (ushort)(sVar4 - sVar1)) {
       uVar3 = S0EIC;
       S0EIC = uVar3 & 0xffbf;
@@ -35,10 +38,10 @@ void FUN_0eb318(void)
       T01CON = uVar3 & 0xffbf;
       uVar3 = T78CON;
       T78CON = uVar3 & 0xffbf;
-      uVar3 = DAT_00fdd4;
-      DAT_00fdd4 = uVar3 | 0x80;
-      uVar3 = DAT_00fdd4;
-      DAT_00fdd4 = uVar3 | 0x40;
+      uVar3 = v_crk_sync_flags;
+      v_crk_sync_flags = uVar3 | 0x80;
+      uVar3 = v_crk_sync_flags;
+      v_crk_sync_flags = uVar3 | 0x40;
       sVar1 = DAT_00f99a;
       DAT_00f99a = sVar1 + 1;
     }
@@ -46,10 +49,10 @@ void FUN_0eb318(void)
   else {
     uVar2 = T1;
     DAT_00f994 = uVar2;
-    uVar3 = DAT_00fdd4;
-    DAT_00fdd4 = uVar3 | 1;
-    uVar3 = DAT_00fdd4;
-    DAT_00fdd4 = uVar3 | 0x1000;
+    uVar3 = v_crk_sync_flags;
+    v_crk_sync_flags = uVar3 | 1;
+    uVar3 = v_crk_sync_flags;
+    v_crk_sync_flags = uVar3 | 0x1000;
   }
   return;
 }

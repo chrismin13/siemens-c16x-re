@@ -1,6 +1,10 @@
-// FUN_09d7fa @ 09d7fa  (74 bytes)
+// ac_press_delta_40ms @ 09d7fa  (74 bytes)
 
-void FUN_09d7fa(void)
+/* 10 ms /4 = 40 ms (task 0x30 0d2940): looks up R134a static saturation pressure v_ac_press_amb
+   (0xE01D) from 910ec(v_ac_amb_temp) and computes discharge pressure rise v_ac_press_rise (0xE01E)
+   = sub_sat(v_ac_press, v_ac_press_amb) */
+
+void ac_press_delta_40ms(void)
 
 {
   char cVar1;
@@ -10,20 +14,20 @@ void FUN_09d7fa(void)
   
   cVar1 = DAT_00e021;
   DAT_00e021 = cVar1 + '\x01';
-  uVar2 = DAT_00fd30;
+  uVar2 = v_eng_state_flags;
   if (((uVar2 & 0x100) == 0) && (cVar1 = DAT_00e021, cVar1 == '\x04')) {
-    uVar2 = DAT_00fdf2;
-    if (((uVar2 & 1) != 0) && (DAT_002225 != '\0')) {
-      uVar4 = DAT_00e01c;
-      uVar3 = FUN_0979ca(0x50ec,uVar4);
-      DAT_00e01d = uVar3;
-      uVar4 = DAT_00e01b;
-      uVar4 = FUN_099064(uVar4,uVar3);
-      DAT_00e01e = uVar4;
+    uVar2 = v_diag_hist_flags;
+    if (((uVar2 & 1) != 0) && (c_ac_tq_mode != '\0')) {
+      uVar4 = v_ac_amb_temp;
+      uVar3 = lib_map1d_u8_x8(0x50ec,uVar4);
+      v_ac_press_amb = uVar3;
+      uVar4 = v_ac_press;
+      uVar4 = lib_sub_sat_u8(uVar4,uVar3);
+      v_ac_press_rise = uVar4;
       DAT_00e021 = 0;
       return;
     }
-    DAT_00e01d = 0;
+    v_ac_press_amb = 0;
     DAT_00e021 = 0;
   }
   return;

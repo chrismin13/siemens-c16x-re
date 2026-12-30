@@ -1,8 +1,10 @@
-// FUN_0a0af2 @ 0a0af2  (350 bytes)
+// io_main_rly_mon_130ms @ 0a0af2  (350 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Task 0x3C (130 ms Q2 via timer 21 0a0c50) main-relay latch/supply monitor: checks stuck-closed
+   flag 0xFDF8.8 after powerdown -> DTC 0x22 (P0563, 0xFD20.2/.4) and early-drop 0xFD92.2/.3 -> DTC
+   0x21 (P0562, 0xFD20.3) */
 
-ushort FUN_0a0af2(void)
+ushort io_main_rly_mon_130ms(void)
 
 {
   short sVar1;
@@ -13,10 +15,10 @@ ushort FUN_0a0af2(void)
   ushort uVar6;
   byte bVar7;
   
-  FUN_09ff2c();
+  obd_inh_main_rly_mon();
   uVar6 = DAT_00fd20;
   if ((((uVar6 & 0x40) == 0) && (uVar6 = DAT_00fd20, (uVar6 & 4) == 0)) &&
-     (uVar6 = DAT_00fdf4, (uVar6 & 0x40) != 0)) {
+     (uVar6 = v_sys_cfg_flags, (uVar6 & 0x40) != 0)) {
     bVar7 = 0x10;
     uVar6 = DAT_00fdf8;
     if ((uVar6 & 0x100) != 0) {
@@ -29,9 +31,12 @@ ushort FUN_0a0af2(void)
     bVar7 = 0;
   }
   sVar1 = (short)(bVar7 & 0x10) >> 4;
-  *(ushort *)(uint3)_DAT_006470 = *(ushort *)(uint3)_DAT_006470 & 0xffef | sVar1 << 4;
-  if ((sVar1 != 0) && (((*(ushort *)(uint3)_DAT_006470 & 0x200) == 0 || ((bVar7 & 0xf) != 0)))) {
-    FUN_0ae28c(0x22,bVar7,DAT_001733,DAT_001789,1);
+  *(ushort *)((uint3)((ushort)PTR_DAT_092470 & 0x3fff) + 0xf0000) =
+       *(ushort *)((uint3)((ushort)PTR_DAT_092470 & 0x3fff) + 0xf0000) & 0xffef | sVar1 << 4;
+  if ((sVar1 != 0) &&
+     (((*(ushort *)((uint3)((ushort)PTR_DAT_092470 & 0x3fff) + 0xf0000) & 0x200) == 0 ||
+      ((bVar7 & 0xf) != 0)))) {
+    obd_fault_report_deb(0x22,bVar7,DAT_0f1733,DAT_0f1789,1);
   }
   uVar6 = PSW;
   uVar3 = PSW;
@@ -61,13 +66,15 @@ ushort FUN_0a0af2(void)
     bVar7 = 0;
   }
   sVar1 = (short)(bVar7 & 0x10) >> 4;
-  *(ushort *)(uint3)_DAT_006466 = *(ushort *)(uint3)_DAT_006466 & 0xffef | sVar1 << 4;
+  *(ushort *)((uint3)((ushort)PTR_DAT_092466 & 0x3fff) + 0xf0000) =
+       *(ushort *)((uint3)((ushort)PTR_DAT_092466 & 0x3fff) + 0xf0000) & 0xffef | sVar1 << 4;
   if (sVar1 == 0) {
-    uVar6 = *(ushort *)(uint3)_DAT_006466 >> 8 & 1;
+    uVar6 = *(ushort *)((uint3)((ushort)PTR_DAT_092466 & 0x3fff) + 0xf0000) >> 8 & 1;
   }
   else {
-    if (((*(ushort *)(uint3)_DAT_006466 & 0x200) == 0) || ((bVar7 & 0xf) != 0)) {
-      FUN_0ae28c(0x21,bVar7,DAT_001732,DAT_001788,1);
+    if (((*(ushort *)((uint3)((ushort)PTR_DAT_092466 & 0x3fff) + 0xf0000) & 0x200) == 0) ||
+       ((bVar7 & 0xf) != 0)) {
+      obd_fault_report_deb(0x21,bVar7,DAT_0f1732,DAT_0f1788,1);
       uVar6 = PSW;
       cVar5 = (char)((uVar6 & 0x40) >> 6);
     }

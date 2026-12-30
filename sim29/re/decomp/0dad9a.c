@@ -1,11 +1,14 @@
-// FUN_0dad9a @ 0dad9a  (16 bytes)
+// sens_vref_init_boot @ 0dad9a  (16 bytes)
 
-void FUN_0dad9a(void)
+/* boot init (0dd90c): resets VREF diag state (0db242), seeds divider 0xE389=1, runs initial 0dae54
+   sample */
+
+void sens_vref_init_boot(void)
 
 {
-  FUN_0db242();
+  sens_vref_state_reset();
   DAT_00e389 = 1;
-  FUN_0dae54();
+  sens_vref_diag();
   return;
 }
 

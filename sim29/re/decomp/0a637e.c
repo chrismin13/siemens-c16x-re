@@ -1,6 +1,9 @@
-// FUN_0a637e @ 0a637e  (358 bytes)
+// can_rx_211_esp_tq @ 0a637e  (358 bytes)
 
-void FUN_0a637e(void)
+/* CAN1 RX 0x211 (api[5]): unpacks ESP/ABS torque intervention request 0xC95E, TCS/MSR/ESP request
+   bits (0xC946.11, 0xC966.4/.5/.6), and alive counter 0xE0BA */
+
+void can_rx_211_esp_tq(void)
 
 {
   undefined1 uVar1;
@@ -16,17 +19,17 @@ void FUN_0a637e(void)
   ushort uVar11;
   ushort uVar12;
   
-  uVar4 = DAT_00fdf4;
+  uVar4 = v_sys_cfg_flags;
   if ((uVar4 & 0x200) == 0) {
     uVar1 = DAT_00c938;
     uVar2 = DAT_00c939;
-    DAT_00c95e = CONCAT11(uVar1,uVar2);
+    v_can_esp_tq_req = CONCAT11(uVar1,uVar2);
     uVar4 = PSW;
     uVar6 = PSW;
     PSW = uVar6 & 0xffbf | ((uVar4 & 8) >> 3 ^ 1) << 6;
     uVar6 = PSW;
-    uVar4 = DAT_00c946;
-    DAT_00c946 = uVar4 & 0xf7ff | ((uVar6 & 0x40) >> 6) << 0xb;
+    uVar4 = v_can_rx_flags_a;
+    v_can_rx_flags_a = uVar4 & 0xf7ff | ((uVar6 & 0x40) >> 6) << 0xb;
     uVar4 = PSW;
     uVar6 = PSW;
     PSW = uVar6 & 0xffbf | ((uVar4 & 8) >> 3 ^ 1) << 6;
@@ -56,10 +59,10 @@ void FUN_0a637e(void)
     PSW = uVar12 & 0xffbf | ((uVar4 & 8) >> 3 ^ 1) << 6;
     uVar12 = PSW;
     cVar3 = DAT_00c93f;
-    uVar4 = DAT_00c946;
+    uVar4 = v_can_rx_flags_a;
     if ((uVar4 & 0x200) != 0) {
-      uVar4 = DAT_00c966;
-      if (((((uVar4 & 0x10) == 0) && (uVar4 = DAT_00c966, (uVar4 & 0x20) == 0)) ||
+      uVar4 = v_can_tx_flags;
+      if (((((uVar4 & 0x10) == 0) && (uVar4 = v_can_tx_flags, (uVar4 & 0x20) == 0)) ||
           ((uVar6 & 0x40) == 0)) || (((uVar8 & 0x40) != 0 || ((uVar7 & 0x40) == 0)))) {
         uVar4 = PSW;
         PSW = uVar4 & 0xffbf;
@@ -69,7 +72,7 @@ void FUN_0a637e(void)
         PSW = uVar4 | 0x40;
       }
       uVar6 = PSW;
-      uVar4 = DAT_00c966;
+      uVar4 = v_can_tx_flags;
       if ((((uVar4 & 0x40) == 0) || ((uVar9 & 0x40) == 0)) ||
          (((uVar11 & 0x40) != 0 || ((uVar10 & 0x40) == 0)))) {
         uVar4 = PSW;
@@ -82,16 +85,16 @@ void FUN_0a637e(void)
       uVar4 = PSW;
       if (((((uVar6 & 0x40) == 0) && ((uVar4 & 0x40) == 0)) || ((uVar12 & 0x40) != 0)) ||
          ((cVar5 = DAT_00e0ba, cVar5 != '\x02' || (cVar5 = DAT_00e0b9, cVar3 == cVar5)))) {
-        uVar4 = DAT_00c948;
-        DAT_00c948 = uVar4 & 0xfdff;
-        uVar4 = DAT_00c948;
-        DAT_00c948 = uVar4 & 0xfeff;
+        uVar4 = v_can_rx_flags_b;
+        v_can_rx_flags_b = uVar4 & 0xfdff;
+        uVar4 = v_can_rx_flags_b;
+        v_can_rx_flags_b = uVar4 & 0xfeff;
       }
       else {
-        uVar4 = DAT_00c948;
-        DAT_00c948 = uVar4 | 0x200;
-        uVar4 = DAT_00c948;
-        DAT_00c948 = uVar4 | 0x100;
+        uVar4 = v_can_rx_flags_b;
+        v_can_rx_flags_b = uVar4 | 0x200;
+        uVar4 = v_can_rx_flags_b;
+        v_can_rx_flags_b = uVar4 | 0x100;
       }
     }
     DAT_00e0b9 = cVar3;

@@ -1,6 +1,10 @@
-// FUN_0d2124 @ 0d2124  (422 bytes)
+// cru_switch_decode @ 0d2124  (422 bytes)
 
-void FUN_0d2124(void)
+/* 40 ms (1/4 phase of 0d22ca) cruise steering-wheel button decoder (0xC948 bits 0,1,2,7,14 ->
+   0xE2F6: 0=none,1=SET+,2=SET-,3=RES,5=OFF,6=ON), multi-key fault 0xFD70.0, tap vs hold timers
+   0xE2F8/9 (0xF1E62) */
+
+void cru_switch_decode(void)
 
 {
   ushort uVar1;
@@ -13,49 +17,49 @@ void FUN_0d2124(void)
   undefined2 uVar8;
   undefined1 uVar9;
   
-  if (DAT_00228a == '\0') {
-    uVar1 = DAT_00c948;
+  if (DAT_0f228a == '\0') {
+    uVar1 = v_can_rx_flags_b;
     if ((uVar1 & 0x80) == 0) {
-      uVar1 = DAT_00c948;
+      uVar1 = v_can_rx_flags_b;
       if ((uVar1 & 4) == 0) {
-        uVar1 = DAT_00c948;
+        uVar1 = v_can_rx_flags_b;
         if ((uVar1 & 1) == 0) {
-          uVar1 = DAT_00c948;
+          uVar1 = v_can_rx_flags_b;
           if ((uVar1 & 2) == 0) {
-            uVar1 = DAT_00c948;
+            uVar1 = v_can_rx_flags_b;
             if ((uVar1 & 0x4000) == 0) {
-              DAT_00e2f6 = 0;
+              v_cru_sw_cmd = 0;
             }
             else {
-              DAT_00e2f6 = 6;
+              v_cru_sw_cmd = 6;
             }
           }
           else {
-            DAT_00e2f6 = 1;
+            v_cru_sw_cmd = 1;
           }
         }
         else {
-          DAT_00e2f6 = 2;
+          v_cru_sw_cmd = 2;
         }
       }
       else {
-        DAT_00e2f6 = 3;
+        v_cru_sw_cmd = 3;
       }
     }
     else {
-      DAT_00e2f6 = 5;
+      v_cru_sw_cmd = 5;
     }
   }
   else {
-    DAT_00e2f6 = DAT_001bc2;
+    v_cru_sw_cmd = DAT_0f1bc2;
   }
-  cVar6 = DAT_00e2f6;
+  cVar6 = v_cru_sw_cmd;
   if (cVar6 != '\0') {
-    uVar1 = DAT_00c948;
-    uVar2 = DAT_00c948;
-    uVar3 = DAT_00c948;
-    uVar4 = DAT_00c948;
-    uVar5 = DAT_00c948;
+    uVar1 = v_can_rx_flags_b;
+    uVar2 = v_can_rx_flags_b;
+    uVar3 = v_can_rx_flags_b;
+    uVar4 = v_can_rx_flags_b;
+    uVar5 = v_can_rx_flags_b;
     if ((uVar1 >> 7 & 1) + (uVar2 >> 2 & 1) + (uVar3 & 1) + (uVar4 >> 1 & 1) + (uVar5 >> 0xe & 1) <
         2) {
       uVar1 = DAT_00fd70;
@@ -66,7 +70,7 @@ void FUN_0d2124(void)
   uVar1 = DAT_00fd70;
   DAT_00fd70 = uVar1 | 1;
 LAB_0d21d4:
-  cVar6 = DAT_00e2f6;
+  cVar6 = v_cru_sw_cmd;
   if (cVar6 == '\x05') {
     uVar1 = DAT_00fd6e;
     DAT_00fd6e = uVar1 & 0xfdff;
@@ -75,7 +79,7 @@ LAB_0d21d4:
   }
   else {
     cVar6 = DAT_00e2f7;
-    if ((cVar6 == '\0') && (cVar6 = DAT_00e2f6, cVar6 == '\x06')) {
+    if ((cVar6 == '\0') && (cVar6 = v_cru_sw_cmd, cVar6 == '\x06')) {
       uVar1 = DAT_00fd6e;
       DAT_00fd6e = uVar1 | 0x200;
       uVar1 = DAT_00fd6e;
@@ -85,7 +89,7 @@ LAB_0d21d4:
   uVar1 = DAT_00fd70;
   if ((uVar1 & 1) == 0) {
     cVar6 = DAT_00e2f7;
-    if ((cVar6 == '\0') && (cVar6 = DAT_00e2f6, cVar6 == '\x01')) {
+    if ((cVar6 == '\0') && (cVar6 = v_cru_sw_cmd, cVar6 == '\x01')) {
       uVar1 = DAT_00fd70;
       DAT_00fd70 = uVar1 | 2;
     }
@@ -112,21 +116,21 @@ LAB_0d21d4:
   }
   else {
     bVar7 = DAT_00e2f8;
-    if (DAT_001e62 < bVar7) {
+    if (DAT_0f1e62 < bVar7) {
       uVar1 = DAT_00fd6e;
       DAT_00fd6e = uVar1 | 0x2000;
       DAT_00e2f8 = 0;
     }
     else {
       uVar9 = DAT_00e2f8;
-      uVar9 = FUN_09853e(uVar9,1);
+      uVar9 = lib_add_sat_u8(uVar9,1);
       DAT_00e2f8 = uVar9;
     }
   }
   uVar1 = DAT_00fd70;
   if ((uVar1 & 1) == 0) {
     cVar6 = DAT_00e2f7;
-    if ((cVar6 == '\0') && (cVar6 = DAT_00e2f6, cVar6 == '\x02')) {
+    if ((cVar6 == '\0') && (cVar6 = v_cru_sw_cmd, cVar6 == '\x02')) {
       uVar1 = DAT_00fd70;
       DAT_00fd70 = uVar1 | 8;
     }
@@ -153,18 +157,18 @@ LAB_0d21d4:
   }
   else {
     bVar7 = DAT_00e2f9;
-    if (DAT_001e62 < bVar7) {
+    if (DAT_0f1e62 < bVar7) {
       uVar1 = DAT_00fd6e;
       DAT_00fd6e = uVar1 | 0x8000;
       DAT_00e2f9 = 0;
     }
     else {
       uVar9 = DAT_00e2f9;
-      uVar9 = FUN_09853e(uVar9,1);
+      uVar9 = lib_add_sat_u8(uVar9,1);
       DAT_00e2f9 = uVar9;
     }
   }
-  cVar6 = DAT_00e2f6;
+  cVar6 = v_cru_sw_cmd;
   if (cVar6 == '\x03') {
     uVar1 = PSW;
     PSW = uVar1 | 0x40;
@@ -177,7 +181,7 @@ LAB_0d21d4:
   uVar2 = PSW;
   uVar1 = DAT_00fd6e;
   DAT_00fd6e = uVar1 & 0xfbff | ((uVar2 & 0x40) >> 6) << 10;
-  uVar9 = DAT_00e2f6;
+  uVar9 = v_cru_sw_cmd;
   DAT_00e2f7 = uVar9;
   uVar8 = DAT_00fd70;
   uVar1 = DAT_00fd70;

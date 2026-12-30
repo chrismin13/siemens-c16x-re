@@ -12,7 +12,7 @@ public class DumpAll extends GhidraScript {
     for (Function f : currentProgram.getFunctionManager().getFunctions(true)) {
       if (!only.isEmpty() && !only.contains(String.format("%06x", f.getEntryPoint().getOffset()))) continue;
       PrintWriter w = new PrintWriter(new FileWriter(new File(out, String.format("%06x.c", f.getEntryPoint().getOffset()))));
-      var r = d.decompileFunction(f, 30, monitor);
+      var r = d.decompileFunction(f, 10, monitor);
       w.println("// " + f.getName() + " @ " + f.getEntryPoint() + "  (" + f.getBody().getNumAddresses() + " bytes)");
       w.println(r.getDecompiledFunction() == null ? "// decompile failed: " + r.getErrorMessage() : r.getDecompiledFunction().getC());
       w.println("/* ---- disassembly ----");

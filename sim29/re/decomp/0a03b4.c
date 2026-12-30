@@ -1,8 +1,10 @@
-// FUN_0a03b4 @ 0a03b4  (434 bytes)
+// brk_sw_diag_10ms @ 0a03b4  (434 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 10 ms Q1 (task 0x0E 0d27fa, /25 = 250 ms) brake switch plausibility monitor: computes VSS
+   deceleration 0xF3CC (0xAF offset), above gear 0xF196E & decel<0xF21CC verifies CAN vs wired brake
+   switch (0xC946.3 vs 0xFD1E.4) -> DTC 0x04 (P0571) */
 
-void FUN_0a03b4(void)
+void brk_sw_diag_10ms(void)
 
 {
   short sVar1;
@@ -13,50 +15,50 @@ void FUN_0a03b4(void)
   byte bVar6;
   byte bVar7;
   
-  uVar3 = DAT_00fdc8;
-  uVar5 = DAT_00fd1e;
-  DAT_00fd1e = uVar5 & 0xffef | ((uVar3 & 2) >> 1) << 4;
-  cVar2 = DAT_00e066;
+  uVar3 = Ram00fdc8;
+  uVar5 = v_eng_thst_flags;
+  v_eng_thst_flags = uVar5 & 0xffef | ((uVar3 & 2) >> 1) << 4;
+  cVar2 = v_brk_diag_div;
   if (cVar2 == '\x19') {
-    DAT_00e066 = 1;
+    v_brk_diag_div = 1;
     bVar6 = 0;
     uVar5 = DAT_00fdaa;
-    if (((uVar5 & 0x1000) != 0) && (uVar5 = DAT_00fd8c, (uVar5 & 0x10) == 0)) {
+    if (((uVar5 & 0x1000) != 0) && (uVar5 = v_vss_tc_flags, (uVar5 & 0x10) == 0)) {
       bVar6 = 0x10;
       uVar5 = DAT_00d474;
-      if (_DAT_002218 < uVar5) {
-        if (uVar5 < _DAT_00f5d8) {
+      if (DAT_0f2218 < uVar5) {
+        if (uVar5 < DAT_00f5d8) {
           sVar1 = DAT_00d474;
-          _DAT_00f5d6 = (_DAT_00f5d8 - sVar1) / 7;
-          uVar5 = _DAT_00f5d6;
-          if (0xff < _DAT_00f5d6) {
+          DAT_00f5d6 = (DAT_00f5d8 - sVar1) / 7;
+          uVar5 = DAT_00f5d6;
+          if (0xff < DAT_00f5d6) {
             uVar5 = 0xff;
           }
-          DAT_00f3cc = FUN_099064(0xaf,uVar5 & 0xff);
+          v_brk_diag_decel = lib_sub_sat_u8(0xaf,uVar5 & 0xff);
         }
         else {
-          _DAT_00f5d6 = (uVar5 - _DAT_00f5d8) / 7;
-          uVar5 = _DAT_00f5d6;
-          if (0xff < _DAT_00f5d6) {
+          DAT_00f5d6 = (uVar5 - DAT_00f5d8) / 7;
+          uVar5 = DAT_00f5d6;
+          if (0xff < DAT_00f5d6) {
             uVar5 = 0xff;
           }
-          DAT_00f3cc = FUN_09853e(0xaf,uVar5 & 0xff);
+          v_brk_diag_decel = lib_add_sat_u8(0xaf,uVar5 & 0xff);
         }
       }
       else {
-        DAT_00f3cc = 0xaf;
+        v_brk_diag_decel = 0xaf;
       }
-      _DAT_00f5d8 = DAT_00d474;
-      uVar5 = DAT_00fdf4;
+      DAT_00f5d8 = DAT_00d474;
+      uVar5 = v_sys_cfg_flags;
       if ((uVar5 & 8) == 0) {
-        bVar7 = DAT_00e062;
+        bVar7 = v_gear_mt;
       }
       else {
-        bVar7 = DAT_00e063;
+        bVar7 = v_gear_at;
       }
-      if ((DAT_00196e < bVar7) && (DAT_00f3cc < DAT_0021cc)) {
-        uVar5 = DAT_00c946;
-        uVar3 = DAT_00fd1e;
+      if ((DAT_0f196e < bVar7) && (v_brk_diag_decel < DAT_0f21cc)) {
+        uVar5 = v_can_rx_flags_a;
+        uVar3 = v_eng_thst_flags;
         if ((uVar3 & 0x10) >> 4 != (uVar5 >> 3 & 1)) {
           bVar6 = 0x11;
         }
@@ -66,37 +68,40 @@ void FUN_0a03b4(void)
       }
     }
     sVar1 = (short)(bVar6 & 0x10) >> 4;
-    *(ushort *)(uint3)_DAT_006344 = *(ushort *)(uint3)_DAT_006344 & 0xffef | sVar1 << 4;
-    if ((sVar1 != 0) && (((*(ushort *)(uint3)_DAT_006344 & 0x200) == 0 || ((bVar6 & 0xf) != 0)))) {
-      FUN_0ae28c(4,bVar6,DAT_00170a,DAT_001760,1);
+    *(ushort *)((uint3)((ushort)PTR_DAT_092344 & 0x3fff) + 0xf0000) =
+         *(ushort *)((uint3)((ushort)PTR_DAT_092344 & 0x3fff) + 0xf0000) & 0xffef | sVar1 << 4;
+    if ((sVar1 != 0) &&
+       (((*(ushort *)((uint3)((ushort)PTR_DAT_092344 & 0x3fff) + 0xf0000) & 0x200) == 0 ||
+        ((bVar6 & 0xf) != 0)))) {
+      obd_fault_report_deb(4,bVar6,DAT_0f170a,DAT_0f1760,1);
       uVar4 = PSW;
     }
     uVar4 = PSW;
     uVar5 = PSW;
     uVar3 = PSW;
     PSW = uVar3 & 0xffbf | ((uVar5 & 8) >> 3 ^ 1) << 6;
-    uVar4 = DAT_00fd1e;
+    uVar4 = v_eng_thst_flags;
     uVar3 = PSW;
-    uVar5 = DAT_00fd1e;
-    DAT_00fd1e = uVar5 & 0xff7f | ((uVar3 & 0x40) >> 6) << 7;
+    uVar5 = v_eng_thst_flags;
+    v_eng_thst_flags = uVar5 & 0xff7f | ((uVar3 & 0x40) >> 6) << 7;
   }
   else {
-    cVar2 = DAT_00e066;
-    DAT_00e066 = cVar2 + '\x01';
+    cVar2 = v_brk_diag_div;
+    v_brk_diag_div = cVar2 + '\x01';
   }
-  uVar5 = DAT_00fd1e;
-  uVar3 = DAT_00fd1e;
-  DAT_00fd1e = uVar3 & 0xfeff | ((uVar5 & 0x100) >> 8 ^ 1) << 8;
-  uVar5 = DAT_00fd1e;
+  uVar5 = v_eng_thst_flags;
+  uVar3 = v_eng_thst_flags;
+  v_eng_thst_flags = uVar3 & 0xfeff | ((uVar5 & 0x100) >> 8 ^ 1) << 8;
+  uVar5 = v_eng_thst_flags;
   if (((uVar5 & 0x100) != 0) && (uVar5 = DAT_00fdaa, (uVar5 & 0x1000) != 0)) {
-    uVar4 = DAT_00fdf4;
-    uVar5 = DAT_00fd1e;
-    uVar3 = DAT_00fdf4;
-    DAT_00fdf4 = uVar3 & 0xffdf | ((uVar5 & 0x80) >> 7) << 5;
+    uVar4 = v_sys_cfg_flags;
+    uVar5 = v_eng_thst_flags;
+    uVar3 = v_sys_cfg_flags;
+    v_sys_cfg_flags = uVar3 & 0xffdf | ((uVar5 & 0x80) >> 7) << 5;
   }
-  uVar5 = DAT_00c946;
-  if ((((uVar5 & 8) == 0) && (uVar5 = DAT_00fd1e, (uVar5 & 0x10) == 0)) &&
-     (uVar5 = DAT_00fd64, (uVar5 & 0x200) == 0)) {
+  uVar5 = v_can_rx_flags_a;
+  if ((((uVar5 & 8) == 0) && (uVar5 = v_eng_thst_flags, (uVar5 & 0x10) == 0)) &&
+     (uVar5 = v_mon_ped_flags, (uVar5 & 0x200) == 0)) {
     uVar5 = PSW;
     PSW = uVar5 & 0xffbf;
   }
@@ -104,10 +109,10 @@ void FUN_0a03b4(void)
     uVar5 = PSW;
     PSW = uVar5 | 0x40;
   }
-  uVar4 = DAT_00fd1e;
+  uVar4 = v_eng_thst_flags;
   uVar3 = PSW;
-  uVar5 = DAT_00fd1e;
-  DAT_00fd1e = uVar5 & 0xffbf | uVar3 & 0x40;
+  uVar5 = v_eng_thst_flags;
+  v_eng_thst_flags = uVar5 & 0xffbf | uVar3 & 0x40;
   return;
 }
 

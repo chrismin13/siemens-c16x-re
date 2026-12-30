@@ -1,14 +1,17 @@
-// FUN_0c8c3e @ 0c8c3e  (36 bytes)
+// air_vol_corr_boot_init @ 0c8c3e  (36 bytes)
 
-void FUN_0c8c3e(void)
+/* Boot init (0dd90c): initializes manifold volume/wall-correction filter state 0xE25A,
+   0xD0C2..0xD0D0, 0xE259=1 */
+
+void air_vol_corr_boot_init(void)
 
 {
-  DAT_00e25a = DAT_001e34;
+  DAT_00e25a = DAT_0f1e34;
   DAT_00d0cc = 0;
   DAT_00d0ce = 0;
   DAT_00d0d0 = 0;
   DAT_00d0c4 = 0;
-  DAT_00d0c2 = 0;
+  v_air_manif_vol_corr = 0;
   DAT_00e259 = 1;
   return;
 }

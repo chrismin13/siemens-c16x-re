@@ -1,19 +1,21 @@
-// FUN_0b558e @ 0b558e  (38 bytes)
+// imm_access_state_clr @ 0b558e  (38 bytes)
 
-void FUN_0b558e(void)
+/* Clear PATS timed-access flags (0xD7F7.1, 0xD7F8.1, 0xFDEC.1) and write 0xD7DD to NVM */
+
+void imm_access_state_clr(void)
 
 {
   byte bVar1;
   ushort uVar2;
   undefined1 auStack_2 [2];
   
-  FUN_09aad2((short)&DAT_00d7dd,auStack_2,1);
+  nvm_eeprom_write_field(0xd7dd,auStack_2,1);
   bVar1 = DAT_00d7f7;
   DAT_00d7f7 = bVar1 & 0xfd;
   bVar1 = DAT_00d7f8;
   DAT_00d7f8 = bVar1 & 0xfd;
-  uVar2 = DAT_00fdec;
-  DAT_00fdec = uVar2 & 0xfffd;
+  uVar2 = v_imm_ctrl_flags;
+  v_imm_ctrl_flags = uVar2 & 0xfffd;
   return;
 }
 

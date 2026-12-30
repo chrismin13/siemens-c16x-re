@@ -1,9 +1,11 @@
-// FUN_09c470 @ 09c470  (80 bytes)
+// drv_clutch_sw_inhibit @ 09c470  (80 bytes)
 
 /* WARNING: Removing unreachable block (ram,0x09c4a6) */
 /* WARNING: Removing unreachable block (ram,0x09c496) */
+/* Called by 09c2ce: checks KL15, VSS/RPM/CAN/L2 fault flags to set clutch-switch diagnostic inhibit
+   0xFD14.2 */
 
-void FUN_09c470(void)
+void drv_clutch_sw_inhibit(void)
 
 {
   undefined2 uVar1;
@@ -14,13 +16,14 @@ void FUN_09c470(void)
   if ((uVar2 & 0x1000) == 0) {
     return;
   }
-  uVar2 = DAT_00fdf4;
-  if (((((uVar2 & 0x100) == 0) && (uVar2 = DAT_00fdf4, (uVar2 & 0x400) == 0)) &&
-      (uVar2 = DAT_00fd2c, (uVar2 & 0x40) == 0)) && (uVar2 = DAT_00fd8c, (uVar2 & 0x10) == 0)) {
-    uVar1 = DAT_00fd52;
-    uVar2 = DAT_00fd50;
-    if ((((uVar2 & 0x100) == 0) && (uVar2 = DAT_00fd5c, (uVar2 & 0x10) == 0)) &&
-       (uVar2 = DAT_00fd52, (uVar2 & 4) == 0)) {
+  uVar2 = v_sys_cfg_flags;
+  if (((((uVar2 & 0x100) == 0) && (uVar2 = v_sys_cfg_flags, (uVar2 & 0x400) == 0)) &&
+      (uVar2 = v_mon_flags_fd2c, (uVar2 & 0x40) == 0)) &&
+     (uVar2 = v_vss_tc_flags, (uVar2 & 0x10) == 0)) {
+    uVar1 = v_mon_flags_fd52;
+    uVar2 = v_air_maf_fault_flags;
+    if ((((uVar2 & 0x100) == 0) && (uVar2 = v_mon_flags_fd5c, (uVar2 & 0x10) == 0)) &&
+       (uVar2 = v_mon_flags_fd52, (uVar2 & 4) == 0)) {
       uVar2 = PSW;
       PSW = uVar2 & 0xffbf;
       goto LAB_09c4ba;
@@ -29,10 +32,10 @@ void FUN_09c470(void)
   uVar2 = PSW;
   PSW = uVar2 | 0x40;
 LAB_09c4ba:
-  uVar1 = DAT_00fd14;
+  uVar1 = v_tq_revlim_ac_flags;
   uVar3 = PSW;
-  uVar2 = DAT_00fd14;
-  DAT_00fd14 = uVar2 & 0xfffb | ((uVar3 & 0x40) >> 6) << 2;
+  uVar2 = v_tq_revlim_ac_flags;
+  v_tq_revlim_ac_flags = uVar2 & 0xfffb | ((uVar3 & 0x40) >> 6) << 2;
   return;
 }
 

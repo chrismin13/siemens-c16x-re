@@ -1,144 +1,141 @@
-// FUN_0e79a0 @ 0e79a0  (392 bytes)
+// sys_wdm_answer_0 @ 0e79a0  (392 bytes)
 
 /* WARNING: Removing unreachable block (ram,0x0e79aa) */
 /* WARNING: Removing unreachable block (ram,0x0e7ab0) */
 /* WARNING: Removing unreachable block (ram,0x0e7aa6) */
 /* WARNING: Removing unreachable block (ram,0x0e7a7c) */
+/* WDM CPU-instruction & Q/A test function 0 (returns 32-bit answer in R4:R5; exact 1.0000 match to
+   S75 09a3fe) */
 
-undefined4 FUN_0e79a0(ushort param_1)
+undefined4 sys_wdm_answer_0(ushort param_1)
 
 {
   uint uVar1;
   byte bVar3;
-  undefined2 uVar4;
-  short sVar5;
-  char cVar6;
+  short sVar4;
+  char cVar5;
+  short sVar6;
   short sVar7;
   short sVar8;
-  short sVar9;
-  ushort uVar10;
+  ushort uVar9;
+  short sVar10;
   short sVar11;
-  ushort uVar12;
-  short sVar13;
+  byte bVar12;
+  byte bVar13;
   byte bVar14;
   byte bVar15;
-  byte bVar16;
-  byte bVar17;
+  undefined1 uVar16;
+  undefined1 uVar17;
   undefined1 uVar18;
   undefined1 uVar19;
   undefined1 uVar20;
-  undefined1 uVar21;
-  undefined1 uVar22;
+  byte bVar21;
+  ushort uVar22;
   byte bVar23;
-  ushort uVar24;
-  byte bVar25;
-  char cVar26;
-  ushort uVar27;
-  short sVar28;
-  short sVar29;
+  char cVar24;
+  ushort uVar25;
+  short sVar26;
+  short sVar27;
   ushort uVar2;
   
-  uVar24 = (ushort)&DAT_00d4da;
+  uVar22 = 0xd4da;
   do {
-    uVar27 = uVar24;
+    uVar25 = uVar22;
     bVar3 = PSW._0_1_;
-    uVar24 = uVar27 + 2;
-  } while (*(ushort *)(uint3)uVar27 != param_1);
-  uVar24 = *(ushort *)(uint3)uVar27;
-  bVar25 = PSW._0_1_;
-  Ram00d4de = uVar24;
+    uVar22 = uVar25 + 2;
+  } while (*(ushort *)((uint3)(uVar25 & 0x3fff) + 0xf0000) != param_1);
+  uVar22 = *(ushort *)((int3)&DAT_00d4da + (uint3)(uVar25 + 0x2b26));
   bVar23 = PSW._0_1_;
-  uVar4 = Ram00d4de;
-  DAT_00fdc0 = uVar4;
+  Ram00d4de = uVar22;
+  bVar21 = PSW._0_1_;
+  DAT_00fdc0 = DAT_0f14de;
+  bVar12 = PSW._0_1_;
+  DAT_0f14dc = DAT_00fdc0;
+  bVar13 = PSW._0_1_;
   bVar14 = PSW._0_1_;
-  uVar12 = DAT_00fdc0;
+  DAT_00e500 = DAT_0f14dc;
   bVar15 = PSW._0_1_;
-  DAT_00d4dc = uVar12;
-  bVar16 = PSW._0_1_;
-  uVar4 = DAT_00d4dc;
-  DAT_00e500 = uVar4;
-  bVar17 = PSW._0_1_;
-  DAT_00e502 = uVar12 >> 8;
-  cVar6 = DAT_00e502._1_1_;
-  DAT_00e502._1_1_ = cVar6 + (char)uVar24;
-  uVar27 = DAT_00fdc0;
-  DAT_00fdc0 = uVar27 | 0x40;
-  uVar18 = PSW._0_1_;
-  uVar27 = DAT_00fdc0;
+  DAT_00e502 = DAT_0f14dc >> 8;
+  cVar5 = DAT_00e502._1_1_;
+  DAT_00e502._1_1_ = cVar5 + (char)uVar22;
+  uVar25 = DAT_00fdc0;
+  DAT_00fdc0 = uVar25 | 0x40;
+  uVar16 = PSW._0_1_;
+  uVar25 = DAT_00fdc0;
   uVar2 = DAT_00fdc0;
-  uVar10 = DAT_00fdc0;
-  DAT_00fdc0 = uVar10 & 0xefff | ((uVar27 & 0x1000) >> 0xc & uVar2 & 1) << 0xc;
-  uVar19 = PSW._0_1_;
-  uVar27 = (0x7846 - (CONCAT11(bVar25 ^ bVar14 ^ bVar16,bVar3 ^ bVar23 ^ bVar15 ^ bVar17) & 0x1919))
-           - (CONCAT11(uVar19,uVar18) & 0x1f1f);
+  uVar9 = DAT_00fdc0;
+  DAT_00fdc0 = uVar9 & 0xefff | ((uVar25 & 0x1000) >> 0xc & uVar2 & 1) << 0xc;
+  uVar17 = PSW._0_1_;
+  uVar25 = (0x7846 - (CONCAT11(bVar23 ^ bVar12 ^ bVar14,bVar3 ^ bVar21 ^ bVar13 ^ bVar15) & 0x1919))
+           - (CONCAT11(uVar17,uVar16) & 0x1f1f);
   uVar2 = DAT_00fdc0;
   if ((uVar2 & 0x100) != 0) {
-    uVar27 = uVar27 >> 2 | uVar27 * 0x4000;
+    uVar25 = uVar25 >> 2 | uVar25 * 0x4000;
   }
-  uVar18 = PSW._0_1_;
-  uVar19 = PSW._0_1_;
-  uVar27 = (uVar27 >> 3 | uVar27 << 0xd) - (CONCAT11(uVar19,uVar18) & 0x1f1f);
+  uVar16 = PSW._0_1_;
+  uVar17 = PSW._0_1_;
+  uVar25 = (uVar25 >> 3 | uVar25 << 0xd) - (CONCAT11(uVar17,uVar16) & 0x1f1f);
   while( true ) {
     while( true ) {
-      uVar18 = PSW._0_1_;
-      uVar19 = PSW._0_1_;
-      uVar27 = uVar27 - (CONCAT11(uVar19,uVar18) & 0x1f1f);
+      uVar16 = PSW._0_1_;
+      uVar17 = PSW._0_1_;
+      uVar25 = uVar25 - (CONCAT11(uVar17,uVar16) & 0x1f1f);
       bVar3 = DAT_00e502._1_1_;
-      bVar23 = (byte)uVar24;
-      bVar25 = DAT_00e502._1_1_;
-      if (bVar23 != bVar25) break;
-      uVar24 = (ushort)(byte)(bVar23 - 1);
-      uVar27 = uVar27 >> 2 | uVar27 * 0x4000;
+      bVar21 = (byte)uVar22;
+      bVar23 = DAT_00e502._1_1_;
+      if (bVar21 != bVar23) break;
+      uVar22 = (ushort)(byte)(bVar21 - 1);
+      uVar25 = uVar25 >> 2 | uVar25 * 0x4000;
     }
-    bVar25 = (byte)param_1;
-    if ((bVar3 <= bVar23) || (bVar25 == 0xff)) break;
-    uVar24 = (ushort)(byte)(bVar23 + 2);
-    uVar27 = uVar27 * 8 | uVar27 >> 0xd;
+    bVar23 = (byte)param_1;
+    if ((bVar3 <= bVar21) || (bVar23 == 0xff)) break;
+    uVar22 = (ushort)(byte)(bVar21 + 2);
+    uVar25 = uVar25 * 8 | uVar25 >> 0xd;
   }
   bVar3 = DAT_00d4df;
-  DAT_00d4df = bVar3 & bVar25;
-  uVar18 = PSW._0_1_;
-  cVar6 = DAT_00d4de;
-  cVar26 = (char)(param_1 >> 8);
-  DAT_00d4de = cVar6 - cVar26;
-  uVar19 = PSW._0_1_;
-  uVar24 = CONCAT11(uVar19,uVar18) & 0x1f1f;
-  uVar27 = uVar27 - uVar24;
+  DAT_00d4df = bVar3 & bVar23;
+  uVar16 = PSW._0_1_;
+  cVar5 = DAT_00d4de;
+  cVar24 = (char)(param_1 >> 8);
+  DAT_00d4de = cVar5 - cVar24;
+  uVar17 = PSW._0_1_;
+  uVar22 = CONCAT11(uVar17,uVar16) & 0x1f1f;
+  uVar25 = uVar25 - uVar22;
   bVar3 = DAT_00d4dc._0_1_;
-  bVar23 = DAT_00e500._0_1_;
-  if ((bVar25 & bVar3) == bVar23) {
-    uVar18 = PSW._0_1_;
-    uVar19 = PSW._0_1_;
+  bVar21 = DAT_00e500._0_1_;
+  if ((bVar23 & bVar3) == bVar21) {
+    uVar16 = PSW._0_1_;
+    uVar17 = PSW._0_1_;
     uVar1 = (int)(short)param_1 * (int)(short)param_1;
     uVar2 = (ushort)(uVar1 >> 0x10);
-    uVar20 = PSW._0_1_;
+    uVar18 = PSW._0_1_;
     DAT_00d4dc = (short)uVar1;
-    sVar9 = DAT_00e502;
+    sVar8 = DAT_00e502;
     uVar1 = uVar1 & 0xffff | (uint)uVar2 << 0x10;
-    sVar29 = (short)((int)uVar1 / (int)sVar9);
-    sVar28 = (short)((int)uVar1 % (int)sVar9);
+    sVar27 = (short)((int)uVar1 / (int)sVar8);
+    sVar26 = (short)((int)uVar1 % (int)sVar8);
     bVar3 = PSW._0_1_;
     if ((bVar3 & 4) != 0) {
-      sVar29 = -1;
-      sVar28 = 0;
+      sVar27 = -1;
+      sVar26 = 0;
     }
-    sVar8 = DAT_00e500;
-    uVar21 = PSW._0_1_;
-    uVar10 = DAT_00e502;
-    uVar22 = PSW._0_1_;
-    uVar24 = CONCAT11(uVar22,uVar21) & 0x1f1f;
-    sVar5 = DAT_00d4dc;
-    sVar7 = Ram00d4de;
-    sVar13 = DAT_00fdc0;
-    sVar11 = DAT_00e502;
-    DAT_00e502 = sVar11 + ~(sVar9 + sVar8 + (param_1 ^ uVar10) + sVar29 + sVar5 + sVar7 + sVar13) +
-                          sVar28 + uVar2;
-    sVar29 = DAT_00e502;
-    param_1 = (((((uVar27 >> ((uVar12 >> 8) >> (CONCAT11(cVar26,0x66) & 0xff9c))) -
-                 (CONCAT11(uVar19,uVar18) & 0x1f1f)) - uVar27) - (CONCAT11(bVar3,uVar20) & 0x1f1f))
-              - uVar24) - sVar29;
+    sVar7 = DAT_00e500;
+    uVar19 = PSW._0_1_;
+    uVar9 = DAT_00e502;
+    uVar20 = PSW._0_1_;
+    uVar22 = CONCAT11(uVar20,uVar19) & 0x1f1f;
+    sVar4 = DAT_00d4dc;
+    sVar6 = Ram00d4de;
+    sVar11 = DAT_00fdc0;
+    sVar10 = DAT_00e502;
+    DAT_00e502 = sVar10 + ~(sVar8 + sVar7 + (param_1 ^ uVar9) + sVar27 + sVar4 + sVar6 + sVar11) +
+                          sVar26 + uVar2;
+    sVar27 = DAT_00e502;
+    param_1 = (((((uVar25 >> ((DAT_0f14dc >> 8) >> (CONCAT11(cVar24,0x66) & 0xff9c))) -
+                 (CONCAT11(uVar17,uVar16) & 0x1f1f)) - uVar25) - (CONCAT11(bVar3,uVar18) & 0x1f1f))
+              - uVar22) - sVar27;
   }
-  return CONCAT22(uVar24,param_1);
+  return CONCAT22(uVar22,param_1);
 }
 
 

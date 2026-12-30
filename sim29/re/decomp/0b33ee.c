@@ -1,14 +1,17 @@
-// FUN_0b33ee @ 0b33ee  (22 bytes)
+// ign_coolant_ofs @ 0b33ee  (22 bytes)
 
-void FUN_0b33ee(void)
+/* 1 s task 0x42 (0d2aac): coolant offset for max retard limit 0xE15F = map(0x92D14, ECT) - 0x80
+   (exact match S75 0aa1b2) */
+
+void ign_coolant_ofs(void)
 
 {
   undefined1 uVar1;
   char cVar2;
   
-  uVar1 = DAT_00e30e;
-  cVar2 = FUN_0979ca(0x6d14,uVar1);
-  DAT_00e15f = cVar2 + -0x80;
+  uVar1 = v_ect;
+  cVar2 = lib_map1d_u8_x8(0x6d14,uVar1);
+  v_ign_coolant_ofs = cVar2 + -0x80;
   return;
 }
 

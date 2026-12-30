@@ -1,8 +1,9 @@
-// FUN_0b12bc @ 0b12bc  (118 bytes)
+// obd_misf_slot_merge @ 0b12bc  (118 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* When catalyst-damaging misfire 0x79 matures, deletes lower-severity pending misfire slots
+   0x7A/0x7B if slot bit 10 set -> PSW.C (called by 0b076e) */
 
-void FUN_0b12bc(short param_1)
+void obd_misf_slot_merge(short param_1)
 
 {
   undefined2 uVar1;
@@ -12,16 +13,16 @@ void FUN_0b12bc(short param_1)
   
   sVar4 = 0;
   if (param_1 == 0x79) {
-    if (((*(ushort *)(uint3)_DAT_0067e0 & 0x80) != 0) &&
-       (bVar3 = FUN_0b04e2(0x7a,0x79),
-       (*(ushort *)(uint3)((short)&DAT_00c3ee + (ushort)bVar3 * 10) & 0x400) != 0)) {
-      FUN_0b05a4(bVar3);
+    if (((*(ushort *)((uint3)((ushort)PTR_DAT_0927e0 & 0x3fff) + 0xf0000) & 0x80) != 0) &&
+       (bVar3 = obd_slot_find_by_id(0x7a,0x79),
+       (*(ushort *)((int3)&DAT_00c3ee + (uint3)((ushort)bVar3 * 10)) & 0x400) != 0)) {
+      obd_slot_delete_compact(bVar3);
       sVar4 = 1;
     }
-    if (((*(ushort *)(uint3)_DAT_0067ea & 0x80) != 0) &&
-       (bVar3 = FUN_0b04e2(0x7b,0x79),
-       (*(ushort *)(uint3)((short)&DAT_00c3ee + (ushort)bVar3 * 10) & 0x400) != 0)) {
-      FUN_0b05a4(bVar3);
+    if (((*(ushort *)((uint3)((ushort)PTR_DAT_0927ea & 0x3fff) + 0xf0000) & 0x80) != 0) &&
+       (bVar3 = obd_slot_find_by_id(0x7b,0x79),
+       (*(ushort *)((int3)&DAT_00c3ee + (uint3)((ushort)bVar3 * 10)) & 0x400) != 0)) {
+      obd_slot_delete_compact(bVar3);
       sVar4 = 1;
     }
   }

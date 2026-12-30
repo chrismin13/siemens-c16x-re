@@ -1,66 +1,70 @@
-// FUN_0cd912 @ 0cd912  (434 bytes)
+// nvm_boot_restore_mgr @ 0cd912  (434 bytes)
 
-void FUN_0cd912(void)
+/* Called by sys_app_boot_init (0ddf18): verifies warm RAM & runtime checksums
+   (0cdb20/0cdb80/09acec/0e99xx), restores flash NVM block via 0debb4 (0x7620 warm / 0x7632 cold),
+   increments 0xE799/0xE79A, runs clear/restore hooks */
+
+void nvm_boot_restore_mgr(void)
 
 {
   char cVar1;
   ushort uVar2;
   
-  FUN_0cdb80();
+  nvm_diag_check_wrap();
   uVar2 = PSW;
   if ((uVar2 & 0x40) == 0) {
-    FUN_0e99ca();
+    sys_check_stub_b();
     uVar2 = PSW;
     if ((uVar2 & 0x40) == 0) {
-      FUN_09acec();
+      sys_ram_blk_csum_check();
       uVar2 = PSW;
       if ((uVar2 & 0x40) == 0) {
-        FUN_0e99b6();
+        sys_check_stub_a();
         uVar2 = PSW;
         if ((uVar2 & 0x40) == 0) {
-          FUN_0cdb20();
+          nvm_warmram_verify_all();
           uVar2 = PSW;
           if ((uVar2 & 0x40) == 0) {
-            FUN_0e99ce();
+            sys_rstcnt_a_check_wrap();
             uVar2 = PSW;
             if ((uVar2 & 0x40) == 0) {
-              FUN_0e99ba();
+              sys_wdm_spi_err_check_wrap();
               uVar2 = PSW;
               if ((uVar2 & 0x40) == 0) {
-                FUN_0debb4(0x122,0x24,0x7620);
-                uVar2 = DAT_00fd5c;
-                DAT_00fd5c = uVar2 | 0x20;
-                if (DAT_00227a == '\0') {
+                nvm_flash_blk_restore(0x122,0x24,0x7620);
+                uVar2 = v_mon_flags_fd5c;
+                v_mon_flags_fd5c = uVar2 | 0x20;
+                if (DAT_0f227a == '\0') {
                   uVar2 = DAT_00fdf8;
                   DAT_00fdf8 = uVar2 & 0xfffd;
                 }
                 uVar2 = DAT_00fd90;
                 if ((((uVar2 & 0x200) == 0) || (uVar2 = DAT_00fd90, (uVar2 & 8) == 0)) &&
-                   ((DAT_00227a == '\0' || (uVar2 = DAT_00fdf8, (uVar2 & 2) != 0)))) {
-                  cVar1 = DAT_00e799;
+                   ((DAT_0f227a == '\0' || (uVar2 = DAT_00fdf8, (uVar2 & 2) != 0)))) {
+                  cVar1 = v_nvm_warm_restore_cnt;
                   if (cVar1 != -1) {
-                    FUN_09aa26((short)&DAT_00e799,cVar1 + '\x01');
+                    sys_ram_csum_write_u8(0xe799,cVar1 + '\x01');
                   }
                   uVar2 = DAT_00fd90;
                   if ((uVar2 & 8) == 0) {
-                    FUN_09ad2c();
-                    FUN_0e9a02();
-                    FUN_0dde54();
+                    sys_kam_clear();
+                    sys_warm_counters_reset();
+                    sys_nvm_adapt_clear_hook();
                   }
-                  FUN_0ddf12();
+                  sys_nvm_post_restore_hook();
                   return;
                 }
-                FUN_0e99e8();
-                FUN_0ddee4();
-                FUN_09ad2c();
-                FUN_09ad12();
-                FUN_0e9a02();
-                FUN_0e99de();
-                FUN_0dde54();
-                FUN_0ddec8();
-                FUN_0ddec6();
-                FUN_09ad02();
-                if (DAT_00227a == '\0') {
+                sys_warm_reset_init();
+                sys_nvm_freeze_clear_hook();
+                sys_kam_clear();
+                sys_ram_blk_clear();
+                sys_warm_counters_reset();
+                sys_cold_counters_reset();
+                sys_nvm_adapt_clear_hook();
+                sys_nvm_dtc_clear_hook();
+                sys_nvm_hook_stub();
+                sys_ram_blk_csum_init();
+                if (DAT_0f227a == '\0') {
                   return;
                 }
                 uVar2 = DAT_00fdf8;
@@ -73,78 +77,78 @@ void FUN_0cd912(void)
       }
     }
   }
-  FUN_0debb4(0x122,0x24,0x7632);
-  FUN_0e99e8();
-  FUN_0ddee4();
-  if (DAT_00227a == '\0') {
+  nvm_flash_blk_restore(0x122,0x24,0x7632);
+  sys_warm_reset_init();
+  sys_nvm_freeze_clear_hook();
+  if (DAT_0f227a == '\0') {
     uVar2 = DAT_00fdf8;
     DAT_00fdf8 = uVar2 & 0xfffd;
   }
   uVar2 = DAT_00fd90;
   if ((uVar2 & 8) != 0) {
     uVar2 = DAT_00fd90;
-    if (((uVar2 & 0x200) == 0) && ((DAT_00227a == '\0' || (uVar2 = DAT_00fdf8, (uVar2 & 2) != 0))))
+    if (((uVar2 & 0x200) == 0) && ((DAT_0f227a == '\0' || (uVar2 = DAT_00fdf8, (uVar2 & 2) != 0))))
     {
-      FUN_0cdb80();
+      nvm_diag_check_wrap();
       uVar2 = PSW;
       if ((uVar2 & 0x40) == 0) {
-        FUN_0e99ca();
+        sys_check_stub_b();
         uVar2 = PSW;
         if ((uVar2 & 0x40) == 0) {
-          FUN_09acec();
+          sys_ram_blk_csum_check();
           uVar2 = PSW;
           if ((uVar2 & 0x40) == 0) {
-            FUN_0e99b6();
+            sys_check_stub_a();
             uVar2 = PSW;
             if ((uVar2 & 0x40) == 0) {
               uVar2 = DAT_00fd90;
               if ((uVar2 & 0x40) != 0) {
-                cVar1 = DAT_00e79a;
+                cVar1 = v_nvm_cold_restore_cnt;
                 if (cVar1 != -1) {
-                  FUN_09aa26((short)&DAT_00e79a,cVar1 + '\x01');
+                  sys_ram_csum_write_u8(0xe79a,cVar1 + '\x01');
                 }
-                FUN_0ddec6();
+                sys_nvm_hook_stub();
                 return;
               }
               uVar2 = DAT_00fd90;
               if ((uVar2 & 0x80) == 0) {
                 return;
               }
-              cVar1 = DAT_00e79a;
+              cVar1 = v_nvm_cold_restore_cnt;
               if (cVar1 != -1) {
-                FUN_09aa26((short)&DAT_00e79a,cVar1 + '\x01');
+                sys_ram_csum_write_u8(0xe79a,cVar1 + '\x01');
               }
-              FUN_0ddec6();
-              FUN_0ddf12();
+              sys_nvm_hook_stub();
+              sys_nvm_post_restore_hook();
               return;
             }
           }
         }
       }
     }
-    FUN_09ad2c();
-    FUN_09ad12();
-    FUN_0e9a02();
-    FUN_0e99de();
-    FUN_0dde54();
-    FUN_0ddec8();
-    FUN_0ddec6();
-    FUN_09ad02();
-    if (DAT_00227a == '\0') {
+    sys_kam_clear();
+    sys_ram_blk_clear();
+    sys_warm_counters_reset();
+    sys_cold_counters_reset();
+    sys_nvm_adapt_clear_hook();
+    sys_nvm_dtc_clear_hook();
+    sys_nvm_hook_stub();
+    sys_ram_blk_csum_init();
+    if (DAT_0f227a == '\0') {
       return;
     }
     uVar2 = DAT_00fdf8;
     DAT_00fdf8 = uVar2 | 2;
     return;
   }
-  FUN_09ad2c();
-  FUN_09ad12();
-  FUN_0e9a02();
-  FUN_0e99de();
-  FUN_0dde54();
-  FUN_0ddede();
-  FUN_0ddec6();
-  FUN_09ad02();
+  sys_kam_clear();
+  sys_ram_blk_clear();
+  sys_warm_counters_reset();
+  sys_cold_counters_reset();
+  sys_nvm_adapt_clear_hook();
+  sys_nvm_dtc_clear_wrap();
+  sys_nvm_hook_stub();
+  sys_ram_blk_csum_init();
   return;
 }
 

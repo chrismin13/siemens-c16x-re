@@ -1,13 +1,16 @@
-// FUN_0d47f2 @ 0d47f2  (26 bytes)
+// fuel_cyl_trim_boot_init @ 0d47f2  (26 bytes)
 
-void FUN_0d47f2(void)
+/* Boot init (0dd90c): sets all 4 per-cylinder fuel trim multipliers 0xF8E0..0xF8E6 = 0x1000 (1.0x)
+    */
+
+void fuel_cyl_trim_boot_init(void)
 
 {
   byte bVar1;
   
   bVar1 = 0;
   do {
-    *(undefined2 *)(uint3)((short)&DAT_00f8e0 + (ushort)bVar1 * 2) = 0x1000;
+    (&DAT_00f8e0)[bVar1] = 0x1000;
     bVar1 = bVar1 + 1;
   } while (bVar1 < 4);
   return;

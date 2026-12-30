@@ -1,6 +1,9 @@
-// FUN_0d1410 @ 0d1410  (80 bytes)
+// io_main_relay_devctl_10ms @ 0d1410  (80 bytes)
 
-ushort FUN_0d1410(void)
+/* Task 0x30 (10 ms): KWP actuator test override (0xCA84.7 / 0xCAB6) for main relay output driver
+   v_odrvA_out.8 (0xFDC4.8) */
+
+ushort io_main_relay_devctl_10ms(void)
 
 {
   ushort uVar1;
@@ -11,19 +14,19 @@ ushort FUN_0d1410(void)
   
   uVar1 = DAT_00ca84;
   if ((uVar1 & 0x80) == 0) {
-    uVar1 = DAT_00fd66;
+    uVar1 = v_mon_ped_flags2;
     if ((uVar1 & 0x80) != 0) {
       uVar1 = DAT_00fd9c;
       DAT_00fd9c = uVar1 | 8;
       uVar1 = DAT_00fd9c;
       if ((uVar1 & 4) == 0) {
-        uVar1 = DAT_00fdc4;
-        DAT_00fdc4 = uVar1 | 0x100;
+        uVar1 = v_odrvA_out;
+        v_odrvA_out = uVar1 | 0x100;
       }
-      uVar1 = DAT_00fd66;
-      DAT_00fd66 = uVar1 | 4;
-      uVar1 = DAT_00fd66;
-      DAT_00fd66 = uVar1 | 2;
+      uVar1 = v_mon_ped_flags2;
+      v_mon_ped_flags2 = uVar1 | 4;
+      uVar1 = v_mon_ped_flags2;
+      v_mon_ped_flags2 = uVar1 | 2;
     }
   }
   else {
@@ -33,26 +36,26 @@ ushort FUN_0d1410(void)
       DAT_00fd9c = uVar1 & 0xfff7;
       uVar1 = DAT_00fd9c;
       if ((uVar1 & 4) == 0) {
-        uVar1 = DAT_00fdc4;
-        DAT_00fdc4 = uVar1 & 0xfeff;
+        uVar1 = v_odrvA_out;
+        v_odrvA_out = uVar1 & 0xfeff;
       }
-      uVar1 = DAT_00fd66;
-      DAT_00fd66 = uVar1 & 0xfffb;
-      uVar1 = DAT_00fd66;
-      DAT_00fd66 = uVar1 & 0xfffd;
+      uVar1 = v_mon_ped_flags2;
+      v_mon_ped_flags2 = uVar1 & 0xfffb;
+      uVar1 = v_mon_ped_flags2;
+      v_mon_ped_flags2 = uVar1 & 0xfffd;
     }
     else {
       uVar1 = DAT_00fd9c;
       DAT_00fd9c = uVar1 | 8;
       uVar1 = DAT_00fd9c;
       if ((uVar1 & 4) == 0) {
-        uVar1 = DAT_00fdc4;
-        DAT_00fdc4 = uVar1 | 0x100;
+        uVar1 = v_odrvA_out;
+        v_odrvA_out = uVar1 | 0x100;
       }
-      uVar1 = DAT_00fd66;
-      DAT_00fd66 = uVar1 | 4;
-      uVar1 = DAT_00fd66;
-      DAT_00fd66 = uVar1 | 2;
+      uVar1 = v_mon_ped_flags2;
+      v_mon_ped_flags2 = uVar1 | 4;
+      uVar1 = v_mon_ped_flags2;
+      v_mon_ped_flags2 = uVar1 | 2;
     }
   }
   uVar1 = DAT_00ca84;
@@ -60,10 +63,10 @@ ushort FUN_0d1410(void)
   uVar4 = PSW;
   uVar5 = PSW;
   PSW = uVar5 & 0xffbf | ((uVar4 & 8) >> 3 ^ 1) << 6;
-  uVar3 = DAT_00fd66;
+  uVar3 = v_mon_ped_flags2;
   uVar5 = PSW;
-  uVar4 = DAT_00fd66;
-  DAT_00fd66 = uVar4 & 0xff7f | ((uVar5 & 0x40) >> 6) << 7;
+  uVar4 = v_mon_ped_flags2;
+  v_mon_ped_flags2 = uVar4 & 0xff7f | ((uVar5 & 0x40) >> 6) << 7;
   return uVar1 >> 7 & 1;
 }
 

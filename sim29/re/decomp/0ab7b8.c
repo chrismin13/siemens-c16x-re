@@ -1,68 +1,71 @@
-// FUN_0ab7b8 @ 0ab7b8  (350 bytes)
+// nvm_boot_load_diag @ 0ab7b8  (350 bytes)
 
 /* WARNING: Removing unreachable block (ram,0x0ab858) */
 /* WARNING: Removing unreachable block (ram,0x0ab7de) */
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* App boot init (0ddf18): runs nvm_eeprom_boot_load, checks 0xFDAA.9 & reports DTC 0x18 (P062F
+   EEPROM) via 0ae28c, optionally triggers forced group 0/1 saves (0xF2279 / 'j') */
 
-void FUN_0ab7b8(void)
+void nvm_boot_load_diag(void)
 
 {
   ushort uVar1;
   undefined2 uVar2;
   ushort uVar3;
   
-  FUN_0e8afa();
+  nvm_eeprom_boot_load();
   uVar1 = DAT_00fdaa;
   if ((uVar1 & 0x200) == 0) {
     DAT_00f67e = 0;
     DAT_00f67e = 0x10;
-    *(ushort *)(uint3)_DAT_00640c = *(ushort *)(uint3)_DAT_00640c & 0xffef | 0x10;
-    if (((*(ushort *)(uint3)_DAT_00640c & 0x200) == 0) || (uVar1 = DAT_00f67e, (uVar1 & 0xf) != 0))
-    {
+    *(ushort *)((uint3)((ushort)PTR_DAT_09240c & 0x3fff) + 0xf0000) =
+         *(ushort *)((uint3)((ushort)PTR_DAT_09240c & 0x3fff) + 0xf0000) & 0xffef | 0x10;
+    if (((*(ushort *)((uint3)((ushort)PTR_DAT_09240c & 0x3fff) + 0xf0000) & 0x200) == 0) ||
+       (uVar1 = DAT_00f67e, (uVar1 & 0xf) != 0)) {
       uVar2 = DAT_00f67e;
-      FUN_0ae28c(0x18,uVar2,DAT_00171e,DAT_001774,1);
+      obd_fault_report_deb(0x18,uVar2,DAT_0f171e,DAT_0f1774,1);
     }
     uVar1 = PSW;
     uVar3 = PSW;
     PSW = uVar3 & 0xffbf | ((uVar1 & 8) >> 3 ^ 1) << 6;
     uVar3 = PSW;
-    uVar1 = DAT_00fdf4;
-    DAT_00fdf4 = uVar1 & 0x7fff | ((uVar3 & 0x40) >> 6) << 0xf;
+    uVar1 = v_sys_cfg_flags;
+    v_sys_cfg_flags = uVar1 & 0x7fff | ((uVar3 & 0x40) >> 6) << 0xf;
   }
   else {
     DAT_00f67e = 1;
     DAT_00f67e = 0x11;
-    *(ushort *)(uint3)_DAT_00640c = *(ushort *)(uint3)_DAT_00640c & 0xffef | 0x10;
-    if (((*(ushort *)(uint3)_DAT_00640c & 0x200) == 0) || (uVar1 = DAT_00f67e, (uVar1 & 0xf) != 0))
-    {
+    *(ushort *)((uint3)((ushort)PTR_DAT_09240c & 0x3fff) + 0xf0000) =
+         *(ushort *)((uint3)((ushort)PTR_DAT_09240c & 0x3fff) + 0xf0000) & 0xffef | 0x10;
+    if (((*(ushort *)((uint3)((ushort)PTR_DAT_09240c & 0x3fff) + 0xf0000) & 0x200) == 0) ||
+       (uVar1 = DAT_00f67e, (uVar1 & 0xf) != 0)) {
       uVar2 = DAT_00f67e;
-      FUN_0ae28c(0x18,uVar2,DAT_00171e,DAT_001774,1);
+      obd_fault_report_deb(0x18,uVar2,DAT_0f171e,DAT_0f1774,1);
     }
     uVar1 = PSW;
     uVar3 = PSW;
     PSW = uVar3 & 0xffbf | ((uVar1 & 8) >> 3 ^ 1) << 6;
     uVar3 = PSW;
-    uVar1 = DAT_00fdf4;
-    DAT_00fdf4 = uVar1 & 0x7fff | ((uVar3 & 0x40) >> 6) << 0xf;
+    uVar1 = v_sys_cfg_flags;
+    v_sys_cfg_flags = uVar1 & 0x7fff | ((uVar3 & 0x40) >> 6) << 0xf;
   }
-  if (DAT_002279 == '\0') {
-    uVar1 = DAT_00fdf6;
-    DAT_00fdf6 = uVar1 & 0xfffe;
+  if (DAT_0f2279 == '\0') {
+    uVar1 = v_ign_coil_fault_flags;
+    v_ign_coil_fault_flags = uVar1 & 0xfffe;
   }
-  if (*(char *)((uint3)_DAT_000216 + (uint3)_DAT_000218 * 0x10000) != 'j') {
-    uVar1 = DAT_00fdf6;
-    DAT_00fdf6 = uVar1 & 0xfffd;
+  if (*(char *)((uint3)DAT_000216 + (uint3)DAT_000218 * 0x10000) != 'j') {
+    uVar1 = v_ign_coil_fault_flags;
+    v_ign_coil_fault_flags = uVar1 & 0xfffd;
   }
-  if ((DAT_002279 != '\0') && (uVar1 = DAT_00fdf6, (uVar1 & 1) == 0)) {
-    FUN_0e968a(0);
-    uVar1 = DAT_00fdf6;
-    DAT_00fdf6 = uVar1 | 1;
+  if ((DAT_0f2279 != '\0') && (uVar1 = v_ign_coil_fault_flags, (uVar1 & 1) == 0)) {
+    nvm_eeprom_save_group(0);
+    uVar1 = v_ign_coil_fault_flags;
+    v_ign_coil_fault_flags = uVar1 | 1;
   }
-  if ((*(char *)((uint3)_DAT_000216 + (uint3)_DAT_000218 * 0x10000) == 'j') &&
-     (uVar1 = DAT_00fdf6, (uVar1 & 2) == 0)) {
-    FUN_0e968a(1);
-    uVar1 = DAT_00fdf6;
-    DAT_00fdf6 = uVar1 | 2;
+  if ((*(char *)((uint3)DAT_000216 + (uint3)DAT_000218 * 0x10000) == 'j') &&
+     (uVar1 = v_ign_coil_fault_flags, (uVar1 & 2) == 0)) {
+    nvm_eeprom_save_group(1);
+    uVar1 = v_ign_coil_fault_flags;
+    v_ign_coil_fault_flags = uVar1 | 2;
   }
   return;
 }

@@ -1,8 +1,9 @@
-// FUN_09c4ec @ 09c4ec  (270 bytes)
+// cool_byp_diag_cb @ 09c4ec  (270 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Smart-driver electrical diagnostic for coolant bypass valve (v_odrvA ch3 0x08 -> DTC 0x59
+   P2680/P2678 via 0ae28c, record 0x92696, cal 0xF171A/0xF1770) */
 
-ushort FUN_09c4ec(void)
+ushort cool_byp_diag_cb(void)
 
 {
   short sVar1;
@@ -13,12 +14,13 @@ ushort FUN_09c4ec(void)
   ushort uVar6;
   byte bVar7;
   
-  FUN_09c5fa();
+  cool_byp_diag_en_clr();
   uVar6 = DAT_00f860;
   if ((uVar6 & 8) == 0) {
-    uVar6 = DAT_00fd14;
+    uVar6 = v_tq_revlim_ac_flags;
     if ((((uVar6 & 0x10) == 0) && (uVar6 = DAT_00fdaa, (uVar6 & 0x4000) != 0)) &&
-       ((uVar6 = DAT_00fd12, (uVar6 & 0x40) != 0 || (uVar6 = DAT_00f85e, (uVar6 & 8) != 0)))) {
+       ((uVar6 = v_obd_byp_clutch_flags, (uVar6 & 0x40) != 0 ||
+        (uVar6 = DAT_00f85e, (uVar6 & 8) != 0)))) {
       bVar7 = 0x10;
       uVar6 = DAT_00f85e;
       if ((uVar6 & 8) != 0) {
@@ -54,13 +56,15 @@ ushort FUN_09c4ec(void)
     bVar7 = 0;
   }
   sVar1 = (short)(bVar7 & 0x10) >> 4;
-  *(ushort *)(uint3)_DAT_006696 = *(ushort *)(uint3)_DAT_006696 & 0xffef | sVar1 << 4;
+  *(ushort *)((uint3)((ushort)PTR_DAT_092696 & 0x3fff) + 0xf0000) =
+       *(ushort *)((uint3)((ushort)PTR_DAT_092696 & 0x3fff) + 0xf0000) & 0xffef | sVar1 << 4;
   if (sVar1 == 0) {
-    uVar6 = *(ushort *)(uint3)_DAT_006696 >> 8 & 1;
+    uVar6 = *(ushort *)((uint3)((ushort)PTR_DAT_092696 & 0x3fff) + 0xf0000) >> 8 & 1;
   }
   else {
-    if (((*(ushort *)(uint3)_DAT_006696 & 0x200) == 0) || ((bVar7 & 0xf) != 0)) {
-      FUN_0ae28c(0x59,bVar7,DAT_00171a,DAT_001770,1);
+    if (((*(ushort *)((uint3)((ushort)PTR_DAT_092696 & 0x3fff) + 0xf0000) & 0x200) == 0) ||
+       ((bVar7 & 0xf) != 0)) {
+      obd_fault_report_deb(0x59,bVar7,DAT_0f171a,DAT_0f1770,1);
       uVar6 = PSW;
       cVar5 = (char)((uVar6 & 0x40) >> 6);
     }
@@ -73,10 +77,10 @@ ushort FUN_09c4ec(void)
   uVar3 = PSW;
   uVar4 = PSW;
   PSW = uVar4 & 0xffbf | ((uVar3 & 8) >> 3 ^ 1) << 6;
-  uVar2 = DAT_00fd14;
+  uVar2 = v_tq_revlim_ac_flags;
   uVar4 = PSW;
-  uVar3 = DAT_00fd14;
-  DAT_00fd14 = uVar3 & 0xfff7 | ((uVar4 & 0x40) >> 6) << 3;
+  uVar3 = v_tq_revlim_ac_flags;
+  v_tq_revlim_ac_flags = uVar3 & 0xfff7 | ((uVar4 & 0x40) >> 6) << 3;
   return uVar6;
 }
 

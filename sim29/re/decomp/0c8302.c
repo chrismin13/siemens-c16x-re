@@ -1,6 +1,9 @@
-// FUN_0c8302 @ 0c8302  (118 bytes)
+// air_baro_and_ect_init @ 0c8302  (118 bytes)
 
-void FUN_0c8302(void)
+/* Init (0c7dd4): seeds ambient 0xD0D8=0xC8EA (unless 0xF2230), clears area PI filt 0xD082, computes
+   start-soak ECT delta 0xE256 */
+
+void air_baro_and_ect_init(void)
 
 {
   byte bVar1;
@@ -10,21 +13,21 @@ void FUN_0c8302(void)
   short sVar5;
   undefined2 uVar6;
   
-  if (DAT_002230 == '\0') {
-    uVar6 = DAT_00c8ea;
-    DAT_00d0d8 = uVar6;
+  if (c_baro_sens_en == '\0') {
+    uVar6 = v_air_baro_filt;
+    v_air_p_ambient = uVar6;
   }
   else {
-    DAT_00d0d8 = 0;
+    v_air_p_ambient = 0;
   }
-  uVar6 = DAT_00d0d8;
+  uVar6 = v_air_p_ambient;
   DAT_00d08e = uVar6;
   DAT_00d096 = uVar6;
-  DAT_00d082 = 0;
-  uVar4 = DAT_00fd4e;
-  DAT_00fd4e = uVar4 & 0xfff7;
-  bVar1 = DAT_00c284;
-  bVar3 = DAT_00e30e;
+  v_air_pi_int_filt = 0;
+  uVar4 = v_air_flags;
+  v_air_flags = uVar4 & 0xfff7;
+  bVar1 = v_ect_at_stop;
+  bVar3 = v_ect;
   sVar5 = (bVar1 + 0x7f) - (ushort)bVar3;
   if (sVar5 < 1) {
     DAT_00e256 = 0;
@@ -36,10 +39,10 @@ void FUN_0c8302(void)
     DAT_00e256 = 0xff;
   }
   uVar2 = DAT_00e256;
-  sVar5 = FUN_09808a(0x74a6,uVar2);
-  uVar6 = DAT_00c33a;
-  uVar6 = FUN_0984b2(uVar6,sVar5 + -0x8000);
-  DAT_00c33a = uVar6;
+  sVar5 = lib_map1d_u16_x8(0x74a6,uVar2);
+  uVar6 = v_air_area_add_nvm;
+  uVar6 = lib_add_sat_s16(uVar6,sVar5 + -0x8000);
+  v_air_area_add_nvm = uVar6;
   return;
 }
 

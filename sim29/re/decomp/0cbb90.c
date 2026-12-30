@@ -1,6 +1,9 @@
-// FUN_0cbb90 @ 0cbb90  (238 bytes)
+// misf_dtc_report @ 0cbb90  (238 bytes)
 
-void FUN_0cbb90(void)
+/* Per-rev task 0x1B (0d279e): reports emission, catalyst-damaging, low-fuel/multi-cyl misfire DTCs
+   0x79..0x7C via 0ae4fc and latches status in 0xFD56.3..6 */
+
+void misf_dtc_report(void)
 
 {
   ushort uVar1;
@@ -10,17 +13,17 @@ void FUN_0cbb90(void)
   ushort uVar5;
   ushort uVar6;
   
-  uVar5 = DAT_00fd36;
+  uVar5 = v_obd_dc_mil_flags;
   if ((uVar5 & 1) != 0) {
-    uVar5 = DAT_00fd54;
+    uVar5 = v_misf_flags_a;
     if ((uVar5 & 0x4000) == 0) {
       uVar4 = 0;
     }
     else {
-      uVar5 = DAT_00fd0e;
+      uVar5 = v_thr_misf_flags;
       if ((uVar5 & 0x8000) == 0) {
         uVar4 = 0x90;
-        uVar5 = DAT_00fd10;
+        uVar5 = v_misf_ubatt_flags;
         if ((uVar5 & 0x20) != 0) {
           uVar4 = 0xb0;
         }
@@ -29,86 +32,87 @@ void FUN_0cbb90(void)
         uVar4 = 0x71;
       }
     }
-    uVar5 = DAT_00fd54;
+    uVar5 = v_misf_flags_a;
     if ((uVar5 & 0x8000) == 0) {
       uVar5 = 0;
     }
     else {
       uVar5 = 0x10;
-      uVar6 = DAT_00fd10;
+      uVar6 = v_misf_ubatt_flags;
       if ((uVar6 & 0x40) != 0) {
-        uVar5 = DAT_00fd10;
+        uVar5 = v_misf_ubatt_flags;
         if ((uVar5 & 2) == 0) {
           uVar5 = 0x90;
         }
         else {
           uVar5 = 0x51;
         }
-        uVar6 = DAT_00fd10;
+        uVar6 = v_misf_ubatt_flags;
         if ((uVar6 & 0x80) != 0) {
           uVar5 = uVar5 | 0x20;
         }
       }
     }
-    uVar6 = DAT_00fd56;
+    uVar6 = v_misf_flags_b;
     if ((uVar6 & 1) == 0) {
       uVar6 = 0;
     }
     else {
       uVar6 = 0x10;
-      uVar3 = DAT_00fd10;
+      uVar3 = v_misf_ubatt_flags;
       if ((uVar3 & 0x100) != 0) {
-        uVar6 = DAT_00fd10;
+        uVar6 = v_misf_ubatt_flags;
         if ((uVar6 & 4) == 0) {
           uVar6 = 0x90;
         }
         else {
           uVar6 = 0x51;
         }
-        uVar3 = DAT_00fd10;
+        uVar3 = v_misf_ubatt_flags;
         if ((uVar3 & 0x200) != 0) {
           uVar6 = uVar6 | 0x20;
         }
       }
     }
-    uVar3 = DAT_00fd54;
+    uVar3 = v_misf_flags_a;
     if ((uVar3 & 0x4000) == 0) {
       uVar3 = 0;
     }
     else {
-      uVar3 = DAT_00fd0e;
-      if (((((uVar3 & 0x8000) == 0) && (uVar3 = DAT_00fd10, (uVar3 & 2) == 0)) &&
-          (uVar3 = DAT_00fd10, (uVar3 & 4) == 0)) || (uVar3 = DAT_00fd56, (uVar3 & 0x80) == 0)) {
+      uVar3 = v_thr_misf_flags;
+      if (((((uVar3 & 0x8000) == 0) && (uVar3 = v_misf_ubatt_flags, (uVar3 & 2) == 0)) &&
+          (uVar3 = v_misf_ubatt_flags, (uVar3 & 4) == 0)) ||
+         (uVar3 = v_misf_flags_b, (uVar3 & 0x80) == 0)) {
         uVar3 = 0x90;
       }
       else {
         uVar3 = 0x51;
       }
-      uVar1 = DAT_00fd10;
+      uVar1 = v_misf_ubatt_flags;
       if ((uVar1 & 0x200) != 0) {
         uVar3 = uVar3 | 0x20;
       }
     }
-    FUN_0ae4fc(0x79,uVar4,1);
-    uVar4 = DAT_00fd56;
+    obd_fault_report_imm(0x79,uVar4,1);
+    uVar4 = v_misf_flags_b;
     uVar2 = PSW;
-    uVar1 = DAT_00fd56;
-    DAT_00fd56 = uVar1 & 0xffef | ((uVar2 & 0x40) >> 6) << 4;
-    FUN_0ae4fc(0x7a,uVar5,1);
-    uVar4 = DAT_00fd56;
+    uVar1 = v_misf_flags_b;
+    v_misf_flags_b = uVar1 & 0xffef | ((uVar2 & 0x40) >> 6) << 4;
+    obd_fault_report_imm(0x7a,uVar5,1);
+    uVar4 = v_misf_flags_b;
     uVar1 = PSW;
-    uVar5 = DAT_00fd56;
-    DAT_00fd56 = uVar5 & 0xfff7 | ((uVar1 & 0x40) >> 6) << 3;
-    FUN_0ae4fc(0x7b,uVar6,1);
-    uVar4 = DAT_00fd56;
+    uVar5 = v_misf_flags_b;
+    v_misf_flags_b = uVar5 & 0xfff7 | ((uVar1 & 0x40) >> 6) << 3;
+    obd_fault_report_imm(0x7b,uVar6,1);
+    uVar4 = v_misf_flags_b;
     uVar6 = PSW;
-    uVar5 = DAT_00fd56;
-    DAT_00fd56 = uVar5 & 0xffdf | ((uVar6 & 0x40) >> 6) << 5;
-    FUN_0ae4fc(0x7c,uVar3,1);
-    uVar4 = DAT_00fd56;
+    uVar5 = v_misf_flags_b;
+    v_misf_flags_b = uVar5 & 0xffdf | ((uVar6 & 0x40) >> 6) << 5;
+    obd_fault_report_imm(0x7c,uVar3,1);
+    uVar4 = v_misf_flags_b;
     uVar6 = PSW;
-    uVar5 = DAT_00fd56;
-    DAT_00fd56 = uVar5 & 0xffbf | uVar6 & 0x40;
+    uVar5 = v_misf_flags_b;
+    v_misf_flags_b = uVar5 & 0xffbf | uVar6 & 0x40;
   }
   return;
 }

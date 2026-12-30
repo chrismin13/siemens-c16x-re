@@ -1,6 +1,9 @@
-// FUN_0efac4 @ 0efac4  (172 bytes)
+// cam_in_isr_cc10_dither @ 0efac4  (172 bytes)
 
-void FUN_0efac4(void)
+/* vec 0x1A CC10IC (P7.2, bank 0xFC8C): intake VVT solenoid CC10 dither/kick on P7.2 before handoff
+   to 300 Hz PWM2 (0xFB66, tbl 0x90C92); S75 0a24b6 */
+
+void cam_in_isr_cc10_dither(void)
 
 {
   undefined2 uVar1;
@@ -32,20 +35,20 @@ void FUN_0efac4(void)
     PW2 = uVar1;
     sVar2 = CC10;
     if (sVar2 < 0) {
-      sVar5 = DAT_00f7c6;
+      sVar5 = v_sys_t1_ovf;
       sVar3 = T1;
       if (-1 - sVar3 < 0) {
         __atomic(2);
         uVar4 = T1IC;
         if ((uVar4 & 0x80) == 0) {
-          sVar5 = DAT_00f7c6;
+          sVar5 = v_sys_t1_ovf;
           sVar5 = sVar5 + -1;
         }
       }
     }
     else {
       __atomic(2);
-      sVar5 = DAT_00f7c6;
+      sVar5 = v_sys_t1_ovf;
       uVar4 = T1IC;
       if ((uVar4 & 0x80) != 0) {
         sVar5 = sVar5 + 1;

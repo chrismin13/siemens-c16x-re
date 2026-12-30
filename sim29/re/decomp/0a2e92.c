@@ -1,6 +1,9 @@
-// FUN_0a2e92 @ 0a2e92  (32 bytes)
+// kwp_did_1103_sw_bits3 @ 0a2e92  (32 bytes)
 
-byte FUN_0a2e92(void)
+/* KWP $22 DID 0x1103 getter (table 0x91444[101]): packs 0xE0C6>0x18 into bit 2 and 0xFD36.4 into
+   bit 5 */
+
+byte kwp_did_1103_sw_bits3(void)
 
 {
   byte bVar1;
@@ -8,11 +11,11 @@ byte FUN_0a2e92(void)
   byte bVar3;
   
   bVar3 = 0;
-  bVar1 = DAT_00e0c6;
+  bVar1 = v_fan_duty_ramp;
   if (0x18 < bVar1) {
     bVar3 = 4;
   }
-  uVar2 = DAT_00fd36;
+  uVar2 = v_obd_dc_mil_flags;
   return bVar3 | (byte)(((uVar2 & 0x10) >> 4) << 5);
 }
 

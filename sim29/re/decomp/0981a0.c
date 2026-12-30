@@ -1,6 +1,8 @@
-// FUN_0981a0 @ 0981a0  (296 bytes)
+// lib_map2d_u8_x16y16 @ 0981a0  (296 bytes)
 
-ushort FUN_0981a0(ushort param_1,ushort param_2,ushort param_3)
+/* 2D map via DPP1 descriptor R12 {data,x,y}: u8 data, u16 x (R13), u16 y (R14); bilinear rounded */
+
+ushort lib_map2d_u8_x16y16(ushort param_1,ushort param_2,ushort param_3)
 
 {
   short sVar1;
@@ -20,10 +22,10 @@ ushort FUN_0981a0(ushort param_1,ushort param_2,ushort param_3)
   ushort uVar15;
   ushort uVar16;
   
-  psVar2 = *(short **)(uint3)(param_1 + 4);
-  uVar15 = *(ushort *)(uint3)(param_1 + 8);
-  uVar3 = *(ushort *)(uint3)(param_1 + 2);
-  DPP0 = *(undefined2 *)(uint3)(param_1 + 6);
+  psVar2 = *(short **)((uint3)(param_1 + 4 & 0x3fff) + 0xf0000);
+  uVar15 = *(ushort *)((uint3)(param_1 + 8 & 0x3fff) + 0xf0000);
+  uVar3 = *(ushort *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000);
+  DPP0 = *(undefined2 *)((uint3)(param_1 + 6 & 0x3fff) + 0xf0000);
   puVar12 = (ushort *)(psVar2 + 1);
   puVar5 = (ushort *)((short)psVar2 + *psVar2 + *psVar2);
   puVar10 = puVar5;
@@ -35,15 +37,16 @@ ushort FUN_0981a0(ushort param_1,ushort param_2,ushort param_3)
     } while (param_2 < *puVar10);
     if (param_2 == *puVar10) goto LAB_0981ea;
     uVar16 = (ushort)(((uint)(param_2 - *puVar10) << 0x10) /
-                     (uint)(*(short *)ZEXT23(puVar11) - *puVar10));
+                     (uint)(*(short *)((uint3)((ushort)puVar11 & 0x3fff) + 0xf0000) - *puVar10));
   }
   else {
 LAB_0981ea:
     uVar16 = 0;
   }
-  DPP0 = *(undefined2 *)(uint3)(param_1 + 10);
-  sVar1 = *(short *)(uint3)uVar15;
-  sVar6 = *(short *)(uint3)param_1 + ((ushort)((short)puVar10 - (short)puVar12) >> 1) * sVar1;
+  DPP0 = *(undefined2 *)((uint3)(param_1 + 10 & 0x3fff) + 0xf0000);
+  sVar1 = *(short *)((uint3)(uVar15 & 0x3fff) + 0xf0000);
+  sVar6 = *(short *)((uint3)(param_1 & 0x3fff) + 0xf0000) +
+          ((ushort)((short)puVar10 - (short)puVar12) >> 1) * sVar1;
   puVar5 = (ushort *)(sVar1 * 2 + uVar15);
   puVar10 = (ushort *)(uVar15 + 2);
   puVar12 = puVar5;
@@ -54,7 +57,8 @@ LAB_0981ea:
     } while (param_3 < *puVar5);
     puVar12 = puVar5;
     if (param_3 != *puVar5) {
-      uVar8 = ((uint)(param_3 - *puVar5) << 0x10) / (uint)(*(short *)ZEXT23(puVar11) - *puVar5);
+      uVar8 = ((uint)(param_3 - *puVar5) << 0x10) /
+              (uint)(*(short *)((uint3)((ushort)puVar11 & 0x3fff) + 0xf0000) - *puVar5);
       DPP0 = 0x3c;
       uVar15 = ((ushort)((short)puVar5 - (short)puVar10) >> 1) + sVar6;
       bVar4 = *(byte *)((uint3)uVar15 + (uint3)uVar3 * 0x4000);

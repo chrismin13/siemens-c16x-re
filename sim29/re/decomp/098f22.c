@@ -1,6 +1,8 @@
-// FUN_098f22 @ 098f22  (20 bytes)
+// lib_s32_to_s16_sat @ 098f22  (20 bytes)
 
-short FUN_098f22(short param_1,ushort param_2)
+/* s32 (R13:R12) -> s16 saturated */
+
+short lib_s32_to_s16_sat(short param_1,ushort param_2)
 
 {
   if (param_2 != param_1 >> 0xf) {

@@ -1,6 +1,8 @@
-// FUN_098e44 @ 098e44  (36 bytes)
+// lib_mul_u32_u16_sat @ 098e44  (36 bytes)
 
-undefined4 FUN_098e44(ushort param_1,ushort param_2,ushort param_3)
+/* u32 (R13:R12) * u16 R14 -> u32 R5:R4, clamp 0xFFFFFFFF */
+
+undefined4 lib_mul_u32_u16_sat(ushort param_1,ushort param_2,ushort param_3)
 
 {
   ushort uVar1;

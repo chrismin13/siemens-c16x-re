@@ -1,6 +1,9 @@
-// FUN_0e8764 @ 0e8764  (30 bytes)
+// io_spi_init @ 0e8764  (30 bytes)
 
-void FUN_0e8764(void)
+/* Init SSC SPI controller: SSCTIC=0x2A, SSCRIC=0x69, SSCEIC=0x68, SSCCON=0x4610, drives SCLK P3.13
+   & MTSR P3.9 high push-pull, clears bus-busy 0xFD98.11 (S75 096494) */
+
+void io_spi_init(void)
 
 {
   ushort uVar1;

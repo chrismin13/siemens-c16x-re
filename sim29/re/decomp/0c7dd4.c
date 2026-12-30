@@ -1,6 +1,9 @@
-// FUN_0c7dd4 @ 0c7dd4  (90 bytes)
+// air_model_init @ 0c7dd4  (90 bytes)
 
-void FUN_0c7dd4(void)
+/* Boot/stall init (0c7c32/0c7c38): calls 0c7d3a & 0c8302, seeds manifold pressure
+   0xD05C=0xD05E=0xD0D8, clears rate & seg count 0xD064=0, computes initial crank charge 0xD04C */
+
+void air_model_init(void)
 
 {
   uint uVar1;
@@ -8,19 +11,19 @@ void FUN_0c7dd4(void)
   byte bVar3;
   undefined2 uVar4;
   
-  FUN_0c7d3a();
-  FUN_0c8302();
-  uVar4 = DAT_00d0d8;
-  DAT_00d05c = uVar4;
-  DAT_00d05e = uVar4;
+  air_ve_mode_init_1s();
+  air_baro_and_ect_init();
+  uVar4 = v_air_p_ambient;
+  v_air_map_model = uVar4;
+  v_air_map_maf_implied = uVar4;
   DAT_00d072 = 0;
-  DAT_00d062 = 0;
-  DAT_00d064 = 0;
-  uVar2 = DAT_00d0d8;
-  uVar1 = (uint)DAT_00196d;
-  bVar3 = DAT_00e311;
-  uVar4 = FUN_098d34(bVar3 + 300,0x16);
-  uVar4 = FUN_09888e((short)(uVar2 * uVar1),(short)(uVar2 * uVar1 >> 0x10),uVar4);
+  v_air_map_dpdt = 0;
+  v_air_seg_cnt = 0;
+  uVar2 = v_air_p_ambient;
+  uVar1 = (uint)DAT_0f196d;
+  bVar3 = v_iat;
+  uVar4 = lib_mul_sat_u16(bVar3 + 300,0x16);
+  uVar4 = lib_div_u32_u16_rnd_sat((short)(uVar2 * uVar1),(short)(uVar2 * uVar1 >> 0x10),uVar4);
   DAT_00d04c = uVar4;
   return;
 }

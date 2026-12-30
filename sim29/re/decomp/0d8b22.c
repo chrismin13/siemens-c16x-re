@@ -1,11 +1,13 @@
-// FUN_0d8b22 @ 0d8b22  (22 bytes)
+// tq_gear_limit_init_boot @ 0d8b22  (22 bytes)
 
-void FUN_0d8b22(void)
+/* boot init (0dd90c): sets v_tq_gear_lim=0x7FFF, v_tq_rpm_grad_ofs=32000, v_tq_rpm_grad_filt=0 */
+
+void tq_gear_limit_init_boot(void)
 
 {
-  DAT_00d370 = 0x7fff;
-  DAT_00d374 = 32000;
-  DAT_00d372 = 0;
+  v_tq_gear_lim = 0x7fff;
+  v_tq_rpm_grad_ofs = 32000;
+  v_tq_rpm_grad_filt = 0;
   return;
 }
 

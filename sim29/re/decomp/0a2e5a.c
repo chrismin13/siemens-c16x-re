@@ -1,13 +1,16 @@
-// FUN_0a2e5a @ 0a2e5a  (32 bytes)
+// kwp_did_1101_sw_bits1 @ 0a2e5a  (32 bytes)
 
-byte FUN_0a2e5a(void)
+/* KWP $22 DID 0x1101 getter (table 0x91444[99]): packs brake-switch bit 0xFD1E.4 (<<1) and 0xFD18.5
+   (bit0) */
+
+byte kwp_did_1101_sw_bits1(void)
 
 {
   ushort uVar1;
   ushort uVar2;
   
-  uVar2 = DAT_00fd1e;
-  uVar1 = DAT_00fd18;
+  uVar2 = v_eng_thst_flags;
+  uVar1 = v_mon_flags_fd18;
   return (byte)(((uVar2 & 0x10) >> 4) << 1) | (byte)((uVar1 & 0x20) >> 5);
 }
 

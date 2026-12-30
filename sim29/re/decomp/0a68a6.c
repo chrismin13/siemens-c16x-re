@@ -1,43 +1,46 @@
-// FUN_0a68a6 @ 0a68a6  (190 bytes)
+// can_rx_tcm_defaults @ 0a68a6  (190 bytes)
 
-void FUN_0a68a6(void)
+/* Resets all TCM RX signals (0x220/0x222/0x3E9) including 0xC94E..5A/6E/70 and 0xE09D..A5/BB/BC to
+   safe timeout defaults */
+
+void can_rx_tcm_defaults(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00c946;
-  DAT_00c946 = uVar1 | 0x400;
+  uVar1 = v_can_rx_flags_a;
+  v_can_rx_flags_a = uVar1 | 0x400;
   DAT_00c94e = 0x200;
   DAT_00c950 = 0;
-  uVar1 = DAT_00c946;
-  DAT_00c946 = uVar1 | 0x1000;
+  uVar1 = v_can_rx_flags_a;
+  v_can_rx_flags_a = uVar1 | 0x1000;
   DAT_00c952 = 0;
-  uVar1 = DAT_00c946;
-  DAT_00c946 = uVar1 | 0x2000;
+  uVar1 = v_can_rx_flags_a;
+  v_can_rx_flags_a = uVar1 | 0x2000;
   DAT_00c954 = 0;
-  DAT_00c96e = 0xfff;
+  v_can_tcm_gear_ratio = 0xfff;
   DAT_00e09d = 0;
-  uVar1 = DAT_00c948;
-  DAT_00c948 = uVar1 & 0xffbf;
+  uVar1 = v_can_rx_flags_b;
+  v_can_rx_flags_b = uVar1 & 0xffbf;
   DAT_00c956 = 0;
   DAT_00c958 = 0x1fff;
   DAT_00e0bb = 0xff;
-  uVar1 = DAT_00c948;
-  DAT_00c948 = uVar1 & 0xffdf;
+  uVar1 = v_can_rx_flags_b;
+  v_can_rx_flags_b = uVar1 & 0xffdf;
   DAT_00e09f = 0;
   DAT_00e09e = 0;
-  uVar1 = DAT_00c946;
-  DAT_00c946 = uVar1 & 0x7fff;
+  uVar1 = v_can_rx_flags_a;
+  v_can_rx_flags_a = uVar1 & 0x7fff;
   DAT_00c95a = 0;
   DAT_00c970 = 0;
-  uVar1 = DAT_00c966;
-  DAT_00c966 = uVar1 & 0xff7f;
-  uVar1 = DAT_00c948;
-  DAT_00c948 = uVar1 & 0xfbff;
-  uVar1 = DAT_00fd1c;
-  DAT_00fd1c = uVar1 & 0x7fff;
-  uVar1 = DAT_00c94a;
-  DAT_00c94a = uVar1 & 0xffef;
+  uVar1 = v_can_tx_flags;
+  v_can_tx_flags = uVar1 & 0xff7f;
+  uVar1 = v_can_rx_flags_b;
+  v_can_rx_flags_b = uVar1 & 0xfbff;
+  uVar1 = v_baro_hist_flags;
+  v_baro_hist_flags = uVar1 & 0x7fff;
+  uVar1 = v_can_rx_flags_c;
+  v_can_rx_flags_c = uVar1 & 0xffef;
   DAT_00e0a0 = 0xf;
   DAT_00e0a1 = 0x10;
   DAT_00e0a2 = 0x2f;
@@ -45,8 +48,8 @@ void FUN_0a68a6(void)
   DAT_00e0bc = 0xff;
   DAT_00e0a4 = 0xff;
   DAT_00e0a5 = 0xff;
-  uVar1 = DAT_00c948;
-  DAT_00c948 = uVar1 | 0x2000;
+  uVar1 = v_can_rx_flags_b;
+  v_can_rx_flags_b = uVar1 | 0x2000;
   return;
 }
 

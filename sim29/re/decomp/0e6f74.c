@@ -1,6 +1,9 @@
-// FUN_0e6f74 @ 0e6f74  (60 bytes)
+// io_odrvA_init @ 0e6f74  (60 bytes)
 
-void FUN_0e6f74(void)
+/* Initializes primary smart output driver ASIC RAM: clears fault words 0xF858..0xF86A, sets mask
+   0xF866=0x57AA, sync byte 0xF50B=0xF0, sends initial output frame 0e6ab2 (S75 094404) */
+
+void io_odrvA_init(void)
 
 {
   ushort uVar1;
@@ -18,8 +21,8 @@ void FUN_0e6f74(void)
   DAT_00f868 = 0;
   DAT_00f866 = 0x57aa;
   DAT_00f50b = 0xf0;
-  uVar2 = DAT_00fdc4;
-  FUN_0e6ab2(uVar2);
+  uVar2 = v_odrvA_out;
+  io_odrvA_frame(uVar2);
   return;
 }
 

@@ -1,6 +1,9 @@
-// FUN_0e6634 @ 0e6634  (100 bytes)
+// inj_hw_off @ 0e6634  (100 bytes)
 
-void FUN_0e6634(void)
+/* All 4 injectors off: disables CC5IC, CC6IC, CC1IC, CC4IC, CC25IC, CC27IC, drives
+   P2.5/P2.6/P2.1/P2.4 high (closed), sets injector states 0xF557..0xF55A=0x0E (S75 095f7e) */
+
+void inj_hw_off(void)
 
 {
   ushort uVar1;
@@ -14,7 +17,7 @@ void FUN_0e6634(void)
   P2 = uVar1 | 0x20;
   uVar1 = DP2;
   DP2 = uVar1 | 0x20;
-  DAT_00f557 = 0xe;
+  v_inj_cyl_state = 0xe;
   CC6IC = 0;
   uVar1 = CCM1;
   CCM1 = uVar1 & 0xf0ff;

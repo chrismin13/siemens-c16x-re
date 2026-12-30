@@ -1,13 +1,12 @@
-// FUN_0e3666 @ 0e3666  (18 bytes)
+// can2_hw_offline @ 0e3666  (18 bytes)
 
-void FUN_0e3666(short param_1)
+/* CAN2 HW stop: sets C2CSR.INIT=1 (0xEE00|=1), clears status byte [R12+2]=0 (S75 09bcc8) */
+
+void can2_hw_offline(short param_1)
 
 {
-  ushort uVar1;
-  
-  uVar1 = C2CSR;
-  C2CSR = uVar1 | 1;
-  *(undefined1 *)(uint3)(param_1 + 2) = 0;
+  DAT_0f2e00 = DAT_0f2e00 | 1;
+  *(undefined1 *)((uint3)(param_1 + 2U & 0x3fff) + 0xf0000) = 0;
   return;
 }
 

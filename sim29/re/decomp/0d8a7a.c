@@ -1,25 +1,28 @@
-// FUN_0d8a7a @ 0d8a7a  (64 bytes)
+// tq_idle_aux_reserve @ 0d8a7a  (64 bytes)
 
-void FUN_0d8a7a(void)
+/* 10 ms Q2 (task 0x31): idle aux torque reserve v_tq_aux_res (0xD36E) = PT1(0xF18E2) of map
+   0x93B22(0xC9F0)-0x8000 while idle & 0xFD28.13 (disabled by c_tq_aux_res_dis 0xF22BF=1) */
+
+void tq_idle_aux_reserve(void)
 
 {
   ushort uVar1;
   undefined2 uVar2;
   short sVar3;
   
-  uVar1 = DAT_00fd30;
-  if ((((uVar1 & 0x400) == 0) || (DAT_0022bf != '\0')) ||
-     (uVar1 = DAT_00fd28, (uVar1 & 0x2000) == 0)) {
+  uVar1 = v_eng_state_flags;
+  if ((((uVar1 & 0x400) == 0) || (c_tq_aux_res_dis != '\0')) ||
+     (uVar1 = v_fan_evap_flags_fd28, (uVar1 & 0x2000) == 0)) {
     sVar3 = 0;
   }
   else {
-    uVar2 = DAT_00c9f0;
-    sVar3 = FUN_097dbc(0x7b22,uVar2);
+    uVar2 = v_evap_vapor_conc;
+    sVar3 = lib_map1d_u16_x16(0x7b22,uVar2);
     sVar3 = sVar3 + -0x8000;
   }
-  uVar2 = DAT_00d36e;
-  uVar2 = FUN_0985e2(uVar2,sVar3,(ushort)DAT_0018e2 << 8);
-  DAT_00d36e = uVar2;
+  uVar2 = v_tq_aux_res;
+  uVar2 = lib_lerp_s16(uVar2,sVar3,(ushort)c_tq_aux_res_k << 8);
+  v_tq_aux_res = uVar2;
   return;
 }
 

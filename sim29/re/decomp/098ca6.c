@@ -1,6 +1,8 @@
-// FUN_098ca6 @ 098ca6  (52 bytes)
+// lib_mul_q15_sat @ 098ca6  (52 bytes)
 
-uint FUN_098ca6(short param_1,short param_2)
+/* s16 a * s16 b >> 15 toward zero (Q15), clamp 0x7FFF */
+
+uint lib_mul_q15_sat(short param_1,short param_2)
 
 {
   ushort uVar1;

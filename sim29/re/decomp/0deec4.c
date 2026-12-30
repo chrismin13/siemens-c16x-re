@@ -1,6 +1,9 @@
-// FUN_0deec4 @ 0deec4  (22 bytes)
+// nvm_flash_blank_check @ 0deec4  (22 bytes)
 
-short FUN_0deec4(ushort param_1,ushort param_2,short param_3)
+/* checks if R14 bytes at far (R13:R12) are all 0xFFFF; returns remaining non-zero byte count (0 =
+   completely blank) */
+
+short nvm_flash_blank_check(ushort param_1,ushort param_2,short param_3)
 
 {
   for (; (*(short *)((uint3)param_1 + (uint3)param_2 * 0x4000) == -1 && (param_3 != 0));

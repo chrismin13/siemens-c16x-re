@@ -1,24 +1,27 @@
-// FUN_09f2f4 @ 09f2f4  (40 bytes)
+// diag_hist_manual_reset @ 09f2f4  (40 bytes)
 
-undefined1 FUN_09f2f4(undefined2 param_1)
+/* Called by KWP $31 RID 0xFC (0a27d4): at idle (0xFD30.8) triggers full 4-slot history reset via
+   09fac2 (flag 0xFD1C.6) */
+
+undefined1 diag_hist_manual_reset(undefined2 param_1)
 
 {
   ushort uVar1;
   undefined1 uVar2;
   
   uVar2 = 2;
-  uVar1 = DAT_00fd30;
+  uVar1 = v_eng_state_flags;
   if (((uVar1 & 0x100) != 0) && ((char)param_1 == '\0')) {
-    uVar1 = DAT_00fd1c;
-    DAT_00fd1c = uVar1 | 0x40;
-    FUN_09fac2(param_1);
-    uVar1 = DAT_00fd1c;
+    uVar1 = v_baro_hist_flags;
+    v_baro_hist_flags = uVar1 | 0x40;
+    diag_hist_slot_sm(param_1);
+    uVar1 = v_baro_hist_flags;
     if ((uVar1 & 0x40) == 0) {
       uVar2 = 1;
     }
     else {
-      uVar1 = DAT_00fd1c;
-      DAT_00fd1c = uVar1 & 0xffbf;
+      uVar1 = v_baro_hist_flags;
+      v_baro_hist_flags = uVar1 & 0xffbf;
     }
   }
   return uVar2;

@@ -1,23 +1,25 @@
-// FUN_0a76ce @ 0a76ce  (112 bytes)
+// can_nm_monitor_config @ 0a76ce  (112 bytes)
 
 /* WARNING: Removing unreachable block (ram,0x0a76f8) */
+/* Configures CAN1 NM supervised RX mask via can_nm_sm 0e5ac2 (codes 0x16/0x17) and can_rx_flag_set
+   0e5d58 for api indices 0 (0x190), 4 (0x4B0), 7 (0x220), 14 (0x201) */
 
-void FUN_0a76ce(void)
+void can_nm_monitor_config(void)
 
 {
   DAT_00f9c8 = 0x16;
   DAT_00f9ca = 0;
-  FUN_0e5ac2((short)&DAT_00f9c8);
-  DAT_00f9ca = 0;
-  FUN_0e5d58(0);
-  FUN_0e5d58(4);
-  FUN_0e5d58(7);
-  FUN_0e5d58(0xe);
+  can_nm_sm(0xf9c8);
+  DAT_0f39ca = 0;
+  can_rx_flag_set(0);
+  can_rx_flag_set(4);
+  can_rx_flag_set(7);
+  can_rx_flag_set(0xe);
   DAT_00f9c8 = 0x17;
-  FUN_0e5ac2((short)&DAT_00f9c8);
+  can_nm_sm(0xf9c8);
   DAT_00f9c8 = 0x16;
   DAT_00f9ca = 1;
-  FUN_0e5ac2((short)&DAT_00f9c8);
+  can_nm_sm(0xf9c8);
   return;
 }
 

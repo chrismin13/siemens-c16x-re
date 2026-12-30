@@ -1,6 +1,9 @@
-// FUN_0e413e @ 0e413e  (106 bytes)
+// can2_ccp_dto_build @ 0e413e  (106 bytes)
 
-void FUN_0e413e(void)
+/* Builds CCP DTO TX request block 0xE6C0 (code 0x26, msg 1 = 0x7EA, buf 0xE574, copies 8 response
+   bytes from 0xE56A..0xE571) */
+
+void can2_ccp_dto_build(void)
 
 {
   undefined1 uVar1;
@@ -10,7 +13,7 @@ void FUN_0e413e(void)
   DAT_00e6c4 = 0xe574;
   DAT_00e574 = 0;
   DAT_00e576 = 1;
-  uVar1 = DAT_00e56a;
+  uVar1 = v_ccp_dto_buf;
   DAT_00e577 = uVar1;
   uVar1 = DAT_00e56b;
   DAT_00e578 = uVar1;

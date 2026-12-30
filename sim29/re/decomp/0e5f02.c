@@ -1,6 +1,10 @@
-// FUN_0e5f02 @ 0e5f02  (238 bytes)
+// io_odrv_cyclic @ 0e5f02  (238 bytes)
 
-void FUN_0e5f02(void)
+/* 10 ms output-driver cyclic refresh (called from task 0x0D 0d27d6): updates diag masks 0e600e,
+   pulses T2IC every 13 passes, decodes primary ASIC 0e6ccc, runs 4-step test pulse on 0xFDC4.10,
+   sends primary frame 0e6ab2, decodes & triggers secondary ASIC 0e85d8/0e85c8 (S75 097f20) */
+
+void io_odrv_cyclic(void)
 
 {
   short sVar1;
@@ -8,7 +12,7 @@ void FUN_0e5f02(void)
   ushort uVar3;
   undefined2 uVar4;
   
-  FUN_0e600e();
+  io_odrv_diag_mask_update();
   if (((DAT_00f507 == '\0') || (uVar2 = DAT_00fd98, (uVar2 & 0x10) != 0)) ||
      (uVar2 = DAT_00fd98, (uVar2 & 2) != 0)) {
     uVar2 = DAT_00fd98;
@@ -40,7 +44,7 @@ void FUN_0e5f02(void)
     }
   }
   DAT_00f507 = DAT_00f507 + -1;
-  FUN_0e6ccc();
+  io_odrvA_diag_decode();
   uVar2 = DAT_00fd96;
   if ((uVar2 & 0x8000) != 0) {
     if (DAT_00f506 == '\0') {
@@ -48,8 +52,8 @@ void FUN_0e5f02(void)
       DAT_00f862 = uVar2 | 0x20;
       uVar2 = DAT_00fd9c;
       DAT_00fd9c = uVar2 | 0x10;
-      uVar2 = DAT_00fdc4;
-      DAT_00fdc4 = uVar2 | 0x400;
+      uVar2 = v_odrvA_out;
+      v_odrvA_out = uVar2 | 0x400;
       DAT_00f506 = '\x01';
     }
     else if (DAT_00f506 == '\x01') {
@@ -59,8 +63,8 @@ void FUN_0e5f02(void)
       uVar2 = DAT_00f85c;
       DAT_00f85c = uVar2 & 0xffdf;
       uVar2 = DAT_00fd9c;
-      uVar3 = DAT_00fdc4;
-      DAT_00fdc4 = uVar3 & 0xfbff | ((uVar2 & 0x20) >> 5) << 10;
+      uVar3 = v_odrvA_out;
+      v_odrvA_out = uVar3 & 0xfbff | ((uVar2 & 0x20) >> 5) << 10;
       uVar2 = DAT_00fd9c;
       DAT_00fd9c = uVar2 & 0xffef;
       uVar2 = DAT_00f862;
@@ -89,11 +93,11 @@ void FUN_0e5f02(void)
     uVar2 = DAT_00f85a;
     DAT_00f85a = uVar2 & 0xffdf;
   }
-  uVar4 = DAT_00fdc4;
-  FUN_0e6ab2(uVar4);
-  FUN_0e85d8();
-  FUN_0e85c8();
-  func_0x00018c();
+  uVar4 = v_odrvA_out;
+  io_odrvA_frame(uVar4);
+  io_odrvB_diag_decode();
+  io_odrvB_spi_kick();
+  FUN_00018c();
   return;
 }
 

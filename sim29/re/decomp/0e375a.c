@@ -1,23 +1,29 @@
-// FUN_0e375a @ 0e375a  (36 bytes)
+// can2_msgobj_int_ack @ 0e375a  (36 bytes)
 
-undefined2 FUN_0e375a(ushort param_1)
+/* Acknowledge highest-priority set bit in CAN2 pending bitmask [R12] via PRIOR and clear mask table
+   0x902CA with XP1IC masked; returns bit index in RL4 */
+
+undefined2 can2_msgobj_int_ack(ushort param_1)
 
 {
-  ushort uVar1;
+  short sVar1;
   ushort uVar2;
-  byte bVar3;
+  ushort uVar3;
+  byte bVar4;
   
-  bVar3 = 0;
-  if (*(short *)(uint3)param_1 != 0) {
-    bVar3 = (byte)LZCOUNT(*(short *)(uint3)param_1);
+  sVar1 = *(short *)((uint3)(param_1 & 0x3fff) + 0xf0000);
+  bVar4 = 0;
+  if (sVar1 != 0) {
+    bVar4 = (byte)LZCOUNT(sVar1);
   }
-  uVar1 = CC11IC;
-  CC11IC = uVar1 & 0xffbf;
-  uVar1 = *(ushort *)(uint3)param_1 & *(ushort *)(uint3)((ushort)bVar3 * 2 + 0x42ca);
-  *(ushort *)(uint3)param_1 = uVar1;
   uVar2 = CC11IC;
-  CC11IC = uVar2 | 0x40;
-  return CONCAT11((char)(uVar1 >> 8),bVar3);
+  CC11IC = uVar2 & 0xffbf;
+  uVar2 = *(ushort *)((uint3)(param_1 & 0x3fff) + 0xf0000) & *(ushort *)((uint3)bVar4 * 2 + 0x902ca)
+  ;
+  *(ushort *)((uint3)(param_1 & 0x3fff) + 0xf0000) = uVar2;
+  uVar3 = CC11IC;
+  CC11IC = uVar3 | 0x40;
+  return CONCAT11((char)(uVar2 >> 8),bVar4);
 }
 
 

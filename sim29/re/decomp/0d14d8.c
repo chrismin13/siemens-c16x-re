@@ -1,9 +1,11 @@
-// FUN_0d14d8 @ 0d14d8  (10 bytes)
+// fuel_soak_fac_boot_init @ 0d14d8  (10 bytes)
 
-void FUN_0d14d8(void)
+/* Boot init (0dd90c): sets soak fuel enrichment factor 0xE2EF = 0x80 (1.0x) */
+
+void fuel_soak_fac_boot_init(void)
 
 {
-  DAT_00e2ef = 0x80;
+  v_fuel_soak_fac = 0x80;
   return;
 }
 

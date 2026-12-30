@@ -1,6 +1,10 @@
-// FUN_0e6ccc @ 0e6ccc  (680 bytes)
+// io_odrvA_diag_decode @ 0e6ccc  (680 bytes)
 
-void FUN_0e6ccc(void)
+/* Decodes 2-bit/ch status bytes 0xF50D..0xF510 of primary smart driver ASIC into short-to-bat
+   0xF858, short-to-gnd 0xF85A, open-load 0xF85C/0xF864, any-fault 0xF85E with 51-pass debounce
+   timers 0xF502..0xF505 (S75 094db4) */
+
+void io_odrvA_diag_decode(void)
 
 {
   ushort uVar1;
@@ -14,13 +18,13 @@ void FUN_0e6ccc(void)
   ushort uVar9;
   ushort uVar10;
   
-  uVar1 = DAT_00fdbc;
-  if ((((uVar1 & 0x20) == 0) && (uVar1 = DAT_00fdbc, (uVar1 & 0x2000) == 0)) &&
+  uVar1 = v_ssc_job_flags;
+  if ((((uVar1 & 0x20) == 0) && (uVar1 = v_ssc_job_flags, (uVar1 & 0x2000) == 0)) &&
      (DAT_00f50b == -0x10)) {
-    uVar1 = DAT_00fd9a;
+    uVar1 = v_mon_wdm_flags;
     if ((uVar1 & 4) == 0) {
-      if (((DAT_00f509 == '\0') && (uVar1 = DAT_00fd9a, (uVar1 & 1) == 0)) &&
-         ((uVar1 = DAT_00fd9a, (uVar1 & 2) == 0 && ((DAT_00f512 & 0xf0) != 0xf0)))) {
+      if (((DAT_00f509 == '\0') && (uVar1 = v_mon_wdm_flags, (uVar1 & 1) == 0)) &&
+         ((uVar1 = v_mon_wdm_flags, (uVar1 & 2) == 0 && ((DAT_00f512 & 0xf0) != 0xf0)))) {
         uVar1 = DAT_00fd98;
         DAT_00fd98 = uVar1 | 0x40;
       }
@@ -165,8 +169,8 @@ void FUN_0e6ccc(void)
     DAT_00fd98 = uVar1 & 0xfeff;
     uVar1 = DAT_00fd98;
     DAT_00fd98 = uVar1 | 0x40;
-    uVar1 = DAT_00fdbc;
-    DAT_00fdbc = uVar1 & 0xffdf;
+    uVar1 = v_ssc_job_flags;
+    v_ssc_job_flags = uVar1 & 0xffdf;
   }
   return;
 }

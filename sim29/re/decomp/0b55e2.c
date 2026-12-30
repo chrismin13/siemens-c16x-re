@@ -1,25 +1,27 @@
-// FUN_0b55e2 @ 0b55e2  (44 bytes)
+// imm_lockout_force_clr @ 0b55e2  (44 bytes)
 
-void FUN_0b55e2(void)
+/* Force-clear lockout flags 0xD7F8.0/.5 and NVM lock 0xFDEC.3 whenever 0xD7DD != '3' */
+
+void imm_lockout_force_clr(void)
 
 {
   char cVar1;
   byte bVar2;
   ushort uVar3;
   
-  cVar1 = DAT_00d7dd;
+  cVar1 = v_imm_sec_mode_nvm;
   if (cVar1 != '3') {
     bVar2 = DAT_00d7f8;
     DAT_00d7f8 = bVar2 & 0xfe;
     bVar2 = DAT_00d7f8;
     DAT_00d7f8 = bVar2 & 0xdf;
-    uVar3 = DAT_00fdec;
+    uVar3 = v_imm_ctrl_flags;
     if ((uVar3 & 8) != 0) {
-      uVar3 = DAT_00fdec;
-      DAT_00fdec = uVar3 & 0xfff7;
-      FUN_0e82f0(1);
+      uVar3 = v_imm_ctrl_flags;
+      v_imm_ctrl_flags = uVar3 & 0xfff7;
+      nvm_lock_dispatch(1);
     }
-    FUN_0b558e();
+    imm_access_state_clr();
   }
   return;
 }

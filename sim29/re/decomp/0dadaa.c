@@ -1,28 +1,31 @@
-// FUN_0dadaa @ 0dadaa  (72 bytes)
+// sens_vref_nvram_clear @ 0dadaa  (72 bytes)
 
-void FUN_0dadaa(void)
+/* NVM clear hook (0ddee4): clears 5 complement-paired fault-latch bytes 0xE7C9..0xE7D2 (1/2 pairs)
+   and flags 0xFDFE.10..14 */
+
+void sens_vref_nvram_clear(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fdfe;
-  DAT_00fdfe = uVar1 & 0xfbff;
+  uVar1 = v_imm_sec_flags;
+  v_imm_sec_flags = uVar1 & 0xfbff;
   DAT_00e7c9 = 1;
   DAT_00e7ca = 2;
-  uVar1 = DAT_00fdfe;
-  DAT_00fdfe = uVar1 & 0xf7ff;
+  uVar1 = v_imm_sec_flags;
+  v_imm_sec_flags = uVar1 & 0xf7ff;
   DAT_00e7cb = 1;
   DAT_00e7cc = 2;
-  uVar1 = DAT_00fdfe;
-  DAT_00fdfe = uVar1 & 0xefff;
+  uVar1 = v_imm_sec_flags;
+  v_imm_sec_flags = uVar1 & 0xefff;
   DAT_00e7cd = 1;
   DAT_00e7ce = 2;
-  uVar1 = DAT_00fdfe;
-  DAT_00fdfe = uVar1 & 0xdfff;
+  uVar1 = v_imm_sec_flags;
+  v_imm_sec_flags = uVar1 & 0xdfff;
   DAT_00e7cf = 1;
   DAT_00e7d0 = 2;
-  uVar1 = DAT_00fdfe;
-  DAT_00fdfe = uVar1 & 0xbfff;
+  uVar1 = v_imm_sec_flags;
+  v_imm_sec_flags = uVar1 & 0xbfff;
   DAT_00e7d1 = 1;
   DAT_00e7d2 = 2;
   return;

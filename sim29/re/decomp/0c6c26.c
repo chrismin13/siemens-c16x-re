@@ -1,8 +1,9 @@
-// FUN_0c6c26 @ 0c6c26  (148 bytes)
+// lam_htr1_enable_check @ 0c6c26  (148 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Evaluates upstream O2 heater 1 dewpoint/exhaust-temp/KL15 enable conditions (0xCABA, 0xCA88,
+   0xCA8A) for 0c6918 */
 
-ushort FUN_0c6c26(void)
+ushort lam_htr1_enable_check(void)
 
 {
   ushort uVar1;
@@ -29,47 +30,47 @@ ushort FUN_0c6c26(void)
   uVar3 = PSW;
   uVar4 = DAT_00ca8a;
   if ((((uVar4 & 0x80) == 0) && ((uVar3 & 0x40) != 0)) &&
-     (uVar3 = DAT_00fd30, (uVar3 & 0x8000) != 0)) {
-    uVar4 = CONCAT11((char)(uVar4 >> 8),DAT_002286);
+     (uVar3 = v_eng_state_flags, (uVar3 & 0x8000) != 0)) {
+    uVar4 = CONCAT11((char)(uVar4 >> 8),PTR_DAT_0f2286._0_1_);
     uVar2 = PSW;
     uVar1 = PSW;
     uVar3 = PSW;
     PSW = uVar3 & 0xffbf | ((uVar1 & 8) >> 3 ^ 1) << 6;
-    uVar2 = DAT_00fd4a;
+    uVar2 = v_lam_flags_a;
     uVar3 = PSW;
-    uVar1 = DAT_00fd4a;
-    DAT_00fd4a = uVar1 & 0x7fff | ((uVar3 & 0x40) >> 6 ^ 1) << 0xf;
+    uVar1 = v_lam_flags_a;
+    v_lam_flags_a = uVar1 & 0x7fff | ((uVar3 & 0x40) >> 6 ^ 1) << 0xf;
     DAT_00e24d = 0;
-    uVar1 = DAT_00fd4c;
-    DAT_00fd4c = uVar1 & 0xfffe;
+    uVar1 = v_lam_flags_b;
+    v_lam_flags_b = uVar1 & 0xfffe;
   }
   else {
-    uVar4 = DAT_00fd4a;
-    DAT_00fd4a = uVar4 | 0x8000;
+    uVar4 = v_lam_flags_a;
+    v_lam_flags_a = uVar4 | 0x8000;
     uVar4 = DAT_00ca8a;
     if ((uVar4 & 0x80) == 0) {
       uVar4 = DAT_00ca88;
       if ((uVar4 & 0x80) == 0) {
         DAT_00e24d = 0;
-        uVar1 = DAT_00fd4c;
-        DAT_00fd4c = uVar1 & 0xfffe;
+        uVar1 = v_lam_flags_b;
+        v_lam_flags_b = uVar1 & 0xfffe;
       }
       else if (uVar1 == 0) {
         DAT_00e24d = 0;
-        uVar1 = DAT_00fd4c;
-        DAT_00fd4c = uVar1 & 0xfffe;
+        uVar1 = v_lam_flags_b;
+        v_lam_flags_b = uVar1 & 0xfffe;
       }
       else {
-        DAT_00e24d = (char)((ushort)_DAT_001b50 >> 8);
-        uVar1 = DAT_00fd4c;
-        DAT_00fd4c = uVar1 | 1;
+        DAT_00e24d = (char)((ushort)DAT_0f1b50 >> 8);
+        uVar1 = v_lam_flags_b;
+        v_lam_flags_b = uVar1 | 1;
       }
     }
     else {
       uVar2 = DAT_00cabc;
       DAT_00e24d = (char)((ushort)uVar2 >> 8);
-      uVar1 = DAT_00fd4c;
-      DAT_00fd4c = uVar1 | 1;
+      uVar1 = v_lam_flags_b;
+      v_lam_flags_b = uVar1 | 1;
     }
   }
   return uVar4;

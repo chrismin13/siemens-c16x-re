@@ -1,10 +1,12 @@
-// FUN_0d2928 @ 0d2928  (10 bytes)
+// sys_task_2e_10ms_rom_knk @ 0d2928  (10 bytes)
 
-void FUN_0d2928(void)
+/* Task 0x2E (10 ms Q2 L2 ROM test & knock): sys_l2_romtest_step 0e8080, knk_timers_10ms 0c144c */
+
+void sys_task_2e_10ms_rom_knk(void)
 
 {
-  FUN_0e8080();
-  FUN_0c144c();
+  sys_l2_romtest_step();
+  knk_timers_10ms();
   return;
 }
 

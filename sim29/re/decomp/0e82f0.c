@@ -1,13 +1,16 @@
-// FUN_0e82f0 @ 0e82f0  (26 bytes)
+// nvm_lock_dispatch @ 0e82f0  (26 bytes)
 
-void FUN_0e82f0(short param_1)
+/* EEPROM/power-down inhibit reference-count dispatcher: R12=0 calls nvm_lock_inc 0e830a, R12=1
+   calls nvm_lock_dec 0e831e */
+
+void nvm_lock_dispatch(short param_1)
 
 {
   if (param_1 == 0) {
-    FUN_0e830a();
+    nvm_lock_inc();
   }
   else if (param_1 == 1) {
-    FUN_0e831e(1);
+    nvm_lock_dec(1);
   }
   return;
 }

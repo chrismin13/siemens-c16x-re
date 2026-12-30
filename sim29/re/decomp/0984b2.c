@@ -1,6 +1,8 @@
-// FUN_0984b2 @ 0984b2  (16 bytes)
+// lib_add_sat_s16 @ 0984b2  (16 bytes)
 
-short FUN_0984b2(short param_1,short param_2)
+/* s16 a + s16 b, clamp 0x8000..0x7FFF */
+
+short lib_add_sat_s16(short param_1,short param_2)
 
 {
   if (SCARRY2(param_1,param_2)) {

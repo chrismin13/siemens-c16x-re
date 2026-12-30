@@ -1,8 +1,9 @@
-// FUN_0a99c0 @ 0a99c0  (312 bytes)
+// evap_valve_drv_diag @ 0a99c0  (312 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Diagnoses EVAP purge solenoid smart-FET driver faults (0xF858/5A/5C/5E/60 bit 4: S2G/S2B/OL) ->
+   DTC 0x5E (0xF1724/0xF177A), sets 0xFDF4.13 and fallback duty 0xE0E8 (0xF18C4/C5) */
 
-void FUN_0a99c0(void)
+void evap_valve_drv_diag(void)
 
 {
   short sVar1;
@@ -15,8 +16,8 @@ void FUN_0a99c0(void)
   uVar3 = DAT_00f860;
   if ((uVar3 & 0x10) == 0) {
     uVar3 = DAT_00fdaa;
-    if ((((uVar3 & 0x4000) == 0) || (uVar3 = DAT_00fd30, (uVar3 & 0x200) != 0)) ||
-       (cVar2 = DAT_00e0ec, cVar2 == '\0')) {
+    if ((((uVar3 & 0x4000) == 0) || (uVar3 = v_eng_state_flags, (uVar3 & 0x200) != 0)) ||
+       (cVar2 = v_evap_pwm_duty, cVar2 == '\0')) {
       uVar3 = DAT_00f858;
       DAT_00f858 = uVar3 & 0xffef;
       uVar3 = DAT_00f85a;
@@ -55,25 +56,28 @@ void FUN_0a99c0(void)
     }
   }
   sVar1 = (short)(bVar5 & 0x10) >> 4;
-  *(ushort *)(uint3)_DAT_0066c8 = *(ushort *)(uint3)_DAT_0066c8 & 0xffef | sVar1 << 4;
-  if ((sVar1 != 0) && (((*(ushort *)(uint3)_DAT_0066c8 & 0x200) == 0 || ((bVar5 & 0xf) != 0)))) {
-    FUN_0ae28c(0x5e,bVar5,DAT_001724,DAT_00177a,1);
+  *(ushort *)((uint3)((ushort)PTR_DAT_0926c8 & 0x3fff) + 0xf0000) =
+       *(ushort *)((uint3)((ushort)PTR_DAT_0926c8 & 0x3fff) + 0xf0000) & 0xffef | sVar1 << 4;
+  if ((sVar1 != 0) &&
+     (((*(ushort *)((uint3)((ushort)PTR_DAT_0926c8 & 0x3fff) + 0xf0000) & 0x200) == 0 ||
+      ((bVar5 & 0xf) != 0)))) {
+    obd_fault_report_deb(0x5e,bVar5,DAT_0f1724,DAT_0f177a,1);
   }
   uVar3 = PSW;
   uVar4 = PSW;
   PSW = uVar4 & 0xffbf | ((uVar3 & 8) >> 3 ^ 1) << 6;
   uVar4 = PSW;
-  uVar3 = DAT_00fdf4;
-  DAT_00fdf4 = uVar3 & 0xdfff | ((uVar4 & 0x40) >> 6) << 0xd;
-  uVar3 = DAT_00fdf4;
+  uVar3 = v_sys_cfg_flags;
+  v_sys_cfg_flags = uVar3 & 0xdfff | ((uVar4 & 0x40) >> 6) << 0xd;
+  uVar3 = v_sys_cfg_flags;
   if ((uVar3 & 0x2000) == 0) {
     DAT_00e0e8 = 0;
   }
-  else if ((*(ushort *)(uint3)_DAT_0066c8 & 2) == 0) {
-    DAT_00e0e8 = DAT_0018c5;
+  else if ((*(ushort *)((uint3)((ushort)PTR_DAT_0926c8 & 0x3fff) + 0xf0000) & 2) == 0) {
+    DAT_00e0e8 = DAT_0f18c5;
   }
   else {
-    DAT_00e0e8 = DAT_0018c4;
+    DAT_00e0e8 = DAT_0f18c4;
   }
   return;
 }

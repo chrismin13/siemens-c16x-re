@@ -1,8 +1,9 @@
-// FUN_0c78a0 @ 0c78a0  (270 bytes)
+// lam_o2_up_ready_task @ 0c78a0  (270 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Task 0x47 (100 ms Q3 via timer 6 0c79ae): evaluates upstream O2 voltage/temp/heater readiness ->
+   0xFDB2.8/.11 & 0xCEAA.8/.11 */
 
-void FUN_0c78a0(void)
+void lam_o2_up_ready_task(void)
 
 {
   ushort uVar1;
@@ -10,84 +11,80 @@ void FUN_0c78a0(void)
   ushort uVar3;
   undefined2 uVar4;
   
-  uVar1 = DAT_00fd30;
-  if (((uVar1 & 0x2000) == 0) || (uVar1 = DAT_00d034, uVar1 <= _DAT_001b8a)) {
+  uVar1 = v_eng_state_flags;
+  if (((uVar1 & 0x2000) == 0) || (uVar1 = v_lam_cat_o2_dfco_int, uVar1 <= DAT_0f1b8a)) {
     uVar1 = DAT_00ceaa;
-    if ((((uVar1 & 0x800) == 0) && (uVar1 = DAT_00fdf6, (uVar1 & 0x400) == 0)) &&
+    if ((((uVar1 & 0x800) == 0) && (uVar1 = v_ign_coil_fault_flags, (uVar1 & 0x400) == 0)) &&
        (uVar1 = DAT_00fdf8, (uVar1 & 0x80) == 0)) {
       uVar1 = DAT_00ceaa;
       if (((uVar1 & 0x100) == 0) && (uVar1 = DAT_00fd72, (uVar1 & 0x1000) != 0)) {
-        uVar1 = DAT_00ceac;
-        if ((uVar1 < _DAT_00217c) ||
-           ((uVar1 = DAT_00ceac, _DAT_002182 < uVar1 || (uVar1 = DAT_00cf12, uVar1 < _DAT_001da4))))
-        {
-          uVar1 = DAT_00fdb2;
-          DAT_00fdb2 = uVar1 | 0x100;
+        if ((DAT_0f0eac < DAT_0f217c) || ((DAT_0f2182 < DAT_0f0eac || (DAT_0f0f12 < DAT_0f1da4)))) {
+          uVar1 = v_lam_sw_flags;
+          v_lam_sw_flags = uVar1 | 0x100;
           uVar1 = DAT_00ceaa;
           DAT_00ceaa = uVar1 | 0x100;
         }
       }
       else {
         uVar1 = DAT_00fd72;
-        if (((uVar1 & 0x1000) == 0) && (uVar1 = DAT_00fd4c, (uVar1 & 0x2000) != 0)) {
-          uVar1 = DAT_00fdb2;
-          DAT_00fdb2 = uVar1 & 0xfeff;
+        if (((uVar1 & 0x1000) == 0) && (uVar1 = v_lam_flags_b, (uVar1 & 0x2000) != 0)) {
+          uVar1 = v_lam_sw_flags;
+          v_lam_sw_flags = uVar1 & 0xfeff;
           uVar1 = DAT_00ceaa;
           DAT_00ceaa = uVar1 & 0xfeff;
         }
       }
     }
     else {
-      uVar1 = DAT_00fdb2;
-      DAT_00fdb2 = uVar1 | 0x800;
+      uVar1 = v_lam_sw_flags;
+      v_lam_sw_flags = uVar1 | 0x800;
       uVar1 = DAT_00ceaa;
       DAT_00ceaa = uVar1 | 0x800;
       uVar1 = DAT_00d25c;
-      if ((_DAT_001fd2 < uVar1) && (uVar1 = DAT_00fd72, (uVar1 & 0x1000) != 0)) {
-        uVar1 = DAT_00ceac;
-        if ((_DAT_002180 <= uVar1) || (uVar1 = DAT_00ceac, uVar1 < _DAT_00217a)) {
-          uVar1 = DAT_00fdb2;
-          DAT_00fdb2 = uVar1 | 0x100;
+      if ((DAT_0f1fd2 < uVar1) && (uVar1 = DAT_00fd72, (uVar1 & 0x1000) != 0)) {
+        if ((DAT_0f2180 <= DAT_0f0eac) || (DAT_0f0eac < DAT_0f217a)) {
+          uVar1 = v_lam_sw_flags;
+          v_lam_sw_flags = uVar1 | 0x100;
           uVar1 = DAT_00ceaa;
           DAT_00ceaa = uVar1 | 0x100;
         }
       }
       else {
-        uVar1 = DAT_00fdb2;
-        DAT_00fdb2 = uVar1 & 0xfeff;
+        uVar1 = v_lam_sw_flags;
+        v_lam_sw_flags = uVar1 & 0xfeff;
         uVar1 = DAT_00ceaa;
         DAT_00ceaa = uVar1 & 0xfeff;
-        uVar1 = DAT_00fd4c;
+        uVar1 = v_lam_flags_b;
         if ((uVar1 & 0x800) != 0) {
           DAT_00f810 = 1;
-          uVar2 = DAT_00e310;
-          uVar4 = FUN_098332(0x7432,uVar2);
+          uVar2 = v_ect_at_start;
+          uVar4 = lib_step1d_u16_x8(0x7432,uVar2);
           DAT_00d042 = uVar4;
-          uVar1 = DAT_00fd4c;
-          DAT_00fd4c = uVar1 & 0xf7ff;
+          uVar1 = v_lam_flags_b;
+          v_lam_flags_b = uVar1 & 0xf7ff;
         }
       }
     }
   }
   else {
-    uVar1 = DAT_00fdb2;
-    DAT_00fdb2 = uVar1 & 0xfeff;
+    uVar1 = v_lam_sw_flags;
+    v_lam_sw_flags = uVar1 & 0xfeff;
     uVar1 = DAT_00ceaa;
     DAT_00ceaa = uVar1 & 0xfeff;
-    uVar1 = DAT_00fd4c;
+    uVar1 = v_lam_flags_b;
     if ((uVar1 & 0x800) != 0) {
       DAT_00f810 = 1;
-      uVar2 = DAT_00e310;
-      uVar4 = FUN_098332(0x7432,uVar2);
+      uVar2 = v_ect_at_start;
+      uVar4 = lib_step1d_u16_x8(0x7432,uVar2);
       DAT_00d042 = uVar4;
-      uVar1 = DAT_00fd4c;
-      DAT_00fd4c = uVar1 & 0xf7ff;
+      uVar1 = v_lam_flags_b;
+      v_lam_flags_b = uVar1 & 0xf7ff;
     }
   }
-  uVar4 = DAT_00fd4c;
+  uVar4 = v_lam_flags_b;
   uVar3 = DAT_00fd72;
-  uVar1 = DAT_00fd4c;
-  DAT_00fd4c = uVar1 & 0xdfff | ((uVar3 & 0x1000) >> 0xc) << 0xd;
+  uVar1 = v_lam_flags_b;
+  v_lam_flags_b = uVar1 & 0xdfff | ((uVar3 & 0x1000) >> 0xc) << 0xd;
   return;
 }
 

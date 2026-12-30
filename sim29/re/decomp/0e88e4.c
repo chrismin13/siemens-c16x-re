@@ -1,8 +1,10 @@
-// FUN_0e88e4 @ 0e88e4  (232 bytes)
+// sys_powerdown_hold @ 0e88e4  (232 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Main-relay drop & sticky-relay test at power-down: WDT=0xC501 (80 ms), drops 0xFDC4.8 via 0e6ab2,
+   waits 40 ms (15000 ticks), if ch15 avg 0xFB50 > cal 0xF2168 waits up to 400 ms servicing WDT
+   0x6D01 (200 ms) x3, latches 0xFDF8.8 if still high */
 
-void FUN_0e88e4(void)
+void sys_powerdown_hold(void)
 
 {
   ushort uVar1;
@@ -18,7 +20,7 @@ void FUN_0e88e4(void)
   __service_watchdog();
   sVar4 = T1;
   do {
-    uVar1 = DAT_00fdbc;
+    uVar1 = v_ssc_job_flags;
     if ((uVar1 & 0x2000) == 0) break;
     sVar5 = T1;
   } while ((ushort)(sVar5 - sVar4) < 0x232);
@@ -26,17 +28,17 @@ void FUN_0e88e4(void)
   DAT_00fd9c = uVar1 & 0xfff7;
   uVar1 = DAT_00fd9c;
   if ((uVar1 & 4) == 0) {
-    uVar1 = DAT_00fdc4;
-    DAT_00fdc4 = uVar1 & 0xfeff;
+    uVar1 = v_odrvA_out;
+    v_odrvA_out = uVar1 & 0xfeff;
   }
-  uVar3 = DAT_00fdc4;
-  FUN_0e6ab2(uVar3);
+  uVar3 = v_odrvA_out;
+  io_odrvA_frame(uVar3);
   sVar4 = T1;
   do {
     sVar5 = T1;
   } while ((ushort)(sVar5 - sVar4) < 15000);
-  uVar1 = DAT_00fb50;
-  if (_DAT_002168 < uVar1) {
+  uVar1 = v_adc_mrel_avg;
+  if (c_mrel_sticky_thresh < uVar1) {
     WDTCON = 0x6d01;
     __service_watchdog();
     sVar4 = T1;
@@ -49,7 +51,7 @@ void FUN_0e88e4(void)
     WDTCON = 0x6d01;
     __service_watchdog();
     sVar4 = T1;
-    while ((sVar5 = T1, (ushort)(sVar5 - sVar4) < (ushort)&UNK_00dbba &&
+    while ((sVar5 = T1, (ushort)(sVar5 - sVar4) < 0xdbba &&
            (uVar1 = DAT_00fd92, (uVar1 & 0x20) != 0))) {
       uVar2 = DAT_00fd9e;
       uVar1 = DAT_00fd92;
@@ -58,14 +60,14 @@ void FUN_0e88e4(void)
     WDTCON = 0x6d01;
     __service_watchdog();
     sVar4 = T1;
-    while ((sVar5 = T1, (ushort)(sVar5 - sVar4) < (ushort)&UNK_00dbba &&
+    while ((sVar5 = T1, (ushort)(sVar5 - sVar4) < 0xdbba &&
            (uVar1 = DAT_00fd92, (uVar1 & 0x20) != 0))) {
       uVar2 = DAT_00fd9e;
       uVar1 = DAT_00fd92;
       DAT_00fd92 = uVar1 & 0xffdf | ((uVar2 & 4) >> 2) << 5;
     }
     uVar1 = DAT_00fd92;
-    if (((uVar1 & 0x20) != 0) && (uVar1 = DAT_00fb50, _DAT_002168 < uVar1)) {
+    if (((uVar1 & 0x20) != 0) && (uVar1 = v_adc_mrel_avg, c_mrel_sticky_thresh < uVar1)) {
       uVar1 = DAT_00fdf8;
       DAT_00fdf8 = uVar1 | 0x100;
     }

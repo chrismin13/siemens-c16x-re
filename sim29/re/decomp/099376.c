@@ -1,17 +1,20 @@
-// FUN_099376 @ 099376  (54 bytes)
+// sys_sched_slot_5ms @ 099376  (54 bytes)
 
-void FUN_099376(void)
+/* 5 ms scheduler slot (called by sys_sched_tick 09a6d2): calls io_adc_mux_step 0e3126 and queues
+   task 0x1D (5 ms ETC/safety) into Q1 */
+
+void sys_sched_slot_5ms(void)
 
 {
   ushort uVar1;
   
-  FUN_0e3126();
-  *(undefined1 *)(uint3)(DAT_00f431 - 0xbca) = 0x1d;
+  io_adc_mux_step();
+  *(undefined1 *)((uint3)DAT_00f431 + 0xf436) = 0x1d;
   DAT_00f431 = DAT_00f431 + 1 & 0x1f;
-  if (DAT_00f431 == DAT_00f430) {
+  if (DAT_00f431 == v_sched_q1_head) {
     uVar1 = DAT_00fd96;
     DAT_00fd96 = uVar1 | 0x40;
-    DAT_00f430 = DAT_00f430 + 1 & 0x1f;
+    v_sched_q1_head = v_sched_q1_head + 1 & 0x1f;
   }
   return;
 }

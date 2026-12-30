@@ -1,8 +1,9 @@
-// FUN_0d03d4 @ 0d03d4  (110 bytes)
+// sens_pedal_kickdn_10ms @ 0d03d4  (110 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Task 0x15 (10 ms): evaluates AT kickdown flag 0xFD60.6/.7 from APP1 0xD206 > 0xF1990 & APP2
+   0xC94C > 0xF2112 (hyst 0xF1984/0xF2106) when AT bit 0xFDF4.3 set */
 
-void FUN_0d03d4(void)
+void sens_pedal_kickdn_10ms(void)
 
 {
   ushort uVar1;
@@ -10,39 +11,39 @@ void FUN_0d03d4(void)
   ushort uVar3;
   ushort uVar4;
   
-  uVar3 = DAT_00d206;
-  if (((_DAT_001990 < uVar3) && (uVar3 = DAT_00c94c, _DAT_002112 < uVar3)) &&
-     (uVar3 = DAT_00fdf4, (uVar3 & 8) != 0)) {
-    uVar3 = DAT_00fd60;
-    DAT_00fd60 = uVar3 | 0x40;
+  uVar3 = v_app1_pwm_duty;
+  if (((c_app1_pwm_kickdn < uVar3) && (uVar3 = DAT_00c94c, c_app2_adc_kickdn < uVar3)) &&
+     (uVar3 = v_sys_cfg_flags, (uVar3 & 8) != 0)) {
+    uVar3 = v_pedal_flags_a;
+    v_pedal_flags_a = uVar3 | 0x40;
   }
   else {
-    uVar3 = DAT_00fd60;
-    DAT_00fd60 = uVar3 & 0xffbf;
+    uVar3 = v_pedal_flags_a;
+    v_pedal_flags_a = uVar3 & 0xffbf;
   }
-  if (_DAT_001984 < _DAT_001990) {
-    uVar3 = _DAT_001990 - _DAT_001984;
+  if (c_app1_pwm_kick_hys < c_app1_pwm_kickdn) {
+    uVar3 = c_app1_pwm_kickdn - c_app1_pwm_kick_hys;
   }
   else {
     uVar3 = 0;
   }
-  if (_DAT_002106 < _DAT_002112) {
-    uVar4 = _DAT_002112 - _DAT_002106;
+  if (c_app2_adc_kick_hys < c_app2_adc_kickdn) {
+    uVar4 = c_app2_adc_kickdn - c_app2_adc_kick_hys;
   }
   else {
     uVar4 = 0;
   }
-  uVar1 = DAT_00fd60;
-  if ((((uVar1 & 0x100) == 0) && (uVar1 = DAT_00fd60, (uVar1 & 0x200) == 0)) &&
-     (uVar1 = DAT_00fd60, (uVar1 & 0x40) != 0)) {
-    uVar3 = DAT_00fd60;
-    DAT_00fd60 = uVar3 | 0x80;
+  uVar1 = v_pedal_flags_a;
+  if ((((uVar1 & 0x100) == 0) && (uVar1 = v_pedal_flags_a, (uVar1 & 0x200) == 0)) &&
+     (uVar1 = v_pedal_flags_a, (uVar1 & 0x40) != 0)) {
+    uVar3 = v_pedal_flags_a;
+    v_pedal_flags_a = uVar3 | 0x80;
     return;
   }
-  uVar1 = DAT_00fd60;
-  if (((uVar1 & 0x100) == 0) && (uVar1 = DAT_00fd60, (uVar1 & 0x200) == 0)) {
-    uVar1 = DAT_00d206;
-    uVar2 = DAT_00d206;
+  uVar1 = v_pedal_flags_a;
+  if (((uVar1 & 0x100) == 0) && (uVar1 = v_pedal_flags_a, (uVar1 & 0x200) == 0)) {
+    uVar1 = v_app1_pwm_duty;
+    uVar2 = v_app1_pwm_duty;
     if (uVar3 == uVar2 || uVar3 < uVar1) {
       return;
     }
@@ -52,8 +53,8 @@ void FUN_0d03d4(void)
       return;
     }
   }
-  uVar3 = DAT_00fd60;
-  DAT_00fd60 = uVar3 & 0xff7f;
+  uVar3 = v_pedal_flags_a;
+  v_pedal_flags_a = uVar3 & 0xff7f;
   return;
 }
 

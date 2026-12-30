@@ -1,6 +1,9 @@
-// FUN_0e6fb0 @ 0e6fb0  (6 bytes)
+// io_safety_pin_boot_init @ 0e6fb0  (6 bytes)
 
-void FUN_0e6fb0(void)
+/* Boot init for ETC H-bridge / safety cutoff pin P3.15: drives P3.15 high (enabled), clears cutoff
+   flag 0xFD94.0 */
+
+void io_safety_pin_boot_init(void)
 
 {
   ushort uVar1;

@@ -1,21 +1,24 @@
-// FUN_0d27fa @ 0d27fa  (40 bytes)
+// sys_task_0e_10ms_sens_fuel @ 0d27fa  (40 bytes)
 
-void FUN_0d27fa(void)
+/* Task 0x0E (10 ms Q1 sensors & fuel): Ubatt 0dabe2, Vref diag 0dae54, fuel 10ms coord 0d3c3a,
+   0c97f2, 0c922a, 0c7d9a, 0a03b4, 0d0008, TPS gradient 0d5dee */
+
+void sys_task_0e_10ms_sens_fuel(void)
 
 {
   ushort uVar1;
   
-  FUN_0dabe2();
-  FUN_0dae54();
-  FUN_0d3c3a();
-  FUN_0c97f2();
-  FUN_0c922a();
-  FUN_0c7d9a();
-  FUN_0a03b4();
-  FUN_0d0008();
-  uVar1 = DAT_00fd32;
-  DAT_00fd32 = uVar1 | 8;
-  FUN_0d5dee();
+  sens_ubatt_calc();
+  sens_vref_diag();
+  fuel_task_10ms_coord();
+  air_maf_fault_coord_10ms();
+  air_maf_diag_10ms();
+  air_model_10ms_task();
+  brk_sw_diag_10ms();
+  sens_pedal_calc_10ms();
+  uVar1 = v_eng_wot_io_flags;
+  v_eng_wot_io_flags = uVar1 | 8;
+  thr_tps_grad_10ms();
   return;
 }
 

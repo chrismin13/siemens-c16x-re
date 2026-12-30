@@ -1,16 +1,19 @@
-// FUN_0a926a @ 0a926a  (26 bytes)
+// evap_ect_en_100ms @ 0a926a  (26 bytes)
 
-void FUN_0a926a(void)
+/* 100 ms (task 0x32 0d2a3e): latches EVAP warm-engine enable 0xFD28.3 once running without ECT
+   fault (0xFD74.11==0) and ECT 0xE30E > c_evap_ect_en_min 0xF1F4E (60.0 C) */
+
+void evap_ect_en_100ms(void)
 
 {
   byte bVar1;
   ushort uVar2;
   
-  uVar2 = DAT_00fd30;
-  if (((((uVar2 & 0x100) == 0) && (uVar2 = DAT_00fd30, (uVar2 & 0x200) == 0)) &&
-      (uVar2 = DAT_00fd74, (uVar2 & 0x800) == 0)) && (bVar1 = DAT_00e30e, DAT_001f4e < bVar1)) {
-    uVar2 = DAT_00fd28;
-    DAT_00fd28 = uVar2 | 8;
+  uVar2 = v_eng_state_flags;
+  if (((((uVar2 & 0x100) == 0) && (uVar2 = v_eng_state_flags, (uVar2 & 0x200) == 0)) &&
+      (uVar2 = DAT_00fd74, (uVar2 & 0x800) == 0)) && (bVar1 = v_ect, c_evap_ect_en_min < bVar1)) {
+    uVar2 = v_fan_evap_flags_fd28;
+    v_fan_evap_flags_fd28 = uVar2 | 8;
   }
   return;
 }

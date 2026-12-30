@@ -1,21 +1,24 @@
-// FUN_0de1b4 @ 0de1b4  (56 bytes)
+// sys_evt12_tick_1ms @ 0de1b4  (56 bytes)
 
-void FUN_0de1b4(void)
+/* OS event 12 (0x90742): 1 ms sys_tick_isr event; if !0xFD2C.5, queues Q2 task 0x49 (0ab30c) and
+   sets 0xFD2C.5 */
+
+void sys_evt12_tick_1ms(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd2c;
+  uVar1 = v_mon_flags_fd2c;
   if ((uVar1 & 0x20) == 0) {
-    *(undefined1 *)(uint3)(DAT_00f433 - 0xbaa) = 0x49;
+    *(undefined1 *)((uint3)DAT_00f433 + 0xf456) = 0x49;
     DAT_00f433 = DAT_00f433 + 1 & 0x7f;
-    if (DAT_00f433 == DAT_00f432) {
+    if (DAT_00f433 == v_sched_q2_head) {
       uVar1 = DAT_00fd96;
       DAT_00fd96 = uVar1 | 0x80;
-      DAT_00f432 = DAT_00f432 + 1 & 0x7f;
+      v_sched_q2_head = v_sched_q2_head + 1 & 0x7f;
     }
-    uVar1 = DAT_00fd2c;
-    DAT_00fd2c = uVar1 | 0x20;
+    uVar1 = v_mon_flags_fd2c;
+    v_mon_flags_fd2c = uVar1 | 0x20;
   }
   return;
 }

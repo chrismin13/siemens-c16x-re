@@ -1,27 +1,29 @@
-// FUN_09494a @ 09494a  (78 bytes)
+// mon_init @ 09494a  (78 bytes)
 
-void FUN_09494a(void)
+/* calls all 19 L2 monitor init routines; called from boot/DTC clear 0dd90c & 0ddb62 (S75 0a63fe) */
+
+void mon_init(void)
 
 {
-  FUN_096094();
-  FUN_0950b8();
-  FUN_094074();
-  FUN_09609a();
-  FUN_0959ec();
-  FUN_096444();
-  FUN_095b48();
-  FUN_0945a8();
-  FUN_096e4e();
-  FUN_096d1a();
-  FUN_09595c();
-  FUN_094100();
-  FUN_09429c();
-  FUN_096bd2();
-  FUN_09619a();
-  FUN_097078();
-  FUN_096330();
-  FUN_094418();
-  FUN_094a9e();
+  mon_err_init();
+  mon_prep_init();
+  mon_ped2_init();
+  mon_coolant_init();
+  mon_rpm_init();
+  mon_idle_tq_init();
+  mon_pedal_init();
+  mon_load_plaus_init();
+  mon_min_tq_init();
+  mon_max_tq_init();
+  mon_limp_rpm_init();
+  mon_ext_tq_init();
+  mon_cruise_init();
+  mon_loss_tq_init();
+  mon_tq_actual_init();
+  mon_perm_tq_init();
+  mon_tq_cmp_init();
+  mon_reaction_init();
+  mon_freeze_init();
   return;
 }
 

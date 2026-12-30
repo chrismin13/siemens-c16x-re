@@ -1,6 +1,9 @@
-// FUN_0ef520 @ 0ef520  (32 bytes)
+// io_isr_cc7_rpm_out @ 0ef520  (32 bytes)
 
-void FUN_0ef520(void)
+/* vec 0x17 CC7IC (P2.7, bank 0xFC5A): tachometer square-wave output on P2.7 (CC7+=9 mod 72 = 2
+   periods/rev on 36-1 wheel) */
+
+void io_isr_cc7_rpm_out(void)
 
 {
   short sVar1;

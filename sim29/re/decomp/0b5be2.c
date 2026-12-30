@@ -1,20 +1,23 @@
-// FUN_0b5be2 @ 0b5be2  (44 bytes)
+// imm_reverify_send @ 0b5be2  (44 bytes)
 
-void FUN_0b5be2(void)
+/* Arm re-verify response window 0xD7FD = 0xF1969 (0xD7F7.0) and send CAN 0xC8 (0b4b84) on obj 0x18
+    */
+
+void imm_reverify_send(void)
 
 {
   char cVar1;
   byte bVar2;
   
-  DAT_00d7fd = DAT_001969;
+  DAT_00d7fd = DAT_0f1969;
   bVar2 = DAT_00d7f7;
   DAT_00d7f7 = bVar2 | 1;
   bVar2 = DAT_00d7f8;
   DAT_00d7f8 = bVar2 & 0xfb;
-  cVar1 = DAT_00d7d0;
+  cVar1 = v_imm_paired_nvm;
   if (cVar1 == '\x01') {
-    FUN_0b4b84();
-    FUN_0a4ecc(0x18);
+    imm_can_tx_build_c8();
+    can_tx_send_frame(0x18);
   }
   return;
 }

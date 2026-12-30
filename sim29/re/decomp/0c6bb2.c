@@ -1,6 +1,9 @@
-// FUN_0c6bb2 @ 0c6bb2  (116 bytes)
+// lam_htr1_duty_calc @ 0c6bb2  (116 bytes)
 
-int FUN_0c6bb2(void)
+/* Computes upstream O2 heater 1 PWM duty 0xD03C with V_eff^2/v_ubatt^2 compensation -> writes
+   v_lam_htr1_duty (0xF7C0) */
+
+int lam_htr1_duty_calc(void)
 
 {
   byte bVar1;
@@ -8,24 +11,24 @@ int FUN_0c6bb2(void)
   undefined1 uVar3;
   short sVar4;
   
-  sVar4 = DAT_00d03a;
+  sVar4 = v_lam_htr1_state;
   if (sVar4 == 0) {
     uVar3 = DAT_00e24d;
-    DAT_00d03c = uVar3;
+    v_lam_htr1_pct = uVar3;
   }
   else {
     uVar3 = DAT_00d03e;
-    sVar4 = FUN_0984de(uVar3,(short)DAT_0020f9);
-    bVar1 = DAT_00e382;
-    bVar2 = DAT_00e382;
-    uVar3 = FUN_098842(sVar4 * sVar4,(ushort)bVar1 * (ushort)bVar2);
-    uVar3 = FUN_098bdc(uVar3,DAT_001a0d);
-    DAT_00d03c = uVar3;
-    uVar3 = FUN_098516(uVar3,(short)DAT_001b4d);
-    DAT_00d03c = uVar3;
+    sVar4 = lib_add_u16_s16_sat_u16(uVar3,(short)DAT_0f20f9);
+    bVar1 = v_ubatt;
+    bVar2 = v_ubatt;
+    uVar3 = lib_div_shl8_sat_u8(sVar4 * sVar4,(ushort)bVar1 * (ushort)bVar2);
+    uVar3 = lib_mul_u8_shr7_sat(uVar3,DAT_0f1a0d);
+    v_lam_htr1_pct = uVar3;
+    uVar3 = lib_add_u8_s8_sat_u8(uVar3,(short)DAT_0f1b4d);
+    v_lam_htr1_pct = uVar3;
   }
-  bVar1 = DAT_00d03c;
-  DAT_00f7c0 = (short)((uint)bVar1 * 12000000 >> 0x10);
+  bVar1 = v_lam_htr1_pct;
+  v_lam_htr1_duty = (short)((uint)bVar1 * 12000000 >> 0x10);
   return (uint)bVar1 * 12000000;
 }
 

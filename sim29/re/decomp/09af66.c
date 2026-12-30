@@ -1,6 +1,9 @@
-// FUN_09af66 @ 09af66  (68 bytes)
+// fuel_vid_trim_cnt_reload @ 09af66  (68 bytes)
 
-void FUN_09af66(void)
+/* Reloads start countdown 0xE000/0xE001 and KAM backup 0xC292/0xC880 whenever VID byte 0xE39C
+   changes (and != 0xFF) */
+
+void fuel_vid_trim_cnt_reload(void)
 
 {
   char cVar1;
@@ -13,13 +16,13 @@ void FUN_09af66(void)
   if (cVar4 != cVar1) {
     if (cVar4 != -1) {
       cVar1 = DAT_00e39c;
-      DAT_00e000 = cVar1;
+      v_fuel_vid_cnt = cVar1;
       DAT_00e001 = -1 - cVar1;
-      uVar3 = DAT_00e000;
+      uVar3 = v_fuel_vid_cnt;
       DAT_00c880._1_1_ = uVar3;
       DAT_00c880._0_1_ = -1 - cVar1;
       uVar2 = DAT_00c880;
-      DAT_00c292 = uVar2;
+      v_fuel_vid_cnt_kam = uVar2;
     }
     uVar3 = DAT_00e39c;
     DAT_00c200 = uVar3;

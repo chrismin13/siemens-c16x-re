@@ -1,105 +1,112 @@
-// FUN_097e3e @ 097e3e  (296 bytes)
+// lib_map2d_u16_x8y8 @ 097e3e  (296 bytes)
 
-short FUN_097e3e(ushort param_1,byte param_2,byte param_3)
+/* 2D map via DPP1 descriptor R12 {data,x,y}: u16 data, u8 x (RL13), u8 y (RL14); bilinear rounded
+    */
+
+short lib_map2d_u16_x8y8(ushort param_1,byte param_2,byte param_3)
 
 {
-  byte *pbVar1;
+  byte bVar1;
   byte *pbVar2;
-  short sVar3;
-  ushort uVar4;
+  byte *pbVar3;
+  short sVar4;
   ushort uVar5;
-  uint uVar6;
-  int iVar7;
-  short sVar8;
-  byte *pbVar9;
+  ushort uVar6;
+  uint uVar7;
+  int iVar8;
+  short sVar9;
   byte *pbVar10;
-  ushort uVar11;
+  byte *pbVar11;
   ushort uVar12;
   ushort uVar13;
   ushort uVar14;
+  ushort uVar15;
   
-  uVar14 = *(ushort *)(uint3)(param_1 + 4);
-  uVar11 = *(ushort *)(uint3)(param_1 + 8);
-  uVar13 = *(ushort *)(uint3)(param_1 + 2);
-  DPP0 = *(undefined2 *)(uint3)(param_1 + 6);
-  pbVar1 = (byte *)(*(byte *)(uint3)uVar14 + uVar14);
-  pbVar2 = (byte *)(uVar14 + 1);
-  pbVar10 = pbVar1;
-  if ((param_2 < *pbVar1) && (pbVar10 = pbVar2, param_2 != *pbVar2 && *pbVar2 <= param_2)) {
+  uVar15 = *(ushort *)((uint3)(param_1 + 4 & 0x3fff) + 0xf0000);
+  uVar12 = *(ushort *)((uint3)(param_1 + 8 & 0x3fff) + 0xf0000);
+  uVar14 = *(ushort *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000);
+  DPP0 = *(undefined2 *)((uint3)(param_1 + 6 & 0x3fff) + 0xf0000);
+  pbVar2 = (byte *)(*(byte *)((uint3)(uVar15 & 0x3fff) + 0xf0000) + uVar15);
+  pbVar3 = (byte *)(uVar15 + 1);
+  pbVar11 = pbVar2;
+  if ((param_2 < *pbVar2) && (pbVar11 = pbVar3, param_2 != *pbVar3 && *pbVar3 <= param_2)) {
     do {
-      pbVar9 = pbVar1;
-      pbVar10 = pbVar9 + -1;
-      pbVar1 = pbVar10;
-    } while (param_2 < *pbVar10);
-    if (param_2 == *pbVar10) goto LAB_097e8e;
-    uVar14 = (ushort)(((uint)(byte)(param_2 - *pbVar10) << 0x10) /
-                     (uint)(byte)(*(char *)ZEXT23(pbVar9) - *pbVar10));
+      pbVar10 = pbVar2;
+      pbVar11 = pbVar10 + -1;
+      pbVar2 = pbVar11;
+    } while (param_2 < *pbVar11);
+    if (param_2 == *pbVar11) goto LAB_097e8e;
+    uVar15 = (ushort)(((uint)(byte)(param_2 - *pbVar11) << 0x10) /
+                     (uint)(byte)(*(char *)((uint3)((ushort)pbVar10 & 0x3fff) + 0xf0000) - *pbVar11)
+                     );
   }
   else {
 LAB_097e8e:
-    uVar14 = 0;
+    uVar15 = 0;
   }
-  DPP0 = *(undefined2 *)(uint3)(param_1 + 10);
-  sVar8 = (ushort)*(byte *)(uint3)uVar11 * 2;
-  sVar3 = *(short *)(uint3)param_1 + ((short)pbVar10 - (short)pbVar2) * sVar8;
-  pbVar1 = (byte *)(*(byte *)(uint3)uVar11 + uVar11);
-  pbVar2 = (byte *)(uVar11 + 1);
-  pbVar10 = pbVar1;
-  if ((param_3 < *pbVar1) && (pbVar10 = pbVar2, param_3 != *pbVar2 && *pbVar2 <= param_3)) {
+  DPP0 = *(undefined2 *)((uint3)(param_1 + 10 & 0x3fff) + 0xf0000);
+  bVar1 = *(byte *)((uint3)(uVar12 & 0x3fff) + 0xf0000);
+  sVar9 = (ushort)bVar1 * 2;
+  sVar4 = *(short *)((uint3)(param_1 & 0x3fff) + 0xf0000) + ((short)pbVar11 - (short)pbVar3) * sVar9
+  ;
+  pbVar2 = (byte *)(bVar1 + uVar12);
+  pbVar3 = (byte *)(uVar12 + 1);
+  pbVar11 = pbVar2;
+  if ((param_3 < *pbVar2) && (pbVar11 = pbVar3, param_3 != *pbVar3 && *pbVar3 <= param_3)) {
     do {
-      pbVar9 = pbVar1;
-      pbVar1 = pbVar9 + -1;
-    } while (param_3 < *pbVar1);
-    pbVar10 = pbVar1;
-    if (param_3 == *pbVar1) goto LAB_097f2c;
-    uVar6 = ((uint)(byte)(param_3 - *pbVar1) << 0x10) /
-            (uint)(byte)(*(char *)ZEXT23(pbVar9) - *pbVar1);
+      pbVar10 = pbVar2;
+      pbVar2 = pbVar10 + -1;
+    } while (param_3 < *pbVar2);
+    pbVar11 = pbVar2;
+    if (param_3 == *pbVar2) goto LAB_097f2c;
+    uVar7 = ((uint)(byte)(param_3 - *pbVar2) << 0x10) /
+            (uint)(byte)(*(char *)((uint3)((ushort)pbVar10 & 0x3fff) + 0xf0000) - *pbVar2);
     DPP0 = 0x3c;
-    uVar4 = ((short)pbVar1 - (short)pbVar2) * 2 + sVar3;
-    uVar11 = *(ushort *)((uint3)uVar4 + (uint3)uVar13 * 0x4000);
-    uVar5 = *(ushort *)((uint3)(uVar4 + 2) + (uint3)uVar13 * 0x4000);
-    uVar12 = uVar5 - uVar11;
-    if (uVar5 < uVar11) {
-      uVar12 = -uVar12;
-      iVar7 = (uint)uVar12 * (uVar6 & 0xffff);
-      uVar5 = (ushort)iVar7;
-      uVar11 = (uVar11 - (short)((uint)iVar7 >> 0x10)) - (ushort)CARRY2(uVar5,uVar5);
+    uVar5 = ((short)pbVar2 - (short)pbVar3) * 2 + sVar4;
+    uVar12 = *(ushort *)((uint3)uVar5 + (uint3)uVar14 * 0x4000);
+    uVar6 = *(ushort *)((uint3)(uVar5 + 2) + (uint3)uVar14 * 0x4000);
+    uVar13 = uVar6 - uVar12;
+    if (uVar6 < uVar12) {
+      uVar13 = -uVar13;
+      iVar8 = (uint)uVar13 * (uVar7 & 0xffff);
+      uVar6 = (ushort)iVar8;
+      uVar12 = (uVar12 - (short)((uint)iVar8 >> 0x10)) - (ushort)CARRY2(uVar6,uVar6);
     }
     else {
-      iVar7 = (uint)uVar12 * (uVar6 & 0xffff);
-      uVar11 = (ushort)((uint)(iVar7 + CONCAT22(uVar11,(short)iVar7)) >> 0x10);
+      iVar8 = (uint)uVar13 * (uVar7 & 0xffff);
+      uVar12 = (ushort)((uint)(iVar8 + CONCAT22(uVar12,(short)iVar8)) >> 0x10);
     }
-    if (uVar14 == 0) goto LAB_097f54;
-    uVar5 = *(ushort *)((uint3)(uVar4 + sVar8) + (uint3)uVar13 * 0x4000);
-    uVar13 = *(ushort *)((uint3)(uVar4 + sVar8 + 2) + (uint3)uVar13 * 0x4000);
-    uVar4 = uVar13 - uVar5;
-    if (uVar13 < uVar5) {
-      iVar7 = (uint)-uVar4 * (uVar6 & 0xffff);
-      uVar13 = (ushort)iVar7;
-      uVar13 = (uVar5 - (short)((uint)iVar7 >> 0x10)) - (ushort)CARRY2(uVar13,uVar13);
+    if (uVar15 == 0) goto LAB_097f54;
+    uVar6 = *(ushort *)((uint3)(uVar5 + sVar9) + (uint3)uVar14 * 0x4000);
+    uVar14 = *(ushort *)((uint3)(uVar5 + sVar9 + 2) + (uint3)uVar14 * 0x4000);
+    uVar5 = uVar14 - uVar6;
+    if (uVar14 < uVar6) {
+      iVar8 = (uint)-uVar5 * (uVar7 & 0xffff);
+      uVar14 = (ushort)iVar8;
+      uVar14 = (uVar6 - (short)((uint)iVar8 >> 0x10)) - (ushort)CARRY2(uVar14,uVar14);
     }
     else {
-      iVar7 = (uint)uVar4 * (uVar6 & 0xffff);
-      uVar13 = (ushort)((uint)(iVar7 + CONCAT22(uVar5,(short)iVar7)) >> 0x10);
+      iVar8 = (uint)uVar5 * (uVar7 & 0xffff);
+      uVar14 = (ushort)((uint)(iVar8 + CONCAT22(uVar6,(short)iVar8)) >> 0x10);
     }
   }
   else {
 LAB_097f2c:
     DPP0 = 0x3c;
-    uVar5 = ((short)pbVar10 - (short)pbVar2) * 2 + sVar3;
-    if (uVar14 == 0) {
-      return *(short *)((uint3)uVar5 + (uint3)uVar13 * 0x4000);
+    uVar6 = ((short)pbVar11 - (short)pbVar3) * 2 + sVar4;
+    if (uVar15 == 0) {
+      return *(short *)((uint3)uVar6 + (uint3)uVar14 * 0x4000);
     }
-    uVar11 = *(ushort *)((uint3)uVar5 + (uint3)uVar13 * 0x4000);
-    uVar13 = *(ushort *)((uint3)(sVar8 + uVar5) + (uint3)uVar13 * 0x4000);
+    uVar12 = *(ushort *)((uint3)uVar6 + (uint3)uVar14 * 0x4000);
+    uVar14 = *(ushort *)((uint3)(sVar9 + uVar6) + (uint3)uVar14 * 0x4000);
   }
-  uVar12 = uVar13 - uVar11;
-  if (uVar13 < uVar11) {
-    uVar13 = (ushort)((uint)-uVar12 * (uint)uVar14);
-    return (uVar11 - (short)((uint)-uVar12 * (uint)uVar14 >> 0x10)) - (ushort)CARRY2(uVar13,uVar13);
+  uVar13 = uVar14 - uVar12;
+  if (uVar14 < uVar12) {
+    uVar14 = (ushort)((uint)-uVar13 * (uint)uVar15);
+    return (uVar12 - (short)((uint)-uVar13 * (uint)uVar15 >> 0x10)) - (ushort)CARRY2(uVar14,uVar14);
   }
 LAB_097f54:
-  return (short)((uint)uVar12 * (uint)uVar14 + CONCAT22(uVar11,(short)((uint)uVar12 * (uint)uVar14))
+  return (short)((uint)uVar13 * (uint)uVar15 + CONCAT22(uVar12,(short)((uint)uVar13 * (uint)uVar15))
                 >> 0x10);
 }
 

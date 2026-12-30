@@ -1,14 +1,17 @@
-// FUN_09ad12 @ 09ad12  (26 bytes)
+// sys_ram_blk_clear @ 09ad12  (26 bytes)
 
-void FUN_09ad12(void)
+/* Zeroes 32-byte checksummed warm-RAM block 0xE780..0xE79F and invalidates v_ram_blk_csum
+   0xE776=0xFFFF */
+
+void sys_ram_blk_clear(void)
 
 {
   ushort uVar1;
   
-  for (uVar1 = (ushort)&DAT_00e780; uVar1 < (ushort)&UNK_00e79f; uVar1 = uVar1 + 2) {
-    *(undefined2 *)(uint3)uVar1 = 0;
+  for (uVar1 = 0xe780; uVar1 < 0xe79f; uVar1 = uVar1 + 2) {
+    *(undefined2 *)((uint3)(uVar1 & 0x3fff) + 0xf0000) = 0;
   }
-  DAT_00e776 = 0xffff;
+  v_ram_blk_csum = 0xffff;
   return;
 }
 

@@ -1,8 +1,9 @@
-// FUN_0b7dcc @ 0b7dcc  (82 bytes)
+// inj_diag_init @ 0b7dcc  (82 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Cold init (0dd90c): sync confirmed injector DTC bits from 0x926FA/704/70E/718 into 0xFD3E.8..11
+    */
 
-void FUN_0b7dcc(void)
+void inj_diag_init(void)
 
 {
   undefined2 uVar1;
@@ -13,34 +14,34 @@ void FUN_0b7dcc(void)
   uVar2 = PSW;
   uVar3 = PSW;
   PSW = uVar3 & 0xffbf | ((uVar2 & 8) >> 3 ^ 1) << 6;
-  uVar1 = DAT_00fd3e;
+  uVar1 = v_inj_cut_flags;
   uVar3 = PSW;
-  uVar2 = DAT_00fd3e;
-  DAT_00fd3e = uVar2 & 0xfeff | ((uVar3 & 0x40) >> 6) << 8;
+  uVar2 = v_inj_cut_flags;
+  v_inj_cut_flags = uVar2 & 0xfeff | ((uVar3 & 0x40) >> 6) << 8;
   uVar1 = PSW;
   uVar2 = PSW;
   uVar3 = PSW;
   PSW = uVar3 & 0xffbf | ((uVar2 & 8) >> 3 ^ 1) << 6;
-  uVar1 = DAT_00fd3e;
+  uVar1 = v_inj_cut_flags;
   uVar3 = PSW;
-  uVar2 = DAT_00fd3e;
-  DAT_00fd3e = uVar2 & 0xfdff | ((uVar3 & 0x40) >> 6) << 9;
+  uVar2 = v_inj_cut_flags;
+  v_inj_cut_flags = uVar2 & 0xfdff | ((uVar3 & 0x40) >> 6) << 9;
   uVar1 = PSW;
   uVar2 = PSW;
   uVar3 = PSW;
   PSW = uVar3 & 0xffbf | ((uVar2 & 8) >> 3 ^ 1) << 6;
-  uVar1 = DAT_00fd3e;
+  uVar1 = v_inj_cut_flags;
   uVar3 = PSW;
-  uVar2 = DAT_00fd3e;
-  DAT_00fd3e = uVar2 & 0xfbff | ((uVar3 & 0x40) >> 6) << 10;
+  uVar2 = v_inj_cut_flags;
+  v_inj_cut_flags = uVar2 & 0xfbff | ((uVar3 & 0x40) >> 6) << 10;
   uVar1 = PSW;
   uVar2 = PSW;
   uVar3 = PSW;
   PSW = uVar3 & 0xffbf | ((uVar2 & 8) >> 3 ^ 1) << 6;
-  uVar1 = DAT_00fd3e;
+  uVar1 = v_inj_cut_flags;
   uVar3 = PSW;
-  uVar2 = DAT_00fd3e;
-  DAT_00fd3e = uVar2 & 0xf7ff | ((uVar3 & 0x40) >> 6) << 0xb;
+  uVar2 = v_inj_cut_flags;
+  v_inj_cut_flags = uVar2 & 0xf7ff | ((uVar3 & 0x40) >> 6) << 0xb;
   return;
 }
 

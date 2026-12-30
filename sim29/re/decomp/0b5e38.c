@@ -1,13 +1,15 @@
-// FUN_0b5e38 @ 0b5e38  (144 bytes)
+// imm_key_generate_save @ 0b5e38  (144 bytes)
 
-void FUN_0b5e38(void)
+/* Generate 8 random PATS key bytes via two 0b5ec8 calls and persist 0xD7D1..0xD7D8 to NVM */
+
+void imm_key_generate_save(void)
 
 {
   undefined1 auStack_c [8];
   
-  FUN_0b5ec8();
-  FUN_0b5ec8();
-  FUN_09aad2((short)&DAT_00d7d1,auStack_c,8);
+  imm_rand32();
+  imm_rand32();
+  nvm_eeprom_write_field(0xd7d1,auStack_c,8);
   return;
 }
 

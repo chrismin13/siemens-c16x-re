@@ -1,6 +1,9 @@
-// FUN_0d3ce2 @ 0d3ce2  (108 bytes)
+// fuel_inj_deadtime_10ms @ 0d3ce2  (108 bytes)
 
-ushort FUN_0d3ce2(void)
+/* 10 ms (0d3c3a) injector dead-time lookup: 8x6 u16 map 0xFD9D2 (Vbat 0xE382 x Pdiff 0xD29E ->
+   0xF6DA, 247=0.988 ms @ 14 V), converts *0.75 -> v_inj_dead_time */
+
+ushort fuel_inj_deadtime_10ms(void)
 
 {
   int iVar1;
@@ -10,22 +13,22 @@ ushort FUN_0d3ce2(void)
   uint uVar5;
   
   uVar3 = DAT_00cb08;
-  uVar4 = DAT_00d05c;
-  uVar3 = FUN_09909e(uVar3,uVar4 >> 5);
+  uVar4 = v_air_map_model;
+  uVar3 = lib_sub_sat_u16(uVar3,uVar4 >> 5);
   DAT_00d29e = uVar3;
-  uVar2 = DAT_00e382;
-  FUN_0973ea(0xe2e,0x3d,uVar2);
+  uVar2 = v_ubatt;
+  lib_axis_set_a_u8(0xe2e,0x3d,uVar2);
   uVar3 = DAT_00d29e;
-  FUN_097440(0x244,0x3d,uVar3);
-  uVar5 = FUN_0974f2((short)&DAT_0019d2,0x3f);
+  lib_axis_set_b_u16(0x244,0x3d,uVar3);
+  uVar5 = lib_split2d_u16((short)&DAT_0f19d2,0x3f);
   uVar4 = (ushort)uVar5;
-  DAT_00f6da = uVar4;
+  v_fuel_inj_deadtime = uVar4;
   if (0xaaa9 < uVar4) {
-    DAT_00f8e8 = 0xffff;
+    v_inj_dead_time = 0xffff;
     return (ushort)(uVar5 >> 0x10);
   }
   iVar1 = (uVar5 & 0xffff) * 0xc000;
-  DAT_00f8e8 = (ushort)iVar1 >> 0xf | (short)((uint)iVar1 >> 0x10) << 1;
+  v_inj_dead_time = (ushort)iVar1 >> 0xf | (short)((uint)iVar1 >> 0x10) << 1;
   return uVar4 / 0xaaab;
 }
 

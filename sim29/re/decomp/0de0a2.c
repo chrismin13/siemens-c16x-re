@@ -1,17 +1,19 @@
-// FUN_0de0a2 @ 0de0a2  (54 bytes)
+// sys_evt09_cam_exhaust @ 0de0a2  (54 bytes)
 
-void FUN_0de0a2(void)
+/* OS event 9 (0x9074E): exhaust cam ISR event; calls 0bcb06, queues Q2 task 0x39 */
+
+void sys_evt09_cam_exhaust(void)
 
 {
   ushort uVar1;
   
-  FUN_0bcb06();
-  *(undefined1 *)(uint3)(DAT_00f433 - 0xbaa) = 0x39;
+  cam_ex_edge_decode();
+  *(undefined1 *)((uint3)DAT_00f433 + 0xf456) = 0x39;
   DAT_00f433 = DAT_00f433 + 1 & 0x7f;
-  if (DAT_00f433 == DAT_00f432) {
+  if (DAT_00f433 == v_sched_q2_head) {
     uVar1 = DAT_00fd96;
     DAT_00fd96 = uVar1 | 0x80;
-    DAT_00f432 = DAT_00f432 + 1 & 0x7f;
+    v_sched_q2_head = v_sched_q2_head + 1 & 0x7f;
   }
   return;
 }

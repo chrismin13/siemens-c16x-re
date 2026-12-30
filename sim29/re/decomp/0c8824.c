@@ -1,17 +1,19 @@
-// FUN_0c8824 @ 0c8824  (32 bytes)
+// air_pi_int_filter @ 0c8824  (32 bytes)
 
-void FUN_0c8824(void)
+/* 10 ms (0c8d38): PT1-filters area PI integral 0xD080 -> 0xD082 (cal 0xF18C9) */
+
+void air_pi_int_filter(void)
 
 {
   undefined2 uVar1;
   undefined2 uVar2;
   
-  uVar2 = DAT_00d080;
+  uVar2 = v_air_pi_int;
   DAT_00d09a = uVar2;
-  uVar1 = DAT_00d082;
-  uVar2 = DAT_00d080;
-  uVar2 = FUN_0985e2(uVar1,uVar2,(ushort)DAT_0018c9 << 8);
-  DAT_00d082 = uVar2;
+  uVar1 = v_air_pi_int_filt;
+  uVar2 = v_air_pi_int;
+  uVar2 = lib_lerp_s16(uVar1,uVar2,(ushort)DAT_0f18c9 << 8);
+  v_air_pi_int_filt = uVar2;
   return;
 }
 

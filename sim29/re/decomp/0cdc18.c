@@ -1,8 +1,10 @@
-// FUN_0cdc18 @ 0cdc18  (194 bytes)
+// cat_diag_window_check @ 0cdc18  (194 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Called by lam_task_1f_ctrl_adapt (0c4a30): checks catalyst monitor operating window (VSS
+   0xF21EB..E2, steady 0xFDB4.8, baro 0xF1804, load 0x93656..5E, cat temp 0xF1FD0..CF, ECT 0xF1F4D)
+   -> 0xFDB4.7 */
 
-void FUN_0cdc18(void)
+void cat_diag_window_check(void)
 
 {
   ushort uVar1;
@@ -13,55 +15,56 @@ void FUN_0cdc18(void)
   ushort uVar6;
   ushort uVar7;
   
-  uVar1 = DAT_00fd30;
+  uVar1 = v_eng_state_flags;
   if ((uVar1 & 0x100) != 0) {
     return;
   }
-  uVar1 = DAT_00fd30;
+  uVar1 = v_eng_state_flags;
   if ((uVar1 & 0x200) == 0) {
-    bVar2 = DAT_00e39e;
-    if ((((DAT_0021eb <= bVar2) && (bVar2 <= DAT_0021e2)) &&
-        (uVar1 = DAT_00fdb4, (uVar1 & 0x100) != 0)) &&
-       (((uVar1 = DAT_00fdae, (uVar1 & 1) != 0 && (uVar1 = DAT_00fdb4, (uVar1 & 0x2000) == 0)) &&
-        ((uVar1 = DAT_00fd70, (uVar1 & 0x100) == 0 && (uVar1 = DAT_00c8ea, _DAT_001804 <= uVar1)))))
-       ) {
-      uVar3 = DAT_00e2c0;
-      uVar6 = FUN_09808a(0x7656,uVar3);
-      uVar1 = DAT_00d046;
+    bVar2 = v_vss_kmh;
+    if ((((DAT_0f21eb <= bVar2) && (bVar2 <= DAT_0f21e2)) &&
+        (uVar1 = v_lam_purge_flags, (uVar1 & 0x100) != 0)) &&
+       (((uVar1 = v_lam_cl_flags, (uVar1 & 1) != 0 &&
+         (uVar1 = v_lam_purge_flags, (uVar1 & 0x2000) == 0)) &&
+        ((uVar1 = DAT_00fd70, (uVar1 & 0x100) == 0 && (uVar1 = v_air_baro_filt, DAT_0f1804 <= uVar1)
+         ))))) {
+      uVar3 = v_rpm_u8;
+      uVar6 = lib_map1d_u16_x8(0x7656,uVar3);
+      uVar1 = v_air_charge;
       if (uVar6 < uVar1) {
-        uVar3 = DAT_00e2c0;
-        uVar7 = FUN_09808a(0x765e,uVar3);
-        uVar1 = DAT_00d046;
-        uVar6 = DAT_00d046;
+        uVar3 = v_rpm_u8;
+        uVar7 = lib_map1d_u16_x8(0x765e,uVar3);
+        uVar1 = v_air_charge;
+        uVar6 = v_air_charge;
         if ((((uVar7 != uVar6 && uVar1 <= uVar7) &&
-             ((uVar1 = DAT_00fd28, (uVar1 & 0x2000) == 0 || (DAT_002245 == '\0')))) &&
-            ((uVar1 = DAT_00fd28, (uVar1 & 0x8000) == 0 || (DAT_002245 == '\0')))) &&
-           (uVar1 = DAT_00c9f0, uVar1 <= _DAT_001892)) {
+             ((uVar1 = v_fan_evap_flags_fd28, (uVar1 & 0x2000) == 0 || (DAT_0f2245 == '\0')))) &&
+            ((uVar1 = v_fan_evap_flags_fd28, (uVar1 & 0x8000) == 0 || (DAT_0f2245 == '\0')))) &&
+           (uVar1 = v_evap_vapor_conc, uVar1 <= DAT_0f1892)) {
           bVar2 = DAT_00d262._1_1_;
-          if (((DAT_001fd0 < bVar2) && (bVar2 < DAT_001fcf)) &&
-             (bVar2 = DAT_00e30e, DAT_001f4d < bVar2)) {
-            uVar1 = DAT_00fdb4;
-            DAT_00fdb4 = uVar1 | 0x80;
+          if (((DAT_0f1fd0 < bVar2) && (bVar2 < DAT_0f1fcf)) && (bVar2 = v_ect, DAT_0f1f4d < bVar2))
+          {
+            uVar1 = v_lam_purge_flags;
+            v_lam_purge_flags = uVar1 | 0x80;
             return;
           }
-          bVar4 = FUN_099064(DAT_001fd0,DAT_001fce);
+          bVar4 = lib_sub_sat_u8(DAT_0f1fd0,DAT_0f1fce);
           bVar2 = DAT_00d262._1_1_;
           bVar5 = DAT_00d262._1_1_;
           if (bVar4 == bVar5 || bVar4 < bVar2) {
-            bVar5 = FUN_09853e(DAT_001fcf,DAT_001fce);
+            bVar5 = lib_add_sat_u8(DAT_0f1fcf,DAT_0f1fce);
             bVar2 = DAT_00d262._1_1_;
             if (bVar2 <= bVar5) {
               return;
             }
           }
-          uVar1 = DAT_00fdb4;
-          DAT_00fdb4 = uVar1 & 0xff7f;
+          uVar1 = v_lam_purge_flags;
+          v_lam_purge_flags = uVar1 & 0xff7f;
           return;
         }
       }
     }
-    uVar1 = DAT_00fdb4;
-    DAT_00fdb4 = uVar1 & 0xff7f;
+    uVar1 = v_lam_purge_flags;
+    v_lam_purge_flags = uVar1 & 0xff7f;
     return;
   }
   return;

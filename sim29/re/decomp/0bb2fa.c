@@ -1,6 +1,9 @@
-// FUN_0bb2fa @ 0bb2fa  (270 bytes)
+// cam_sol_stage_diag @ 0bb2fa  (270 bytes)
 
-void FUN_0bb2fa(void)
+/* 100ms intake (bit 2) & exhaust (bit 0) solenoid smart-driver fault check on 0xF870..0xF876 ->
+   0bb408/0bb492 (S75 twin 0be6ee) */
+
+void cam_sol_stage_diag(void)
 
 {
   char cVar1;
@@ -10,12 +13,12 @@ void FUN_0bb2fa(void)
   ushort uVar5;
   undefined1 uVar6;
   
-  cVar1 = DAT_00cb7e;
+  cVar1 = v_cam_in_struct;
   if (cVar1 == '\0') {
     cVar1 = DAT_00cc6a;
     DAT_00cc6a = cVar1 + '\x01';
-    bVar2 = DAT_00e382;
-    if (((DAT_002146 < bVar2) && (uVar3 = DAT_00fd40, (uVar3 & 0x8000) == 0)) &&
+    bVar2 = v_ubatt;
+    if (((c_cam_diag_ubatt_min < bVar2) && (uVar3 = v_cam_flags_a, (uVar3 & 0x8000) == 0)) &&
        (cVar1 = DAT_00cc1d, cVar1 == '\0')) {
       uVar6 = 0x10;
       uVar3 = DAT_00f876;
@@ -47,17 +50,17 @@ void FUN_0bb2fa(void)
     else {
       uVar6 = 0;
     }
-    FUN_0bb408(uVar6);
+    cam_in_sol_fault_rep(uVar6);
     uVar5 = PSW;
-    uVar3 = DAT_00fd40;
-    DAT_00fd40 = uVar3 & 0xefff | ((uVar5 & 0x40) >> 6) << 0xc;
+    uVar3 = v_cam_flags_a;
+    v_cam_flags_a = uVar3 & 0xefff | ((uVar5 & 0x40) >> 6) << 0xc;
   }
-  cVar1 = DAT_00cc94;
+  cVar1 = v_cam_ex_struct;
   if (cVar1 == '\0') {
     cVar1 = DAT_00cd80;
     DAT_00cd80 = cVar1 + '\x01';
-    bVar2 = DAT_00e382;
-    if (((DAT_002146 < bVar2) && (uVar3 = DAT_00fd42, (uVar3 & 1) == 0)) &&
+    bVar2 = v_ubatt;
+    if (((c_cam_diag_ubatt_min < bVar2) && (uVar3 = v_cam_flags_b, (uVar3 & 1) == 0)) &&
        (cVar1 = DAT_00cd33, cVar1 == '\0')) {
       uVar6 = 0x10;
       uVar3 = DAT_00f876;
@@ -89,11 +92,11 @@ void FUN_0bb2fa(void)
     else {
       uVar6 = 0;
     }
-    FUN_0bb492(uVar6);
-    uVar4 = DAT_00fd40;
+    cam_ex_sol_fault_rep(uVar6);
+    uVar4 = v_cam_flags_a;
     uVar5 = PSW;
-    uVar3 = DAT_00fd40;
-    DAT_00fd40 = uVar3 & 0xdfff | ((uVar5 & 0x40) >> 6) << 0xd;
+    uVar3 = v_cam_flags_a;
+    v_cam_flags_a = uVar3 & 0xdfff | ((uVar5 & 0x40) >> 6) << 0xd;
   }
   return;
 }

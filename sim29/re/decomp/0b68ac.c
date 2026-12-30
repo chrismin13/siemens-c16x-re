@@ -1,6 +1,9 @@
-// FUN_0b68ac @ 0b68ac  (68 bytes)
+// fuel_cut_ramp_hold_cb @ 0b68ac  (68 bytes)
 
-void FUN_0b68ac(void)
+/* 10 ms soft-timer 17 (0xF7F4) callback: hold final staged cut step 0xE17A ticks, then load step 8
+   from 0x92DAE and clear ramp mode 0xE17D */
+
+void fuel_cut_ramp_hold_cb(void)
 
 {
   char cVar1;
@@ -8,20 +11,20 @@ void FUN_0b68ac(void)
   ushort uVar3;
   undefined1 uVar4;
   
-  cVar2 = DAT_00e17d;
+  cVar2 = v_fuel_cut_ramp_mode;
   if (cVar2 != '\0') {
     DAT_00e17f = 0;
     cVar1 = DAT_00e17a;
     if (cVar1 == '\0') {
       DAT_00e17c = 8;
-      uVar4 = FUN_0983a4(0x6dae,cVar2,8);
-      DAT_00e179 = uVar4;
+      uVar4 = lib_step2d_u8_x8y8(0x6dae,cVar2,8);
+      v_fuel_cut_ramp_idx = uVar4;
       DAT_00f7f4 = 0;
-      uVar3 = DAT_00fd3a;
-      DAT_00fd3a = uVar3 & 0xf7ff;
-      uVar3 = DAT_00fd3a;
-      DAT_00fd3a = uVar3 & 0xfdff;
-      DAT_00e17d = 0;
+      uVar3 = v_ign_flags_b;
+      v_ign_flags_b = uVar3 & 0xf7ff;
+      uVar3 = v_ign_flags_b;
+      v_ign_flags_b = uVar3 & 0xfdff;
+      v_fuel_cut_ramp_mode = 0;
       return;
     }
     cVar2 = DAT_00e17a;

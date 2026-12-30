@@ -1,10 +1,12 @@
-// FUN_0de1fa @ 0de1fa  (10 bytes)
+// sys_evt06_crk_gap_sync @ 0de1fa  (10 bytes)
 
-void FUN_0de1fa(void)
+/* OS event 6 (0x9075A): crank gap/sync event; directly calls 09ff36 & 0a0d48 */
+
+void sys_evt06_crk_gap_sync(void)
 
 {
-  FUN_09ff36();
-  FUN_0a0d48();
+  obd_inh_cam_diag();
+  cam_crk_gap_diag();
   return;
 }
 

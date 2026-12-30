@@ -1,6 +1,9 @@
-// FUN_0e36a8 @ 0e36a8  (146 bytes)
+// can2_hw_tx_queued @ 0e36a8  (146 bytes)
 
-ushort FUN_0e36a8(short param_1)
+/* CAN2 queued transmit on msg obj [R12+2] with XP1IC masked: loads slot pointer into [obj+8],
+   writes 8 bytes (+ optional ID) to MOx, sets MCR=0xE7FF, or queues pending buffer */
+
+ushort can2_hw_tx_queued(short param_1)
 
 {
   short sVar1;
@@ -9,29 +12,36 @@ ushort FUN_0e36a8(short param_1)
   
   uVar3 = CC11IC;
   CC11IC = uVar3 & 0xffbf;
-  uVar3 = *(ushort *)(uint3)(*(short *)(uint3)(param_1 + 2U) + 8);
-  if (*(short *)(uint3)uVar3 == 0) {
-    *(undefined2 *)(uint3)uVar3 = *(undefined2 *)(uint3)(param_1 + 6U);
+  uVar3 = *(ushort *)
+           ((uint3)(*(short *)((uint3)(param_1 + 2U & 0x3fff) + 0xf0000) + 8U & 0x3fff) + 0xf0000);
+  if (*(short *)((uint3)(uVar3 & 0x3fff) + 0xf0000) == 0) {
+    *(undefined2 *)((uint3)(uVar3 & 0x3fff) + 0xf0000) =
+         *(undefined2 *)((uint3)(param_1 + 6U & 0x3fff) + 0xf0000);
     uVar3 = CC11IC;
     CC11IC = uVar3 | 0x40;
-    uVar3 = *(ushort *)(uint3)(*(short *)(uint3)(param_1 + 2U) + 4);
-    *(short *)(uint3)uVar3 = (short)&DAT_00faff;
-    sVar1 = *(short *)(uint3)(param_1 + 6U);
-    thunk_FUN_0e3b02(uVar3 + 7,sVar1 + 3,8);
-    if (*(char *)(uint3)(sVar1 + 2) == '\x01') {
-      *(undefined2 *)(uint3)(uVar3 + 2) = *(undefined2 *)(uint3)(sVar1 + 0xc);
-      *(undefined2 *)(uint3)(uVar3 + 4) = *(undefined2 *)(uint3)(sVar1 + 0xe);
+    uVar3 = *(ushort *)
+             ((uint3)(*(short *)((uint3)(param_1 + 2U & 0x3fff) + 0xf0000) + 4U & 0x3fff) + 0xf0000)
+    ;
+    *(undefined2 *)((uint3)(uVar3 & 0x3fff) + 0xf0000) = 0xfaff;
+    sVar1 = *(short *)((uint3)(param_1 + 6U & 0x3fff) + 0xf0000);
+    can2_memcpy_thunk(uVar3 + 7,sVar1 + 3,8);
+    if (*(char *)((uint3)(sVar1 + 2U & 0x3fff) + 0xf0000) == '\x01') {
+      *(undefined2 *)((uint3)(uVar3 + 2 & 0x3fff) + 0xf0000) =
+           *(undefined2 *)((uint3)(sVar1 + 0xcU & 0x3fff) + 0xf0000);
+      *(undefined2 *)((uint3)(uVar3 + 4 & 0x3fff) + 0xf0000) =
+           *(undefined2 *)((uint3)(sVar1 + 0xeU & 0x3fff) + 0xf0000);
     }
     uVar2 = 0xe7ff;
-    *(undefined2 *)(uint3)uVar3 = 0xe7ff;
+    *(undefined2 *)((uint3)(uVar3 & 0x3fff) + 0xf0000) = 0xe7ff;
   }
   else {
-    for (; (*(short *)(uint3)uVar3 != 0 &&
-           (*(short *)(uint3)uVar3 != *(short *)(uint3)(param_1 + 6)));
-        uVar3 = *(ushort *)(uint3)uVar3) {
+    while ((*(short *)((uint3)(uVar3 & 0x3fff) + 0xf0000) != 0 &&
+           (*(short *)((uint3)(uVar3 & 0x3fff) + 0xf0000) !=
+            *(short *)((uint3)(param_1 + 6U & 0x3fff) + 0xf0000)))) {
+      uVar3 = *(ushort *)((uint3)(uVar3 & 0x3fff) + 0xf0000);
     }
-    uVar2 = *(ushort *)(uint3)(param_1 + 6);
-    *(ushort *)(uint3)uVar3 = uVar2;
+    uVar2 = *(ushort *)((uint3)(param_1 + 6U & 0x3fff) + 0xf0000);
+    *(ushort *)((uint3)(uVar3 & 0x3fff) + 0xf0000) = uVar2;
     uVar3 = CC11IC;
     CC11IC = uVar3 | 0x40;
   }

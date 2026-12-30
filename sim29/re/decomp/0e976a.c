@@ -1,9 +1,12 @@
-// FUN_0e976a @ 0e976a  (6 bytes)
+// nvm_eeprom_write_task @ 0e976a  (6 bytes)
 
-void FUN_0e976a(void)
+/* Task 0x00 (Q3, queued by 0e96fe during 10 ms EEPROM write-cycle wait): invokes nvm_eeprom_task
+   0e8e9e */
+
+void nvm_eeprom_write_task(void)
 
 {
-  FUN_0e8e9e();
+  nvm_eeprom_task();
   return;
 }
 

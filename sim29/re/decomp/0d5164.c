@@ -1,17 +1,18 @@
-// FUN_0d5164 @ 0d5164  (52 bytes)
+// thr_adapt_warm_nvm_init @ 0d5164  (52 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Warm-reset NVM init (0dde54): writes default lower stops 0xF211C/E to 0xE780/2, seeds limp-home
+   0xE4C8/A = 0xF2130/2, runs 0d5f4a */
 
-void FUN_0d5164(void)
+void thr_adapt_warm_nvm_init(void)
 
 {
   ushort uVar1;
   
-  FUN_09aa3e((short)&DAT_00e780,_DAT_00211c);
-  FUN_09aa3e((short)&DAT_00e782,_DAT_00211e);
-  DAT_00e4c8 = _DAT_002130;
-  DAT_00e4ca = _DAT_002132;
-  FUN_0d5f4a();
+  sys_ram_csum_write_u16(0xe780,c_thr_stop1_lo_def);
+  sys_ram_csum_write_u16(0xe782,c_thr_stop2_lo_def);
+  DAT_00e4c8 = c_thr_lh1_def;
+  DAT_00e4ca = c_thr_lh2_def;
+  thr_limphome_angle_calc();
   uVar1 = DAT_00fd7a;
   if ((uVar1 & 0x1000) == 0) {
     uVar1 = DAT_00fd78;

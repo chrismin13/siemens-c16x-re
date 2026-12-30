@@ -1,6 +1,9 @@
-// FUN_09738c @ 09738c  (94 bytes)
+// lib_axis_set_b_u8 @ 09738c  (94 bytes)
 
-void FUN_09738c(ushort param_1,undefined2 param_2,byte param_3)
+/* split axis B, byte axis (R12 off, R13 page, RL14 x) -> idx 0xF412, count 0xF413, frac 0xF71A;
+   restores DPP0=0x3C */
+
+void lib_axis_set_b_u8(ushort param_1,undefined2 param_2,byte param_3)
 
 {
   byte *pbVar1;
@@ -10,8 +13,8 @@ void FUN_09738c(ushort param_1,undefined2 param_2,byte param_3)
   
   DPP0 = param_2;
   pbVar2 = (byte *)(param_1 + 1);
-  DAT_00f413 = *(byte *)(uint3)param_1;
-  pbVar1 = (byte *)(param_1 + DAT_00f413);
+  v_lib_axis_b_cnt = *(byte *)((uint3)(param_1 & 0x3fff) + 0xf0000);
+  pbVar1 = (byte *)(param_1 + v_lib_axis_b_cnt);
   pbVar4 = pbVar1;
   if ((param_3 < *pbVar1) && (pbVar4 = pbVar2, param_3 != *pbVar2 && *pbVar2 <= param_3)) {
     do {
@@ -20,15 +23,16 @@ void FUN_09738c(ushort param_1,undefined2 param_2,byte param_3)
     } while (param_3 < *pbVar1);
     pbVar4 = pbVar1;
     if (param_3 != *pbVar1) {
-      DAT_00f412 = (char)pbVar1 - (char)pbVar2;
-      DAT_00f71a = (short)(((uint)(byte)(param_3 - *pbVar1) << 0x10) /
-                          (uint)(byte)(*(char *)ZEXT23(pbVar3) - *pbVar1));
+      v_lib_axis_b_idx = (char)pbVar1 - (char)pbVar2;
+      v_lib_axis_b_frac =
+           (short)(((uint)(byte)(param_3 - *pbVar1) << 0x10) /
+                  (uint)(byte)(*(char *)((uint3)((ushort)pbVar3 & 0x3fff) + 0xf0000) - *pbVar1));
       DPP0 = 0x3c;
       return;
     }
   }
-  DAT_00f412 = (char)pbVar4 - (char)pbVar2;
-  DAT_00f71a = 0;
+  v_lib_axis_b_idx = (char)pbVar4 - (char)pbVar2;
+  v_lib_axis_b_frac = 0;
   DPP0 = 0x3c;
   return;
 }

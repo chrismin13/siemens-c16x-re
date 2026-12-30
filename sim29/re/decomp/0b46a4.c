@@ -1,6 +1,9 @@
-// FUN_0b46a4 @ 0b46a4  (108 bytes)
+// imm_rx_status_handle @ 0b46a4  (108 bytes)
 
-void FUN_0b46a4(void)
+/* Dispatch PATS CAN RX status byte 0xF3DA (0x7F -> state 2 challenge, 0x01 -> pending/retry, 0x00
+   -> auth fail) */
+
+void imm_rx_status_handle(void)
 
 {
   char cVar1;
@@ -8,31 +11,31 @@ void FUN_0b46a4(void)
   ushort uVar3;
   
   if (DAT_00f3da == '\x7f') {
-    DAT_00d7f4 = 2;
-    FUN_0b5c48();
+    v_imm_state = 2;
+    imm_state_challenge_send();
   }
   else if (DAT_00f3da == '\x01') {
-    uVar3 = DAT_00fdec;
+    uVar3 = v_imm_ctrl_flags;
     if ((uVar3 & 0x200) != 0) {
-      FUN_09aab2((short)&DAT_00e7a9,(short)&UNK_00e7aa,(short)&UNK_00e7ab,2);
+      sys_triple8_write(0xe7a9,0xe7aa,0xe7ab,2);
       bVar2 = DAT_00d7f6;
       DAT_00d7f6 = bVar2 & 0xfb;
-      uVar3 = DAT_00fdec;
-      DAT_00fdec = uVar3 | 0x400;
+      uVar3 = v_imm_ctrl_flags;
+      v_imm_ctrl_flags = uVar3 | 0x400;
       return;
     }
-    cVar1 = DAT_00d7f4;
+    cVar1 = v_imm_state;
     if (cVar1 != '\x04') {
-      FUN_09aab2((short)&DAT_00e7a9,(short)&UNK_00e7aa,(short)&UNK_00e7ab,2);
+      sys_triple8_write(0xe7a9,0xe7aa,0xe7ab,2);
       bVar2 = DAT_00d7f6;
       DAT_00d7f6 = bVar2 | 4;
-      uVar3 = DAT_00fdec;
-      DAT_00fdec = uVar3 | 0x400;
+      uVar3 = v_imm_ctrl_flags;
+      v_imm_ctrl_flags = uVar3 | 0x400;
       return;
     }
   }
   else if (DAT_00f3da == '\0') {
-    FUN_0b4680();
+    imm_auth_fail_zero();
     return;
   }
   return;

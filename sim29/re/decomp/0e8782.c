@@ -1,11 +1,14 @@
-// FUN_0e8782 @ 0e8782  (18 bytes)
+// io_p2_10_output_sync @ 0e8782  (18 bytes)
 
-void FUN_0e8782(void)
+/* Mirrors 0xFDC6.10 to P2.10 output and 0xFDAA.13, sets DP2.10 as output; called from sys_main
+   0e9882 */
+
+void io_p2_10_output_sync(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fdc6;
+  uVar1 = Ram00fdc6;
   if ((uVar1 & 0x400) == 0) {
     uVar1 = P2;
     P2 = uVar1 & 0xfbff;

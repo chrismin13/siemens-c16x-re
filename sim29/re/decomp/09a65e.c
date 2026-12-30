@@ -1,6 +1,10 @@
-// FUN_09a65e @ 09a65e  (50 bytes)
+// sys_afterrun_timeout_tick @ 09a65e  (50 bytes)
 
-undefined4 FUN_09a65e(void)
+/* 5 ms after-run watchdog (called from sys_scheduler 09a92c): resets 32-bit counter 0xF738:F73A
+   unless v_ecu_state==4; after 0x57E40 ticks (360,000 x 5 ms = 30 min) forces sys_powerdown_reset
+   0e8352 */
+
+undefined4 sys_afterrun_timeout_tick(void)
 
 {
   char cVar1;
@@ -12,22 +16,22 @@ undefined4 FUN_09a65e(void)
   undefined2 in_r5;
   undefined4 uVar6;
   
-  cVar1 = DAT_00c04d;
+  cVar1 = v_ecu_state;
   if (cVar1 != '\x04') {
-    DAT_00f738 = 0;
+    v_afterrun_ticks_32 = 0;
     DAT_00f73a = 0;
     return CONCAT22(in_r5,CONCAT11((char)((ushort)in_r4 >> 8),cVar1));
   }
-  uVar2 = DAT_00f738;
+  uVar2 = v_afterrun_ticks_32;
   uVar4 = DAT_00f73a;
   if (uVar4 < 5 || uVar4 == 5 && uVar2 < 0x7e40) {
-    sVar3 = DAT_00f738;
-    DAT_00f738 = sVar3 + 1;
+    sVar3 = v_afterrun_ticks_32;
+    v_afterrun_ticks_32 = sVar3 + 1;
     sVar5 = DAT_00f73a;
     DAT_00f73a = (sVar5 + 1) - (ushort)(sVar3 != -1);
     return CONCAT22((uVar4 - 5) - (ushort)(uVar2 < 0x7e40),uVar2 + 0x81c0);
   }
-  uVar6 = FUN_0e8352();
+  uVar6 = sys_powerdown_reset();
   return uVar6;
 }
 

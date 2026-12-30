@@ -1,8 +1,9 @@
-// FUN_0d5f4a @ 0d5f4a  (300 bytes)
+// thr_limphome_angle_calc @ 0d5f4a  (300 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Helper (0d5128/0d5164/0d5212): scales limp-home rest span (0xE4C8-0xE780, 0xE782-0xE4CA) by
+   0xF2060>>9 (clamp 0xF2058, fallback 0xF204C) -> NVM 0xE78C; updated in 7M51BGA */
 
-short FUN_0d5f4a(void)
+short thr_limphome_angle_calc(void)
 
 {
   short sVar1;
@@ -15,33 +16,33 @@ short FUN_0d5f4a(void)
   undefined2 uVar8;
   
   uVar8 = DAT_00e4c8;
-  uVar3 = DAT_00e780;
-  uVar6 = FUN_09909e(uVar8,uVar3);
-  uVar2 = (uint)_DAT_002060 * (uint)uVar6 >> 9;
+  uVar3 = v_thr_nvm_stop1_lo;
+  uVar6 = lib_sub_sat_u16(uVar8,uVar3);
+  uVar2 = (uint)c_thr_adc_to_ang_scale * (uint)uVar6 >> 9;
   sVar7 = (short)(uVar2 >> 0x10);
   uVar6 = (ushort)uVar2;
-  if (sVar7 == 0 && (sVar7 != 0 || uVar6 <= _DAT_002058)) {
+  if (sVar7 == 0 && (sVar7 != 0 || uVar6 <= c_thr_lh_ang_max)) {
     DAT_00f6ee = uVar6;
   }
   else {
-    DAT_00f6ee = _DAT_002058;
+    DAT_00f6ee = c_thr_lh_ang_max;
   }
-  uVar3 = DAT_00e782;
+  uVar3 = v_thr_nvm_stop2_lo;
   uVar8 = DAT_00e4ca;
-  uVar6 = FUN_09909e(uVar3,uVar8);
-  uVar2 = (uint)_DAT_002060 * (uint)uVar6 >> 9;
+  uVar6 = lib_sub_sat_u16(uVar3,uVar8);
+  uVar2 = (uint)c_thr_adc_to_ang_scale * (uint)uVar6 >> 9;
   sVar1 = (short)(uVar2 >> 0x10);
   uVar6 = (ushort)uVar2;
-  sVar7 = -(ushort)(_DAT_002058 < uVar6) - sVar1;
-  if (sVar1 != 0 || sVar1 == 0 && _DAT_002058 < uVar6) {
-    DAT_00f6f0 = _DAT_002058;
+  sVar7 = -(ushort)(c_thr_lh_ang_max < uVar6) - sVar1;
+  if (sVar1 != 0 || sVar1 == 0 && c_thr_lh_ang_max < uVar6) {
+    DAT_00f6f0 = c_thr_lh_ang_max;
   }
   else {
     DAT_00f6f0 = uVar6;
   }
   uVar6 = DAT_00fd7a;
   if ((uVar6 & 0x800) == 0) {
-    uVar6 = DAT_00fd52;
+    uVar6 = v_mon_flags_fd52;
     if (((uVar6 & 8) == 0) &&
        (((uVar6 = DAT_00fd7c, (uVar6 & 0x800) == 0 || (uVar6 = DAT_00fd7c, (uVar6 & 0x1000) == 0))
         && (uVar6 = DAT_00fd7e, (uVar6 & 1) == 0)))) {
@@ -56,11 +57,11 @@ short FUN_0d5f4a(void)
               uVar6 = DAT_00fd7c;
               if ((uVar6 & 0x100) == 0) {
                 uVar8 = DAT_00f6ee;
-                sVar7 = FUN_09aa3e((short)&DAT_00e78c,uVar8);
+                sVar7 = sys_ram_csum_write_u16(0xe78c,uVar8);
               }
               else {
                 uVar8 = DAT_00f6ee;
-                sVar7 = FUN_09aa3e((short)&DAT_00e78c,uVar8);
+                sVar7 = sys_ram_csum_write_u16(0xe78c,uVar8);
               }
             }
             else {
@@ -73,27 +74,27 @@ short FUN_0d5f4a(void)
               else {
                 uVar8 = DAT_00f6ee;
               }
-              sVar7 = FUN_09aa3e((short)&DAT_00e78c,uVar8);
+              sVar7 = sys_ram_csum_write_u16(0xe78c,uVar8);
             }
           }
           else {
             uVar8 = DAT_00f6f0;
-            sVar7 = FUN_09aa3e((short)&DAT_00e78c,uVar8);
+            sVar7 = sys_ram_csum_write_u16(0xe78c,uVar8);
           }
         }
         else {
           uVar8 = DAT_00f6ee;
-          sVar7 = FUN_09aa3e((short)&DAT_00e78c,uVar8);
+          sVar7 = sys_ram_csum_write_u16(0xe78c,uVar8);
         }
       }
     }
     else {
-      sVar7 = FUN_09aa3e((short)&DAT_00e78c,_DAT_00204c);
+      sVar7 = sys_ram_csum_write_u16(0xe78c,c_thr_lh_ang_fallback);
     }
   }
   else {
     uVar8 = DAT_00f6ee;
-    sVar7 = FUN_09aa3e((short)&DAT_00e78c,uVar8);
+    sVar7 = sys_ram_csum_write_u16(0xe78c,uVar8);
   }
   return sVar7;
 }

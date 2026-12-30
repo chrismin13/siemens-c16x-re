@@ -1,9 +1,12 @@
-// FUN_0da82a @ 0da82a  (6 bytes)
+// tq_l1_softlim_cnt_clear @ 0da82a  (6 bytes)
 
-void FUN_0da82a(void)
+/* NVM/DTC clear hook (0dde54): zeros L1 soft-limiter intervention counter v_tq_l1_cnt (0xC370) (S75
+   0d0ec4) */
+
+void tq_l1_softlim_cnt_clear(void)
 
 {
-  DAT_00c370 = 0;
+  v_tq_l1_cnt = 0;
   return;
 }
 

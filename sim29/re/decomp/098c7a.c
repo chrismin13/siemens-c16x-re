@@ -1,6 +1,8 @@
-// FUN_098c7a @ 098c7a  (28 bytes)
+// lib_mul_s16_u16_shr16n @ 098c7a  (28 bytes)
 
-ushort FUN_098c7a(ushort param_1,ushort param_2,short param_3)
+/* s16 a * u16 b >> (16 + n) toward zero, n=R14 */
+
+ushort lib_mul_s16_u16_shr16n(ushort param_1,ushort param_2,short param_3)
 
 {
   if ((param_1 & 0x8000) == 0) {

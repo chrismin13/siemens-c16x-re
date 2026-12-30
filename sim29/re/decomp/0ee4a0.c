@@ -1,6 +1,9 @@
-// FUN_0ee4a0 @ 0ee4a0  (398 bytes)
+// ign_trap6d_coil_adapt @ 0ee4a0  (398 bytes)
 
-void FUN_0ee4a0(void)
+/* vec 0x6D TRAP 0x6D (bank 0xFBFA): 1 ms coil A/B primary current 32-sample dwell-window
+   accumulator (ADC 0xD4E0 -> 0xC384..0xC38A) */
+
+void ign_trap6d_coil_adapt(void)
 
 {
   uint uVar1;
@@ -17,11 +20,11 @@ void FUN_0ee4a0(void)
   PSW = 0x9800;
   uVar9 = DAT_00fda2;
   if ((uVar9 & 0x10) == 0) {
-    uVar9 = DAT_00d4e0;
+    uVar9 = v_adc_buf;
     bVar8 = (byte)uVar9;
     uVar6 = DAT_00fda2;
     if ((uVar6 & 0x40) != 0) {
-      sVar3 = DAT_00f926;
+      sVar3 = v_adc_scan_t1;
       sVar7 = DAT_00f8ce;
       uVar6 = (sVar3 + 3) - sVar7;
       uVar2 = DAT_00f8bc;
@@ -73,7 +76,7 @@ void FUN_0ee4a0(void)
     }
     uVar9 = DAT_00fda2;
     if ((uVar9 & 0x80) != 0) {
-      sVar3 = DAT_00f926;
+      sVar3 = v_adc_scan_t1;
       sVar7 = DAT_00f8d6;
       uVar9 = (sVar3 + 3) - sVar7;
       uVar6 = DAT_00f8bc;

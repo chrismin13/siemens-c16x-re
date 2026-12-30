@@ -1,12 +1,14 @@
-// FUN_0d7838 @ 0d7838  (14 bytes)
+// tq_antijerk_boot_init @ 0d7838  (14 bytes)
 
-void FUN_0d7838(void)
+/* Boot init (0dd90c): seeds observer RPM 0xD316 = v_rpm (0xD198) and fractional part 0xD314 = 0 */
+
+void tq_antijerk_boot_init(void)
 
 {
   undefined2 uVar1;
   
-  uVar1 = DAT_00d198;
-  DAT_00d316 = uVar1;
+  uVar1 = v_rpm_u16;
+  v_tq_antijerk_rpm_obs = uVar1;
   DAT_00d314 = 0;
   return;
 }

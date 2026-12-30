@@ -1,6 +1,9 @@
-// FUN_0b1394 @ 0b1394  (118 bytes)
+// obd_pid03_04_calc_100ms @ 0b1394  (118 bytes)
 
-void FUN_0b1394(void)
+/* 100 ms ctrl task (0x27): computes Mode $01 PID $04 Calculated Load Value 0xC3D6 (92846 * 92852 >>
+   7) and PID $03 Fuel System Status 0xE248 (1=OL, 2=CL, 4=OL-drv, 8=OL-flt) */
+
+void obd_pid03_04_calc_100ms(void)
 
 {
   ushort uVar1;
@@ -8,31 +11,31 @@ void FUN_0b1394(void)
   undefined1 uVar3;
   undefined1 uVar4;
   
-  uVar4 = DAT_00e2c0;
-  uVar3 = DAT_00d046._1_1_;
-  uVar3 = FUN_0978a6(0x6846,uVar4,uVar3);
-  uVar2 = DAT_00d0d8;
-  uVar4 = FUN_098116(0x6852,uVar2);
-  uVar3 = FUN_098bdc(uVar3,uVar4);
-  DAT_00c3d6 = uVar3;
-  uVar1 = DAT_00ce28;
+  uVar4 = v_rpm_u8;
+  uVar3 = v_air_charge._1_1_;
+  uVar3 = lib_map2d_u8_x8y8(0x6846,uVar4,uVar3);
+  uVar2 = v_air_p_ambient;
+  uVar4 = lib_map1d_u8_x16(0x6852,uVar2);
+  uVar3 = lib_mul_u8_shr7_sat(uVar3,uVar4);
+  v_obd_calc_load = uVar3;
+  uVar1 = v_lam_bank1_struct;
   if ((uVar1 & 1) == 0) {
     uVar1 = DAT_00cf0a;
     if ((uVar1 & 0x20) == 0) {
       uVar1 = DAT_00cf0a;
       if ((uVar1 & 0x10) == 0) {
-        DAT_00e248 = 1;
+        v_obd_fuel_sys_stat = 1;
       }
       else {
-        DAT_00e248 = 4;
+        v_obd_fuel_sys_stat = 4;
       }
     }
     else {
-      DAT_00e248 = 8;
+      v_obd_fuel_sys_stat = 8;
     }
   }
   else {
-    DAT_00e248 = 2;
+    v_obd_fuel_sys_stat = 2;
   }
   return;
 }

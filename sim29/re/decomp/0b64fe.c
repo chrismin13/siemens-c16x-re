@@ -1,35 +1,35 @@
-// FUN_0b64fe @ 0b64fe  (286 bytes)
+// imm_nvm_first_init @ 0b64fe  (286 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* First-boot NVM initialization (0xFD0A.8) of all PATS NVM fields 0xD7D0..0xD7E2 */
 
-void FUN_0b64fe(void)
+void imm_nvm_first_init(void)
 
 {
   undefined2 uVar1;
   undefined1 auStack_2 [2];
   
-  if (*(char *)((uint3)(_DAT_000212 + 7) +
-               (uint3)(_DAT_000214 + (ushort)(0xfff8 < _DAT_000212)) * 0x10000) == -0x56) {
-    FUN_09aad2((short)&DAT_00d7d0,auStack_2,1);
-    FUN_0b5ad8();
-    FUN_09aad2((short)&UNK_00d7db,auStack_2,1);
+  if (*(char *)((uint3)(DAT_000212 + 7) +
+               (uint3)(DAT_000214 + (ushort)(0xfff8 < DAT_000212)) * 0x10000) == -0x56) {
+    nvm_eeprom_write_field(0xd7d0,auStack_2,1);
+    imm_nvm_save_key_default();
+    nvm_eeprom_write_field(0xd7db,auStack_2,1);
   }
   else {
-    FUN_09aad2((short)&DAT_00d7d0,auStack_2,1);
-    FUN_0b5e38();
-    FUN_09aad2((short)&UNK_00d7db,auStack_2,1);
+    nvm_eeprom_write_field(0xd7d0,auStack_2,1);
+    imm_key_generate_save();
+    nvm_eeprom_write_field(0xd7db,auStack_2,1);
   }
-  FUN_09aad2((short)&DAT_00d7d9,auStack_2,1);
-  FUN_09aad2((short)&DAT_00d7da,auStack_2,1);
-  FUN_09aad2((short)&UNK_00d7dc,auStack_2,1);
-  FUN_09aad2((short)&DAT_00d7dd,auStack_2,1);
-  FUN_09aad2((short)&DAT_00d7de,auStack_2,1);
-  FUN_09aad2((short)&DAT_00d7df,auStack_2,1);
-  FUN_09aad2((short)&DAT_00d7e0,auStack_2,1);
-  FUN_09aad2((short)&DAT_00d7e1,auStack_2,0);
-  FUN_0b5f32();
-  uVar1 = DAT_00d7ca;
-  FUN_09aad2((short)&DAT_00d7e2,auStack_2,1);
+  nvm_eeprom_write_field(0xd7d9,auStack_2,1);
+  nvm_eeprom_write_field(0xd7da,auStack_2,1);
+  nvm_eeprom_write_field(0xd7dc,auStack_2,1);
+  nvm_eeprom_write_field(0xd7dd,auStack_2,1);
+  nvm_eeprom_write_field(0xd7de,auStack_2,1);
+  nvm_eeprom_write_field(0xd7df,auStack_2,1);
+  nvm_eeprom_write_field(0xd7e0,auStack_2,1);
+  nvm_eeprom_write_field(0xd7e1,auStack_2,0);
+  imm_prng_step();
+  uVar1 = v_imm_prng_state;
+  nvm_eeprom_write_field(0xd7e2,auStack_2,1);
   return;
 }
 

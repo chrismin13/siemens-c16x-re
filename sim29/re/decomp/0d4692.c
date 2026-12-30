@@ -1,11 +1,13 @@
-// FUN_0d4692 @ 0d4692  (10 bytes)
+// fuel_ti_subseg_latch @ 0d4692  (10 bytes)
 
-void FUN_0d4692(void)
+/* 30 degCA sub-segment (task 0x19 0d278c): latches main injection pulsewidth 0xD2A6 -> 0xD2B6 */
+
+void fuel_ti_subseg_latch(void)
 
 {
   undefined2 uVar1;
   
-  uVar1 = DAT_00d2a6;
+  uVar1 = v_fuel_ti_final;
   DAT_00d2b6 = uVar1;
   return;
 }

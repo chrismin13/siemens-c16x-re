@@ -1,19 +1,22 @@
-// FUN_0d4308 @ 0d4308  (58 bytes)
+// fuel_hotsoak_decay_seg @ 0d4308  (58 bytes)
 
-void FUN_0d4308(void)
+/* Segment (0d3ca2): decays hot-soak enrichment 0xD2AC by rev-count 0xC92C map 0xF6082 -> 0xD2AA
+   when 0xFDF8.4 active */
+
+void fuel_hotsoak_decay_seg(void)
 
 {
   ushort uVar1;
   undefined2 uVar2;
   
   uVar1 = DAT_00fdf8;
-  if ((((uVar1 & 0x10) != 0) && (uVar1 = DAT_00fd30, (uVar1 & 0x8000) != 0)) &&
+  if ((((uVar1 & 0x10) != 0) && (uVar1 = v_eng_state_flags, (uVar1 & 0x8000) != 0)) &&
      (uVar1 = DAT_00fd74, (uVar1 & 0x1000) == 0)) {
-    uVar2 = DAT_00c92c;
-    FUN_09749e(0x176,0x3d,uVar2);
-    uVar1 = FUN_0975ec((short)&DAT_002082,0x3d);
+    uVar2 = v_eng_sync_seg_cnt;
+    lib_axis_set_a_u16(0x176,0x3d,uVar2);
+    uVar1 = lib_split1d_u8((short)&DAT_0f2082,0x3d);
     uVar2 = DAT_00d2ac;
-    uVar2 = FUN_098d34(uVar2,(uVar1 & 0xff) << 1);
+    uVar2 = lib_mul_sat_u16(uVar2,(uVar1 & 0xff) << 1);
     DAT_00d2aa = uVar2;
   }
   return;

@@ -1,6 +1,9 @@
-// FUN_0e859c @ 0e859c  (44 bytes)
+// io_pwm_stop @ 0e859c  (44 bytes)
 
-void FUN_0e859c(void)
+/* Stop soft-PWM compares CC21 (P8.5), CC18 (P8.2), CC23 (P8.7), clears PWMCON0.8, and stops
+   throttle PWM0 via io_thr_pwm_stop 0e6fe8 */
+
+void io_pwm_stop(void)
 
 {
   ushort uVar1;
@@ -28,7 +31,7 @@ void FUN_0e859c(void)
   P8 = uVar1 | 0x80;
   uVar1 = PWMCON0;
   PWMCON0 = uVar1 & 0xfeff;
-  FUN_0e6fe8();
+  io_thr_pwm_stop();
   return;
 }
 

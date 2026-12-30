@@ -1,6 +1,10 @@
-// FUN_0e7796 @ 0e7796  (78 bytes)
+// sys_wdm_fault_reset @ 0e7796  (78 bytes)
 
-void FUN_0e7796(undefined1 param_1)
+/* Records fault code R12 in complement-protected 0xE7D6/0xE7D8, increments SRST counter
+   0xE7D7/0xE7DB; executes SRST while count < 8, else latches permanent cutoff 0xFD9A.3 &
+   v_wdm_state=0x3B */
+
+void sys_wdm_fault_reset(undefined1 param_1)
 
 {
   char cVar1;
@@ -8,21 +12,21 @@ void FUN_0e7796(undefined1 param_1)
   byte bVar3;
   ushort uVar4;
   
-  cVar1 = DAT_00e3e5;
+  cVar1 = v_wdm_state;
   if (cVar1 != ';') {
-    FUN_09aac4((short)&DAT_00e7d6,(short)&UNK_00e7d8,param_1);
-    cVar1 = DAT_00e7d7;
-    DAT_00e7d7 = cVar1 + '\x01';
-    uVar2 = DAT_00e7d7;
-    FUN_09aac4((short)&DAT_00e7d7,(short)&UNK_00e7db,uVar2);
-    bVar3 = DAT_00e7d7;
+    sys_pair8_write(0xe7d6,0xe7d8,param_1);
+    cVar1 = v_wdm_srst_cnt;
+    v_wdm_srst_cnt = cVar1 + '\x01';
+    uVar2 = v_wdm_srst_cnt;
+    sys_pair8_write(0xe7d7,0xe7db,uVar2);
+    bVar3 = v_wdm_srst_cnt;
     if (bVar3 < 8) {
       __software_reset();
     }
     else {
-      uVar4 = DAT_00fd9a;
-      DAT_00fd9a = uVar4 | 8;
-      DAT_00e3e5 = 0x3b;
+      uVar4 = v_mon_wdm_flags;
+      v_mon_wdm_flags = uVar4 | 8;
+      v_wdm_state = 0x3b;
     }
   }
   return;

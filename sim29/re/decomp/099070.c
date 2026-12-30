@@ -1,6 +1,8 @@
-// FUN_099070 @ 099070  (10 bytes)
+// lib_absdiff_u16 @ 099070  (10 bytes)
 
-short FUN_099070(ushort param_1,ushort param_2)
+/* abs(u16 a - u16 b) */
+
+short lib_absdiff_u16(ushort param_1,ushort param_2)
 
 {
   short sVar1;

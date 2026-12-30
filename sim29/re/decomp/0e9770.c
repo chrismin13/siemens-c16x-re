@@ -1,17 +1,20 @@
-// FUN_0e9770 @ 0e9770  (56 bytes)
+// nvm_eeprom_1s_cb @ 0e9770  (56 bytes)
 
-void FUN_0e9770(void)
+/* 1 s soft-timer 0 callback (0xF82C, table 0x90840): reloads 0xF82C=60 (60 s) and queues task 0x01
+   (nvm_eeprom_verify_task 0e97a8) into Q3 */
+
+void nvm_eeprom_1s_cb(void)
 
 {
   ushort uVar1;
   
-  DAT_00f82c = 0x3c;
-  *(undefined1 *)(uint3)(DAT_00f435 - 0xb2a) = 1;
+  v_swtmr_1s = 0x3c;
+  *(undefined1 *)((uint3)DAT_00f435 + 0xf4d6) = 1;
   DAT_00f435 = DAT_00f435 + 1 & 0x1f;
-  if (DAT_00f435 == DAT_00f434) {
+  if (DAT_00f435 == v_sched_q3_head) {
     uVar1 = DAT_00fd96;
     DAT_00fd96 = uVar1 | 0x100;
-    DAT_00f434 = DAT_00f434 + 1 & 0x1f;
+    v_sched_q3_head = v_sched_q3_head + 1 & 0x1f;
   }
   return;
 }

@@ -1,21 +1,24 @@
-// FUN_0b20f0 @ 0b20f0  (46 bytes)
+// obd_clr_dist_reset @ 0b20f0  (46 bytes)
 
-void FUN_0b20f0(void)
+/* Reset distance-since-DTC-clear (0xC800, base 0xC80A/C80C) and warmup countdown 0xC3E6 = 0xF190F
+    */
+
+void obd_clr_dist_reset(void)
 
 {
   undefined2 uVar1;
   undefined4 uVar2;
   
-  DAT_00c800 = 0;
-  uVar1 = DAT_00c2b8;
-  uVar1 = DAT_00c2ba;
-  uVar2 = FUN_0df670();
+  v_obd_dist_since_clr = 0;
+  uVar1 = v_odo_total_lo;
+  uVar1 = v_odo_total_hi;
+  uVar2 = lib_rt_div_u32();
   uVar1 = (undefined2)((uint)uVar2 >> 0x10);
   DAT_00c826 = (short)uVar2;
   DAT_00c828 = uVar1;
   DAT_00c80a = (short)uVar2;
   DAT_00c80c = uVar1;
-  DAT_00c3e6 = DAT_00190f;
+  DAT_00c3e6 = c_obd_aging_cycles;
   return;
 }
 

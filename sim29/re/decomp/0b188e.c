@@ -1,14 +1,17 @@
-// FUN_0b188e @ 0b188e  (70 bytes)
+// obd_simcond_sync_all @ 0b188e  (70 bytes)
 
-void FUN_0b188e(void)
+/* When 0xF225A != 0, call obd_simcond_mil_sync for all 5 similar-conditions DTCs (0x72, 0x73, 0x79,
+   0x7A, 0x7B -> 0xC7CC..0xC7F4) */
+
+void obd_simcond_sync_all(void)
 
 {
-  if (DAT_00225a != '\0') {
-    FUN_0b17cc((short)&UNK_00c7cc,0x72);
-    FUN_0b17cc((short)&UNK_00c7d6,0x73);
-    FUN_0b17cc((short)&UNK_00c7e0,0x79);
-    FUN_0b17cc((short)&UNK_00c7ea,0x7a);
-    FUN_0b17cc((short)&UNK_00c7f4,0x7b);
+  if (c_obd_simcond_en != '\0') {
+    obd_simcond_mil_sync(0xc7cc,0x72);
+    obd_simcond_mil_sync(0xc7d6,0x73);
+    obd_simcond_mil_sync(0xc7e0,0x79);
+    obd_simcond_mil_sync(0xc7ea,0x7a);
+    obd_simcond_mil_sync(0xc7f4,0x7b);
   }
   return;
 }

@@ -1,12 +1,15 @@
-// FUN_0bd132 @ 0bd132  (18 bytes)
+// cam_task_1s @ 0bd132  (18 bytes)
 
-void FUN_0bd132(void)
+/* Task 0x52 (1s Q3): calls cam_cold_blend_upd (0b8d96), cam_park_target (0bb1c0), 0d4d44,
+   cam_diag_temp_limits (0bbfa0; S75 twin 0c0b90) */
+
+void cam_task_1s(void)
 
 {
-  FUN_0b8d96();
-  FUN_0bb1c0();
-  FUN_0d4d44();
-  FUN_0bbfa0();
+  cam_cold_warm_blend();
+  cam_park_target();
+  cam_oil_temp_1s();
+  cam_diag_temp_limits();
   return;
 }
 

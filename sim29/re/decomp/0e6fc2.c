@@ -1,6 +1,9 @@
-// FUN_0e6fc2 @ 0e6fc2  (38 bytes)
+// io_thr_pwm_init @ 0e6fc2  (38 bytes)
 
-void FUN_0e6fc2(void)
+/* Init throttle H-bridge PWM0 on P7.0 (dir P6.5): PW0=0, PT0=0, PP0=0xBB7F (47999 -> 500 Hz @ 24
+   MHz; changed to 0x5DBF = 1000 Hz in 7M51BGA MY2008.25!), enables PWMCON0.0/PWMCON1.0 */
+
+void io_thr_pwm_init(void)
 
 {
   ushort uVar1;

@@ -1,8 +1,9 @@
-// FUN_0adc24 @ 0adc24  (392 bytes)
+// fuel_cons_100ms_out @ 0adc24  (392 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 100 ms Q3 task (0x51): divides 32-bit fuel accumulators by 0xF1A2E:30 to update rolling fuel-used
+   counters 0xE120..E123 (trip computer / CAN) */
 
-void FUN_0adc24(void)
+void fuel_cons_100ms_out(void)
 
 {
   bool bVar1;
@@ -15,9 +16,9 @@ void FUN_0adc24(void)
   ushort uVar8;
   undefined4 uVar9;
   
-  uVar2 = DAT_00caea;
+  uVar2 = v_fuel_cons_acc_a;
   uVar2 = DAT_00caec;
-  uVar9 = FUN_0df670();
+  uVar9 = lib_rt_div_u32();
   if ((short)((uint)uVar9 >> 0x10) == 0) {
     uVar8 = (ushort)((ushort)uVar9 < 0xff) << 1 | (ushort)((ushort)uVar9 == 0xff) << 3;
   }
@@ -25,25 +26,25 @@ void FUN_0adc24(void)
     uVar8 = 0;
   }
   if ((bool)((byte)(uVar8 >> 3) | (byte)(uVar8 >> 1) & 1)) {
-    DAT_00e122 = (char)uVar9;
+    v_fuel_cons_step_a = (char)uVar9;
   }
   else {
-    DAT_00e122 = 0xff;
+    v_fuel_cons_step_a = 0xff;
   }
-  uVar4 = DAT_00e122;
-  uVar9 = FUN_098e44(_DAT_001a2e,_DAT_001a30,uVar4);
+  uVar4 = v_fuel_cons_step_a;
+  uVar9 = lib_mul_u32_u16_sat(c_fuel_cons_unit_div,DAT_0f1a30,uVar4);
   uVar7 = (ushort)((uint)uVar9 >> 0x10);
   uVar8 = DAT_00caec;
   bVar1 = uVar7 < uVar8;
   uVar8 = DAT_00caec;
   if (uVar7 == uVar8) {
-    uVar8 = DAT_00caea;
+    uVar8 = v_fuel_cons_acc_a;
     bVar1 = (ushort)uVar9 < uVar8;
   }
   if (bVar1) {
-    uVar2 = DAT_00caea;
+    uVar2 = v_fuel_cons_acc_a;
     uVar3 = DAT_00caec;
-    uVar9 = FUN_09907a(uVar2,uVar3,(ushort)uVar9,uVar7);
+    uVar9 = lib_sub_sat_u32(uVar2,uVar3,(ushort)uVar9,uVar7);
     DAT_00caee = (short)uVar9;
     DAT_00caf0 = (short)((uint)uVar9 >> 0x10);
   }
@@ -51,23 +52,23 @@ void FUN_0adc24(void)
     DAT_00caee = 0;
     DAT_00caf0 = 0;
   }
-  cVar5 = FUN_0df670();
-  cVar6 = DAT_00e120;
-  DAT_00e120 = cVar6 + cVar5;
-  uVar4 = DAT_00e120;
+  cVar5 = lib_rt_div_u32();
+  cVar6 = v_fuel_cons_roll_a;
+  v_fuel_cons_roll_a = cVar6 + cVar5;
+  uVar4 = v_fuel_cons_roll_a;
   uVar8 = PSW;
-  cVar6 = FUN_09853e(uVar4,(uVar8 & 4) != 0);
-  DAT_00e120 = cVar6;
+  cVar6 = lib_add_sat_u8(uVar4,(uVar8 & 4) != 0);
+  v_fuel_cons_roll_a = cVar6;
   if (cVar6 == -1) {
-    DAT_00e120 = 0;
+    v_fuel_cons_roll_a = 0;
   }
   uVar2 = DAT_00caee;
   uVar3 = DAT_00caf0;
-  DAT_00caea = uVar2;
+  v_fuel_cons_acc_a = uVar2;
   DAT_00caec = uVar3;
-  uVar2 = DAT_00caf2;
+  uVar2 = v_fuel_cons_acc_b;
   uVar2 = DAT_00caf4;
-  uVar9 = FUN_0df670();
+  uVar9 = lib_rt_div_u32();
   if ((short)((uint)uVar9 >> 0x10) == 0) {
     uVar8 = (ushort)((ushort)uVar9 < 0xff) << 1 | (ushort)((ushort)uVar9 == 0xff) << 3;
   }
@@ -81,19 +82,19 @@ void FUN_0adc24(void)
     DAT_00e123 = 0xff;
   }
   uVar4 = DAT_00e123;
-  uVar9 = FUN_098e44(_DAT_001a32,_DAT_001a34,uVar4);
+  uVar9 = lib_mul_u32_u16_sat(DAT_0f1a32,DAT_0f1a34,uVar4);
   uVar7 = (ushort)((uint)uVar9 >> 0x10);
   uVar8 = DAT_00caf4;
   bVar1 = uVar7 < uVar8;
   uVar8 = DAT_00caf4;
   if (uVar7 == uVar8) {
-    uVar8 = DAT_00caf2;
+    uVar8 = v_fuel_cons_acc_b;
     bVar1 = (ushort)uVar9 < uVar8;
   }
   if (bVar1) {
-    uVar2 = DAT_00caf2;
+    uVar2 = v_fuel_cons_acc_b;
     uVar3 = DAT_00caf4;
-    uVar9 = FUN_09907a(uVar2,uVar3,(ushort)uVar9,uVar7);
+    uVar9 = lib_sub_sat_u32(uVar2,uVar3,(ushort)uVar9,uVar7);
     DAT_00caf6 = (short)uVar9;
     DAT_00caf8 = (short)((uint)uVar9 >> 0x10);
   }
@@ -101,19 +102,19 @@ void FUN_0adc24(void)
     DAT_00caf6 = 0;
     DAT_00caf8 = 0;
   }
-  cVar5 = FUN_0df670();
+  cVar5 = lib_rt_div_u32();
   cVar6 = DAT_00e121;
   DAT_00e121 = cVar6 + cVar5;
   uVar4 = DAT_00e121;
   uVar8 = PSW;
-  cVar6 = FUN_09853e(uVar4,(uVar8 & 4) != 0);
+  cVar6 = lib_add_sat_u8(uVar4,(uVar8 & 4) != 0);
   DAT_00e121 = cVar6;
   if (cVar6 == -1) {
     DAT_00e121 = 0;
   }
   uVar2 = DAT_00caf6;
   uVar3 = DAT_00caf8;
-  DAT_00caf2 = uVar2;
+  v_fuel_cons_acc_b = uVar2;
   DAT_00caf4 = uVar3;
   return;
 }

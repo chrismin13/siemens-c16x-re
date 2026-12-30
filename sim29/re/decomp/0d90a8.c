@@ -1,8 +1,10 @@
-// FUN_0d90a8 @ 0d90a8  (108 bytes)
+// tq_max_calc @ 0d90a8  (108 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 40 ms (via 0d928e): indicated max torque v_tq_max_ind (0xD39C) = 0xFEB4E(rpm,max_charge 0xD050);
+   *c_tq_max_fac (0xF20D4=1.05) -> 0xD39A; +PT1(0xF18E6) loss 0xD3A0 -> net v_tq_max (0xD398) (S75
+   0cff9a) */
 
-void FUN_0d90a8(void)
+void tq_max_calc(void)
 
 {
   undefined2 uVar1;
@@ -11,24 +13,24 @@ void FUN_0d90a8(void)
   undefined2 uVar4;
   undefined4 uVar5;
   
-  uVar3 = DAT_00e2c0;
-  FUN_0973ea(0x1249,0x3d,uVar3);
-  uVar4 = DAT_00d050;
-  FUN_097440(0x101e,0x3d,uVar4);
-  uVar4 = FUN_0974f2(0x2b4e,0x3f);
-  DAT_00d39c = uVar4;
-  uVar4 = FUN_098ba0(uVar4,_DAT_0020d4);
-  DAT_00d39a = uVar4;
-  uVar1 = DAT_00d39e;
-  uVar2 = DAT_00d3a0;
-  uVar4 = DAT_00d376;
-  uVar5 = FUN_0985b8(uVar1,uVar2,uVar4,_DAT_0018e6);
-  DAT_00d39e = (short)uVar5;
-  DAT_00d3a0 = (short)((uint)uVar5 >> 0x10);
-  uVar4 = DAT_00d39a;
-  uVar1 = DAT_00d3a0;
-  uVar4 = FUN_0984b2(uVar4,uVar1);
-  DAT_00d398 = uVar4;
+  uVar3 = v_rpm_u8;
+  lib_axis_set_a_u8(0x1249,0x3d,uVar3);
+  uVar4 = v_air_charge_max;
+  lib_axis_set_b_u16(0x101e,0x3d,uVar4);
+  uVar4 = lib_split2d_u16(0x2b4e,0x3f);
+  v_tq_max_ind = uVar4;
+  uVar4 = lib_mul_s16_u16_shr15_sat(uVar4,c_tq_max_fac);
+  v_tq_max_scaled = uVar4;
+  uVar1 = v_tq_loss_max_lo;
+  uVar2 = v_tq_loss_max;
+  uVar4 = v_tq_loss;
+  uVar5 = lib_pt1_hl32(uVar1,uVar2,uVar4,c_tq_loss_max_k);
+  v_tq_loss_max_lo = (short)uVar5;
+  v_tq_loss_max = (short)((uint)uVar5 >> 0x10);
+  uVar4 = v_tq_max_scaled;
+  uVar1 = v_tq_loss_max;
+  uVar4 = lib_add_sat_s16(uVar4,uVar1);
+  v_tq_max = uVar4;
   return;
 }
 

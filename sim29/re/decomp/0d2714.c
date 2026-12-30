@@ -1,26 +1,29 @@
-// FUN_0d2714 @ 0d2714  (42 bytes)
+// sys_task_08_seg_a @ 0d2714  (42 bytes)
 
-void FUN_0d2714(void)
+/* Task 0x08 (segment Q1 group A): ECU mode 09a416, seg hook 0ddde6, 0cd060, ADC seg avg 0e6a5a,
+   0c8fb6, eng-run SM 0acd88, fuel-cut ramp mgr 0b69bc */
+
+void sys_task_08_seg_a(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd30;
+  uVar1 = v_eng_state_flags;
   if ((uVar1 & 0x100) != 0) {
     uVar1 = DAT_00fd92;
     if ((uVar1 & 0x40) == 0) {
-      FUN_09a416();
+      sys_ecu_state_sm();
     }
-    FUN_0ddde6();
+    sys_seg_hook_0c8c34();
   }
-  FUN_0cd060();
-  FUN_0e6a5a();
-  FUN_0c8fb6();
-  uVar1 = DAT_00fd32;
+  crk_rpm_seg_calc();
+  io_adc_seg_avg_calc();
+  air_maf_seg_task();
+  uVar1 = v_eng_wot_io_flags;
   if ((uVar1 & 8) != 0) {
-    FUN_0acd88();
+    eng_state_sm_seg();
   }
-  FUN_0b69bc();
+  fuel_cut_ramp_mgr();
   return;
 }
 

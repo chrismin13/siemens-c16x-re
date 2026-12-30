@@ -1,6 +1,9 @@
-// FUN_0b67e2 @ 0b67e2  (124 bytes)
+// imm_reverify_timeout @ 0b67e2  (124 bytes)
 
-void FUN_0b67e2(void)
+/* 1 s decrement of 0xD7FD; on expiry in state 3, assert fuel cut 0xFDFE.4 or trigger re-verify
+   0b5be2 */
+
+void imm_reverify_timeout(void)
 
 {
   char cVar1;
@@ -15,36 +18,36 @@ void FUN_0b67e2(void)
     DAT_00d7f7 = bVar2 & 0xfe;
     bVar2 = DAT_00d7f8;
     DAT_00d7f8 = bVar2 & 0xfb;
-    cVar1 = DAT_00d7f4;
+    cVar1 = v_imm_state;
     if (cVar1 == '\x03') {
-      uVar3 = DAT_00fdec;
-      DAT_00fdec = uVar3 | 0x200;
-      uVar3 = DAT_00fdfe;
+      uVar3 = v_imm_ctrl_flags;
+      v_imm_ctrl_flags = uVar3 | 0x200;
+      uVar3 = v_imm_sec_flags;
       if ((uVar3 & 0x40) == 0) {
-        FUN_09a690();
-        uVar3 = DAT_00fdfe;
-        DAT_00fdfe = uVar3 | 0x10;
+        sys_kl15_off_run_flags();
+        uVar3 = v_imm_sec_flags;
+        v_imm_sec_flags = uVar3 | 0x10;
         DAT_00e7ae = 2;
         DAT_00e7af = 3;
-        uVar3 = DAT_00fdfe;
-        DAT_00fdfe = uVar3 & 0xfff7;
+        uVar3 = v_imm_sec_flags;
+        v_imm_sec_flags = uVar3 & 0xfff7;
         DAT_00e7ac = 1;
         DAT_00e7ad = 2;
       }
-      uVar3 = DAT_00fdec;
+      uVar3 = v_imm_ctrl_flags;
       if ((uVar3 & 0x2000) == 0) {
-        uVar3 = DAT_00fdec;
-        DAT_00fdec = uVar3 | 0x2000;
+        uVar3 = v_imm_ctrl_flags;
+        v_imm_ctrl_flags = uVar3 | 0x2000;
       }
-      uVar3 = DAT_00fdec;
-      DAT_00fdec = uVar3 & 0xfbff;
-      FUN_09aab2((short)&DAT_00e7a9,(short)&UNK_00e7aa,(short)&UNK_00e7ab,1);
-      DAT_00d7f4 = 4;
-      FUN_0b5be2();
+      uVar3 = v_imm_ctrl_flags;
+      v_imm_ctrl_flags = uVar3 & 0xfbff;
+      sys_triple8_write(0xe7a9,0xe7aa,0xe7ab,1);
+      v_imm_state = 4;
+      imm_reverify_send();
       return;
     }
     if (cVar1 == '\x04') {
-      FUN_0b5be2();
+      imm_reverify_send();
     }
   }
   return;

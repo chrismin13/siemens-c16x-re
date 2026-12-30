@@ -1,14 +1,17 @@
-// FUN_09e218 @ 09e218  (16 bytes)
+// alt_lamp_freeze_clr @ 09e218  (16 bytes)
 
-void FUN_09e218(void)
+/* NVRAM freeze-clear hook (0ddee4): sets charge-warning lamp flag 0xFDFE.2=1 & redundant check
+   bytes 0xE7A4=2, 0xE7A5=3 */
+
+void alt_lamp_freeze_clr(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fdfe;
-  DAT_00fdfe = uVar1 | 4;
-  DAT_00e7a4 = 2;
-  DAT_00e7a5 = 3;
+  uVar1 = v_imm_sec_flags;
+  v_imm_sec_flags = uVar1 | 4;
+  v_alt_lamp_chk1 = 2;
+  v_alt_lamp_chk2 = 3;
   return;
 }
 

@@ -1,14 +1,17 @@
-// FUN_0d275c @ 0d275c  (26 bytes)
+// sys_task_0a_seg_c @ 0d275c  (26 bytes)
 
-void FUN_0d275c(void)
+/* Task 0x0A (segment Q1 group C): coil diag DTC 0b412e, 0aff9a, spark angle 0b28a4/0b2d82, cyl-cut
+   torque eff 0d8f0c, 09d18e */
+
+void sys_task_0a_seg_c(void)
 
 {
-  FUN_0b412e();
-  FUN_0aff9a();
-  FUN_0b28a4();
-  FUN_0b2d82();
-  FUN_0d8f0c();
-  FUN_09d18e();
+  ign_coil_diag_dtc();
+  ign_start_adv();
+  ign_cyl_angle_final();
+  ign_cyl_angle_final_lo();
+  tq_cyl_cut_eff();
+  ac_pulse_seg_dec();
   return;
 }
 

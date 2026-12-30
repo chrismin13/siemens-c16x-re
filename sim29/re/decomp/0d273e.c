@@ -1,21 +1,24 @@
-// FUN_0d273e @ 0d273e  (30 bytes)
+// sys_task_09_seg_b @ 0d273e  (30 bytes)
 
-void FUN_0d273e(void)
+/* Task 0x09 (segment Q1 group B): high-RPM cyl cut 0d3a4a, seg air-charge 0c7c3e, 0cb64e, cyl
+   disable mask 0b7d40, fuel-cut pattern 0b7bfc */
+
+void sys_task_09_seg_b(void)
 
 {
   ushort uVar1;
   
-  FUN_0d3a4a();
+  fuel_rpm_cyl_cut_seg();
   uVar1 = DAT_00fd74;
   if ((uVar1 & 0x40) == 0) {
-    FUN_0c7c3e();
+    air_model_seg_task();
   }
-  FUN_0cb64e();
-  uVar1 = DAT_00fd30;
+  misf_test_pattern_inject();
+  uVar1 = v_eng_state_flags;
   if ((uVar1 & 0x8000) != 0) {
-    FUN_0b7d40();
+    fuel_cyl_disable_mask();
   }
-  FUN_0b7bfc();
+  fuel_cut_pattern_seg();
   return;
 }
 

@@ -1,6 +1,9 @@
-// FUN_0a24b4 @ 0a24b4  (396 bytes)
+// kwp_io_ctrl_exec @ 0a24b4  (396 bytes)
 
-void FUN_0a24b4(byte param_1)
+/* KWP $2F actuator test executor (table 0x917BC): unpacks 1..2 B control parameter via 0b23d8,
+   invokes actuator driver 0ad386 (subfunc 0=return-to-ECU, 7=short-term adjust), emits $6F */
+
+void kwp_io_ctrl_exec(byte param_1)
 
 {
   byte bVar1;
@@ -14,12 +17,12 @@ void FUN_0a24b4(byte param_1)
   undefined1 local_c [2];
   
   Ram00c942 = 0;
-  DAT_00c061 = 0x22;
-  bVar1 = *(byte *)(uint3)((ushort)param_1 * 10 + 0x57bf);
-  sVar3 = DAT_00c0f6;
-  FUN_0a2960((short)&UNK_00c941 + (ushort)bVar1,sVar3 + 4,bVar1);
-  bVar2 = *(byte *)(uint3)((ushort)param_1 * 10 + 0x57c0);
-  cVar7 = *(char *)(uint3)((ushort)bVar2 * 10 + 0x6aaa);
+  v_kwp_nrc = 0x22;
+  bVar1 = *(byte *)((uint3)((ushort)param_1 * 10 + 0x57bf & 0x3fff) + 0xf0000);
+  sVar3 = v_kwp_buf_ptr;
+  kwp_memcpy_rev(bVar1 + 0xc941,sVar3 + 4,bVar1);
+  bVar2 = *(byte *)((uint3)((ushort)param_1 * 10) + 0x917c0);
+  cVar7 = *(char *)((uint3)((ushort)bVar2 * 10) + 0x92aaa);
   if (cVar7 == '\0') {
     bVar4 = DAT_00c942;
     local_e = (ushort)bVar4;
@@ -34,45 +37,45 @@ void FUN_0a24b4(byte param_1)
   else if (cVar7 == '\x03') {
     local_e = Ram00c942;
   }
-  FUN_0b23d8(local_e,local_c,bVar2);
+  diag_pid_scale(local_e,local_c,bVar2);
   Ram00c942 = 0;
   cVar7 = DAT_00c173;
   if (cVar7 == '\0') {
-    sVar3 = DAT_00c0fc;
+    sVar3 = v_kwp_msg_len;
     if (sVar3 == 4) {
       uVar5 = Ram00c942;
-      FUN_0ad386(1,*(undefined1 *)(uint3)((ushort)param_1 * 10 + 0x57be),uVar5);
-      DAT_00c10e = 4;
-      DAT_00c061 = 0;
+      diag_io_ctrl_svc(1,*(undefined1 *)((uint3)((ushort)param_1 * 10) + 0x917be),uVar5);
+      v_kwp_tx_len = 4;
+      v_kwp_nrc = 0;
     }
     else {
-      DAT_00c061 = 0x12;
+      v_kwp_nrc = 0x12;
     }
   }
   else {
     if (cVar7 != '\a') {
-      DAT_00c061 = 0x31;
+      v_kwp_nrc = 0x31;
       return;
     }
-    sVar3 = DAT_00c0fc;
-    if (*(byte *)(uint3)((ushort)param_1 * 10 + 0x57bf) + 4 == sVar3) {
+    sVar3 = v_kwp_msg_len;
+    if (*(byte *)((uint3)((ushort)param_1 * 10) + 0x917bf) + 4 == sVar3) {
       uVar5 = Ram00c942;
-      cVar7 = FUN_0ad386(0,*(undefined1 *)(uint3)((ushort)param_1 * 10 + 0x57be),uVar5);
+      cVar7 = diag_io_ctrl_svc(0,*(undefined1 *)((uint3)((ushort)param_1 * 10) + 0x917be),uVar5);
       if (cVar7 == '\x03') {
-        DAT_00c10e = bVar1 + 4;
-        DAT_00c061 = 0;
+        v_kwp_tx_len = bVar1 + 4;
+        v_kwp_nrc = 0;
       }
     }
     else {
-      DAT_00c061 = 0x12;
+      v_kwp_nrc = 0x12;
     }
   }
-  cVar7 = DAT_00c061;
+  cVar7 = v_kwp_nrc;
   if (cVar7 == '\0') {
-    DAT_00c170 = 0x6f;
-    DAT_00c061 = 0xff;
-    uVar6 = DAT_00fd06;
-    DAT_00fd06 = uVar6 | 0x20;
+    v_kwp_tx_buf = 0x6f;
+    v_kwp_nrc = 0xff;
+    uVar6 = v_kwp_flags;
+    v_kwp_flags = uVar6 | 0x20;
   }
   return;
 }

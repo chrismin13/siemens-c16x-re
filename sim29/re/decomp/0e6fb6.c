@@ -1,6 +1,9 @@
-// FUN_0e6fb6 @ 0e6fb6  (6 bytes)
+// io_safety_pin_enable @ 0e6fb6  (6 bytes)
 
-void FUN_0e6fb6(void)
+/* Enables ETC H-bridge / safety cutoff pin P3.15 (high) and clears cutoff flag 0xFD94.0; called
+   from 0ccec8/0cced2/0ccee4 */
+
+void io_safety_pin_enable(void)
 
 {
   ushort uVar1;

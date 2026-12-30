@@ -1,25 +1,28 @@
-// FUN_0bd0e4 @ 0bd0e4  (78 bytes)
+// cam_nvm_adapt_clear @ 0bd0e4  (78 bytes)
 
-void FUN_0bd0e4(void)
+/* Master VVT NVM adaptive-reset hook (0dde54): clears hold-duty tables, learned park angles & diag
+   counters (S75 twin 0c0b46) */
+
+void cam_nvm_adapt_clear(void)
 
 {
   char cVar1;
   
-  cVar1 = DAT_00cb7e;
+  cVar1 = v_cam_in_struct;
   if (cVar1 == '\0') {
-    DAT_00cdaa = 0xcc6c;
-    DAT_00cdac = 0xcb7e;
-    FUN_0b9318();
-    FUN_0b989c(0x6eee);
+    v_cam_param_ptr = 0xcc6c;
+    v_cam_struct_ptr = 0xcb7e;
+    cam_hold_adapt_nvm_clear();
+    cam_park_nvm_clear(0x6eee);
   }
-  cVar1 = DAT_00cc94;
+  cVar1 = v_cam_ex_struct;
   if (cVar1 == '\0') {
-    DAT_00cdaa = 0xcd82;
-    DAT_00cdac = 0xcc94;
-    FUN_0b9318();
-    FUN_0b989c(0x6ef2);
+    v_cam_param_ptr = 0xcd82;
+    v_cam_struct_ptr = 0xcc94;
+    cam_hold_adapt_nvm_clear();
+    cam_park_nvm_clear(0x6ef2);
   }
-  FUN_0bb7aa();
+  cam_diag_nvm_clear();
   return;
 }
 

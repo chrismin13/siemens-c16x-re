@@ -1,8 +1,10 @@
-// FUN_09d232 @ 09d232  (220 bytes)
+// ac_wot_cutout_eval @ 09d232  (220 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Called by 09cc72: evaluates A/C WOT cutout when pedal/load 0xE2D7 > map 910c2(v_rpm_u8) up to cal
+   0xF1907 consecutive cuts; manages cutout timers 0xC8E0 (0xF1948) & 0xC8E2 (0xF194A), returns
+   allow in PSW.C */
 
-void FUN_09d232(void)
+void ac_wot_cutout_eval(void)
 
 {
   short sVar1;
@@ -12,71 +14,74 @@ void FUN_09d232(void)
   byte bVar5;
   undefined2 uVar6;
   
-  uVar4 = DAT_00fd16;
-  DAT_00fd16 = uVar4 & 0xfdff;
-  uVar4 = DAT_00fd16;
-  DAT_00fd16 = uVar4 & 0xfbff;
-  uVar4 = DAT_00fd18;
-  if (((((uVar4 & 0x10) != 0) && (uVar4 = DAT_00fd16, (uVar4 & 0x20) != 0)) &&
+  uVar4 = v_ac_ctrl_flags;
+  v_ac_ctrl_flags = uVar4 & 0xfdff;
+  uVar4 = v_ac_ctrl_flags;
+  v_ac_ctrl_flags = uVar4 & 0xfbff;
+  uVar4 = v_mon_flags_fd18;
+  if (((((uVar4 & 0x10) != 0) && (uVar4 = v_ac_ctrl_flags, (uVar4 & 0x20) != 0)) &&
       (uVar4 = DAT_00fd72, (uVar4 & 0x100) == 0)) &&
-     ((uVar4 = DAT_00fd18, (uVar4 & 0x20) != 0 && (uVar4 = DAT_00fd16, (uVar4 & 0x80) != 0)))) {
-    uVar3 = DAT_00e2c0;
-    bVar5 = FUN_0979ca(0x50c2,uVar3);
-    bVar2 = DAT_00e2d7;
+     ((uVar4 = v_mon_flags_fd18, (uVar4 & 0x20) != 0 &&
+      (uVar4 = v_ac_ctrl_flags, (uVar4 & 0x80) != 0)))) {
+    uVar3 = v_rpm_u8;
+    bVar5 = lib_map1d_u8_x8(0x50c2,uVar3);
+    bVar2 = v_pedal_u8;
     if ((((bVar5 < bVar2) &&
-         ((uVar4 = DAT_00fd60, (uVar4 & 0x200) == 0 && (uVar4 = DAT_00fd30, (uVar4 & 0x20) != 0))))
-        && (sVar1 = DAT_00c8dc, sVar1 == 0)) && (sVar1 = DAT_00c8e4, sVar1 == 0)) {
-      uVar4 = DAT_00fd16;
+         ((uVar4 = v_pedal_flags_a, (uVar4 & 0x200) == 0 &&
+          (uVar4 = v_eng_state_flags, (uVar4 & 0x20) != 0)))) && (sVar1 = DAT_00c8dc, sVar1 == 0))
+       && (sVar1 = DAT_00c8e4, sVar1 == 0)) {
+      uVar4 = v_ac_ctrl_flags;
       if ((uVar4 & 0x100) == 0) {
-        uVar4 = DAT_00fd16;
-        DAT_00fd16 = uVar4 | 0x200;
-        uVar4 = DAT_00fd16;
-        DAT_00fd16 = uVar4 | 0x100;
+        uVar4 = v_ac_ctrl_flags;
+        v_ac_ctrl_flags = uVar4 | 0x200;
+        uVar4 = v_ac_ctrl_flags;
+        v_ac_ctrl_flags = uVar4 | 0x100;
       }
       goto LAB_09d286;
     }
   }
-  uVar4 = DAT_00fd16;
+  uVar4 = v_ac_ctrl_flags;
   if ((uVar4 & 0x100) != 0) {
-    uVar4 = DAT_00fd16;
-    DAT_00fd16 = uVar4 | 0x400;
-    uVar4 = DAT_00fd16;
-    DAT_00fd16 = uVar4 & 0xfeff;
+    uVar4 = v_ac_ctrl_flags;
+    v_ac_ctrl_flags = uVar4 | 0x400;
+    uVar4 = v_ac_ctrl_flags;
+    v_ac_ctrl_flags = uVar4 & 0xfeff;
   }
 LAB_09d286:
-  uVar4 = DAT_00fd16;
-  if (((uVar4 & 0x200) == 0) || (bVar2 = DAT_00e015, DAT_001907 <= bVar2)) {
-    uVar4 = DAT_00fd16;
+  uVar4 = v_ac_ctrl_flags;
+  if (((uVar4 & 0x200) == 0) || (bVar2 = v_ac_wot_cut_cnt, DAT_0f1907 <= bVar2)) {
+    uVar4 = v_ac_ctrl_flags;
     if ((uVar4 & 0x400) == 0) {
-      sVar1 = DAT_00c8e0;
+      sVar1 = v_ac_wot_cut_tmr_a;
       if (sVar1 != 0) {
-        uVar6 = FUN_09909e(sVar1,1);
-        DAT_00c8e0 = uVar6;
+        uVar6 = lib_sub_sat_u16(sVar1,1);
+        v_ac_wot_cut_tmr_a = uVar6;
       }
     }
     else {
-      DAT_00c8e0 = 0;
+      v_ac_wot_cut_tmr_a = 0;
     }
-    sVar1 = DAT_00c8e2;
+    sVar1 = v_ac_wot_cut_tmr_b;
     if (sVar1 != 0) {
-      uVar6 = FUN_09909e(sVar1,1);
-      DAT_00c8e2 = uVar6;
+      uVar6 = lib_sub_sat_u16(sVar1,1);
+      v_ac_wot_cut_tmr_b = uVar6;
     }
   }
   else {
-    DAT_00c8e0 = _DAT_001948;
-    sVar1 = DAT_00c8e2;
+    v_ac_wot_cut_tmr_a = DAT_0f1948;
+    sVar1 = v_ac_wot_cut_tmr_b;
     if (sVar1 == 0) {
-      DAT_00c8e2 = _DAT_00194a;
+      v_ac_wot_cut_tmr_b = DAT_0f194a;
     }
     else {
-      uVar6 = FUN_09909e(sVar1,1);
-      DAT_00c8e2 = uVar6;
+      uVar6 = lib_sub_sat_u16(sVar1,1);
+      v_ac_wot_cut_tmr_b = uVar6;
     }
   }
-  uVar4 = DAT_00fd16;
-  if ((((uVar4 & 0x100) != 0) || (sVar1 = DAT_00c8e2, sVar1 != 0)) &&
-     ((uVar4 = DAT_00fd16, (uVar4 & 0x100) == 0 || (sVar1 = DAT_00c8e0, sVar1 != 0)))) {
+  uVar4 = v_ac_ctrl_flags;
+  if ((((uVar4 & 0x100) != 0) || (sVar1 = v_ac_wot_cut_tmr_b, sVar1 != 0)) &&
+     ((uVar4 = v_ac_ctrl_flags, (uVar4 & 0x100) == 0 || (sVar1 = v_ac_wot_cut_tmr_a, sVar1 != 0))))
+  {
     uVar4 = PSW;
     PSW = uVar4 & 0xffbf;
     return;

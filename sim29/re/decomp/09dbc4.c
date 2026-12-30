@@ -1,17 +1,20 @@
-// FUN_09dbc4 @ 09dbc4  (56 bytes)
+// alt_pwm1_timer_cb @ 09dbc4  (56 bytes)
 
-void FUN_09dbc4(void)
+/* 10 ms soft-timer 12 callback (0xF7EA, table 0x907B8): reloads 0xF7EA=3 (30 ms) and queues task
+   0x4E (alt_pwm1_task 09d99a) into Q3 */
+
+void alt_pwm1_timer_cb(void)
 
 {
   ushort uVar1;
   
   DAT_00f7ea = 3;
-  *(undefined1 *)(uint3)(DAT_00f435 - 0xb2a) = 0x4e;
+  *(undefined1 *)((uint3)DAT_00f435 + 0xf4d6) = 0x4e;
   DAT_00f435 = DAT_00f435 + 1 & 0x1f;
-  if (DAT_00f435 == DAT_00f434) {
+  if (DAT_00f435 == v_sched_q3_head) {
     uVar1 = DAT_00fd96;
     DAT_00fd96 = uVar1 | 0x100;
-    DAT_00f434 = DAT_00f434 + 1 & 0x1f;
+    v_sched_q3_head = v_sched_q3_head + 1 & 0x1f;
   }
   return;
 }

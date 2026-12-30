@@ -1,9 +1,11 @@
-// FUN_0b8e18 @ 0b8e18  (6 bytes)
+// cam_in_chg_timer_cb @ 0b8e18  (6 bytes)
 
-void FUN_0b8e18(void)
+/* 10 ms soft-timer 14 (0xF7EE) callback: clear intake target-change latch 0xCC77 = 0 */
+
+void cam_in_chg_timer_cb(void)
 
 {
-  DAT_00cc77 = 0;
+  v_cam_in_ramp_active = 0;
   return;
 }
 

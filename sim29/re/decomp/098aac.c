@@ -1,6 +1,8 @@
-// FUN_098aac @ 098aac  (12 bytes)
+// lib_max_s16 @ 098aac  (12 bytes)
 
-short FUN_098aac(short param_1,short param_2)
+/* signed max(a,b) */
+
+short lib_max_s16(short param_1,short param_2)
 
 {
   if (param_1 <= param_2) {

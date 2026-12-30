@@ -1,8 +1,9 @@
-// FUN_0a8676 @ 0a8676  (42 bytes)
+// cool_fan_diag_boot_init @ 0a8676  (42 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Boot init (0dd90c): initializes fan output-stage fault flags 0xFD28.0 (PWM mode, DTC 0x5A) and
+   0xFD28.1 (relay mode, DTC 0x5B) from DTC status words */
 
-void FUN_0a8676(void)
+void cool_fan_diag_boot_init(void)
 
 {
   undefined2 uVar1;
@@ -13,18 +14,18 @@ void FUN_0a8676(void)
   uVar2 = PSW;
   uVar3 = PSW;
   PSW = uVar3 & 0xffbf | ((uVar2 & 8) >> 3 ^ 1) << 6;
-  uVar1 = DAT_00fd28;
+  uVar1 = v_fan_evap_flags_fd28;
   uVar3 = PSW;
-  uVar2 = DAT_00fd28;
-  DAT_00fd28 = uVar2 & 0xfffe | (uVar3 & 0x40) >> 6;
+  uVar2 = v_fan_evap_flags_fd28;
+  v_fan_evap_flags_fd28 = uVar2 & 0xfffe | (uVar3 & 0x40) >> 6;
   uVar1 = PSW;
   uVar2 = PSW;
   uVar3 = PSW;
   PSW = uVar3 & 0xffbf | ((uVar2 & 8) >> 3 ^ 1) << 6;
-  uVar1 = DAT_00fd28;
+  uVar1 = v_fan_evap_flags_fd28;
   uVar3 = PSW;
-  uVar2 = DAT_00fd28;
-  DAT_00fd28 = uVar2 & 0xfffd | ((uVar3 & 0x40) >> 6) << 1;
+  uVar2 = v_fan_evap_flags_fd28;
+  v_fan_evap_flags_fd28 = uVar2 & 0xfffd | ((uVar3 & 0x40) >> 6) << 1;
   return;
 }
 

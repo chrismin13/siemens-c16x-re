@@ -1,6 +1,9 @@
-// FUN_0d5198 @ 0d5198  (8 bytes)
+// thr_adapt_warmram_ok @ 0d5198  (8 bytes)
 
-void FUN_0d5198(void)
+/* Warm-RAM valid hook (0ddf12): marks ETC NVM adaptation valid (sets 0xFD7A.12, clears 0xFD78.14 &
+   0xFD7A.13) */
+
+void thr_adapt_warmram_ok(void)
 
 {
   ushort uVar1;

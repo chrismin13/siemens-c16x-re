@@ -1,14 +1,16 @@
-// FUN_0e8ad6 @ 0e8ad6  (36 bytes)
+// io_cc17_buf_clear @ 0e8ad6  (36 bytes)
 
-void FUN_0e8ad6(void)
+/* Fills 8 x 32-bit capture ring buffer 0xF744..0xF763 with 0xFFFFFFFF */
+
+void io_cc17_buf_clear(void)
 
 {
   byte bVar1;
   
   bVar1 = 0;
   do {
-    *(undefined2 *)(uint3)((short)&DAT_00f744 + (ushort)bVar1 * 4) = 0xffff;
-    *(undefined2 *)(uint3)((short)&DAT_00f746 + (ushort)bVar1 * 4) = 0xffff;
+    (&v_vss_period_ring)[(uint3)bVar1 * 2] = 0xffff;
+    (&DAT_00f746)[(uint3)bVar1 * 2] = 0xffff;
     bVar1 = bVar1 + 1;
   } while (bVar1 < 8);
   return;

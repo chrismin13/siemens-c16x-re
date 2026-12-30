@@ -1,31 +1,33 @@
-// FUN_0c573c @ 0c573c  (64 bytes)
+// lam_cat_purge_inhibit_1s @ 0c573c  (64 bytes)
 
-void FUN_0c573c(void)
+/* 1 s (0c49ce): sets catalyst-clearing inhibit 0xFDAE.9 on sensor faults or RPM > 0xF1CDD */
+
+void lam_cat_purge_inhibit_1s(void)
 
 {
   byte bVar1;
   ushort uVar2;
   ushort uVar3;
   
-  uVar3 = DAT_00fd50;
+  uVar3 = v_air_maf_fault_flags;
   uVar2 = DAT_00fd72;
-  if (((((uVar2 & 0x100) == 0) && (uVar2 = DAT_00fd3a, (uVar2 & 0x100) == 0)) &&
+  if (((((uVar2 & 0x100) == 0) && (uVar2 = v_ign_flags_b, (uVar2 & 0x100) == 0)) &&
       ((uVar3 & 0x100) == 0)) &&
-     ((uVar3 = DAT_00fd78, (uVar3 & 2) == 0 && (bVar1 = DAT_00e2c0, bVar1 <= DAT_001cdd)))) {
-    uVar3 = DAT_00fd4a;
-    if ((((uVar3 & 8) == 0) && (uVar3 = DAT_00fd88, (uVar3 & 0x4000) == 0)) &&
-       (uVar3 = DAT_00fdf6, (uVar3 & 0x200) == 0)) {
-      uVar3 = DAT_00fdae;
-      DAT_00fdae = uVar3 & 0xfdff;
+     ((uVar3 = DAT_00fd78, (uVar3 & 2) == 0 && (bVar1 = v_rpm_u8, bVar1 <= DAT_0f1cdd)))) {
+    uVar3 = v_lam_flags_a;
+    if ((((uVar3 & 8) == 0) && (uVar3 = v_vid_o2_flags, (uVar3 & 0x4000) == 0)) &&
+       (uVar3 = v_ign_coil_fault_flags, (uVar3 & 0x200) == 0)) {
+      uVar3 = v_lam_cl_flags;
+      v_lam_cl_flags = uVar3 & 0xfdff;
     }
     else {
-      uVar3 = DAT_00fdae;
-      DAT_00fdae = uVar3 | 0x200;
+      uVar3 = v_lam_cl_flags;
+      v_lam_cl_flags = uVar3 | 0x200;
     }
   }
   else {
-    uVar3 = DAT_00fdae;
-    DAT_00fdae = uVar3 | 0x200;
+    uVar3 = v_lam_cl_flags;
+    v_lam_cl_flags = uVar3 | 0x200;
   }
   return;
 }

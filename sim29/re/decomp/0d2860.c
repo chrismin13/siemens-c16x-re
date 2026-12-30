@@ -1,16 +1,19 @@
-// FUN_0d2860 @ 0d2860  (34 bytes)
+// sys_task_12_10ms_tq_cru @ 0d2860  (34 bytes)
 
-void FUN_0d2860(void)
+/* Task 0x12 (10 ms Q1 torque & cruise): tq loss 0d8cd2, alt load enable 0d7846, tq demand 0d928e,
+   load-change damp 0d94aa, 09cb32, 09c884, cruise 0d22ca, 09ff96 */
+
+void sys_task_12_10ms_tq_cru(void)
 
 {
-  FUN_0d8cd2();
-  FUN_0d7846();
-  FUN_0d928e();
-  FUN_0d94aa();
-  FUN_09cb32();
-  FUN_09c884();
-  FUN_0d22ca();
-  FUN_09ff96();
+  tq_loss_calc();
+  tq_alt_load_enable_10ms();
+  tq_demand_target_task();
+  tq_loadchange_damping();
+  tq_gear_sel_10ms();
+  tq_revlim_ctrl_10ms();
+  cru_10ms_phase_dispatch();
+  obd_inh_tq_task12();
   return;
 }
 

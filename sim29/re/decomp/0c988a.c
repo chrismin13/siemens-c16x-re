@@ -1,9 +1,11 @@
-// FUN_0c988a @ 0c988a  (6 bytes)
+// air_port_temp_boot_wrap @ 0c988a  (6 bytes)
 
-void FUN_0c988a(void)
+/* Boot hook (0dd90c) calling air_port_temp_init (0c9a80) */
+
+void air_port_temp_boot_wrap(void)
 
 {
-  FUN_0c9a80();
+  air_port_temp_init();
   return;
 }
 

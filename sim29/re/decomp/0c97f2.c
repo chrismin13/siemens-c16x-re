@@ -1,6 +1,9 @@
-// FUN_0c97f2 @ 0c97f2  (152 bytes)
+// air_maf_fault_coord_10ms @ 0c97f2  (152 bytes)
 
-void FUN_0c97f2(void)
+/* 10 ms (0d27fa): coordinates MAF/TPS/pedal/baro fault inhibit matrix (0xFD50.11..15,
+   v_mon_flags_fd52.1) and sets MAF fallback substitution flags 0xFD50.8..10 */
+
+void air_maf_fault_coord_10ms(void)
 
 {
   ushort uVar1;
@@ -8,69 +11,70 @@ void FUN_0c97f2(void)
   ushort uVar3;
   
   uVar3 = 0;
-  uVar1 = DAT_00fd18;
+  uVar1 = v_mon_flags_fd18;
   if ((uVar1 & 0x4000) != 0) {
     uVar3 = 0x3f;
   }
-  uVar1 = DAT_00fd50;
+  uVar1 = v_air_maf_fault_flags;
   if ((uVar1 & 1) != 0) {
     uVar3 = uVar3 | 0x1f;
   }
-  uVar1 = DAT_00fd50;
+  uVar1 = v_air_maf_fault_flags;
   if (((uVar1 & 2) != 0) || (uVar1 = DAT_00fd78, (uVar1 & 0x800) != 0)) {
     uVar3 = uVar3 | 0x1e;
   }
-  uVar1 = DAT_00fd50;
-  if ((((uVar1 & 4) != 0) || (uVar1 = DAT_00fd50, (uVar1 & 8) != 0)) ||
-     (uVar1 = DAT_00fd50, (uVar1 & 0x10) != 0)) {
+  uVar1 = v_air_maf_fault_flags;
+  if ((((uVar1 & 4) != 0) || (uVar1 = v_air_maf_fault_flags, (uVar1 & 8) != 0)) ||
+     (uVar1 = v_air_maf_fault_flags, (uVar1 & 0x10) != 0)) {
     uVar3 = uVar3 | 0x10;
   }
-  uVar1 = DAT_00fd60;
+  uVar1 = v_pedal_flags_a;
   if ((uVar1 & 4) != 0) {
     uVar3 = uVar3 | 0x1a;
   }
-  uVar1 = DAT_00fd50;
-  if ((((uVar1 & 2) == 0) && (uVar1 = DAT_00fd50, (uVar1 & 4) == 0)) &&
-     ((uVar1 = DAT_00fd50, (uVar1 & 8) == 0 &&
-      ((uVar1 = DAT_00fd50, (uVar1 & 0x10) == 0 && (uVar1 = DAT_00fd50, (uVar1 & 1) == 0)))))) {
-    uVar1 = DAT_00fd50;
-    DAT_00fd50 = uVar1 & 0xfbff;
-    uVar1 = DAT_00fd50;
-    DAT_00fd50 = uVar1 & 0xfdff;
-    uVar1 = DAT_00fd50;
-    DAT_00fd50 = uVar1 & 0xfeff;
+  uVar1 = v_air_maf_fault_flags;
+  if ((((uVar1 & 2) == 0) && (uVar1 = v_air_maf_fault_flags, (uVar1 & 4) == 0)) &&
+     ((uVar1 = v_air_maf_fault_flags, (uVar1 & 8) == 0 &&
+      ((uVar1 = v_air_maf_fault_flags, (uVar1 & 0x10) == 0 &&
+       (uVar1 = v_air_maf_fault_flags, (uVar1 & 1) == 0)))))) {
+    uVar1 = v_air_maf_fault_flags;
+    v_air_maf_fault_flags = uVar1 & 0xfbff;
+    uVar1 = v_air_maf_fault_flags;
+    v_air_maf_fault_flags = uVar1 & 0xfdff;
+    uVar1 = v_air_maf_fault_flags;
+    v_air_maf_fault_flags = uVar1 & 0xfeff;
   }
   else {
-    uVar1 = DAT_00fd50;
-    DAT_00fd50 = uVar1 | 0x400;
-    uVar1 = DAT_00fd50;
-    DAT_00fd50 = uVar1 | 0x200;
-    uVar1 = DAT_00fd50;
-    DAT_00fd50 = uVar1 | 0x100;
+    uVar1 = v_air_maf_fault_flags;
+    v_air_maf_fault_flags = uVar1 | 0x400;
+    uVar1 = v_air_maf_fault_flags;
+    v_air_maf_fault_flags = uVar1 | 0x200;
+    uVar1 = v_air_maf_fault_flags;
+    v_air_maf_fault_flags = uVar1 | 0x100;
   }
-  uVar1 = DAT_00fd50;
+  uVar1 = v_air_maf_fault_flags;
   if ((uVar1 & 0x20) != 0) {
-    uVar1 = DAT_00fd52;
-    DAT_00fd52 = uVar1 | 1;
+    uVar1 = v_mon_flags_fd52;
+    v_mon_flags_fd52 = uVar1 | 1;
   }
-  uVar2 = DAT_00fd50;
-  uVar1 = DAT_00fd50;
-  DAT_00fd50 = uVar1 & 0xf7ff | (uVar3 & 1) << 0xb;
-  uVar2 = DAT_00fd50;
-  uVar1 = DAT_00fd50;
-  DAT_00fd50 = uVar1 & 0xefff | ((uVar3 & 2) >> 1) << 0xc;
-  uVar2 = DAT_00fd50;
-  uVar1 = DAT_00fd50;
-  DAT_00fd50 = uVar1 & 0xdfff | ((uVar3 & 4) >> 2) << 0xd;
-  uVar2 = DAT_00fd50;
-  uVar1 = DAT_00fd50;
-  DAT_00fd50 = uVar1 & 0xbfff | ((uVar3 & 8) >> 3) << 0xe;
-  uVar2 = DAT_00fd50;
-  uVar1 = DAT_00fd50;
-  DAT_00fd50 = uVar1 & 0x7fff | ((uVar3 & 0x10) >> 4) << 0xf;
-  uVar2 = DAT_00fd52;
-  uVar1 = DAT_00fd52;
-  DAT_00fd52 = uVar1 & 0xfffd | (uVar3 >> 5) << 1;
+  uVar2 = v_air_maf_fault_flags;
+  uVar1 = v_air_maf_fault_flags;
+  v_air_maf_fault_flags = uVar1 & 0xf7ff | (uVar3 & 1) << 0xb;
+  uVar2 = v_air_maf_fault_flags;
+  uVar1 = v_air_maf_fault_flags;
+  v_air_maf_fault_flags = uVar1 & 0xefff | ((uVar3 & 2) >> 1) << 0xc;
+  uVar2 = v_air_maf_fault_flags;
+  uVar1 = v_air_maf_fault_flags;
+  v_air_maf_fault_flags = uVar1 & 0xdfff | ((uVar3 & 4) >> 2) << 0xd;
+  uVar2 = v_air_maf_fault_flags;
+  uVar1 = v_air_maf_fault_flags;
+  v_air_maf_fault_flags = uVar1 & 0xbfff | ((uVar3 & 8) >> 3) << 0xe;
+  uVar2 = v_air_maf_fault_flags;
+  uVar1 = v_air_maf_fault_flags;
+  v_air_maf_fault_flags = uVar1 & 0x7fff | ((uVar3 & 0x10) >> 4) << 0xf;
+  uVar2 = v_mon_flags_fd52;
+  uVar1 = v_mon_flags_fd52;
+  v_mon_flags_fd52 = uVar1 & 0xfffd | (uVar3 >> 5) << 1;
   return;
 }
 

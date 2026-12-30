@@ -1,6 +1,9 @@
-// FUN_0eb01e @ 0eb01e  (238 bytes)
+// can1_isr @ 0eb01e  (238 bytes)
 
-void FUN_0eb01e(void)
+/* vec 0x40 XP0IC (bank 0xFBC0): CAN1 (0xEF00) ISR; copies msg 15 to 0xF579..80 (DLC 0xF9F4), status
+   0xF9D8..DE, raises OS event 2 (0xFD00.2); S75 09de58 */
+
+void can1_isr(void)
 
 {
   byte bVar1;
@@ -17,18 +20,14 @@ void FUN_0eb01e(void)
   
   uVar10 = unaff_r8 & 0xfffd;
   bVar3 = false;
-  while( true ) {
-    uVar8 = C1IR;
-    uVar8 = uVar8 & 0xff;
-    if (uVar8 == 0) break;
+  while (uVar8 = DAT_0f2f02 & 0xff, uVar8 != 0) {
     DAT_00f9d8 = 0;
     if (uVar8 == 1) {
-      uVar8 = C1CSR;
       uVar2 = PSW;
       if ((bool)((byte)uVar10 & 1 ^ (byte)uVar2 & 1)) {
-        uVar5 = uVar10 & 1;
-        uVar10 = uVar8 >> 0xf;
-        if (uVar5 == 1) {
+        uVar8 = uVar10 & 1;
+        uVar10 = DAT_0f2f00 >> 0xf;
+        if (uVar8 == 1) {
           bVar7 = DAT_00f9da;
           DAT_00f9da = bVar7 | 4;
         }
@@ -37,7 +36,7 @@ void FUN_0eb01e(void)
           DAT_00f9da = bVar7 | 8;
         }
       }
-      if ((short)(uVar8 << 1) < 0) {
+      if ((short)(DAT_0f2f00 << 1) < 0) {
         bVar7 = DAT_00f9da;
         DAT_00f9da = bVar7 | 0x10;
       }
@@ -45,30 +44,27 @@ void FUN_0eb01e(void)
     else {
       if (uVar8 == 2) {
         sVar9 = 0xe;
-        uVar8 = (ushort)&C1MCR15;
-        uVar5 = C1MCR15;
-        if ((uVar5 | 0xfcff) == 0xfeff) {
-          uVar5 = (ushort)&DAT_00f579;
+        uVar8 = 0xeff0;
+        if ((DAT_0f2ff0 | 0xfcff) == 0xfeff) {
+          uVar5 = 0xf579;
           cVar6 = '\b';
-          puVar4 = (undefined1 *)((short)&C1MCFG15 + 1);
+          puVar4 = (undefined1 *)0xeff7;
           do {
-            *(undefined1 *)(uint3)uVar5 = *puVar4;
+            *(undefined1 *)((uint3)(uVar5 & 0x3fff) + 0xf0000) = *puVar4;
             uVar5 = uVar5 + 1;
             cVar6 = cVar6 + -1;
             puVar4 = puVar4 + 1;
           } while (cVar6 != '\0');
-          uVar5 = C1MCFG15;
-          DAT_00f9f4 = (uVar5 & 0xf0) >> 4;
-          C1MCR15 = 0xfffd;
-          C1MCR15 = 0x7dff;
+          DAT_00f9f4 = (DAT_0f2ff6 & 0xf0) >> 4;
+          DAT_0f2ff0 = 0x7dff;
         }
       }
       else {
         sVar9 = uVar8 - 3;
-        uVar8 = (short)&C1MCR1 + sVar9 * 0x10;
-        *(undefined2 *)(uint3)uVar8 = 0xfffd;
+        uVar8 = sVar9 * 0x10 + 0xef10;
+        *(undefined2 *)((uint3)(uVar8 & 0x3fff) + 0xf0000) = 0xfffd;
       }
-      if ((*(byte *)(uint3)(uVar8 + 6) & 8) == 0) {
+      if ((*(byte *)((uint3)(uVar8 + 6 & 0x3fff) + 0xf0000) & 8) == 0) {
         bVar7 = 2;
         uVar8 = DAT_00f9de;
         DAT_00f9de = uVar8 | 0x8000U >> sVar9;
@@ -87,14 +83,14 @@ void FUN_0eb01e(void)
     bVar3 = true;
   }
   if (bVar3) {
-    uVar8 = DAT_00fd04;
-    uVar10 = DAT_00fd00;
-    uVar5 = DAT_00fd04;
-    DAT_00fd04 = uVar5 & 0xfffb | uVar8 & 4 | uVar10 & 4;
-    uVar2 = DAT_00fd00;
-    uVar8 = DAT_00fd02;
-    uVar10 = DAT_00fd00;
-    DAT_00fd00 = uVar10 & 0xfffb | uVar8 & 4;
+    uVar8 = v_sched_evt_ovf;
+    uVar10 = v_os_event_pend;
+    uVar5 = v_sched_evt_ovf;
+    v_sched_evt_ovf = uVar5 & 0xfffb | uVar8 & 4 | uVar10 & 4;
+    uVar2 = v_os_event_pend;
+    uVar8 = v_sched_evt_en;
+    uVar10 = v_os_event_pend;
+    v_os_event_pend = uVar10 & 0xfffb | uVar8 & 4;
   }
   return;
 }

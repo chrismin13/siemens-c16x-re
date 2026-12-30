@@ -1,10 +1,12 @@
-// FUN_0db280 @ 0db280  (10 bytes)
+// sys_vid_init_boot @ 0db280  (10 bytes)
 
-void FUN_0db280(void)
+/* boot init (0dd90c): validates VID block (0db294) and decodes vehicle config (0db2d6) */
+
+void sys_vid_init_boot(void)
 
 {
-  FUN_0db294();
-  FUN_0db2d6();
+  sys_vid_checksum_verify();
+  sys_vid_config_decode();
   return;
 }
 

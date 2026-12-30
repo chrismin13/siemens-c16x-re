@@ -1,17 +1,20 @@
-// FUN_0bb784 @ 0bb784  (38 bytes)
+// cam_diag_ptrs_init @ 0bb784  (38 bytes)
 
-void FUN_0bb784(void)
+/* Binds persistent cam diagnostic counter pointers (0xC326 in / 0xC328 ex) into phaser structs (S75
+   twin 0be954) */
+
+void cam_diag_ptrs_init(void)
 
 {
   short sVar1;
   
-  sVar1 = DAT_00cdac;
-  if (sVar1 == (short)&DAT_00cb7e) {
-    Ram00cc5c = 0xc326;
+  sVar1 = v_cam_struct_ptr;
+  if (sVar1 == -0x3482) {
+    uRam0f0c5c = 0xc326;
   }
-  sVar1 = DAT_00cdac;
-  if (sVar1 == (short)&DAT_00cc94) {
-    Ram00cd72 = 0xc328;
+  sVar1 = v_cam_struct_ptr;
+  if (sVar1 == -0x336c) {
+    uRam0f0d72 = 0xc328;
   }
   return;
 }

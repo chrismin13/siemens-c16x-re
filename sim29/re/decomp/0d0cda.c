@@ -1,8 +1,9 @@
-// FUN_0d0cda @ 0d0cda  (424 bytes)
+// sens_pedal_corr_stat_diag @ 0d0cda  (424 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Called by 0d04d4: checks static |APP1-APP2| (0xD216) vs dynamic slew-weighted tolerance (0x936EA
+   * 5-pass slew / 100 + 0xF1D7A>>6) -> DTC 0x2F via 0ae28c */
 
-void FUN_0d0cda(void)
+void sens_pedal_corr_stat_diag(void)
 
 {
   ushort uVar1;
@@ -13,19 +14,19 @@ void FUN_0d0cda(void)
   short sVar6;
   ushort uVar7;
   
-  uVar1 = DAT_00fd64;
-  if (((uVar1 & 0x80) == 0) || (uVar1 = DAT_00fd60, (uVar1 & 0x4000) != 0)) {
+  uVar1 = v_mon_ped_flags;
+  if (((uVar1 & 0x80) == 0) || (uVar1 = v_pedal_flags_a, (uVar1 & 0x4000) != 0)) {
     uVar7 = 0;
-    uVar1 = DAT_00fd62;
-    DAT_00fd62 = uVar1 & 0xbfff;
+    uVar1 = v_pedal_flags_b;
+    v_pedal_flags_b = uVar1 & 0xbfff;
   }
   else {
-    uVar1 = DAT_00fd62;
-    DAT_00fd62 = uVar1 | 0x4000;
+    uVar1 = v_pedal_flags_b;
+    v_pedal_flags_b = uVar1 | 0x4000;
     uVar7 = 0x10;
-    uVar5 = DAT_00d1fe;
-    uVar2 = DAT_00d200;
-    uVar5 = FUN_099070(uVar5,uVar2);
+    uVar5 = v_app1_raw_10b;
+    uVar2 = v_app2_raw_10b;
+    uVar5 = lib_absdiff_u16(uVar5,uVar2);
     DAT_00d216 = uVar5;
     uVar1 = DAT_00d228;
     uVar3 = DAT_00d232;
@@ -37,7 +38,7 @@ void FUN_0d0cda(void)
       uVar5 = DAT_00d228;
     }
     DAT_00d21e = uVar5;
-    FUN_098116(0x76ea,uVar5);
+    lib_map1d_u8_x16(0x76ea,uVar5);
     uVar1 = DAT_00d22a;
     uVar3 = DAT_00d234;
     uVar4 = DAT_00d234;
@@ -75,8 +76,8 @@ void FUN_0d0cda(void)
     else {
       uVar5 = DAT_00d230;
     }
-    sVar6 = FUN_0df670();
-    uVar1 = sVar6 + (_DAT_001d7a >> 6);
+    sVar6 = lib_rt_div_u32();
+    uVar1 = sVar6 + (c_ped_corr_stat_tol >> 6);
     DAT_00d214 = uVar1;
     if (0x3ff < uVar1) {
       DAT_00d214 = 0x3ff;
@@ -85,40 +86,42 @@ void FUN_0d0cda(void)
     uVar1 = DAT_00d214;
     uVar3 = DAT_00d214;
     if (uVar4 == uVar3 || uVar4 < uVar1) {
-      uVar1 = DAT_00fd62;
-      DAT_00fd62 = uVar1 & 0xbfff;
+      uVar1 = v_pedal_flags_b;
+      v_pedal_flags_b = uVar1 & 0xbfff;
     }
     else {
       uVar7 = 0x11;
     }
   }
-  *(ushort *)(uint3)_DAT_0064f2 = *(ushort *)(uint3)_DAT_0064f2 & 0xffef | (uVar7 >> 4) << 4;
-  if ((uVar7 >> 4 != 0) && (((*(ushort *)(uint3)_DAT_0064f2 & 0x200) == 0 || ((uVar7 & 0xf) != 0))))
-  {
-    FUN_0ae28c(0x2f,uVar7,DAT_00173d,DAT_001793,1);
+  *(ushort *)((uint3)((ushort)PTR_DAT_0924f2 & 0x3fff) + 0xf0000) =
+       *(ushort *)((uint3)((ushort)PTR_DAT_0924f2 & 0x3fff) + 0xf0000) & 0xffef | (uVar7 >> 4) << 4;
+  if ((uVar7 >> 4 != 0) &&
+     (((*(ushort *)((uint3)((ushort)PTR_DAT_0924f2 & 0x3fff) + 0xf0000) & 0x200) == 0 ||
+      ((uVar7 & 0xf) != 0)))) {
+    obd_fault_report_deb(0x2f,uVar7,DAT_0f173d,DAT_0f1793,1);
     uVar5 = PSW;
   }
   uVar5 = PSW;
   uVar1 = PSW;
   uVar7 = PSW;
   PSW = uVar7 & 0xffbf | ((uVar1 & 8) >> 3 ^ 1) << 6;
-  uVar5 = DAT_00fd60;
+  uVar5 = v_pedal_flags_a;
   uVar7 = PSW;
-  uVar1 = DAT_00fd60;
-  DAT_00fd60 = uVar1 & 0xdfff | ((uVar7 & 0x40) >> 6) << 0xd;
+  uVar1 = v_pedal_flags_a;
+  v_pedal_flags_a = uVar1 & 0xdfff | ((uVar7 & 0x40) >> 6) << 0xd;
   uVar5 = PSW;
   uVar1 = PSW;
   uVar7 = PSW;
   PSW = uVar7 & 0xffbf | ((uVar1 & 8) >> 3 ^ 1) << 6;
-  uVar5 = DAT_00fd62;
+  uVar5 = v_pedal_flags_b;
   uVar7 = PSW;
-  uVar1 = DAT_00fd62;
-  DAT_00fd62 = uVar1 & 0xfff7 | ((uVar7 & 0x40) >> 6) << 3;
-  DAT_00e2dc = (byte)*(undefined2 *)(uint3)_DAT_0064f2 & 0xf;
-  uVar1 = DAT_00fd60;
+  uVar1 = v_pedal_flags_b;
+  v_pedal_flags_b = uVar1 & 0xfff7 | ((uVar7 & 0x40) >> 6) << 3;
+  DAT_00e2dc = (byte)*(undefined2 *)((uint3)((ushort)PTR_DAT_0924f2 & 0x3fff) + 0xf0000) & 0xf;
+  uVar1 = v_pedal_flags_a;
   if ((uVar1 & 0x2000) != 0) {
-    uVar1 = DAT_00fd62;
-    DAT_00fd62 = uVar1 & 0xbfff;
+    uVar1 = v_pedal_flags_b;
+    v_pedal_flags_b = uVar1 & 0xbfff;
   }
   return;
 }

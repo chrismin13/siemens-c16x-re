@@ -1,14 +1,16 @@
-// FUN_0a4e4c @ 0a4e4c  (6 bytes)
+// ac_press_autodetect_reset @ 0a4e4c  (6 bytes)
 
-void FUN_0a4e4c(void)
+/* Called from 09b054: clears ACPS autodetect flags 0xFD22.4 and 0xFD22.5 */
+
+void ac_press_autodetect_reset(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd22;
-  DAT_00fd22 = uVar1 & 0xffef;
-  uVar1 = DAT_00fd22;
-  DAT_00fd22 = uVar1 & 0xffdf;
+  uVar1 = v_mon_flags_fd22;
+  v_mon_flags_fd22 = uVar1 & 0xffef;
+  uVar1 = v_mon_flags_fd22;
+  v_mon_flags_fd22 = uVar1 & 0xffdf;
   return;
 }
 

@@ -1,6 +1,9 @@
-// FUN_0e6a5a @ 0e6a5a  (88 bytes)
+// io_adc_seg_avg_calc @ 0e6a5a  (88 bytes)
 
-void FUN_0e6a5a(void)
+/* Computes per-segment mean of linearised ADC ch3 (MAF) from active ping-pong accumulator
+   (0xF76C/0xF774 or 0xF770/0xF776, toggled by 0xFD92.11) into 0xF764 and clears sum/count */
+
+void io_adc_seg_avg_calc(void)
 
 {
   undefined2 uVar1;
@@ -24,9 +27,9 @@ void FUN_0e6a5a(void)
     sVar3 = DAT_00f774;
     if (sVar3 != 0) {
       uVar2 = DAT_00f76e;
-      uVar1 = DAT_00f76c;
+      uVar1 = v_maf_seg_sum_a;
       DAT_00f764 = (short)(CONCAT22(uVar2,uVar1) / (uint)(ushort)(sVar3 << 1));
-      DAT_00f76c = 0;
+      v_maf_seg_sum_a = 0;
       DAT_00f76e = 0;
       DAT_00f774 = 0;
       return;

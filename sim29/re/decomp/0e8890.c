@@ -1,6 +1,9 @@
-// FUN_0e8890 @ 0e8890  (52 bytes)
+// sys_time32_read @ 0e8890  (52 bytes)
 
-void FUN_0e8890(ushort param_1)
+/* Reads atomic 32-bit timestamp (T1 + overflow counter v_t1_ovf 0xF7C6 with T1IC.IR correction)
+   into [R12..R12+3] (exact 1.0000 match to S75 096634) */
+
+void sys_time32_read(ushort param_1)
 
 {
   short sVar1;
@@ -10,27 +13,27 @@ void FUN_0e8890(ushort param_1)
   
   sVar1 = T1;
   if (sVar1 < 0) {
-    sVar4 = DAT_00f7c6;
+    sVar4 = v_sys_t1_ovf;
     sVar2 = T1;
     if (-1 - sVar2 < 0) {
       __atomic(2);
       uVar3 = T1IC;
       if ((uVar3 & 0x80) == 0) {
-        sVar4 = DAT_00f7c6;
+        sVar4 = v_sys_t1_ovf;
         sVar4 = sVar4 + -1;
       }
     }
   }
   else {
     __atomic(2);
-    sVar4 = DAT_00f7c6;
+    sVar4 = v_sys_t1_ovf;
     uVar3 = T1IC;
     if ((uVar3 & 0x80) != 0) {
       sVar4 = sVar4 + 1;
     }
   }
-  *(short *)(uint3)(param_1 + 2) = sVar4;
-  *(short *)(uint3)param_1 = sVar1;
+  *(short *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000) = sVar4;
+  *(short *)((uint3)(param_1 & 0x3fff) + 0xf0000) = sVar1;
   return;
 }
 

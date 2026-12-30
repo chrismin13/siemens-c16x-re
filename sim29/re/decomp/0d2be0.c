@@ -1,8 +1,10 @@
-// FUN_0d2be0 @ 0d2be0  (186 bytes)
+// sens_ect_plaus_diag @ 0d2be0  (186 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 100 ms (0d2992) ECT plausibility / thermostat stuck-open diag: if modelled ECT 0xE7C4 > 0xF1F6C
+   and measured ECT 0xE30E < 0xF1F46 (no circuit fault), reports OBD fault 0x33, sets 0xFD72.9 &
+   0xE304 */
 
-void FUN_0d2be0(void)
+void sens_ect_plaus_diag(void)
 
 {
   short sVar1;
@@ -13,12 +15,12 @@ void FUN_0d2be0(void)
   ushort uVar6;
   byte bVar7;
   
-  FUN_0d2ca0();
+  sens_ect_plaus_inhibit();
   uVar4 = DAT_00fd72;
-  if (((uVar4 & 0x800) == 0) && (cVar2 = DAT_00e303, cVar2 == '\0')) {
+  if (((uVar4 & 0x800) == 0) && (cVar2 = v_ect_diag_st, cVar2 == '\0')) {
     bVar7 = 0x10;
-    bVar3 = DAT_00e7c4;
-    if ((DAT_001f6c < bVar3) && (bVar3 = DAT_00e30e, bVar3 < DAT_001f46)) {
+    bVar3 = v_ect_model_nvm;
+    if ((DAT_0f1f6c < bVar3) && (bVar3 = v_ect, bVar3 < DAT_0f1f46)) {
       bVar7 = 0x11;
     }
   }
@@ -26,9 +28,12 @@ void FUN_0d2be0(void)
     bVar7 = 0;
   }
   sVar1 = (short)(bVar7 & 0x10) >> 4;
-  *(ushort *)(uint3)_DAT_00651a = *(ushort *)(uint3)_DAT_00651a & 0xffef | sVar1 << 4;
-  if ((sVar1 != 0) && (((*(ushort *)(uint3)_DAT_00651a & 0x200) == 0 || ((bVar7 & 0xf) != 0)))) {
-    FUN_0ae28c(0x33,bVar7,DAT_001744,DAT_00179a,1);
+  *(ushort *)((uint3)((ushort)PTR_DAT_09251a & 0x3fff) + 0xf0000) =
+       *(ushort *)((uint3)((ushort)PTR_DAT_09251a & 0x3fff) + 0xf0000) & 0xffef | sVar1 << 4;
+  if ((sVar1 != 0) &&
+     (((*(ushort *)((uint3)((ushort)PTR_DAT_09251a & 0x3fff) + 0xf0000) & 0x200) == 0 ||
+      ((bVar7 & 0xf) != 0)))) {
+    obd_fault_report_deb(0x33,bVar7,DAT_0f1744,DAT_0f179a,1);
     uVar5 = PSW;
   }
   uVar5 = PSW;
@@ -39,7 +44,7 @@ void FUN_0d2be0(void)
   uVar6 = PSW;
   uVar4 = DAT_00fd72;
   DAT_00fd72 = uVar4 & 0xfdff | ((uVar6 & 0x40) >> 6) << 9;
-  DAT_00e304 = (byte)*(undefined2 *)(uint3)_DAT_00651a & 0xf;
+  v_ect_plaus_st = (byte)*(undefined2 *)((uint3)((ushort)PTR_DAT_09251a & 0x3fff) + 0xf0000) & 0xf;
   return;
 }
 

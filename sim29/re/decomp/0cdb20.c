@@ -1,41 +1,44 @@
-// FUN_0cdb20 @ 0cdb20  (96 bytes)
+// nvm_warmram_verify_all @ 0cdb20  (96 bytes)
 
-void FUN_0cdb20(void)
+/* Called by nvm_boot_restore_mgr (0cd912): sequentially runs all 11 warm-RAM/NVRAM complement
+   verifiers (0b528a..09b004), returning PSW.USR0=1 on any corruption */
+
+void nvm_warmram_verify_all(void)
 
 {
   ushort uVar1;
   
-  FUN_0b528a();
+  imm_sec_integrity_chk();
   uVar1 = PSW;
   if ((uVar1 & 0x40) == 0) {
-    FUN_09cbcc();
+    ac_pulse_flag_check();
     uVar1 = PSW;
     if ((uVar1 & 0x40) == 0) {
-      FUN_0db130();
+      sens_vref_nvram_check();
       uVar1 = PSW;
       if ((uVar1 & 0x40) == 0) {
-        FUN_0d0912();
+        sens_pedal_latch_verify();
         uVar1 = PSW;
         if ((uVar1 & 0x40) == 0) {
-          FUN_0d7156();
+          thr_tps_warmram_verify();
           uVar1 = PSW;
           if ((uVar1 & 0x40) == 0) {
-            FUN_0d392a();
+            sens_ect_warmram_verify();
             uVar1 = PSW;
             if ((uVar1 & 0x40) == 0) {
-              FUN_0cd8fa();
+              mon_limp_rpm_cap_verify();
               uVar1 = PSW;
               if ((uVar1 & 0x40) == 0) {
-                FUN_094b38();
+                mon_freeze_nvram_check();
                 uVar1 = PSW;
                 if ((uVar1 & 0x40) == 0) {
-                  FUN_09e402();
+                  alt_lamp_redund_check();
                   uVar1 = PSW;
                   if ((uVar1 & 0x40) == 0) {
-                    FUN_0ab5bc();
+                    odo_triple_check();
                     uVar1 = PSW;
                     if ((uVar1 & 0x40) == 0) {
-                      FUN_09b004();
+                      sys_adapt_reset_flag_check();
                       uVar1 = PSW;
                       if ((uVar1 & 0x40) == 0) {
                         uVar1 = PSW;

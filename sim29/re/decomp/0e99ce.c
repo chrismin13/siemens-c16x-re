@@ -1,11 +1,13 @@
-// FUN_0e99ce @ 0e99ce  (16 bytes)
+// sys_rstcnt_a_check_wrap @ 0e99ce  (16 bytes)
 
-void FUN_0e99ce(void)
+/* Wrapper calling sys_rstcnt_a_check 0e794c and returning PSW.C */
+
+void sys_rstcnt_a_check_wrap(void)
 
 {
   ushort uVar1;
   
-  FUN_0e794c();
+  sys_rstcnt_a_check();
   uVar1 = PSW;
   if ((uVar1 & 0x40) == 0) {
     uVar1 = PSW;

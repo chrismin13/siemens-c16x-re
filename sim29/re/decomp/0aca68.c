@@ -1,12 +1,14 @@
-// FUN_0aca68 @ 0aca68  (4 bytes)
+// io_fpump_odrv_inh_clr @ 0aca68  (4 bytes)
 
-void FUN_0aca68(void)
+/* Clears fuel-pump output-stage diag inhibit flag 0xFD2E.15 (called by 0acb7e) */
+
+void io_fpump_odrv_inh_clr(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd2e;
-  DAT_00fd2e = uVar1 & 0x7fff;
+  uVar1 = v_thst_fpump_flags;
+  v_thst_fpump_flags = uVar1 & 0x7fff;
   return;
 }
 

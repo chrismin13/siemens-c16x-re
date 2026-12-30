@@ -1,6 +1,9 @@
-// FUN_0976e2 @ 0976e2  (64 bytes)
+// lib_axis_idx_b_u8 @ 0976e2  (64 bytes)
 
-void FUN_0976e2(ushort param_1,undefined2 param_2,byte param_3)
+/* split axis B, byte axis, index only -> 0xF412, count -> 0xF413; frac untouched; restores
+   DPP0=0x3C */
+
+void lib_axis_idx_b_u8(ushort param_1,undefined2 param_2,byte param_3)
 
 {
   byte *pbVar1;
@@ -9,18 +12,18 @@ void FUN_0976e2(ushort param_1,undefined2 param_2,byte param_3)
   
   DPP0 = param_2;
   pbVar1 = (byte *)(param_1 + 1);
-  DAT_00f413 = *(byte *)(uint3)param_1;
-  pbVar2 = (byte *)(param_1 + DAT_00f413);
+  v_lib_axis_b_cnt = *(byte *)((uint3)(param_1 & 0x3fff) + 0xf0000);
+  pbVar2 = (byte *)(param_1 + v_lib_axis_b_cnt);
   pbVar3 = pbVar2;
   if ((param_3 < *pbVar2) && (pbVar3 = pbVar1, param_3 != *pbVar1 && *pbVar1 <= param_3)) {
     do {
       pbVar2 = pbVar2 + -1;
     } while (param_3 < *pbVar2);
-    DAT_00f412 = (char)pbVar2 - (char)pbVar1;
+    v_lib_axis_b_idx = (char)pbVar2 - (char)pbVar1;
     DPP0 = 0x3c;
     return;
   }
-  DAT_00f412 = (char)pbVar3 - (char)pbVar1;
+  v_lib_axis_b_idx = (char)pbVar3 - (char)pbVar1;
   DPP0 = 0x3c;
   return;
 }

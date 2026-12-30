@@ -1,17 +1,20 @@
-// FUN_0bcd42 @ 0bcd42  (60 bytes)
+// cam_overlap_calc @ 0bcd42  (60 bytes)
 
-void FUN_0bcd42(void)
+/* Computes valve overlap (((0xF1866+0xF1865)/2 + 200) - ex - in) clamped [-310,455] -> 0xCB6E/70/74
+   (S75 twin 0bfa04) */
+
+void cam_overlap_calc(void)
 
 {
   byte bVar1;
   byte bVar2;
   undefined2 uVar3;
   
-  bVar2 = DAT_00cca8;
-  bVar1 = DAT_00cb92;
-  uVar3 = FUN_0989e8(((((ushort)DAT_001866 + (ushort)DAT_001865 >> 1) + 200) - (ushort)bVar2) -
-                     (ushort)bVar1,(short)&PECC5,0x1c7);
-  DAT_00cb6e = uVar3;
+  bVar2 = v_cam_ex_angle_act;
+  bVar1 = v_cam_in_angle_act;
+  uVar3 = lib_clamp_s16(((((ushort)(byte)c_cam_overlap_ofs_b + (ushort)c_cam_overlap_ofs_a >> 1) +
+                         200) - (ushort)bVar2) - (ushort)bVar1,0xfeca,0x1c7);
+  v_cam_overlap = uVar3;
   DAT_00cb70 = uVar3;
   DAT_00cb74 = uVar3;
   return;

@@ -1,6 +1,9 @@
-// FUN_0cc482 @ 0cc482  (122 bytes)
+// sys_task_1a_misf_blank_50ms @ 0cc482  (122 bytes)
 
-void FUN_0cc482(void)
+/* Task 0x1A (50 ms): rising-edge detects 0xFD14.15, 0xFD30.15, 0xFD30.10 to load transient misfire
+   blanking timer 0xE285 (0xF194E/6B/59) and set 0xFD56.12 */
+
+void sys_task_1a_misf_blank_50ms(void)
 
 {
   byte bVar1;
@@ -9,57 +12,57 @@ void FUN_0cc482(void)
   undefined2 uVar4;
   ushort uVar5;
   
-  uVar3 = DAT_00fd58;
-  if (((uVar3 & 2) == 0) && (uVar3 = DAT_00fd14, (uVar3 & 0x8000) != 0)) {
-    bVar1 = DAT_00e285;
-    bVar2 = DAT_00e285;
-    if (DAT_00194e != bVar2 && bVar1 <= DAT_00194e) {
-      DAT_00e285 = DAT_00194e;
+  uVar3 = v_mon_enable_flags;
+  if (((uVar3 & 2) == 0) && (uVar3 = v_tq_revlim_ac_flags, (uVar3 & 0x8000) != 0)) {
+    bVar1 = v_misf_blank_tmr;
+    bVar2 = v_misf_blank_tmr;
+    if (DAT_0f194e != bVar2 && bVar1 <= DAT_0f194e) {
+      v_misf_blank_tmr = DAT_0f194e;
     }
-    uVar3 = DAT_00fd56;
-    DAT_00fd56 = uVar3 | 0x1000;
+    uVar3 = v_misf_flags_b;
+    v_misf_flags_b = uVar3 | 0x1000;
   }
   else {
-    uVar3 = DAT_00fd58;
-    if (((uVar3 & 4) == 0) && (uVar3 = DAT_00fd30, (uVar3 & 0x8000) != 0)) {
-      bVar1 = DAT_00e285;
-      bVar2 = DAT_00e285;
-      if (DAT_00196b != bVar2 && bVar1 <= DAT_00196b) {
-        DAT_00e285 = DAT_00196b;
+    uVar3 = v_mon_enable_flags;
+    if (((uVar3 & 4) == 0) && (uVar3 = v_eng_state_flags, (uVar3 & 0x8000) != 0)) {
+      bVar1 = v_misf_blank_tmr;
+      bVar2 = v_misf_blank_tmr;
+      if (DAT_0f196b != bVar2 && bVar1 <= DAT_0f196b) {
+        v_misf_blank_tmr = DAT_0f196b;
       }
-      uVar3 = DAT_00fd56;
-      DAT_00fd56 = uVar3 | 0x1000;
+      uVar3 = v_misf_flags_b;
+      v_misf_flags_b = uVar3 | 0x1000;
     }
     else {
-      uVar3 = DAT_00fd58;
-      if (((uVar3 & 8) == 0) && (uVar3 = DAT_00fd30, (uVar3 & 0x400) != 0)) {
-        bVar1 = DAT_00e285;
-        bVar2 = DAT_00e285;
-        if (DAT_001959 != bVar2 && bVar1 <= DAT_001959) {
-          DAT_00e285 = DAT_001959;
+      uVar3 = v_mon_enable_flags;
+      if (((uVar3 & 8) == 0) && (uVar3 = v_eng_state_flags, (uVar3 & 0x400) != 0)) {
+        bVar1 = v_misf_blank_tmr;
+        bVar2 = v_misf_blank_tmr;
+        if ((byte)PTR_DAT_0f1959 != bVar2 && bVar1 <= (byte)PTR_DAT_0f1959) {
+          v_misf_blank_tmr = (byte)PTR_DAT_0f1959;
         }
-        uVar3 = DAT_00fd56;
-        DAT_00fd56 = uVar3 | 0x1000;
+        uVar3 = v_misf_flags_b;
+        v_misf_flags_b = uVar3 | 0x1000;
       }
       else {
-        DAT_00e285 = 0;
-        uVar3 = DAT_00fd56;
-        DAT_00fd56 = uVar3 & 0xefff;
+        v_misf_blank_tmr = 0;
+        uVar3 = v_misf_flags_b;
+        v_misf_flags_b = uVar3 & 0xefff;
       }
     }
   }
-  uVar4 = DAT_00fd58;
-  uVar3 = DAT_00fd14;
-  uVar5 = DAT_00fd58;
-  DAT_00fd58 = uVar5 & 0xfffd | (uVar3 >> 0xf) << 1;
-  uVar4 = DAT_00fd58;
-  uVar3 = DAT_00fd30;
-  uVar5 = DAT_00fd58;
-  DAT_00fd58 = uVar5 & 0xfffb | (uVar3 >> 0xf) << 2;
-  uVar4 = DAT_00fd58;
-  uVar3 = DAT_00fd30;
-  uVar5 = DAT_00fd58;
-  DAT_00fd58 = uVar5 & 0xfff7 | ((uVar3 & 0x400) >> 10) << 3;
+  uVar4 = v_mon_enable_flags;
+  uVar3 = v_tq_revlim_ac_flags;
+  uVar5 = v_mon_enable_flags;
+  v_mon_enable_flags = uVar5 & 0xfffd | (uVar3 >> 0xf) << 1;
+  uVar4 = v_mon_enable_flags;
+  uVar3 = v_eng_state_flags;
+  uVar5 = v_mon_enable_flags;
+  v_mon_enable_flags = uVar5 & 0xfffb | (uVar3 >> 0xf) << 2;
+  uVar4 = v_mon_enable_flags;
+  uVar3 = v_eng_state_flags;
+  uVar5 = v_mon_enable_flags;
+  v_mon_enable_flags = uVar5 & 0xfff7 | ((uVar3 & 0x400) >> 10) << 3;
   return;
 }
 

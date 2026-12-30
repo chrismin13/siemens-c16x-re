@@ -1,26 +1,29 @@
-// FUN_0d27d6 @ 0d27d6  (36 bytes)
+// sys_task_0d_10ms_io_wdm @ 0d27d6  (36 bytes)
 
-void FUN_0d27d6(void)
+/* Task 0x0D (10 ms Q1 HW I/O & WDM): ECU mode 09a416, switch sample 0e68ea, alternates sys_wdm_task
+   (0e6ffc) and io_odrv_cyclic (0e5f02) order by v_mon_wdm_flags.2 */
+
+void sys_task_0d_10ms_io_wdm(void)
 
 {
   undefined2 uVar1;
   ushort uVar2;
   ushort uVar3;
   
-  FUN_09a416();
-  FUN_0e68ea();
+  sys_ecu_state_sm();
+  io_dig_inputs_sample();
   uVar1 = DAT_00fd98;
-  uVar3 = DAT_00fd9a;
+  uVar3 = v_mon_wdm_flags;
   uVar2 = DAT_00fd98;
   DAT_00fd98 = uVar2 & 0xfffb | uVar3 & 4;
-  uVar2 = DAT_00fd9a;
+  uVar2 = v_mon_wdm_flags;
   if ((uVar2 & 4) == 0) {
-    FUN_0e6ffc();
-    FUN_0e5f02();
+    sys_wdm_task();
+    io_odrv_cyclic();
     return;
   }
-  FUN_0e5f02();
-  FUN_0e6ffc();
+  io_odrv_cyclic();
+  sys_wdm_task();
   return;
 }
 

@@ -1,6 +1,9 @@
-// FUN_0b32be @ 0b32be  (120 bytes)
+// ign_base_angle @ 0b32be  (120 bytes)
 
-void FUN_0b32be(void)
+/* 10 ms (0b30dc): base spark map 0xF9562 (16x12 rpm x load) + lambda offset 0xF9622 (8 u8 - 0x80)
+   -> 0xE15C (0.375 degCA/LSB, 63 = TDC) */
+
+void ign_base_angle(void)
 
 {
   short sVar1;
@@ -10,13 +13,13 @@ void FUN_0b32be(void)
   ushort uVar5;
   
   uVar2 = DAT_00d02c;
-  FUN_09749e(0xffa,0x3d,uVar2);
-  uVar4 = FUN_0975ec(0x1622,0x3e);
-  uVar3 = DAT_00e2c0;
-  FUN_0973ea(0x12e1,0x3d,uVar3);
-  uVar3 = DAT_00d046._1_1_;
-  FUN_09738c(0x1092,0x3d,uVar3);
-  uVar5 = FUN_097624(0x1562,0x3e);
+  lib_axis_set_a_u16(0xffa,0x3d,uVar2);
+  uVar4 = lib_split1d_u8(0x1622,0x3e);
+  uVar3 = v_rpm_u8;
+  lib_axis_set_a_u8(0x12e1,0x3d,uVar3);
+  uVar3 = v_air_charge._1_1_;
+  lib_axis_set_b_u8(0x1092,0x3d,uVar3);
+  uVar5 = lib_split2d_u8(0x1562,0x3e);
   sVar1 = (uVar5 & 0xff) + (uVar4 & 0xff) + -0x80;
   if (sVar1 < 0x100) {
     if (sVar1 < 0) {
@@ -29,7 +32,7 @@ void FUN_0b32be(void)
   else {
     uVar3 = 0xff;
   }
-  DAT_00e15c = uVar3;
+  v_ign_base_map_out = uVar3;
   return;
 }
 

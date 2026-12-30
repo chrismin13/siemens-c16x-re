@@ -1,8 +1,10 @@
-// FUN_0cff70 @ 0cff70  (144 bytes)
+// sens_psp_20ms @ 0cff70  (144 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Task 0x0F (10 ms, toggles 0xFD60.0 -> 20 ms): decodes PSP ADC 0xD4F8 via 0x936E2 -> 0xE2D6,
+   applies hysteresis 0xF1D5A/5B (187/13), sets 0xFD5E.15 & 0xE2D5 and hold timer 0xE48E=0xF1ED4 (4
+   s idle boost) */
 
-void FUN_0cff70(void)
+void sens_psp_20ms(void)
 
 {
   ushort uVar1;
@@ -11,44 +13,44 @@ void FUN_0cff70(void)
   byte bVar4;
   undefined2 uVar5;
   
-  uVar1 = DAT_00fd60;
+  uVar1 = v_pedal_flags_a;
   if ((uVar1 & 1) == 0) {
-    uVar1 = DAT_00fd60;
-    DAT_00fd60 = uVar1 | 1;
+    uVar1 = v_pedal_flags_a;
+    v_pedal_flags_a = uVar1 | 1;
     uVar1 = DAT_00d4f8;
-    DAT_00e48c = uVar1 & 0x3ff;
-    bVar4 = FUN_098116(0x76e2,uVar1 & 0x3ff);
-    DAT_00e2d6 = bVar4;
-    sVar3 = DAT_00fd5e;
-    uVar1 = DAT_00fd5e;
-    if (((uVar1 & 0x8000) != 0) || (sVar2 = DAT_00e48e, sVar2 != 0)) {
-      sVar2 = DAT_00e48e;
+    v_psp_adc_10b = uVar1 & 0x3ff;
+    bVar4 = lib_map1d_u8_x16(0x76e2,uVar1 & 0x3ff);
+    v_psp_pressure = bVar4;
+    sVar3 = v_obd_lam_psp_flags;
+    uVar1 = v_obd_lam_psp_flags;
+    if (((uVar1 & 0x8000) != 0) || (sVar2 = v_psp_hold_tmr, sVar2 != 0)) {
+      sVar2 = v_psp_hold_tmr;
       if (sVar2 == 0) {
-        DAT_00e48e = _DAT_001ed4;
+        v_psp_hold_tmr = c_psp_hold_20ms;
       }
       else {
-        uVar5 = FUN_09909e(sVar2,1);
-        DAT_00e48e = uVar5;
+        uVar5 = lib_sub_sat_u16(sVar2,1);
+        v_psp_hold_tmr = uVar5;
       }
     }
-    if (DAT_001d5a < bVar4) {
-      uVar1 = DAT_00fd5e;
-      DAT_00fd5e = uVar1 | 0x8000;
-      DAT_00e2d5 = 0xff;
+    if (c_psp_on_thresh < bVar4) {
+      uVar1 = v_obd_lam_psp_flags;
+      v_obd_lam_psp_flags = uVar1 | 0x8000;
+      v_psp_active_u8 = 0xff;
       if (-1 < sVar3) {
-        DAT_00e48e = _DAT_001ed4;
+        v_psp_hold_tmr = c_psp_hold_20ms;
       }
     }
-    uVar1 = DAT_00fd5e;
-    if (((uVar1 & 0x8000) != 0) && ((ushort)bVar4 + (ushort)DAT_001d5b <= (ushort)DAT_001d5a)) {
-      uVar1 = DAT_00fd5e;
-      DAT_00fd5e = uVar1 & 0x7fff;
-      DAT_00e2d5 = 0;
+    uVar1 = v_obd_lam_psp_flags;
+    if (((uVar1 & 0x8000) != 0) && ((ushort)bVar4 + (ushort)c_psp_hys <= (ushort)c_psp_on_thresh)) {
+      uVar1 = v_obd_lam_psp_flags;
+      v_obd_lam_psp_flags = uVar1 & 0x7fff;
+      v_psp_active_u8 = 0;
     }
   }
   else {
-    uVar1 = DAT_00fd60;
-    DAT_00fd60 = uVar1 & 0xfffe;
+    uVar1 = v_pedal_flags_a;
+    v_pedal_flags_a = uVar1 & 0xfffe;
   }
   return;
 }

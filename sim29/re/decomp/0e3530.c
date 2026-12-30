@@ -1,11 +1,14 @@
-// FUN_0e3530 @ 0e3530  (18 bytes)
+// can2_hw_start @ 0e3530  (18 bytes)
 
-void FUN_0e3530(void)
+/* CAN2 HW start: calls can2_hw_init 0e3542, clears 0xFDA8.13, enables ESFR XP1IC (0xF18E) = 0x4C
+   (ILVL 3, GLVL 0, IE=1) */
+
+void can2_hw_start(void)
 
 {
   ushort uVar1;
   
-  FUN_0e3542();
+  can2_hw_init();
   uVar1 = DAT_00fda8;
   DAT_00fda8 = uVar1 & 0xdfff;
   CC11IC = 0xc;

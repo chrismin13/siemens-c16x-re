@@ -1,9 +1,11 @@
-// FUN_0cbca2 @ 0cbca2  (6 bytes)
+// sys_task_1c_misf_diag_evt @ 0cbca2  (6 bytes)
 
-void FUN_0cbca2(void)
+/* Task 0x1C (per-rev event bit 7 -> Q1): calls 0b140a (misfire OBD readiness/status update) */
+
+void sys_task_1c_misf_diag_evt(void)
 
 {
-  FUN_0b140a();
+  obd_simcond_misf_eval();
   return;
 }
 

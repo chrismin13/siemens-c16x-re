@@ -1,18 +1,21 @@
-// FUN_0d2912 @ 0d2912  (22 bytes)
+// sys_task_2d_10ms_adc_avg @ 0d2912  (22 bytes)
 
-void FUN_0d2912(void)
+/* Task 0x2D (10 ms Q2 standstill ADC avg): calls io_adc_seg_avg_calc (0e6a5a) and toggles 0xFD92.11
+   when crank unsynced/stopped and 0xFD30.8 */
+
+void sys_task_2d_10ms_adc_avg(void)
 
 {
   ushort uVar1;
   ushort uVar2;
   
-  uVar1 = DAT_00fdd4;
-  if ((((uVar1 & 0x400) == 0) || (uVar1 = DAT_00fdd4, (uVar1 & 0x80) != 0)) &&
-     (uVar1 = DAT_00fd30, (uVar1 & 0x100) != 0)) {
+  uVar1 = v_crk_sync_flags;
+  if ((((uVar1 & 0x400) == 0) || (uVar1 = v_crk_sync_flags, (uVar1 & 0x80) != 0)) &&
+     (uVar1 = v_eng_state_flags, (uVar1 & 0x100) != 0)) {
     uVar1 = DAT_00fd92;
     uVar2 = DAT_00fd92;
     DAT_00fd92 = uVar2 & 0xf7ff | ((uVar1 & 0x800) >> 0xb ^ 1) << 0xb;
-    FUN_0e6a5a();
+    io_adc_seg_avg_calc();
   }
   return;
 }

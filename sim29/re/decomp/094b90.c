@@ -1,6 +1,10 @@
-// FUN_094b90 @ 094b90  (1320 bytes)
+// mon_fault_report @ 094b90  (1320 bytes)
 
-void FUN_094b90(void)
+/* slot 3 end (40 ms): encodes active L2 fault sub-code 0xE2A5 (1..12) + freeze 0xE2A6-0xE2A8 -> DTC
+   0x23; core torque fault 0xFD84.4 -> DTC 0x24; heavy limp-rpm 0xFD5C.3 -> latches NVRAM
+   0xE7B4-0xE7B8 (0xA5) & reports DTC 0x25 via 0ae4fc (S75 0a657c) */
+
+void mon_fault_report(void)
 
 {
   ushort uVar1;
@@ -15,348 +19,352 @@ void FUN_094b90(void)
   ushort uVar10;
   char cVar11;
   
-  DAT_00e48a = 0;
-  DAT_00e48a = 0x10;
-  uVar1 = DAT_00fd18;
-  if (((((((uVar1 & 0x4000) == 0) && (uVar1 = DAT_00fd5c, (uVar1 & 0x10) == 0)) &&
-        (uVar1 = DAT_00fd84, (uVar1 & 0x20) == 0)) &&
-       (((uVar1 = DAT_00fd84, (uVar1 & 0x40) == 0 && (uVar1 = DAT_00fd84, (uVar1 & 0x400) == 0)) &&
-        ((uVar1 = DAT_00fd84, (uVar1 & 0x1000) == 0 &&
-         ((uVar1 = DAT_00fd84, (uVar1 & 0x800) == 0 && (uVar1 = DAT_00fd64, (uVar1 & 0x2000) == 0)))
-         ))))) && (uVar1 = DAT_00fd52, (uVar1 & 8) == 0)) &&
-     (((uVar1 = DAT_00fd52, (uVar1 & 4) == 0 && (uVar1 = DAT_00fd22, (uVar1 & 1) == 0)) &&
-      (uVar1 = DAT_00fd2c, (uVar1 & 0x800) == 0)))) {
-    DAT_00e48a = 0x90;
-    cVar11 = DAT_00e2a9;
+  v_mon_dtc_status = 0;
+  v_mon_dtc_status = 0x10;
+  uVar1 = v_mon_flags_fd18;
+  if (((((((uVar1 & 0x4000) == 0) && (uVar1 = v_mon_flags_fd5c, (uVar1 & 0x10) == 0)) &&
+        (uVar1 = v_mon_tq_flags, (uVar1 & 0x20) == 0)) &&
+       (((uVar1 = v_mon_tq_flags, (uVar1 & 0x40) == 0 &&
+         (uVar1 = v_mon_tq_flags, (uVar1 & 0x400) == 0)) &&
+        ((uVar1 = v_mon_tq_flags, (uVar1 & 0x1000) == 0 &&
+         ((uVar1 = v_mon_tq_flags, (uVar1 & 0x800) == 0 &&
+          (uVar1 = v_mon_ped_flags, (uVar1 & 0x2000) == 0)))))))) &&
+      (uVar1 = v_mon_flags_fd52, (uVar1 & 8) == 0)) &&
+     (((uVar1 = v_mon_flags_fd52, (uVar1 & 4) == 0 && (uVar1 = v_mon_flags_fd22, (uVar1 & 1) == 0))
+      && (uVar1 = v_mon_flags_fd2c, (uVar1 & 0x800) == 0)))) {
+    v_mon_dtc_status = 0x90;
+    cVar11 = v_mon_dtc23_ok_cnt;
     if (cVar11 == '\0') {
-      DAT_00e48a = 0xb0;
+      v_mon_dtc_status = 0xb0;
     }
     else {
-      cVar11 = DAT_00e2a9;
-      DAT_00e2a9 = cVar11 + -1;
+      cVar11 = v_mon_dtc23_ok_cnt;
+      v_mon_dtc23_ok_cnt = cVar11 + -1;
     }
   }
   else {
-    uVar1 = DAT_00fd58;
+    uVar1 = v_mon_enable_flags;
     if ((uVar1 & 0x400) == 0) {
-      uVar1 = DAT_00fd18;
+      uVar1 = v_mon_flags_fd18;
       if ((uVar1 & 0x4000) == 0) {
-        uVar1 = DAT_00fd5c;
+        uVar1 = v_mon_flags_fd5c;
         if ((uVar1 & 0x10) == 0) {
-          uVar1 = DAT_00fd84;
+          uVar1 = v_mon_tq_flags;
           if ((uVar1 & 0x20) == 0) {
-            uVar1 = DAT_00fd84;
+            uVar1 = v_mon_tq_flags;
             if ((uVar1 & 0x40) == 0) {
-              uVar1 = DAT_00fd84;
+              uVar1 = v_mon_tq_flags;
               if ((uVar1 & 0x400) == 0) {
-                uVar1 = DAT_00fd84;
+                uVar1 = v_mon_tq_flags;
                 if ((uVar1 & 0x1000) == 0) {
-                  uVar1 = DAT_00fd84;
+                  uVar1 = v_mon_tq_flags;
                   if ((uVar1 & 0x800) == 0) {
-                    uVar1 = DAT_00fd64;
+                    uVar1 = v_mon_ped_flags;
                     if ((uVar1 & 0x2000) == 0) {
-                      uVar1 = DAT_00fd52;
+                      uVar1 = v_mon_flags_fd52;
                       if ((uVar1 & 8) == 0) {
-                        uVar1 = DAT_00fd52;
+                        uVar1 = v_mon_flags_fd52;
                         if ((uVar1 & 4) == 0) {
-                          uVar1 = DAT_00fd22;
+                          uVar1 = v_mon_flags_fd22;
                           if ((uVar1 & 1) == 0) {
-                            uVar1 = DAT_00fd2c;
+                            uVar1 = v_mon_flags_fd2c;
                             if ((uVar1 & 0x800) != 0) {
-                              DAT_00e2a5 = 0xc;
-                              uVar1 = DAT_00fd5a;
-                              bVar3 = DAT_00e2a5;
-                              DAT_00e2a5 = bVar3 | (byte)((uVar1 & 1) << 5);
+                              v_mon_fault_subcode = 0xc;
+                              uVar1 = v_mon_state_flags;
+                              bVar3 = v_mon_fault_subcode;
+                              v_mon_fault_subcode = bVar3 | (byte)((uVar1 & 1) << 5);
                               uVar1 = DAT_00fd6e;
-                              bVar3 = DAT_00e2a5;
-                              DAT_00e2a5 = bVar3 | (byte)(((uVar1 & 8) >> 3) << 6);
-                              uVar2 = DAT_00e39e;
-                              DAT_00e2a6 = uVar2;
-                              uVar2 = DAT_00e0f3;
-                              DAT_00e2a7 = uVar2;
-                              uVar2 = DAT_00e0f2;
-                              DAT_00e2a8 = uVar2;
+                              bVar3 = v_mon_fault_subcode;
+                              v_mon_fault_subcode = bVar3 | (byte)(((uVar1 & 8) >> 3) << 6);
+                              uVar2 = v_vss_kmh;
+                              v_mon_freeze_b1 = uVar2;
+                              uVar2 = v_mon_cruise_hold;
+                              v_mon_freeze_b2 = uVar2;
+                              uVar2 = v_mon_cruise_req;
+                              v_mon_freeze_b3 = uVar2;
                             }
                           }
                           else {
-                            DAT_00e2a5 = 0xb;
-                            uVar1 = DAT_00fd84;
-                            bVar3 = DAT_00e2a5;
-                            DAT_00e2a5 = bVar3 | (byte)(((uVar1 & 0x2000) >> 0xd) << 5);
-                            uVar1 = DAT_00fd84;
-                            bVar3 = DAT_00e2a5;
-                            DAT_00e2a5 = bVar3 | (byte)(((uVar1 & 0x4000) >> 0xe) << 6);
-                            uVar1 = DAT_00fd84;
-                            bVar3 = DAT_00e2a5;
-                            DAT_00e2a5 = bVar3 | (byte)((uVar1 >> 0xf) << 7);
-                            uVar2 = DAT_00e095;
-                            DAT_00e2a6 = uVar2;
-                            uVar2 = DAT_00e096;
-                            DAT_00e2a7 = uVar2;
-                            uVar2 = DAT_00e382;
-                            DAT_00e2a8 = uVar2;
+                            v_mon_fault_subcode = 0xb;
+                            uVar1 = v_mon_tq_flags;
+                            bVar3 = v_mon_fault_subcode;
+                            v_mon_fault_subcode = bVar3 | (byte)(((uVar1 & 0x2000) >> 0xd) << 5);
+                            uVar1 = v_mon_tq_flags;
+                            bVar3 = v_mon_fault_subcode;
+                            v_mon_fault_subcode = bVar3 | (byte)(((uVar1 & 0x4000) >> 0xe) << 6);
+                            uVar1 = v_mon_tq_flags;
+                            bVar3 = v_mon_fault_subcode;
+                            v_mon_fault_subcode = bVar3 | (byte)((uVar1 >> 0xf) << 7);
+                            uVar2 = v_mon_ext_tq_req;
+                            v_mon_freeze_b1 = uVar2;
+                            uVar2 = v_mon_ext_tq_hold;
+                            v_mon_freeze_b2 = uVar2;
+                            uVar2 = v_ubatt;
+                            v_mon_freeze_b3 = uVar2;
                           }
                         }
                         else {
-                          DAT_00e2a5 = 10;
+                          v_mon_fault_subcode = 10;
                           uVar1 = DAT_00fd7c;
-                          bVar3 = DAT_00e2a5;
-                          DAT_00e2a5 = bVar3 | (byte)((uVar1 >> 0xf) << 5);
+                          bVar3 = v_mon_fault_subcode;
+                          v_mon_fault_subcode = bVar3 | (byte)((uVar1 >> 0xf) << 5);
                           uVar1 = DAT_00fd7c;
                           uVar5 = DAT_00fd7c;
-                          bVar3 = DAT_00e2a5;
-                          DAT_00e2a5 = bVar3 | (byte)(((uVar1 & 0x800) >> 0xb) << 6) |
-                                               (byte)(((uVar5 & 0x1000) >> 0xc) << 7);
-                          uVar2 = DAT_00e2ce;
-                          DAT_00e2a6 = uVar2;
-                          uVar2 = DAT_00e260;
-                          DAT_00e2a7 = uVar2;
-                          uVar2 = DAT_00e474._1_1_;
-                          DAT_00e2a8 = uVar2;
+                          bVar3 = v_mon_fault_subcode;
+                          v_mon_fault_subcode =
+                               bVar3 | (byte)(((uVar1 & 0x800) >> 0xb) << 6) |
+                                       (byte)(((uVar5 & 0x1000) >> 0xc) << 7);
+                          uVar2 = v_mon_rpm;
+                          v_mon_freeze_b1 = uVar2;
+                          uVar2 = v_mon_load_copy;
+                          v_mon_freeze_b2 = uVar2;
+                          uVar2 = v_mon_load_model_filt._1_1_;
+                          v_mon_freeze_b3 = uVar2;
                         }
                       }
                       else {
-                        DAT_00e2a5 = 9;
+                        v_mon_fault_subcode = 9;
                         uVar1 = DAT_00fd7c;
-                        bVar3 = DAT_00e2a5;
-                        DAT_00e2a5 = bVar3 | (byte)((uVar1 >> 0xf) << 5);
+                        bVar3 = v_mon_fault_subcode;
+                        v_mon_fault_subcode = bVar3 | (byte)((uVar1 >> 0xf) << 5);
                         uVar1 = DAT_00fd7c;
-                        bVar3 = DAT_00e2a5;
-                        DAT_00e2a5 = bVar3 | (byte)(((uVar1 & 0x800) >> 0xb) << 6);
+                        bVar3 = v_mon_fault_subcode;
+                        v_mon_fault_subcode = bVar3 | (byte)(((uVar1 & 0x800) >> 0xb) << 6);
                         uVar1 = DAT_00fd7c;
-                        bVar3 = DAT_00e2a5;
-                        DAT_00e2a5 = bVar3 | (byte)(((uVar1 & 0x1000) >> 0xc) << 7);
+                        bVar3 = v_mon_fault_subcode;
+                        v_mon_fault_subcode = bVar3 | (byte)(((uVar1 & 0x1000) >> 0xc) << 7);
                         uVar1 = DAT_00f6e4;
-                        DAT_00e2a6 = (char)(uVar1 >> 6);
-                        uVar2 = DAT_00e25e;
-                        DAT_00e2a7 = uVar2;
-                        uVar2 = DAT_00e25f;
-                        DAT_00e2a8 = uVar2;
+                        v_mon_freeze_b1 = (char)(uVar1 >> 6);
+                        uVar2 = v_mon_tps1;
+                        v_mon_freeze_b2 = uVar2;
+                        uVar2 = v_mon_tps2;
+                        v_mon_freeze_b3 = uVar2;
                       }
                     }
                     else {
-                      DAT_00e2a5 = 8;
-                      uVar1 = DAT_00fd60;
-                      bVar3 = DAT_00e2a5;
-                      DAT_00e2a5 = bVar3 | (byte)(((uVar1 & 0x200) >> 9) << 5);
-                      uVar1 = DAT_00fd64;
-                      bVar3 = DAT_00e2a5;
-                      DAT_00e2a5 = bVar3 | (byte)(((uVar1 & 0x400) >> 10) << 6);
-                      uVar1 = DAT_00c946;
-                      bVar3 = DAT_00e2a5;
-                      DAT_00e2a5 = bVar3 | (byte)((uVar1 >> 1 & 1) << 7);
-                      uVar2 = DAT_00e2d7;
-                      DAT_00e2a6 = uVar2;
-                      uVar2 = DAT_00d206._1_1_;
-                      DAT_00e2a7 = uVar2;
+                      v_mon_fault_subcode = 8;
+                      uVar1 = v_pedal_flags_a;
+                      bVar3 = v_mon_fault_subcode;
+                      v_mon_fault_subcode = bVar3 | (byte)(((uVar1 & 0x200) >> 9) << 5);
+                      uVar1 = v_mon_ped_flags;
+                      bVar3 = v_mon_fault_subcode;
+                      v_mon_fault_subcode = bVar3 | (byte)(((uVar1 & 0x400) >> 10) << 6);
+                      uVar1 = v_can_rx_flags_a;
+                      bVar3 = v_mon_fault_subcode;
+                      v_mon_fault_subcode = bVar3 | (byte)((uVar1 >> 1 & 1) << 7);
+                      uVar2 = v_pedal_u8;
+                      v_mon_freeze_b1 = uVar2;
+                      uVar2 = v_app1_pwm_duty._1_1_;
+                      v_mon_freeze_b2 = uVar2;
                       uVar1 = DAT_00c94c;
-                      DAT_00e2a8 = (char)(uVar1 >> 2);
+                      v_mon_freeze_b3 = (char)(uVar1 >> 2);
                     }
                   }
                   else {
-                    DAT_00e2a5 = 7;
-                    uVar2 = DAT_00e2ce;
-                    DAT_00e2a6 = uVar2;
-                    uVar2 = DAT_00d444._1_1_;
-                    DAT_00e2a7 = uVar2;
-                    uVar2 = DAT_00d446._1_1_;
-                    DAT_00e2a8 = uVar2;
+                    v_mon_fault_subcode = 7;
+                    uVar2 = v_mon_rpm;
+                    v_mon_freeze_b1 = uVar2;
+                    uVar2 = v_mon_tq_max._1_1_;
+                    v_mon_freeze_b2 = uVar2;
+                    uVar2 = v_mon_tq_max_excess._1_1_;
+                    v_mon_freeze_b3 = uVar2;
                   }
                 }
                 else {
-                  DAT_00e2a5 = 6;
-                  uVar1 = DAT_00fd82;
-                  bVar3 = DAT_00e2a5;
-                  DAT_00e2a5 = bVar3 | (byte)(((uVar1 & 2) >> 1) << 5);
-                  uVar2 = DAT_00e364;
-                  DAT_00e2a6 = uVar2;
-                  uVar2 = DAT_00d44c._1_1_;
-                  DAT_00e2a7 = uVar2;
-                  uVar2 = DAT_00d450._1_1_;
-                  DAT_00e2a8 = uVar2;
+                  v_mon_fault_subcode = 6;
+                  uVar1 = v_tq_flags_b;
+                  bVar3 = v_mon_fault_subcode;
+                  v_mon_fault_subcode = bVar3 | (byte)(((uVar1 & 2) >> 1) << 5);
+                  uVar2 = v_mon_idle_err;
+                  v_mon_freeze_b1 = uVar2;
+                  uVar2 = v_mon_tq_min._1_1_;
+                  v_mon_freeze_b2 = uVar2;
+                  uVar2 = v_mon_tq_min_bound._1_1_;
+                  v_mon_freeze_b3 = uVar2;
                 }
               }
               else {
-                DAT_00e2a5 = 5;
-                uVar1 = DAT_00fd80;
-                bVar3 = DAT_00e2a5;
-                DAT_00e2a5 = bVar3 | (byte)((uVar1 >> 0xf) << 5);
-                uVar1 = DAT_00fd14;
-                bVar3 = DAT_00e2a5;
-                DAT_00e2a5 = bVar3 | (byte)((uVar1 >> 0xf) << 6);
-                uVar2 = DAT_00e2ce;
-                DAT_00e2a6 = uVar2;
-                uVar2 = DAT_00d440._1_1_;
-                DAT_00e2a7 = uVar2;
-                uVar2 = DAT_00e305;
-                DAT_00e2a8 = uVar2;
+                v_mon_fault_subcode = 5;
+                uVar1 = v_tq_flags_a;
+                bVar3 = v_mon_fault_subcode;
+                v_mon_fault_subcode = bVar3 | (byte)((uVar1 >> 0xf) << 5);
+                uVar1 = v_tq_revlim_ac_flags;
+                bVar3 = v_mon_fault_subcode;
+                v_mon_fault_subcode = bVar3 | (byte)((uVar1 >> 0xf) << 6);
+                uVar2 = v_mon_rpm;
+                v_mon_freeze_b1 = uVar2;
+                uVar2 = v_mon_loss_tq._1_1_;
+                v_mon_freeze_b2 = uVar2;
+                uVar2 = v_mon_ect;
+                v_mon_freeze_b3 = uVar2;
               }
             }
             else {
-              DAT_00e2a5 = 4;
-              uVar5 = DAT_00fd3c;
-              uVar6 = DAT_00fd3c;
-              uVar1 = DAT_00fd30;
-              bVar3 = DAT_00e2a5;
-              DAT_00e2a5 = bVar3 | (byte)(((uVar5 & 4) >> 2) << 5) |
-                                   (byte)(((uVar6 & 0x4000) >> 0xe) << 6) |
-                                   (byte)(((uVar1 & 0x400) >> 10) << 7);
-              uVar2 = DAT_00e36a;
-              DAT_00e2a6 = uVar2;
-              uVar2 = DAT_00d42a._1_1_;
-              DAT_00e2a7 = uVar2;
-              uVar2 = DAT_00d42e._1_1_;
-              DAT_00e2a8 = uVar2;
+              v_mon_fault_subcode = 4;
+              uVar5 = v_idle_flags;
+              uVar6 = v_idle_flags;
+              uVar1 = v_eng_state_flags;
+              bVar3 = v_mon_fault_subcode;
+              v_mon_fault_subcode =
+                   bVar3 | (byte)(((uVar5 & 4) >> 2) << 5) | (byte)(((uVar6 & 0x4000) >> 0xe) << 6)
+                           | (byte)(((uVar1 & 0x400) >> 10) << 7);
+              uVar2 = v_mon_idle_i_reason;
+              v_mon_freeze_b1 = uVar2;
+              uVar2 = v_mon_idle_i_tq._1_1_;
+              v_mon_freeze_b2 = uVar2;
+              uVar2 = v_mon_idle_i_allow._1_1_;
+              v_mon_freeze_b3 = uVar2;
             }
           }
           else {
-            DAT_00e2a5 = 3;
-            uVar5 = DAT_00fd3c;
-            uVar6 = DAT_00fd3c;
-            uVar1 = DAT_00fd30;
-            bVar3 = DAT_00e2a5;
-            DAT_00e2a5 = bVar3 | (byte)(((uVar5 & 8) >> 3) << 5) |
-                                 (byte)(((uVar6 & 0x4000) >> 0xe) << 6) |
-                                 (byte)(((uVar1 & 0x400) >> 10) << 7);
-            uVar2 = DAT_00e367;
-            DAT_00e2a6 = uVar2;
-            uVar2 = DAT_00d428._1_1_;
-            DAT_00e2a7 = uVar2;
-            uVar2 = DAT_00d42c._1_1_;
-            DAT_00e2a8 = uVar2;
+            v_mon_fault_subcode = 3;
+            uVar5 = v_idle_flags;
+            uVar6 = v_idle_flags;
+            uVar1 = v_eng_state_flags;
+            bVar3 = v_mon_fault_subcode;
+            v_mon_fault_subcode =
+                 bVar3 | (byte)(((uVar5 & 8) >> 3) << 5) | (byte)(((uVar6 & 0x4000) >> 0xe) << 6) |
+                         (byte)(((uVar1 & 0x400) >> 10) << 7);
+            uVar2 = v_mon_idle_p_reason;
+            v_mon_freeze_b1 = uVar2;
+            uVar2 = v_mon_idle_p_tq._1_1_;
+            v_mon_freeze_b2 = uVar2;
+            uVar2 = v_mon_idle_p_allow._1_1_;
+            v_mon_freeze_b3 = uVar2;
           }
         }
         else {
-          DAT_00e2a5 = 2;
-          uVar1 = DAT_00fd58;
-          bVar3 = DAT_00e2a5;
-          DAT_00e2a5 = bVar3 | (byte)((uVar1 >> 0xf) << 5);
-          uVar2 = DAT_00e2c0;
-          DAT_00e2a6 = uVar2;
-          uVar2 = DAT_00e118;
-          DAT_00e2a8 = uVar2;
+          v_mon_fault_subcode = 2;
+          uVar1 = v_mon_enable_flags;
+          bVar3 = v_mon_fault_subcode;
+          v_mon_fault_subcode = bVar3 | (byte)((uVar1 >> 0xf) << 5);
+          uVar2 = v_rpm_u8;
+          v_mon_freeze_b1 = uVar2;
+          uVar2 = v_eng_state;
+          v_mon_freeze_b3 = uVar2;
         }
       }
       else {
-        DAT_00e2a5 = 1;
-        uVar1 = DAT_00fd58;
-        bVar3 = DAT_00e2a5;
-        DAT_00e2a5 = bVar3 | (byte)((uVar1 >> 0xf) << 5);
+        v_mon_fault_subcode = 1;
+        uVar1 = v_mon_enable_flags;
+        bVar3 = v_mon_fault_subcode;
+        v_mon_fault_subcode = bVar3 | (byte)((uVar1 >> 0xf) << 5);
         uVar2 = DAT_00e3d0;
-        DAT_00e2a6 = uVar2;
+        v_mon_freeze_b1 = uVar2;
         uVar2 = DAT_00e3ce;
-        DAT_00e2a7 = uVar2;
-        uVar2 = DAT_00e382;
-        DAT_00e2a8 = uVar2;
+        v_mon_freeze_b2 = uVar2;
+        uVar2 = v_ubatt;
+        v_mon_freeze_b3 = uVar2;
       }
     }
-    DAT_00e48a = 0x78;
+    v_mon_dtc_status = 0x78;
   }
-  uVar4 = DAT_00e48a;
-  FUN_0ae4fc(0x23,uVar4,1);
+  uVar4 = v_mon_dtc_status;
+  obd_fault_report_imm(0x23,uVar4,1);
   uVar5 = PSW;
-  uVar1 = DAT_00fd58;
-  DAT_00fd58 = uVar1 & 0xfbff | ((uVar5 & 0x40) >> 6) << 10;
-  uVar1 = DAT_00fd58;
+  uVar1 = v_mon_enable_flags;
+  v_mon_enable_flags = uVar1 & 0xfbff | ((uVar5 & 0x40) >> 6) << 10;
+  uVar1 = v_mon_enable_flags;
   if ((uVar1 & 0x8000) == 0) {
-    DAT_00e48a = 0;
-    DAT_00e2aa = DAT_003f23;
+    v_mon_dtc_status = 0;
+    v_mon_dtc24_ok_cnt = c_mon_dtc24_ok_cnt;
   }
   else {
-    DAT_00e48a = 0x10;
-    uVar1 = DAT_00fd84;
+    v_mon_dtc_status = 0x10;
+    uVar1 = v_mon_tq_flags;
     if ((uVar1 & 0x10) == 0) {
-      DAT_00e48a = 0x90;
-      cVar11 = DAT_00e2aa;
+      v_mon_dtc_status = 0x90;
+      cVar11 = v_mon_dtc24_ok_cnt;
       if (cVar11 == '\0') {
-        DAT_00e48a = 0xb0;
+        v_mon_dtc_status = 0xb0;
       }
       else {
-        cVar11 = DAT_00e2aa;
-        DAT_00e2aa = cVar11 + -1;
+        cVar11 = v_mon_dtc24_ok_cnt;
+        v_mon_dtc24_ok_cnt = cVar11 + -1;
       }
     }
     else {
-      DAT_00e48a = 0x78;
+      v_mon_dtc_status = 0x78;
     }
   }
-  uVar4 = DAT_00e48a;
-  FUN_0ae4fc(0x24,uVar4,1);
+  uVar4 = v_mon_dtc_status;
+  obd_fault_report_imm(0x24,uVar4,1);
   uVar5 = PSW;
-  uVar1 = DAT_00fd58;
-  DAT_00fd58 = uVar1 & 0xf7ff | ((uVar5 & 0x40) >> 6) << 0xb;
-  DAT_00e48a = 0x10;
+  uVar1 = v_mon_enable_flags;
+  v_mon_enable_flags = uVar1 & 0xf7ff | ((uVar5 & 0x40) >> 6) << 0xb;
+  v_mon_dtc_status = 0x10;
   cVar11 = DAT_00e7b8;
   if (cVar11 == -0x5b) {
-    uVar1 = DAT_00fd58;
+    uVar1 = v_mon_enable_flags;
     if ((uVar1 & 0x2000) == 0) {
-      FUN_09aac4((short)&DAT_00e7b8,(short)&UNK_00e7bd,0);
+      sys_pair8_write(0xe7b8,0xe7bd,0);
     }
-    uVar1 = DAT_00e48a;
-    DAT_00e48a = uVar1 | 0x68;
+    uVar1 = v_mon_dtc_status;
+    v_mon_dtc_status = uVar1 | 0x68;
   }
   else {
-    uVar1 = DAT_00fd5c;
+    uVar1 = v_mon_flags_fd5c;
     if ((uVar1 & 8) != 0) {
-      uVar2 = DAT_00e2ce;
-      FUN_09aac4((short)&UNK_00e7b4,(short)&UNK_00e7b9,uVar2);
-      FUN_09aac4((short)&UNK_00e7b5,(short)&UNK_00e7ba,DAT_00f54a);
-      uVar1 = DAT_00fd58;
-      uVar7 = DAT_00fd84;
+      uVar2 = v_mon_rpm;
+      sys_pair8_write(0xe7b4,0xe7b9,uVar2);
+      sys_pair8_write(0xe7b5,0xe7ba,DAT_00f54a);
+      uVar1 = v_mon_enable_flags;
+      uVar7 = v_mon_tq_flags;
       uVar6 = DAT_00fd78;
-      uVar5 = DAT_00fd60;
+      uVar5 = v_pedal_flags_a;
       uVar10 = DAT_00fd92;
-      cVar11 = DAT_00e2e1;
-      uVar8 = DAT_00fd84;
-      uVar9 = DAT_00fd84;
-      FUN_09aac4((short)&UNK_00e7b6,(short)&UNK_00e7bb,
-                 (byte)((uVar7 & 0x10) >> 4) | (byte)(((uVar1 & 0x2000) >> 0xd) << 1) |
-                 (byte)(((uVar6 & 0x800) >> 0xb) << 2) | (byte)(((uVar5 & 0x200) >> 9) << 3) |
-                 (byte)(((uVar10 & 0x4000) >> 0xe) << 4) | (cVar11 == '\0') << 5 |
-                 (byte)(((uVar8 & 0x400) >> 10) << 6) | (byte)(((uVar9 & 0x1000) >> 0xc) << 7));
-      uVar1 = DAT_00fd18;
-      uVar4 = DAT_00fd84;
-      uVar5 = DAT_00fd5c;
-      uVar6 = DAT_00fd84;
-      if (((uVar6 & 0x20) == 0) && (uVar6 = DAT_00fd84, (uVar6 & 0x40) == 0)) {
+      cVar11 = v_mon_pedal;
+      uVar8 = v_mon_tq_flags;
+      uVar9 = v_mon_tq_flags;
+      sys_pair8_write(0xe7b6,0xe7bb,
+                      (byte)((uVar7 & 0x10) >> 4) | (byte)(((uVar1 & 0x2000) >> 0xd) << 1) |
+                      (byte)(((uVar6 & 0x800) >> 0xb) << 2) | (byte)(((uVar5 & 0x200) >> 9) << 3) |
+                      (byte)(((uVar10 & 0x4000) >> 0xe) << 4) | (cVar11 == '\0') << 5 |
+                      (byte)(((uVar8 & 0x400) >> 10) << 6) | (byte)(((uVar9 & 0x1000) >> 0xc) << 7))
+      ;
+      uVar1 = v_mon_flags_fd18;
+      uVar4 = v_mon_tq_flags;
+      uVar5 = v_mon_flags_fd5c;
+      uVar6 = v_mon_tq_flags;
+      if (((uVar6 & 0x20) == 0) && (uVar6 = v_mon_tq_flags, (uVar6 & 0x40) == 0)) {
         cVar11 = '\0';
       }
       else {
         cVar11 = '\x01';
       }
-      uVar8 = DAT_00fd64;
-      uVar6 = DAT_00fd52;
-      uVar7 = DAT_00fd52;
-      FUN_09aac4((short)&UNK_00e7b7,(short)&UNK_00e7bc,
-                 ((byte)((ushort)uVar4 >> 8) & 8) >> 3 | (byte)(((uVar1 & 0x4000) >> 0xe) << 1) |
-                 (byte)(((uVar5 & 0x10) >> 4) << 2) | cVar11 << 3 |
-                 (byte)(((uVar8 & 0x2000) >> 0xd) << 4) | (byte)(((uVar6 & 8) >> 3) << 5) |
-                 (byte)(((uVar7 & 4) >> 2) << 6));
-      FUN_09aac4((short)&DAT_00e7b8,(short)&UNK_00e7bd,0xa5);
+      uVar8 = v_mon_ped_flags;
+      uVar6 = v_mon_flags_fd52;
+      uVar7 = v_mon_flags_fd52;
+      sys_pair8_write(0xe7b7,0xe7bc,
+                      ((byte)((ushort)uVar4 >> 8) & 8) >> 3 | (byte)(((uVar1 & 0x4000) >> 0xe) << 1)
+                      | (byte)(((uVar5 & 0x10) >> 4) << 2) | cVar11 << 3 |
+                      (byte)(((uVar8 & 0x2000) >> 0xd) << 4) | (byte)(((uVar6 & 8) >> 3) << 5) |
+                      (byte)(((uVar7 & 4) >> 2) << 6));
+      sys_pair8_write(0xe7b8,0xe7bd,0xa5);
     }
-    uVar1 = DAT_00fd58;
+    uVar1 = v_mon_enable_flags;
     if ((uVar1 & 0x1000) == 0) {
-      cVar11 = DAT_00e2ab;
+      cVar11 = v_mon_dtc25_ok_cnt;
       if (cVar11 == '\0') {
-        uVar1 = DAT_00e48a;
-        DAT_00e48a = uVar1 | 0x20;
+        uVar1 = v_mon_dtc_status;
+        v_mon_dtc_status = uVar1 | 0x20;
       }
       else {
-        cVar11 = DAT_00e2ab;
-        DAT_00e2ab = cVar11 + -1;
+        cVar11 = v_mon_dtc25_ok_cnt;
+        v_mon_dtc25_ok_cnt = cVar11 + -1;
       }
     }
     else {
-      uVar1 = DAT_00e48a;
-      DAT_00e48a = uVar1 | 0x68;
+      uVar1 = v_mon_dtc_status;
+      v_mon_dtc_status = uVar1 | 0x68;
     }
   }
-  uVar4 = DAT_00e48a;
-  FUN_0ae4fc(0x25,uVar4,1);
-  uVar4 = DAT_00fd58;
+  uVar4 = v_mon_dtc_status;
+  obd_fault_report_imm(0x25,uVar4,1);
+  uVar4 = v_mon_enable_flags;
   uVar5 = PSW;
-  uVar1 = DAT_00fd58;
-  DAT_00fd58 = uVar1 & 0xefff | ((uVar5 & 0x40) >> 6) << 0xc;
+  uVar1 = v_mon_enable_flags;
+  v_mon_enable_flags = uVar1 & 0xefff | ((uVar5 & 0x40) >> 6) << 0xc;
   return;
 }
 

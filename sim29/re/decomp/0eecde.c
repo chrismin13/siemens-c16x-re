@@ -1,12 +1,15 @@
-// FUN_0eecde @ 0eecde  (6 bytes)
+// sys_isr_t8_ovf @ 0eecde  (6 bytes)
 
-void FUN_0eecde(void)
+/* vec 0x3E T8IC: CAPCOM2 T8 (fcpu/64, 2.667 us, 174.76 ms/ovf) 16-bit overflow counter -> 0xF7C8++
+    */
+
+void sys_isr_t8_ovf(void)
 
 {
   short sVar1;
   
-  sVar1 = DAT_00f7c8;
-  DAT_00f7c8 = sVar1 + 1;
+  sVar1 = v_sys_t8_ovf;
+  v_sys_t8_ovf = sVar1 + 1;
   return;
 }
 

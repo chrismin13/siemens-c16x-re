@@ -1,6 +1,9 @@
-// FUN_0b0f8a @ 0b0f8a  (474 bytes)
+// obd_slot_pick_evict @ 0b0f8a  (474 bytes)
 
-undefined2 FUN_0b0f8a(short param_1)
+/* Picks lowest-priority DTC slot (0..9) to evict when all 10 slots are full using priority 0xF0CD1,
+   healed/pending status & MIL protection; returns slot or 0xFF */
+
+undefined2 obd_slot_pick_evict(short param_1)
 
 {
   bool bVar1;
@@ -23,8 +26,10 @@ undefined2 FUN_0b0f8a(short param_1)
   byte local_b;
   byte local_a;
   
-  bVar11 = *(byte *)(uint3)(((short)(*(byte *)(uint3)(*(short *)(uint3)(param_1 * 10 + 0x631a) +
-                                                     0x10) & 0xf0) >> 4) * 4 + 0xcd1);
+  bVar11 = *(byte *)((uint3)(ushort)(((short)(*(byte *)((uint3)(*(short *)((uint3)(ushort)(param_1 *
+                                                                                          10) +
+                                                                          0x9231a) + 0x10U & 0x3fff)
+                                                       + 0xf0000) & 0xf0) >> 4) << 2) + 0xf0cd1);
   local_a = 0;
   bVar1 = 3 < bVar11;
   bVar5 = false;
@@ -36,24 +41,29 @@ undefined2 FUN_0b0f8a(short param_1)
   do {
     bVar7 = bVar7 - 1;
     sVar4 = (ushort)bVar7 * 10;
-    uVar3 = (short)&DAT_00c3ec + sVar4;
-    bVar2 = *(byte *)(uint3)(((short)(*(byte *)(uint3)(*(short *)(uint3)(*(short *)(uint3)uVar3 * 10
-                                                                        + 0x631a) + 0x10) & 0xf0) >>
-                             4) * 4 + 0xcd1);
+    uVar3 = sVar4 + 0xc3ec;
+    bVar2 = *(byte *)((uint3)(ushort)(((short)(*(byte *)((uint3)(*(short *)((uint3)(ushort)(*(short 
+                                                  *)((uint3)(uVar3 & 0x3fff) + 0xf0000) * 10) +
+                                                  0x9231a) + 0x10U & 0x3fff) + 0xf0000) & 0xf0) >> 4
+                                      ) << 2) + 0xf0cd1);
     bVar12 = local_c;
     bVar6 = local_a;
-    if ((((*(byte *)(uint3)((*(byte *)(uint3)(*(short *)(uint3)(*(short *)(uint3)uVar3 * 10 + 0x631a
-                                                               ) + 0x10) & 0xf) + 0xcbe) & 0x10) !=
-          0) && ((*(ushort *)(uint3)(ushort)((short)&DAT_00c3ee + sVar4) & 0x200) != 0)) &&
+    if ((((*(byte *)((uint3)(*(byte *)((uint3)(*(short *)((uint3)(ushort)(*(short *)((uint3)(uVar3 &
+                                                                                            0x3fff)
+                                                                                    + 0xf0000) * 10)
+                                                         + 0x9231a) + 0x10U & 0x3fff) + 0xf0000) &
+                            0xf) + 0xf0cbe) & 0x10) != 0) &&
+        ((*(ushort *)((uint3)(sVar4 + 0xc3eeU & 0x3fff) + 0xf0000) & 0x200) != 0)) &&
        (bVar12 = bVar7, bVar6 = bVar2, bVar2 < local_a)) {
       bVar12 = local_c;
       bVar6 = local_a;
     }
     local_a = bVar6;
     local_c = bVar12;
-    if (((*(byte *)(uint3)((*(byte *)(uint3)(*(short *)(uint3)(*(short *)(uint3)uVar3 * 10 + 0x631a)
-                                            + 0x10) & 0xf) + 0xcbe) & 4) != 0) &&
-       ((*(ushort *)(uint3)(ushort)((short)&DAT_00c3ee + sVar4) & 0x80) != 0)) {
+    if (((*(byte *)((uint3)(*(byte *)((uint3)(*(short *)((uint3)(ushort)(*(short *)((uint3)(uVar3 & 
+                                                  0x3fff) + 0xf0000) * 10) + 0x9231a) + 0x10U &
+                                             0x3fff) + 0xf0000) & 0xf) + 0xf0cbe) & 4) != 0) &&
+       ((*(ushort *)((uint3)(sVar4 + 0xc3eeU & 0x3fff) + 0xf0000) & 0x80) != 0)) {
       if (bVar5) {
         local_b = 0xff;
       }
@@ -68,10 +78,11 @@ undefined2 FUN_0b0f8a(short param_1)
   do {
     bVar2 = (char)uVar8 - 1;
     uVar8 = CONCAT11((char)((ushort)uVar8 >> 8),bVar2);
-    bVar7 = *(byte *)(uint3)(((short)(*(byte *)(uint3)(*(short *)(uint3)(*(short *)(uint3)((short)&
-                                                  DAT_00c3ec + (ushort)bVar2 * 10) * 10 + 0x631a) +
-                                                  0x10) & 0xf0) >> 4) * 4 + 0xcd1);
-    uVar3 = *(ushort *)(uint3)((short)&DAT_00c3ee + (ushort)bVar2 * 10);
+    bVar7 = *(byte *)((uint3)(ushort)(((short)(*(byte *)((uint3)(*(short *)((uint3)(ushort)(*(short 
+                                                  *)((uint3)((ushort)bVar2 * 10 + 0xc3ec & 0x3fff) +
+                                                    0xf0000) * 10) + 0x9231a) + 0x10U & 0x3fff) +
+                                                  0xf0000) & 0xf0) >> 4) << 2) + 0xf0cd1);
+    uVar3 = *(ushort *)((uint3)((ushort)bVar2 * 10 + 0xc3ee & 0x3fff) + 0xf0000);
     uVar14 = uVar13;
     if ((!bVar5) && ((uVar3 & 0x100) != 0)) {
       bVar5 = true;

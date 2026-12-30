@@ -1,23 +1,28 @@
-// FUN_0afa4c @ 0afa4c  (70 bytes)
+// obd_dtc_freeze_or_clr @ 0afa4c  (70 bytes)
 
-void FUN_0afa4c(undefined2 param_1)
+/* Diag control (called by 0a1fea): param==1 sets freeze/inhibit bit 0xFD34.14; else clears bit &
+   deletes all slots with slot_status bit 6 via 0b03dc */
+
+void obd_dtc_freeze_or_clr(undefined2 param_1)
 
 {
   ushort uVar1;
   byte bVar2;
   
-  bVar2 = DAT_00c3d0;
+  bVar2 = v_obd_dtc_slot_cnt;
   if ((char)param_1 == '\x01') {
-    uVar1 = DAT_00fd34;
-    DAT_00fd34 = uVar1 | 0x4000;
+    uVar1 = v_mon_reaction_flags;
+    v_mon_reaction_flags = uVar1 | 0x4000;
   }
   else {
-    uVar1 = DAT_00fd34;
-    DAT_00fd34 = uVar1 & 0xbfff;
+    uVar1 = v_mon_reaction_flags;
+    v_mon_reaction_flags = uVar1 & 0xbfff;
     while (bVar2 != 0) {
       bVar2 = bVar2 - 1;
-      if ((*(ushort *)(uint3)((short)&DAT_00c3ee + (ushort)bVar2 * 10) & 0x40) != 0) {
-        FUN_0b03dc(*(undefined2 *)(uint3)((short)&DAT_00c3ec + (ushort)bVar2 * 10),param_1);
+      if ((*(ushort *)((uint3)((ushort)bVar2 * 10 + 0xc3ee & 0x3fff) + 0xf0000) & 0x40) != 0) {
+        obd_dtc_clear_id_or_all
+                  (*(undefined2 *)((uint3)((ushort)bVar2 * 10 + 0xc3ec & 0x3fff) + 0xf0000),param_1)
+        ;
       }
     }
   }

@@ -1,6 +1,8 @@
-// FUN_098fba @ 098fba  (22 bytes)
+// lib_shr_s32 @ 098fba  (22 bytes)
 
-undefined4 FUN_098fba(ushort param_1,short param_2,ushort param_3)
+/* s32 (R13:R12) >> (n & 15) arithmetic -> R5:R4 */
+
+undefined4 lib_shr_s32(ushort param_1,short param_2,ushort param_3)
 
 {
   param_3 = param_3 & 0xf;

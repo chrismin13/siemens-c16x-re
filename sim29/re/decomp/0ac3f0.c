@@ -1,6 +1,9 @@
-// FUN_0ac3f0 @ 0ac3f0  (18 bytes)
+// sys_selftest_cnt_clr @ 0ac3f0  (18 bytes)
 
-void FUN_0ac3f0(void)
+/* NVM adapt clear hook: clears background self-test checksum & queue-overflow counters 0xC2BE..C2C4
+    */
+
+void sys_selftest_cnt_clr(void)
 
 {
   DAT_00c2be = 0;

@@ -1,9 +1,12 @@
-// FUN_0e6a48 @ 0e6a48  (18 bytes)
+// io_adc_lin_tab_init @ 0e6a48  (18 bytes)
 
-void FUN_0e6a48(void)
+/* Points v_maf_curve_ptr (0xF76A) to 256-entry MAF linearisation table m_maf_curve_data (0xF0D26)
+   and resets segment min/max 0xF768=0xFFFF, 0xF766=0 (S75 0943e2) */
+
+void io_adc_lin_tab_init(void)
 
 {
-  DAT_00f76a = 0xd26;
+  v_maf_curve_ptr = 0xd26;
   DAT_00f768 = 0xffff;
   DAT_00f766 = 0;
   return;

@@ -1,6 +1,9 @@
-// FUN_0d8f92 @ 0d8f92  (96 bytes)
+// tq_loss_aux_sum @ 0d8f92  (96 bytes)
 
-void FUN_0d8f92(void)
+/* called by 0d8cd2: sums 5 aux loss torques (0xD364 A/C + 0xE4D6 + 0xE4D8 + 0xC8BA alt + 0xD336
+   fan/aux), clamps <=0 -> v_tq_loss_aux (0xD390) */
+
+void tq_loss_aux_sum(void)
 
 {
   ushort uVar1;
@@ -12,22 +15,23 @@ void FUN_0d8f92(void)
   ushort uVar7;
   short sVar8;
   
-  uVar5 = DAT_00d364;
+  uVar5 = v_ac_tq_load;
   uVar6 = DAT_00e4d6;
   uVar7 = DAT_00e4d8;
   uVar1 = uVar5 + uVar6 + uVar7;
-  uVar3 = DAT_00c8ba;
+  uVar3 = v_tq_psp_loss;
   uVar2 = uVar1 + uVar3;
-  uVar4 = DAT_00d336;
-  sVar8 = FUN_098f22(uVar2 + uVar4,
-                     ((short)uVar5 >> 0xf) + ((short)uVar6 >> 0xf) + (ushort)CARRY2(uVar5,uVar6) +
-                     ((short)uVar7 >> 0xf) + (ushort)CARRY2(uVar5 + uVar6,uVar7) +
-                     ((short)uVar3 >> 0xf) + (ushort)CARRY2(uVar1,uVar3) + ((short)uVar4 >> 0xf) +
-                     (ushort)CARRY2(uVar2,uVar4));
+  uVar4 = v_tq_alt_load_neg;
+  sVar8 = lib_s32_to_s16_sat(uVar2 + uVar4,
+                             ((short)uVar5 >> 0xf) + ((short)uVar6 >> 0xf) +
+                             (ushort)CARRY2(uVar5,uVar6) + ((short)uVar7 >> 0xf) +
+                             (ushort)CARRY2(uVar5 + uVar6,uVar7) + ((short)uVar3 >> 0xf) +
+                             (ushort)CARRY2(uVar1,uVar3) + ((short)uVar4 >> 0xf) +
+                             (ushort)CARRY2(uVar2,uVar4));
   if (-1 < sVar8) {
     sVar8 = 0;
   }
-  DAT_00d390 = sVar8;
+  v_tq_loss_aux = sVar8;
   return;
 }
 

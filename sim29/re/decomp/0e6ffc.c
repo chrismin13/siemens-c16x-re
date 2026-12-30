@@ -1,8 +1,10 @@
-// FUN_0e6ffc @ 0e6ffc  (1888 bytes)
+// sys_wdm_task @ 0e6ffc  (1888 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 10 ms external watchdog monitor (WDM) Q/A state machine (called from task 0x0D 0d27d6; state
+   v_wdm_state 0xE3E5): exchanges 8-byte SPI Q/A frames with monitor ASIC using sys_wdm_answer_0..3,
+   triggers task 0x48 (0cc5ba) */
 
-void FUN_0e6ffc(void)
+void sys_wdm_task(void)
 
 {
   byte bVar1;
@@ -15,7 +17,7 @@ void FUN_0e6ffc(void)
   undefined2 uVar8;
   ushort uVar9;
   
-  cVar4 = DAT_00e3e5;
+  cVar4 = v_wdm_state;
   if (cVar4 == '\0') {
     DAT_00e3e7 = 0x12;
     DAT_00e3e8 = 0x32;
@@ -23,23 +25,23 @@ void FUN_0e6ffc(void)
     DAT_00e3ea = 0;
     DAT_00e3eb = 0;
     DAT_00e3ec = 0;
-    uVar7 = DAT_00e7d6;
+    uVar7 = v_wdm_last_fault;
     DAT_00e3ed = uVar7;
-    uVar7 = DAT_00e7d7;
+    uVar7 = v_wdm_srst_cnt;
     DAT_00e3ee = uVar7;
-    DAT_00e3e5 = 0x12;
+    v_wdm_state = 0x12;
   }
   else {
     bVar1 = DAT_00e3d2;
-    if ((bVar1 < 2) && (uVar9 = DAT_00fdbc, (uVar9 & 0x40) == 0)) {
-      FUN_0e7844((short)&UNK_00e3d3);
+    if ((bVar1 < 2) && (uVar9 = v_ssc_job_flags, (uVar9 & 0x40) == 0)) {
+      sys_wdm_err_heal(0xe3d3);
       DAT_00e3d2 = 0;
-      cVar6 = FUN_0e77e4((short)&DAT_00e3f0);
+      cVar6 = sys_wdm_frame_xor(0xe3f0);
       cVar4 = DAT_00e3f8;
       if (cVar6 == cVar4) {
         cVar4 = DAT_00e3f0;
         if (cVar4 == '\x12') {
-          cVar4 = DAT_00e3e5;
+          cVar4 = v_wdm_state;
           if (cVar4 == '\x12') {
             uVar7 = DAT_00e3f1;
             DAT_00e3df = uVar7;
@@ -55,15 +57,15 @@ void FUN_0e6ffc(void)
               bVar1 = DAT_00e3f6;
               DAT_00e3cd = bVar1;
               if ((1 < bVar1) && (cVar4 = DAT_00e3cc, cVar4 != '\0')) {
-                uVar9 = DAT_00fd9a;
-                DAT_00fd9a = uVar9 | 0x10;
+                uVar9 = v_mon_wdm_flags;
+                v_mon_wdm_flags = uVar9 | 0x10;
               }
-              uVar9 = DAT_00fdca;
+              uVar9 = Ram00fdca;
               if (((uVar9 & 0x10) == 0) || (uVar9 = DAT_00fd98, (uVar9 & 0x80) == 0)) {
-                FUN_0e7796(4);
+                sys_wdm_fault_reset(4);
               }
-              uVar9 = DAT_00fd9a;
-              DAT_00fd9a = uVar9 & 0xfffb;
+              uVar9 = v_mon_wdm_flags;
+              v_mon_wdm_flags = uVar9 & 0xfffb;
               DAT_00e3e7 = 0xcf;
               DAT_00e3e8 = 0;
               DAT_00e3e9 = 0;
@@ -72,27 +74,27 @@ void FUN_0e6ffc(void)
               DAT_00e3ec = 0;
               DAT_00e3ed = 0;
               DAT_00e3ee = 0;
-              DAT_00e3e5 = 0xcf;
+              v_wdm_state = 0xcf;
             }
             else {
-              FUN_0e7796(5);
+              sys_wdm_fault_reset(5);
             }
           }
           else {
-            cVar4 = DAT_00e3e5;
+            cVar4 = v_wdm_state;
             if (cVar4 == -0x53) {
-              FUN_0e7812((short)&UNK_00e3d4,3,0xc,3);
+              sys_wdm_err_count(0xe3d4,3,0xc,3);
             }
             else {
-              cVar4 = DAT_00e3e5;
+              cVar4 = v_wdm_state;
               if (cVar4 != ';') {
-                FUN_0e7796(3);
+                sys_wdm_fault_reset(3);
               }
             }
           }
         }
         else if (cVar4 == -0x31) {
-          cVar4 = DAT_00e3e5;
+          cVar4 = v_wdm_state;
           if ((cVar4 == -0x31) || (cVar4 == ';')) {
             bVar1 = DAT_00e3f4;
             DAT_00d500 = (ushort)bVar1 << 2;
@@ -102,15 +104,15 @@ void FUN_0e6ffc(void)
             DAT_00d504 = (ushort)bVar1 << 2;
             bVar1 = DAT_00e3f7;
             DAT_00d506 = (ushort)bVar1 << 2;
-            uVar9 = DAT_00fd9a;
-            DAT_00fd9a = uVar9 | 0x40;
+            uVar9 = v_mon_wdm_flags;
+            v_mon_wdm_flags = uVar9 | 0x40;
             bVar1 = DAT_00e3f7;
             DAT_00e3ce = bVar1;
             DAT_00e3cf = ~bVar1;
             uVar7 = DAT_00e3d1;
             DAT_00e3d0 = uVar7;
-            DAT_00d4da = _DAT_004722;
-            uVar8 = FUN_0e79a0(_DAT_004722);
+            DAT_00d4da = DAT_090722;
+            uVar8 = sys_wdm_answer_0(DAT_090722);
             DAT_00d4da = uVar8;
             uVar7 = DAT_00d4da._1_1_;
             DAT_00e3e8 = uVar7;
@@ -121,31 +123,31 @@ void FUN_0e6ffc(void)
             DAT_00d4da._0_1_ = uVar7;
             DAT_00d4da._1_1_ = uVar7;
             uVar8 = DAT_00d4da;
-            DAT_00fdbe = uVar8;
+            v_mon_alive_bits = uVar8;
             DAT_00e3ea = uVar7;
             DAT_00e3dd = uVar7;
             DAT_00e3eb = 0;
             DAT_00e3ec = 0;
             DAT_00e3ed = 0;
             DAT_00e3ee = 0;
-            DAT_00e3e5 = 0xad;
+            v_wdm_state = 0xad;
             DAT_00e3e7 = 0xad;
           }
           else {
-            cVar4 = DAT_00e3e5;
+            cVar4 = v_wdm_state;
             if (cVar4 == -0x53) {
-              FUN_0e7812((short)&UNK_00e3d4,3,0xc,3);
+              sys_wdm_err_count(0xe3d4,3,0xc,3);
             }
             else {
-              FUN_0e7796(3);
+              sys_wdm_fault_reset(3);
             }
           }
         }
         else if (cVar4 == -0x53) {
-          bVar1 = DAT_00e7d7;
+          bVar1 = v_wdm_srst_cnt;
           if (bVar1 < 8) {
-            FUN_0e7844((short)&UNK_00e3d4);
-            cVar4 = DAT_00e3e5;
+            sys_wdm_err_heal(0xe3d4);
+            cVar4 = v_wdm_state;
             if ((cVar4 == -0x53) || (cVar4 == ';')) {
               bVar1 = DAT_00e3f4;
               DAT_00d500 = (ushort)bVar1 << 2;
@@ -160,20 +162,20 @@ void FUN_0e6ffc(void)
               DAT_00e3cf = ~bVar1;
               uVar7 = DAT_00e3d1;
               DAT_00e3d0 = uVar7;
-              uVar9 = DAT_00fd9a;
+              uVar9 = v_mon_wdm_flags;
               if ((uVar9 & 1) != 0) {
                 bVar1 = DAT_00e3f1;
                 if ((bVar1 & 0x80) == 0) {
-                  uVar9 = DAT_00fd9a;
-                  DAT_00fd9a = uVar9 & 0xfffe;
+                  uVar9 = v_mon_wdm_flags;
+                  v_mon_wdm_flags = uVar9 & 0xfffe;
                   uVar9 = DAT_00fd98;
                   DAT_00fd98 = uVar9 & 0xff7f;
                   uVar9 = DAT_00fd98;
                   DAT_00fd98 = uVar9 & 0xffbf;
                 }
                 else {
-                  uVar9 = DAT_00fd9a;
-                  DAT_00fd9a = uVar9 | 0x10;
+                  uVar9 = v_mon_wdm_flags;
+                  v_mon_wdm_flags = uVar9 | 0x10;
                 }
               }
               bVar3 = DAT_00e3f1;
@@ -181,26 +183,26 @@ void FUN_0e6ffc(void)
               if (bVar1 < 0x28) {
                 DAT_00e3d9 = bVar3 & 3;
                 DAT_00e3d8 = bVar1 >> 2;
-                DAT_00d4da = *(undefined2 *)(uint3)((short)&DAT_004722 + (ushort)(bVar1 >> 2) * 2);
+                DAT_00d4da = *(undefined2 *)((uint3)(bVar1 >> 2) * 2 + 0x90722);
                 cVar4 = DAT_00e3d9;
                 if (cVar4 == '\0') {
                   uVar8 = DAT_00d4da;
-                  uVar8 = FUN_0e79a0(uVar8);
+                  uVar8 = sys_wdm_answer_0(uVar8);
                   DAT_00d4d8 = uVar8;
                 }
                 else if (cVar4 == '\x01') {
                   uVar8 = DAT_00d4da;
-                  uVar8 = FUN_0e7b28(uVar8);
+                  uVar8 = sys_wdm_answer_1(uVar8);
                   DAT_00d4d8 = uVar8;
                 }
                 else if (cVar4 == '\x02') {
                   uVar8 = DAT_00d4da;
-                  uVar8 = FUN_0e7c18(uVar8);
+                  uVar8 = sys_wdm_answer_2(uVar8);
                   DAT_00d4d8 = uVar8;
                 }
                 else if (cVar4 == '\x03') {
                   uVar8 = DAT_00d4da;
-                  uVar8 = FUN_0e7dcc(uVar8);
+                  uVar8 = sys_wdm_answer_3(uVar8);
                   DAT_00d4d8 = uVar8;
                 }
               }
@@ -208,12 +210,12 @@ void FUN_0e6ffc(void)
               if ((cVar4 == '\x02') && (cVar4 = DAT_00e3f3, cVar4 == '\0')) {
                 uVar7 = DAT_00e3d8;
                 DAT_00e3cb = uVar7;
-                *(undefined1 *)(uint3)(DAT_00f431 - 0xbca) = 0x48;
+                *(undefined1 *)((uint3)DAT_00f431 + 0xf436) = 0x48;
                 DAT_00f431 = DAT_00f431 + 1 & 0x1f;
-                if (DAT_00f431 == DAT_00f430) {
+                if (DAT_00f431 == v_sched_q1_head) {
                   uVar9 = DAT_00fd96;
                   DAT_00fd96 = uVar9 | 0x40;
-                  DAT_00f430 = DAT_00f430 + 1 & 0x1f;
+                  v_sched_q1_head = v_sched_q1_head + 1 & 0x1f;
                 }
               }
               cVar4 = DAT_00e3d9;
@@ -221,18 +223,18 @@ void FUN_0e6ffc(void)
                 bVar3 = DAT_00e3cb;
                 sVar2 = DAT_00d4d8;
                 DAT_00d4d8 = sVar2 - (ushort)bVar3;
-                uVar8 = DAT_00d4d6;
-                uVar9 = FUN_0e7858(uVar8);
+                uVar8 = v_wdm_qa_result;
+                uVar9 = sys_wdm_answer_idx(uVar8);
                 sVar2 = DAT_00d4d8;
                 DAT_00d4d8 = sVar2 + (uVar9 & 0xff);
                 cVar4 = DAT_00e3f3;
                 if (cVar4 != '\0') {
-                  *(undefined1 *)(uint3)(DAT_00f431 - 0xbca) = 0x48;
+                  *(undefined1 *)((uint3)DAT_00f431 + 0xf436) = 0x48;
                   DAT_00f431 = DAT_00f431 + 1 & 0x1f;
-                  if (DAT_00f431 == DAT_00f430) {
+                  if (DAT_00f431 == v_sched_q1_head) {
                     uVar9 = DAT_00fd96;
                     DAT_00fd96 = uVar9 | 0x40;
-                    DAT_00f430 = DAT_00f430 + 1 & 0x1f;
+                    v_sched_q1_head = v_sched_q1_head + 1 & 0x1f;
                   }
                 }
               }
@@ -241,12 +243,12 @@ void FUN_0e6ffc(void)
                 cVar6 = DAT_00e3f3;
                 cVar4 = DAT_00e3db;
                 if (cVar6 == cVar4) {
-                  FUN_0e7812((short)&UNK_00e3d5,3,0xc,6);
+                  sys_wdm_err_count(0xe3d5,3,0xc,6);
                   cVar4 = DAT_00e3da;
                   DAT_00e3da = cVar4 + -1;
                 }
                 else {
-                  FUN_0e7844((short)&UNK_00e3d5);
+                  sys_wdm_err_heal(0xe3d5);
                   DAT_00e3da = 0;
                 }
               }
@@ -259,7 +261,7 @@ void FUN_0e6ffc(void)
                 cVar4 = DAT_00e3f3;
                 if (cVar4 == '\0') {
                   bVar3 = DAT_00e3d8;
-                  DAT_00d4d8 = *(undefined2 *)(uint3)((short)&DAT_004722 + (ushort)bVar3 * 2);
+                  DAT_00d4d8 = *(undefined2 *)((uint3)bVar3 * 2 + 0x90722);
                 }
                 uVar7 = DAT_00e3f3;
                 DAT_00e3db = uVar7;
@@ -268,10 +270,10 @@ void FUN_0e6ffc(void)
               if (cVar4 == '\0') {
                 bVar3 = DAT_00e3dc;
                 if (bVar1 == bVar3) {
-                  FUN_0e7844((short)&UNK_00e3d6);
+                  sys_wdm_err_heal(0xe3d6);
                 }
                 else {
-                  FUN_0e7812((short)&UNK_00e3d6,3,0xc,6);
+                  sys_wdm_err_count(0xe3d6,3,0xc,6);
                 }
               }
               if (bVar1 == 0x27) {
@@ -280,17 +282,17 @@ void FUN_0e6ffc(void)
               else {
                 DAT_00e3dc = bVar1 + 1;
               }
-              uVar9 = DAT_00fd9a;
+              uVar9 = v_mon_wdm_flags;
               if (((uVar9 & 0x100) != 0) || (uVar9 = DAT_00fd98, (uVar9 & 0x4000) != 0)) {
                 bVar1 = DAT_00e3d8;
-                DAT_00d4d8 = *(undefined2 *)(uint3)((short)&DAT_004722 + (ushort)bVar1 * 2);
+                DAT_00d4d8 = *(undefined2 *)((uint3)bVar1 * 2 + 0x90722);
               }
               uVar7 = DAT_00d4d8._1_1_;
               DAT_00e3e8 = uVar7;
               uVar7 = DAT_00d4d8._0_1_;
               DAT_00e3e9 = uVar7;
               bVar5 = DAT_00e3f2;
-              uVar8 = DAT_00fdbe;
+              uVar8 = v_mon_alive_bits;
               DAT_00d4da = uVar8;
               uVar7 = DAT_00d4da._0_1_;
               DAT_00e3ea = uVar7;
@@ -301,15 +303,15 @@ void FUN_0e6ffc(void)
               DAT_00d4da._0_1_ = bVar1 | (bVar3 ^ bVar5) & bVar5;
               DAT_00d4da._1_1_ = bVar5;
               uVar8 = DAT_00d4da;
-              DAT_00fdbe = uVar8;
+              v_mon_alive_bits = uVar8;
               cVar4 = DAT_00e3de;
               if (cVar4 == '\a') {
                 bVar1 = DAT_00e3dd;
                 if ((bVar5 & 0x3e ^ bVar1 & 0x3e) == 0x3e) {
-                  FUN_0e7844((short)&UNK_00e3d7);
+                  sys_wdm_err_heal(0xe3d7);
                 }
                 else {
-                  FUN_0e7812((short)&UNK_00e3d7,3,0xc,7);
+                  sys_wdm_err_count(0xe3d7,3,0xc,7);
                 }
                 DAT_00e3dd = bVar5;
                 DAT_00e3de = 0;
@@ -325,20 +327,20 @@ void FUN_0e6ffc(void)
               DAT_00e3e7 = 0xad;
             }
             else {
-              FUN_0e7796(3);
+              sys_wdm_fault_reset(3);
             }
           }
           else {
-            DAT_00e3e5 = 0x3b;
+            v_wdm_state = 0x3b;
           }
         }
         else if (cVar4 == ';') {
-          uVar9 = DAT_00fd9a;
-          DAT_00fd9a = uVar9 & 0xfbff;
-          uVar9 = DAT_00fd9a;
-          DAT_00fd9a = uVar9 | 2;
-          uVar9 = DAT_00fd9a;
-          DAT_00fd9a = uVar9 | 8;
+          uVar9 = v_mon_wdm_flags;
+          v_mon_wdm_flags = uVar9 & 0xfbff;
+          uVar9 = v_mon_wdm_flags;
+          v_mon_wdm_flags = uVar9 | 2;
+          uVar9 = v_mon_wdm_flags;
+          v_mon_wdm_flags = uVar9 | 8;
           uVar7 = DAT_00e3f1;
           DAT_00e3cc = uVar7;
           uVar7 = DAT_00e3f2;
@@ -355,43 +357,43 @@ void FUN_0e6ffc(void)
           DAT_00d504 = (ushort)bVar1 << 2;
           bVar1 = DAT_00e3f7;
           DAT_00d506 = (ushort)bVar1 << 2;
-          uVar9 = DAT_00fd9a;
-          DAT_00fd9a = uVar9 | 0x40;
+          uVar9 = v_mon_wdm_flags;
+          v_mon_wdm_flags = uVar9 | 0x40;
           bVar1 = DAT_00e3f7;
           DAT_00e3ce = bVar1;
           DAT_00e3cf = ~bVar1;
           uVar7 = DAT_00e3d1;
           DAT_00e3d0 = uVar7;
-          DAT_00e3e5 = 0x3b;
+          v_wdm_state = 0x3b;
         }
         else {
-          cVar4 = DAT_00e3e5;
+          cVar4 = v_wdm_state;
           if (cVar4 == -0x53) {
-            FUN_0e7812((short)&UNK_00e3d4,3,0xc,3);
+            sys_wdm_err_count(0xe3d4,3,0xc,3);
           }
           else {
-            cVar4 = DAT_00e3e5;
+            cVar4 = v_wdm_state;
             if (cVar4 == ';') {
-              uVar9 = DAT_00fd9a;
-              DAT_00fd9a = uVar9 & 0xffbf;
+              uVar9 = v_mon_wdm_flags;
+              v_mon_wdm_flags = uVar9 & 0xffbf;
             }
             else {
-              FUN_0e7796(3);
+              sys_wdm_fault_reset(3);
             }
           }
         }
-        bVar1 = DAT_00e7d7;
+        bVar1 = v_wdm_srst_cnt;
         if ((bVar1 != 0) && (bVar1 < 8)) {
           cVar4 = DAT_00e3e3;
           if (cVar4 == -1) {
-            uVar9 = DAT_00c088;
-            if ((((uVar9 & 0x20) != 0) && (uVar9 = DAT_00c088, (uVar9 & 1) != 0)) &&
-               (uVar9 = DAT_00c088, (uVar9 & 0x400) != 0)) {
+            uVar9 = v_crc_flags;
+            if ((((uVar9 & 0x20) != 0) && (uVar9 = v_crc_flags, (uVar9 & 1) != 0)) &&
+               (uVar9 = v_crc_flags, (uVar9 & 0x400) != 0)) {
               DAT_00e3e3 = 0;
-              cVar4 = DAT_00e7d7;
-              DAT_00e7d7 = cVar4 + -1;
-              uVar7 = DAT_00e7d7;
-              FUN_09aac4((short)&DAT_00e7d7,(short)&UNK_00e7db,uVar7);
+              cVar4 = v_wdm_srst_cnt;
+              v_wdm_srst_cnt = cVar4 + -1;
+              uVar7 = v_wdm_srst_cnt;
+              sys_pair8_write(0xe7d7,0xe7db,uVar7);
             }
           }
           else {
@@ -401,51 +403,51 @@ void FUN_0e6ffc(void)
         }
       }
       else {
-        cVar4 = DAT_00e3e5;
+        cVar4 = v_wdm_state;
         if (cVar4 == -0x53) {
-          FUN_0e7812((short)&UNK_00e3d4,3,0xc,2);
+          sys_wdm_err_count(0xe3d4,3,0xc,2);
         }
         else {
-          cVar4 = DAT_00e3e5;
+          cVar4 = v_wdm_state;
           if (cVar4 == ';') {
-            uVar9 = DAT_00fd9a;
-            DAT_00fd9a = uVar9 & 0xffbf;
+            uVar9 = v_mon_wdm_flags;
+            v_mon_wdm_flags = uVar9 & 0xffbf;
           }
           else {
-            FUN_0e7796(2);
+            sys_wdm_fault_reset(2);
           }
         }
       }
     }
     else {
-      uVar9 = DAT_00fd9a;
+      uVar9 = v_mon_wdm_flags;
       if ((uVar9 & 0x200) != 0) {
-        FUN_0e78ea();
+        sys_wdm_spi_recover();
       }
-      cVar4 = DAT_00e3e5;
+      cVar4 = v_wdm_state;
       if (cVar4 == -0x53) {
-        FUN_0e7812((short)&UNK_00e3d3,3,0xc,1);
+        sys_wdm_err_count(0xe3d3,3,0xc,1);
       }
       else {
-        cVar4 = DAT_00e3e5;
+        cVar4 = v_wdm_state;
         if (cVar4 == ';') {
-          uVar9 = DAT_00fd9a;
-          DAT_00fd9a = uVar9 & 0xffbf;
+          uVar9 = v_mon_wdm_flags;
+          v_mon_wdm_flags = uVar9 & 0xffbf;
         }
         else {
-          FUN_0e7796(1);
+          sys_wdm_fault_reset(1);
         }
       }
     }
   }
-  cVar4 = DAT_00e3e5;
+  cVar4 = v_wdm_state;
   if (cVar4 == ';') {
-    uVar9 = DAT_00fd9a;
-    DAT_00fd9a = uVar9 & 0xfffb;
+    uVar9 = v_mon_wdm_flags;
+    v_mon_wdm_flags = uVar9 & 0xfffb;
     DAT_00e3e7 = 0x3b;
-    uVar7 = DAT_00e7d6;
+    uVar7 = v_wdm_last_fault;
     DAT_00e3e8 = uVar7;
-    uVar7 = DAT_00e7d7;
+    uVar7 = v_wdm_srst_cnt;
     DAT_00e3e9 = uVar7;
     cVar4 = DAT_00e3e6;
     if (cVar4 != -1) {
@@ -458,46 +460,46 @@ void FUN_0e6ffc(void)
   }
   uVar9 = DAT_00c0b6;
   if (((uVar9 & 0x1e) != 0) || (uVar9 = DAT_00c0b8, (uVar9 & 0x1e) != 0)) {
-    FUN_0e7796(0xb);
+    sys_wdm_fault_reset(0xb);
   }
-  uVar9 = DAT_00fd9a;
+  uVar9 = v_mon_wdm_flags;
   if ((uVar9 & 0x20) != 0) {
-    FUN_0e7796(10);
+    sys_wdm_fault_reset(10);
   }
-  uVar9 = DAT_00fd9a;
-  if (((uVar9 & 0x80) != 0) || (uVar9 = DAT_00fdf0, (uVar9 & 0x4000) == 0)) {
-    FUN_0e7796(9);
+  uVar9 = v_mon_wdm_flags;
+  if (((uVar9 & 0x80) != 0) || (uVar9 = v_mon_cpl_bits_b, (uVar9 & 0x4000) == 0)) {
+    sys_wdm_fault_reset(9);
   }
-  bVar1 = DAT_00e7d7;
+  bVar1 = v_wdm_srst_cnt;
   if (bVar1 < 2) {
-    uVar9 = DAT_00fd9a;
+    uVar9 = v_mon_wdm_flags;
     if ((uVar9 & 1) == 0) {
-      uVar9 = DAT_00fd9a;
-      DAT_00fd9a = uVar9 & 0xffef;
+      uVar9 = v_mon_wdm_flags;
+      v_mon_wdm_flags = uVar9 & 0xffef;
     }
   }
   else if (bVar1 < 8) {
     bVar1 = DAT_00e3e4;
     if (bVar1 < 0x33) {
       DAT_00e3e4 = bVar1 + 1;
-      uVar9 = DAT_00fd9a;
-      DAT_00fd9a = uVar9 | 0x10;
+      uVar9 = v_mon_wdm_flags;
+      v_mon_wdm_flags = uVar9 | 0x10;
     }
     else {
-      uVar9 = DAT_00fd9a;
+      uVar9 = v_mon_wdm_flags;
       if ((uVar9 & 1) == 0) {
-        uVar9 = DAT_00fd9a;
-        DAT_00fd9a = uVar9 & 0xffef;
+        uVar9 = v_mon_wdm_flags;
+        v_mon_wdm_flags = uVar9 & 0xffef;
       }
     }
   }
   else {
-    uVar9 = DAT_00fd9a;
-    DAT_00fd9a = uVar9 | 8;
+    uVar9 = v_mon_wdm_flags;
+    v_mon_wdm_flags = uVar9 | 8;
   }
-  uVar7 = FUN_0e77e4((short)&DAT_00e3e7);
+  uVar7 = sys_wdm_frame_xor(0xe3e7);
   DAT_00e3ef = uVar7;
-  FUN_0e7802();
+  sys_wdm_spi_kick();
   return;
 }
 

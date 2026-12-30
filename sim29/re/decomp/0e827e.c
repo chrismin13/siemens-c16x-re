@@ -1,6 +1,9 @@
-// FUN_0e827e @ 0e827e  (44 bytes)
+// sys_word_sum32 @ 0e827e  (44 bytes)
 
-void FUN_0e827e(ushort param_1,ushort param_2,short param_3,ushort param_4)
+/* Accumulates R14 16-bit words from far address (R12 offset, R13 seg) into 32-bit running sum at
+   [R15] (used by sys_l2_romtest_step 0e8080) */
+
+void sys_word_sum32(ushort param_1,ushort param_2,short param_3,ushort param_4)
 
 {
   bool bVar1;
@@ -8,8 +11,8 @@ void FUN_0e827e(ushort param_1,ushort param_2,short param_3,ushort param_4)
   ushort uVar3;
   short sVar4;
   
-  uVar3 = *(ushort *)(uint3)param_4;
-  sVar4 = *(short *)(uint3)(param_4 + 2);
+  uVar3 = *(ushort *)((uint3)(param_4 & 0x3fff) + 0xf0000);
+  sVar4 = *(short *)((uint3)(param_4 + 2 & 0x3fff) + 0xf0000);
   for (; param_3 != 0; param_3 = param_3 + -1) {
     uVar2 = *(ushort *)((uint3)param_1 + (uint3)param_2 * 0x10000);
     bVar1 = CARRY2(uVar3,uVar2);
@@ -19,8 +22,8 @@ void FUN_0e827e(ushort param_1,ushort param_2,short param_3,ushort param_4)
     param_1 = param_1 + 2;
     param_2 = param_2 + bVar1;
   }
-  *(short *)(uint3)(param_4 + 2) = sVar4;
-  *(ushort *)(uint3)param_4 = uVar3;
+  *(short *)((uint3)(param_4 + 2 & 0x3fff) + 0xf0000) = sVar4;
+  *(ushort *)((uint3)(param_4 & 0x3fff) + 0xf0000) = uVar3;
   return;
 }
 

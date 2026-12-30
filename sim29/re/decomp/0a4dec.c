@@ -1,39 +1,40 @@
-// FUN_0a4dec @ 0a4dec  (96 bytes)
+// ac_press_autodetect_100ms @ 0a4dec  (96 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 100 ms (0d29d4): when A/C disabled (0xFDF2.0==0) & 0xF2225==1, counts ACPS ADC > 14 (0xF17C0)
+   over 10 samples (0xF18F9); >=5 (0xF18F8) sets 0xFD22.4 (ACPS present) and latches 0xFD22.5 */
 
-void FUN_0a4dec(void)
+void ac_press_autodetect_100ms(void)
 
 {
   ushort uVar1;
   undefined1 uVar2;
   byte bVar3;
   
-  uVar1 = DAT_00fdf2;
-  if (((((uVar1 & 1) == 0) && (uVar1 = DAT_00fd22, (uVar1 & 4) == 0)) &&
+  uVar1 = v_diag_hist_flags;
+  if (((((uVar1 & 1) == 0) && (uVar1 = v_mon_flags_fd22, (uVar1 & 4) == 0)) &&
       (uVar1 = DAT_00fdaa, (uVar1 & 0x4000) != 0)) &&
-     ((DAT_002225 == '\x01' && (uVar1 = DAT_00fd22, (uVar1 & 0x20) == 0)))) {
-    uVar1 = DAT_00f922;
-    if (_DAT_0017c0 < (uVar1 & 0x3ff)) {
-      uVar2 = DAT_00e09c;
-      uVar2 = FUN_09853e(uVar2,1);
-      DAT_00e09c = uVar2;
+     ((c_ac_tq_mode == '\x01' && (uVar1 = v_mon_flags_fd22, (uVar1 & 0x20) == 0)))) {
+    uVar1 = v_adc_ac_press;
+    if (c_ac_press_adc_min < (uVar1 & 0x3ff)) {
+      uVar2 = v_acps_det_hits;
+      uVar2 = lib_add_sat_u8(uVar2,1);
+      v_acps_det_hits = uVar2;
     }
-    uVar2 = DAT_00e09b;
-    bVar3 = FUN_09853e(uVar2,1);
-    DAT_00e09b = bVar3;
-    if (DAT_0018f9 <= bVar3) {
-      bVar3 = DAT_00e09c;
-      if (bVar3 < DAT_0018f8) {
-        uVar1 = DAT_00fd22;
-        DAT_00fd22 = uVar1 & 0xffef;
+    uVar2 = v_acps_det_total;
+    bVar3 = lib_add_sat_u8(uVar2,1);
+    v_acps_det_total = bVar3;
+    if (c_acps_det_samples <= bVar3) {
+      bVar3 = v_acps_det_hits;
+      if (bVar3 < c_acps_det_min_hits) {
+        uVar1 = v_mon_flags_fd22;
+        v_mon_flags_fd22 = uVar1 & 0xffef;
       }
       else {
-        uVar1 = DAT_00fd22;
-        DAT_00fd22 = uVar1 | 0x10;
+        uVar1 = v_mon_flags_fd22;
+        v_mon_flags_fd22 = uVar1 | 0x10;
       }
-      uVar1 = DAT_00fd22;
-      DAT_00fd22 = uVar1 | 0x20;
+      uVar1 = v_mon_flags_fd22;
+      v_mon_flags_fd22 = uVar1 | 0x20;
     }
   }
   return;

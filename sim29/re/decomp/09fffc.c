@@ -1,6 +1,8 @@
-// FUN_09fffc @ 09fffc  (2 bytes)
+// obd_inh_stub_esp @ 09fffc  (2 bytes)
 
-void FUN_09fffc(void)
+/* Empty stub (RETS; called by 0ad5d4) */
+
+void obd_inh_stub_esp(void)
 
 {
   return;

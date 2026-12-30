@@ -1,6 +1,9 @@
-// FUN_0de3ac @ 0de3ac  (150 bytes)
+// diag_ram_dl_exec @ 0de3ac  (150 bytes)
 
-undefined2 FUN_0de3ac(undefined1 param_1)
+/* KWP flash-loader trampoline: verifies stopped + 4-byte magic at 0x202014 vs 0x93BCA + CRC-16
+   (0de442), calls sys_hw_shutdown (0e9a18), sets DPP0=0x80 and jumps to 0x202018 */
+
+undefined2 diag_ram_dl_exec(undefined1 param_1)
 
 {
   char cVar1;
@@ -13,9 +16,9 @@ undefined2 FUN_0de3ac(undefined1 param_1)
   ushort uVar7;
   
   uVar6 = 0;
-  uVar7 = DAT_00fd30;
-  if (((uVar7 & 0x100) != 0) && (in_r4 = DAT_00d198, in_r4 == 0)) {
-    cVar1 = DAT_00e39e;
+  uVar7 = v_eng_state_flags;
+  if (((uVar7 & 0x100) != 0) && (in_r4 = v_rpm_u16, in_r4 == 0)) {
+    cVar1 = v_vss_kmh;
     in_r4 = 0;
     if (cVar1 == '\0') {
       uVar3 = ADDRSEL2;
@@ -23,18 +26,17 @@ undefined2 FUN_0de3ac(undefined1 param_1)
       uVar7 = 0;
       uVar4 = 0;
       while ((uVar7 < 4 &&
-             (uVar2 = (short)&DAT_002014 + uVar7,
+             (uVar2 = (short)&DAT_0f2014 + uVar7,
              cVar1 = *(char *)((uint3)(uVar7 + 0x3bca & 0x3fff) + 0x90000),
              uVar4 = CONCAT11((char)(uVar2 >> 8),cVar1),
-             *(char *)((uint3)uVar2 + (uint3)(((ushort)&UNK_00dfeb < uVar7) + 0x20) * 0x10000) ==
-             cVar1))) {
+             *(char *)((uint3)uVar2 + (uint3)((0xdfeb < uVar7) + 0x20) * 0x10000) == cVar1))) {
         uVar7 = uVar7 + 1;
       }
       if (uVar7 == 4) {
-        uVar4 = FUN_0de442();
+        uVar4 = diag_ram_dl_crc16();
         if ((char)uVar4 == '\0') {
           ADDRSEL2 = uVar3;
-          FUN_0e9a18();
+          sys_hw_shutdown();
           uVar7 = PSW;
           PSW = uVar7 & 0xf7ff;
           ADDRSEL2 = 0x2003;

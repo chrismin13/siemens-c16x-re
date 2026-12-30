@@ -1,17 +1,20 @@
-// FUN_0bfe42 @ 0bfe42  (32 bytes)
+// knk_window_reset @ 0bfe42  (32 bytes)
 
-void FUN_0bfe42(void)
+/* Resets all 4 cylinders' knock window start/len (0xE22A/0xE22E) to 0x0C and calls
+   knk_window_angle_set(12,12) */
+
+void knk_window_reset(void)
 
 {
   ushort uVar1;
   
   uVar1 = 0;
   do {
-    *(undefined1 *)(uint3)((short)&DAT_00e22a + uVar1) = 0xc;
-    *(undefined1 *)(uint3)((short)&DAT_00e22e + uVar1) = 0xc;
+    (&v_knk_win_start_cyl)[uVar1] = 0xc;
+    (&v_knk_win_len_cyl)[uVar1] = 0xc;
     uVar1 = uVar1 + 1;
   } while (uVar1 < 4);
-  FUN_0e68b6(0xc,0xc);
+  knk_window_angle_set(0xc,0xc);
   return;
 }
 

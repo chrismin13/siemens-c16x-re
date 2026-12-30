@@ -1,12 +1,14 @@
-// FUN_0ad382 @ 0ad382  (4 bytes)
+// diag_io_ctrl_flag_clr @ 0ad382  (4 bytes)
 
-void FUN_0ad382(void)
+/* Clears active KWP actuator I/O control flag 0xFD32.12 (called by 0adaac) */
+
+void diag_io_ctrl_flag_clr(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd32;
-  DAT_00fd32 = uVar1 & 0xefff;
+  uVar1 = v_eng_wot_io_flags;
+  v_eng_wot_io_flags = uVar1 & 0xefff;
   return;
 }
 

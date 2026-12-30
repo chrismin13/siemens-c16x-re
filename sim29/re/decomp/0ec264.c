@@ -1,6 +1,9 @@
-// FUN_0ec264 @ 0ec264  (10 bytes)
+// inj_isr_cc25_angle @ 0ec264  (10 bytes)
 
-void FUN_0ec264(void)
+/* vec 0x39 CC25IC (bank 0xFBEA): angle-based 4-cyl injector end-of-window monitor & next-cycle
+   re-arm on T7 (R3 ring 0xC26E/C314/C3BA/C458) */
+
+void inj_isr_cc25_angle(void)
 
 {
   ushort uVar1;

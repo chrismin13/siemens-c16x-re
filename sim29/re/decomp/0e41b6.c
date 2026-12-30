@@ -1,9 +1,12 @@
-// FUN_0e41b6 @ 0e41b6  (10 bytes)
+// can_event_task @ 0e41b6  (10 bytes)
 
-void FUN_0e41b6(void)
+/* Called by event bit 2 handler 0x0DE032: runs can_drv_process 0e4e46 with ISR event block 0xF9D8
+   (S75 0981b2) */
+
+void can_event_task(void)
 
 {
-  FUN_0e4e46((short)&DAT_00f9d8);
+  can_drv_process(0xf9d8);
   return;
 }
 

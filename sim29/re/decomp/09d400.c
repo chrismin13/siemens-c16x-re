@@ -1,12 +1,15 @@
-// FUN_09d400 @ 09d400  (24 bytes)
+// ac_press_in_range_check @ 09d400  (24 bytes)
 
-void FUN_09d400(void)
+/* Called by 09cc72: returns PSW.C=1 if A/C pressure sensor disabled (c_ac_tq_mode==0) or neither
+   low-press 0xFD16.1 nor high-press 0xFD16.2 active */
+
+void ac_press_in_range_check(void)
 
 {
   ushort uVar1;
   
-  if ((DAT_002225 != '\0') &&
-     ((uVar1 = DAT_00fd16, (uVar1 & 2) != 0 || (uVar1 = DAT_00fd16, (uVar1 & 4) != 0)))) {
+  if ((c_ac_tq_mode != '\0') &&
+     ((uVar1 = v_ac_ctrl_flags, (uVar1 & 2) != 0 || (uVar1 = v_ac_ctrl_flags, (uVar1 & 4) != 0)))) {
     uVar1 = PSW;
     PSW = uVar1 & 0xffbf;
     return;

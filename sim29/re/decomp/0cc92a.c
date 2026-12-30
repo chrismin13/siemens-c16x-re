@@ -1,6 +1,9 @@
-// FUN_0cc92a @ 0cc92a  (296 bytes)
+// sys_wdm_qa_actual_tq @ 0cc92a  (296 bytes)
 
-void FUN_0cc92a(void)
+/* Level-3 WDM Q/A self-test actual-torque model (copy of mon_tq_actual 0961b0): uses DO-NOT-EDIT
+   maps 0x935C4/0x935D0/0x935B8 and scalar 0xF1A8F -> 0xE29C (S75 0c76ba) */
+
+void sys_wdm_qa_actual_tq(void)
 
 {
   undefined1 uVar1;
@@ -14,17 +17,17 @@ void FUN_0cc92a(void)
   short sVar9;
   ushort uVar10;
   
-  uVar7 = DAT_00fdb8;
+  uVar7 = v_wdm_qa_flags_a;
   if ((uVar7 & 1) != 0) {
     cVar6 = DAT_00e294;
-    cVar8 = DAT_001a8f;
-    if (cVar6 <= DAT_001a8f) {
+    cVar8 = c_wdm_qa_ign_max;
+    if (cVar6 <= c_wdm_qa_ign_max) {
       cVar8 = cVar6;
     }
     uVar3 = DAT_00e290;
     uVar1 = DAT_00e292;
-    uVar3 = FUN_0978a6(0x75c4,uVar3,uVar1);
-    bVar4 = FUN_098516(uVar3,(short)cVar8);
+    uVar3 = lib_map2d_u8_x8y8(0x75c4,uVar3,uVar1);
+    bVar4 = lib_add_u8_s8_sat_u8(uVar3,(short)cVar8);
     DAT_00e2a1 = bVar4;
     uVar7 = 0;
     sVar9 = 0;
@@ -40,7 +43,7 @@ void FUN_0cc92a(void)
     else {
       cVar6 = bVar4 - bVar5;
     }
-    uVar3 = FUN_0979ca(0x75d0,cVar6);
+    uVar3 = lib_map1d_u8_x8(0x75d0,cVar6);
     DAT_00e29d = uVar3;
     bVar4 = DAT_00e290;
     if (bVar4 < 2) {
@@ -75,11 +78,11 @@ void FUN_0cc92a(void)
     uVar2 = DAT_00e29d;
     uVar3 = DAT_00e290;
     uVar1 = DAT_00e292;
-    uVar3 = FUN_0978a6(0x75b8,uVar3,uVar1);
+    uVar3 = lib_map2d_u8_x8y8(0x75b8,uVar3,uVar1);
     DAT_00e2a4 = uVar3;
-    uVar3 = FUN_098bdc(uVar3,uVar2);
-    uVar3 = FUN_098bdc(uVar3,bVar5);
-    DAT_00e29c = uVar3;
+    uVar3 = lib_mul_u8_shr7_sat(uVar3,uVar2);
+    uVar3 = lib_mul_u8_shr7_sat(uVar3,bVar5);
+    v_wdm_qa_tq_act = uVar3;
   }
   return;
 }

@@ -1,6 +1,9 @@
-// FUN_0eeef4 @ 0eeef4  (94 bytes)
+// drv_trap6c_vss_sum @ 0eeef4  (94 bytes)
 
-void FUN_0eeef4(void)
+/* vec 0x6C TRAP 0x6C (bank 0xFC36): sums last 0xF427 32-bit VSS periods from 0xF744[] into
+   saturating 32-bit 0xF740:0xF742 */
+
+void drv_trap6c_vss_sum(void)
 
 {
   ushort uVar1;
@@ -18,7 +21,7 @@ void FUN_0eeef4(void)
   uVar7 = 0;
   uVar8 = 0;
   if (unaff_r8 == 0) {
-    puVar5 = (undefined1 *)&DAT_00001c;
+    puVar5 = (undefined1 *)0x1c;
   }
   else {
     puVar5 = (undefined1 *)(unaff_r8 + -4);
@@ -27,13 +30,13 @@ void FUN_0eeef4(void)
   do {
     if (uVar6 == 0) {
 LAB_0eef46:
-      DAT_00f740 = uVar7;
+      v_vss_period_sum = uVar7;
       DAT_00f742 = uVar8;
       return;
     }
-    uVar4 = *(ushort *)ZEXT23(puVar5 + -0x8ba);
-    uVar1 = (ushort)CARRY2(uVar7,*(ushort *)ZEXT23(puVar5 + -0x8bc));
-    uVar7 = uVar7 + *(ushort *)ZEXT23(puVar5 + -0x8bc);
+    uVar4 = *(ushort *)((int3)&v_vss_period_ring + ZEXT23(puVar5 + 2));
+    uVar1 = (ushort)CARRY2(uVar7,*(ushort *)((int3)&v_vss_period_ring + ZEXT23(puVar5)));
+    uVar7 = uVar7 + *(ushort *)((int3)&v_vss_period_ring + ZEXT23(puVar5));
     uVar2 = uVar8 + uVar4;
     bVar3 = CARRY2(uVar8,uVar4);
     uVar8 = uVar8 + uVar4 + uVar1;
@@ -43,7 +46,7 @@ LAB_0eef46:
       goto LAB_0eef46;
     }
     if (puVar5 == (undefined1 *)0x0) {
-      puVar5 = (undefined1 *)&DAT_00001c;
+      puVar5 = (undefined1 *)0x1c;
     }
     else {
       puVar5 = puVar5 + -4;

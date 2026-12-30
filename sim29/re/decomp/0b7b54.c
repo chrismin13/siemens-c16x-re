@@ -1,6 +1,9 @@
-// FUN_0b7b54 @ 0b7b54  (158 bytes)
+// idle_d_term_10ms @ 0b7b54  (158 bytes)
 
-void FUN_0b7b54(void)
+/* 10 ms task 0x11 (0d284a): idle derivative / anti-stall spark torque 0xCB52 from err -
+   grad*map(0xFD4D0, rpm_sp) via curve 0xFE6F6 */
+
+void idle_d_term_10ms(void)
 
 {
   short sVar1;
@@ -12,38 +15,38 @@ void FUN_0b7b54(void)
   undefined2 uVar7;
   short sVar8;
   
-  uVar4 = DAT_00fd3c;
+  uVar4 = v_idle_flags;
   if ((uVar4 & 0x4000) == 0) {
     DAT_00e186 = 0;
     DAT_00e464 = 0;
-    uVar7 = DAT_00d1b0;
+    uVar7 = v_idle_rpm_err;
     DAT_00e462 = uVar7;
     sVar8 = 0;
   }
   else {
-    uVar7 = DAT_00d198;
-    FUN_09749e(0x7f8,0x3d,uVar7);
-    uVar5 = FUN_0975ec(0x14d0,0x3f);
+    uVar7 = v_rpm_u16;
+    lib_axis_set_a_u16(0x7f8,0x3d,uVar7);
+    uVar5 = lib_split1d_u8(0x14d0,0x3f);
     DAT_00e186 = uVar5;
-    cVar3 = DAT_00e2c1;
-    uVar6 = FUN_098c28((short)cVar3,uVar5);
+    cVar3 = v_rpm_accel_s8;
+    uVar6 = lib_mul_s16_u16_sat((short)cVar3,uVar5);
     DAT_00e464 = uVar6;
-    uVar7 = DAT_00d1b0;
-    sVar8 = FUN_09904a(uVar7,uVar6);
+    uVar7 = v_idle_rpm_err;
+    sVar8 = lib_sub_sat_s16(uVar7,uVar6);
     DAT_00e462 = sVar8;
-    FUN_09749e(0x6f8,0x3d,sVar8 + -0x8000);
-    sVar8 = FUN_0975b4(0x26f6,0x3f);
+    lib_axis_set_a_u16(0x6f8,0x3d,sVar8 + -0x8000);
+    sVar8 = lib_split1d_u16(0x26f6,0x3f);
     sVar8 = sVar8 + -0x8000;
   }
-  sVar1 = DAT_00cb52;
-  sVar2 = DAT_00cb52;
+  sVar1 = v_idle_d_tq;
+  sVar2 = v_idle_d_tq;
   if (sVar8 - sVar2 < 0 == SBORROW2(sVar8,sVar1)) {
-    DAT_00cb52 = sVar8;
+    v_idle_d_tq = sVar8;
   }
   else {
-    uVar7 = DAT_00cb52;
-    uVar7 = FUN_0985e2(uVar7,sVar8,(ushort)DAT_0020b6 << 8);
-    DAT_00cb52 = uVar7;
+    uVar7 = v_idle_d_tq;
+    uVar7 = lib_lerp_s16(uVar7,sVar8,(ushort)DAT_0f20b6 << 8);
+    v_idle_d_tq = uVar7;
   }
   return;
 }

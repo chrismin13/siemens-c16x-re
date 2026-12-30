@@ -1,8 +1,11 @@
-// FUN_0cd060 @ 0cd060  (414 bytes)
+// crk_rpm_seg_calc @ 0cd060  (414 bytes)
 
 /* WARNING: Removing unreachable block (ram,0x0cd0ea) */
+/* Task 0x08 (segment A): computes 1 rpm/bit 0xD198 = 11250000 / seg_period(0xF95C:0xF95A), 32
+   rpm/bit 0xE2C0, 0.125 rpm/bit 0xD19A, updates cylinder ring 0xD1A0[0..3], and computes crank
+   acceleration dN/dt 0xE2C1 */
 
-void FUN_0cd060(void)
+void crk_rpm_seg_calc(void)
 
 {
   byte bVar1;
@@ -17,73 +20,73 @@ void FUN_0cd060(void)
   ushort uVar10;
   undefined4 uVar11;
   
-  DAT_00e2c3 = DAT_00f566;
-  uVar10 = (ushort)DAT_00f566;
-  DAT_00e2c4 = *(undefined1 *)(uint3)(uVar10 + 0x4b18);
-  DAT_00e2c5 = *(undefined1 *)(uint3)(uVar10 + 0x4b19);
-  DAT_00e2c6 = *(undefined1 *)(uint3)(uVar10 + 0x4b1a);
-  sVar3 = DAT_00f95c;
+  DAT_00e2c3 = v_crk_seg_cyl;
+  uVar10 = (ushort)v_crk_seg_cyl;
+  DAT_00e2c4 = *(undefined1 *)((uint3)uVar10 + 0x90b18);
+  DAT_00e2c5 = *(undefined1 *)((uint3)uVar10 + 0x90b19);
+  DAT_00e2c6 = *(undefined1 *)((uint3)uVar10 + 0x90b1a);
+  sVar3 = Ram00f95c;
   if (sVar3 == 0) {
-    uVar10 = DAT_00f95a;
-    uVar5 = FUN_09888e(0xa950,0xab,uVar10);
-    DAT_00d198 = uVar5;
+    uVar10 = Ram00f95a;
+    uVar5 = lib_div_u32_u16_rnd_sat(0xa950,0xab,uVar10);
+    v_rpm_u16 = uVar5;
   }
   else {
     sVar9 = 0;
     if (sVar3 != 0) {
       sVar9 = LZCOUNT(sVar3);
     }
-    uVar5 = DAT_00f95a;
-    uVar7 = DAT_00f95c;
-    uVar5 = FUN_098f72(uVar5,uVar7,0x10 - sVar9);
-    uVar11 = FUN_098eb8(0xa950,0xab,0x10 - sVar9);
-    uVar5 = FUN_09888e((short)uVar11,(short)((uint)uVar11 >> 0x10),uVar5);
-    DAT_00d198 = uVar5;
+    uVar5 = Ram00f95a;
+    uVar7 = Ram00f95c;
+    uVar5 = lib_shr_u32_to_u16_sat(uVar5,uVar7,0x10 - sVar9);
+    uVar11 = lib_shr_u32(0xa950,0xab,0x10 - sVar9);
+    uVar5 = lib_div_u32_u16_rnd_sat((short)uVar11,(short)((uint)uVar11 >> 0x10),uVar5);
+    v_rpm_u16 = uVar5;
     uVar10 = 0xffff;
   }
-  DAT_00d19e = (ushort)((uint)uVar10 * 0x5555) >> 0xf | (short)((uint)uVar10 * 0x5555 >> 0x10) << 1;
-  uVar5 = DAT_00d19e;
+  v_crk_seg_period_sc =
+       (ushort)((uint)uVar10 * 0x5555) >> 0xf | (short)((uint)uVar10 * 0x5555 >> 0x10) << 1;
+  uVar5 = v_crk_seg_period_sc;
   bVar1 = DAT_00e2c3;
-  *(undefined2 *)(uint3)((short)&DAT_00d1a0 + (ushort)bVar1 * 2) = uVar5;
-  uVar10 = DAT_00d198;
+  (&v_crk_seg_ring)[bVar1] = uVar5;
+  uVar10 = v_rpm_u16;
   if (uVar10 < 0x1fe0) {
-    DAT_00e2c0 = (char)(uVar10 >> 5);
+    v_rpm_u8 = (char)(uVar10 >> 5);
   }
   else {
-    DAT_00e2c0 = 0xff;
+    v_rpm_u8 = 0xff;
   }
-  uVar10 = DAT_00d198;
+  uVar10 = v_rpm_u16;
   if (uVar10 < 0x1fff) {
-    DAT_00d19a = uVar10 << 3;
+    v_rpm_x8 = uVar10 << 3;
   }
   else {
-    DAT_00d19a = 0xffff;
+    v_rpm_x8 = 0xffff;
   }
-  uVar5 = DAT_00d198;
-  DAT_00d19c = uVar5;
-  uVar4 = DAT_00e2c1;
+  uVar5 = v_rpm_u16;
+  v_rpm_u16_copy = uVar5;
+  uVar4 = v_rpm_accel_s8;
   DAT_00e2c2 = uVar4;
-  uVar5 = DAT_00d19e;
+  uVar5 = v_crk_seg_period_sc;
   bVar1 = DAT_00e2c6;
-  uVar5 = FUN_09854e(uVar5,*(undefined2 *)(uint3)((short)&DAT_00d1a0 + (ushort)bVar1 * 2));
+  uVar5 = lib_add_sat_u16(uVar5,(&v_crk_seg_ring)[bVar1]);
   DAT_00d1a8 = uVar5;
   bVar2 = DAT_00e2c5;
   bVar1 = DAT_00e2c4;
-  uVar6 = FUN_09854e(*(undefined2 *)(uint3)((short)&DAT_00d1a0 + (ushort)bVar2 * 2),
-                     *(undefined2 *)(uint3)((short)&DAT_00d1a0 + (ushort)bVar1 * 2));
+  uVar6 = lib_add_sat_u16((&v_crk_seg_ring)[bVar2],(&v_crk_seg_ring)[bVar1]);
   DAT_00d1aa = uVar6;
   uVar10 = DAT_00d1a8;
   uVar7 = DAT_00d1aa;
   uVar5 = DAT_00d1a8;
-  uVar7 = FUN_098ffa(uVar7,uVar5);
+  uVar7 = lib_sub_u16_sat_s16(uVar7,uVar5);
   uVar5 = DAT_00d1a8;
-  uVar8 = FUN_09888e(0xe00,0x727,uVar5);
-  uVar11 = FUN_098eb8((short)((uint)uVar8 * 0x7a12),(short)((uint)uVar8 * 0x7a12 >> 0x10),5);
+  uVar8 = lib_div_u32_u16_rnd_sat(0xe00,0x727,uVar5);
+  uVar11 = lib_shr_u32((short)((uint)uVar8 * 0x7a12),(short)((uint)uVar8 * 0x7a12 >> 0x10),5);
   uVar5 = DAT_00d1aa;
-  uVar5 = FUN_09888e((short)uVar11,(short)((uint)uVar11 >> 0x10),uVar5);
-  uVar5 = FUN_098924(uVar5,uVar7,(uVar10 >> 1) + (uVar6 >> 1));
-  uVar4 = FUN_0989e8(uVar5,0xff80,0x7f);
-  DAT_00e2c1 = uVar4;
+  uVar5 = lib_div_u32_u16_rnd_sat((short)uVar11,(short)((uint)uVar11 >> 0x10),uVar5);
+  uVar5 = lib_muldiv_u16_s16_u16_rnd_sat(uVar5,uVar7,(uVar10 >> 1) + (uVar6 >> 1));
+  uVar4 = lib_clamp_s16(uVar5,0xff80,0x7f);
+  v_rpm_accel_s8 = uVar4;
   return;
 }
 

@@ -1,10 +1,12 @@
-// FUN_0e99de @ 0e99de  (10 bytes)
+// sys_cold_counters_reset @ 0e99de  (10 bytes)
 
-void FUN_0e99de(void)
+/* Cold-start reset counter init: calls 09a410 and sys_reset_counts_clear 0e9ae8 */
+
+void sys_cold_counters_reset(void)
 
 {
-  FUN_09a410();
-  FUN_0e9ae8();
+  sys_rst_unexp_cnt_clear();
+  sys_reset_counts_clear();
   return;
 }
 

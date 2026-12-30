@@ -1,6 +1,8 @@
-// FUN_098bdc @ 098bdc  (18 bytes)
+// lib_mul_u8_shr7_sat @ 098bdc  (18 bytes)
 
-ushort FUN_098bdc(short param_1,short param_2)
+/* u8 a * u8 b >> 7 -> u8, clamp 255 (128 = x1.0) */
+
+ushort lib_mul_u8_shr7_sat(short param_1,short param_2)
 
 {
   ushort uVar1;

@@ -1,6 +1,9 @@
-// FUN_0ee66c @ 0ee66c  (54 bytes)
+// io_isr_ssc_rx @ 0ee66c  (54 bytes)
 
-void FUN_0ee66c(void)
+/* vec 0x2E SSCRIC (bank 0xFC0C): SPI/SSC RX dispatcher (calls active R1 RX handler; restores
+   SSCTIC=0x6A/SSCRIC=0xE9 after WDM PEC transfer) */
+
+void io_isr_ssc_rx(void)
 
 {
   ushort uVar1;
@@ -19,7 +22,7 @@ void FUN_0ee66c(void)
     if ((uVar1 & 0x800) == 0) {
       uVar1 = SSCTIC;
       SSCTIC = uVar1 & 0xff3f | 0xc0;
-      sVar2 = DAT_00fdbc;
+      sVar2 = v_ssc_job_flags;
       if (-1 < sVar2 << extraout_r3) {
         uVar1 = DAT_00fd98;
         DAT_00fd98 = uVar1 & 0xdfff;

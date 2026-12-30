@@ -1,6 +1,9 @@
-// FUN_0bd734 @ 0bd734  (80 bytes)
+// obd_freeze_frame_read @ 0bd734  (80 bytes)
 
-undefined2 FUN_0bd734(undefined1 param_1)
+/* Reads OBD-II Mode $02 freeze-frame buffer (28B into 0xCDB4) via 0af610 when refresh latch 0xE1B0
+   is set */
+
+undefined2 obd_freeze_frame_read(undefined1 param_1)
 
 {
   char cVar1;
@@ -18,7 +21,7 @@ undefined2 FUN_0bd734(undefined1 param_1)
     DAT_00e1b1 = uVar2;
   }
   else {
-    FUN_0af610(2,1,param_1,0,0x1c,auStack_4,(short)&DAT_00cdb4);
+    obd_ff_read_svc(2,1,param_1,0,0x1c,auStack_4,0xcdb4);
     DAT_00e1b2 = extraout_RL4;
     DAT_00e1b1 = extraout_RL4;
     DAT_00e1b0 = 0;

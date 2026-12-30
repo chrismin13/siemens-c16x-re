@@ -1,9 +1,11 @@
-// FUN_0b71d6 @ 0b71d6  (6 bytes)
+// idle_ctrl_init_cold @ 0b71d6  (6 bytes)
 
-void FUN_0b71d6(void)
+/* Cold init (0dd90c) wrapper calling idle_ctrl_flags_init (0b79bc) */
+
+void idle_ctrl_init_cold(void)
 
 {
-  FUN_0b79bc();
+  idle_ctrl_flags_init();
   return;
 }
 

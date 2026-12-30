@@ -1,24 +1,27 @@
-// FUN_0c39dc @ 0c39dc  (44 bytes)
+// lam_pi_openloop_reset @ 0c39dc  (44 bytes)
 
-void FUN_0c39dc(short param_1)
+/* Clear lambda PI integrator, delay counters, and oscillation enable flags when open-loop
+   (0xFDAE.0=0) */
+
+void lam_pi_openloop_reset(short param_1)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fdb6;
+  uVar1 = v_lam_adapt_flags;
   if ((uVar1 & 0x20) == 0) {
-    *(undefined2 *)(uint3)(param_1 + 0x46) = 0;
+    *(undefined2 *)((uint3)(param_1 + 0x46U & 0x3fff) + 0xf0000) = 0;
   }
-  *(undefined2 *)(uint3)(param_1 + 0x48) = 0;
-  *(undefined2 *)(uint3)(param_1 + 0x4a) = 0;
-  *(undefined2 *)(uint3)(param_1 + 0x36) = 0;
-  *(undefined2 *)(uint3)(param_1 + 0x3a) = 0;
-  *(undefined1 *)(uint3)(param_1 + 0x3e) = 0;
-  uVar1 = DAT_00fdae;
-  DAT_00fdae = uVar1 & 0xfeff;
-  *(undefined1 *)(uint3)(param_1 + 0x5a) = 0;
-  uVar1 = DAT_00fdb6;
-  DAT_00fdb6 = uVar1 & 0xfbff;
+  *(undefined2 *)((uint3)(param_1 + 0x48U & 0x3fff) + 0xf0000) = 0;
+  *(undefined2 *)((uint3)(param_1 + 0x4aU & 0x3fff) + 0xf0000) = 0;
+  *(undefined2 *)((uint3)(param_1 + 0x36U & 0x3fff) + 0xf0000) = 0;
+  *(undefined2 *)((uint3)(param_1 + 0x3aU & 0x3fff) + 0xf0000) = 0;
+  *(undefined1 *)((uint3)(param_1 + 0x3eU & 0x3fff) + 0xf0000) = 0;
+  uVar1 = v_lam_cl_flags;
+  v_lam_cl_flags = uVar1 & 0xfeff;
+  *(undefined1 *)((uint3)(param_1 + 0x5aU & 0x3fff) + 0xf0000) = 0;
+  uVar1 = v_lam_adapt_flags;
+  v_lam_adapt_flags = uVar1 & 0xfbff;
   return;
 }
 

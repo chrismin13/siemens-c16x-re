@@ -1,6 +1,9 @@
-// FUN_099acc @ 099acc  (70 bytes)
+// nvm_cal_tail_to_ram @ 099acc  (70 bytes)
 
-undefined4 FUN_099acc(void)
+/* Copies calibration tail 0x0FFFF0..0x0FFFFF (16 B) from flash to external RAM 0x05FFF0..0x05FFFF
+   with ADDRSEL2=0x504 then restores ADDRSEL2=0xF04 */
+
+undefined4 nvm_cal_tail_to_ram(void)
 
 {
   bool bVar1;

@@ -1,6 +1,9 @@
-// FUN_0a4a26 @ 0a4a26  (166 bytes)
+// ccp_daq_list_send @ 0a4a26  (166 bytes)
 
-undefined2 FUN_0a4a26(byte param_1)
+/* Sends pending ODTs for CCP DAQ list R12 (0..5) via can2_daq_queue_send 0e3f5c using DPP2 state
+   array 0xBF38 (8B/list) and ROM table 0x91C6A; returns 1 when complete, 0 if partial */
+
+undefined2 ccp_daq_list_send(byte param_1)
 
 {
   short sVar1;
@@ -10,19 +13,21 @@ undefined2 FUN_0a4a26(byte param_1)
   
   if (param_1 < 6) {
     sVar2 = (ushort)param_1 * 8;
-    if (*(char *)(uint3)(sVar2 + 0xbf38) == '\x01') {
-      sVar1 = ((ushort)*(byte *)(uint3)(sVar2 + 0xbf39) - (ushort)*(byte *)(uint3)(sVar2 + 0xbf3a))
-              + 1;
-      uVar3 = FUN_0e3f5c(*(short *)(uint3)((ushort)param_1 * 6 + 0x5c6a) +
-                         (ushort)*(byte *)(uint3)(sVar2 + 0xbf3a) * 0x10,param_1,sVar1);
+    if (*(char *)((uint3)(sVar2 + 0xbf38U & 0x3fff) + 0xf0000) == '\x01') {
+      sVar1 = ((ushort)*(byte *)((uint3)(sVar2 + 0xbf39U & 0x3fff) + 0xf0000) -
+              (ushort)*(byte *)((uint3)(sVar2 + 0xbf3aU & 0x3fff) + 0xf0000)) + 1;
+      uVar3 = can2_daq_queue_send(*(short *)((uint3)((ushort)param_1 * 6) + 0x91c6a) +
+                                  (ushort)*(byte *)((uint3)(sVar2 + 0xbf3aU & 0x3fff) + 0xf0000) *
+                                  0x10,param_1,sVar1);
       sVar1 = sVar1 - (uVar3 & 0xff);
-      if ((ushort)*(byte *)(uint3)(sVar2 + 0xbf39) <
-          (ushort)*(byte *)(uint3)(sVar2 + 0xbf3a) + sVar1) {
-        *(undefined1 *)(uint3)(sVar2 + 0xbf3a) = 0;
+      if ((ushort)*(byte *)((uint3)(sVar2 + 0xbf39U & 0x3fff) + 0xf0000) <
+          (ushort)*(byte *)((uint3)(sVar2 + 0xbf3aU & 0x3fff) + 0xf0000) + sVar1) {
+        *(undefined1 *)((uint3)(sVar2 + 0xbf3aU & 0x3fff) + 0xf0000) = 0;
         uVar4 = 1;
       }
       else {
-        *(char *)(uint3)(sVar2 + 0xbf3aU) = *(char *)(uint3)(sVar2 + 0xbf3aU) + (char)sVar1;
+        *(char *)((uint3)(sVar2 + 0xbf3aU & 0x3fff) + 0xf0000) =
+             *(char *)((uint3)(sVar2 + 0xbf3aU & 0x3fff) + 0xf0000) + (char)sVar1;
         uVar4 = 0;
       }
     }

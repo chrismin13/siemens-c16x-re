@@ -1,6 +1,9 @@
-// FUN_0b7d40 @ 0b7d40  (140 bytes)
+// fuel_cyl_disable_mask @ 0b7d40  (140 bytes)
 
-void FUN_0b7d40(void)
+/* Segment task 0x09 & 10 ms task 0x15: OR clear-flood cut 0xE192 (pedal>217), crash/L2 0xE190, PATS
+   0xE18F (0xFDFE.4), failed coil pair 0xE191 (0xFDF6.5/.8), misfire 0xF6CA -> 0xE18E */
+
+void fuel_cyl_disable_mask(void)
 
 {
   byte bVar1;
@@ -14,21 +17,21 @@ void FUN_0b7d40(void)
   ushort uVar9;
   
   uVar6 = DAT_00fdaa;
-  if (((uVar6 & 0x4000) == 0) || (uVar6 = DAT_00fd30, (uVar6 & 0x8000) != 0)) {
-    uVar6 = DAT_00fd3e;
-    DAT_00fd3e = uVar6 | 0x80;
+  if (((uVar6 & 0x4000) == 0) || (uVar6 = v_eng_state_flags, (uVar6 & 0x8000) != 0)) {
+    uVar6 = v_inj_cut_flags;
+    v_inj_cut_flags = uVar6 | 0x80;
     DAT_00e192 = 0;
   }
   else {
-    bVar1 = DAT_00e2d7;
-    if (DAT_001d62 < bVar1) {
-      uVar6 = DAT_00fd3e;
-      DAT_00fd3e = uVar6 & 0xff7f;
+    bVar1 = v_pedal_u8;
+    if (c_fuel_clearflood_ped < bVar1) {
+      uVar6 = v_inj_cut_flags;
+      v_inj_cut_flags = uVar6 & 0xff7f;
       DAT_00e192 = 0xf;
     }
     else {
-      uVar6 = DAT_00fd3e;
-      DAT_00fd3e = uVar6 | 0x80;
+      uVar6 = v_inj_cut_flags;
+      v_inj_cut_flags = uVar6 | 0x80;
       DAT_00e192 = 0;
     }
   }
@@ -39,17 +42,17 @@ void FUN_0b7d40(void)
   else {
     DAT_00e190 = 0xf;
   }
-  uVar6 = DAT_00fdfe;
+  uVar6 = v_imm_sec_flags;
   if ((uVar6 & 0x10) == 0) {
     DAT_00e18f = 0;
   }
   else {
     DAT_00e18f = 0xf;
   }
-  uVar6 = DAT_00fdf6;
-  uVar7 = DAT_00fdf6;
-  uVar8 = DAT_00fdf6;
-  uVar9 = DAT_00fdf6;
+  uVar6 = v_ign_coil_fault_flags;
+  uVar7 = v_ign_coil_fault_flags;
+  uVar8 = v_ign_coil_fault_flags;
+  uVar9 = v_ign_coil_fault_flags;
   DAT_00e191 = (byte)((uVar7 & 0x20) >> 5) | (byte)(((uVar6 & 0x100) >> 8) << 1) |
                (byte)(((uVar8 & 0x20) >> 5) << 2) | (byte)(((uVar9 & 0x100) >> 8) << 3);
   bVar4 = DAT_00e192;
@@ -57,7 +60,7 @@ void FUN_0b7d40(void)
   bVar1 = DAT_00e18f;
   bVar3 = DAT_00e191;
   bVar5 = DAT_00f6ca._0_1_;
-  DAT_00e18e = bVar4 | bVar2 | bVar1 | bVar3 | bVar5;
+  v_inj_cyl_disable_mask = bVar4 | bVar2 | bVar1 | bVar3 | bVar5;
   return;
 }
 

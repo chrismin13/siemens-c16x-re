@@ -1,6 +1,8 @@
-// FUN_098f98 @ 098f98  (20 bytes)
+// lib_shl_sat_u16 @ 098f98  (20 bytes)
 
-short FUN_098f98(ushort param_1,short param_2)
+/* u16 x << n (n=RL13), clamp 0xFFFF */
+
+short lib_shl_sat_u16(ushort param_1,short param_2)
 
 {
   if ((-param_2 != 0) && (param_1 >> -param_2 != 0)) {

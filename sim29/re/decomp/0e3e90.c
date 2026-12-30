@@ -1,10 +1,14 @@
-// FUN_0e3e90 @ 0e3e90  (28 bytes)
+// can2_sat_inc_u8 @ 0e3e90  (28 bytes)
 
-void FUN_0e3e90(ushort param_1)
+/* Saturating increment of byte [R12] by step 0x90361 (1) up to max 0x90362 (0xFF) */
+
+void can2_sat_inc_u8(ushort param_1)
 
 {
-  if ((short)(ushort)*(byte *)(uint3)param_1 <= (short)((ushort)DAT_004362 - (ushort)DAT_004361)) {
-    *(byte *)(uint3)param_1 = *(char *)(uint3)param_1 + DAT_004361;
+  if ((short)(ushort)*(byte *)((uint3)(param_1 & 0x3fff) + 0xf0000) <=
+      (short)((ushort)DAT_090362 - (ushort)DAT_090361)) {
+    *(byte *)((uint3)(param_1 & 0x3fff) + 0xf0000) =
+         *(char *)((uint3)(param_1 & 0x3fff) + 0xf0000) + DAT_090361;
   }
   return;
 }

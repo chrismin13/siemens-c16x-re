@@ -1,24 +1,28 @@
-// FUN_0d3ca2 @ 0d3ca2  (48 bytes)
+// fuel_task_seg_coord @ 0d3ca2  (48 bytes)
 
-void FUN_0d3ca2(void)
+/* Segment (task 0x0B 0d2776) synchronous fuel coordinator: calls 0c9c4e, warmup 0d49d6, 0dc790,
+   hot-soak decay 0d4308, afterstart 0d3bba, 0d419e, 0c9a96, main ti 0d40ec, ticks 0d399c, EOI
+   0d4366 */
+
+void fuel_task_seg_coord(void)
 
 {
   ushort uVar1;
   
-  FUN_0c9c4e();
-  FUN_0d49d6();
-  FUN_0dc790();
-  FUN_0d4308();
-  uVar1 = DAT_00fd30;
+  fuel_base_mass_calc();
+  fuel_warmup_seg_calc();
+  fuel_transient_comp();
+  fuel_hotsoak_decay_seg();
+  uVar1 = v_eng_state_flags;
   if ((uVar1 & 0x8000) != 0) {
-    FUN_0d3bba();
-    FUN_0d419e();
-    FUN_0c9a96();
-    FUN_0d40ec();
-    FUN_0d399c();
-    FUN_0d4366();
+    fuel_afterstart_decay_seg();
+    fuel_hotsoak_afterstart_end();
+    fuel_mass_calc();
+    fuel_main_ti_calc();
+    fuel_ti_to_ticks();
+    fuel_eoi_angle_calc();
   }
-  func_0x0001bc();
+  FUN_0001bc();
   return;
 }
 

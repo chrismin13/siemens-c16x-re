@@ -1,8 +1,10 @@
-// FUN_0b1992 @ 0b1992  (656 bytes)
+// obd_simcond_eval @ 0b1992  (656 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Evaluate OBD-II similar-conditions RPM/load/temp match for record R13 against bucket R14 and
+   update MIL-off healing flags & counters */
 
-void FUN_0b1992(short param_1,ushort param_2,short param_3,undefined2 param_4,char unaff_00000000)
+void obd_simcond_eval(short param_1,ushort param_2,short param_3,undefined2 param_4,
+                     char unaff_00000000)
 
 {
   ushort uVar1;
@@ -14,85 +16,106 @@ void FUN_0b1992(short param_1,ushort param_2,short param_3,undefined2 param_4,ch
   
   if ((char)param_4 == '\0') {
     uVar2 = param_2 + 7;
-    if (((*(byte *)(uint3)uVar2 & 0x14) == 0) &&
-       (((ushort)*(byte *)(uint3)(param_2 + 9) & 1 << param_3) != 0)) {
+    if (((*(byte *)((uint3)(uVar2 & 0x3fff) + 0xf0000) & 0x14) == 0) &&
+       (((ushort)*(byte *)((uint3)(param_2 + 9 & 0x3fff) + 0xf0000) & 1 << param_3) != 0)) {
       param_3 = param_3 * 0xc;
-      if (((*(ushort *)(uint3)(param_2 + 4) <=
-            *(ushort *)(uint3)(ushort)((short)&DAT_00f69c + param_3)) &&
-          (((*(ushort *)(uint3)(ushort)((short)&DAT_00f69a + param_3) <=
-             *(ushort *)(uint3)(param_2 + 2) &&
-            (*(byte *)(uint3)(param_2 + 1) <= *(byte *)(uint3)(ushort)((short)&DAT_00f699 + param_3)
-            )) && (*(byte *)(uint3)(ushort)((short)&DAT_00f698 + param_3) <= *(byte *)(uint3)param_2
-                  )))) &&
-         (uVar1 = DAT_00fd36, (char)((uVar1 & 2) >> 1) == *(char *)(uint3)(param_2 + 8))) {
-        *(byte *)(uint3)uVar2 = *(byte *)(uint3)uVar2 | 4;
+      if (((*(ushort *)((uint3)(param_2 + 4 & 0x3fff) + 0xf0000) <=
+            *(ushort *)((uint3)(param_3 - 0x964U & 0x3fff) + 0xf0000)) &&
+          (((*(ushort *)((uint3)(param_3 - 0x966U & 0x3fff) + 0xf0000) <=
+             *(ushort *)((uint3)(param_2 + 2 & 0x3fff) + 0xf0000) &&
+            (*(byte *)((uint3)(param_2 + 1 & 0x3fff) + 0xf0000) <=
+             *(byte *)((uint3)(param_3 - 0x967U & 0x3fff) + 0xf0000))) &&
+           (*(byte *)((uint3)(param_3 - 0x968U & 0x3fff) + 0xf0000) <=
+            *(byte *)((uint3)(param_2 & 0x3fff) + 0xf0000))))) &&
+         (uVar1 = v_obd_dc_mil_flags,
+         (char)((uVar1 & 2) >> 1) == *(char *)((uint3)(param_2 + 8 & 0x3fff) + 0xf0000))) {
+        *(byte *)((uint3)(uVar2 & 0x3fff) + 0xf0000) =
+             *(byte *)((uint3)(uVar2 & 0x3fff) + 0xf0000) | 4;
       }
     }
   }
-  else if ((unaff_00000000 == '\0') && ((*(byte *)(uint3)(param_2 + 7) & 0x10) == 0)) {
+  else if ((unaff_00000000 == '\0') &&
+          ((*(byte *)((uint3)(param_2 + 7 & 0x3fff) + 0xf0000) & 0x10) == 0)) {
     sVar3 = param_3 * 0xc;
-    if ((*(byte *)(uint3)(param_2 + 7) & 1) == 0) {
-      uVar2 = *(ushort *)(uint3)(ushort)((short)&DAT_00f6a2 + sVar3);
-      uVar1 = *(ushort *)(uint3)(ushort)((short)&DAT_00f6a0 + sVar3);
-      if (uVar2 < uVar1 || (ushort)(_DAT_001d12 * 2) <= uVar2 - uVar1) {
-        uVar6 = FUN_09909e(*(undefined2 *)(uint3)(ushort)((short)&DAT_00f6a2 + sVar3),_DAT_001d12);
-        *(undefined2 *)(uint3)(param_2 + 4) = uVar6;
-        uVar6 = FUN_09854e(*(undefined2 *)(uint3)(ushort)((short)&DAT_00f6a0 + sVar3),_DAT_001d12);
-        *(undefined2 *)(uint3)(param_2 + 2) = uVar6;
+    if ((*(byte *)((uint3)(param_2 + 7 & 0x3fff) + 0xf0000) & 1) == 0) {
+      uVar2 = *(ushort *)((uint3)(sVar3 - 0x95eU & 0x3fff) + 0xf0000);
+      uVar1 = *(ushort *)((uint3)(sVar3 - 0x960U & 0x3fff) + 0xf0000);
+      if (uVar2 < uVar1 || (ushort)(DAT_0f1d12 * 2) <= uVar2 - uVar1) {
+        uVar6 = lib_sub_sat_u16(*(undefined2 *)((uint3)(sVar3 - 0x95eU & 0x3fff) + 0xf0000),
+                                DAT_0f1d12);
+        *(undefined2 *)((uint3)(param_2 + 4 & 0x3fff) + 0xf0000) = uVar6;
+        uVar6 = lib_add_sat_u16(*(undefined2 *)((uint3)(sVar3 - 0x960U & 0x3fff) + 0xf0000),
+                                DAT_0f1d12);
+        *(undefined2 *)((uint3)(param_2 + 2 & 0x3fff) + 0xf0000) = uVar6;
       }
       else {
-        uVar2 = *(ushort *)(uint3)(ushort)((short)&DAT_00f6a2 + sVar3);
-        uVar1 = *(ushort *)(uint3)(ushort)((short)&DAT_00f6a0 + sVar3);
-        *(ushort *)(uint3)(param_2 + 4) = uVar2 + uVar1 >> 1 | (ushort)CARRY2(uVar2,uVar1) << 0xf;
-        *(undefined2 *)(uint3)(param_2 + 2) = *(undefined2 *)(uint3)(param_2 + 4);
+        uVar2 = *(ushort *)((uint3)(sVar3 - 0x95eU & 0x3fff) + 0xf0000);
+        uVar1 = *(ushort *)((uint3)(sVar3 - 0x960U & 0x3fff) + 0xf0000);
+        *(ushort *)((uint3)(param_2 + 4 & 0x3fff) + 0xf0000) =
+             uVar2 + uVar1 >> 1 | (ushort)CARRY2(uVar2,uVar1) << 0xf;
+        *(undefined2 *)((uint3)(param_2 + 2 & 0x3fff) + 0xf0000) =
+             *(undefined2 *)((uint3)(param_2 + 4 & 0x3fff) + 0xf0000);
       }
-      if ((ushort)*(byte *)(uint3)(ushort)((short)&DAT_00f69f + sVar3) -
-          (ushort)*(byte *)(uint3)(ushort)((short)&DAT_00f69e + sVar3) < (ushort)DAT_001b4c * 2) {
-        *(char *)(uint3)(param_2 + 1) =
-             (char)((ushort)*(byte *)(uint3)(ushort)((short)&DAT_00f69f + sVar3) +
-                    (ushort)*(byte *)(uint3)(ushort)((short)&DAT_00f69e + sVar3) >> 1);
-        *(undefined1 *)(uint3)param_2 = *(undefined1 *)(uint3)(param_2 + 1);
+      if ((ushort)*(byte *)((uint3)((short)&m_mon_ign_opt_data + sVar3 & 0x3fff) + 0xf0000) -
+          (ushort)*(byte *)((uint3)(sVar3 - 0x962U & 0x3fff) + 0xf0000) < (ushort)DAT_0f1b4c * 2) {
+        *(char *)((uint3)(param_2 + 1 & 0x3fff) + 0xf0000) =
+             (char)((ushort)*(byte *)((uint3)((short)&m_mon_ign_opt_data + sVar3 & 0x3fff) + 0xf0000
+                                     ) +
+                    (ushort)*(byte *)((uint3)(sVar3 - 0x962U & 0x3fff) + 0xf0000) >> 1);
+        *(undefined1 *)((uint3)(param_2 & 0x3fff) + 0xf0000) =
+             *(undefined1 *)((uint3)(param_2 + 1 & 0x3fff) + 0xf0000);
       }
       else {
-        uVar5 = FUN_099064(*(undefined1 *)(uint3)(ushort)((short)&DAT_00f69f + sVar3),DAT_001b4c);
-        *(undefined1 *)(uint3)(param_2 + 1) = uVar5;
-        uVar5 = FUN_09853e(*(undefined1 *)(uint3)(ushort)((short)&DAT_00f69e + sVar3),DAT_001b4c);
-        *(undefined1 *)(uint3)param_2 = uVar5;
+        uVar5 = lib_sub_sat_u8(*(undefined1 *)
+                                ((uint3)((short)&m_mon_ign_opt_data + sVar3 & 0x3fff) + 0xf0000),
+                               DAT_0f1b4c);
+        *(undefined1 *)((uint3)(param_2 + 1 & 0x3fff) + 0xf0000) = uVar5;
+        uVar5 = lib_add_sat_u8(*(undefined1 *)((uint3)(sVar3 - 0x962U & 0x3fff) + 0xf0000),
+                               DAT_0f1b4c);
+        *(undefined1 *)((uint3)(param_2 & 0x3fff) + 0xf0000) = uVar5;
       }
-      uVar2 = DAT_00fd36;
-      *(char *)(uint3)(param_2 + 8) = (char)((uVar2 & 2) >> 1);
-      *(undefined1 *)(uint3)(param_2 + 6) = DAT_00191b;
-      *(byte *)(uint3)(param_2 + 7) = *(byte *)(uint3)(param_2 + 7) | 0x11;
-      FUN_0b076e(param_1,param_4);
-      *(char *)(uint3)(param_2 + 9) = (char)(1 << param_3);
+      uVar2 = v_obd_dc_mil_flags;
+      *(char *)((uint3)(param_2 + 8 & 0x3fff) + 0xf0000) = (char)((uVar2 & 2) >> 1);
+      *(undefined1 *)((uint3)(param_2 + 6 & 0x3fff) + 0xf0000) = DAT_0f191b;
+      *(byte *)((uint3)(param_2 + 7 & 0x3fff) + 0xf0000) =
+           *(byte *)((uint3)(param_2 + 7 & 0x3fff) + 0xf0000) | 0x11;
+      obd_simcond_confirm_dtc(param_1,param_4);
+      *(char *)((uint3)(param_2 + 9 & 0x3fff) + 0xf0000) = (char)(1 << param_3);
     }
-    else if ((*(byte *)(uint3)(param_2 + 7) & 8) == 0) {
-      if ((*(ushort *)(uint3)*(ushort *)(uint3)(param_1 * 10 + 0x631c) & 0x80) != 0) {
-        bVar4 = FUN_0b04e2(param_1);
-        if ((*(ushort *)(uint3)((short)&DAT_00c3ee + (ushort)bVar4 * 10) & 0x80) == 0) {
-          if ((((*(ushort *)(uint3)(param_2 + 4) <=
-                 *(ushort *)(uint3)(ushort)((short)&DAT_00f6a2 + sVar3)) &&
-               (*(ushort *)(uint3)(ushort)((short)&DAT_00f6a0 + sVar3) <=
-                *(ushort *)(uint3)(param_2 + 2))) &&
-              (*(byte *)(uint3)(param_2 + 1) <= *(byte *)(uint3)(ushort)((short)&DAT_00f69f + sVar3)
-              )) && ((*(byte *)(uint3)(ushort)((short)&DAT_00f69e + sVar3) <=
-                      *(byte *)(uint3)param_2 &&
-                     (uVar2 = DAT_00fd36, *(char *)(uint3)(param_2 + 8) == (char)((uVar2 & 2) >> 1))
-                     ))) {
-            *(byte *)(uint3)(param_2 + 7) = *(byte *)(uint3)(param_2 + 7) | 0x12;
-            *(byte *)(uint3)(param_2 + 7) = *(byte *)(uint3)(param_2 + 7) & 0xfb;
-            FUN_0b076e(param_1,param_4);
+    else if ((*(byte *)((uint3)(param_2 + 7 & 0x3fff) + 0xf0000) & 8) == 0) {
+      if ((*(ushort *)
+            ((uint3)(*(ushort *)((uint3)(ushort)(param_1 * 10) + 0x9231c) & 0x3fff) + 0xf0000) &
+          0x80) != 0) {
+        bVar4 = obd_slot_find_by_id(param_1);
+        if ((*(ushort *)((int3)&DAT_00c3ee + (uint3)((ushort)bVar4 * 10)) & 0x80) == 0) {
+          if ((((*(ushort *)((uint3)(param_2 + 4 & 0x3fff) + 0xf0000) <=
+                 *(ushort *)((uint3)(sVar3 - 0x95eU & 0x3fff) + 0xf0000)) &&
+               (*(ushort *)((uint3)(sVar3 - 0x960U & 0x3fff) + 0xf0000) <=
+                *(ushort *)((uint3)(param_2 + 2 & 0x3fff) + 0xf0000))) &&
+              (*(byte *)((uint3)(param_2 + 1 & 0x3fff) + 0xf0000) <=
+               *(byte *)((uint3)((short)&m_mon_ign_opt_data + sVar3 & 0x3fff) + 0xf0000))) &&
+             ((*(byte *)((uint3)(sVar3 - 0x962U & 0x3fff) + 0xf0000) <=
+               *(byte *)((uint3)(param_2 & 0x3fff) + 0xf0000) &&
+              (uVar2 = v_obd_dc_mil_flags,
+              *(char *)((uint3)(param_2 + 8 & 0x3fff) + 0xf0000) == (char)((uVar2 & 2) >> 1))))) {
+            *(byte *)((uint3)(param_2 + 7 & 0x3fff) + 0xf0000) =
+                 *(byte *)((uint3)(param_2 + 7 & 0x3fff) + 0xf0000) | 0x12;
+            *(byte *)((uint3)(param_2 + 7 & 0x3fff) + 0xf0000) =
+                 *(byte *)((uint3)(param_2 + 7 & 0x3fff) + 0xf0000) & 0xfb;
+            obd_simcond_confirm_dtc(param_1,param_4);
           }
         }
         else {
-          FUN_0b076e(param_1,param_4);
-          *(byte *)(uint3)(param_2 + 7) = *(byte *)(uint3)(param_2 + 7) | 0x10;
+          obd_simcond_confirm_dtc(param_1,param_4);
+          *(byte *)((uint3)(param_2 + 7 & 0x3fff) + 0xf0000) =
+               *(byte *)((uint3)(param_2 + 7 & 0x3fff) + 0xf0000) | 0x10;
         }
       }
     }
     else {
-      FUN_0b076e(param_1,param_4);
-      *(byte *)(uint3)(param_2 + 7) = *(byte *)(uint3)(param_2 + 7) | 0x10;
+      obd_simcond_confirm_dtc(param_1,param_4);
+      *(byte *)((uint3)(param_2 + 7 & 0x3fff) + 0xf0000) =
+           *(byte *)((uint3)(param_2 + 7 & 0x3fff) + 0xf0000) | 0x10;
     }
   }
   return;

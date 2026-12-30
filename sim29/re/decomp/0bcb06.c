@@ -1,8 +1,9 @@
-// FUN_0bcb06 @ 0bcb06  (126 bytes)
+// cam_ex_edge_decode @ 0bcb06  (126 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Exhaust cam event 9 helper (0de0a2): decodes CC11 v_cam_ex_angle*10/6 + RPM comp 0x6FA0 + ofs
+   0xF186A + 0x168 -> inverted 255-x in 0xCC96 */
 
-void FUN_0bcb06(void)
+void cam_ex_edge_decode(void)
 
 {
   undefined1 uVar1;
@@ -12,21 +13,21 @@ void FUN_0bcb06(void)
   short sVar5;
   ushort uVar6;
   
-  uVar6 = DAT_00fda6;
+  uVar6 = v_cam_crk_flags;
   DAT_00cc97 = (char)((uVar6 & 0x10) >> 4);
   uVar2 = DAT_00f97a;
   uVar3 = DAT_00f97c;
   DAT_00cc98 = uVar2;
   DAT_00cc9a = uVar3;
-  uVar6 = DAT_00f97e;
+  uVar6 = v_cam_ex_angle;
   if (0x240 < uVar6) {
-    uVar6 = (short)&DAT_00fdc0 + uVar6;
+    uVar6 = uVar6 - 0x240;
   }
-  sVar5 = FUN_098794(uVar6,10,6);
-  uVar1 = DAT_00e2c0;
-  cVar4 = FUN_0979ca(0x6fa0,uVar1);
-  cVar4 = FUN_0989e8(_DAT_00186a + sVar5 + (short)(char)(cVar4 + -0x80) + 0x168,0,0xff);
-  DAT_00cc96 = -1 - cVar4;
+  sVar5 = lib_muldiv_u16_rnd_sat(uVar6,10,6);
+  uVar1 = v_rpm_u8;
+  cVar4 = lib_map1d_u8_x8(0x6fa0,uVar1);
+  cVar4 = lib_clamp_s16(c_cam_ex_edge_ofs + sVar5 + (short)(char)(cVar4 + -0x80) + 0x168,0,0xff);
+  v_cam_ex_angle_raw = -1 - cVar4;
   return;
 }
 

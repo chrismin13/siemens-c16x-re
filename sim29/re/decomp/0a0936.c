@@ -1,8 +1,9 @@
-// FUN_0a0936 @ 0a0936  (142 bytes)
+// io_main_rly_boot_init @ 0a0936  (142 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Boot init (0dd90c) for main-relay diagnostics: refreshes 0xFD20.0/.2/.3/.4 & 0xE069 from DTCs
+   0x69/0x22/0x21, arms 10 ms timer 21 (0xF7FC=13 -> 130 ms) & queues task 0x3C (0a0af2) */
 
-void FUN_0a0936(void)
+void io_main_rly_boot_init(void)
 
 {
   ushort uVar1;
@@ -14,7 +15,8 @@ void FUN_0a0936(void)
   uVar2 = PSW;
   uVar1 = DAT_00fd20;
   DAT_00fd20 = uVar1 & 0xfffe | (uVar2 & 0x40) >> 6;
-  DAT_00e069 = (byte)*(undefined2 *)(uint3)_DAT_006736 & 0xf;
+  v_main_rly_odrv_st =
+       (byte)*(undefined2 *)((uint3)((ushort)PTR_DAT_092736 & 0x3fff) + 0xf0000) & 0xf;
   uVar1 = PSW;
   uVar2 = PSW;
   PSW = uVar2 & 0xffbf | ((uVar1 & 8) >> 3 ^ 1) << 6;
@@ -34,12 +36,12 @@ void FUN_0a0936(void)
   uVar1 = DAT_00fd20;
   DAT_00fd20 = uVar1 & 0xfff7 | ((uVar2 & 0x40) >> 6) << 3;
   DAT_00f7fc = 0xd;
-  *(undefined1 *)(uint3)(DAT_00f433 - 0xbaa) = 0x3c;
+  *(undefined1 *)((uint3)DAT_00f433 + 0xf456) = 0x3c;
   DAT_00f433 = DAT_00f433 + 1 & 0x7f;
-  if (DAT_00f433 == DAT_00f432) {
+  if (DAT_00f433 == v_sched_q2_head) {
     uVar1 = DAT_00fd96;
     DAT_00fd96 = uVar1 | 0x80;
-    DAT_00f432 = DAT_00f432 + 1 & 0x7f;
+    v_sched_q2_head = v_sched_q2_head + 1 & 0x7f;
   }
   return;
 }

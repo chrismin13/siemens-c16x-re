@@ -1,9 +1,10 @@
-// FUN_09f37e @ 09f37e  (204 bytes)
+// diag_proc_fault_100ms @ 09f37e  (204 bytes)
 
 /* WARNING: Removing unreachable block (ram,0x09f3ae) */
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 100 ms Q2 (task 0x27 0d29d4) ECM internal processor/watchdog fault monitor: checks reset/WDM
+   flags 0xFD94.3 & 0xFD98.6, reports DTC 0x54 (P0606) via 0ae28c -> 0xFDF2.3 */
 
-void FUN_09f37e(void)
+void diag_proc_fault_100ms(void)
 
 {
   short sVar1;
@@ -13,10 +14,10 @@ void FUN_09f37e(void)
   undefined2 uVar5;
   byte bVar6;
   
-  uVar2 = DAT_00fd1c;
+  uVar2 = v_baro_hist_flags;
   if ((uVar2 & 0x80) == 0) {
-    uVar2 = DAT_00fd1c;
-    DAT_00fd1c = uVar2 | 0x80;
+    uVar2 = v_baro_hist_flags;
+    v_baro_hist_flags = uVar2 | 0x80;
   }
   else {
     bVar6 = 0x10;
@@ -37,21 +38,24 @@ void FUN_09f37e(void)
       }
     }
     sVar1 = (short)(bVar6 & 0x10) >> 4;
-    *(ushort *)(uint3)_DAT_006664 = *(ushort *)(uint3)_DAT_006664 & 0xffef | sVar1 << 4;
-    if ((sVar1 != 0) && (((*(ushort *)(uint3)_DAT_006664 & 0x200) == 0 || ((bVar6 & 0xf) != 0)))) {
-      FUN_0ae28c(0x54,bVar6,DAT_001741,DAT_001797,1);
+    *(ushort *)((uint3)((ushort)PTR_DAT_092664 & 0x3fff) + 0xf0000) =
+         *(ushort *)((uint3)((ushort)PTR_DAT_092664 & 0x3fff) + 0xf0000) & 0xffef | sVar1 << 4;
+    if ((sVar1 != 0) &&
+       (((*(ushort *)((uint3)((ushort)PTR_DAT_092664 & 0x3fff) + 0xf0000) & 0x200) == 0 ||
+        ((bVar6 & 0xf) != 0)))) {
+      obd_fault_report_deb(0x54,bVar6,DAT_0f1741,DAT_0f1797,1);
       uVar5 = PSW;
     }
     uVar5 = PSW;
     uVar2 = PSW;
     uVar3 = PSW;
     PSW = uVar3 & 0xffbf | ((uVar2 & 8) >> 3 ^ 1) << 6;
-    uVar5 = DAT_00fdf2;
+    uVar5 = v_diag_hist_flags;
     uVar3 = PSW;
-    uVar2 = DAT_00fdf2;
-    DAT_00fdf2 = uVar2 & 0xfff7 | ((uVar3 & 0x40) >> 6) << 3;
-    uVar2 = DAT_00fd1c;
-    DAT_00fd1c = uVar2 & 0xff7f;
+    uVar2 = v_diag_hist_flags;
+    v_diag_hist_flags = uVar2 & 0xfff7 | ((uVar3 & 0x40) >> 6) << 3;
+    uVar2 = v_baro_hist_flags;
+    v_baro_hist_flags = uVar2 & 0xff7f;
   }
   return;
 }

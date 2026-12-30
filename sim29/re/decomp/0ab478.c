@@ -1,16 +1,19 @@
-// FUN_0ab478 @ 0ab478  (6 bytes)
+// crk_diag_inhibit_adc_sync @ 0ab478  (6 bytes)
 
-void FUN_0ab478(void)
+/* Called by crk_diag_1ms_adc_pp 0ab30c: propagates supply/crank inhibit 0xFDF4.7 into CKP ADC diag
+   inhibit flag 0xFD2C.10 */
+
+void crk_diag_inhibit_adc_sync(void)
 
 {
   undefined2 uVar1;
   ushort uVar2;
   ushort uVar3;
   
-  uVar1 = DAT_00fd2c;
-  uVar3 = DAT_00fdf4;
-  uVar2 = DAT_00fd2c;
-  DAT_00fd2c = uVar2 & 0xfbff | ((uVar3 & 0x80) >> 7) << 10;
+  uVar1 = v_mon_flags_fd2c;
+  uVar3 = v_sys_cfg_flags;
+  uVar2 = v_mon_flags_fd2c;
+  v_mon_flags_fd2c = uVar2 & 0xfbff | ((uVar3 & 0x80) >> 7) << 10;
   return;
 }
 

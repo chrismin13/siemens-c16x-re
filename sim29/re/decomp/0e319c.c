@@ -1,6 +1,10 @@
-// FUN_0e319c @ 0e319c  (64 bytes)
+// io_cc3_alt_mon_init @ 0e319c  (64 bytes)
 
-void FUN_0e319c(void)
+/* Init CC3 (P2.3) Smart Charge ALT_MON input capture on T1: edge polarity from P2.3 into
+   CCM0[15:12] (0xA/0x9), CC3IC=0x58, timeout 0xF930=T1+7500 (20 ms), 0xF92E=3000 (8 ms), 0xF563=4
+    */
+
+void io_cc3_alt_mon_init(void)
 
 {
   ushort uVar1;
@@ -11,13 +15,13 @@ void FUN_0e319c(void)
   uVar1 = DAT_00fda4;
   DAT_00fda4 = uVar1 & 0xefff;
   sVar3 = T1;
-  DAT_00f930 = (short)&DAT_001d4c + sVar3;
-  DAT_00f92e = 3000;
+  DAT_00f930 = (short)&DAT_0f1d4c + sVar3;
+  v_alt_mon_per = 3000;
   uVar1 = DP2;
   DP2 = uVar1 & 0xfff7;
   uVar1 = DP2;
   DP2 = uVar1 & 0xfff7;
-  DAT_00f563 = 4;
+  v_alt_mon_cap_st = 4;
   uVar4 = P2;
   uVar1 = DAT_00fda4;
   DAT_00fda4 = uVar1 & 0xdfff | ((uVar4 & 8) >> 3) << 0xd;

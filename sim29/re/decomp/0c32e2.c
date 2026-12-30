@@ -1,6 +1,9 @@
-// FUN_0c32e2 @ 0c32e2  (126 bytes)
+// lam_adapt_task @ 0c32e2  (126 bytes)
 
-void FUN_0c32e2(void)
+/* 20 ms LTFT adaptation wrapper (task 0x1F 0c4a30); calls 0c3dc6 and subtracts applied step
+   [0xCE28+0x28] from PI integrator [0xCE28+0x46..0x4C] for bumpless handoff */
+
+void lam_adapt_task(void)
 
 {
   ushort uVar1;
@@ -8,42 +11,46 @@ void FUN_0c32e2(void)
   ushort uVar3;
   undefined2 uVar4;
   
-  sVar2 = DAT_00d008;
-  FUN_0c3dc6();
-  uVar1 = DAT_00fdae;
+  sVar2 = v_lam_bank_ptr;
+  lam_adapt_core();
+  uVar1 = v_lam_cl_flags;
   if ((uVar1 & 2) != 0) {
-    uVar1 = DAT_00fdb6;
+    uVar1 = v_lam_adapt_flags;
     if ((uVar1 & 1) == 0) {
-      uVar1 = DAT_00fdb6;
+      uVar1 = v_lam_adapt_flags;
       if ((uVar1 & 8) != 0) {
-        uVar1 = DAT_00fdb6;
-        DAT_00fdb6 = uVar1 & 0xfffb;
+        uVar1 = v_lam_adapt_flags;
+        v_lam_adapt_flags = uVar1 & 0xfffb;
       }
     }
     else {
       uVar1 = sVar2 + 0x28;
-      uVar4 = FUN_09904a(*(undefined2 *)(uint3)(sVar2 + 0x48U),*(undefined2 *)(uint3)uVar1);
-      *(undefined2 *)(uint3)(sVar2 + 0x48U) = uVar4;
-      uVar4 = FUN_09904a(*(undefined2 *)(uint3)(sVar2 + 0x4aU),*(undefined2 *)(uint3)uVar1);
-      *(undefined2 *)(uint3)(sVar2 + 0x4aU) = uVar4;
-      uVar4 = FUN_09904a(*(undefined2 *)(uint3)(sVar2 + 0x4cU),*(undefined2 *)(uint3)uVar1);
-      *(undefined2 *)(uint3)(sVar2 + 0x4cU) = uVar4;
-      uVar3 = DAT_00fdb6;
-      if (((uVar3 & 8) == 0) && (uVar3 = DAT_00fdb6, (uVar3 & 4) == 0)) {
-        uVar4 = FUN_09904a(*(undefined2 *)(uint3)(sVar2 + 0x46U),*(undefined2 *)(uint3)uVar1);
-        *(undefined2 *)(uint3)(sVar2 + 0x46U) = uVar4;
-        uVar1 = DAT_00fdb6;
-        DAT_00fdb6 = uVar1 | 4;
+      uVar4 = lib_sub_sat_s16(*(undefined2 *)((uint3)(sVar2 + 0x48U & 0x3fff) + 0xf0000),
+                              *(undefined2 *)((uint3)(uVar1 & 0x3fff) + 0xf0000));
+      *(undefined2 *)((uint3)(sVar2 + 0x48U & 0x3fff) + 0xf0000) = uVar4;
+      uVar4 = lib_sub_sat_s16(*(undefined2 *)((uint3)(sVar2 + 0x4aU & 0x3fff) + 0xf0000),
+                              *(undefined2 *)((uint3)(uVar1 & 0x3fff) + 0xf0000));
+      *(undefined2 *)((uint3)(sVar2 + 0x4aU & 0x3fff) + 0xf0000) = uVar4;
+      uVar4 = lib_sub_sat_s16(*(undefined2 *)((uint3)(sVar2 + 0x4cU & 0x3fff) + 0xf0000),
+                              *(undefined2 *)((uint3)(uVar1 & 0x3fff) + 0xf0000));
+      *(undefined2 *)((uint3)(sVar2 + 0x4cU & 0x3fff) + 0xf0000) = uVar4;
+      uVar3 = v_lam_adapt_flags;
+      if (((uVar3 & 8) == 0) && (uVar3 = v_lam_adapt_flags, (uVar3 & 4) == 0)) {
+        uVar4 = lib_sub_sat_s16(*(undefined2 *)((uint3)(sVar2 + 0x46U & 0x3fff) + 0xf0000),
+                                *(undefined2 *)((uint3)(uVar1 & 0x3fff) + 0xf0000));
+        *(undefined2 *)((uint3)(sVar2 + 0x46U & 0x3fff) + 0xf0000) = uVar4;
+        uVar1 = v_lam_adapt_flags;
+        v_lam_adapt_flags = uVar1 | 4;
       }
       else {
-        uVar1 = DAT_00fdb6;
-        DAT_00fdb6 = uVar1 & 0xfffb;
+        uVar1 = v_lam_adapt_flags;
+        v_lam_adapt_flags = uVar1 & 0xfffb;
       }
     }
-    uVar4 = DAT_00fdb6;
-    uVar1 = DAT_00fdb6;
-    uVar3 = DAT_00fdb6;
-    DAT_00fdb6 = uVar3 & 0xfff7 | (uVar1 & 1) << 3;
+    uVar4 = v_lam_adapt_flags;
+    uVar1 = v_lam_adapt_flags;
+    uVar3 = v_lam_adapt_flags;
+    v_lam_adapt_flags = uVar3 & 0xfff7 | (uVar1 & 1) << 3;
   }
   return;
 }

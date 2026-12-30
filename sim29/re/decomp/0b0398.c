@@ -1,9 +1,11 @@
-// FUN_0b0398 @ 0b0398  (6 bytes)
+// obd_powerdown_hook @ 0b0398  (6 bytes)
 
-void FUN_0b0398(void)
+/* Powerdown hook wrapper calling 0afc60 -> 0b0392 */
+
+void obd_powerdown_hook(void)
 
 {
-  FUN_0afc60();
+  obd_dc_powerdown_wrap();
   return;
 }
 

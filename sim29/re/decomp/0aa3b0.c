@@ -1,6 +1,8 @@
-// FUN_0aa3b0 @ 0aa3b0  (6 bytes)
+// evap_resume_mode_clr @ 0aa3b0  (6 bytes)
 
-void FUN_0aa3b0(void)
+/* Clears EVAP purge resume-mode flag 0xE0EB = 0 */
+
+void evap_resume_mode_clr(void)
 
 {
   DAT_00e0eb = 0;

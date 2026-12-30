@@ -1,12 +1,14 @@
-// FUN_0c572e @ 0c572e  (14 bytes)
+// lam_bank_boot_flag_set @ 0c572e  (14 bytes)
 
-void FUN_0c572e(void)
+/* Boot init (0dd90c): sets bank-1 status bit 0xCE28.8; inferred: initial bank status */
+
+void lam_bank_boot_flag_set(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00ce28;
-  DAT_00ce28 = uVar1 | 0x100;
+  uVar1 = v_lam_bank1_struct;
+  v_lam_bank1_struct = uVar1 | 0x100;
   return;
 }
 

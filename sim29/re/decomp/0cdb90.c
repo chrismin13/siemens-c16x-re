@@ -1,53 +1,59 @@
-// FUN_0cdb90 @ 0cdb90  (136 bytes)
+// cat_diag_fault_inhibit @ 0cdb90  (136 bytes)
 
-void FUN_0cdb90(void)
+/* Called by lam_task_1f_ctrl_adapt (0c4a30): evaluates fault inhibit bit 0xFDB4.5 for OBD catalyst
+   monitor (bypass 0xF226F) and copies 0xFDB4.0 -> 0xFDB4.6 */
+
+void cat_diag_fault_inhibit(void)
 
 {
   ushort uVar1;
   undefined2 uVar2;
   ushort uVar3;
   
-  uVar1 = DAT_00fd36;
+  uVar1 = v_obd_dc_mil_flags;
   if ((uVar1 & 1) != 0) {
-    if ((DAT_00226f == '\0') &&
-       (((((uVar1 = DAT_00fd72, (uVar1 & 0x100) != 0 || (uVar1 = DAT_00fd50, (uVar1 & 0x100) != 0))
-          || (uVar1 = DAT_00fd52, (uVar1 & 0x10) != 0)) ||
-         ((((uVar1 = DAT_00fd8c, (uVar1 & 0x10) != 0 || (uVar1 = DAT_00fd78, (uVar1 & 0x800) != 0))
-           || ((uVar1 = DAT_00fdf4, (uVar1 & 0x2000) != 0 ||
-               ((uVar1 = DAT_00c946, (uVar1 & 0x10) != 0 ||
-                (uVar1 = DAT_00fd72, (uVar1 & 0x200) != 0)))))) ||
-          (uVar1 = DAT_00fd0e, (uVar1 & 0x8000) != 0)))) ||
-        ((uVar1 = DAT_00fd56, (uVar1 & 8) != 0 || (uVar1 = DAT_00fd56, (uVar1 & 0x20) != 0)))))) {
-      uVar1 = DAT_00fdb4;
-      DAT_00fdb4 = uVar1 | 0x20;
+    if ((DAT_0f226f == '\0') &&
+       (((((uVar1 = DAT_00fd72, (uVar1 & 0x100) != 0 ||
+           (uVar1 = v_air_maf_fault_flags, (uVar1 & 0x100) != 0)) ||
+          (uVar1 = v_mon_flags_fd52, (uVar1 & 0x10) != 0)) ||
+         ((((uVar1 = v_vss_tc_flags, (uVar1 & 0x10) != 0 ||
+            (uVar1 = DAT_00fd78, (uVar1 & 0x800) != 0)) ||
+           ((uVar1 = v_sys_cfg_flags, (uVar1 & 0x2000) != 0 ||
+            ((uVar1 = v_can_rx_flags_a, (uVar1 & 0x10) != 0 ||
+             (uVar1 = DAT_00fd72, (uVar1 & 0x200) != 0)))))) ||
+          (uVar1 = v_thr_misf_flags, (uVar1 & 0x8000) != 0)))) ||
+        ((uVar1 = v_misf_flags_b, (uVar1 & 8) != 0 || (uVar1 = v_misf_flags_b, (uVar1 & 0x20) != 0))
+        )))) {
+      uVar1 = v_lam_purge_flags;
+      v_lam_purge_flags = uVar1 | 0x20;
     }
     else {
-      uVar1 = DAT_00fd4a;
+      uVar1 = v_lam_flags_a;
       if ((uVar1 & 8) == 0) {
-        uVar1 = DAT_00fdf6;
-        if (((((((uVar1 & 0x200) == 0) && (uVar1 = DAT_00fd88, (uVar1 & 0x4000) == 0)) &&
+        uVar1 = v_ign_coil_fault_flags;
+        if (((((((uVar1 & 0x200) == 0) && (uVar1 = v_vid_o2_flags, (uVar1 & 0x4000) == 0)) &&
               (uVar1 = DAT_00fdf8, (uVar1 & 0x40) == 0)) &&
              (((uVar1 = DAT_00fdf8, (uVar1 & 0x80) == 0 &&
-               (uVar1 = DAT_00fd5e, (uVar1 & 0x800) == 0)) &&
-              ((uVar1 = DAT_00fd5e, (uVar1 & 0x1000) == 0 &&
+               (uVar1 = v_obd_lam_psp_flags, (uVar1 & 0x800) == 0)) &&
+              ((uVar1 = v_obd_lam_psp_flags, (uVar1 & 0x1000) == 0 &&
                ((uVar1 = DAT_00fdf8, (uVar1 & 8) == 0 && (uVar1 = DAT_00fdf8, (uVar1 & 4) == 0))))))
-             )) && ((uVar1 = DAT_00fd5e, (uVar1 & 0x80) == 0 &&
-                    (((uVar1 = DAT_00fd5e, (uVar1 & 0x40) == 0 &&
-                      (uVar1 = DAT_00fd5c, (uVar1 & 0x200) == 0)) &&
-                     (uVar1 = DAT_00fd4a, (uVar1 & 0x2000) != 0)))))) || (DAT_00226f != '\0')) {
-          uVar1 = DAT_00fdb4;
-          DAT_00fdb4 = uVar1 & 0xffdf;
+             )) && ((uVar1 = v_obd_lam_psp_flags, (uVar1 & 0x80) == 0 &&
+                    (((uVar1 = v_obd_lam_psp_flags, (uVar1 & 0x40) == 0 &&
+                      (uVar1 = v_mon_flags_fd5c, (uVar1 & 0x200) == 0)) &&
+                     (uVar1 = v_lam_flags_a, (uVar1 & 0x2000) != 0)))))) || (DAT_0f226f != '\0')) {
+          uVar1 = v_lam_purge_flags;
+          v_lam_purge_flags = uVar1 & 0xffdf;
         }
         else {
-          uVar1 = DAT_00fdb4;
-          DAT_00fdb4 = uVar1 | 0x20;
+          uVar1 = v_lam_purge_flags;
+          v_lam_purge_flags = uVar1 | 0x20;
         }
       }
     }
-    uVar2 = DAT_00fdb4;
-    uVar1 = DAT_00fdb4;
-    uVar3 = DAT_00fdb4;
-    DAT_00fdb4 = uVar3 & 0xffbf | (uVar1 & 1) << 6;
+    uVar2 = v_lam_purge_flags;
+    uVar1 = v_lam_purge_flags;
+    uVar3 = v_lam_purge_flags;
+    v_lam_purge_flags = uVar3 & 0xffbf | (uVar1 & 1) << 6;
   }
   return;
 }

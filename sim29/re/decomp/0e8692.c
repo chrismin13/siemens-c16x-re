@@ -1,6 +1,9 @@
-// FUN_0e8692 @ 0e8692  (210 bytes)
+// crk_boot_running_detect @ 0e8692  (210 bytes)
 
-void FUN_0e8692(void)
+/* Boot warm-reset check on CC15 (crank tooth): waits for 4 falling edges within 4.0/2.0 ms windows
+   (0x5DC/0x2EE T1 ticks); sets 0xFD0A.7 if engine already spinning at boot */
+
+void crk_boot_running_detect(void)
 
 {
   bool bVar1;

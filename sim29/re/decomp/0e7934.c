@@ -1,11 +1,14 @@
-// FUN_0e7934 @ 0e7934  (24 bytes)
+// sys_wdm_spi_err_check @ 0e7934  (24 bytes)
 
-void FUN_0e7934(void)
+/* Validates complement pair 0xE7D9/0xE7DA (WDM SPI error bits) via 09acd8; sets PSW.C=1 if corrupt
+   (S75 099b1c) */
+
+void sys_wdm_spi_err_check(void)
 
 {
   ushort uVar1;
   
-  FUN_09acd8((short)&UNK_00e7d9,(short)&UNK_00e7da);
+  sys_pair8_check(0xe7d9,0xe7da);
   uVar1 = PSW;
   if ((uVar1 & 0x40) == 0) {
     uVar1 = PSW;

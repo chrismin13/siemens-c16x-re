@@ -1,6 +1,8 @@
-// FUN_0b68a4 @ 0b68a4  (8 bytes)
+// fuel_cut_ramp_init @ 0b68a4  (8 bytes)
 
-void FUN_0b68a4(void)
+/* Cold init (0dd90c): initialize staged fuel-cut phase index 0xE17E = 1 */
+
+void fuel_cut_ramp_init(void)
 
 {
   DAT_00e17e = 1;

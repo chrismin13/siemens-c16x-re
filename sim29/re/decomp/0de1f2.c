@@ -1,9 +1,11 @@
-// FUN_0de1f2 @ 0de1f2  (6 bytes)
+// sys_evt00_sw_misc @ 0de1f2  (6 bytes)
 
-void FUN_0de1f2(void)
+/* OS event 0 (0x90772): software event; directly calls 0ce566 */
+
+void sys_evt00_sw_misc(void)
 
 {
-  FUN_0ce566();
+  obd_fault_summary_1s();
   return;
 }
 

@@ -1,12 +1,14 @@
-// FUN_0deed6 @ 0deed6  (28 bytes)
+// nvm_slot_find_blank @ 0deed6  (28 bytes)
 
-ushort FUN_0deed6(short param_1,ushort param_2)
+/* returns index (0..R13-1) of first blank flash slot (bit 0 set) in status byte array [R12] */
+
+ushort nvm_slot_find_blank(short param_1,ushort param_2)
 
 {
   ushort uVar1;
   
   uVar1 = 0;
-  while ((uVar1 < param_2 && ((*(byte *)(uint3)(param_1 + uVar1) & 1) != 0))) {
+  while ((uVar1 < param_2 && ((*(byte *)((uint3)(param_1 + uVar1 & 0x3fff) + 0xf0000) & 1) != 0))) {
     uVar1 = uVar1 + 1;
   }
   return uVar1;

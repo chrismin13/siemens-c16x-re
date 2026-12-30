@@ -1,11 +1,11 @@
-// FUN_0c4542 @ 0c4542  (10 bytes)
+// lam_cat_prot_boot_init @ 0c4542  (10 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Boot init (0dd90c): initialize catalyst protection lambda target 0xD012 = cal[0xF1B30] */
 
-void FUN_0c4542(void)
+void lam_cat_prot_boot_init(void)
 
 {
-  DAT_00d012 = _DAT_001b30;
+  v_lam_cat_prot_tgt = DAT_0f1b30;
   return;
 }
 

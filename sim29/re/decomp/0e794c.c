@@ -1,14 +1,17 @@
-// FUN_0e794c @ 0e794c  (40 bytes)
+// sys_rstcnt_a_check @ 0e794c  (40 bytes)
 
-void FUN_0e794c(void)
+/* Validates complement pairs 0xE7D6/0xE7D8 (last fault code) and 0xE7D7/0xE7DB (WDM SRST count) via
+   09acd8; sets PSW.C=1 if either corrupt (S75 099b34) */
+
+void sys_rstcnt_a_check(void)
 
 {
   ushort uVar1;
   
-  FUN_09acd8((short)&DAT_00e7d6,(short)&UNK_00e7d8);
+  sys_pair8_check(0xe7d6,0xe7d8);
   uVar1 = PSW;
   if ((uVar1 & 0x40) == 0) {
-    FUN_09acd8((short)&DAT_00e7d7,(short)&UNK_00e7db);
+    sys_pair8_check(0xe7d7,0xe7db);
     uVar1 = PSW;
     if ((uVar1 & 0x40) == 0) {
       uVar1 = PSW;

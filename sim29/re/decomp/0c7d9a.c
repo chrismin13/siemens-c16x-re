@@ -1,24 +1,27 @@
-// FUN_0c7d9a @ 0c7d9a  (58 bytes)
+// air_model_10ms_task @ 0c7d9a  (58 bytes)
 
-void FUN_0c7d9a(void)
+/* 10 ms (0d27fa): updates prediction lead 0xE255 (0xFC190), resets 0xD05C=0xD0D8 at stall, runs
+   0c8d38 (flags/pulsation), 0c87c4 (MAF lag & PI gains), 0c8eee (upstream pressure) */
+
+void air_model_10ms_task(void)
 
 {
   undefined2 uVar1;
   ushort uVar2;
   undefined1 uVar3;
   
-  uVar3 = DAT_00e2c0;
-  FUN_0973ea(0x61c,0x3d,uVar3);
-  uVar3 = FUN_0975ec(400,0x3f);
-  DAT_00e255 = uVar3;
-  uVar2 = DAT_00fd30;
+  uVar3 = v_rpm_u8;
+  lib_axis_set_a_u8(0x61c,0x3d,uVar3);
+  uVar3 = lib_split1d_u8(400,0x3f);
+  v_air_pred_lead = uVar3;
+  uVar2 = v_eng_state_flags;
   if ((uVar2 & 0x100) != 0) {
-    uVar1 = DAT_00d0d8;
-    DAT_00d05c = uVar1;
+    uVar1 = v_air_p_ambient;
+    v_air_map_model = uVar1;
   }
-  FUN_0c8d38();
-  FUN_0c87c4();
-  FUN_0c8eee();
+  air_model_flags_10ms();
+  air_maf_lag_pi_gains_10ms();
+  air_upstream_pres_10ms();
   return;
 }
 

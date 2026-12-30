@@ -1,15 +1,17 @@
-// FUN_0e3b02 @ 0e3b02  (10 bytes)
+// can2_memcpy_loop @ 0e3b02  (10 bytes)
 
-void FUN_0e3b02(ushort param_1,ushort param_2,short param_3)
+/* Near byte copy loop: copies R14 bytes from [R13] to [R12] (S75 09bf6a) */
+
+void can2_memcpy_loop(ushort param_1,ushort param_2,short param_3)
 
 {
   bool bVar1;
-  undefined1 *puVar2;
+  ushort uVar2;
   
   while (bVar1 = param_3 != 0, param_3 = param_3 + -1, bVar1) {
-    puVar2 = (undefined1 *)(uint3)param_2;
+    uVar2 = param_2 & 0x3fff;
     param_2 = param_2 + 1;
-    *(undefined1 *)(uint3)param_1 = *puVar2;
+    *(undefined1 *)((uint3)(param_1 & 0x3fff) + 0xf0000) = *(undefined1 *)((uint3)uVar2 + 0xf0000);
     param_1 = param_1 + 1;
   }
   return;

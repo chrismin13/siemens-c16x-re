@@ -1,6 +1,9 @@
-// FUN_0eb29e @ 0eb29e  (122 bytes)
+// crk_isr_t5_stall @ 0eb29e  (122 bytes)
 
-void FUN_0eb29e(void)
+/* vec 0x25 T5IC (bank 0xFB88): GPT2 T5 (fcpu/4, 0.167 us, 10.923 ms/ovf) ovf counter 0xF992++ &
+   stall watchdog (>5 ovfs=65.5 ms synced, >183=2.00 s unsynced) */
+
+void crk_isr_t5_stall(void)
 
 {
   short sVar1;
@@ -9,21 +12,21 @@ void FUN_0eb29e(void)
   undefined2 uVar4;
   ushort uVar5;
   
-  sVar1 = DAT_00f992;
-  DAT_00f992 = sVar1 + 1;
-  uVar5 = DAT_00fdd4;
+  sVar1 = v_crk_t5_ovf;
+  v_crk_t5_ovf = sVar1 + 1;
+  uVar5 = v_crk_sync_flags;
   if ((uVar5 & 8) == 0) {
     sVar1 = T7;
     sVar2 = DAT_00f98e;
     if (sVar1 == sVar2) {
       sVar1 = DAT_00f990;
       DAT_00f990 = sVar1 + 1;
-      uVar5 = DAT_00fdd4;
+      uVar5 = v_crk_sync_flags;
       if ((uVar5 & 0x200) == 0) {
         uVar5 = 0xb7;
       }
       else {
-        uVar5 = DAT_00fda6;
+        uVar5 = v_cam_crk_flags;
         if ((uVar5 & 0x200) == 0) {
           uVar5 = 5;
         }
@@ -53,10 +56,10 @@ void FUN_0eb29e(void)
         T01CON = uVar5 & 0xffbf;
         uVar5 = T78CON;
         T78CON = uVar5 & 0xffbf;
-        uVar5 = DAT_00fdd4;
-        DAT_00fdd4 = uVar5 | 0x80;
-        uVar5 = DAT_00fdd4;
-        DAT_00fdd4 = uVar5 | 0x40;
+        uVar5 = v_crk_sync_flags;
+        v_crk_sync_flags = uVar5 | 0x80;
+        uVar5 = v_crk_sync_flags;
+        v_crk_sync_flags = uVar5 | 0x40;
         sVar1 = DAT_00f99a;
         DAT_00f99a = sVar1 + 1;
       }
@@ -68,8 +71,8 @@ void FUN_0eb29e(void)
     }
   }
   else {
-    uVar5 = DAT_00fdd4;
-    DAT_00fdd4 = uVar5 & 0xfff7;
+    uVar5 = v_crk_sync_flags;
+    v_crk_sync_flags = uVar5 & 0xfff7;
     uVar4 = T0;
     DAT_00f98e = uVar4;
     DAT_00f990 = 0;

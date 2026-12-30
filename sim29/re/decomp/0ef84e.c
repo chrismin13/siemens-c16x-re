@@ -1,6 +1,9 @@
-// FUN_0ef84e @ 0ef84e  (86 bytes)
+// knk_trap64_sync @ 0ef84e  (86 bytes)
 
-void FUN_0ef84e(void)
+/* vec 0x64 TRAP 0x64 (bank 0xFC5C): re-syncs knock window base tooth (0xF42A=9/45) & cyl idx
+   (0xF429=3/1) from crank phase 0xFDD4.14 */
+
+void knk_trap64_sync(void)
 
 {
   ushort uVar1;
@@ -12,23 +15,23 @@ void FUN_0ef84e(void)
   P2 = uVar1 & 0xfffe;
   uVar1 = CCM0;
   CCM0 = uVar1 | 7;
-  uVar1 = DAT_00fdd4;
+  uVar1 = v_crk_sync_flags;
   if ((uVar1 & 0x4000) == 0) {
-    DAT_00f42a = '\t';
+    v_knk_base_tooth = '\t';
   }
   else {
-    DAT_00f42a = '-';
+    v_knk_base_tooth = '-';
   }
-  uVar1 = DAT_00fdd4;
+  uVar1 = v_crk_sync_flags;
   if ((uVar1 & 0x4000) == 0) {
-    DAT_00f429 = 3;
+    v_knk_cyl_idx = 3;
   }
   else {
-    DAT_00f429 = 1;
+    v_knk_cyl_idx = 1;
   }
-  uVar1 = DAT_00f786;
-  uVar2 = DAT_00f788;
-  CC0 = (ushort)(byte)(((char)(uVar1 >> 4) + DAT_00f42a) - 1);
+  uVar1 = v_knk_win_start;
+  uVar2 = v_knk_win_end;
+  CC0 = (ushort)(byte)(((char)(uVar1 >> 4) + v_knk_base_tooth) - 1);
   uVar1 = CCM0;
   CCM0 = uVar1 & 0xfff9 | 0xf;
   uVar1 = CC0IC;

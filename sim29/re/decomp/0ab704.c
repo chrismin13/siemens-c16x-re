@@ -1,17 +1,20 @@
-// FUN_0ab704 @ 0ab704  (56 bytes)
+// vss_timer3_cb @ 0ab704  (56 bytes)
 
-void FUN_0ab704(void)
+/* 10 ms soft-timer 3 (0xF7D8) callback: reloads 0xF7D8=1 and queues Q3 task 0x46 (0ab73c,
+   VSS/driver event task) */
+
+void vss_timer3_cb(void)
 
 {
   ushort uVar1;
   
   DAT_00f7d8 = 1;
-  *(undefined1 *)(uint3)(DAT_00f435 - 0xb2a) = 0x46;
+  *(undefined1 *)((uint3)DAT_00f435 + 0xf4d6) = 0x46;
   DAT_00f435 = DAT_00f435 + 1 & 0x1f;
-  if (DAT_00f435 == DAT_00f434) {
+  if (DAT_00f435 == v_sched_q3_head) {
     uVar1 = DAT_00fd96;
     DAT_00fd96 = uVar1 | 0x100;
-    DAT_00f434 = DAT_00f434 + 1 & 0x1f;
+    v_sched_q3_head = v_sched_q3_head + 1 & 0x1f;
   }
   return;
 }

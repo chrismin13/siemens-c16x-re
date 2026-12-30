@@ -1,6 +1,9 @@
-// FUN_0d5dee @ 0d5dee  (98 bytes)
+// thr_tps_grad_10ms @ 0d5dee  (98 bytes)
 
-void FUN_0d5dee(void)
+/* 10 ms (task 0x0E 0d27fa) throttle position 4-sample ring buffer (0xF3FB..0xF401) & 40 ms
+   delta/sign calculator (0xE33C, 0xFD78.10); triggers 0ab47e every 4 passes */
+
+void thr_tps_grad_10ms(void)
 
 {
   char cVar1;
@@ -12,7 +15,7 @@ void FUN_0d5dee(void)
   DAT_00f3fc = DAT_00f3fb;
   cVar1 = DAT_00e33d;
   if (cVar1 == '\0') {
-    FUN_0ab47e();
+    tq_low_load_flag_40ms();
     DAT_00e33d = 3;
   }
   else {

@@ -1,10 +1,12 @@
-// FUN_09aac4 @ 09aac4  (14 bytes)
+// sys_pair8_write @ 09aac4  (14 bytes)
 
-void FUN_09aac4(ushort param_1,ushort param_2,char param_3)
+/* Stores offset-protected 8-bit warm-RAM pair: [R12]=R14, [R13]=R14-0x93 */
+
+void sys_pair8_write(ushort param_1,ushort param_2,char param_3)
 
 {
-  *(char *)(uint3)param_1 = param_3;
-  *(char *)(uint3)param_2 = param_3 + 'm';
+  *(char *)((uint3)(param_1 & 0x3fff) + 0xf0000) = param_3;
+  *(char *)((uint3)(param_2 & 0x3fff) + 0xf0000) = param_3 + 'm';
   return;
 }
 

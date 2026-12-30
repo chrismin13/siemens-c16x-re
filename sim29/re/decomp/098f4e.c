@@ -1,6 +1,8 @@
-// FUN_098f4e @ 098f4e  (14 bytes)
+// lib_u32_to_u16_sat @ 098f4e  (14 bytes)
 
-undefined2 FUN_098f4e(undefined2 param_1,short param_2)
+/* u32 (R13:R12) -> u16, clamp 0xFFFF */
+
+undefined2 lib_u32_to_u16_sat(undefined2 param_1,short param_2)
 
 {
   if (param_2 != 0) {

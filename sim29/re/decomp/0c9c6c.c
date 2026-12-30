@@ -1,6 +1,9 @@
-// FUN_0c9c6c @ 0c9c6c  (100 bytes)
+// fuel_crank_mass_calc @ 0c9c6c  (100 bytes)
 
-void FUN_0c9c6c(void)
+/* 10 ms (0d3c3a): computes cranking fuel mass 0xD106 from 4x12 RPMxECT maps 0x93532/0x9353E
+   (0xFB772/0xFB7D2, selected by 0xFDF4.3) * crank-rev decay 0x9354A/0x93556 */
+
+void fuel_crank_mass_calc(void)
 
 {
   undefined1 uVar1;
@@ -8,25 +11,25 @@ void FUN_0c9c6c(void)
   undefined1 uVar3;
   undefined2 uVar4;
   
-  uVar2 = DAT_00fdf4;
+  uVar2 = v_sys_cfg_flags;
   if ((uVar2 & 8) == 0) {
-    uVar4 = DAT_00d198;
-    uVar3 = DAT_00e30e;
-    uVar4 = FUN_097c9a(0x7532,uVar4,uVar3);
-    uVar3 = DAT_00e065;
-    uVar1 = DAT_00e30e;
-    uVar3 = FUN_0983a4(0x754a,uVar3,uVar1);
+    uVar4 = v_rpm_u16;
+    uVar3 = v_ect;
+    uVar4 = lib_map2d_u16_x16y8(0x7532,uVar4,uVar3);
+    uVar3 = v_eng_crk_inj_segs;
+    uVar1 = v_ect;
+    uVar3 = lib_step2d_u8_x8y8(0x754a,uVar3,uVar1);
   }
   else {
-    uVar4 = DAT_00d198;
-    uVar3 = DAT_00e30e;
-    uVar4 = FUN_097c9a(0x753e,uVar4,uVar3);
-    uVar3 = DAT_00e065;
-    uVar1 = DAT_00e30e;
-    uVar3 = FUN_0983a4(0x7556,uVar3,uVar1);
+    uVar4 = v_rpm_u16;
+    uVar3 = v_ect;
+    uVar4 = lib_map2d_u16_x16y8(0x753e,uVar4,uVar3);
+    uVar3 = v_eng_crk_inj_segs;
+    uVar1 = v_ect;
+    uVar3 = lib_step2d_u8_x8y8(0x7556,uVar3,uVar1);
   }
-  uVar4 = FUN_098bee(uVar4,uVar3);
-  DAT_00d106 = uVar4;
+  uVar4 = lib_mul_u16_u8_shr8(uVar4,uVar3);
+  v_fuel_mass_crank = uVar4;
   return;
 }
 

@@ -1,8 +1,10 @@
-// FUN_0e63e0 @ 0e63e0  (308 bytes)
+// ign_coil_diag_eval @ 0e63e0  (308 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 10 ms 2-coil burn-time / primary impedance diagnostic (called from task 0x13 0d2882): checks
+   Ubatt 0xE3BF in [0xF1F84..0xF1F83] (10.7..15.7 V) and 0xF95A >= 0xF1F80, computes coil 1/2
+   metrics 0xF8C8/0xF8D0, sets 0xFD9E.10/.11 */
 
-ushort FUN_0e63e0(void)
+ushort ign_coil_diag_eval(void)
 
 {
   short sVar1;
@@ -15,7 +17,7 @@ ushort FUN_0e63e0(void)
   ushort uVar8;
   
   bVar3 = DAT_00e3bf;
-  if ((bVar3 < DAT_001f84) || (DAT_001f83 < bVar3)) {
+  if ((bVar3 < c_ign_coil_diag_ub_min) || (c_ign_coil_diag_ub_max < bVar3)) {
     uVar8 = DAT_00fda2;
     DAT_00fda2 = uVar8 & 0xfff7;
   }
@@ -24,8 +26,8 @@ ushort FUN_0e63e0(void)
     DAT_00fda2 = uVar8 | 8;
   }
   uVar8 = DAT_00fda2;
-  if ((((uVar8 & 8) == 0) || (uVar8 = DAT_00fdd4, (uVar8 & 0x8000) != 0)) ||
-     (uVar8 = DAT_00f95a, uVar8 < _DAT_001f80)) {
+  if ((((uVar8 & 8) == 0) || (uVar8 = v_crk_sync_flags, (uVar8 & 0x8000) != 0)) ||
+     (uVar8 = Ram00f95a, uVar8 < c_ign_coil_diag_rpm_min)) {
     uVar8 = DAT_00fda2;
     DAT_00fda2 = uVar8 | 0x10;
   }
@@ -33,7 +35,7 @@ ushort FUN_0e63e0(void)
     uVar8 = DAT_00fda2;
     DAT_00fda2 = uVar8 & 0xffef;
     bVar3 = DAT_00e3bf;
-    DAT_00f8bc = _DAT_001f8a - (_DAT_001f88 * (ushort)bVar3 >> 4);
+    DAT_00f8bc = DAT_0f1f8a - (DAT_0f1f88 * (ushort)bVar3 >> 4);
   }
   uVar8 = DAT_00fd9e;
   if (((uVar8 & 0x80) == 0) && (uVar8 = DAT_00fda2, (uVar8 & 0x20) == 0)) {
@@ -75,12 +77,12 @@ ushort FUN_0e63e0(void)
   if ((uVar4 & 2) != 0) {
     uVar8 = 0xffff;
   }
-  uVar4 = DAT_00f888;
+  uVar4 = v_ign_dwell_ticks;
   DAT_00f8c8 = (short)((uint)uVar4 * (uint)uVar8 >> 0x10);
   sVar1 = DAT_00f8be;
   sVar6 = DAT_00f8bc;
   uVar8 = DAT_00f8c8;
-  if ((uVar8 <= (ushort)(sVar1 + sVar6)) && (uVar8 = DAT_00f95a, _DAT_001f80 <= uVar8)) {
+  if ((uVar8 <= (ushort)(sVar1 + sVar6)) && (uVar8 = Ram00f95a, c_ign_coil_diag_rpm_min <= uVar8)) {
     uVar8 = DAT_00fda2;
     DAT_00fda2 = uVar8 | 0x20;
     uVar8 = DAT_00fd9e;
@@ -98,11 +100,11 @@ ushort FUN_0e63e0(void)
   if ((uVar4 & 2) != 0) {
     uVar8 = 0xffff;
   }
-  uVar4 = DAT_00f888;
+  uVar4 = v_ign_dwell_ticks;
   uVar5 = 0;
   DAT_00f8d0 = (short)((uint)uVar4 * (uint)uVar8 >> 0x10);
   uVar8 = DAT_00f8d0;
-  if ((uVar8 <= (ushort)(sVar1 + sVar6)) && (uVar5 = DAT_00f95a, _DAT_001f80 <= uVar5)) {
+  if ((uVar8 <= (ushort)(sVar1 + sVar6)) && (uVar5 = Ram00f95a, c_ign_coil_diag_rpm_min <= uVar5)) {
     uVar8 = DAT_00fda2;
     DAT_00fda2 = uVar8 | 0x20;
     uVar8 = DAT_00fd9e;

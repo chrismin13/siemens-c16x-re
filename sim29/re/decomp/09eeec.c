@@ -1,11 +1,12 @@
-// FUN_09eeec @ 09eeec  (10 bytes)
+// air_baro_nvm_clear @ 09eeec  (10 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* NVM adapt-clear hook (0dde54): resets NVM barometric pressure 0xC298=c_baro_dflt (0xF17FE, 101.3
+   kPa) */
 
-void FUN_09eeec(void)
+void air_baro_nvm_clear(void)
 
 {
-  DAT_00c298 = _DAT_0017fe;
+  v_nvm_baro_pres = c_baro_dflt;
   return;
 }
 

@@ -1,6 +1,8 @@
-// FUN_09ffc8 @ 09ffc8  (2 bytes)
+// obd_inh_stub_boot @ 09ffc8  (2 bytes)
 
-void FUN_09ffc8(void)
+/* Empty boot-hook stub (RETS; called by 0dd90c) */
+
+void obd_inh_stub_boot(void)
 
 {
   return;

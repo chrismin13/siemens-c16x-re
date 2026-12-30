@@ -1,6 +1,9 @@
-// FUN_0b050c @ 0b050c  (152 bytes)
+// obd_fault_slot_dispatch @ 0b050c  (152 bytes)
 
-void FUN_0b050c(short param_1,short param_2)
+/* Called by 0ae28c/0ae4fc/0b15ae/0b1604: allocates/evicts (0b0f8a/0b05a4) and updates (0b0634) DTC
+   slot on event==2, advances MIL via 0b01e0, clears trip bit via 0b1662 */
+
+void obd_fault_slot_dispatch(short param_1,short param_2)
 
 {
   ushort uVar1;
@@ -8,26 +11,29 @@ void FUN_0b050c(short param_1,short param_2)
   byte bVar3;
   
   if (param_2 == 2) {
-    bVar3 = DAT_00c3d0;
-    if ((bVar3 < 10) || ((*(ushort *)(uint3)*(ushort *)(uint3)(param_1 * 10 + 0x631c) & 0x80) != 0))
-    {
-      FUN_0b0634(param_1);
+    bVar3 = v_obd_dtc_slot_cnt;
+    if ((bVar3 < 10) ||
+       ((*(ushort *)
+          ((uint3)(*(ushort *)((uint3)(ushort)(param_1 * 10) + 0x9231c) & 0x3fff) + 0xf0000) & 0x80)
+        != 0)) {
+      obd_slot_create_or_upd(param_1);
     }
     else {
-      uVar1 = DAT_00fd34;
-      if (((uVar1 & 0x4000) == 0) && (cVar2 = FUN_0b0f8a(param_1), cVar2 != -1)) {
-        FUN_0b05a4(cVar2);
-        FUN_0b0634(param_1);
+      uVar1 = v_mon_reaction_flags;
+      if (((uVar1 & 0x4000) == 0) && (cVar2 = obd_slot_pick_evict(param_1), cVar2 != -1)) {
+        obd_slot_delete_compact(cVar2);
+        obd_slot_create_or_upd(param_1);
       }
     }
   }
-  uVar1 = *(ushort *)(uint3)*(ushort *)(uint3)(param_1 * 10 + 0x631c);
+  uVar1 = *(ushort *)
+           ((uint3)(*(ushort *)((uint3)(ushort)(param_1 * 10) + 0x9231c) & 0x3fff) + 0xf0000);
   if ((((param_2 == 2) || (param_2 == 1)) && ((uVar1 & 0x80) != 0)) &&
-     (bVar3 = FUN_0b04e2(param_1), bVar3 < 10)) {
-    FUN_0b01e0(bVar3);
+     (bVar3 = obd_slot_find_by_id(param_1), bVar3 < 10)) {
+    obd_slot_mil_inc_eval(bVar3);
   }
   if ((uVar1 & 0x40) != 0) {
-    FUN_0b1662(param_1);
+    obd_dtc_trip_clr_one(param_1);
   }
   return;
 }

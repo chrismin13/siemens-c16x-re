@@ -1,10 +1,13 @@
-// FUN_0d15d2 @ 0d15d2  (18 bytes)
+// fuel_soak_temp_nvm_init @ 0d15d2  (18 bytes)
 
-void FUN_0d15d2(void)
+/* Warm-reset NVM init (0dde54): seeds stored stop ECT 0xC284 = 0xF1F6A and stop IAT 0xC285 =
+   0xF2004 */
+
+void fuel_soak_temp_nvm_init(void)
 
 {
-  DAT_00c284 = DAT_001f6a;
-  DAT_00c285 = DAT_002004;
+  v_ect_at_stop = DAT_0f1f6a;
+  v_iat_at_stop = DAT_0f2004;
   return;
 }
 

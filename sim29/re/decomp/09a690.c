@@ -1,6 +1,9 @@
-// FUN_09a690 @ 09a690  (14 bytes)
+// sys_kl15_off_run_flags @ 09a690  (14 bytes)
 
-void FUN_09a690(void)
+/* Sets running-shutdown flags (0xFD9E.3/.4, 0xFDA2.9, 0xFD92.10; clears 0xFD92.8/.9) on KL15-off
+   while engine spinning or fuel/ign cut */
+
+void sys_kl15_off_run_flags(void)
 
 {
   ushort uVar1;

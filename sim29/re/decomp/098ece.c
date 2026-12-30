@@ -1,6 +1,8 @@
-// FUN_098ece @ 098ece  (84 bytes)
+// lib_mul_s16_u16_shrn_sat @ 098ece  (84 bytes)
 
-undefined4 FUN_098ece(ushort param_1,ushort param_2,short param_3)
+/* s16 a * u16 b >> n (n=RL14) toward zero, saturated */
+
+undefined4 lib_mul_s16_u16_shrn_sat(ushort param_1,ushort param_2,short param_3)
 
 {
   ushort uVar1;

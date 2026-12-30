@@ -1,13 +1,16 @@
-// FUN_0c7b18 @ 0c7b18  (10 bytes)
+// lam_o2_up_start_dly_cb @ 0c7b18  (10 bytes)
 
-void FUN_0c7b18(void)
+/* 100 ms soft-timer 7 callback (0xF814): sets start-delay done 0xFD4C.10 and arms timer 6
+   (0xF812=1) */
+
+void lam_o2_up_start_dly_cb(void)
 
 {
   ushort uVar1;
   
   DAT_00f812 = 1;
-  uVar1 = DAT_00fd4c;
-  DAT_00fd4c = uVar1 | 0x400;
+  uVar1 = v_lam_flags_b;
+  v_lam_flags_b = uVar1 | 0x400;
   return;
 }
 

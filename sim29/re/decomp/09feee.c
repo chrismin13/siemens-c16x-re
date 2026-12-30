@@ -1,23 +1,26 @@
-// FUN_09feee @ 09feee  (42 bytes)
+// eng_time_seg_cnt @ 09feee  (42 bytes)
 
-void FUN_09feee(void)
+/* Segment Q1 (task 0x0B 0d2776): increments synced segment counter 0xC92C (while 0xFDD4.8) and
+   fueled-crank segment counter 0xE065 (while 0xFD3E.7 & 0xFD30.9) */
+
+void eng_time_seg_cnt(void)
 
 {
   ushort uVar1;
   undefined1 uVar2;
   undefined2 uVar3;
   
-  uVar1 = DAT_00fdd4;
+  uVar1 = v_crk_sync_flags;
   if ((uVar1 & 0x100) != 0) {
-    uVar3 = DAT_00c92c;
-    uVar3 = FUN_09854e(uVar3,1);
-    DAT_00c92c = uVar3;
+    uVar3 = v_eng_sync_seg_cnt;
+    uVar3 = lib_add_sat_u16(uVar3,1);
+    v_eng_sync_seg_cnt = uVar3;
   }
-  uVar1 = DAT_00fd3e;
-  if (((uVar1 & 0x80) != 0) && (uVar1 = DAT_00fd30, (uVar1 & 0x200) != 0)) {
-    uVar2 = DAT_00e065;
-    uVar2 = FUN_09853e(uVar2,1);
-    DAT_00e065 = uVar2;
+  uVar1 = v_inj_cut_flags;
+  if (((uVar1 & 0x80) != 0) && (uVar1 = v_eng_state_flags, (uVar1 & 0x200) != 0)) {
+    uVar2 = v_eng_crk_inj_segs;
+    uVar2 = lib_add_sat_u8(uVar2,1);
+    v_eng_crk_inj_segs = uVar2;
   }
   return;
 }

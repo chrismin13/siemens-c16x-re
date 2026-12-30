@@ -1,6 +1,9 @@
-// FUN_0b868c @ 0b868c  (42 bytes)
+// cam_fullload_mode_chk @ 0b868c  (42 bytes)
 
-void FUN_0b868c(void)
+/* VVT coordinator (0bd1ea): set full-load flag 0xFD40.1 when pedal 0xE2D7 > step1d(0x92E8E, rpm)
+   (230 = 90.2%); read mode 0xE198 = step1d(0x92E96, 0xE0E3) (match S75 0c15b6) */
+
+void cam_fullload_mode_chk(void)
 
 {
   undefined2 uVar1;
@@ -9,20 +12,20 @@ void FUN_0b868c(void)
   byte bVar4;
   undefined1 uVar5;
   
-  uVar1 = DAT_00d198;
-  bVar4 = FUN_0982fc(0x6e8e,uVar1);
-  bVar2 = DAT_00e2d7;
+  uVar1 = v_rpm_u16;
+  bVar4 = lib_step1d_u8_x16(0x6e8e,uVar1);
+  bVar2 = v_pedal_u8;
   if (bVar4 < bVar2) {
-    uVar3 = DAT_00fd40;
-    DAT_00fd40 = uVar3 | 2;
+    uVar3 = v_cam_flags_a;
+    v_cam_flags_a = uVar3 | 2;
   }
   else {
-    uVar3 = DAT_00fd40;
-    DAT_00fd40 = uVar3 & 0xfffd;
+    uVar3 = v_cam_flags_a;
+    v_cam_flags_a = uVar3 & 0xfffd;
   }
   uVar5 = DAT_00e0e3;
-  uVar5 = FUN_09836c(0x6e96,uVar5);
-  DAT_00e198 = uVar5;
+  uVar5 = lib_step1d_u8_x8(0x6e96,uVar5);
+  v_cam_mode_sel = uVar5;
   return;
 }
 

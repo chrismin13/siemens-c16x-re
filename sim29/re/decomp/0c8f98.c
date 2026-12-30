@@ -1,6 +1,8 @@
-// FUN_0c8f98 @ 0c8f98  (6 bytes)
+// air_maf_nvm_clear @ 0c8f98  (6 bytes)
 
-void FUN_0c8f98(void)
+/* Cold/NVM reset (0dde54): clears 0xC342 = 0 */
+
+void air_maf_nvm_clear(void)
 
 {
   DAT_00c342 = 0;

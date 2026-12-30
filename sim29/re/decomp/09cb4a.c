@@ -1,9 +1,12 @@
-// FUN_09cb4a @ 09cb4a  (10 bytes)
+// tq_eff_prod_boot_init @ 09cb4a  (10 bytes)
 
-void FUN_09cb4a(void)
+/* Boot init (0dd90c): initializes torque efficiency product v_tq_eff_prod (0xC8D0) = 0x8000 (1.0)
+    */
+
+void tq_eff_prod_boot_init(void)
 
 {
-  DAT_00c8d0 = 0x8000;
+  v_tq_eff_prod = 0x8000;
   return;
 }
 

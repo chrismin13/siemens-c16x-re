@@ -1,6 +1,8 @@
-// FUN_099016 @ 099016  (28 bytes)
+// lib_sub_u16_s16_sat_u16 @ 099016  (28 bytes)
 
-short FUN_099016(ushort param_1,ushort param_2)
+/* u16 a - s16 b -> u16, clamp 0..0xFFFF */
+
+short lib_sub_u16_s16_sat_u16(ushort param_1,ushort param_2)
 
 {
   if ((param_2 & 0x8000) == 0) {

@@ -1,8 +1,9 @@
-// FUN_0c12e2 @ 0c12e2  (362 bytes)
+// knk_ctrl_event_task @ 0c12e2  (362 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Task 0x0C (knock event bit 11): RPM-gradient transient filter 0xCDFA, hold timer 0xE204, bank
+   dispatch 0c1556/0c261c, 4-cyl avg retard 0xE1FE */
 
-void FUN_0c12e2(void)
+void knk_ctrl_event_task(void)
 
 {
   ushort uVar1;
@@ -13,59 +14,60 @@ void FUN_0c12e2(void)
   ushort uVar6;
   
   sVar5 = 0;
-  uVar6 = DAT_00fd30;
+  uVar6 = v_eng_state_flags;
   if ((uVar6 & 0x200) == 0) {
-    sVar2 = DAT_00d0de;
+    sVar2 = v_air_charge_deriv;
     if (sVar2 < 0) {
-      sVar2 = DAT_00d0de;
+      sVar2 = v_air_charge_deriv;
       uVar6 = -sVar2;
     }
     else {
-      uVar6 = DAT_00d0de;
+      uVar6 = v_air_charge_deriv;
     }
     DAT_00cdfe = uVar6;
-    if (uVar6 <= _DAT_001ada) {
+    if (uVar6 <= DAT_0f1ada) {
       DAT_00cdfe = 0;
     }
-    uVar6 = DAT_00cdfa;
+    uVar6 = v_knk_rpm_grad_filt;
     uVar1 = DAT_00cdfe;
-    DAT_00cdfa = (short)((uint)uVar6 * (uint)DAT_001adc >> 8) +
-                 ((ushort)((uint)uVar1 * (uint)DAT_001add) >> 7 |
-                 (short)((uint)uVar1 * (uint)DAT_001add >> 0x10) << 9);
+    v_knk_rpm_grad_filt =
+         (short)((uint)uVar6 * (uint)DAT_0f1adc >> 8) +
+         ((ushort)((uint)uVar1 * (uint)DAT_0f1add) >> 7 |
+         (short)((uint)uVar1 * (uint)DAT_0f1add >> 0x10) << 9);
     uVar6 = PSW;
     if ((uVar6 & 2) != 0) {
-      DAT_00cdfa = 0xffff;
+      v_knk_rpm_grad_filt = 0xffff;
     }
   }
   else {
     DAT_00cdfe = 0;
-    DAT_00cdfa = 0;
+    v_knk_rpm_grad_filt = 0;
   }
-  uVar6 = DAT_00fd30;
+  uVar6 = v_eng_state_flags;
   if ((uVar6 & 0x200) == 0) {
-    uVar6 = DAT_00fd46;
+    uVar6 = v_knk_flags_a;
     if ((uVar6 & 0x100) != 0) {
-      DAT_00e204 = DAT_001ad8;
+      DAT_00e204 = DAT_0f1ad8;
     }
     cVar3 = DAT_00e204;
     if (cVar3 == '\0') {
-      uVar6 = DAT_00fd46;
-      DAT_00fd46 = uVar6 & 0xff7f;
+      uVar6 = v_knk_flags_a;
+      v_knk_flags_a = uVar6 & 0xff7f;
     }
     else {
-      uVar6 = DAT_00fd46;
-      DAT_00fd46 = uVar6 | 0x80;
+      uVar6 = v_knk_flags_a;
+      v_knk_flags_a = uVar6 | 0x80;
       cVar3 = DAT_00e204;
       DAT_00e204 = cVar3 + -1;
     }
   }
   else {
-    uVar6 = DAT_00fd46;
-    DAT_00fd46 = uVar6 & 0xff7f;
+    uVar6 = v_knk_flags_a;
+    v_knk_flags_a = uVar6 & 0xff7f;
     DAT_00e204 = 0;
   }
-  uVar6 = DAT_00fd46;
-  DAT_00fd46 = uVar6 & 0xfeff;
+  uVar6 = v_knk_flags_a;
+  v_knk_flags_a = uVar6 & 0xfeff;
   sVar2 = DAT_00ce0c;
   if (sVar2 != 0) {
     DAT_00ce0c = sVar2 + -1;
@@ -82,53 +84,53 @@ void FUN_0c12e2(void)
   if (sVar2 != 0) {
     DAT_00ce26 = sVar2 + -1;
   }
-  DAT_00e203 = DAT_00f429 + 2U;
-  if (3 < (byte)(DAT_00f429 + 2U)) {
-    DAT_00e203 = DAT_00f429 + -2;
+  DAT_00e203 = v_knk_cyl_idx + 2U;
+  if (3 < (byte)(v_knk_cyl_idx + 2U)) {
+    DAT_00e203 = v_knk_cyl_idx + -2;
   }
-  if (DAT_00f429 == '\0') {
-    uVar6 = DAT_00fd46;
+  if (v_knk_cyl_idx == '\0') {
+    uVar6 = v_knk_flags_a;
     if ((uVar6 & 8) == 0) {
-      FUN_0c1556();
+      knk_ctrl_bank1();
     }
     else {
-      FUN_0c261c();
+      knk_eval_ch2();
     }
   }
-  else if (DAT_00f429 == '\x01') {
-    uVar6 = DAT_00fd46;
+  else if (v_knk_cyl_idx == '\x01') {
+    uVar6 = v_knk_flags_a;
     if ((uVar6 & 0x10) == 0) {
-      FUN_0c1556();
+      knk_ctrl_bank1();
     }
     else {
-      FUN_0c261c();
+      knk_eval_ch2();
     }
   }
-  else if (DAT_00f429 == '\x02') {
-    uVar6 = DAT_00fd46;
+  else if (v_knk_cyl_idx == '\x02') {
+    uVar6 = v_knk_flags_a;
     if ((uVar6 & 0x20) == 0) {
-      FUN_0c1556();
+      knk_ctrl_bank1();
     }
     else {
-      FUN_0c261c();
+      knk_eval_ch2();
     }
   }
-  else if (DAT_00f429 == '\x03') {
-    uVar6 = DAT_00fd46;
+  else if (v_knk_cyl_idx == '\x03') {
+    uVar6 = v_knk_flags_a;
     if ((uVar6 & 0x40) == 0) {
-      FUN_0c1556();
+      knk_ctrl_bank1();
     }
     else {
-      FUN_0c261c();
+      knk_eval_ch2();
     }
   }
   uVar6 = 0;
   do {
-    sVar5 = sVar5 + *(char *)(uint3)((short)&DAT_00e1fa + uVar6);
+    sVar5 = sVar5 + (char)(&v_knk_final_ret)[uVar6];
     uVar6 = uVar6 + 1;
   } while (uVar6 < 4);
-  uVar4 = FUN_0987fa(sVar5,4);
-  DAT_00e1fe = uVar4;
+  uVar4 = lib_div_s16_u16_rnd(sVar5,4);
+  v_knk_avg_ret = uVar4;
   return;
 }
 

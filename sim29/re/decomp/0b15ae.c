@@ -1,15 +1,20 @@
-// FUN_0b15ae @ 0b15ae  (86 bytes)
+// obd_fault_pass_reset @ 0b15ae  (86 bytes)
 
-void FUN_0b15ae(short param_1)
+/* Clears active/symptom/tested/healed bits (& 0xFCE0) for fault ID and calls 0b050c(id,0) (called
+   by fuel/O2 monitors 0ce32e/0ce36e/0ce394) */
+
+void obd_fault_pass_reset(short param_1)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd38;
+  uVar1 = v_ign_flags_a;
   if ((uVar1 & 4) == 0) {
     uVar1 = param_1 * 10 + 0x631c;
-    *(ushort *)(uint3)*(ushort *)(uint3)uVar1 = *(ushort *)(uint3)*(ushort *)(uint3)uVar1 & 0xfce0;
-    FUN_0b050c(param_1,0);
+    *(ushort *)((uint3)(*(ushort *)((uint3)(uVar1 & 0x3fff) + 0xf0000) & 0x3fff) + 0xf0000) =
+         *(ushort *)((uint3)(*(ushort *)((uint3)(uVar1 & 0x3fff) + 0xf0000) & 0x3fff) + 0xf0000) &
+         0xfce0;
+    obd_fault_slot_dispatch(param_1,0);
   }
   uVar1 = PSW;
   PSW = uVar1 & 0xffbf;

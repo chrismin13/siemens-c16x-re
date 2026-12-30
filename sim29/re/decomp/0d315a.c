@@ -1,8 +1,9 @@
-// FUN_0d315a @ 0d315a  (142 bytes)
+// cat_temp_alt_step @ 0d315a  (142 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Unused / unreferenced EGT PT1 filter helper (calls 0d31e8, maps 93806/9380e/9381e -> 0xD26A)
+   [unused] */
 
-void FUN_0d315a(void)
+void cat_temp_alt_step(void)
 
 {
   ushort uVar1;
@@ -12,37 +13,37 @@ void FUN_0d315a(void)
   undefined2 uVar5;
   undefined2 uVar6;
   
-  uVar3 = FUN_0d31e8();
+  uVar3 = cat_egt_target_calc();
   DAT_00d276 = uVar3;
   uVar1 = DAT_00d26a;
   if (uVar3 < uVar1) {
-    uVar1 = DAT_00fd30;
-    uVar4 = _DAT_0018da;
-    if (((uVar1 & 0x2000) == 0) && (uVar1 = DAT_00fd30, uVar4 = _DAT_0018d8, (uVar1 & 0x1000) == 0))
-    {
-      uVar4 = DAT_00d0da;
-      uVar4 = FUN_097dbc(0x780e,uVar4);
+    uVar1 = v_eng_state_flags;
+    uVar4 = DAT_0f18da;
+    if (((uVar1 & 0x2000) == 0) &&
+       (uVar1 = v_eng_state_flags, uVar4 = DAT_0f18d8, (uVar1 & 0x1000) == 0)) {
+      uVar4 = v_air_maf_pi_ref;
+      uVar4 = lib_map1d_u16_x16(0x780e,uVar4);
     }
   }
   else {
-    uVar4 = DAT_00d0da;
-    uVar4 = FUN_097dbc(0x7806,uVar4);
+    uVar4 = v_air_maf_pi_ref;
+    uVar4 = lib_map1d_u16_x16(0x7806,uVar4);
   }
   sVar2 = DAT_00d278;
   if (sVar2 == 0) {
     uVar6 = DAT_00d276;
   }
   else {
-    uVar6 = DAT_00d0da;
-    uVar5 = FUN_097dbc(0x781e,uVar6);
+    uVar6 = v_air_maf_pi_ref;
+    uVar5 = lib_map1d_u16_x16(0x781e,uVar6);
     uVar6 = DAT_00d278;
-    uVar5 = FUN_09909e(uVar6,uVar5);
+    uVar5 = lib_sub_sat_u16(uVar6,uVar5);
     DAT_00d278 = uVar5;
     uVar6 = DAT_00d276;
-    uVar6 = FUN_09909e(uVar6,uVar5);
+    uVar6 = lib_sub_sat_u16(uVar6,uVar5);
   }
   uVar5 = DAT_00d26a;
-  uVar4 = FUN_098580(uVar5,uVar6,uVar4);
+  uVar4 = lib_lerp_u16(uVar5,uVar6,uVar4);
   DAT_00d26a = uVar4;
   return;
 }

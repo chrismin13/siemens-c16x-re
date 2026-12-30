@@ -1,12 +1,13 @@
-// FUN_09b08e @ 09b08e  (18 bytes)
+// thr_pid_boot_init @ 09b08e  (18 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Boot init (0dd90c): sets previous ETC error v_thr_pid_err_prev 0xF5CA=0x7FFF and anti-windup
+   timer v_thr_pid_aw_tmr 0xF5D0=cal 0xF1F02 */
 
-void FUN_09b08e(void)
+void thr_pid_boot_init(void)
 
 {
-  _DAT_00f5ca = 0x7fff;
-  _DAT_00f5d0 = _DAT_001f02;
+  v_thr_pid_err_prev = 0x7fff;
+  v_thr_pid_aw_tmr = c_thr_pid_aw_tmr;
   return;
 }
 

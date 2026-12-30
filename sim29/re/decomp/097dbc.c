@@ -1,6 +1,8 @@
-// FUN_097dbc @ 097dbc  (130 bytes)
+// lib_map1d_u16_x16 @ 097dbc  (130 bytes)
 
-short FUN_097dbc(ushort param_1,ushort param_2)
+/* 1D map via DPP1 descriptor R12 {data,x}: u16 data, u16 x (R13); linear interp rounded */
+
+short lib_map1d_u16_x16(ushort param_1,ushort param_2)
 
 {
   ushort uVar1;
@@ -13,10 +15,10 @@ short FUN_097dbc(ushort param_1,ushort param_2)
   ushort *puVar8;
   ushort *puVar9;
   
-  uVar1 = *(ushort *)(uint3)param_1;
-  psVar3 = *(short **)(uint3)(param_1 + 4);
-  uVar4 = *(ushort *)(uint3)(param_1 + 2);
-  DPP0 = *(undefined2 *)(uint3)(param_1 + 6);
+  uVar1 = *(ushort *)((uint3)(param_1 & 0x3fff) + 0xf0000);
+  psVar3 = *(short **)((uint3)(param_1 + 4 & 0x3fff) + 0xf0000);
+  uVar4 = *(ushort *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000);
+  DPP0 = *(undefined2 *)((uint3)(param_1 + 6 & 0x3fff) + 0xf0000);
   puVar9 = (ushort *)(psVar3 + 1);
   puVar8 = (ushort *)((short)psVar3 + *psVar3 + *psVar3);
   if (param_2 < *puVar8) {
@@ -29,7 +31,8 @@ short FUN_097dbc(ushort param_1,ushort param_2)
       puVar8 = puVar7 + -1;
     } while (param_2 < *puVar8);
     if (param_2 != *puVar8) {
-      uVar5 = ((uint)(param_2 - *puVar8) << 0x10) / (uint)(*(short *)ZEXT23(puVar7) - *puVar8);
+      uVar5 = ((uint)(param_2 - *puVar8) << 0x10) /
+              (uint)(*(short *)((uint3)((ushort)puVar7 & 0x3fff) + 0xf0000) - *puVar8);
       DPP0 = 0x3c;
       uVar1 = (short)puVar8 + (uVar1 - (short)puVar9);
       uVar2 = *(ushort *)((uint3)uVar1 + (uint3)uVar4 * 0x4000);

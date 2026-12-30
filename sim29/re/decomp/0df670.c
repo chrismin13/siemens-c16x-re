@@ -1,6 +1,9 @@
-// FUN_0df670 @ 0df670  (26 bytes)
+// lib_rt_div_u32 @ 0df670  (26 bytes)
 
-uint FUN_0df670(void)
+/* Tasking C166 runtime unsigned 32/32-bit divide: R5:R4 = R5:R4 / R11:R10 (fast path DIVLU when
+   R11==0, else 0df68a) */
+
+uint lib_rt_div_u32(void)
 
 {
   uint uVar1;

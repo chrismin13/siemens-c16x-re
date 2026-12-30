@@ -1,6 +1,8 @@
-// FUN_098e9a @ 098e9a  (30 bytes)
+// lib_shl2_sat_s16 @ 098e9a  (30 bytes)
 
-short FUN_098e9a(short param_1)
+/* s16 x << 2, saturated */
+
+short lib_shl2_sat_s16(short param_1)
 
 {
   if (param_1 < -0x2000) {

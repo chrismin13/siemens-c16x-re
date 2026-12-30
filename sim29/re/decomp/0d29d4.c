@@ -1,35 +1,38 @@
-// FUN_0d29d4 @ 0d29d4  (106 bytes)
+// sys_task_27_100ms_ctrl @ 0d29d4  (106 bytes)
 
-void FUN_0d29d4(void)
+/* Task 0x27 (100 ms Q2 idle/tq/cru/immo): idle adapt 0b6fda, tq loss model 0d8d36, cat-heat reserve
+   0d81a6, cruise PI 0d1e7e, immo 0b6248, fuel timers 0dc6fa, +16 diag/ctrl calls */
+
+void sys_task_27_100ms_ctrl(void)
 
 {
   char cVar1;
   
-  FUN_0b6fda();
-  FUN_0d8d36();
-  FUN_0cd7e6();
-  FUN_0ac98a();
-  FUN_0aca88();
-  FUN_0b03d2();
-  FUN_0cc4fc();
-  FUN_0cc570();
-  FUN_0b1394();
-  FUN_0a7b84();
-  FUN_0cef58();
-  FUN_0d81a6();
-  FUN_09c026();
-  FUN_0d1e7e();
-  FUN_09f37e();
+  idle_adapt_100ms();
+  tq_loss_model();
+  mon_limp_rpm_cap_100ms();
+  io_fpump_fb_mon_100ms();
+  io_fpump_fb_diag_100ms();
+  obd_task_100ms_group();
+  misf_gear_ect_enable_100ms();
+  misf_roughroad_flag_100ms();
+  obd_pid03_04_calc_100ms();
+  cool_fan_ctrl_100ms();
+  lam_o2_down_inhibit_100ms();
+  tq_cat_heat_reserve_100ms();
+  misf_cut_recover_100ms();
+  cru_pi_ctrl_100ms();
+  diag_proc_fault_100ms();
   cVar1 = DAT_00d7f6;
   if ((cVar1 != '\0') || (cVar1 = DAT_00d7f7, cVar1 != '\0')) {
-    FUN_0b6248();
+    imm_task_100ms_timeout();
   }
-  FUN_09f63e();
-  FUN_0a4d32();
-  FUN_0a4dec();
-  FUN_09d750();
-  FUN_0dc6fa();
-  FUN_0c682c();
+  diag_hist_low_fuel_100ms();
+  ac_press_diag_100ms();
+  ac_press_autodetect_100ms();
+  ac_press_sensor_100ms();
+  fuel_tc_timers_100ms();
+  lam_o2_dn_ready_rst_100ms();
   return;
 }
 

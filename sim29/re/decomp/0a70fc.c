@@ -1,8 +1,9 @@
-// FUN_0a70fc @ 0a70fc  (166 bytes)
+// can_nm_busoff_cb @ 0a70fc  (166 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* CAN1 NM bus-off callback (from can_nm_sm 0e5ac2): reports bus-off DTC 0x0B (0xF1711/0xF1767),
+   sets 0xFDF4.8, and resets all 3 RX node groups to safe defaults */
 
-ushort FUN_0a70fc(ushort param_1)
+ushort can_nm_busoff_cb(ushort param_1)
 
 {
   short sVar1;
@@ -13,7 +14,7 @@ ushort FUN_0a70fc(ushort param_1)
   byte bVar6;
   
   if ((char)param_1 == '\x03') {
-    uVar2 = DAT_00fd24;
+    uVar2 = v_can_cat_flags_fd24;
     if ((uVar2 & 0x40) == 0) {
       bVar6 = 0;
     }
@@ -21,13 +22,15 @@ ushort FUN_0a70fc(ushort param_1)
       bVar6 = 0x11;
     }
     sVar1 = (short)(bVar6 & 0x10) >> 4;
-    *(ushort *)(uint3)_DAT_00638a = *(ushort *)(uint3)_DAT_00638a & 0xffef | sVar1 << 4;
+    *(ushort *)((uint3)((ushort)PTR_DAT_09238a & 0x3fff) + 0xf0000) =
+         *(ushort *)((uint3)((ushort)PTR_DAT_09238a & 0x3fff) + 0xf0000) & 0xffef | sVar1 << 4;
     if (sVar1 == 0) {
-      param_1 = *(ushort *)(uint3)_DAT_00638a >> 8 & 1;
+      param_1 = *(ushort *)((uint3)((ushort)PTR_DAT_09238a & 0x3fff) + 0xf0000) >> 8 & 1;
     }
     else {
-      if (((*(ushort *)(uint3)_DAT_00638a & 0x200) == 0) || ((bVar6 & 0xf) != 0)) {
-        FUN_0ae28c(0xb,bVar6,DAT_001711,DAT_001767,1,param_1);
+      if (((*(ushort *)((uint3)((ushort)PTR_DAT_09238a & 0x3fff) + 0xf0000) & 0x200) == 0) ||
+         ((bVar6 & 0xf) != 0)) {
+        obd_fault_report_deb(0xb,bVar6,DAT_0f1711,DAT_0f1767,1,param_1);
         uVar2 = PSW;
         cVar5 = (char)((uVar2 & 0x40) >> 6);
       }
@@ -40,16 +43,16 @@ ushort FUN_0a70fc(ushort param_1)
     uVar2 = PSW;
     uVar4 = PSW;
     PSW = uVar4 & 0xffbf | ((uVar2 & 8) >> 3 ^ 1) << 6;
-    uVar3 = DAT_00fdf4;
+    uVar3 = v_sys_cfg_flags;
     uVar4 = PSW;
-    uVar2 = DAT_00fdf4;
-    DAT_00fdf4 = uVar2 & 0xfeff | ((uVar4 & 0x40) >> 6) << 8;
-    uVar2 = DAT_00fdf4;
+    uVar2 = v_sys_cfg_flags;
+    v_sys_cfg_flags = uVar2 & 0xfeff | ((uVar4 & 0x40) >> 6) << 8;
+    uVar2 = v_sys_cfg_flags;
     if ((uVar2 & 0x100) != 0) {
-      FUN_0a71a4();
-      FUN_0a726e();
-      FUN_0a73c2();
-      param_1 = FUN_0a756e();
+      can_diag_190_alive();
+      can_diag_220_alive();
+      can_diag_275_cruise_alive();
+      param_1 = can_diag_275_cruise_plaus();
     }
   }
   return param_1;

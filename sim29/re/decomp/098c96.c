@@ -1,6 +1,8 @@
-// FUN_098c96 @ 098c96  (16 bytes)
+// lib_mul_u8_u16_shr8_sat @ 098c96  (16 bytes)
 
-undefined1 FUN_098c96(ushort param_1,ushort param_2)
+/* u8 a * u16 b >> 8 -> u8, clamp 255 */
+
+undefined1 lib_mul_u8_u16_shr8_sat(ushort param_1,ushort param_2)
 
 {
   undefined1 uVar1;

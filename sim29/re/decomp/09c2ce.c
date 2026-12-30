@@ -1,8 +1,10 @@
-// FUN_09c2ce @ 09c2ce  (360 bytes)
+// drv_clutch_sw_diag_1s @ 09c2ce  (360 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 1 s (task 0x33 0d2a58): clutch switch plausibility monitor (DTC 0x17 = P0704 via 0ae28c/0ae4fc,
+   record 0x92402): verifies CAN/HW clutch switch 0xC946.6 toggles during driving (09c436) and
+   updates 0xFD12.11/.12 */
 
-ushort FUN_09c2ce(void)
+ushort drv_clutch_sw_diag_1s(void)
 
 {
   ushort uVar1;
@@ -14,37 +16,37 @@ ushort FUN_09c2ce(void)
   ushort uVar7;
   bool bVar8;
   
-  FUN_09c470();
-  uVar7 = DAT_00fdf4;
+  drv_clutch_sw_inhibit();
+  uVar7 = v_sys_cfg_flags;
   if ((((uVar7 & 8) == 0) && (uVar7 = DAT_00fdaa, (uVar7 & 0x4000) != 0)) &&
-     (uVar7 = DAT_00fd14, (uVar7 & 4) == 0)) {
+     (uVar7 = v_tq_revlim_ac_flags, (uVar7 & 4) == 0)) {
     uVar7 = 0x10;
-    uVar1 = DAT_00c946;
-    uVar4 = DAT_00fd12;
+    uVar1 = v_can_rx_flags_a;
+    uVar4 = v_obd_byp_clutch_flags;
     if ((uVar4 & 0x4000) >> 0xe == (uVar1 >> 6 & 1)) {
-      bVar3 = DAT_00e39e;
-      if (bVar3 < DAT_0018f4) {
-        uVar1 = DAT_00fd12;
-        DAT_00fd12 = uVar1 & 0xdfff;
+      bVar3 = v_vss_kmh;
+      if (bVar3 < DAT_0f18f4) {
+        uVar1 = v_obd_byp_clutch_flags;
+        v_obd_byp_clutch_flags = uVar1 & 0xdfff;
       }
     }
     else {
-      uVar1 = DAT_00fd12;
-      DAT_00fd12 = uVar1 | 0x2000;
+      uVar1 = v_obd_byp_clutch_flags;
+      v_obd_byp_clutch_flags = uVar1 | 0x2000;
     }
     uVar5 = PSW;
     uVar1 = PSW;
     uVar4 = PSW;
     PSW = uVar4 & 0xffbf | ((uVar1 & 8) >> 3 ^ 1) << 6;
-    uVar5 = DAT_00fd12;
+    uVar5 = v_obd_byp_clutch_flags;
     uVar4 = PSW;
-    uVar1 = DAT_00fd12;
-    DAT_00fd12 = uVar1 & 0xbfff | ((uVar4 & 0x40) >> 6) << 0xe;
-    FUN_09c436();
-    uVar1 = *(ushort *)(uint3)_DAT_006402 & 0xf;
-    uVar4 = DAT_00fd12;
+    uVar1 = v_obd_byp_clutch_flags;
+    v_obd_byp_clutch_flags = uVar1 & 0xbfff | ((uVar4 & 0x40) >> 6) << 0xe;
+    drv_clutch_sw_drive_check();
+    uVar1 = *(ushort *)((uint3)((ushort)PTR_DAT_092402 & 0x3fff) + 0xf0000) & 0xf;
+    uVar4 = v_obd_byp_clutch_flags;
     if ((uVar4 & 0x8000) == 0) {
-      uVar4 = DAT_00fd12;
+      uVar4 = v_obd_byp_clutch_flags;
       if ((uVar4 & 0x2000) == 0) {
         bVar8 = false;
         uVar7 = uVar1 | 0x10;
@@ -54,26 +56,26 @@ ushort FUN_09c2ce(void)
       }
     }
     else {
-      uVar7 = DAT_00fd14;
+      uVar7 = v_tq_revlim_ac_flags;
       if ((uVar7 & 1) == 0) {
         bVar8 = false;
         uVar7 = uVar1 | 0x10;
       }
       else {
-        uVar7 = DAT_00fd14;
+        uVar7 = v_tq_revlim_ac_flags;
         if ((uVar7 & 2) == 0) {
-          uVar7 = DAT_00fd14;
-          DAT_00fd14 = uVar7 | 2;
+          uVar7 = v_tq_revlim_ac_flags;
+          v_tq_revlim_ac_flags = uVar7 | 2;
           bVar8 = false;
           uVar7 = uVar1 | 0x10;
         }
         else {
           uVar2 = DAT_00e00f;
-          cVar6 = FUN_099064(uVar2,1);
+          cVar6 = lib_sub_sat_u8(uVar2,1);
           DAT_00e00f = cVar6;
           if (cVar6 == '\0') {
-            uVar7 = DAT_00fd14;
-            DAT_00fd14 = uVar7 & 0xfffe;
+            uVar7 = v_tq_revlim_ac_flags;
+            v_tq_revlim_ac_flags = uVar7 & 0xfffe;
             uVar7 = 0x11;
             bVar8 = true;
           }
@@ -90,13 +92,16 @@ ushort FUN_09c2ce(void)
     bVar8 = true;
   }
   if (bVar8) {
-    *(ushort *)(uint3)_DAT_006402 = *(ushort *)(uint3)_DAT_006402 & 0xffef | (uVar7 >> 4) << 4;
+    *(ushort *)((uint3)((ushort)PTR_DAT_092402 & 0x3fff) + 0xf0000) =
+         *(ushort *)((uint3)((ushort)PTR_DAT_092402 & 0x3fff) + 0xf0000) & 0xffef |
+         (uVar7 >> 4) << 4;
     if (uVar7 >> 4 == 0) {
-      uVar7 = *(ushort *)(uint3)_DAT_006402 >> 8 & 1;
+      uVar7 = *(ushort *)((uint3)((ushort)PTR_DAT_092402 & 0x3fff) + 0xf0000) >> 8 & 1;
     }
     else {
-      if (((*(ushort *)(uint3)_DAT_006402 & 0x200) == 0) || ((uVar7 & 0xf) != 0)) {
-        FUN_0ae28c(0x17,uVar7,DAT_001719,DAT_00176f,DAT_001704);
+      if (((*(ushort *)((uint3)((ushort)PTR_DAT_092402 & 0x3fff) + 0xf0000) & 0x200) == 0) ||
+         ((uVar7 & 0xf) != 0)) {
+        obd_fault_report_deb(0x17,uVar7,DAT_0f1719,DAT_0f176f,DAT_0f1704);
         uVar7 = PSW;
         cVar6 = (char)((uVar7 & 0x40) >> 6);
       }
@@ -109,23 +114,23 @@ ushort FUN_09c2ce(void)
     uVar1 = PSW;
     uVar4 = PSW;
     PSW = uVar4 & 0xffbf | ((uVar1 & 8) >> 3 ^ 1) << 6;
-    uVar5 = DAT_00fd12;
+    uVar5 = v_obd_byp_clutch_flags;
     uVar4 = PSW;
-    uVar1 = DAT_00fd12;
-    DAT_00fd12 = uVar1 & 0xefff | ((uVar4 & 0x40) >> 6) << 0xc;
+    uVar1 = v_obd_byp_clutch_flags;
+    v_obd_byp_clutch_flags = uVar1 & 0xefff | ((uVar4 & 0x40) >> 6) << 0xc;
   }
   else {
-    uVar7 = FUN_0ae4fc(0x17,uVar7,1);
-    uVar5 = DAT_00fd12;
+    uVar7 = obd_fault_report_imm(0x17,uVar7,1);
+    uVar5 = v_obd_byp_clutch_flags;
     uVar4 = PSW;
-    uVar1 = DAT_00fd12;
-    DAT_00fd12 = uVar1 & 0xefff | ((uVar4 & 0x40) >> 6) << 0xc;
+    uVar1 = v_obd_byp_clutch_flags;
+    v_obd_byp_clutch_flags = uVar1 & 0xefff | ((uVar4 & 0x40) >> 6) << 0xc;
   }
   uVar1 = DAT_00fdaa;
   if ((uVar1 & 0x1000) != 0) {
-    uVar1 = DAT_00fd12;
-    if ((((uVar1 & 0x1000) == 0) && (uVar1 = DAT_00fdf4, (uVar1 & 0x100) == 0)) &&
-       (uVar1 = DAT_00fdf4, (uVar1 & 0x400) == 0)) {
+    uVar1 = v_obd_byp_clutch_flags;
+    if ((((uVar1 & 0x1000) == 0) && (uVar1 = v_sys_cfg_flags, (uVar1 & 0x100) == 0)) &&
+       (uVar1 = v_sys_cfg_flags, (uVar1 & 0x400) == 0)) {
       uVar1 = PSW;
       PSW = uVar1 & 0xffbf;
     }
@@ -133,10 +138,10 @@ ushort FUN_09c2ce(void)
       uVar1 = PSW;
       PSW = uVar1 | 0x40;
     }
-    uVar5 = DAT_00fd12;
+    uVar5 = v_obd_byp_clutch_flags;
     uVar4 = PSW;
-    uVar1 = DAT_00fd12;
-    DAT_00fd12 = uVar1 & 0xf7ff | ((uVar4 & 0x40) >> 6) << 0xb;
+    uVar1 = v_obd_byp_clutch_flags;
+    v_obd_byp_clutch_flags = uVar1 & 0xf7ff | ((uVar4 & 0x40) >> 6) << 0xb;
   }
   return uVar7;
 }

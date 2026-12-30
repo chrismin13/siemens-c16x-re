@@ -1,26 +1,29 @@
-// FUN_0aff9a @ 0aff9a  (56 bytes)
+// ign_start_adv @ 0aff9a  (56 bytes)
 
-void FUN_0aff9a(void)
+/* Segment 0x0A & 10 ms 0x13 (S75 twin 0aa2d6): when stopped/cranking (0xFD30.8/9), looks up
+   cranking advance 0xE166 from 92d3c (normal) or 92d30 (ECT fault 0xFDF4.3) vs RPM x ECT */
+
+void ign_start_adv(void)
 
 {
   undefined2 uVar1;
   ushort uVar2;
   undefined1 uVar3;
   
-  uVar2 = DAT_00fd30;
-  if (((uVar2 & 0x200) != 0) || (uVar2 = DAT_00fd30, (uVar2 & 0x100) != 0)) {
-    uVar2 = DAT_00fdf4;
+  uVar2 = v_eng_state_flags;
+  if (((uVar2 & 0x200) != 0) || (uVar2 = v_eng_state_flags, (uVar2 & 0x100) != 0)) {
+    uVar2 = v_sys_cfg_flags;
     if ((uVar2 & 8) == 0) {
-      uVar1 = DAT_00d198;
-      uVar3 = DAT_00e30e;
-      uVar3 = FUN_097f66(0x6d3c,uVar1,uVar3);
-      DAT_00e166 = uVar3;
+      uVar1 = v_rpm_u16;
+      uVar3 = v_ect;
+      uVar3 = lib_map2d_u8_x16y8(0x6d3c,uVar1,uVar3);
+      v_ign_adv_start = uVar3;
       return;
     }
-    uVar1 = DAT_00d198;
-    uVar3 = DAT_00e30e;
-    uVar3 = FUN_097f66(0x6d30,uVar1,uVar3);
-    DAT_00e166 = uVar3;
+    uVar1 = v_rpm_u16;
+    uVar3 = v_ect;
+    uVar3 = lib_map2d_u8_x16y8(0x6d30,uVar1,uVar3);
+    v_ign_adv_start = uVar3;
   }
   return;
 }

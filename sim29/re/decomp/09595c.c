@@ -1,30 +1,32 @@
-// FUN_09595c @ 09595c  (34 bytes)
+// mon_limp_rpm_init @ 09595c  (34 bytes)
 
-void FUN_09595c(void)
+/* clears limp-rpm fault 0xFD5C.3 (~0xFDEE.15) and counter 0xE2CC (~0xE2CD) (S75 0a543e) */
+
+void mon_limp_rpm_init(void)
 
 {
   char cVar1;
   ushort uVar2;
   
-  uVar2 = DAT_00fd5c;
-  DAT_00fd5c = uVar2 & 0xfff7;
-  uVar2 = DAT_00fdee;
-  DAT_00fdee = uVar2 | 0x8000;
-  uVar2 = DAT_00fd5c;
+  uVar2 = v_mon_flags_fd5c;
+  v_mon_flags_fd5c = uVar2 & 0xfff7;
+  uVar2 = v_mon_cpl_bits_a;
+  v_mon_cpl_bits_a = uVar2 | 0x8000;
+  uVar2 = v_mon_flags_fd5c;
   if ((uVar2 & 8) != 0) {
-    uVar2 = DAT_00fd9a;
-    DAT_00fd9a = uVar2 | 0x80;
-    uVar2 = DAT_00fdf0;
-    DAT_00fdf0 = uVar2 & 0xbfff;
+    uVar2 = v_mon_wdm_flags;
+    v_mon_wdm_flags = uVar2 | 0x80;
+    uVar2 = v_mon_cpl_bits_b;
+    v_mon_cpl_bits_b = uVar2 & 0xbfff;
   }
-  DAT_00e2cc = 0;
-  DAT_00e2cd = 0xff;
-  cVar1 = DAT_00e2cc;
+  v_mon_limp_rpm_cnt = 0;
+  v_mon_limp_rpm_cnt_cpl = 0xff;
+  cVar1 = v_mon_limp_rpm_cnt;
   if (cVar1 != '\0') {
-    uVar2 = DAT_00fd9a;
-    DAT_00fd9a = uVar2 | 0x80;
-    uVar2 = DAT_00fdf0;
-    DAT_00fdf0 = uVar2 & 0xbfff;
+    uVar2 = v_mon_wdm_flags;
+    v_mon_wdm_flags = uVar2 | 0x80;
+    uVar2 = v_mon_cpl_bits_b;
+    v_mon_cpl_bits_b = uVar2 & 0xbfff;
   }
   return;
 }

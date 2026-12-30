@@ -170,7 +170,20 @@ HEADER = [
     (0xF0000, 0xF000F, "cal ID '7M51BBC F19J0000'"),
     (0xF0010, 0xF003F, "3x compat ID '111F1981J0000000'"),
     (0xF0040, 0xF004F, "CRC seed 'J0' (0x304A) + '10133312AA  '"),
+    (0xF0050, 0xF00CF, "in-cal VID metadata block (parsed by 0db280..0db590)"),
     (0xF00D6, 0xF00F5, "'7M51BBC .HEX*...' build/part metadata"),
+]
+
+# Fixed tables discovered by Wave 1 disassembly (high-priority structural tables)
+MANUAL_TABLES = [
+    (0xF0150, 0xF0A3D, "table", "127x18 B", "obd_fault_report", "127-entry OBD-II fault-record table (via ROM 0x92316, 18 B/id: 6x u16 DTC + 4x u8 env + mil_class + rsv)"),
+    (0xF0A3E, 0xF0A4E, "axis", "17 u8", "obd_fault_report", "OBD nibble axis 1 (17 B)"),
+    (0xF0A4F, 0xF0A5F, "axis", "17 u8", "obd_fault_report", "OBD nibble axis 2 (17 B)"),
+    (0xF0CBE, 0xF0CCD, "table", "16 u8", "obd_fault_report", "OBD fault class bitmask (wrench/limp/MIL/OBD-II)"),
+    (0xF0CCE, 0xF0D0D, "table", "16x4 u8", "obd_fault_report", "OBD fault class params {inc_step, mil_thresh, heal_dec, evict_prio}"),
+    (0xF0D0E, 0xF0D25, "table", "12 u16", "obd_fault_report", "Misfire DTC table (firing order 1-3-4-2: P0301/303/304/302/300)"),
+    (0xF0D26, 0xF0F25, "table", "256 u16", "io_maf_lin_init", "MAF sensor 256-point u16 linearization curve (383/512 B diff in Caterham 7U1LBA)"),
+    (0xF57BC, 0xF57CF, "table", "10 u16", "sys_wdm_l3_task", "DO NOT EDIT: Level-3 WDM Q/A 10 expected answers"),
 ]
 
 
@@ -312,15 +325,21 @@ def main():
         add(t, t, "ptrtarget", tag, ",".join(sorted({LIBNAME.get(f, f) for _, f in users})) or None, "",
             ",".join(sorted({c for c, _ in users})) or None, "data via program pointer table; extent to next item")
 
-    # 4. Scalars and indexed tables
+    # 4. Scalars and indexed tables (skip spurious 0xF0100..0xF014F struct-offset misreads from [r12+#0x1xx])
     for s in xr_scalars:
         a = s["phys"]
+        if 0xF0150 <= a <= 0xF0A3D:
+            continue  # inside 127-entry OBD fault-record table
         if s["mode"] == "direct":
             add(a, a + s["width"] - 1, "scalar", None, None, f"u{8 * s['width']}", s["caller"], None)
         else:
-            if s.get("extp") is None and (a - BASE < 0x100 or "09738a" <= s["caller"] < "099120"):
+            if s.get("extp") is None and (a - BASE < 0x150 or "09738a" <= s["caller"] < "099120"):
                 continue
             add(a, a + s["width"] - 1, "table", None, None, f"u{8 * s['width']}[]", s["caller"], "indexed base")
+
+    # 4b. Verified structural tables (OBD fault records, MAF linearization curve, Level-3 WDM answers)
+    for st, en, kd, dm, rdr, nt in MANUAL_TABLES:
+        add(st, en, kd, None, None, dm, rdr, nt)
 
     # 5. Header / checksums / VID
     for st, en, note in HEADER:

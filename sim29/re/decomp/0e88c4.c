@@ -1,6 +1,9 @@
-// FUN_0e88c4 @ 0e88c4  (32 bytes)
+// io_kl15_init @ 0e88c4  (32 bytes)
 
-void FUN_0e88c4(void)
+/* Resets KL15 & supply averaging at boot: clears 0xFD9E.2, sets 0xFDAA.12, KL15 debounce 0xF5A5=3,
+   8-sample ch14 avg 0xF5A6=8/0xFB54=0, 4-sample ch15 avg 0xF5A7=4/0xFB52=0 (S75 0941e8) */
+
+void io_kl15_init(void)
 
 {
   ushort uVar1;

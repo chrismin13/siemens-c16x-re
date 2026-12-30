@@ -1,8 +1,9 @@
-// FUN_0bca66 @ 0bca66  (160 bytes)
+// cam_in_edge_decode @ 0bca66  (160 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Intake cam event 10 helper (0de038): decodes CC10 v_cam_in_angle*10/6 (0.375 degCA/LSB) + RPM
+   comp 0x6F98 + ofs 0xF186C -> 0xCB80, snaps load 0xCB72 */
 
-void FUN_0bca66(void)
+void cam_in_edge_decode(void)
 
 {
   undefined2 uVar1;
@@ -13,23 +14,23 @@ void FUN_0bca66(void)
   short sVar6;
   ushort uVar7;
   
-  uVar7 = DAT_00fda6;
+  uVar7 = v_cam_crk_flags;
   DAT_00cb81 = (char)((uVar7 & 4) >> 2);
   uVar1 = DAT_00f96a;
   uVar2 = DAT_00f96c;
   DAT_00cb82 = uVar1;
   DAT_00cb84 = uVar2;
-  uVar7 = DAT_00f972;
+  uVar7 = v_cam_in_angle;
   if (0x240 < uVar7) {
-    uVar7 = (short)&DAT_00fdc0 + uVar7;
+    uVar7 = uVar7 - 0x240;
   }
-  sVar6 = FUN_098794(uVar7,10,6);
-  uVar5 = DAT_00e2c0;
-  cVar4 = FUN_0979ca(0x6f98,uVar5);
-  uVar5 = FUN_0989e8((short)&T2IC + _DAT_00186c + sVar6 + (short)(char)(cVar4 + -0x80),0,0xff);
-  DAT_00cb80 = uVar5;
-  uVar1 = DAT_00d3e2;
-  DAT_00cb72 = uVar1;
+  sVar6 = lib_muldiv_u16_rnd_sat(uVar7,10,6);
+  uVar5 = v_rpm_u8;
+  cVar4 = lib_map1d_u8_x8(0x6f98,uVar5);
+  uVar5 = lib_clamp_s16(c_cam_in_edge_ofs + sVar6 + (short)(char)(cVar4 + -0x80) + -0xa0,0,0xff);
+  v_cam_in_angle_raw = uVar5;
+  uVar1 = v_tq_air_charge_sp;
+  v_cam_load = uVar1;
   uVar7 = DAT_00fd20;
   if (((uVar7 & 0x80) == 0) && (uVar7 = DAT_00fd20, (uVar7 & 0x100) == 0)) {
     uVar7 = PSW;
@@ -39,15 +40,15 @@ void FUN_0bca66(void)
     uVar7 = PSW;
     PSW = uVar7 | 0x40;
   }
-  uVar1 = DAT_00fd42;
+  uVar1 = v_cam_flags_b;
   uVar3 = PSW;
-  uVar7 = DAT_00fd42;
-  DAT_00fd42 = uVar7 & 0xff7f | ((uVar3 & 0x40) >> 6) << 7;
+  uVar7 = v_cam_flags_b;
+  v_cam_flags_b = uVar7 & 0xff7f | ((uVar3 & 0x40) >> 6) << 7;
   DAT_00e1ad = 0;
-  uVar1 = DAT_00fd42;
-  uVar3 = DAT_00fd5c;
-  uVar7 = DAT_00fd42;
-  DAT_00fd42 = uVar7 & 0xf7ff | ((uVar3 & 0x1000) >> 0xc) << 0xb;
+  uVar1 = v_cam_flags_b;
+  uVar3 = v_mon_flags_fd5c;
+  uVar7 = v_cam_flags_b;
+  v_cam_flags_b = uVar7 & 0xf7ff | ((uVar3 & 0x1000) >> 0xc) << 0xb;
   return;
 }
 

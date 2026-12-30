@@ -1,6 +1,8 @@
-// FUN_0b159a @ 0b159a  (2 bytes)
+// obd_hook_stub_0b159a @ 0b159a  (2 bytes)
 
-void FUN_0b159a(void)
+/* Empty RETS hook called by 0ae28c/0ae4fc on stored-fault re-entry */
+
+void obd_hook_stub_0b159a(void)
 
 {
   return;

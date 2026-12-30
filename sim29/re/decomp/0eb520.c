@@ -1,6 +1,9 @@
-// FUN_0eb520 @ 0eb520  (104 bytes)
+// alt_trap6b_cc3_timeout @ 0eb520  (104 bytes)
 
-void FUN_0eb520(void)
+/* vec 0x6B TRAP 0x6B (bank 0xFBDC): timeout handler for P2.3 ALT_MON PWM input (CC3), called from 1
+   ms tick when T1>=0xF930; latches stuck level 0xF563 */
+
+void alt_trap6b_cc3_timeout(void)
 
 {
   short sVar1;
@@ -16,13 +19,13 @@ void FUN_0eb520(void)
     DAT_00fda4 = uVar2 & 0xdfff | ((uVar4 & 8) >> 3) << 0xd;
     uVar2 = DAT_00fda4;
     if ((uVar2 & 0x2000) == 0) {
-      DAT_00f563 = 2;
+      v_alt_mon_cap_st = 2;
     }
     else {
-      DAT_00f563 = 1;
+      v_alt_mon_cap_st = 1;
     }
     sVar1 = DAT_00f930;
-    DAT_00f930 = (short)&DAT_001d4c + sVar1;
+    DAT_00f930 = (short)&DAT_0f1d4c + sVar1;
     uVar2 = DAT_00fda4;
     DAT_00fda4 = uVar2 & 0xefff;
     uVar2 = DAT_00fda4;

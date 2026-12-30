@@ -1,6 +1,10 @@
-// FUN_0e3cb4 @ 0e3cb4  (316 bytes)
+// can2_mode_sm_b @ 0e3cb4  (316 bytes)
 
-void FUN_0e3cb4(ushort param_1)
+/* CAN2 upper layer B / CCP layer state machine (state 0xE6D2: 0 off, 0x20 on, 0x30 passive):
+   handles mode 0x22 ('o'/'n'/'p', sets 0xFDAA.0), rx/tx callbacks 0x14/0x15, and CCP DTO send
+   0x30/0x8C (S75 09c0c0) */
+
+void can2_mode_sm_b(ushort param_1)
 
 {
   char cVar1;
@@ -9,7 +13,8 @@ void FUN_0e3cb4(ushort param_1)
   
   sVar2 = DAT_00e6d2;
   if (sVar2 == 0) {
-    if ((*(char *)(uint3)param_1 == '\"') && (*(char *)(uint3)(param_1 + 2) == 'o')) {
+    if ((*(char *)((uint3)(param_1 & 0x3fff) + 0xf0000) == '\"') &&
+       (*(char *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000) == 'o')) {
       uVar3 = DAT_00fdaa;
       DAT_00fdaa = uVar3 | 1;
       DAT_00e6d2 = 0x20;
@@ -20,14 +25,14 @@ void FUN_0e3cb4(ushort param_1)
     }
   }
   else if (sVar2 == 0x20) {
-    cVar1 = *(char *)(uint3)param_1;
+    cVar1 = *(char *)((uint3)(param_1 & 0x3fff) + 0xf0000);
     if (cVar1 == '\"') {
-      if (*(char *)(uint3)(param_1 + 2) == 'n') {
+      if (*(char *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000) == 'n') {
         uVar3 = DAT_00fdaa;
         DAT_00fdaa = uVar3 & 0xfffe;
         DAT_00e6d2 = 0;
       }
-      else if (*(char *)(uint3)(param_1 + 2) == 'p') {
+      else if (*(char *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000) == 'p') {
         uVar3 = DAT_00fdaa;
         DAT_00fdaa = uVar3 & 0xfffe;
         DAT_00e6d2 = 0x30;
@@ -38,15 +43,15 @@ void FUN_0e3cb4(ushort param_1)
       }
     }
     else if (cVar1 == '\x15') {
-      FUN_0df536();
+      sys_call_far_r4r5();
     }
     else if (cVar1 == '\x14') {
-      FUN_0df536();
+      sys_call_far_r4r5();
     }
     else if (cVar1 == '0') {
-      if (*(char *)(uint3)(param_1 + 2) == -0x74) {
-        FUN_0e413e();
-        FUN_0e32ee((short)&DAT_00e6c0);
+      if (*(char *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000) == -0x74) {
+        can2_ccp_dto_build();
+        can2_drv_api(0xe6c0);
       }
       else {
         cVar1 = DAT_00e403;
@@ -59,14 +64,14 @@ void FUN_0e3cb4(ushort param_1)
     }
   }
   else if (sVar2 == 0x30) {
-    if (*(char *)(uint3)param_1 == '\"') {
-      if (*(char *)(uint3)(param_1 + 2) == 'n') {
+    if (*(char *)((uint3)(param_1 & 0x3fff) + 0xf0000) == '\"') {
+      if (*(char *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000) == 'n') {
         DAT_00e6d2 = 0;
       }
-      else if (*(char *)(uint3)(param_1 + 2) == 'o') {
+      else if (*(char *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000) == 'o') {
         uVar3 = DAT_00fdaa;
         DAT_00fdaa = uVar3 | 1;
-        FUN_0e40f4();
+        can2_buf_reset();
         DAT_00e6d2 = 0x20;
       }
       else {

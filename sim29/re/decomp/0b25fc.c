@@ -1,14 +1,16 @@
-// FUN_0b25fc @ 0b25fc  (6 bytes)
+// ign_diag_flags_clr_b @ 0b25fc  (6 bytes)
 
-void FUN_0b25fc(void)
+/* Clear ignition/knock diagnostic flags 0xFD38.7 and 0xFD38.8 (cold init 0dd90c) */
+
+void ign_diag_flags_clr_b(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd38;
-  DAT_00fd38 = uVar1 & 0xff7f;
-  uVar1 = DAT_00fd38;
-  DAT_00fd38 = uVar1 & 0xfeff;
+  uVar1 = v_ign_flags_a;
+  v_ign_flags_a = uVar1 & 0xff7f;
+  uVar1 = v_ign_flags_a;
+  v_ign_flags_a = uVar1 & 0xfeff;
   return;
 }
 

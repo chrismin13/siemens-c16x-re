@@ -1,26 +1,29 @@
-// FUN_0bd186 @ 0bd186  (94 bytes)
+// cam_task_100ms @ 0bd186  (94 bytes)
 
-void FUN_0bd186(void)
+/* Task 0x3B (100ms Q2): fault merge, solenoid stage diag, actuator override snap, park diag & PWM
+   tables update (S75 twin 0c0bdc) */
+
+void cam_task_100ms(void)
 
 {
   char cVar1;
   
-  FUN_0bb51c();
-  FUN_0bb2fa();
-  FUN_0bbf72();
-  cVar1 = DAT_00cb7e;
+  cam_fault_flags_merge();
+  cam_sol_stage_diag();
+  cam_diag_override_snap();
+  cVar1 = v_cam_in_struct;
   if (cVar1 == '\0') {
-    DAT_00cdac = 0xcb7e;
-    FUN_0bb7b4(0x6f5c);
-    DAT_00cdaa = 0xcc6c;
-    FUN_0bc928(0x6f7c);
+    v_cam_struct_ptr = 0xcb7e;
+    cam_park_pos_diag(0x6f5c);
+    v_cam_param_ptr = 0xcc6c;
+    cam_pwm_tables_upd(0x6f7c);
   }
-  cVar1 = DAT_00cc94;
+  cVar1 = v_cam_ex_struct;
   if (cVar1 == '\0') {
-    DAT_00cdac = 0xcc94;
-    FUN_0bb7b4(0x6f66);
-    DAT_00cdaa = 0xcd82;
-    FUN_0bc928(0x6f8e);
+    v_cam_struct_ptr = 0xcc94;
+    cam_park_pos_diag(0x6f66);
+    v_cam_param_ptr = 0xcd82;
+    cam_pwm_tables_upd(0x6f8e);
   }
   return;
 }

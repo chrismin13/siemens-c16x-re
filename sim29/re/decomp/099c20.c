@@ -1,6 +1,10 @@
-// FUN_099c20 @ 099c20  (182 bytes)
+// nvm_vid_flash_to_ram @ 099c20  (182 bytes)
 
-void FUN_099c20(void)
+/* Unpacks Ford VID/adaptation block from flash 0x0FF804+ into ext RAM (ADDRSEL2=0x504, DPP2=0x417)
+   using copy table prog_vid_copy_table (0x91C8E, 9 regions = 1814 B) after verifying header
+   0x0FF800 == sum == -0x0FF802; restores overlay via 099c12 */
+
+void nvm_vid_flash_to_ram(void)
 
 {
   bool bVar1;
@@ -15,8 +19,10 @@ void FUN_099c20(void)
   ADDRSEL2 = 0x504;
   DPP2 = 0x417;
   if (DAT_0ff800 != -1) {
-    for (uVar3 = (ushort)&DAT_005c8e; *(short *)(uint3)uVar3 != 0; uVar3 = uVar3 + 4) {
-      sVar4 = sVar4 + *(short *)(uint3)(uVar3 + 2);
+    uVar3 = 0x5c8e;
+    while (*(short *)((uint3)(uVar3 & 0x3fff) + 0xf0000) != 0) {
+      sVar4 = sVar4 + *(short *)((uint3)(uVar3 + 2 & 0x3fff) + 0xf0000);
+      uVar3 = uVar3 + 4;
     }
     if (sVar4 == DAT_0ff800) {
       if (-DAT_0ff802 != sVar4) {
@@ -28,19 +34,23 @@ void FUN_099c20(void)
     }
   }
   if (sVar4 != 0) {
-    local_c = (ushort)&DAT_00f804;
+    local_c = (ushort)&DAT_0ff804;
     local_a = 0xf;
-    for (uVar3 = (ushort)&DAT_005c8e; *(short *)(uint3)uVar3 != 0; uVar3 = uVar3 + 4) {
-      uVar2 = *(ushort *)(uint3)uVar3;
-      for (sVar4 = *(short *)(uint3)(uVar3 + 2); sVar4 != 0; sVar4 = sVar4 + -1) {
-        *(undefined1 *)(uint3)uVar2 = *(undefined1 *)((uint3)local_c + (uint3)local_a * 0x10000);
+    uVar3 = 0x5c8e;
+    while (*(short *)((uint3)(uVar3 & 0x3fff) + 0xf0000) != 0) {
+      uVar2 = *(ushort *)((uint3)(uVar3 & 0x3fff) + 0xf0000);
+      for (sVar4 = *(short *)((uint3)(uVar3 + 2 & 0x3fff) + 0xf0000); sVar4 != 0; sVar4 = sVar4 + -1
+          ) {
+        *(undefined1 *)((uint3)(uVar2 & 0x3fff) + 0xf0000) =
+             *(undefined1 *)((uint3)local_c + (uint3)local_a * 0x10000);
         uVar2 = uVar2 + 1;
         bVar1 = 0xfffe < local_c;
         local_c = local_c + 1;
         local_a = local_a + bVar1;
       }
+      uVar3 = uVar3 + 4;
     }
-    FUN_099c12();
+    nvm_vid_overlay_restore();
   }
   return;
 }

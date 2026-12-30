@@ -1,6 +1,8 @@
-// FUN_098d92 @ 098d92  (8 bytes)
+// lib_mul_u16_shr16_dup @ 098d92  (8 bytes)
 
-undefined2 FUN_098d92(ushort param_1,ushort param_2)
+/* u16 a * u16 b >> 16 (duplicate of 098c20) */
+
+undefined2 lib_mul_u16_shr16_dup(ushort param_1,ushort param_2)
 
 {
   return (short)((uint)param_1 * (uint)param_2 >> 0x10);

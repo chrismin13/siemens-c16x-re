@@ -1,17 +1,20 @@
-// FUN_0cc5d8 @ 0cc5d8  (38 bytes)
+// sys_wdm_qa_cnt_inc @ 0cc5d8  (38 bytes)
 
-void FUN_0cc5d8(ushort param_1,short param_2,ushort param_3)
+/* Level-3 WDM Q/A self-test byte debounce increment helper (+R14 clamped to R15, PSW.USR0=limit;
+   S75 counterpart of mon_cnt_inc) */
+
+void sys_wdm_qa_cnt_inc(ushort param_1,short param_2,ushort param_3)
 
 {
   undefined2 uVar1;
   ushort uVar2;
   ushort uVar3;
   
-  uVar3 = (ushort)*(byte *)(uint3)param_1 + param_2;
+  uVar3 = (ushort)*(byte *)((uint3)(param_1 & 0x3fff) + 0xf0000) + param_2;
   if (param_3 <= uVar3) {
     uVar3 = param_3;
   }
-  *(char *)(uint3)param_1 = (char)uVar3;
+  *(char *)((uint3)(param_1 & 0x3fff) + 0xf0000) = (char)uVar3;
   uVar1 = PSW;
   uVar3 = PSW;
   uVar2 = PSW;

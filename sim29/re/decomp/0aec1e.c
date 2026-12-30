@@ -1,8 +1,9 @@
-// FUN_0aec1e @ 0aec1e  (1016 bytes)
+// obd_slot_emit_dtcs @ 0aec1e  (1016 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Decodes stored DTC slot into P/C/B/U code(s) via cal record 0x92316[id].cal_ptr (or misfire table
+   0xF0D0E..25) and appends via 0aeba0 or checks match */
 
-undefined2 FUN_0aec1e(short param_1,short param_2,char param_3,char param_4)
+undefined2 obd_slot_emit_dtcs(short param_1,short param_2,char param_3,char param_4)
 
 {
   ushort uVar1;
@@ -13,16 +14,16 @@ undefined2 FUN_0aec1e(short param_1,short param_2,char param_3,char param_4)
   undefined2 uVar6;
   ushort uVar7;
   
-  sVar2 = *(short *)(uint3)(param_1 + 2);
-  uVar1 = *(ushort *)(uint3)(param_1 + 4);
-  uVar7 = *(ushort *)(uint3)(sVar2 * 10 + 0x631e) & 0xf;
+  sVar2 = *(short *)((uint3)(param_1 + 2U & 0x3fff) + 0xf0000);
+  uVar1 = *(ushort *)((uint3)(param_1 + 4U & 0x3fff) + 0xf0000);
+  uVar7 = *(ushort *)((uint3)(ushort)(sVar2 * 10) + 0x9231e) & 0xf;
   uVar6 = 0;
   DAT_00f68e = 0;
   if (param_4 != '\x01') {
     if (uVar7 == 3) {
       if (sVar2 == 0x79) {
-        uVar4 = DAT_00c650;
-        uVar3 = DAT_00c64a;
+        uVar4 = v_obd_misf_cyl_pend;
+        uVar3 = v_obd_misf_cyl_conf;
         DAT_00cb00 = uVar4 | uVar3;
       }
       else if (sVar2 == 0x7a) {
@@ -52,13 +53,13 @@ undefined2 FUN_0aec1e(short param_1,short param_2,char param_3,char param_4)
     }
     if (param_3 == '\x01') {
       if (param_4 == '\0') {
-        if (((uVar7 & 0x1000) == 0) || (param_2 != _DAT_000d18)) {
-          if (((uVar7 & 0x2000) == 0) || (param_2 != _DAT_000d16)) {
+        if (((uVar7 & 0x1000) == 0) || (param_2 != (short)PTR_DAT_0f0d18)) {
+          if (((uVar7 & 0x2000) == 0) || (param_2 != DAT_0f0d16)) {
             bVar5 = 0;
             do {
               if (((1 << (ushort)bVar5 & uVar7) != 0) &&
-                 (param_2 == *(short *)(uint3)((ushort)bVar5 * 2 + 0xd0e))) {
-                DAT_00f68e = *(undefined2 *)(uint3)((ushort)bVar5 * 2 + 0xd1a);
+                 (param_2 == *(short *)((uint3)bVar5 * 2 + 0xf0d0e))) {
+                DAT_00f68e = *(undefined2 *)((uint3)bVar5 * 2 + 0xf0d1a);
                 return 1;
               }
               bVar5 = bVar5 + 1;
@@ -66,42 +67,42 @@ undefined2 FUN_0aec1e(short param_1,short param_2,char param_3,char param_4)
           }
           else {
             uVar6 = 1;
-            DAT_00f68e = _DAT_000d22;
+            DAT_00f68e = DAT_0f0d22;
           }
         }
         else {
           uVar6 = 1;
-          DAT_00f68e = _DAT_000d24;
+          DAT_00f68e = DAT_0f0d24;
         }
       }
       else if (param_4 == '\x01') {
         if ((uVar7 & 0x1000) != 0) {
-          DAT_00f68e = _DAT_000d18;
-          uVar6 = FUN_0aeba0(_DAT_000d18,uVar1,param_1);
+          DAT_00f68e = (short)PTR_DAT_0f0d18;
+          uVar6 = obd_dtc_buf_append((short)PTR_DAT_0f0d18,uVar1,param_1);
         }
         if ((uVar7 & 0x2000) != 0) {
-          DAT_00f68e = _DAT_000d16;
-          uVar6 = FUN_0aeba0(_DAT_000d16,uVar1,param_1);
+          DAT_00f68e = DAT_0f0d16;
+          uVar6 = obd_dtc_buf_append(DAT_0f0d16,uVar1,param_1);
         }
         bVar5 = 0;
         do {
           if ((1 << (ushort)bVar5 & uVar7) != 0) {
-            uVar6 = *(undefined2 *)(uint3)((ushort)bVar5 * 2 + 0xd0e);
+            uVar6 = *(undefined2 *)((uint3)bVar5 * 2 + 0xf0d0e);
             DAT_00f68e = uVar6;
-            uVar6 = FUN_0aeba0(uVar6,uVar1,param_1);
+            uVar6 = obd_dtc_buf_append(uVar6,uVar1,param_1);
           }
           bVar5 = bVar5 + 1;
         } while (bVar5 < 4);
       }
     }
     else if (param_4 == '\0') {
-      if (((uVar7 & 0x1000) == 0) || (param_2 != _DAT_000d24)) {
-        if (((uVar7 & 0x2000) == 0) || (param_2 != _DAT_000d22)) {
+      if (((uVar7 & 0x1000) == 0) || (param_2 != DAT_0f0d24)) {
+        if (((uVar7 & 0x2000) == 0) || (param_2 != DAT_0f0d22)) {
           bVar5 = 0;
           do {
             if (((1 << (ushort)bVar5 & uVar7) != 0) &&
-               (param_2 == *(short *)(uint3)((ushort)bVar5 * 2 + 0xd1a))) {
-              DAT_00f68e = *(undefined2 *)(uint3)((ushort)bVar5 * 2 + 0xd0e);
+               (param_2 == *(short *)((uint3)bVar5 * 2 + 0xf0d1a))) {
+              DAT_00f68e = *(undefined2 *)((uint3)bVar5 * 2 + 0xf0d0e);
               return 1;
             }
             bVar5 = bVar5 + 1;
@@ -109,29 +110,29 @@ undefined2 FUN_0aec1e(short param_1,short param_2,char param_3,char param_4)
         }
         else {
           uVar6 = 1;
-          DAT_00f68e = _DAT_000d16;
+          DAT_00f68e = DAT_0f0d16;
         }
       }
       else {
         uVar6 = 1;
-        DAT_00f68e = _DAT_000d18;
+        DAT_00f68e = (short)PTR_DAT_0f0d18;
       }
     }
     else if (param_4 == '\x01') {
       if ((uVar7 & 0x1000) != 0) {
-        DAT_00f68e = _DAT_000d24;
-        uVar6 = FUN_0aeba0(_DAT_000d24,uVar1,param_1);
+        DAT_00f68e = DAT_0f0d24;
+        uVar6 = obd_dtc_buf_append(DAT_0f0d24,uVar1,param_1);
       }
       if ((uVar7 & 0x2000) != 0) {
-        DAT_00f68e = _DAT_000d22;
-        uVar6 = FUN_0aeba0(_DAT_000d22,uVar1,param_1);
+        DAT_00f68e = DAT_0f0d22;
+        uVar6 = obd_dtc_buf_append(DAT_0f0d22,uVar1,param_1);
       }
       bVar5 = 0;
       do {
         if ((1 << (ushort)bVar5 & uVar7) != 0) {
-          uVar6 = *(undefined2 *)(uint3)((ushort)bVar5 * 2 + 0xd1a);
+          uVar6 = *(undefined2 *)((uint3)bVar5 * 2 + 0xf0d1a);
           DAT_00f68e = uVar6;
-          uVar6 = FUN_0aeba0(uVar6,uVar1,param_1);
+          uVar6 = obd_dtc_buf_append(uVar6,uVar1,param_1);
         }
         bVar5 = bVar5 + 1;
       } while (bVar5 < 4);
@@ -144,8 +145,11 @@ undefined2 FUN_0aec1e(short param_1,short param_2,char param_3,char param_4)
         uVar1 = DAT_00cafe;
         if (((1 << (ushort)bVar5 & uVar1) != 0) &&
            (uVar1 = sVar2 * 10 + 0x631a,
-           param_2 == *(short *)(*(short *)(uint3)uVar1 + (ushort)bVar5 * 2))) {
-          DAT_00f68e = *(undefined2 *)(uint3)(*(short *)(uint3)uVar1 + 10);
+           param_2 == *(short *)(*(short *)((uint3)(uVar1 & 0x3fff) + 0xf0000) + (ushort)bVar5 * 2))
+           ) {
+          DAT_00f68e = *(undefined2 *)
+                        ((uint3)(*(short *)((uint3)(uVar1 & 0x3fff) + 0xf0000) + 10U & 0x3fff) +
+                        0xf0000);
           return 1;
         }
         bVar5 = bVar5 + 1;
@@ -157,9 +161,10 @@ undefined2 FUN_0aec1e(short param_1,short param_2,char param_3,char param_4)
         uVar7 = DAT_00cafe;
         if ((1 << (ushort)bVar5 & uVar7) != 0) {
           DAT_00f68e = *(undefined2 *)
-                        (uint3)(*(short *)(uint3)(sVar2 * 10 + 0x631a) + (ushort)bVar5 * 2);
+                        ((uint3)(*(short *)((uint3)(ushort)(sVar2 * 10) + 0x9231a) +
+                                 (ushort)bVar5 * 2 & 0x3fff) + 0xf0000);
           uVar6 = DAT_00f68e;
-          uVar6 = FUN_0aeba0(uVar6,uVar1,param_1);
+          uVar6 = obd_dtc_buf_append(uVar6,uVar1,param_1);
         }
         bVar5 = bVar5 + 1;
       } while (bVar5 < 4);
@@ -171,8 +176,11 @@ undefined2 FUN_0aec1e(short param_1,short param_2,char param_3,char param_4)
       uVar1 = DAT_00cafe;
       if (((1 << (ushort)bVar5 & uVar1) != 0) &&
          (uVar1 = sVar2 * 10 + 0x631a,
-         param_2 == *(short *)(*(short *)(uint3)uVar1 + (ushort)bVar5 * 2))) {
-        DAT_00f68e = *(undefined2 *)(uint3)(*(short *)(uint3)uVar1 + 8);
+         param_2 == *(short *)(*(short *)((uint3)(uVar1 & 0x3fff) + 0xf0000) + (ushort)bVar5 * 2)))
+      {
+        DAT_00f68e = *(undefined2 *)
+                      ((uint3)(*(short *)((uint3)(uVar1 & 0x3fff) + 0xf0000) + 8U & 0x3fff) +
+                      0xf0000);
         return 1;
       }
       bVar5 = bVar5 + 1;
@@ -184,9 +192,10 @@ undefined2 FUN_0aec1e(short param_1,short param_2,char param_3,char param_4)
       uVar7 = DAT_00cafe;
       if ((1 << (ushort)bVar5 & uVar7) != 0) {
         DAT_00f68e = *(undefined2 *)
-                      (uint3)(*(short *)(uint3)(sVar2 * 10 + 0x631a) + (ushort)bVar5 * 2);
+                      ((uint3)(*(short *)((uint3)(ushort)(sVar2 * 10) + 0x9231a) + (ushort)bVar5 * 2
+                              & 0x3fff) + 0xf0000);
         uVar6 = DAT_00f68e;
-        uVar6 = FUN_0aeba0(uVar6,uVar1,param_1);
+        uVar6 = obd_dtc_buf_append(uVar6,uVar1,param_1);
       }
       bVar5 = bVar5 + 1;
     } while (bVar5 < 4);

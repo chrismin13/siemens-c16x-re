@@ -1,6 +1,8 @@
-// FUN_098c28 @ 098c28  (56 bytes)
+// lib_mul_s16_u16_sat @ 098c28  (56 bytes)
 
-short FUN_098c28(ushort param_1,ushort param_2)
+/* s16 a * u16 b -> s16 saturated (no shift) */
+
+short lib_mul_s16_u16_sat(ushort param_1,ushort param_2)
 
 {
   uint uVar1;

@@ -1,6 +1,9 @@
-// FUN_0c885a @ 0c885a  (90 bytes)
+// air_pi_int_step_scale @ 0c885a  (90 bytes)
 
-short FUN_0c885a(short param_1,short param_2,undefined2 param_3)
+/* Helper for 0c8432: scales integral step err*(ki*dt_seg>>16)>>shift with +/-1 minimum nonzero step
+    */
+
+short air_pi_int_step_scale(short param_1,short param_2,undefined2 param_3)
 
 {
   undefined2 uVar1;
@@ -11,8 +14,8 @@ short FUN_0c885a(short param_1,short param_2,undefined2 param_3)
   }
   else {
     uVar1 = DAT_00d0c6;
-    uVar1 = FUN_098c20(param_1,uVar1);
-    sVar2 = FUN_098ece(param_2,uVar1,param_3);
+    uVar1 = lib_mul_u16_shr16(param_1,uVar1);
+    sVar2 = lib_mul_s16_u16_shrn_sat(param_2,uVar1,param_3);
     if (sVar2 == 0) {
       if (param_2 < 1) {
         if (param_2 < 0) {

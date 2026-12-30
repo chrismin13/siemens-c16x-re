@@ -1,9 +1,11 @@
-// FUN_0e3ec8 @ 0e3ec8  (6 bytes)
+// can2_buf_reset_entry @ 0e3ec8  (6 bytes)
 
-void FUN_0e3ec8(void)
+/* Wrapper calling can2_buf_reset 0e40f4 (S75 09c362) */
+
+void can2_buf_reset_entry(void)
 
 {
-  FUN_0e40f4();
+  can2_buf_reset();
   return;
 }
 

@@ -1,17 +1,19 @@
-// FUN_0c67f4 @ 0c67f4  (56 bytes)
+// lam_o2_dn_ready_tmr_cb @ 0c67f4  (56 bytes)
 
-void FUN_0c67f4(void)
+/* 100 ms soft-timer 8 callback (0xF816): re-arms 0xF816=1 and queues Q2 task 0x41 (0c6788) */
+
+void lam_o2_dn_ready_tmr_cb(void)
 
 {
   ushort uVar1;
   
   DAT_00f816 = 1;
-  *(undefined1 *)(uint3)(DAT_00f433 - 0xbaa) = 0x41;
+  *(undefined1 *)((uint3)DAT_00f433 + 0xf456) = 0x41;
   DAT_00f433 = DAT_00f433 + 1 & 0x7f;
-  if (DAT_00f433 == DAT_00f432) {
+  if (DAT_00f433 == v_sched_q2_head) {
     uVar1 = DAT_00fd96;
     DAT_00fd96 = uVar1 | 0x80;
-    DAT_00f432 = DAT_00f432 + 1 & 0x7f;
+    v_sched_q2_head = v_sched_q2_head + 1 & 0x7f;
   }
   return;
 }

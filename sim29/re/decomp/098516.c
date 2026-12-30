@@ -1,6 +1,8 @@
-// FUN_098516 @ 098516  (22 bytes)
+// lib_add_u8_s8_sat_u8 @ 098516  (22 bytes)
 
-ushort FUN_098516(short param_1,short param_2)
+/* u8 a + s8 b -> u8, clamp 0..255 */
+
+ushort lib_add_u8_s8_sat_u8(short param_1,short param_2)
 
 {
   ushort uVar1;

@@ -1,21 +1,24 @@
-// FUN_0b211e @ 0b211e  (46 bytes)
+// obd_aux_dist_reset @ 0b211e  (46 bytes)
 
-void FUN_0b211e(void)
+/* Reset secondary OBD distance counter (0xC802, base 0xC80E/C810) and warmup countdown 0xC3E7 =
+   0xF190F */
+
+void obd_aux_dist_reset(void)
 
 {
   undefined2 uVar1;
   undefined4 uVar2;
   
   DAT_00c802 = 0;
-  uVar1 = DAT_00c2b8;
-  uVar1 = DAT_00c2ba;
-  uVar2 = FUN_0df670();
+  uVar1 = v_odo_total_lo;
+  uVar1 = v_odo_total_hi;
+  uVar2 = lib_rt_div_u32();
   uVar1 = (undefined2)((uint)uVar2 >> 0x10);
   DAT_00c826 = (short)uVar2;
   DAT_00c828 = uVar1;
   DAT_00c80e = (short)uVar2;
   DAT_00c810 = uVar1;
-  DAT_00c3e7 = DAT_00190f;
+  DAT_00c3e7 = c_obd_aging_cycles;
   return;
 }
 

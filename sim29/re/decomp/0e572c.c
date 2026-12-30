@@ -1,27 +1,31 @@
-// FUN_0e572c @ 0e572c  (64 bytes)
+// can_isotp_reset @ 0e572c  (64 bytes)
 
-void FUN_0e572c(void)
+/* Reset ISO-TP state machine to idle: clears timer 0xF7E4, state 0xC102, lengths 0xC0FC/0xC0FE,
+   counters 0xC054..0xC05B, flags 0xFD06.1..3, resets buf ptrs 0xC0F4/0xC0F6=0xC170, room
+   0xC0FA=0x88 (S75 0994da) */
+
+void can_isotp_reset(void)
 
 {
   ushort uVar1;
   
   DAT_00f7e4 = 0;
-  DAT_00c102 = 0;
-  DAT_00c0fc = 0;
+  v_isotp_state = 0;
+  v_kwp_msg_len = 0;
   DAT_00c0fe = 0;
   DAT_00c0fa = 0x88;
-  DAT_00c0f6 = 0xc170;
-  DAT_00c0f4 = 0xc170;
+  v_kwp_buf_ptr = 0xc170;
+  v_kwp_rx_ptr_sav = 0xc170;
   DAT_00c055 = 0;
   DAT_00c05a = 0;
   DAT_00c056 = 0;
   DAT_00c05b = 0;
-  uVar1 = DAT_00fd06;
-  DAT_00fd06 = uVar1 & 0xfffd;
-  uVar1 = DAT_00fd06;
-  DAT_00fd06 = uVar1 & 0xfffb;
-  uVar1 = DAT_00fd06;
-  DAT_00fd06 = uVar1 & 0xfff7;
+  uVar1 = v_kwp_flags;
+  v_kwp_flags = uVar1 & 0xfffd;
+  uVar1 = v_kwp_flags;
+  v_kwp_flags = uVar1 & 0xfffb;
+  uVar1 = v_kwp_flags;
+  v_kwp_flags = uVar1 & 0xfff7;
   DAT_00c054 = 0;
   return;
 }

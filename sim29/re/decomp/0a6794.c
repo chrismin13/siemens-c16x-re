@@ -1,6 +1,9 @@
-// FUN_0a6794 @ 0a6794  (274 bytes)
+// can_rx_3e9_tcm_slow @ 0a6794  (274 bytes)
 
-void FUN_0a6794(void)
+/* CAN1 RX 0x3E9 (api[9]): unpacks TCM slow status (0xC966.7 -> 0xFD22.12, 0xC94A.4, 0xFD1C.15,
+   0xC948.10), AT gear 0xE0A0, 0xE0A1..A5, 0xE0BC, and AT oil temp fan demand 0xE0A5 */
+
+void can_rx_3e9_tcm_slow(void)
 
 {
   byte bVar1;
@@ -9,37 +12,37 @@ void FUN_0a6794(void)
   ushort uVar4;
   ushort uVar5;
   
-  uVar4 = DAT_00fdf4;
+  uVar4 = v_sys_cfg_flags;
   if ((uVar4 & 0x800) == 0) {
     uVar4 = PSW;
     uVar5 = PSW;
     PSW = uVar5 & 0xffbf | ((uVar4 & 8) >> 3 ^ 1) << 6;
     uVar5 = PSW;
-    uVar4 = DAT_00c966;
-    DAT_00c966 = uVar4 & 0xff7f | ((uVar5 & 0x40) >> 6) << 7;
-    uVar4 = DAT_00fd22;
-    if (((uVar4 & 0x1000) == 0) && (uVar4 = DAT_00c966, (uVar4 & 0x80) != 0)) {
-      uVar4 = DAT_00fd22;
-      DAT_00fd22 = uVar4 | 0x1000;
+    uVar4 = v_can_tx_flags;
+    v_can_tx_flags = uVar4 & 0xff7f | ((uVar5 & 0x40) >> 6) << 7;
+    uVar4 = v_mon_flags_fd22;
+    if (((uVar4 & 0x1000) == 0) && (uVar4 = v_can_tx_flags, (uVar4 & 0x80) != 0)) {
+      uVar4 = v_mon_flags_fd22;
+      v_mon_flags_fd22 = uVar4 | 0x1000;
     }
     uVar4 = PSW;
     uVar5 = PSW;
     PSW = uVar5 & 0xffbf | ((uVar4 & 8) >> 3 ^ 1) << 6;
     uVar5 = PSW;
-    uVar4 = DAT_00c94a;
-    DAT_00c94a = uVar4 & 0xffef | ((uVar5 & 0x40) >> 6) << 4;
+    uVar4 = v_can_rx_flags_c;
+    v_can_rx_flags_c = uVar4 & 0xffef | ((uVar5 & 0x40) >> 6) << 4;
     uVar4 = PSW;
     uVar5 = PSW;
     PSW = uVar5 & 0xffbf | ((uVar4 & 8) >> 3 ^ 1) << 6;
     uVar5 = PSW;
-    uVar4 = DAT_00fd1c;
-    DAT_00fd1c = uVar4 & 0x7fff | ((uVar5 & 0x40) >> 6) << 0xf;
+    uVar4 = v_baro_hist_flags;
+    v_baro_hist_flags = uVar4 & 0x7fff | ((uVar5 & 0x40) >> 6) << 0xf;
     uVar4 = PSW;
     uVar5 = PSW;
     PSW = uVar5 & 0xffbf | ((uVar4 & 8) >> 3 ^ 1) << 6;
     uVar5 = PSW;
-    uVar4 = DAT_00c948;
-    DAT_00c948 = uVar4 & 0xfbff | ((uVar5 & 0x40) >> 6) << 10;
+    uVar4 = v_can_rx_flags_b;
+    v_can_rx_flags_b = uVar4 & 0xfbff | ((uVar5 & 0x40) >> 6) << 10;
     bVar1 = DAT_00c939;
     DAT_00e0a0 = bVar1 >> 4;
     bVar1 = DAT_00c93a;
@@ -61,8 +64,8 @@ void FUN_0a6794(void)
       PSW = uVar4 & 0xffbf;
     }
     uVar5 = PSW;
-    uVar4 = DAT_00c948;
-    DAT_00c948 = uVar4 & 0xdfff | ((uVar5 & 0x40) >> 6) << 0xd;
+    uVar4 = v_can_rx_flags_b;
+    v_can_rx_flags_b = uVar4 & 0xdfff | ((uVar5 & 0x40) >> 6) << 0xd;
     uVar2 = DAT_00c93f;
     DAT_00e0a5 = uVar2;
   }

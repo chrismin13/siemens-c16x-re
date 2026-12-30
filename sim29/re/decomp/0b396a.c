@@ -1,8 +1,9 @@
-// FUN_0b396a @ 0b396a  (72 bytes)
+// ign_exh_temp_retard_lim @ 0b396a  (72 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 1 s task 0x43 (0d2af2): exhaust-temp hysteresis 0xD25C -> 0xCB1A (0xF1FAA/FAC), max retard vs exh
+   temp 0xE16D = map(0x92D84, 0xCB1A) (homolog S75 0bae42) */
 
-void FUN_0b396a(void)
+void ign_exh_temp_retard_lim(void)
 
 {
   ushort uVar1;
@@ -10,23 +11,23 @@ void FUN_0b396a(void)
   short sVar3;
   undefined1 uVar4;
   
-  uVar1 = DAT_00fd30;
-  if (((uVar1 & 0x200) == 0) && (uVar1 = DAT_00fd30, (uVar1 & 0x100) == 0)) {
-    uVar1 = DAT_00cb1a;
-    if (_DAT_001faa < uVar1) {
+  uVar1 = v_eng_state_flags;
+  if (((uVar1 & 0x200) == 0) && (uVar1 = v_eng_state_flags, (uVar1 & 0x100) == 0)) {
+    uVar1 = v_ign_exh_temp_hyst;
+    if (DAT_0f1faa < uVar1) {
       sVar3 = DAT_00d25c;
-      DAT_00cb1a = sVar3 + _DAT_001fac;
-      if (0x7ff0 < (ushort)(sVar3 + _DAT_001fac)) {
-        DAT_00cb1a = 0x7ff0;
+      v_ign_exh_temp_hyst = sVar3 + DAT_0f1fac;
+      if (0x7ff0 < (ushort)(sVar3 + DAT_0f1fac)) {
+        v_ign_exh_temp_hyst = 0x7ff0;
       }
     }
     else {
       uVar2 = DAT_00d25c;
-      DAT_00cb1a = uVar2;
+      v_ign_exh_temp_hyst = uVar2;
     }
-    uVar2 = DAT_00cb1a;
-    uVar4 = FUN_098116(0x6d84,uVar2);
-    DAT_00e16d = uVar4;
+    uVar2 = v_ign_exh_temp_hyst;
+    uVar4 = lib_map1d_u8_x16(0x6d84,uVar2);
+    v_ign_exh_ret_lim = uVar4;
   }
   return;
 }

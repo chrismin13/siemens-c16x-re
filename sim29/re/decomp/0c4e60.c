@@ -1,6 +1,8 @@
-// FUN_0c4e60 @ 0c4e60  (10 bytes)
+// lam_o2_dn_ref_boot_sync @ 0c4e60  (10 bytes)
 
-void FUN_0c4e60(void)
+/* Boot hook (0dd90c): copies downstream O2 reference 0xCEE2 -> 0xCEE4; inferred: reference latch */
+
+void lam_o2_dn_ref_boot_sync(void)
 
 {
   undefined2 uVar1;

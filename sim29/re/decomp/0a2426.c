@@ -1,17 +1,21 @@
-// FUN_0a2426 @ 0a2426  (58 bytes)
+// kwp_lid_hist_read @ 0a2426  (58 bytes)
 
-void FUN_0a2426(void)
+/* KWP $21 LID 0x90..0x99 & 0x9D handler (table 0x913B8): delegates to diag_hist_lid_read_wrap
+   (09f31c) and sets response length 0xC10E */
+
+void kwp_lid_hist_read(void)
 
 {
   short sVar1;
   char cVar2;
   byte local_4 [2];
   
-  sVar1 = DAT_00c0f6;
-  cVar2 = FUN_09f31c(*(undefined1 *)(uint3)(sVar1 + 1),0x86,local_4,(short)&DAT_00c172);
-  DAT_00c10e = local_4[0] + 2;
+  sVar1 = v_kwp_buf_ptr;
+  cVar2 = diag_hist_lid_read_wrap
+                    (*(undefined1 *)((uint3)(sVar1 + 1U & 0x3fff) + 0xf0000),0x86,local_4,0xc172);
+  v_kwp_tx_len = local_4[0] + 2;
   if (cVar2 == '\x02') {
-    DAT_00c061 = 0x22;
+    v_kwp_nrc = 0x22;
   }
   return;
 }

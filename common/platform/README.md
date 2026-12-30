@@ -21,12 +21,10 @@ Both ECUs use an **Infineon C166/C167** 16-bit microcontroller paired with a **5
   - Simtec 75 `O758301C`: 6 ranges.
   - SIM29 `7M51BBC`: 7 ranges (`0x090200–0x090257`, `0x090290–0x09FFFF`, `0x0A0000–0x0AFFFF`, `0x0B0000–0x0BFFFF`, `0x0C0000–0x0CFFFF`, `0x0D0000–0x0DF799`, `0x0E3026–0x0EFFFF`).
 
-## 3. Shared Low-Level Machine Code (Byte-for-Byte Matches)
+## 3. Shared Codebase & Structural Matches
 
-Direct 16-byte/32-byte machine-code matching (`python3 compare/scripts/match_functions.py`) finds **2,118 identical 32-byte blocks** across **32 named Simtec 75 functions**, proving shared Siemens VDO C166/C167 driver & diagnostic libraries:
+Full disassembly reverse engineering of both ECUs (**1,643** functions in Simtec 75; **1,982** in Ford SIM29) and structural 3-gram matching (`python3 compare/scripts/match_structural.py`) confirm they descend from the same Siemens VDO C166/C167 Tasking-C codebase:
 
-- **SPI output-driver ASIC (`odrvA`):** `io_odrvA_frame` (`0x9466C` ↔ `0x98680`), `io_odrvA_init` (`0x94404` ↔ `0x9873A`), `io_odrvA_diag_decode` (`0x94DB4` ↔ `0x98F34`), `io_odrvA_cfg_check1` (`0x94E96` ↔ `0x9909C`)
-- **ADC & crank capture:** `io_adc_init` (`0x94000` ↔ `0x979C8`), `io_adc_mux_step` (`0x94174` ↔ `0x98438`), `io_ubatt_eval` (`0x941FE` ↔ `0x984C2`), `crk_capture_init` (`0x942C8` ↔ `0x98540`), `crk_capture_stop` (`0x94396` ↔ `0x9859C`)
-- **CAN / KWP diagnostic core:** `diag_response_build` (`0x8A566` ↔ `0xE7B22`), `diag_session_init` (`0x8A6D2` ↔ `0xE7C84`), `diag_session_reset` (`0x8A71A` ↔ `0xE7CCC`), `diag_block_xfer` (`0x8A802` ↔ `0xE7DB8`), `diag_svc_1a_boot` (`0x8A86A` ↔ `0xE7E1C`), `can_decode_id` (`0x8A460` ↔ `0xE7A22`)
-
-Higher-level engine-control functions differ in immediate RAM/cal operands because SIM29 places calibration at `0xF0000–0xFFFFF` (vs Simtec 75 `0x70000–0x7FFFF`), so matching torque/VVT/spark/damping routines uses structural/control-flow matching and Ghidra analysis.
+- **Math & map-lookup library (`0xA3002–0xA4EF6` ↔ `0x9738C–0x9911C`):** **78 of 133** functions match instruction-for-instruction (`1.000`), differing only in `DPP0` restore (`0x1C` vs `0x3C`) and split-axis scratch RAM (`0xCC45–47`/`0xE780–82` vs `0xF411–13`/`0xF718–1A`).
+- **Safety, watchdog & OS core:** Exact clones of `sys_wdm_answer_0..3` (`0e79a0–0e7dcc`), `sys_time32_read` (`0x96634` ↔ `0xE8890`), `sys_rstcnt_*` (`0x99B34/5C` ↔ `0xE794C/74`), Level-2 ROM additive checksum (`0xA5A5A5A5` seed, `0x73EDC` ↔ `0xF3FFC`), and Level-3 WDM Q/A self-test (`0c7344` ↔ `0cc5ba`).
+- **Engine control & calibration comparison:** See [`../../compare/SIMTEC75_VS_SIM29.md`](../../compare/SIMTEC75_VS_SIM29.md) for the complete side-by-side comparison of pedal maps, damping, dual-VVT, MAF vs MAP air charge, spark, idle/anti-stall, and monitors.

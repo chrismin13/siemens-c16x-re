@@ -1,6 +1,9 @@
-// FUN_0e3880 @ 0e3880  (98 bytes)
+// can2_err_indication @ 0e3880  (98 bytes)
 
-undefined2 FUN_0e3880(short param_1)
+/* CAN2 error/bus-off ISR event handler: maps flag bit 2 -> code 3 (bus-off) or bit 3 -> code 0
+   (wake) into request 0x11 -> can2_il_request 0e3216; else counts 0xE3F9 (S75 09beb6) */
+
+undefined2 can2_err_indication(short param_1)
 
 {
   ushort uVar1;
@@ -10,23 +13,25 @@ undefined2 FUN_0e3880(short param_1)
   uVar1 = CC11IC;
   CC11IC = uVar1 & 0xffbf;
   uVar1 = param_1 + 2;
-  if ((*(byte *)(uint3)uVar1 & 4) == 0) {
-    if ((*(byte *)(uint3)uVar1 & 8) == 0) {
+  if ((*(byte *)((uint3)(uVar1 & 0x3fff) + 0xf0000) & 4) == 0) {
+    if ((*(byte *)((uint3)(uVar1 & 0x3fff) + 0xf0000) & 8) == 0) {
       cVar2 = DAT_00e3f9;
       DAT_00e3f9 = cVar2 + '\x01';
     }
     else {
       DAT_00e514 = 0;
-      *(byte *)(uint3)uVar1 = *(byte *)(uint3)uVar1 & 0xf7;
+      *(byte *)((uint3)(uVar1 & 0x3fff) + 0xf0000) =
+           *(byte *)((uint3)(uVar1 & 0x3fff) + 0xf0000) & 0xf7;
     }
   }
   else {
     DAT_00e514 = 3;
-    *(byte *)(uint3)uVar1 = *(byte *)(uint3)uVar1 & 0xfb;
+    *(byte *)((uint3)(uVar1 & 0x3fff) + 0xf0000) =
+         *(byte *)((uint3)(uVar1 & 0x3fff) + 0xf0000) & 0xfb;
   }
   uVar1 = CC11IC;
   CC11IC = uVar1 | 0x40;
-  FUN_0e3216((short)&DAT_00e512);
+  can2_il_request(0xe512);
   return 0;
 }
 

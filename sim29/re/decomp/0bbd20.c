@@ -1,8 +1,9 @@
-// FUN_0bbd20 @ 0bbd20  (280 bytes)
+// cam_track_fault_rep @ 0bbd20  (280 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Reports closed-loop tracking fault id 0x57 (intake P0011) or 0x58 (exhaust P0014) via 0ae28c (S75
+   twin 0bf398/0bf3c2) */
 
-ushort FUN_0bbd20(ushort param_1)
+ushort cam_track_fault_rep(ushort param_1)
 
 {
   ushort uVar1;
@@ -11,20 +12,22 @@ ushort FUN_0bbd20(ushort param_1)
   ushort uVar4;
   ushort uVar5;
   
-  sVar2 = DAT_00cdac;
-  if (sVar2 == (short)&DAT_00cb7e) {
+  sVar2 = v_cam_struct_ptr;
+  if (sVar2 == -0x3482) {
     sVar2 = (short)(param_1 & 0x10) >> 4;
-    *(ushort *)(uint3)_DAT_006682 = *(ushort *)(uint3)_DAT_006682 & 0xffef | sVar2 << 4;
-    if ((sVar2 != 0) && (((*(ushort *)(uint3)_DAT_006682 & 0x200) == 0 || ((param_1 & 0xf) != 0))))
-    {
-      FUN_0ae28c(0x57,param_1 & 0xff,DAT_00170d,DAT_001763,1);
+    *(ushort *)((uint3)((ushort)PTR_DAT_092682 & 0x3fff) + 0xf0000) =
+         *(ushort *)((uint3)((ushort)PTR_DAT_092682 & 0x3fff) + 0xf0000) & 0xffef | sVar2 << 4;
+    if ((sVar2 != 0) &&
+       (((*(ushort *)((uint3)((ushort)PTR_DAT_092682 & 0x3fff) + 0xf0000) & 0x200) == 0 ||
+        ((param_1 & 0xf) != 0)))) {
+      obd_fault_report_deb(0x57,param_1 & 0xff,DAT_0f170d,DAT_0f1763,1);
       uVar3 = PSW;
     }
     uVar3 = PSW;
     uVar1 = PSW;
     uVar4 = PSW;
     PSW = uVar4 & 0xffbf | ((uVar1 & 8) >> 3 ^ 1) << 6;
-    uVar1 = *(ushort *)(uint3)_DAT_006682;
+    uVar1 = *(ushort *)((uint3)((ushort)PTR_DAT_092682 & 0x3fff) + 0xf0000);
     uVar3 = PSW;
     uVar4 = PSW;
     uVar5 = PSW;
@@ -32,17 +35,19 @@ ushort FUN_0bbd20(ushort param_1)
   }
   else {
     sVar2 = (short)(param_1 & 0x10) >> 4;
-    *(ushort *)(uint3)_DAT_00668c = *(ushort *)(uint3)_DAT_00668c & 0xffef | sVar2 << 4;
-    if ((sVar2 != 0) && (((*(ushort *)(uint3)_DAT_00668c & 0x200) == 0 || ((param_1 & 0xf) != 0))))
-    {
-      FUN_0ae28c(0x58,param_1 & 0xff,DAT_00170d,DAT_001763,1);
+    *(ushort *)((uint3)((ushort)PTR_DAT_09268c & 0x3fff) + 0xf0000) =
+         *(ushort *)((uint3)((ushort)PTR_DAT_09268c & 0x3fff) + 0xf0000) & 0xffef | sVar2 << 4;
+    if ((sVar2 != 0) &&
+       (((*(ushort *)((uint3)((ushort)PTR_DAT_09268c & 0x3fff) + 0xf0000) & 0x200) == 0 ||
+        ((param_1 & 0xf) != 0)))) {
+      obd_fault_report_deb(0x58,param_1 & 0xff,DAT_0f170d,DAT_0f1763,1);
       uVar3 = PSW;
     }
     uVar3 = PSW;
     uVar1 = PSW;
     uVar4 = PSW;
     PSW = uVar4 & 0xffbf | ((uVar1 & 8) >> 3 ^ 1) << 6;
-    uVar1 = *(ushort *)(uint3)_DAT_00668c;
+    uVar1 = *(ushort *)((uint3)((ushort)PTR_DAT_09268c & 0x3fff) + 0xf0000);
     uVar3 = PSW;
     uVar4 = PSW;
     uVar5 = PSW;

@@ -1,6 +1,10 @@
-// FUN_0e4200 @ 0e4200  (1082 bytes)
+// can_api_request @ 0e4200  (1082 bytes)
 
-undefined2 FUN_0e4200(ushort param_1)
+/* CAN1 upper API front door (state v_can_api_state 0xFB3C: 0 off, 0x20 on): 0x0F open (clears 26
+   msg states 0xF582, loads 3 RX timeouts from 0x906D2, opens ISO-TP, enables event bit 2),
+   TX/RX/timeout dispatch (S75 0981f2) */
+
+undefined2 can_api_request(ushort param_1)
 
 {
   short sVar1;
@@ -11,142 +15,161 @@ undefined2 FUN_0e4200(ushort param_1)
   ushort uVar6;
   
   uVar5 = 0;
-  sVar1 = DAT_00fb3c;
+  sVar1 = v_can_api_state;
   if (sVar1 == 0) {
-    if (*(char *)(uint3)param_1 == '\x0f') {
+    if (*(char *)((uint3)(param_1 & 0x3fff) + 0xf0000) == '\x0f') {
       uVar6 = 0;
       do {
-        *(undefined1 *)(uint3)(uVar6 - 0xa7e) = 0;
+        *(undefined1 *)((uint3)uVar6 + 0xf582) = 0;
         bVar4 = (char)uVar6 + 1;
         uVar6 = (ushort)bVar4;
       } while (bVar4 < 0x1a);
       uVar6 = 0;
       do {
-        *(undefined1 *)(uint3)(uVar6 - 0xa64) =
-             *(undefined1 *)(uint3)*(ushort *)(uint3)(uVar6 * 2 + 0x46d2);
+        *(undefined1 *)((uint3)uVar6 + 0xf59c) =
+             *(undefined1 *)((uint3)(*(ushort *)((uint3)(uVar6 << 1) + 0x906d2) & 0x3fff) + 0xf0000)
+        ;
         bVar4 = (char)uVar6 + 1;
         uVar6 = (ushort)bVar4;
       } while (bVar4 < 3);
       DAT_00fb22 = 0x2b;
-      uVar5 = FUN_0e463a((short)&DAT_00fb22);
-      DAT_00fb3c = 0x20;
-      uVar6 = DAT_00fd02;
-      DAT_00fd02 = uVar6 | 4;
+      uVar5 = can_isotp(0xfb22);
+      v_can_api_state = 0x20;
+      uVar6 = v_sched_evt_en;
+      v_sched_evt_en = uVar6 | 4;
     }
     else {
       DAT_00f59f = DAT_00f59f + '\x01';
     }
   }
   else if (sVar1 == 0x20) {
-    cVar2 = *(char *)(uint3)param_1;
+    cVar2 = *(char *)((uint3)(param_1 & 0x3fff) + 0xf0000);
     if (cVar2 == '\x10') {
       DAT_00fb22 = 0x2c;
-      uVar5 = FUN_0e463a((short)&DAT_00fb22);
-      DAT_00fb3c = 0;
+      uVar5 = can_isotp(0xfb22);
+      v_can_api_state = 0;
     }
     else if (cVar2 == '\x14') {
-      bVar4 = *(byte *)(uint3)(param_1 + 2);
-      if ((*(char *)(uint3)(bVar4 + 0x46b8) != -1) && (*(char *)(uint3)(bVar4 - 0xa7e) == '\x04')) {
+      bVar4 = *(byte *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000);
+      if ((*(char *)((uint3)bVar4 + 0x906b8) != -1) && (*(char *)((uint3)bVar4 + 0xf582) == '\x04'))
+      {
         DAT_00fb38 = 0x2f;
         DAT_00fb3a = bVar4;
-        DAT_00fb3b = *(char *)(uint3)(bVar4 + 0x46b8);
-        FUN_0e5ac2((short)&DAT_00fb38);
+        DAT_00fb3b = *(char *)((uint3)bVar4 + 0x906b8);
+        can_nm_sm(0xfb38);
       }
-      *(undefined1 *)(uint3)(bVar4 - 0xa7e) = 4;
+      *(undefined1 *)((uint3)bVar4 + 0xf582) = 4;
       DAT_00fb22 = 0x2e;
-      DAT_00fb24 = *(undefined2 *)(uint3)((ushort)bVar4 * 0x12 + 0x44d6);
-      DAT_00fb26 = *(undefined1 *)(uint3)(param_1 + 3);
-      thunk_FUN_0e5a46((short)&DAT_00fb27,param_1 + 4,*(undefined1 *)(uint3)(param_1 + 3));
-      uVar5 = FUN_0e463a((short)&DAT_00fb22);
+      DAT_00fb24 = *(undefined2 *)((uint3)((ushort)bVar4 * 0x12) + 0x904d6);
+      DAT_00fb26 = *(undefined1 *)((uint3)(param_1 + 3 & 0x3fff) + 0xf0000);
+      can_memcpy_thunk(0xfb27,param_1 + 4,*(undefined1 *)((uint3)(param_1 + 3 & 0x3fff) + 0xf0000));
+      uVar5 = can_isotp(0xfb22);
     }
     else if (cVar2 == '\x15') {
       DAT_00fb22 = 0x2d;
-      uVar5 = FUN_0e463a((short)&DAT_00fb22);
+      uVar5 = can_isotp(0xfb22);
     }
     else if (cVar2 == '\x12') {
-      bVar4 = *(byte *)(uint3)(param_1 + 2);
-      if (*(char *)(uint3)(bVar4 - 0xa7e) == '\0') {
+      bVar4 = *(byte *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000);
+      if (*(char *)((uint3)(bVar4 - 0xa7e & 0x3fff) + 0xf0000) == '\0') {
         DAT_00f59f = DAT_00f59f + '\x01';
       }
       else {
-        *(undefined1 *)(uint3)(bVar4 - 0xa7e) = 2;
-        *(undefined1 *)(uint3)(param_1 + 3) =
-             *(undefined1 *)(uint3)((short)&UNK_00faa0 + (ushort)bVar4 * 10);
-        thunk_FUN_0e5a46(param_1 + 4,(short)&UNK_00faa1 + (ushort)bVar4 * 10,
-                         *(undefined1 *)(uint3)((short)&UNK_00faa0 + (ushort)bVar4 * 10));
+        *(undefined1 *)((uint3)(bVar4 - 0xa7e & 0x3fff) + 0xf0000) = 2;
+        *(undefined1 *)((uint3)(param_1 + 3 & 0x3fff) + 0xf0000) =
+             *(undefined1 *)((uint3)((ushort)bVar4 * 10 - 0x560 & 0x3fff) + 0xf0000);
+        can_memcpy_thunk(param_1 + 4,(ushort)bVar4 * 10 + -0x55f,(&UNK_00faa0)[(ushort)bVar4 * 10]);
       }
     }
     else if (cVar2 != '\x13') {
       if (cVar2 == '\x11') {
-        *(undefined1 *)(uint3)(param_1 + 3) =
-             *(undefined1 *)(uint3)(*(byte *)(uint3)(param_1 + 2) - 0xa7e);
+        *(undefined1 *)((uint3)(param_1 + 3 & 0x3fff) + 0xf0000) =
+             *(undefined1 *)((uint3)*(byte *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000) + 0xf582);
       }
       else if (cVar2 == '&') {
-        bVar4 = *(byte *)(uint3)*(ushort *)(uint3)(*(short *)(uint3)(param_1 + 2) + 4);
-        cVar2 = *(char *)(uint3)(bVar4 + 0x46b8);
-        *(undefined1 *)(uint3)(bVar4 - 0xa7e) = *(undefined1 *)(uint3)(param_1 + 4);
-        if (cVar2 != -1) {
+        bVar4 = *(byte *)((uint3)(*(ushort *)
+                                   ((uint3)(*(short *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000) + 4U
+                                           & 0x3fff) + 0xf0000) & 0x3fff) + 0xf0000);
+        *(undefined1 *)((uint3)bVar4 + 0xf582) =
+             *(undefined1 *)((uint3)(param_1 + 4 & 0x3fff) + 0xf0000);
+        if (*(char *)((uint3)bVar4 + 0x906b8) != -1) {
           DAT_00fb38 = 0x30;
           DAT_00fb3a = bVar4;
-          DAT_00fb3b = cVar2;
-          uVar5 = FUN_0e5ac2((short)&DAT_00fb38);
+          DAT_00fb3b = *(char *)((uint3)bVar4 + 0x906b8);
+          uVar5 = can_nm_sm(0xfb38);
         }
-        sVar1 = *(short *)(uint3)(*(short *)(uint3)(param_1 + 2) + 4);
-        if (*(short *)(uint3)(sVar1 + 10) != 0 || *(short *)(uint3)(sVar1 + 0xc) != 0) {
+        sVar1 = *(short *)((uint3)(*(short *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000) + 4U & 0x3fff
+                                  ) + 0xf0000);
+        if (*(short *)((uint3)(sVar1 + 10U & 0x3fff) + 0xf0000) != 0 ||
+            *(short *)((uint3)(sVar1 + 0xcU & 0x3fff) + 0xf0000) != 0) {
           DAT_00fb30 = 0xb;
           DAT_00fb32 = bVar4;
-          uVar5 = FUN_0a0fd0((short)&DAT_00fb30);
+          uVar5 = can1_app_event_cb(0xfb30);
         }
       }
       else if (cVar2 == '#') {
         DAT_00fb30 = 0xe;
-        DAT_00fb32 = *(undefined1 *)(uint3)*(ushort *)(uint3)(*(short *)(uint3)(param_1 + 2) + 4);
-        uVar5 = FUN_0a0fd0((short)&DAT_00fb30);
+        DAT_00fb32 = *(undefined1 *)
+                      ((uint3)(*(ushort *)
+                                ((uint3)(*(short *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000) + 4U &
+                                        0x3fff) + 0xf0000) & 0x3fff) + 0xf0000);
+        uVar5 = can1_app_event_cb(0xfb30);
       }
       else if (cVar2 == '\'') {
-        bVar4 = *(byte *)(uint3)*(ushort *)(uint3)(*(short *)(uint3)(param_1 + 2) + 4);
-        *(undefined1 *)(uint3)((short)&UNK_00faa0 + (ushort)bVar4 * 10) =
-             *(undefined1 *)(uint3)(param_1 + 4);
-        thunk_FUN_0e5a46((short)&UNK_00faa1 + (ushort)bVar4 * 10,param_1 + 5,
-                         *(undefined1 *)(uint3)((short)&UNK_00faa0 + (ushort)bVar4 * 10));
-        *(undefined1 *)(uint3)(bVar4 - 0xa7e) = 1;
-        bVar3 = *(byte *)(uint3)(bVar4 + 0x46b8);
+        bVar4 = *(byte *)((uint3)(*(ushort *)
+                                   ((uint3)(*(short *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000) + 4U
+                                           & 0x3fff) + 0xf0000) & 0x3fff) + 0xf0000);
+        *(undefined1 *)((uint3)((ushort)bVar4 * 10 - 0x560 & 0x3fff) + 0xf0000) =
+             *(undefined1 *)((uint3)(param_1 + 4 & 0x3fff) + 0xf0000);
+        can_memcpy_thunk((ushort)bVar4 * 10 + -0x55f,param_1 + 5,(&UNK_00faa0)[(ushort)bVar4 * 10]);
+        *(undefined1 *)((uint3)bVar4 + 0xf582) = 1;
+        bVar3 = *(byte *)((uint3)bVar4 + 0x906b8);
         if (bVar3 != 0xff) {
-          *(undefined1 *)(uint3)(bVar3 - 0xa64) =
-               *(undefined1 *)(uint3)*(ushort *)(uint3)((ushort)bVar3 * 2 + 0x46d2);
+          *(undefined1 *)((uint3)bVar3 + 0xf59c) =
+               *(undefined1 *)((uint3)(*(ushort *)((uint3)bVar3 * 2 + 0x906d2) & 0x3fff) + 0xf0000);
           DAT_00fb38 = 0x30;
           DAT_00fb3a = bVar4;
           DAT_00fb3b = bVar3;
-          uVar5 = FUN_0e5ac2((short)&DAT_00fb38);
+          uVar5 = can_nm_sm(0xfb38);
         }
-        sVar1 = *(short *)(uint3)(*(short *)(uint3)(param_1 + 2) + 4);
-        if (*(short *)(uint3)(sVar1 + 6) != 0 || *(short *)(uint3)(sVar1 + 8) != 0) {
+        sVar1 = *(short *)((uint3)(*(short *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000) + 4U & 0x3fff
+                                  ) + 0xf0000);
+        if (*(short *)((uint3)(sVar1 + 6U & 0x3fff) + 0xf0000) != 0 ||
+            *(short *)((uint3)(sVar1 + 8U & 0x3fff) + 0xf0000) != 0) {
           DAT_00fb30 = 10;
           DAT_00fb32 = bVar4;
-          uVar5 = FUN_0a0fd0((short)&DAT_00fb30);
+          uVar5 = can1_app_event_cb(0xfb30);
         }
       }
       else if (cVar2 == '$') {
         DAT_00fb30 = 0xc;
-        DAT_00fb32 = *(undefined1 *)(uint3)*(ushort *)(uint3)(*(short *)(uint3)(param_1 + 2) + 4);
-        uVar5 = FUN_0a0fd0((short)&DAT_00fb30);
+        DAT_00fb32 = *(undefined1 *)
+                      ((uint3)(*(ushort *)
+                                ((uint3)(*(short *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000) + 4U &
+                                        0x3fff) + 0xf0000) & 0x3fff) + 0xf0000);
+        uVar5 = can1_app_event_cb(0xfb30);
       }
       else if (cVar2 == '%') {
-        sVar1 = *(short *)(uint3)(*(short *)(uint3)(param_1 + 2) + 4);
-        if (*(short *)(uint3)(sVar1 + 6) != 0 || *(short *)(uint3)(sVar1 + 8) != 0) {
+        sVar1 = *(short *)((uint3)(*(short *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000) + 4U & 0x3fff
+                                  ) + 0xf0000);
+        if (*(short *)((uint3)(sVar1 + 6U & 0x3fff) + 0xf0000) != 0 ||
+            *(short *)((uint3)(sVar1 + 8U & 0x3fff) + 0xf0000) != 0) {
           DAT_00fb30 = 0xd;
-          DAT_00fb32 = *(undefined1 *)(uint3)*(ushort *)(uint3)(*(short *)(uint3)(param_1 + 2) + 4);
-          uVar5 = FUN_0a0fd0((short)&DAT_00fb30);
+          DAT_00fb32 = *(undefined1 *)
+                        ((uint3)(*(ushort *)
+                                  ((uint3)(*(short *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000) + 4U
+                                          & 0x3fff) + 0xf0000) & 0x3fff) + 0xf0000);
+          uVar5 = can1_app_event_cb(0xfb30);
         }
       }
       else if (cVar2 == '1') {
-        bVar4 = *(byte *)(uint3)(param_1 + 2);
-        *(char *)(uint3)(bVar4 - 0xa64) =
-             *(char *)(uint3)*(ushort *)(uint3)((ushort)bVar4 * 2 + 0x46d2) + -1;
+        bVar4 = *(byte *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000);
+        *(char *)((uint3)bVar4 + 0xf59c) =
+             *(char *)((uint3)(*(ushort *)((uint3)bVar4 * 2 + 0x906d2) & 0x3fff) + 0xf0000) + -1;
         DAT_00fb38 = 0x2f;
-        DAT_00fb3a = *(undefined1 *)(uint3)(bVar4 + 0x46d8);
+        DAT_00fb3a = *(undefined1 *)((uint3)bVar4 + 0x906d8);
         DAT_00fb3b = bVar4;
-        uVar5 = FUN_0e5ac2((short)&DAT_00fb38);
+        uVar5 = can_nm_sm(0xfb38);
       }
       else {
         DAT_00f59f = DAT_00f59f + '\x01';

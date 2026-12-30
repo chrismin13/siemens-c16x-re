@@ -1,17 +1,20 @@
-// FUN_0bf4de @ 0bf4de  (56 bytes)
+// obd_isotp_tmr_cb @ 0bf4de  (56 bytes)
 
-void FUN_0bf4de(void)
+/* 10ms soft-timer 25 (0xF804) callback: sets 0xE1F9=1 and re-enqueues Q2 task 0x40 (obd_isotp_task
+   0bf366) */
+
+void obd_isotp_tmr_cb(void)
 
 {
   ushort uVar1;
   
   DAT_00e1f9 = 1;
-  *(undefined1 *)(uint3)(DAT_00f433 - 0xbaa) = 0x40;
+  *(undefined1 *)((uint3)DAT_00f433 + 0xf456) = 0x40;
   DAT_00f433 = DAT_00f433 + 1 & 0x7f;
-  if (DAT_00f433 == DAT_00f432) {
+  if (DAT_00f433 == v_sched_q2_head) {
     uVar1 = DAT_00fd96;
     DAT_00fd96 = uVar1 | 0x80;
-    DAT_00f432 = DAT_00f432 + 1 & 0x7f;
+    v_sched_q2_head = v_sched_q2_head + 1 & 0x7f;
   }
   return;
 }

@@ -1,0 +1,331 @@
+kind	addr	name	comment	confidence
+func	09dc08	alt_mon_boot_init	Boot init (0dd90c) for Smart Charge ALT_MON processor: zeroes duty 0xE026/0xE027 & dual-stage filters 0xE41A/0xE41C, sets 0xE420=0x8000 & gain 0xE422=c_alt_gain_idle (0xF17D8)	high
+func	09dc2a	alt_mon_kl15_init	KL15-on init (0ddb62) for Smart Charge ALT_MON processor: resets 0xE026/0xE027, 0xE41A/0xE41C=0, 0xE420=0x8000	high
+func	09dc44	alt_idle_boost_100ms	100 ms Q3 (task 0x51 0d2a86) Smart Charge high-load & low-Ubatt idle-boost request: tracks battery-discharge timer 0xE412, high-duty flag 0xFD1A.6 (>0xF17CC/<0xF17CD), boost request 0xFD1A.3 & load counter 0xE410	high
+func	09ddba	alt_field_load_10ms	10 ms Q2 (task 0x30 0d2940) Smart Charge ALT_MON duty & torque-offset estimator: computes raw duty 0xE026=0xE424/0xE426, filtered 0xE027 (by alt type 0xE38C), lead/lag filter 0xE41A/C/E, post-start ramp (0xF22C0) -> load offset 0xE414 for tq_alt_load_calc_10ms 0d7878	high
+func	09e1e6	alt_diag_boot_init	Boot init (0dd90c) for Smart Charge OBD diagnostics: refreshes DTC 2/3 fault flags 0xFD1A.8/.9 & arms start-delay counter 0xE02A=c_alt_diag_delay (0xF1DF4)	high
+func	09e218	alt_lamp_freeze_clr	NVRAM freeze-clear hook (0ddee4): sets charge-warning lamp flag 0xFDFE.2=1 & redundant check bytes 0xE7A4=2, 0xE7A5=3	high
+func	09e228	alt_lamp_kl15_init	KL15-on init (0ddb62): illuminates charge-warning lamp 0xFDFE.2=1 with redundant check bytes 0xE7A4=2, 0xE7A5=3	high
+func	09e238	alt_diag_100ms	100 ms Q3 (task 0x51 0d2a86) Smart Charge OBD diagnostics: checks Ubatt (0xE382 vs 0xF2144/0xF213A -> DTC 0x03 P2502/3/4, 0xFD1A.8), ALT_MON duty/status (0xF563/0xE026 -> DTC 0x02 P0620, 0xFD1A.9), and updates charge lamp 0xFDFE.2 + redundant pair 0xE7A4/0xE7A5	high
+func	09e402	alt_lamp_redund_check	Redundant RAM integrity check (called by 0cdb20) for charge-lamp flag 0xFDFE.2 against check bytes 0xE7A4 (flag+1) and 0xE7A5 (flag+2); returns PSW.USR0=0 if valid, 1 if mismatch	high
+func	09e43e	alt_com_odrv_diag_cb	Smart-driver SPI diagnostic callback for Smart Charge ALT_COM output (bit 13 of 0xF858..0xF860): reports DTC 0x70 (P1632) via 0ae28c, updates 0xFDF2.1 & status 0xE029	high
+func	09e576	alt_mon_pwm_scale_10ms	10 ms Q2 (task 0x2C 0d28f4) Smart Charge ALT_MON capture scaler: scales T1-tick averages v_alt_mon_high (0xF92C) & v_alt_mon_per (0xF92E) by 2/3 (0x5555>>15) into 0xE424/0xE426 (clamped 0xF1DFA..0xF1DF8)	high
+func	09e606	alt_com_boot_init	Boot init (0dd90c) for Smart Charge ALT_COM voltage controller: arms 10 ms timer 13 (0xF7EC=3 -> 30 ms) & pushes task 0x4F (09e68e), sets ramp 0xE42A=0xF2138<<6 & inhibit 0xFD1A.10	high
+func	09e64a	alt_com_kl15_init	KL15-on init (0ddb62) for Smart Charge ALT_COM voltage controller: arms 30 ms timer 13 (0xF7EC=3) & pushes task 0x4F, resets ramp 0xE42A=0xF2138<<6 & 0xFD1A.10	high
+func	09e68e	alt_com_volt_sm_30ms	Task 0x4F (30 ms Q3 via timer 13 09e7c2) Smart Charge ALT_COM voltage target state machine (0xE432: 1=crank delay 0xF2136, 2=post-start ramp 0xE42A, 3=idle load-shedding 09e7fa, 4=normal target 0xE430=0xE02E<<2) -> 0xE428	high
+func	09e7c2	alt_com_tmr13_cb	10 ms soft-timer 13 callback (0xF7EC): reloads 3 (30 ms) and pushes task 0x4F (09e68e) onto Q3	high
+func	09e7fa	alt_com_load_shed_step	Idle surge-damping helper (called by 09e68e state 2/3): double-filters ALT_MON duty (0xE02B/C), trims voltage setpoint 0xE42C on positive duty spikes (clamped 0xF2142..0xF2140 = 12.6..14.45 V)	high
+func	09e91a	alt_temp_kl15_init	KL15-on init (0ddb62) for ambient/battery thermal model: resets 1 s tick counters 0xE032/0xE033, clears 0xFD1A.11/.12/.14, refreshes validated ambient temp 0xE02F via 09eeae	high
+func	09e92a	alt_temp_boot_init	Boot init (0dd90c) for ambient/battery thermal model: loads 0xE438/A/C from NVM battery temp 0xC296, initializes 0xE446 from IAT 0xE311, refreshes 0xE02F via 09eeae	high
+func	09e96a	alt_temp_nvm_clear	NVM adapt-clear hook (0dde54): resets NVM ambient temp 0xC294=c_amb_temp_dflt (0xF1F1E, 25 C) and NVM battery temp 0xC296=c_batt_temp_dflt (0xF1F2C, 20 C)	high
+func	09e97c	alt_batt_temp_volt_100ms	100 ms Q3 (task 0x51 0d2a86) ambient air & battery temperature thermal model (0xC294/0xC296, 257 LSB/C -50 C; soak decay 0xF4916/0xF6326; VSS airflow 0xF4EC2/0xFD638) -> Smart Charge target voltage 0xE02E via 0xF49E2/0xFEDAE	high
+func	09ed64	amb_temp_filt_1s	1 s Q2 (task 0x33 0d2a58) validated ambient temperature filter: selects modelled 0xC294 or CAN ambient 0xC960 (if 0xF2236!=0), VSS-dependent PT1 filter (map 0x910F4) -> v_amb_temp 0xE02F	high
+func	09ee84	amb_temp_eng_stop	Engine-stop hook (0ddcb2): saves validated ambient temperature v_amb_temp (0xE02F) into NVM 0xC201	high
+func	09ee8e	amb_temp_can_edge_10ms	10 ms Q2 (task 0x30 0d2940): detects rising edge of CAN ignition/status bit 0xC946.0 into 0xFD1C.0 and latches state in 0xFD1A.15	high
+func	09eeae	amb_temp_u16_to_u8	Helper (called by 09e91a/09e92a): converts u16 ambient temp 0xC294 (257 LSB/C -50 C) to u8 v_amb_temp 0xE02F (0.75 C -48 C; clamps 0..254)	high
+func	09eeec	air_baro_nvm_clear	NVM adapt-clear hook (0dde54): resets NVM barometric pressure 0xC298=c_baro_dflt (0xF17FE, 101.3 kPa)	high
+func	09eef6	air_baro_boot_init	Boot init (0dd90c): initializes baro update timers 0xC8F2=0xF1E02 & 100 ms timer 16 0xF826=0xF1DFF, loads 0xC8EE/0xC8EA from NVM 0xC298	high
+func	09ef1c	air_baro_kl15_off	KL15-off hook (0ddc80): saves estimated barometric pressure 0xC8EE into NVM 0xC298	high
+func	09ef26	air_baro_eng_stop	Engine-stop hook (0ddcb2): reloads baro timers 0xC8F2/0xF826 and clears flags 0xFD1C.1/.2 when model mode active (0xF2230==0)	high
+func	09ef44	air_baro_tmr16_cb	100 ms soft-timer 16 callback (0xF826): sets post-stop baro sampling ready flag 0xFD1C.1	high
+func	09ef48	air_baro_est_10ms	10 ms Q2 (task 0x2C 0d28f4) barometric pressure estimator: copies physical sensor 0xD0F4 if 0xF2230!=0, else updates raw/filtered baro 0xC8EE/0xC8EA at high load/WOT from MAP model 0xD05C & maps 0xF0AB6/0xFDCBA/0xF645C	high
+func	09f212	air_baro_drift_tmr17_cb	100 ms soft-timer 17 callback (0xF828): steps estimated baro 0xC8EE up/down by c_baro_drift_step (0xF180C=1) within 0xF1802..0xF1800 and clears 0xFD1C.3	high
+func	09f256	diag_hist_on_dtc_clear	Called by obd_mode04_post_clear (0c0004): syncs 0xC204=v_dtc_cnt (0xC3D0), advances history slot SM 09fac2 with clear flag 0xFD1C.5, increments DTC-clear counter 0xC203	high
+func	09f286	diag_hist_on_new_dtc	Called by DTC storage (0b11b0): when DTC count 0xC3D0>0xC204, captures 29-byte fault snapshot via 09fac2, checks initial distance 0xC2B8:A>=400 (0xFDF2.2), increments 0xC202 & updates flags 09f9f6	high
+func	09f2f4	diag_hist_manual_reset	Called by KWP $31 RID 0xFC (0a27d4): at idle (0xFD30.8) triggers full 4-slot history reset via 09fac2 (flag 0xFD1C.6)	high
+func	09f31c	diag_hist_lid_read_wrap	Wrapper called by KWP $21 handler (0a2426): forwards LID read request to diag_hist_lid_read (09fc80)	high
+func	09f34a	diag_hist_nvm_clear	NVM adapt-clear hook (0dde54): clears history counters/timestamps (09f49c), 4 snapshot slots (09fc34), and synced DTC count 0xC204=0	high
+func	09f358	diag_runtime_dtc_clear	NVM DTC-clear hook (0ddec8): forwards to diag_runtime_min_clear (09f4ec)	high
+func	09f35e	diag_runtime_check_wrap	RAM integrity check wrapper (called by 0cdb80): calls diag_runtime_min_check (09f50a) and returns PSW.USR0	high
+func	09f37a	diag_proc_fault_nvm_clr	NVM adapt-clear hook (0dde54): clears ECM processor fault latch 0xFDF2.3	high
+func	09f37e	diag_proc_fault_100ms	100 ms Q2 (task 0x27 0d29d4) ECM internal processor/watchdog fault monitor: checks reset/WDM flags 0xFD94.3 & 0xFD98.6, reports DTC 0x54 (P0606) via 0ae28c -> 0xFDF2.3	high
+func	09f44a	diag_runtime_min_1s	1 s Q3 (task 0x42 0d2aac) ECU total runtime minute counter: counts 60 s in 0xE061 then increments dual-redundant 32-bit minute counter 0xE76E:0xE770 (mirror 0xE772:0xE774 via 09aa76)	high
+func	09f49c	diag_hist_counters_clear	Helper (09f34a): clears history status bits 0xFDF2.4..14, DTC/clear counters 0xC202/3/5/6, and both 5-entry event timestamp rings 0xC29A..0xC2A2 & 0xC2A4..0xC2AC	high
+func	09f4ec	diag_runtime_min_clear	Helper (09f358): zeroes dual-redundant 32-bit ECU runtime minute counter 0xE76E:0xE770 and mirrors 0xE772:0xE774 via 09aa76	high
+func	09f50a	diag_runtime_min_check	Helper (09f35e): validates dual-redundant 32-bit runtime minute counter 0xE76E:0xE770 against mirrors 0xE772:0xE774 via 09aa9e; sets PSW.USR0 on mismatch	high
+func	09f542	diag_hist_ipc_loss_log	Called by CAN1 IPC RX handlers (0a6b04/0a6e1e): on DTC 0x0C (U0155) counter>0xF1DD0, increments 0xC205 & shifts distance/48 into 5-slot ring 0xC29A..0xC2A2	high
+func	09f63e	diag_hist_low_fuel_100ms	100 ms Q2 (task 0x27 0d29d4): at idle/crank (0xFD30.8/.9), on fuel level 0xD7EF<0xF1963 falling edge, increments 0xC206 & shifts distance/48 into 5-slot ring 0xC2A4..0xC2AC	high
+func	09f742	diag_hist_snap_pack	Helper (09fac2): packs 13-byte snapshot header (0xE037..0xE043: latest DTC, PATS inhibit 0xFDFE.4, 32-bit runtime minutes 0xE76E..0xE771, 4 slot flags) before gathering 29-byte slot via 0x91264	high
+func	09f7c8	diag_hist_live_pack	Helper (09fc80): populates engineering/black-box status buffer 0xE044..0xE05E from 0xFDF2, L2 fault flags 0xFDC6/C8/CA, and EEPROM/system state before KWP $21 LID 0x94..0x99 gather	high
+func	09f9f6	diag_hist_flags_update	Helper (09f286): snapshots boot/reset/immo/cam/OBD diagnostic status bits from 0xC088, 0xC0B6, 0xC1FF, 0xFD90, 0xFD2C, 0xFDA6 into history bitmask 0xFDF2.4..14	high
+func	09fac2	diag_hist_slot_sm	5-state (0xC2AE 0..4) 4-slot fault-history recorder: stores 29-byte snapshots (ptr table 0x91264) into NVM slots 0xC207 (first-since-clear), 0xC224, 0xC241, 0xC25E	high
+func	09fc26	diag_hist_slots_reset_idx	Helper (09f286): resets history slot SM 0xC2AE=0 and clears slot valid flags 0xFDF2.15 & 0xFDF4.0..2 after crossing initial distance threshold	high
+func	09fc34	diag_hist_slots_clear_all	Helper (09f34a): zeroes all four 29-byte NVM history slots (0xC207..0xC27A), resets 0xC2AE=0 & valid bits, and updates 0xFDF2.2 from distance 0xC2B8:A>=400	high
+func	09fc80	diag_hist_lid_read	KWP $21 LID 0x90..0x99 & 0x9D reader: returns 29-byte NVM slots 0xC207/24/41/5E (LIDs 0x90..0x93) or gathers live diagnostic blocks via pointer tables 0x910FC..0x9123E (LIDs 0x94..0x99)	high
+func	09fe2c	diag_hist_memcpy_u8	Byte-copy helper (09fc80): copies param_2 bytes from linear RAM ptr param_1 to param_3	high
+func	09fe48	diag_hist_gather_ptrs	Indirect scatter-gather copy helper (09fac2/09fc80): copies param_3 single bytes dereferenced from u16 pointer table param_2 into buffer param_1	high
+func	09fe66	eng_time_eng_stop	Engine-stop hook (0ddcb2): latches ran-flag 0xFDF4.4, detects aborted-crank 0xFD1E.2 (0xE065>=0xF192E), saves run-time 0xC92A->NVM 0xC2B0 and zeroes 0xC92A/0xC92C	high
+func	09feba	eng_time_crank_start	Crank-start hook (0ddd88): sets cranking-started flag 0xFD1E.3	high
+func	09febe	eng_time_run_exit	Engine run-exit hook (0dddec): sets was-running flag 0xFDF4.4 if 0xFDAA.12 active	high
+func	09fec6	eng_time_start_to_run	Start-to-run hook (0dde06): clears crank/abort flags 0xFD1E.2/.3 & 0xFDF4.4 and zeroes crank segment counter 0xC92C	high
+func	09fed2	eng_time_nvm_clear	NVM adapt-clear hook (0dde54): zeroes saved previous run-time 0xC2B0 and clears 0xFDF4.4	high
+func	09feda	eng_time_run_100ms	100 ms Q2 (task 0x26 0d2992): increments saturating engine-run timer 0xC92A (0.1 s/LSB) while 0xFD30.15 running	high
+func	09feee	eng_time_seg_cnt	Segment Q1 (task 0x0B 0d2776): increments synced segment counter 0xC92C (while 0xFDD4.8) and fueled-crank segment counter 0xE065 (while 0xFD3E.7 & 0xFD30.9)	high
+func	09ff18	obd_inh_thst_diag	Inhibit helper (0a07d2): sets mapped-thermostat diag inhibit 0xFD1E.15 if 0xFD5C.12 or 0xFD18.14 set	high
+func	09ff28	obd_inh_main_rly_drv	Inhibit helper (0a09e2): clears main-relay smart-driver diag inhibit 0xFD20.5	high
+func	09ff2c	obd_inh_main_rly_mon	Inhibit helper (0a0af2): copies 0xFD18.14 into main-relay monitor inhibit 0xFD20.6	high
+func	09ff32	obd_inh_cam_kl15_clr	KL15-on hook (0ddb62): clears cam-sensor diag inhibit 0xFD20.12	high
+func	09ff36	obd_inh_cam_diag	Event 6 hook (0de1fa): sets cam-sensor diag inhibit 0xFD20.12 if RPM plaus (0xFD5C.4), main-relay (0xFD20.0/.1), Ubatt (0xFD86.3), or 0xFD2C.6 fault active	high
+func	09ff52	obd_inh_ubatt_kl15_clr	KL15-on hook (0ddb62): clears Ubatt diag inhibit 0xFD22.1	high
+func	09ff56	obd_inh_ubatt_diag	Inhibit helper (obd_ubatt_diag 0dacec): sets 0xFD22.1 if 0xFD18.14, main-relay fault 0xFD20.0/.1, 0xE069!=0, or DTC 0x21 (0x92466) active	high
+func	09ff80	obd_inh_ac_press_diag	Inhibit helper (0a4d32): when running & c_ac_tq_mode==1, copies VREF fault 0xFD86.12 into A/C pressure diag inhibit 0xFD22.2	high
+func	09ff96	obd_inh_tq_task12	10 ms Q1 (task 0x12 0d2860) inhibit helper: copies 0xFD5C.12 into 0xFD22.6	high
+func	09ffa2	obd_inh_tq_kl15_clr	KL15-on hook (0ddb62): clears 0xFD22.6	high
+func	09ffa6	obd_inh_stub_a	Empty stub (RETS; called by 0a9b52)	high
+func	09ffa8	obd_inh_ubatt_copy_a	Inhibit helper (0a86a4): copies Ubatt fault 0xFD86.3 into 0xFD26.14	high
+func	09ffae	obd_inh_ubatt_copy_b	Inhibit helper (0a86a4): copies Ubatt fault 0xFD86.3 into 0xFD26.15	high
+func	09ffc8	obd_inh_stub_boot	Empty boot-hook stub (RETS; called by 0dd90c)	high
+func	09ffca	obd_inh_stub_1s	Empty 1 s task-0x42 stub (RETS; called by 0d2aac)	high
+func	09fffc	obd_inh_stub_esp	Empty stub (RETS; called by 0ad5d4)	high
+func	09fffe	sys_empty_stub_rets	Shared empty stub (RETS; referenced by 0x90204 & 0x90218..0x90220)	high
+func	0a0000	gear_boot_init	Boot init (0dd90c): clears gear flag 0xFD1C.11 and sets v_gear_at (0xE063)=0xFF	high
+func	0a0008	gear_nvm_clear	NVM adapt-clear hook (0dde54): clears automatic-transmission detected flag 0xFDF4.3	high
+func	0a000c	gear_ratio_calc_10ms	10 ms Q1 (task 0x0F 0d2822) gear detection & clutch debounce: computes RPM/VSS ratio 0xE44A=muldiv(0xD198,0x6464,0xD474), matches 6-gear windows 0xF1A66..0xF1A7D (Focus IB5 vs Morgan MT75) -> v_gear_mt 0xE062, or CAN AT gear 0xE0A0 -> v_gear_at 0xE063	high
+func	0a037a	gear_trans_type_1s	1 s Q2 (task 0x33 0d2a58): updates MT/AT transmission type flag 0xFDF4.3 from vehicle config byte 0xE38A (bit0=MT clears, bit1=AT sets)	high
+func	0a0396	brk_sw_diag_boot_init	Boot init (0dd90c): sets decel metric 0xF3CC=0xAF (0 m/s^2 offset) and refreshes brake-switch fault flag 0xFD1E.7 from DTC 0x04 (0x92344)	high
+func	0a03b4	brk_sw_diag_10ms	10 ms Q1 (task 0x0E 0d27fa, /25 = 250 ms) brake switch plausibility monitor: computes VSS deceleration 0xF3CC (0xAF offset), above gear 0xF196E & decel<0xF21CC verifies CAN vs wired brake switch (0xC946.3 vs 0xFD1E.4) -> DTC 0x04 (P0571)	high
+func	0a0566	cool_thst_boot_init	Boot init (0dd90c) for mapped thermostat heater: drives P7.7 off (0xFD1E.9=1), configures CC14IC, initializes state machines 0xC930=2, 0xC932=1, offset 0xE068=0x40	high
+func	0a058e	cool_thst_ctrl_100ms	100 ms Q2 (task 0x26 0d2992) electrically heated mapped-thermostat controller (states 0xC930 ECT, 0xC932 RPM 0xE067, VSS 0xF1843 -> P7.7 / 0xFD1E.9); disabled on 1.6 Sigma via 0xF183F/0xF1841=253 (141.75 C)	high
+func	0a07d2	cool_thst_diag_100ms	100 ms Q2 (task 0x26 0d2992) mapped-thermostat heater electrical diagnostic: monitors ADC mux 0xF918 when heater OFF (DTC 0x05 P2681/2, 0xFD1E.13) and ON (DTC 0x06 P2681/3, 0xFD1E.14)	high
+func	0a0936	io_main_rly_boot_init	Boot init (0dd90c) for main-relay diagnostics: refreshes 0xFD20.0/.2/.3/.4 & 0xE069 from DTCs 0x69/0x22/0x21, arms 10 ms timer 21 (0xF7FC=13 -> 130 ms) & queues task 0x3C (0a0af2)	high
+func	0a09c4	io_main_rly_kl15_init	KL15-on init (0ddb62): refreshes main-relay early-drop fault flag 0xFD20.3 from DTC 0x21 (0x92466)	high
+func	0a09da	io_main_rly_kl15_off	KL15-off hook (0ddc80): clears clean-powerdown flag 0xFDF4.6	high
+func	0a09de	io_main_rly_powerdown	Power-down hook (sys_powerdown_hooks 0d1460): sets clean-powerdown flag 0xFDF4.6 so next boot can detect stuck-closed main relay	high
+func	0a09e2	io_main_rly_odrv_diag_cb	Smart-driver SPI diagnostic callback for Main Relay output (bit 1 of 0xF858..0xF860): reports DTC 0x69 (P0685/6/7) via 0ae28c -> 0xFD20.0 & 0xE069	high
+func	0a0af2	io_main_rly_mon_130ms	Task 0x3C (130 ms Q2 via timer 21 0a0c50) main-relay latch/supply monitor: checks stuck-closed flag 0xFDF8.8 after powerdown -> DTC 0x22 (P0563, 0xFD20.2/.4) and early-drop 0xFD92.2/.3 -> DTC 0x21 (P0562, 0xFD20.3)	high
+func	0a0c50	io_main_rly_tmr21_cb	10 ms soft-timer 21 callback (0xF7FC): reloads 13 (130 ms) and pushes task 0x3C (0a0af2) onto Q2	high
+func	0a0c88	cam_crk_tooth_nvm_clear	NVM adapt-clear hook (0dde54): resets learned intake cam edge tooth positions 0xC27B=c_cam_in_tooth_nom0 (0xF185C=12) & 0xC27C=c_cam_in_tooth_nom1 (0xF185D=48)	high
+func	0a0c9a	cam_crk_diag_boot_init	Boot init (0dd90c): loads intake cam tooth refs 0xE06B/C from NVM 0xC27B/C, nominal window 0xE06F/70/71 from 0xF185C/D/0xF1846, fast-deb count 0xE06A, and refreshes 0xFD20.7 from DTC 0x08	high
+func	0a0ce4	cam_crk_diag_eng_stop	Engine-stop hook (0ddcb2): reloads post-start fast-debounce counter 0xE06A=(0xF1765>>1)+1	high
+func	0a0cf2	cam_crk_tooth_kl15_off	KL15-off hook (0ddc80): saves learned intake cam edge tooth positions 0xE06B/C to NVM 0xC27B/C when no fault & VVT parked (0xCB58==1/4 or 0xE071==0)	high
+func	0a0d32	cam_crk_diag_kl15_init	KL15-on init (0ddb62): refreshes intake cam fault flag 0xFD20.7 from DTC 0x08 (0x9236C)	high
+func	0a0d48	cam_crk_gap_diag	Event 6 crank gap/sync (0de1fa) dual-cam sensor diagnostic: checks exhaust cam edge (0xFDA6.3 -> DTC 0x09 P0365, 0xFD20.8) & intake cam tooth window (v_cam_in_tooth 0xF567 vs 0xE06D..E -> DTC 0x08 P0340/1, 0xFD20.7), sets 0xFDF4.7	high
+func	0a0fd0	can1_app_event_cb	CAN1 upper-layer event router (called by can_api_request 0e4200): handles events 0x0A (RX read + app cb), 0x0B/0x0D/0x0E (app far cb via 0df536), 0x0C (stop KWP S3 timer 0a2c8e)	high
+func	0a1086	can1_tx_sched_10ms	10 ms Q1 (task 0x17 0d28e2) CAN1 periodic TX scheduler entry: resets countdown pointer 0xF5DE=0xF3CD and index 0xF5DC=0, invokes can1_tx_sched_task (0a1098)	high
+func	0a1098	can1_tx_sched_task	Task 0x34 (Q2 self-requeueing) CAN1 periodic TX dispatcher: processes up to 4 of 11 periodic TX frames (list 0x912FC -> desc 0x904C6+18*idx) per invocation, packs via far cb & calls can_api_request cmd 0x14	high
+func	0a116c	kwp_sec_boot_init	Boot init (0dd90c) for KWP2000 $27 SecurityAccess lockout: if invalid-key marker 0xD52E or EEPROM 0x003EC0 != 0xFF, sets lockout 0xFD06.15 and 10 s timer 0xF830=10	high
+func	0a11ae	kwp_svc_10_start_session	*GAP* KWP2000 $10 StartDiagnosticSession handler (dispatch table 0x91866[0]): switches diagnostic session 0xC108 (default/prog/extended/dev); triggers bootloader entry 0a266e on programming session	high
+func	0a125e	kwp_svc_11_ecu_reset	*GAP* KWP2000 $11 ECUReset handler (dispatch table 0x91866[1]): validates reset subfunction & triggers ECU warm/hard reset via 0a266e/0a29f6/0a2a02	high
+func	0a12a2	kwp_svc_12_read_ff	KWP2000 $12 ReadFreezeFrameData handler (0x91866[2]): parses 16-bit DTC, validates via 0a32de, reads freeze-frame via 0af610 and builds positive response $52 at 0xC170	high
+func	0a13d4	kwp_svc_14_clear_dtc	*GAP* KWP2000 $14 ClearDiagnosticInformation handler (0x91866[3]): clears fault memory & emits positive response $54	high
+func	0a1428	kwp_svc_18_read_dtcs	KWP2000 $18 ReadDiagnosticTroubleCodesByStatus handler (0x91866[4]): accepts status=0x00 & group=0xFF00, packs DTC list via 0a2f36 into $58 response at 0xC170	high
+func	0a14d8	kwp_svc_21_read_lid	KWP2000 $21 ReadDataByLocalIdentifier handler (0x91866[5]): scans 14-entry LID table 0x913B8 (0x90..0x9D), checks session/security masks, invokes far handler & returns $61	high
+func	0a157a	kwp_svc_22_read_did	KWP2000 $22 ReadDataByCommonIdentifier handler (0x91866[6]): scans 111-entry DID table 0x91444 (SCALE via 0b23d8/0x92AAA, FUNC far call, or MEM far copy 0df57c), returns $62	high
+func	0a1736	kwp_svc_23_read_mem	*GAP* KWP2000 $23 ReadMemoryByAddress handler (0x91866[7]): validates 32-bit range against access map 0x91354 via 0a224a and reads memory into $63 response	high
+func	0a17fc	kwp_svc_27_sec_access	KWP2000 $27 SecurityAccess handler (0x91866[8]): handles seed request (odd subfunc) & key verify (even subfunc), updates 0xC05C security bitmask, enforces 10 s lockout (0xF830=10 & 0xD52E=0xA5) on NRC 0x35	high
+func	0a1ab4	kwp_svc_28_comm_ctrl	*GAP* KWP2000 $28 CommunicationControl handler (0x91866[9]): enables/disables normal CAN message TX/RX for diagnostic/flash sessions	high
+func	0a1b56	kwp_svc_2f_io_ctrl	KWP2000 $2F InputOutputControlByCommonIdentifier handler (0x91866[10]): scans 8-entry actuator table 0x917BC (DIDs 0x0011..0x16E8) & dispatches to 0a24b4	high
+func	0a1bd8	kwp_svc_31_start_routine	KWP2000 $31 StartRoutineByLocalIdentifier handler (0x91866[11]): scans 4-entry routine table 0x9131C (RIDs 0xFA, 0xFB, 0xFC, 0x02), checks session/sec & launches far start handler	high
+func	0a1c9c	kwp_svc_32_stop_routine	KWP2000 $32 StopRoutineByLocalIdentifier handler (0x91866[12]): stops active routine (0xFD06.7) if stop allowed (0x91321==0) via table 0x9131C stop pointer	high
+func	0a1cfa	kwp_svc_33_routine_res	KWP2000 $33 RequestRoutineResultsByLocalIdentifier handler (0x91866[13]): returns completion status & on-demand KOEO/KOER DTC results via 0a351e ($73 response)	high
+func	0a1e22	kwp_svc_34_req_dl	*GAP* KWP2000 $34 RequestDownload handler (0x91866[14], session 2, sec 0x06): validates destination range via 0a224a and prepares transfer state	high
+func	0a1e9c	kwp_svc_35_req_ul	*GAP* KWP2000 $35 RequestUpload handler (0x91866[15], session 2, sec 0x06): validates source address/length via 0a224a and initializes upload block state 0xC074..0xC07A	high
+func	0a1f34	kwp_svc_36_xfer_data	*GAP* KWP2000 $36 TransferData handler (0x91866[16], session 2, sec 0x06): streams 0x87-byte upload/download blocks (calls 0a297e for upload)	high
+func	0a1f56	kwp_svc_37_xfer_exit	*GAP* KWP2000 $37 RequestTransferExit handler (0x91866[17], session 2, sec 0x06): closes active $34/$35 transfer session	high
+func	0a1f8c	kwp_svc_3e_tester_pres	*GAP* KWP2000 $3E TesterPresent handler (0x91866[18]): refreshes S3 session keepalive timer 0xF818 & emits $7E response	high
+func	0a1fea	kwp_svc_85_dtc_setting	KWP2000 $85 ControlDTCSetting handler (0x91866[19]): toggles DTC logging on/off via 0afa4c and returns $C5	high
+func	0a2042	kwp_svc_b1_ford_cmd	KWP2000 $B1 Ford vendor Write/Command handler (0x91866[20]): scans 9-entry table 0x9180C (0x00B2, 0x000B, 0x0101, 0x019C/D, 0xF004/10, 0xC905, 0x8012) & returns $F1	high
+func	0a214e	kwp_flash_entry_tmr10_cb	10 ms soft-timer 10 callback (0xF7E6): waits for engine stopped & v_wdm_flash_st==2 (sys_wdm_flash_entry 0e775c), then enters bootloader via 0a26a6 (else NRC 0x22)	high
+func	0a21b0	kwp_session_exit_hook	1 ms timer 3 callback (0xF7D0) & session-timeout cleanup (0a2c94/0a2cc6): calls 09a3cc to restore normal mode after diagnostic session exit	high
+func	0a21ba	kwp_sec_lockout_tmr2_cb	1 s soft-timer 2 callback (0xF830): clears KWP $27 SecurityAccess 10-second lockout flag 0xFD06.15	high
+func	0a21be	kwp_sec_lockout_powerdown	Power-down hook (0d1460): if security invalid-key flag 0xD52E!=0xFF & EEPROM 0x003EC0==0xFF, writes lockout byte to EEPROM 0x003EC0 via far call (magic 65 96 CA 35)	high
+func	0a224a	kwp_mem_range_check	Memory-range permission validator for KWP $23/$34/$35: scans 10-entry access map 0x91354 (start32, end32, sec_mask, perm_flags), returns 0 if allowed or NRC 0x33/0x22/param_2	high
+func	0a2386	kwp_lid_9a_read	*GAP* KWP $21 LID 0x9A handler (table 0x913B8[10])	med
+func	0a23a4	kwp_lid_9b_read	*GAP* KWP $21 LID 0x9B handler (table 0x913B8[11])	med
+func	0a23e6	kwp_lid_9c_read	*GAP* KWP $21 LID 0x9C handler (table 0x913B8[12])	med
+func	0a2426	kwp_lid_hist_read	KWP $21 LID 0x90..0x99 & 0x9D handler (table 0x913B8): delegates to diag_hist_lid_read_wrap (09f31c) and sets response length 0xC10E	high
+func	0a2460	kwp_did_09df_get	*GAP* KWP $22 DID 0x09DF getter (table 0x91444[2], 4 B)	med
+func	0a246a	kwp_did_d100_get	*GAP* KWP $22 DID 0xD100 getter (table 0x91444[4], 1 B — active diagnostic session)	med
+func	0a2490	kwp_did_d12d_get	*GAP* KWP $22 DID 0xD12D getter (table 0x91444[5], 2 B)	med
+func	0a2496	kwp_did_c900_get	*GAP* KWP $22 DID 0xC900 getter (table 0x91444[3], 2 B)	med
+func	0a249a	kwp_did_e300_get	*GAP* KWP $22 DID 0xE300 getter (table 0x91444[15], 4 B — Ford software/cal ID)	med
+func	0a24a6	kwp_sec_seed_hook	Helper (0a17fc): invokes 0a8a7e when KWP $27 security level index 0xE075 != 0	high
+func	0a24b4	kwp_io_ctrl_exec	KWP $2F actuator test executor (table 0x917BC): unpacks 1..2 B control parameter via 0b23d8, invokes actuator driver 0ad386 (subfunc 0=return-to-ECU, 7=short-term adjust), emits $6F	high
+func	0a2640	kwp_rid_fa_start	*GAP* KWP $31 RID 0xFA start routine (table 0x9131C[0], disabled sess=0x0000)	med
+func	0a264a	kwp_rid_fb_start	*GAP* KWP $31 RID 0xFB start routine (table 0x9131C[1], sess=0x0003, sec=0x02)	med
+func	0a266e	kwp_bootloader_req	Bootloader/reset prep helper (0a29f6/0a2a02): verifies RPM==0 & idle (0xFD30.8), sends NRC 0x78 ResponsePending, calls sys_wdm_flash_entry (0e775c), arms 40 ms timer 10 (0xF7E6=4 -> 0a214e)	high
+func	0a26a6	kwp_bootloader_jump	Bootloader entry helper (0a214e): stops S3 timer, calls sys_hw_shutdown (0e99de), sys_cold_counters_reset (0e99e8), sys_warm_reset_init (0e9a18), sets 0xFD06.4 & jumps via 0df536	high
+func	0a26ce	kwp_rid_02_selftest_start	KWP $31 RID 0x02 (Ford KOEO/KOER self-test) start handler (table 0x9131C[3]): starts test via 0ad4be(0, arg), sets active flag 0xFD06.7 & 1 s poll timer 0xF832=1	high
+func	0a275e	kwp_selftest_tmr3_cb	1 s soft-timer 3 callback (0xF832): pushes task 0x4C (0a2790, KWP self-test 1 s poller) onto Q3	high
+func	0a2790	kwp_selftest_poll_1s	Task 0x4C (Q3 via 0a275e) KWP $31 self-test poller: polls 0ad4be(2, arg); rearms 1 s timer 0xF832=1 while running (3), else clears 0xFD06.7 & stores completion result 0xC945	high
+func	0a27d4	kwp_rid_fc_hist_clear	KWP $31 RID 0xFC start handler (table 0x9131C[2]): calls diag_hist_manual_reset(0) (09f2f4) to clear 4-slot flight-recorder history at idle	high
+func	0a2806	kwp_rid_stop_common	*GAP* KWP $32 common stop-routine handler (table 0x9131C[0/1/3]): aborts active routine & triggers task 0x4D (0a2866)	med
+func	0a2834	kwp_selftest_tmr11_cb	10 ms soft-timer 11 callback (0xF7E8): pushes task 0x4D (0a2866, KWP $32 delayed stop response) onto Q3	high
+func	0a2866	kwp_selftest_stop_10ms	Task 0x4D (Q3 via 0a2834) KWP $32 routine-stop completion task: polls 0ad4be(2, arg), clears 0xFD06.7, sends $72 positive response (status 0x63) or NRC 0x22 via 0a2b54	high
+func	0a2900	kwp_b1_00b2_handler	*GAP* KWP $B1 sub-ID 0x00B2 handler (table 0x9180C[0], sess 0x0201, sec 0x06)	med
+func	0a292c	kwp_b1_8012_handler	*GAP* KWP $B1 sub-ID 0x8012 handler (table 0x9180C[8], sess 0x0500, sec 0x0A)	med
+func	0a2960	kwp_memcpy_rev	Byte-reversal memcpy helper (endian swap BE<->LE for KWP 16/32-bit fields): copies param_3 bytes from param_2++ to param_1--	high
+func	0a297e	kwp_upload_chunk_send	KWP $36 TransferData upload packer: copies up to 0x87 bytes from far address 0xC074:0xC076 into $76 response buffer 0xC171, decrements remaining 0xC078:0xC07A, sets 0xFD08.0 at end	high
+func	0a29f6	kwp_reset_mode1_req	Triggers KWP reset/bootloader mode 1 (0xC05F=1) via kwp_bootloader_req (0a266e)	high
+func	0a2a02	kwp_reset_mode2_req	Triggers KWP reset/bootloader mode 2 (0xC05F=2) via kwp_bootloader_req (0a266e)	high
+func	0a2a0e	kwp_boot_init	Boot init (0dd90c) for KWP2000 diagnostic stack: calls kwp_state_reset(0) (0a2bd0)	high
+func	0a2a16	kwp_dispatch_task	Task 0x20 (Q1 from 0x7E0 0a2c2a & 0x7DF 0a2c5c) KWP2000/OBD-II master dispatcher: scans 30-entry service table 0x91866 (SIDs $10..$B1 + OBD $01..$09), checks length/session/security, handles active routine busy ($21/$78), sends response via 0a2b54	high
+func	0a2b54	kwp_resp_send	KWP2000 response transmitter: builds negative response 7F <SID> <NRC> if 0xFD06.5==0, sends 0xC170 (len 0xC10E) on CAN ISO-TP ch 0x19 (0x7E8), reloads 5.0 s S3 timer 0xF818=0x32, calls 0b560e	high
+func	0a2bd0	kwp_state_reset	KWP2000 session & routine state reset: mode 0 resets session 0xC108=1 (default), sec 0xC05C=1 (locked), 0xE072=0, calls OBD reset 0bf516; modes 0..2 clear active-routine state 0xFD06.7 & 0xC05E..0xC10C	high
+func	0a2c14	can1_diag_tx_7e8_cb	*GAP* CAN1 MO13 (0x7E8) OBD/KWP ISO-TP TX completion callback (desc table 0x904C6[23])	high
+func	0a2c2a	can1_diag_rx_7e0_cb	*GAP* CAN1 MO14 (0x7E0) physical OBD/KWP ISO-TP RX callback (desc table 0x904C6[24]): queues task 0x20 (0a2a16) onto Q1	high
+func	0a2c5c	can1_diag_rx_7df_cb	*GAP* CAN1 MO15 (0x7DF) functional broadcast OBD/KWP ISO-TP RX callback (desc table 0x904C6[25]): queues task 0x20 (0a2a16) onto Q1	high
+func	0a2c8e	kwp_s3_timer_stop	Stops KWP2000 S3 session timeout timer (0xF818=0; called by can1_app_event_cb 0a0fd0 event 0x0C)	high
+func	0a2c94	kwp_s3_timeout_tmr9_cb	100 ms soft-timer 9 callback (0xF818): on 5.0 s S3 diagnostic inactivity timeout, calls kwp_session_exit_hook (0a21b0) and resets session 0xC108=1 & security 0xC05C=1	high
+func	0a2cc6	kwp_crank_exit_sess2	Crank-start hook (0ddd88): aborts programming/extended session 2 (0xC108==2) on crank start via 0a21b0 and resets session 0xC108=1 & security 0xC05C=1	high
+func	0a2ce0	kwp_b1_c905_inj_cut	KWP $B1 sub-ID 0xC905 handler (table 0x9180C[7]): toggles individual cylinder (0..3) injector cut test via 0ad386(0/1, 0x18, cyl) tracked in mask 0xE091	high
+func	0a2d56	kwp_did_0200_dtc_cnt	KWP $22 DID 0x0200 & 0x0202 getter (table 0x91444[0/1]): counts stored/pending/confirmed DTCs across status masks 0x220/0x240/0x280 via 0af596	high
+func	0a2d8c	kwp_did_1616_get	*GAP* KWP $22 DID 0x1616 getter (table 0x91444[58], 2 B)	med
+func	0a2d92	kwp_did_1621_get	KWP $22 DID 0x1621 getter (table 0x91444[59]): returns high byte of 0xC352 (after reading 0xC350)	high
+func	0a2dae	kwp_did_1125_eng_state	KWP $22 DID 0x1125 getter (table 0x91444[60]): returns 0xFF if 0xFD2C.13 set, 1 if 0xFD30.14 (decel/WOT/load flag), else 0	high
+func	0a2dca	kwp_did_c927_get	*GAP* KWP $22 DID 0xC927 getter (table 0x91444[97], 1 B)	med
+func	0a2dd0	kwp_did_6180_get	*GAP* KWP $22 DID 0x6180 getter (table 0x91444[66], 3 B)	med
+func	0a2dfa	kwp_did_1694_get	*GAP* KWP $22 DID 0x1694 getter (table 0x91444[67], 4 B)	med
+func	0a2e04	kwp_did_1912_gear_bits	KWP $22 DID 0x1912 getter (table 0x91444[98]): encodes current gear v_gear_mt (0xE062) / v_gear_at (0xE063) into Ford gear-status bitmask (0x41/0x02/0x04/0x08/0x10/0x20)	high
+func	0a2e5a	kwp_did_1101_sw_bits1	KWP $22 DID 0x1101 getter (table 0x91444[99]): packs brake-switch bit 0xFD1E.4 (<<1) and 0xFD18.5 (bit0)	high
+func	0a2e7a	kwp_did_1102_sw_bits2	KWP $22 DID 0x1102 getter (table 0x91444[100]): packs flag 0xFD88.6 into bit 3	high
+func	0a2e92	kwp_did_1103_sw_bits3	KWP $22 DID 0x1103 getter (table 0x91444[101]): packs 0xE0C6>0x18 into bit 2 and 0xFD36.4 into bit 5	high
+func	0a2eb2	kwp_did_1104_get	*GAP* KWP $22 DID 0x1104 getter (table 0x91444[102], 1 B)	med
+func	0a2eba	kwp_did_1631_o2_htr	KWP $22 DID 0x1631 getter (table 0x91444[103]): packs upstream O2 heater active (v_lam_htr1_state 0xD03A!=0 -> bit0) & downstream O2 heater active (v_lam_htr2_state 0xCF52!=0 -> bit1)	high
+func	0a2eda	kwp_did_0003_fuel_sys	KWP $22 DID 0x0003 getter (table 0x91444[104]): returns OBD-II Fuel System Status (0xE248 & 0x1F)	high
+func	0a2eec	kwp_did_1672_get	*GAP* KWP $22 DID 0x1672 getter (table 0x91444[105], 2 B)	med
+func	0a2efc	kwp_did_c925_o2_cl	KWP $22 DID 0xC925 getter (table 0x91444[106]): packs upstream/downstream O2 closed-loop status flags from 0xCEAA.8 (bit0) & 0xCEDE.0 (bit1)	high
+func	0a2f1a	kwp_did_c931_get	*GAP* KWP $22 DID 0xC931 getter (table 0x91444[107], 1 B)	med
+func	0a2f24	kwp_did_a44a_get	*GAP* KWP $22 DID 0xA44A getter (table 0x91444[108], 2 B)	med
+func	0a2f36	kwp_dtc_list_pack	Helper (kwp_svc_18_read_dtcs 0a1428): scans DTC table 0xC3E0 (count 0xC3D0, 10 B/entry), filters confirmed/pending/active bits (0xC3EE.8..10, !bit6) and packs 2-byte P-codes + status into KWP $58 buffer	high
+func	0a32de	kwp_ff_dtc_lookup	Helper (kwp_svc_12_read_ff 0a12a2): searches DTC table 0xC3E0 for requested 16-bit DTC (0xF5E0) to confirm presence/eligibility for freeze-frame readout	high
+func	0a351e	kwp_selftest_dtc_pack	Helper (kwp_svc_33_routine_res 0a1cfa): scans DTC table 0xC3E0 for KOEO/KOER on-demand self-test faults (type 3 in 0x9231E) and packs result list for KWP $73	high
+func	0a381a	ccp_boot_init	Boot init (0dd90c) for CCP 2.1 stack: writes 'C' (0x43) to ext-RAM 0x0B801 (DPP2=0x02) in dev mode (0xFD96.9); if resume 0xE092!=0, reactivates 6 DAQ lists at 0x0BF38, sends CCP Event 0xFE 0x20 via task 0x03 (can2_ccp_dto_task)	high
+func	0a38b6	ccp_cmd_proc	Task 0x23 (Q2 from 0a49ba, spans 0x0A38B6..0x0A49B9 across switch table) CCP 2.1 command processor (station addr 0x0001): implements 23 CCP commands (CONNECT, SET_MTA, DNLOAD/6, UPLOAD, SHORT_UP, TEST, START_STOP/_ALL, DISCONNECT, CAL_PAGE, S_STATUS, BUILD_CHKSUM, GET_SEED, UNLOCK, DAQ_SIZE/PTR/WRITE, EXCHANGE_ID, GET_CCP_VERSION, ACTION_SERVICE); 5 flash/diag cmds (0x10/18/19/20/22) stubbed to err 0x30	high
+ram	0c05c	v_kwp_sec_mask	u8 KWP2000 active security level bitmask (0x01=locked default, updated by $27 SecurityAccess 0a17fc, reset by 0a2bd0/0a2c94)	high
+ram	0c05d	v_kwp_req_sid	u8 current KWP2000 request Service ID (0a2a16/0a2b54)	high
+ram	0c05e	v_kwp_pend_sid	u8 expected follow-up SID during active KWP routine (0x32 StopRoutine; 0a1bd8/0a2a16)	high
+ram	0c05f	v_kwp_pend_sub	u8 active routine RID or reset mode (1/2) for KWP pending operation (0a1bd8/0a29f6/0a2a02)	high
+ram	0c061	v_kwp_nrc	u8 KWP2000 Negative Response Code (0xFF=positive/handled, 0xFE=searching, 0x10..0x78=NRC; 0a2a16/0a2b54)	high
+ram	0c0f4	v_kwp_rx_ptr_sav	u16 saved pointer to KWP RX/TX ISO-TP payload buffer (0a2a16/0a2b54)	high
+ram	0c0f6	v_kwp_buf_ptr	u16 active KWP ISO-TP payload buffer pointer (0xC170 on TX; 0a2a16/0a2b54)	high
+ram	0c0fc	v_kwp_msg_len	u16 KWP2000 request/response payload length in bytes (0a2a16/0a2b54)	high
+ram	0c108	v_kwp_session_mask	u16 KWP2000 active diagnostic session bitmask (0x0001=default, 0x0002=programming, 0x0004/0x0008=extended/dev; 0a2a16/0a2bd0)	high
+ram	0c10a	v_kwp_pend_cb_off	u16 far-pointer offset of pending KWP routine stop callback (0x1C9C -> 0a1c9c; 0a1bd8/0a2a16)	high
+ram	0c10c	v_kwp_pend_cb_seg	u16 far-pointer segment of pending KWP routine stop callback (0x000A -> 0a1c9c; 0a1bd8/0a2a16)	high
+ram	0c10e	v_kwp_tx_len	u16 KWP2000 response byte length placed in 0xC170 (0a2b54)	high
+ram	0c170	v_kwp_tx_buf	KWP2000 response payload buffer (up to 136 B, 0xC170..0xC1F7; 0a2b54)	high
+ram	0c201	v_nvm_amb_temp_u8	u8 NVM saved validated ambient temperature (0.75 C -48 C; written 09ee84, read 09ed64)	high
+ram	0c202	v_nvm_hist_dtc_cnt	u8 NVM flight-recorder count of new-DTC snapshot captures (09f286, cleared 09f49c)	high
+ram	0c203	v_nvm_hist_clr_cnt	u8 NVM flight-recorder count of OBD Mode 04 DTC clears (09f256, cleared 09f49c)	high
+ram	0c204	v_nvm_hist_dtc_last	u8 NVM synced DTC table count (compared against 0xC3D0 by 09f286/09f256)	high
+ram	0c205	v_nvm_ipc_loss_cnt	u8 NVM count of IPC CAN loss (DTC 0x0C U0155) events (09f542)	high
+ram	0c206	v_nvm_low_fuel_cnt	u8 NVM count of low-fuel-at-idle events (0xD7EF<0xF1963; 09f63e)	high
+ram	0c207	v_nvm_hist_slot0	29-byte NVM flight-recorder snapshot slot 0: first DTC since last clear (LID 0x90; 09fac2/09fc80)	high
+ram	0c224	v_nvm_hist_slot1	29-byte NVM flight-recorder snapshot slot 1: 1st permanent DTC history (LID 0x91; 09fac2/09fc80)	high
+ram	0c241	v_nvm_hist_slot2	29-byte NVM flight-recorder snapshot slot 2: 2nd permanent DTC history (LID 0x92; 09fac2/09fc80)	high
+ram	0c25e	v_nvm_hist_slot3	29-byte NVM flight-recorder snapshot slot 3: latest/3rd permanent DTC history (LID 0x93; 09fac2/09fc80)	high
+ram	0c27b	v_nvm_cam_in_tooth0	u8 NVM learned intake cam falling/level-0 edge tooth position (default 12 = 0xF185C; 0a0c88/0a0cf2)	high
+ram	0c27c	v_nvm_cam_in_tooth1	u8 NVM learned intake cam rising/level-1 edge tooth position (default 48 = 0xF185D; 0a0c88/0a0cf2)	high
+ram	0c294	v_nvm_amb_temp_u16	u16 NVM modelled ambient air temperature (257 LSB/C, offset -50 C; 0x3232=0 C, 0x4B4B=25 C; 09e97c/09ed64)	high
+ram	0c296	v_nvm_batt_temp_u16	u16 NVM modelled battery temperature (257 LSB/C, offset -50 C; 0x4646=20 C; 09e97c)	high
+ram	0c298	v_nvm_baro_pres	u16 NVM estimated barometric pressure (~0.008316 kPa/LSB; default 12181 = 101.3 kPa; 09eeec/09ef1c/09ef48)	high
+ram	0c29a	v_nvm_ipc_loss_ring	5 x u16 NVM ring buffer of distance/48 timestamps for IPC loss events (0xC29A..0xC2A2; 09f542)	high
+ram	0c2a4	v_nvm_low_fuel_ring	5 x u16 NVM ring buffer of distance/48 timestamps for low-fuel events (0xC2A4..0xC2AC; 09f63e)	high
+ram	0c2ae	v_nvm_hist_sm_state	u16 NVM flight-recorder slot state machine (0..4; 09fac2/09fc26)	high
+ram	0c2b0	v_nvm_prev_run_time	u16 NVM saved previous-trip engine run time in 0.1 s ticks (09fe66/09fed2)	high
+ram	0c8ea	v_air_baro_filt	u16 filtered estimated barometric pressure (~0.008316 kPa/LSB; 09eef6/09ef48)	high
+ram	0c8ec	v_air_baro_delta	s16 barometric pressure step delta since last update (09ef48)	high
+ram	0c8ee	v_air_baro_raw	u16 raw estimated barometric pressure (~0.008316 kPa/LSB; saved to 0xC298 by 09ef1c, updated 09ef48/09f212)	high
+ram	0c8f2	v_air_baro_init_tmr	u16 10 ms countdown timer before baro estimation enables after start (init 500 = 5 s; 09eef6/09ef48)	high
+ram	0c92a	v_eng_run_time_100ms	u16 current-trip engine run time in 0.1 s ticks (09feda; read by alt_com 09e68e & DID 0x1126)	high
+ram	0c92c	v_eng_sync_seg_cnt	u16 crank-synced segment counter (incremented 09feee, cleared 09fe66/09fec6)	high
+ram	0c930	v_cool_thst_ect_st	u16 mapped thermostat ECT state machine (2=cold, 1=mid, 0=hot/active; 0a0566/0a058e)	high
+ram	0c932	v_cool_thst_rpm_st	u16 mapped thermostat RPM state machine (2=idle, 1=mid, 0=high; 0a0566/0a058e)	high
+ram	0c940	v_kwp_rid_idx	u8 active KWP $31 routine table index (0..3 into 0x9131C; 0a1bd8/0a26ce/0a2790/0a2866)	high
+ram	0c944	v_kwp_last_rid	u8 last started KWP $31 routine ID (0a1bd8/0a1cfa)	high
+ram	0c945	v_kwp_rid_result	u8 KWP $31/$33 routine completion result byte (0xFF=running, 0=pass, 1=fail, 2=aborted; 0a26ce/0a2790/0a2866)	high
+ram	0d52e	v_kwp_sec_lock_ram	u8 KWP $27 invalid-key lockout RAM mirror (0xA5 on bad key -> persisted to EEPROM 0x003EC0 at powerdown 0a21be)	high
+ram	0e026	v_alt_mon_duty_raw	u8 raw Smart Charge ALT_MON field duty (0..255 = 0..100%; 09ddba, DID 0xC919)	high
+ram	0e027	v_alt_mon_duty_filt	u8 PT1-filtered Smart Charge ALT_MON field duty (09ddba, read 09dc44)	high
+ram	0e028	v_alt_ref_rpm_u8	u8 Smart Charge reference RPM (32 rpm/LSB; 09ddba)	high
+ram	0e029	v_alt_com_odrv_st	u8 Smart Charge ALT_COM smart-driver fault nibble (DTC 0x70 P1632; 09e43e)	high
+ram	0e02a	v_alt_diag_delay_cnt	u8 100 ms countdown before enabling Smart Charge OBD checks after start (init 0xF1DF4=70 -> 7.0 s; 09e1e6/09e238)	high
+ram	0e02b	v_alt_shed_filt1	u8 first-stage filtered ALT_MON duty for idle load-shedding (09e7fa)	high
+ram	0e02c	v_alt_shed_filt2	u8 second-stage filtered ALT_MON duty for idle load-shedding (09e7fa)	high
+ram	0e02e	v_alt_volt_tgt_u8	u8 Smart Charge target charging voltage from batt-temp map (0.1 V/LSB, 130..144 = 13.0..14.4 V; 09e97c -> 09e68e)	high
+ram	0e02f	v_amb_temp	u8 validated ambient air temperature (0.75 C -48 C; 09ed64/09eeae, saved to 0xC201 by 09ee84)	high
+ram	0e061	v_diag_rt_sec_cnt	u8 1 s prescaler (0..60) for ECU runtime minute counter (09f44a)	high
+ram	0e064	v_gear_deb_cnt	u8 10 ms gear-change debounce counter (0a000c)	high
+ram	0e065	v_eng_crk_inj_segs	u8 fueled cranking segment counter for flooded/abort-crank detection (09feee/09fe66)	high
+ram	0e066	v_brk_diag_div	u8 10 ms prescaler (1..25 = 250 ms) for brake-switch plausibility monitor (0a03b4)	high
+ram	0e067	v_cool_thst_rpm_filt	u8 asymmetric-filtered RPM (32 rpm/LSB) for mapped thermostat state machine (0a058e)	high
+ram	0e068	v_cool_thst_ect_ofs	u8 dynamic ECT threshold offset for mapped thermostat (0x40 nominal; 0a0566/0a058e)	high
+ram	0e069	v_main_rly_odrv_st	u8 Main Relay smart-driver fault status nibble (DTC 0x69 P0685; 0a0936/0a09e2)	high
+ram	0e06a	v_cam_in_fast_deb	u8 post-start fast-debounce revolution counter for intake cam diag (0a0c9a/0a0ce4/0a0d48)	high
+ram	0e06b	v_cam_in_tooth0	u8 live intake cam edge tooth position when cam level==0 (0a0c9a/0a0cf2/0a0d48)	high
+ram	0e06c	v_cam_in_tooth1	u8 live intake cam edge tooth position when cam level==1 (0a0c9a/0a0cf2/0a0d48)	high
+ram	0e091	v_kwp_inj_cut_mask	u8 active cylinder injector-cut bitmask (bits 0..3) toggled by KWP $B1 0xC905 (0a2ce0)	high
+ram	0e092	v_ccp_resume_flag	u8 CCP 2.1 session resume-after-reset flag (0a381a)	high
+ram	0e094	v_ccp_conn_state	u8 CCP 2.1 connection state (0=disconnected, 1=connected to station 0x0001; 0a38b6)	high
+ram	0e410	v_alt_idle_boost_cnt	u16 Smart Charge high-load battery-discharge / idle-boost counter (09dc44)	high
+ram	0e414	v_alt_tq_duty_ofs	s16 Smart Charge transient field-duty torque offset fed into tq_alt_load_calc_10ms 0d7878 (09ddba)	high
+ram	0e424	v_alt_mon_high_4us	u16 scaled Smart Charge ALT_MON PWM high time in 4 us ticks (09e576 -> 09ddba)	high
+ram	0e426	v_alt_mon_per_4us	u16 scaled Smart Charge ALT_MON PWM period in 4 us ticks (clamped 1650..2500; 09e576 -> 09ddba)	high
+ram	0e428	v_alt_com_volt_cmd	u16 Smart Charge ALT_COM commanded voltage target (0.025 V/LSB; 276=6.9 V off, 576=14.4 V; 09e68e, DID 0x097C)	high
+ram	0e42a	v_alt_com_ramp_acc	u16 Q6 post-start Smart Charge voltage ramp accumulator (09e606/09e68e)	high
+ram	0e42c	v_alt_com_shed_cmd	u16 Smart Charge load-shedding trimmed voltage command (09e7fa -> 09e68e)	high
+ram	0e430	v_alt_com_tgt_u16	u16 un-ramped Smart Charge target voltage (v_alt_volt_tgt_u8<<2, 0.025 V/LSB; 09e68e/09e7fa)	high
+ram	0e432	v_alt_com_sm_state	u16 Smart Charge ALT_COM state machine (1=delay, 2=ramp, 3=idle-shed, 4=normal; 09e68e)	high
+ram	0e44a	v_gear_ratio_raw	u16 instantaneous RPM/VSS gear ratio (muldiv(0xD198,0x6464,0xD474), ~257 LSB per rpm/(km/h); 0a000c)	high
+ram	0e44c	v_gear_ratio_filt	u16 2D-filtered RPM/VSS gear ratio (unused when c_gear_raw_mode 0xF2268==1; 0a000c)	high
+ram	0e450	v_clutch_deb_cnt	u16 10 ms clutch-pedal debounce counter (0a000c)	high
+ram	0e452	v_gear_cand	u16 candidate manual gear index (0..6) awaiting debounce into v_gear_mt (0a000c)	high
+ram	0e560	v_ccp_cro_buf	8-byte CCP 2.1 CRO RX command buffer (0xE560..0xE567, len 0xE568; 0a38b6)	high
+ram	0e56a	v_ccp_dto_buf	8-byte CCP 2.1 DTO/CRM/Event TX buffer (0xE56A..0xE571, status 0xE572; 0a381a/0a38b6)	high
+ram	0e76e	v_diag_runtime_min_lo	u16 low word of dual-redundant 32-bit ECU runtime minute counter (hi 0xE770, mirrors 0xE772/0xE774; 09f44a/09f742)	high
+ram	0e7a4	v_alt_lamp_chk1	u8 charge-warning lamp redundant check byte 1 (flag 0xFDFE.2 + 1; 09e218/09e238/09e402)	high
+ram	0e7a5	v_alt_lamp_chk2	u8 charge-warning lamp redundant check byte 2 (flag 0xFDFE.2 + 2; 09e218/09e238/09e402)	high
+ram	0f3cc	v_brk_diag_decel	u8 vehicle deceleration metric for brake-switch diag (0xAF=0, <0xAF=decelerating; 0a0396/0a03b4)	high
+ram	0f3cd	v_can1_tx_cnts	11 x u8 periodic countdown timers (10 ms ticks) for CAN1 TX scheduler 0a1098 (0xF3CD..0xF3D7)	high
+ram	0f563	v_alt_mon_cap_st	u8 Smart Charge ALT_MON CC3 capture status (0=valid PWM, 1=stuck hi, 2=stuck lo, 4=init/timeout; 0e319c/09ddba/09e238)	high
+ram	0f5dc	v_can1_tx_sched_idx	u8 current frame index (0..10) in CAN1 periodic TX scheduler task 0x34 (0a1086/0a1098)	high
+ram	0f5de	v_can1_tx_cnt_ptr	u16 pointer into v_can1_tx_cnts (0xF3CD..) for CAN1 periodic TX scheduler (0a1086/0a1098)	high
+ram	0fd06	v_kwp_flags	u16 bit-addressable KWP2000 flags (.4=bootloader jump, .5=pos resp, .7=routine active, .8/.10=mem access, .11=suppress resp, .15=sec lockout)	high
+ram	0fd08	v_kwp_xfer_flags	u16 bit-addressable KWP2000 $34/$35/$36 transfer flags (.0=upload complete; 0a297e)	high
+ram	0fd1c	v_baro_hist_flags	u16 bit-addressable flags: .0=CAN ign edge, .1/.2/.3=baro timers, .4/.5/.6=history capture/clear/reset, .7=P0606 init, .8/.9=event log edges, .11/.13/.14=gear/clutch	high
+ram	0fd1e	v_eng_thst_flags	u16 bit-addressable flags: .0=clutch prev, .2/.3=crank abort/start, .4/.7=brake sw/DTC04, .9/.10/.12/.13/.14/.15=mapped thermostat ctrl & diag	high
+ram	0fdf2	v_diag_hist_flags	u16 bit-addressable flags: .1=DTC 0x70 ALT_COM, .2=past 400-unit km, .3=DTC 0x54 P0606, .4..14=history status bits, .15=slot 0 valid	high
+ram	0fdf4	v_sys_cfg_flags	u16 bit-addressable flags: .0..2=history slots 1..3 valid, .3=AT trans detected, .4=engine ran, .6=clean powerdown, .7=any cam sensor fault	high
+prog	9131c	prog_kwp_routine_tbl	4 x 14 B KWP2000 $31/$32/$33 routine control dispatch table (RIDs 0xFA, 0xFB, 0xFC hist clear, 0x02 KOEO/KOER self-test; 0a1bd8)	high
+prog	91354	prog_kwp_mem_access_tbl	10 x 10 B KWP2000 $23/$34/$35 memory address range & security/permission map (0x000000..0x0FFFFF; 0a224a)	high
+prog	913b8	prog_kwp_lid_tbl	14 x 10 B KWP2000 $21 ReadDataByLocalIdentifier dispatch table (LIDs 0x90..0x9D; 0a14d8)	high
+prog	91444	prog_kwp_did_tbl	111 x 8 B KWP2000 $22 ReadDataByCommonIdentifier (DID) descriptor table (SCALE/FUNC/MEM entries; 0a157a)	high
+prog	917bc	prog_kwp_io_ctrl_tbl	8 x 10 B KWP2000 $2F InputOutputControlByCommonIdentifier table (DIDs 0x0011, 0x091C, 0x1158, 0x1631, 0x16AA, 0x1672, 0x16CD, 0x16E8; 0a1b56)	high
+prog	9180c	prog_kwp_b1_tbl	9 x 10 B KWP2000 $B1 Ford vendor write/command table (0x00B2, 0x000B, 0x0101, 0x019C/D, 0xF004/10, 0xC905 inj cut, 0x8012; 0a2042)	high
+prog	91866	prog_kwp_svc_tbl	30 x 10 B KWP2000 + OBD-II master service dispatch table (SIDs $10..$B1 + OBD Modes $01..$09 -> 0bf366; 0a2a16)	high
+map	910f4	m_amb_temp_vss_filt	1D u16 step map descriptor (axis 0xF4E9D, data 0xF5E12): VSS-dependent PT1 filter factor for ambient air temperature (09ed64)	high
+map	912c4	m_gear_ratio_filt_k	2D u16 step map descriptor (x 0xF452B, y 0xF4265, data 0xF590A): RPM x gear ratio filter factor (bypassed when c_gear_raw_mode=1; 0a000c)	high
+cal	f0ab6	c_baro_rpm_axis	8-pt u8 RPM axis (31..200 = 992..6400 rpm) for barometric pressure WOT threshold & pressure-drop maps (09ef48)	high
+cal	f17fe	c_baro_dflt	u16 default barometric pressure = 12181 (101.3 kPa @ ~0.008316 kPa/LSB; 09eeec)	high
+cal	f1800	c_baro_max	u16 maximum barometric pressure clamp = 12663 (105.3 kPa; 09ef48/09f212)	high
+cal	f1802	c_baro_min	u16 minimum barometric pressure clamp = 7236 (60.2 kPa; 09ef48/09f212)	high
+cal	f183f	c_cool_thst_ect_hi	u8 mapped thermostat high ECT threshold = 253 (141.75 C -> disabled on 1.6 Sigma wax thermostat; 0a058e)	high
+cal	f1841	c_cool_thst_ect_mid	u8 mapped thermostat mid ECT threshold = 253 (141.75 C -> disabled on 1.6 Sigma; 0a058e)	high
+cal	f185b	c_cam_in_tooth_tol	u8 intake cam sensor tooth window tolerance = 2 teeth (20 degCA; 0a0d48)	high
+cal	f185c	c_cam_in_tooth_nom0	u8 nominal intake cam level-0 edge tooth = 12 (0a0c88/0a0c9a)	high
+cal	f185d	c_cam_in_tooth_nom1	u8 nominal intake cam level-1 edge tooth = 48 (0a0c88/0a0c9a)	high
+cal	f1a66	c_gear_ratio_hi	6 x u16 upper RPM/VSS gear ratio bounds G1..G6 (0xF1A66..0xF1A70; Focus IB5: 43690,23130,15081,11231,8950,0; Morgan MT75: 43690,23387,14135,9766,7196,0; 0a000c)	high
+cal	f1a72	c_gear_ratio_lo	6 x u16 lower RPM/VSS gear ratio bounds G1..G6 (0xF1A72..0xF1A7C; Focus IB5: 26214,15081,11231,8950,6425,0; Morgan MT75: 23644,14392,10023,7453,5140,0; 0a000c)	high
+cal	f1f1e	c_amb_temp_dflt	u16 default ambient air temperature = 19275 (0x4B4B = +25.0 C @ 257 LSB/C -50 C; 09e96a/09e97c)	high
+cal	f1f2c	c_batt_temp_dflt	u16 default battery temperature = 17990 (0x4646 = +20.0 C @ 257 LSB/C -50 C; 09e96a/09e97c)	high
+cal	f2136	c_alt_volt_crank_off	u16 Smart Charge crank/start-delay voltage command = 276 (6.90 V @ 0.025 V/LSB; 09e68e)	high
+cal	f2138	c_alt_volt_ramp_start	u16 Smart Charge post-start ramp start voltage = 472 (11.80 V @ 0.025 V/LSB; 09e606/09e68e)	high
+cal	f213a	c_alt_ubatt_hi_thr	u8 Smart Charge high battery-voltage DTC 0x03 threshold = 157 (15.7 V; 09e238)	high
+cal	f2140	c_alt_volt_cmd_max	u16 Smart Charge load-shedding max voltage clamp = 578 (14.45 V @ 0.025 V/LSB; 09e7fa)	high
+cal	f2142	c_alt_volt_cmd_min	u16 Smart Charge load-shedding min voltage clamp = 504 (12.60 V @ 0.025 V/LSB; 09e7fa)	high
+cal	f2144	c_alt_ubatt_lo_thr	u8 Smart Charge low battery-voltage DTC 0x03 threshold = 99 (9.9 V; 09e238)	high
+cal	f2230	c_baro_sens_en	u8 physical barometric pressure sensor enable = 0 (modelled baro active; 09eef6/09ef48)	high
+cal	f2236	c_amb_temp_can_en	u8 CAN ambient temperature sensor select = 0 (uses modelled ambient temp 0xC294; 09ed64)	high
+cal	f2268	c_gear_raw_mode	u8 unfiltered gear ratio mode enable = 1 (bypasses 2D filter map 0x912C4; 0a000c)	high
+cal	f228e	c_baro_map_start_en	u8 sample MAP at key-on for baro init = 0 (uses NVM 0xC298; 09ef48/09f212)	high
+cal	f22a3	c_amb_temp_fixed_en	u8 force fixed 25 C ambient temp = 0 on Focus/Morgan/BGA, 1 on Caterham 7U1LBA (09e97c)	high
+cal	f22c0	c_alt_ramp_mod_en	u8 Smart Charge post-start torque-ramp modulation enable = 1 on Focus/Morgan/BGA, 0 on Caterham 7U1LBA (09ddba)	high
+cal	f4916	c_batt_soak_axis	8-pt u16 engine-off soak-time axis (0..762) for battery thermal decay (09e97c)	high
+cal	f49e2	c_alt_volt_batt_axis	6-pt u16 battery temperature axis (-46..149 C) for Smart Charge target voltage curve (09e97c)	high
+cal	f4ec2	c_batt_vss_axis	7-pt u8 vehicle speed axis (0..120 km/h) for under-hood battery cooling factor (09e97c)	high
+cal	f6326	c_batt_soak_decay	8-pt u8 battery-above-ambient soak residual % [100,127,104,58,41,27,0,0] (09e97c)	high
+cal	f645c	c_baro_wot_dp_ofs	8-pt u16 intake-tract WOT pressure-drop compensation [0,0,181,241,507,579,603,603] (~0..5.0 kPa; 09ef48)	high
+cal	fd638	c_batt_vss_cool_fac	7-pt u8 under-hood airflow cooling factor vs VSS [80,50,30,20,16,14,10] (09e97c)	high
+cal	fdcba	c_baro_wot_thr_min	8-pt u8 minimum throttle opening vs RPM for WOT baro update [166,166,149,149,149,149,171,171] (09ef48)	high
+cal	fedae	c_alt_volt_tgt_curve	6-pt u8 Smart Charge target charging voltage vs batt temp [144,144,139,130,130,130] (14.4..13.0 V; 09e97c)	high

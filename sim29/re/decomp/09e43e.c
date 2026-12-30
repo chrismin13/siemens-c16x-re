@@ -1,8 +1,9 @@
-// FUN_09e43e @ 09e43e  (312 bytes)
+// alt_com_odrv_diag_cb @ 09e43e  (312 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Smart-driver SPI diagnostic callback for Smart Charge ALT_COM output (bit 13 of 0xF858..0xF860):
+   reports DTC 0x70 (P1632) via 0ae28c, updates 0xFDF2.1 & status 0xE029 */
 
-void FUN_09e43e(void)
+void alt_com_odrv_diag_cb(void)
 
 {
   byte bVar1;
@@ -14,14 +15,14 @@ void FUN_09e43e(void)
   
   uVar3 = DAT_00f860;
   if ((uVar3 & 0x2000) == 0) {
-    FUN_09dbfc();
+    alt_ubatt_flt_mirror();
     uVar3 = DAT_00fdaa;
-    if (((uVar3 & 0x4000) != 0) && (uVar3 = DAT_00fd1a, (uVar3 & 2) == 0)) {
-      bVar1 = DAT_00e024;
-      bVar5 = (byte)((ushort)_DAT_00215e >> 8);
-      bVar2 = DAT_00e024;
+    if (((uVar3 & 0x4000) != 0) && (uVar3 = v_alt_ctrl_flags, (uVar3 & 2) == 0)) {
+      bVar1 = v_alt_pwm1_duty_u8;
+      bVar5 = (byte)((ushort)DAT_0f215e >> 8);
+      bVar2 = v_alt_pwm1_duty_u8;
       if (((bVar5 == bVar2 || bVar5 < bVar1) &&
-          (bVar1 = DAT_00e024, bVar1 <= (byte)((ushort)_DAT_00215c >> 8))) ||
+          (bVar1 = v_alt_pwm1_duty_u8, bVar1 <= (byte)((ushort)DAT_0f215c >> 8))) ||
          (uVar3 = DAT_00f85e, (uVar3 & 0x2000) != 0)) {
         uVar6 = 0x10;
         uVar3 = DAT_00f85e;
@@ -64,21 +65,24 @@ void FUN_09e43e(void)
     uVar6 = 0;
   }
 LAB_09e4f0:
-  *(ushort *)(uint3)_DAT_00677c = *(ushort *)(uint3)_DAT_00677c & 0xffef | (uVar6 >> 4) << 4;
-  if ((uVar6 >> 4 != 0) && (((*(ushort *)(uint3)_DAT_00677c & 0x200) == 0 || ((uVar6 & 0xf) != 0))))
-  {
-    FUN_0ae28c(0x70,uVar6,DAT_00174d,DAT_0017a3,1);
+  *(ushort *)((uint3)((ushort)PTR_DAT_09277c & 0x3fff) + 0xf0000) =
+       *(ushort *)((uint3)((ushort)PTR_DAT_09277c & 0x3fff) + 0xf0000) & 0xffef | (uVar6 >> 4) << 4;
+  if ((uVar6 >> 4 != 0) &&
+     (((*(ushort *)((uint3)((ushort)PTR_DAT_09277c & 0x3fff) + 0xf0000) & 0x200) == 0 ||
+      ((uVar6 & 0xf) != 0)))) {
+    obd_fault_report_deb(0x70,uVar6,DAT_0f174d,DAT_0f17a3,1);
     uVar4 = PSW;
   }
   uVar4 = PSW;
   uVar3 = PSW;
   uVar6 = PSW;
   PSW = uVar6 & 0xffbf | ((uVar3 & 8) >> 3 ^ 1) << 6;
-  uVar4 = DAT_00fdf2;
+  uVar4 = v_diag_hist_flags;
   uVar6 = PSW;
-  uVar3 = DAT_00fdf2;
-  DAT_00fdf2 = uVar3 & 0xfffd | ((uVar6 & 0x40) >> 6) << 1;
-  DAT_00e029 = (byte)*(undefined2 *)(uint3)_DAT_00677c & 0xf;
+  uVar3 = v_diag_hist_flags;
+  v_diag_hist_flags = uVar3 & 0xfffd | ((uVar6 & 0x40) >> 6) << 1;
+  v_alt_com_odrv_st =
+       (byte)*(undefined2 *)((uint3)((ushort)PTR_DAT_09277c & 0x3fff) + 0xf0000) & 0xf;
   return;
 }
 

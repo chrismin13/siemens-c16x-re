@@ -1,32 +1,35 @@
-// FUN_0b8348 @ 0b8348  (100 bytes)
+// cam_bank_en_init @ 0b8348  (100 bytes)
 
-void FUN_0b8348(void)
+/* Cold init (0bcfd2): clear 0xCB58/0xCB5A and decode c_cam_config (0xF1862) into bank-disable flags
+   0xCB7E (intake) & 0xCC94 (exhaust) */
+
+void cam_bank_en_init(void)
 
 {
-  DAT_00cb58 = 0;
-  DAT_00cb5a = 0;
-  if (DAT_001862 == '\x01') {
-    DAT_00cb7e = 1;
-    DAT_00cc94 = 0;
+  v_cam_ctrl_state = 0;
+  v_cam_ctrl_substate = 0;
+  if (c_cam_config == '\x01') {
+    v_cam_in_struct = 1;
+    v_cam_ex_struct = 0;
     return;
   }
-  if (DAT_001862 == '\x02') {
-    DAT_00cb7e = 0;
-    DAT_00cc94 = 1;
+  if (c_cam_config == '\x02') {
+    v_cam_in_struct = 0;
+    v_cam_ex_struct = 1;
     return;
   }
-  if (DAT_001862 == '\0') {
-    DAT_00cb7e = 0;
-    DAT_00cc94 = 0;
+  if (c_cam_config == '\0') {
+    v_cam_in_struct = 0;
+    v_cam_ex_struct = 0;
     return;
   }
-  if (DAT_001862 != '\b') {
-    DAT_00cb7e = 0;
-    DAT_00cc94 = 0;
+  if (c_cam_config != '\b') {
+    v_cam_in_struct = 0;
+    v_cam_ex_struct = 0;
     return;
   }
-  DAT_00cb7e = 1;
-  DAT_00cc94 = 1;
+  v_cam_in_struct = 1;
+  v_cam_ex_struct = 1;
   return;
 }
 

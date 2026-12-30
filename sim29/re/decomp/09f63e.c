@@ -1,6 +1,9 @@
-// FUN_09f63e @ 09f63e  (260 bytes)
+// diag_hist_low_fuel_100ms @ 09f63e  (260 bytes)
 
-void FUN_09f63e(void)
+/* 100 ms Q2 (task 0x27 0d29d4): at idle/crank (0xFD30.8/.9), on fuel level 0xD7EF<0xF1963 falling
+   edge, increments 0xC206 & shifts distance/48 into 5-slot ring 0xC2A4..0xC2AC */
+
+void diag_hist_low_fuel_100ms(void)
 
 {
   short sVar1;
@@ -10,23 +13,23 @@ void FUN_09f63e(void)
   undefined1 uVar5;
   undefined2 uVar6;
   
-  uVar4 = DAT_00fd30;
-  if (((uVar4 & 0x100) == 0) && (uVar4 = DAT_00fd30, (uVar4 & 0x200) == 0)) {
-    uVar4 = DAT_00fd1c;
-    DAT_00fd1c = uVar4 & 0xfdff;
+  uVar4 = v_eng_state_flags;
+  if (((uVar4 & 0x100) == 0) && (uVar4 = v_eng_state_flags, (uVar4 & 0x200) == 0)) {
+    uVar4 = v_baro_hist_flags;
+    v_baro_hist_flags = uVar4 & 0xfdff;
   }
   else {
     bVar3 = DAT_00d7ef;
-    if (DAT_001963 < bVar3) {
-      uVar4 = DAT_00fd1c;
-      DAT_00fd1c = uVar4 | 0x200;
+    if (DAT_0f1963 < bVar3) {
+      uVar4 = v_baro_hist_flags;
+      v_baro_hist_flags = uVar4 | 0x200;
       return;
     }
     bVar3 = DAT_00d7ef;
-    if ((bVar3 < DAT_001963) && (uVar4 = DAT_00fd1c, (uVar4 & 0x200) != 0)) {
-      uVar5 = DAT_00c206;
-      uVar5 = FUN_09853e(uVar5,1);
-      DAT_00c206 = uVar5;
+    if ((bVar3 < DAT_0f1963) && (uVar4 = v_baro_hist_flags, (uVar4 & 0x200) != 0)) {
+      uVar5 = v_nvm_low_fuel_cnt;
+      uVar5 = lib_add_sat_u8(uVar5,1);
+      v_nvm_low_fuel_cnt = uVar5;
       sVar1 = DAT_00c2ac;
       if (sVar1 == 0) {
         sVar1 = DAT_00c2aa;
@@ -35,56 +38,56 @@ void FUN_09f63e(void)
           if (sVar1 == 0) {
             sVar1 = DAT_00c2a6;
             if (sVar1 == 0) {
-              sVar1 = DAT_00c2a4;
+              sVar1 = v_nvm_low_fuel_ring;
               if (sVar1 == 0) {
-                uVar6 = DAT_00c2b8;
-                uVar2 = DAT_00c2ba;
-                uVar6 = FUN_09888e(uVar6,uVar2,0x30);
-                DAT_00c2a4 = uVar6;
+                uVar6 = v_odo_total_lo;
+                uVar2 = v_odo_total_hi;
+                uVar6 = lib_div_u32_u16_rnd_sat(uVar6,uVar2,0x30);
+                v_nvm_low_fuel_ring = uVar6;
               }
               else {
-                uVar6 = DAT_00c2b8;
-                uVar2 = DAT_00c2ba;
-                uVar6 = FUN_09888e(uVar6,uVar2,0x30);
+                uVar6 = v_odo_total_lo;
+                uVar2 = v_odo_total_hi;
+                uVar6 = lib_div_u32_u16_rnd_sat(uVar6,uVar2,0x30);
                 DAT_00c2a6 = uVar6;
               }
             }
             else {
-              uVar6 = DAT_00c2b8;
-              uVar2 = DAT_00c2ba;
-              uVar6 = FUN_09888e(uVar6,uVar2,0x30);
+              uVar6 = v_odo_total_lo;
+              uVar2 = v_odo_total_hi;
+              uVar6 = lib_div_u32_u16_rnd_sat(uVar6,uVar2,0x30);
               DAT_00c2a8 = uVar6;
             }
           }
           else {
-            uVar6 = DAT_00c2b8;
-            uVar2 = DAT_00c2ba;
-            uVar6 = FUN_09888e(uVar6,uVar2,0x30);
+            uVar6 = v_odo_total_lo;
+            uVar2 = v_odo_total_hi;
+            uVar6 = lib_div_u32_u16_rnd_sat(uVar6,uVar2,0x30);
             DAT_00c2aa = uVar6;
           }
         }
         else {
-          uVar6 = DAT_00c2b8;
-          uVar2 = DAT_00c2ba;
-          uVar6 = FUN_09888e(uVar6,uVar2,0x30);
+          uVar6 = v_odo_total_lo;
+          uVar2 = v_odo_total_hi;
+          uVar6 = lib_div_u32_u16_rnd_sat(uVar6,uVar2,0x30);
           DAT_00c2ac = uVar6;
         }
       }
       else {
         uVar6 = DAT_00c2a6;
-        DAT_00c2a4 = uVar6;
+        v_nvm_low_fuel_ring = uVar6;
         uVar6 = DAT_00c2a8;
         DAT_00c2a6 = uVar6;
         uVar6 = DAT_00c2aa;
         DAT_00c2a8 = uVar6;
         DAT_00c2aa = sVar1;
-        uVar6 = DAT_00c2b8;
-        uVar2 = DAT_00c2ba;
-        uVar6 = FUN_09888e(uVar6,uVar2,0x30);
+        uVar6 = v_odo_total_lo;
+        uVar2 = v_odo_total_hi;
+        uVar6 = lib_div_u32_u16_rnd_sat(uVar6,uVar2,0x30);
         DAT_00c2ac = uVar6;
       }
-      uVar4 = DAT_00fd1c;
-      DAT_00fd1c = uVar4 & 0xfdff;
+      uVar4 = v_baro_hist_flags;
+      v_baro_hist_flags = uVar4 & 0xfdff;
       return;
     }
   }

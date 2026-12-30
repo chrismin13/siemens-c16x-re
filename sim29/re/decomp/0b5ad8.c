@@ -1,11 +1,13 @@
-// FUN_0b5ad8 @ 0b5ad8  (84 bytes)
+// imm_nvm_save_key_default @ 0b5ad8  (84 bytes)
 
-void FUN_0b5ad8(void)
+/* Write default 8-byte PATS key block 0xD7D1..0xD7D8 to NVM via 0x09AAD2 */
+
+void imm_nvm_save_key_default(void)
 
 {
   undefined1 auStack_8 [8];
   
-  FUN_09aad2((short)&DAT_00d7d1,auStack_8,8);
+  nvm_eeprom_write_field(0xd7d1,auStack_8,8);
   return;
 }
 

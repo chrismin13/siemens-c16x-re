@@ -1,6 +1,8 @@
-// FUN_0c3d8c @ 0c3d8c  (18 bytes)
+// lam_adapt_nvm_clear @ 0c3d8c  (18 bytes)
 
-void FUN_0c3d8c(void)
+/* Cold/NVM reset (0dde54): clear LTFT NVM accumulators 0xCE3E, 0xCE48, 0xCE4A, 0xCE54 */
+
+void lam_adapt_nvm_clear(void)
 
 {
   DAT_00ce3e = 0;

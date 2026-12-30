@@ -1,8 +1,10 @@
-// FUN_09ae2c @ 09ae2c  (98 bytes)
+// fuel_vid_trim_1s @ 09ae2c  (98 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 1 s (task 0x42 0d2aac): reloads VID start count, expires trim if 0xE000==0 or runtime/odo
+   0xCA3C:CA3E > cal 0xF1814:F1816 (0 in Focus) or 0xFD8C.4 or 0xE111.5, validates complement
+   0xE000+0xE001==0xFF -> 0xFD0E.0 */
 
-ushort FUN_09ae2c(void)
+ushort fuel_vid_trim_1s(void)
 
 {
   ushort uVar1;
@@ -13,41 +15,41 @@ ushort FUN_09ae2c(void)
   undefined1 extraout_RH4;
   ushort uVar6;
   
-  FUN_09af66();
-  cVar3 = DAT_00e000;
+  fuel_vid_trim_cnt_reload();
+  cVar3 = v_fuel_vid_cnt;
   if (cVar3 == '\0') {
-    uVar6 = DAT_00fd0e;
-    DAT_00fd0e = uVar6 & 0xfffe;
+    uVar6 = v_thr_misf_flags;
+    v_thr_misf_flags = uVar6 & 0xfffe;
     return CONCAT11(extraout_RH4,cVar3);
   }
-  uVar1 = DAT_00ca3c;
-  uVar2 = DAT_00ca3e;
-  uVar6 = uVar1 - _DAT_001814;
-  if ((uVar2 - _DAT_001816 == (ushort)(uVar1 < _DAT_001814) && uVar6 == 0 ||
-       (uVar2 < _DAT_001816 || uVar2 == _DAT_001816 && uVar1 < _DAT_001814)) &&
-     (uVar1 = DAT_00fd8c, (uVar1 & 0x10) == 0)) {
-    bVar4 = DAT_00e111;
+  uVar1 = v_odo_trip_lo;
+  uVar2 = v_odo_trip_hi;
+  uVar6 = uVar1 - c_fuel_vid_odo_max;
+  if ((uVar2 - DAT_0f1816 == (ushort)(uVar1 < c_fuel_vid_odo_max) && uVar6 == 0 ||
+       (uVar2 < DAT_0f1816 || uVar2 == DAT_0f1816 && uVar1 < c_fuel_vid_odo_max)) &&
+     (uVar1 = v_vss_tc_flags, (uVar1 & 0x10) == 0)) {
+    bVar4 = v_sys_selftest_boot;
     uVar6 = bVar4 & 0x20;
     if (uVar6 != 0x20) {
-      bVar4 = DAT_00e000;
+      bVar4 = v_fuel_vid_cnt;
       bVar5 = DAT_00e001;
       uVar6 = (ushort)bVar5;
       if (uVar6 == 0xff - bVar4) {
-        uVar1 = DAT_00fd0e;
-        DAT_00fd0e = uVar1 | 1;
+        uVar1 = v_thr_misf_flags;
+        v_thr_misf_flags = uVar1 | 1;
         return uVar6;
       }
-      uVar1 = DAT_00fd0e;
-      DAT_00fd0e = uVar1 & 0xfffe;
+      uVar1 = v_thr_misf_flags;
+      v_thr_misf_flags = uVar1 & 0xfffe;
       return uVar6;
     }
   }
-  DAT_00e000 = 0;
+  v_fuel_vid_cnt = 0;
   DAT_00e001 = 0;
   DAT_00c880 = 0;
-  DAT_00c292 = 0;
-  uVar1 = DAT_00fd0e;
-  DAT_00fd0e = uVar1 & 0xfffe;
+  v_fuel_vid_cnt_kam = 0;
+  uVar1 = v_thr_misf_flags;
+  v_thr_misf_flags = uVar1 & 0xfffe;
   return uVar6;
 }
 

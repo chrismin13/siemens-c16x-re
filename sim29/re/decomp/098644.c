@@ -1,8 +1,9 @@
-// FUN_098644 @ 098644  (142 bytes)
+// lib_muldiv_u16_u32_sat @ 098644  (142 bytes)
 
 /* WARNING: Removing unreachable block (ram,0x0986b0) */
+/* floor(u16 a * u16 b / u32 c (R15:R14)) -> u16, clamp 0xFFFF */
 
-short FUN_098644(ushort param_1,ushort param_2,ushort param_3,ushort param_4)
+short lib_muldiv_u16_u32_sat(ushort param_1,ushort param_2,ushort param_3,ushort param_4)
 
 {
   uint uVar1;

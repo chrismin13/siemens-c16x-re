@@ -1,31 +1,30 @@
-// FUN_0c9d54 @ 0c9d54  (68 bytes)
+// misf_adapt_diag_clear @ 0c9d54  (68 bytes)
 
-void FUN_0c9d54(void)
+/* Diag reset (09b054) & sub-seg fault (0cbd00): clears flywheel segment-error adaptation & rev
+   counters (identical to 0c9d10) */
+
+void misf_adapt_diag_clear(void)
 
 {
-  short sVar1;
-  short sVar2;
-  ushort uVar3;
-  byte bVar4;
+  ushort uVar1;
+  byte bVar2;
   
-  bVar4 = 0;
+  bVar2 = 0;
   do {
-    sVar1 = (ushort)bVar4 * 2;
-    *(undefined2 *)(uint3)(ushort)((short)&DAT_00c344 + sVar1) = 0;
-    *(undefined2 *)(uint3)(ushort)((short)&DAT_00c348 + sVar1) = 0;
-    sVar2 = (ushort)bVar4 * 4;
-    *(undefined2 *)(uint3)(ushort)((short)&DAT_00d128 + sVar2) = 0;
-    *(undefined2 *)(uint3)(ushort)((short)&DAT_00d12a + sVar2) = 0;
-    *(undefined2 *)(uint3)(ushort)((short)&DAT_00d130 + sVar2) = 0;
-    *(undefined2 *)(uint3)(ushort)((short)&DAT_00d132 + sVar2) = 0;
-    *(undefined2 *)(uint3)(ushort)((short)&DAT_00c34c + sVar1) = 0;
-    bVar4 = bVar4 + 1;
-  } while (bVar4 < 2);
-  uVar3 = DAT_00fdf6;
-  DAT_00fdf6 = uVar3 & 0xf7ff;
-  uVar3 = DAT_00fdf6;
-  DAT_00fdf6 = uVar3 & 0xefff;
-  DAT_00c350 = 0;
+    (&v_misf_fw_adapt_a_nvm)[bVar2] = 0;
+    (&v_misf_fw_adapt_b_nvm)[bVar2] = 0;
+    (&DAT_00d128)[(uint3)bVar2 * 2] = 0;
+    (&DAT_00d12a)[(uint3)bVar2 * 2] = 0;
+    (&DAT_00d130)[(uint3)bVar2 * 2] = 0;
+    (&DAT_00d132)[(uint3)bVar2 * 2] = 0;
+    (&DAT_00c34c)[bVar2] = 0;
+    bVar2 = bVar2 + 1;
+  } while (bVar2 < 2);
+  uVar1 = v_ign_coil_fault_flags;
+  v_ign_coil_fault_flags = uVar1 & 0xf7ff;
+  uVar1 = v_ign_coil_fault_flags;
+  v_ign_coil_fault_flags = uVar1 & 0xefff;
+  v_misf_rev_cnt_32 = 0;
   DAT_00c352 = 0;
   return;
 }

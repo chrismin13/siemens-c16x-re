@@ -1,14 +1,16 @@
-// FUN_0c5478 @ 0c5478  (6 bytes)
+// lam_steady_flags_boot_clr @ 0c5478  (6 bytes)
 
-void FUN_0c5478(void)
+/* Boot init (0dd90c): clears 0xFD4A.7 & 0xFDAE.5 */
+
+void lam_steady_flags_boot_clr(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd4a;
-  DAT_00fd4a = uVar1 & 0xff7f;
-  uVar1 = DAT_00fdae;
-  DAT_00fdae = uVar1 & 0xffdf;
+  uVar1 = v_lam_flags_a;
+  v_lam_flags_a = uVar1 & 0xff7f;
+  uVar1 = v_lam_cl_flags;
+  v_lam_cl_flags = uVar1 & 0xffdf;
   return;
 }
 

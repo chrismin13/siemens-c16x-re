@@ -1,8 +1,10 @@
-// FUN_0de4ee @ 0de4ee  (64 bytes)
+// nvm_flash_prog_call @ 0de4ee  (64 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* invokes bootloader flash-program service at far [0x00020E:0x000210] via sys_call_far_r4r5
+   (0df536) with 0xC04A=0x20 and args in 0xC090..0xC096 */
 
-void FUN_0de4ee(undefined2 param_1,undefined2 param_2,undefined2 param_3,undefined2 param_4)
+void nvm_flash_prog_call(undefined2 param_1,undefined2 param_2,undefined2 param_3,undefined2 param_4
+                        )
 
 {
   ushort uVar1;
@@ -12,7 +14,7 @@ void FUN_0de4ee(undefined2 param_1,undefined2 param_2,undefined2 param_3,undefin
   DAT_00c094 = param_3;
   DAT_00c096 = param_4;
   DAT_00c04a = 0x20;
-  FUN_0df536(param_1,param_2,param_3,param_4);
+  sys_call_far_r4r5(param_1,param_2,param_3,param_4);
   uVar1 = DAT_00fd0a;
   if ((uVar1 & 1) == 0) {
     uVar1 = DAT_00fd90;

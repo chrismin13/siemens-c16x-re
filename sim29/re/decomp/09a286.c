@@ -1,26 +1,30 @@
-// FUN_09a286 @ 09a286  (40 bytes)
+// sys_crc16_arc_step @ 09a286  (40 bytes)
 
-void FUN_09a286(ushort param_1,ushort param_2,short param_3)
+/* Reflected CRC-16/ARC loop: processes R14 bytes from far ptr [R12] updating CRC [R13] using
+   prog_crc16_arc_table 0x90C9E (page 0x24) and advances [R12] (S75 09b032) */
+
+void sys_crc16_arc_step(ushort param_1,ushort param_2,short param_3)
 
 {
   uint3 uVar1;
   ushort uVar2;
   ushort uVar3;
   
-  uVar2 = *(ushort *)(uint3)param_2;
-  uVar3 = *(ushort *)(uint3)param_1;
+  uVar2 = *(ushort *)((uint3)(param_2 & 0x3fff) + 0xf0000);
+  uVar3 = *(ushort *)((uint3)(param_1 & 0x3fff) + 0xf0000);
   do {
     uVar1 = (uint3)uVar3;
     uVar3 = uVar3 + 1;
     uVar2 = uVar2 >> 8 ^
             *(ushort *)
-             ((uint3)((ushort)(byte)(*(byte *)(uVar1 + (uint3)*(ushort *)(uint3)(param_1 + 2) *
-                                                       0x10000) ^ (byte)uVar2) * 2 + 0xc9e) +
-             0x90000);
+             ((uint3)((ushort)(byte)(*(byte *)(uVar1 + (uint3)*(ushort *)
+                                                               ((uint3)(param_1 + 2 & 0x3fff) +
+                                                               0xf0000) * 0x10000) ^ (byte)uVar2) *
+                      2 + 0xc9e) + 0x90000);
     param_3 = param_3 + -1;
   } while (param_3 != 0);
-  *(ushort *)(uint3)param_2 = uVar2;
-  *(ushort *)(uint3)param_1 = uVar3;
+  *(ushort *)((uint3)(param_2 & 0x3fff) + 0xf0000) = uVar2;
+  *(ushort *)((uint3)(param_1 & 0x3fff) + 0xf0000) = uVar3;
   return;
 }
 

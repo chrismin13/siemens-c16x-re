@@ -1,6 +1,9 @@
-// FUN_0bbf72 @ 0bbf72  (46 bytes)
+// cam_diag_override_snap @ 0bbf72  (46 bytes)
 
-void FUN_0bbf72(void)
+/* 100ms snapshots actuator-test override enable & duty from 0xCAA8/0xCADC (in) and 0xCAAA/0xCADE
+   (ex) into phaser structs */
+
+void cam_diag_override_snap(void)
 
 {
   ushort uVar1;

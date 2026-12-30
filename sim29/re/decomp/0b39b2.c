@@ -1,6 +1,9 @@
-// FUN_0b39b2 @ 0b39b2  (66 bytes)
+// ign_retard_eff_min @ 0b39b2  (66 bytes)
 
-void FUN_0b39b2(void)
+/* 100 ms (0b30dc pass 0): 0xE16C = min(0xE15D, 0xE16D), 0xE16B = 0xE174 - 0xE16C, min-retard spark
+   eff 0xCB18 = map(0x92D8C, 0xE16C) (homolog S75 0bae8a) */
+
+void ign_retard_eff_min(void)
 
 {
   byte bVar1;
@@ -10,23 +13,23 @@ void FUN_0b39b2(void)
   undefined1 uVar5;
   undefined2 uVar6;
   
-  uVar4 = DAT_00fd30;
-  if (((uVar4 & 0x200) == 0) && (uVar4 = DAT_00fd30, (uVar4 & 0x100) == 0)) {
-    bVar1 = DAT_00e15d;
-    bVar2 = DAT_00e16d;
+  uVar4 = v_eng_state_flags;
+  if (((uVar4 & 0x200) == 0) && (uVar4 = v_eng_state_flags, (uVar4 & 0x100) == 0)) {
+    bVar1 = v_ign_max_retard;
+    bVar2 = v_ign_exh_ret_lim;
     if (bVar1 < bVar2) {
-      uVar5 = DAT_00e15d;
+      uVar5 = v_ign_max_retard;
     }
     else {
-      uVar5 = DAT_00e16d;
+      uVar5 = v_ign_exh_ret_lim;
     }
     DAT_00e16c = uVar5;
-    uVar3 = DAT_00e174;
-    uVar5 = FUN_099064(uVar3,uVar5);
+    uVar3 = v_ign_opt_sum;
+    uVar5 = lib_sub_sat_u8(uVar3,uVar5);
     DAT_00e16b = uVar5;
     uVar5 = DAT_00e16c;
-    uVar6 = FUN_09808a(0x6d8c,uVar5);
-    DAT_00cb18 = uVar6;
+    uVar6 = lib_map1d_u16_x8(0x6d8c,uVar5);
+    v_ign_eff_min_exh = uVar6;
   }
   return;
 }

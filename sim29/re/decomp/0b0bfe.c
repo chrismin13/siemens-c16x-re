@@ -1,12 +1,14 @@
-// FUN_0b0bfe @ 0b0bfe  (4 bytes)
+// obd_mil_kl15_clr @ 0b0bfe  (4 bytes)
 
-void FUN_0b0bfe(void)
+/* KL15 init (called by 0b0332): clears MIL blink/latch bit 0xFD36.11 */
+
+void obd_mil_kl15_clr(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd36;
-  DAT_00fd36 = uVar1 & 0xf7ff;
+  uVar1 = v_obd_dc_mil_flags;
+  v_obd_dc_mil_flags = uVar1 & 0xf7ff;
   return;
 }
 

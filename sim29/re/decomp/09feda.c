@@ -1,16 +1,19 @@
-// FUN_09feda @ 09feda  (20 bytes)
+// eng_time_run_100ms @ 09feda  (20 bytes)
 
-void FUN_09feda(void)
+/* 100 ms Q2 (task 0x26 0d2992): increments saturating engine-run timer 0xC92A (0.1 s/LSB) while
+   0xFD30.15 running */
+
+void eng_time_run_100ms(void)
 
 {
   ushort uVar1;
   undefined2 uVar2;
   
-  uVar1 = DAT_00fd30;
+  uVar1 = v_eng_state_flags;
   if ((uVar1 & 0x8000) != 0) {
-    uVar2 = DAT_00c92a;
-    uVar2 = FUN_09854e(uVar2,1);
-    DAT_00c92a = uVar2;
+    uVar2 = v_eng_run_time_100ms;
+    uVar2 = lib_add_sat_u16(uVar2,1);
+    v_eng_run_time_100ms = uVar2;
   }
   return;
 }

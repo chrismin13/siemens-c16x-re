@@ -1,21 +1,24 @@
-// FUN_0d0478 @ 0d0478  (44 bytes)
+// sens_pedal_latch_nvm_clear @ 0d0478  (44 bytes)
 
-void FUN_0d0478(void)
+/* NVM freeze clear hook (0ddee4): resets redundant APP fault latches 0xFDFE.7..9 and mirrors
+   0xE7BE..C3=(1,2) */
+
+void sens_pedal_latch_nvm_clear(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fdfe;
-  DAT_00fdfe = uVar1 & 0xff7f;
-  DAT_00e7be = 1;
+  uVar1 = v_imm_sec_flags;
+  v_imm_sec_flags = uVar1 & 0xff7f;
+  v_app1_flt_mirror = 1;
   DAT_00e7bf = 2;
-  uVar1 = DAT_00fdfe;
-  DAT_00fdfe = uVar1 & 0xfeff;
-  DAT_00e7c0 = 1;
+  uVar1 = v_imm_sec_flags;
+  v_imm_sec_flags = uVar1 & 0xfeff;
+  v_app2_flt_mirror = 1;
   DAT_00e7c1 = 2;
-  uVar1 = DAT_00fdfe;
-  DAT_00fdfe = uVar1 & 0xfdff;
-  DAT_00e7c2 = 1;
+  uVar1 = v_imm_sec_flags;
+  v_imm_sec_flags = uVar1 & 0xfdff;
+  v_app_corr_flt_mirror = 1;
   DAT_00e7c3 = 2;
   return;
 }

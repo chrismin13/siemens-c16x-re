@@ -1,20 +1,24 @@
-// FUN_0d258a @ 0d258a  (46 bytes)
+// io_starter_relay_boot_init @ 0d258a  (46 bytes)
 
-void FUN_0d258a(void)
+/* Boot init (0dd90c): loads pre-enable delay 0xE302 (map 9374e=0), runs feedback diag 0d2662,
+   drives P2.10 if 0xFDAA.13 & PATS OK (0xFDEC.4) & no fault */
+
+void io_starter_relay_boot_init(void)
 
 {
   ushort uVar1;
   undefined1 uVar2;
   
-  uVar2 = DAT_00e30e;
-  uVar2 = FUN_0979ca(0x774e,uVar2);
+  uVar2 = v_ect;
+  uVar2 = lib_map1d_u8_x8(0x774e,uVar2);
   DAT_00e302 = uVar2;
   uVar1 = DAT_00fd72;
   DAT_00fd72 = uVar1 | 0x10;
-  FUN_0d2662();
+  io_starter_relay_diag();
   uVar1 = DAT_00fdaa;
   if (((((uVar1 & 0x2000) != 0) && (uVar1 = DAT_00fd72, (uVar1 & 0x20) == 0)) &&
-      (uVar1 = DAT_00fd72, (uVar1 & 0x40) == 0)) && (uVar1 = DAT_00fdec, (uVar1 & 0x10) != 0)) {
+      (uVar1 = DAT_00fd72, (uVar1 & 0x40) == 0)) && (uVar1 = v_imm_ctrl_flags, (uVar1 & 0x10) != 0))
+  {
     uVar1 = P2;
     P2 = uVar1 | 0x400;
     return;

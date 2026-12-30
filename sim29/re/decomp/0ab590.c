@@ -1,18 +1,21 @@
-// FUN_0ab590 @ 0ab590  (44 bytes)
+// odo_boot_init @ 0ab590  (44 bytes)
 
-void FUN_0ab590(void)
+/* Boot init (0dd90c): zeroes triplicated rolling distance 0xE7A6..A8 and trip distance 0xCA3C:3E,
+   latches baseline 0xCA4C:4E = NVM odometer 0xC2B8:BA */
+
+void odo_boot_init(void)
 
 {
   undefined2 uVar1;
   undefined2 uVar2;
   
-  FUN_09aab2((short)&DAT_00e7a6,(short)&UNK_00e7a7,(short)&UNK_00e7a8,0);
-  DAT_00ca3c = 0;
-  DAT_00ca3e = 0;
-  uVar1 = DAT_00c2b8;
-  uVar2 = DAT_00c2ba;
-  DAT_00ca4c = uVar1;
-  DAT_00ca4e = uVar2;
+  sys_triple8_write(0xe7a6,0xe7a7,0xe7a8,0);
+  v_odo_trip_lo = 0;
+  v_odo_trip_hi = 0;
+  uVar1 = v_odo_total_lo;
+  uVar2 = v_odo_total_hi;
+  v_odo_keyon_lo = uVar1;
+  v_odo_keyon_hi = uVar2;
   return;
 }
 

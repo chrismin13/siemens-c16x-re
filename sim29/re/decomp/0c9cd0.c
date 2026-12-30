@@ -1,16 +1,17 @@
-// FUN_0c9cd0 @ 0c9cd0  (30 bytes)
+// misf_boot_init @ 0c9cd0  (30 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Boot init (0dd90c): calls 0cb5a6, 0cb51a, 0cb5d0, 0cb612, zeroes rev counter 0xD164, loads
+   0xE478=0xF1CEC */
 
-void FUN_0c9cd0(void)
+void misf_boot_init(void)
 
 {
-  FUN_0cb5a6();
-  FUN_0cb51a();
-  FUN_0cb5d0();
-  FUN_0cb612();
-  DAT_00d164 = 0;
-  DAT_00e478 = _DAT_001cec;
+  misf_seg_hist_clear();
+  misf_adapt_state_reset();
+  misf_roughroad_reset();
+  misf_qual_reset();
+  v_misf_rev_cnt = 0;
+  DAT_00e478 = DAT_0f1cec;
   return;
 }
 

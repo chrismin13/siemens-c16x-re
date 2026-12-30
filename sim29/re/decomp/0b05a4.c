@@ -1,6 +1,9 @@
-// FUN_0b05a4 @ 0b05a4  (144 bytes)
+// obd_slot_delete_compact @ 0b05a4  (144 bytes)
 
-void FUN_0b05a4(byte param_1)
+/* Archives & deletes stored DTC slot (0afeb2/0afe3a/0b087c/0b1c90), clears stored flag bit 7 in
+   live status, compacts slot table 0xC3EA..C44D & decrements 0xC3D0 */
+
+void obd_slot_delete_compact(byte param_1)
 
 {
   short sVar1;
@@ -8,23 +11,24 @@ void FUN_0b05a4(byte param_1)
   ushort uVar3;
   
   if (param_1 < 10) {
-    FUN_0afeb2(param_1);
-    FUN_0afe3a(param_1);
-    FUN_0b087c(param_1);
-    sVar1 = *(short *)(uint3)((short)&DAT_00c3ec + (ushort)param_1 * 10);
-    uVar3 = *(ushort *)(uint3)(sVar1 * 10 + 0x631c);
-    *(ushort *)(uint3)uVar3 = *(ushort *)(uint3)uVar3 & 0xff7f;
-    FUN_0b1c90(sVar1);
-    for (uVar3 = (short)&DAT_00c3ea + (ushort)param_1 * 10; uVar3 < (ushort)&UNK_00c444;
-        uVar3 = uVar3 + 1) {
-      *(undefined1 *)(uint3)uVar3 = *(undefined1 *)(uint3)(uVar3 + 10);
+    obd_slot_archive_hist(param_1);
+    obd_slot_clr_sym_masks(param_1);
+    obd_ff_buf_clear(param_1);
+    sVar1 = *(short *)((int3)&DAT_00c3ec + (uint3)((ushort)param_1 * 10));
+    uVar3 = *(ushort *)((uint3)(ushort)(sVar1 * 10) + 0x9231c);
+    *(ushort *)((uint3)(uVar3 & 0x3fff) + 0xf0000) =
+         *(ushort *)((uint3)(uVar3 & 0x3fff) + 0xf0000) & 0xff7f;
+    obd_simcond_clear(sVar1);
+    for (uVar3 = (ushort)param_1 * 10 + 0xc3ea; uVar3 < 0xc444; uVar3 = uVar3 + 1) {
+      *(undefined1 *)((uint3)(uVar3 & 0x3fff) + 0xf0000) =
+           *(undefined1 *)((uint3)(uVar3 + 10 & 0x3fff) + 0xf0000);
     }
-    for (; uVar3 < (ushort)&UNK_00c44e; uVar3 = uVar3 + 1) {
-      *(undefined1 *)(uint3)uVar3 = 0;
+    for (; uVar3 < 0xc44e; uVar3 = uVar3 + 1) {
+      *(undefined1 *)((uint3)(uVar3 & 0x3fff) + 0xf0000) = 0;
     }
-    cVar2 = DAT_00c3d0;
+    cVar2 = v_obd_dtc_slot_cnt;
     if (cVar2 != '\0') {
-      DAT_00c3d0 = cVar2 + -1;
+      v_obd_dtc_slot_cnt = cVar2 + -1;
     }
   }
   return;

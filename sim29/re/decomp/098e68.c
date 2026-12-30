@@ -1,6 +1,8 @@
-// FUN_098e68 @ 098e68  (38 bytes)
+// lib_mul_u16_shrn_sat_b @ 098e68  (38 bytes)
 
-uint FUN_098e68(ushort param_1,ushort param_2,short param_3)
+/* u16 a * u16 b >> n (n=RL14), clamp 0xFFFF; fast path when product < 65536 */
+
+uint lib_mul_u16_shrn_sat_b(ushort param_1,ushort param_2,short param_3)
 
 {
   ushort uVar1;

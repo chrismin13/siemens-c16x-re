@@ -1,13 +1,15 @@
-// FUN_0bfb22 @ 0bfb22  (16 bytes)
+// knk_ic_gain_adapt_zero @ 0bfb22  (16 bytes)
 
-void FUN_0bfb22(void)
+/* NVM cold-init hook (0ddec8): zeroes 4-cyl knock IC gain adaptation offsets 0xE794[0..3] */
+
+void knk_ic_gain_adapt_zero(void)
 
 {
   ushort uVar1;
   
   uVar1 = 0;
   do {
-    *(undefined1 *)(uint3)((short)&DAT_00e794 + uVar1) = 0;
+    (&v_knk_ic_gain_adapt)[uVar1] = 0;
     uVar1 = uVar1 + 1;
   } while (uVar1 < 4);
   return;

@@ -1,6 +1,8 @@
-// FUN_098d14 @ 098d14  (32 bytes)
+// lib_mul_s16_shr8_sat @ 098d14  (32 bytes)
 
-uint FUN_098d14(short param_1,short param_2)
+/* s16 a * s16 b >> 8 (arithmetic, floor), saturated */
+
+uint lib_mul_s16_shr8_sat(short param_1,short param_2)
 
 {
   ushort uVar1;

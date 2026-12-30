@@ -1,12 +1,14 @@
-// FUN_0ab7b4 @ 0ab7b4  (4 bytes)
+// io_odrv_evt1_en @ 0ab7b4  (4 bytes)
 
-void FUN_0ab7b4(void)
+/* Boot init: enables OS event bit 1 (0xFD02.1) for output-driver retry ISR 0de17a */
+
+void io_odrv_evt1_en(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd02;
-  DAT_00fd02 = uVar1 | 2;
+  uVar1 = v_sched_evt_en;
+  v_sched_evt_en = uVar1 | 2;
   return;
 }
 

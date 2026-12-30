@@ -1,4 +1,4 @@
-// FUN_0ee016 @ 0ee016  (1162 bytes)
+// ign_trap7e_coil_diag @ 0ee016  (1162 bytes)
 
 /* WARNING: Removing unreachable block (ram,0x0ee394) */
 /* WARNING: Removing unreachable block (ram,0x0ee3a2) */
@@ -8,8 +8,10 @@
 /* WARNING: Removing unreachable block (ram,0x0ee174) */
 /* WARNING: Removing unreachable block (ram,0x0ee2d2) */
 /* WARNING: Removing unreachable block (ram,0x0ee37a) */
+/* vec 0x7E TRAP 0x7E (bank 0xFBFA): 1 ms wasted-spark coil A/B primary current diagnostic (ADC
+   0xD4E0 vs 0xF894/0xF892, debounce 0xC28B..E, cut 0xFDCE.0/1) */
 
-void FUN_0ee016(void)
+void ign_trap7e_coil_diag(void)
 
 {
   ushort uVar1;
@@ -27,9 +29,9 @@ void FUN_0ee016(void)
   if (DAT_00f543 != '\0') {
     DAT_00f543 = DAT_00f543 + -1;
   }
-  uVar1 = DAT_00d4e0;
+  uVar1 = v_adc_buf;
   uVar1 = uVar1 & 0x3ff;
-  uVar4 = DAT_00fdce;
+  uVar4 = v_ign_coil_diag_cut;
   if ((uVar4 & 1) == 0) {
     uVar4 = P2;
     if (((uVar4 & 0x1000) == 0) || (uVar4 = DAT_00fda0, (uVar4 & 0x800) != 0)) {
@@ -58,7 +60,7 @@ void FUN_0ee016(void)
     }
     uVar4 = DAT_00fda0;
     if ((uVar4 & 0x80) == 0) {
-      sVar7 = DAT_00f926;
+      sVar7 = v_adc_scan_t1;
       sVar3 = DAT_00f8aa;
       if (sVar7 + 0x4b == sVar3 || (sVar7 + 0x4b) - sVar3 < 0) goto LAB_0ee070;
     }
@@ -67,19 +69,19 @@ LAB_0ee070:
       uVar4 = DAT_00fda0;
       if ((uVar4 & 0x100) != 0) {
         sVar3 = DAT_00f8a8;
-        sVar7 = DAT_00f926;
+        sVar7 = v_adc_scan_t1;
         if (sVar3 + 0x12 == sVar7 || (sVar3 + 0x12) - sVar7 < 0) {
-          uVar4 = DAT_00fdd4;
+          uVar4 = v_crk_sync_flags;
           if ((uVar4 & 0x10) == 0) {
-            sVar3 = DAT_00f95c;
-            uVar4 = DAT_00f95a;
+            sVar3 = Ram00f95c;
+            uVar4 = Ram00f95a;
             if ((sVar3 == 0) && (uVar4 < 0x2bf2)) {
               uVar5 = P2;
               uVar4 = PSW;
               PSW = uVar4 & 0xfffd | ((uVar5 & 0x2000) >> 0xd) << 1;
               sVar7 = DAT_00f8b0;
               sVar3 = DAT_00f890;
-              sVar8 = DAT_00f926;
+              sVar8 = v_adc_scan_t1;
               if (sVar7 + sVar3 != sVar8 && -1 < (sVar7 + sVar3) - sVar8) goto LAB_0ee110;
             }
           }
@@ -110,12 +112,12 @@ LAB_0ee070:
           }
           DAT_00c28b = bVar9;
           if (bVar9 < 0x80) {
-            uVar4 = DAT_00fdce;
-            DAT_00fdce = uVar4 & 0xfffe;
+            uVar4 = v_ign_coil_diag_cut;
+            v_ign_coil_diag_cut = uVar4 & 0xfffe;
           }
           else {
-            uVar4 = DAT_00fdce;
-            DAT_00fdce = uVar4 | 1;
+            uVar4 = v_ign_coil_diag_cut;
+            v_ign_coil_diag_cut = uVar4 | 1;
           }
           uVar4 = DAT_00fda0;
           DAT_00fda0 = uVar4 & 0xfeff;
@@ -126,12 +128,12 @@ LAB_0ee110:
       if (((uVar4 & 0x200) != 0) || (uVar4 = P2, (uVar4 & 0x1000) != 0)) {
         sVar7 = DAT_00f8a8;
         sVar3 = DAT_00f88e;
-        sVar8 = DAT_00f926;
+        sVar8 = v_adc_scan_t1;
         if (sVar7 + sVar3 == sVar8 || (sVar7 + sVar3) - sVar8 < 0) {
-          uVar4 = DAT_00fdd4;
+          uVar4 = v_crk_sync_flags;
           if ((uVar4 & 0x10) == 0) {
-            sVar3 = DAT_00f95c;
-            uVar4 = DAT_00f95a;
+            sVar3 = Ram00f95c;
+            uVar4 = Ram00f95a;
             if ((sVar3 == 0) && (uVar4 < 0x2bf2)) {
               uVar4 = DAT_00fd9e;
               if ((uVar4 & 0x20) == 0) {
@@ -140,7 +142,7 @@ LAB_0ee110:
                 PSW = uVar4 & 0xfffd | ((uVar5 & 0x2000) >> 0xd) << 1;
               }
               sVar3 = DAT_00f8b0;
-              sVar7 = DAT_00f926;
+              sVar7 = v_adc_scan_t1;
               if (-1 < sVar3 - sVar7) goto LAB_0ee18e;
               uVar5 = P2;
               uVar4 = PSW;
@@ -225,7 +227,7 @@ LAB_0ee18e:
     uVar4 = DAT_00fd9e;
     DAT_00fd9e = uVar4 | 0x100;
   }
-  uVar4 = DAT_00fdce;
+  uVar4 = v_ign_coil_diag_cut;
   if ((uVar4 & 2) != 0) {
     uVar1 = DAT_00fda0;
     DAT_00fda0 = uVar1 & 0xefff;
@@ -266,7 +268,7 @@ LAB_0ee18e:
   }
   uVar4 = DAT_00fda0;
   if ((uVar4 & 0x1000) == 0) {
-    sVar7 = DAT_00f926;
+    sVar7 = v_adc_scan_t1;
     sVar3 = DAT_00f8b0;
     if (sVar7 + 0x4b == sVar3 || (sVar7 + 0x4b) - sVar3 < 0) goto LAB_0ee29e;
   }
@@ -275,19 +277,19 @@ LAB_0ee29e:
     uVar4 = DAT_00fda0;
     if ((uVar4 & 0x2000) != 0) {
       sVar3 = DAT_00f8ae;
-      sVar7 = DAT_00f926;
+      sVar7 = v_adc_scan_t1;
       if (sVar3 + 0x12 == sVar7 || (sVar3 + 0x12) - sVar7 < 0) {
-        uVar4 = DAT_00fdd4;
+        uVar4 = v_crk_sync_flags;
         if ((uVar4 & 0x10) == 0) {
-          sVar3 = DAT_00f95c;
-          uVar4 = DAT_00f95a;
+          sVar3 = Ram00f95c;
+          uVar4 = Ram00f95a;
           if ((sVar3 == 0) && (uVar4 < 0x2bf2)) {
             uVar5 = P2;
             uVar4 = PSW;
             PSW = uVar4 & 0xfffd | ((uVar5 & 0x1000) >> 0xc) << 1;
             sVar7 = DAT_00f8aa;
             sVar3 = DAT_00f890;
-            sVar8 = DAT_00f926;
+            sVar8 = v_adc_scan_t1;
             if (sVar7 + sVar3 != sVar8 && -1 < (sVar7 + sVar3) - sVar8) goto LAB_0ee33e;
           }
         }
@@ -318,12 +320,12 @@ LAB_0ee29e:
         }
         DAT_00c28d = bVar9;
         if (bVar9 < 0x80) {
-          uVar4 = DAT_00fdce;
-          DAT_00fdce = uVar4 & 0xfffd;
+          uVar4 = v_ign_coil_diag_cut;
+          v_ign_coil_diag_cut = uVar4 & 0xfffd;
         }
         else {
-          uVar4 = DAT_00fdce;
-          DAT_00fdce = uVar4 | 2;
+          uVar4 = v_ign_coil_diag_cut;
+          v_ign_coil_diag_cut = uVar4 | 2;
         }
         uVar4 = DAT_00fda0;
         DAT_00fda0 = uVar4 & 0xdfff;
@@ -334,12 +336,12 @@ LAB_0ee33e:
     if (((uVar4 & 0x4000) != 0) || (uVar4 = P2, (uVar4 & 0x2000) != 0)) {
       sVar7 = DAT_00f8ae;
       sVar3 = DAT_00f88e;
-      sVar8 = DAT_00f926;
+      sVar8 = v_adc_scan_t1;
       if (sVar7 + sVar3 == sVar8 || (sVar7 + sVar3) - sVar8 < 0) {
-        uVar4 = DAT_00fdd4;
+        uVar4 = v_crk_sync_flags;
         if ((uVar4 & 0x10) == 0) {
-          sVar3 = DAT_00f95c;
-          uVar4 = DAT_00f95a;
+          sVar3 = Ram00f95c;
+          uVar4 = Ram00f95a;
           if ((sVar3 == 0) && (uVar4 < 0x2bf2)) {
             uVar4 = DAT_00fd9e;
             if ((uVar4 & 0x20) == 0) {
@@ -348,7 +350,7 @@ LAB_0ee33e:
               PSW = uVar4 & 0xfffd | ((uVar5 & 0x1000) >> 0xc) << 1;
             }
             sVar3 = DAT_00f8aa;
-            sVar7 = DAT_00f926;
+            sVar7 = v_adc_scan_t1;
             if (-1 < sVar3 - sVar7) goto LAB_0ee3bc;
             uVar5 = P2;
             uVar4 = PSW;

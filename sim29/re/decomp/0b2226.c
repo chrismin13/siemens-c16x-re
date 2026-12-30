@@ -1,6 +1,9 @@
-// FUN_0b2226 @ 0b2226  (434 bytes)
+// obd_timers_dist_1s @ 0b2226  (434 bytes)
 
-short FUN_0b2226(void)
+/* 1 s OBD-II counter task: integrate engine-run minutes 0xC818, MIL-on minutes 0xC816, and odometer
+   deltas 0xC7FE/0xC800/0xC802/0xC804 */
+
+short obd_timers_dist_1s(void)
 
 {
   bool bVar1;
@@ -22,13 +25,13 @@ short FUN_0b2226(void)
     DAT_00c825 = cVar4 + '\x01';
   }
   else {
-    sVar11 = DAT_00c818;
+    sVar11 = v_obd_time_clr_min;
     if (sVar11 != -1) {
-      DAT_00c818 = sVar11 + 1;
+      v_obd_time_clr_min = sVar11 + 1;
     }
     DAT_00c825 = 0;
   }
-  cVar4 = DAT_00c3d3;
+  cVar4 = v_obd_mil_req;
   if (cVar4 != '\0') {
     bVar5 = DAT_00c3e9;
     if (bVar5 < 0x3b) {
@@ -36,27 +39,27 @@ short FUN_0b2226(void)
       DAT_00c3e9 = cVar4 + '\x01';
     }
     else {
-      sVar11 = DAT_00c816;
+      sVar11 = v_obd_time_mil_min;
       if (sVar11 != -1) {
-        DAT_00c816 = sVar11 + 1;
+        v_obd_time_mil_min = sVar11 + 1;
       }
       DAT_00c3e9 = 0;
     }
   }
-  uVar3 = DAT_00c2b8;
-  uVar3 = DAT_00c2ba;
-  uVar12 = FUN_0df670();
+  uVar3 = v_odo_total_lo;
+  uVar3 = v_odo_total_hi;
+  uVar12 = lib_rt_div_u32();
   uVar10 = (ushort)((uint)uVar12 >> 0x10);
   DAT_00c826 = (short)uVar12;
   DAT_00c828 = uVar10;
-  cVar4 = DAT_00c3d3;
+  cVar4 = v_obd_mil_req;
   if (cVar4 != '\0') {
     uVar8 = DAT_00c826;
     uVar6 = DAT_00c806;
     uVar7 = DAT_00c808;
     if (uVar10 - uVar7 == (ushort)(uVar8 < uVar6) && uVar8 == uVar6 ||
         (uVar10 < uVar7 || uVar10 == uVar7 && uVar8 < uVar6)) {
-      DAT_00c7fe = 0;
+      v_obd_dist_mil = 0;
     }
     else {
       uVar6 = DAT_00c826;
@@ -66,14 +69,14 @@ short FUN_0b2226(void)
       if (sVar2 - sVar11 == (ushort)(uVar6 < uVar10) && uVar6 - uVar10 != -1) {
         sVar2 = DAT_00c826;
         sVar11 = DAT_00c806;
-        DAT_00c7fe = sVar2 - sVar11;
+        v_obd_dist_mil = sVar2 - sVar11;
       }
       else {
-        DAT_00c7fe = 0xffff;
+        v_obd_dist_mil = 0xffff;
       }
     }
   }
-  cVar4 = DAT_00c3d4;
+  cVar4 = v_obd_wrench_req;
   if (cVar4 != '\0') {
     uVar7 = DAT_00c826;
     uVar8 = DAT_00c828;
@@ -81,7 +84,7 @@ short FUN_0b2226(void)
     uVar6 = DAT_00c80c;
     if (uVar8 - uVar6 == (ushort)(uVar7 < uVar10) && uVar7 == uVar10 ||
         (uVar8 < uVar6 || uVar8 == uVar6 && uVar7 < uVar10)) {
-      DAT_00c800 = 0;
+      v_obd_dist_since_clr = 0;
     }
     else {
       uVar6 = DAT_00c826;
@@ -91,14 +94,14 @@ short FUN_0b2226(void)
       if (sVar2 - sVar11 == (ushort)(uVar6 < uVar10) && uVar6 - uVar10 != -1) {
         sVar2 = DAT_00c826;
         sVar11 = DAT_00c80a;
-        DAT_00c800 = sVar2 - sVar11;
+        v_obd_dist_since_clr = sVar2 - sVar11;
       }
       else {
-        DAT_00c800 = 0xffff;
+        v_obd_dist_since_clr = 0xffff;
       }
     }
   }
-  cVar4 = DAT_00c3d5;
+  cVar4 = v_obd_limp_lamp_req;
   if (cVar4 != '\0') {
     uVar7 = DAT_00c826;
     uVar8 = DAT_00c828;
@@ -153,9 +156,9 @@ short FUN_0b2226(void)
     DAT_00c81e = 0;
     DAT_00c820 = 0;
     DAT_00c821 = 0;
-    DAT_00c822 = 0;
-    DAT_00c823 = 0;
-    sVar11 = FUN_0b15a2();
+    v_obd_readiness_a = 0;
+    v_obd_readiness_b = 0;
+    sVar11 = obd_hook_stub_0b15a2();
     DAT_00c824 = 0;
     return sVar11;
   }

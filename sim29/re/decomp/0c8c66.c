@@ -1,6 +1,9 @@
-// FUN_0c8c66 @ 0c8c66  (210 bytes)
+// air_manif_vol_corr_calc @ 0c8c66  (210 bytes)
 
-void FUN_0c8c66(void)
+/* Segment (0c7c3e): computes manifold volume factor 0xD0C2 (0xF0F82 RPMxpratio * 0xF1042
+   RPMxIAT_K), dynamic wall offset 0xD0C4 (0x934CA * ECT 0x934D6), and scaled segment time 0xD0C6 */
+
+void air_manif_vol_corr_calc(void)
 
 {
   undefined1 uVar1;
@@ -10,38 +13,38 @@ void FUN_0c8c66(void)
   short sVar5;
   
   sVar5 = DAT_00cb74;
-  uVar2 = DAT_00d198;
-  FUN_09749e(0x11c6,0x3d,uVar2);
+  uVar2 = v_rpm_u16;
+  lib_axis_set_a_u16(0x11c6,0x3d,uVar2);
   uVar2 = DAT_00d05a;
-  FUN_097440(0x85c,0x3d,uVar2);
-  uVar2 = FUN_0974f2(0xf82,0x3c);
-  FUN_097440(0xe60,0x3d,sVar5 + 0x136);
-  uVar3 = FUN_0974f2(0x1042,0x3c);
-  uVar2 = FUN_098c60(uVar2,uVar3);
-  DAT_00d0c2 = uVar2;
-  uVar1 = DAT_00e30e;
-  uVar4 = FUN_0979ca(0x74d6,uVar1);
-  uVar2 = DAT_00d198;
+  lib_axis_set_b_u16(0x85c,0x3d,uVar2);
+  uVar2 = lib_split2d_u16(0xf82,0x3c);
+  lib_axis_set_b_u16(0xe60,0x3d,sVar5 + 0x136);
+  uVar3 = lib_split2d_u16((short)&m_air_vol_temp_data,0x3c);
+  uVar2 = lib_mul_u16_shr15_sat(uVar2,uVar3);
+  v_air_manif_vol_corr = uVar2;
+  uVar1 = v_ect;
+  uVar4 = lib_map1d_u8_x8(0x74d6,uVar1);
+  uVar2 = v_rpm_u16;
   sVar5 = DAT_00d0ce;
-  sVar5 = FUN_09778e(0x74ca,uVar2,sVar5 + -0x8000);
-  uVar2 = FUN_098d14(sVar5 + -0x8000,(uVar4 & 0xff) << 3);
+  sVar5 = lib_map2d_u16_x16y16(0x74ca,uVar2,sVar5 + -0x8000);
+  uVar2 = lib_mul_s16_shr8_sat(sVar5 + -0x8000,(uVar4 & 0xff) << 3);
   DAT_00d0c4 = uVar2;
   uVar4 = DAT_00fd74;
   if ((uVar4 & 0x400) == 0) {
     uVar4 = DAT_00fd74;
     if ((uVar4 & 0x200) == 0) {
-      uVar2 = DAT_00d19e;
+      uVar2 = v_crk_seg_period_sc;
       DAT_00d0c6 = uVar2;
     }
     else {
-      uVar2 = DAT_00d19e;
-      uVar2 = FUN_098f98(uVar2,1);
+      uVar2 = v_crk_seg_period_sc;
+      uVar2 = lib_shl_sat_u16(uVar2,1);
       DAT_00d0c6 = uVar2;
     }
   }
   else {
-    uVar2 = DAT_00d19e;
-    uVar2 = FUN_098f98(uVar2,2);
+    uVar2 = v_crk_seg_period_sc;
+    uVar2 = lib_shl_sat_u16(uVar2,2);
     DAT_00d0c6 = uVar2;
   }
   return;

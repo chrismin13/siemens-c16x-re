@@ -1,6 +1,9 @@
-// FUN_0ce566 @ 0ce566  (188 bytes)
+// obd_fault_summary_1s @ 0ce566  (188 bytes)
 
-void FUN_0ce566(void)
+/* Task 0x42 (1 s Q3) & SW event 0: updates master OBD fault/inhibit summaries 0xFD5C.12 (VSS),
+   0xFD5C.13 (misfire/air/TPS/L2), and 0xFD5C.14 (cat/fuel-trim) */
+
+void obd_fault_summary_1s(void)
 
 {
   ushort uVar1;
@@ -9,7 +12,7 @@ void FUN_0ce566(void)
   
   uVar1 = DAT_00fd20;
   if ((((uVar1 & 1) == 0) && (uVar1 = DAT_00fd20, (uVar1 & 2) == 0)) &&
-     (uVar1 = DAT_00fd86, (uVar1 & 8) == 0)) {
+     (uVar1 = v_sens_pwr_flags, (uVar1 & 8) == 0)) {
     uVar1 = PSW;
     PSW = uVar1 & 0xffbf;
   }
@@ -17,18 +20,20 @@ void FUN_0ce566(void)
     uVar1 = PSW;
     PSW = uVar1 | 0x40;
   }
-  uVar2 = DAT_00fd5c;
+  uVar2 = v_mon_flags_fd5c;
   uVar3 = PSW;
-  uVar1 = DAT_00fd5c;
-  DAT_00fd5c = uVar1 & 0xefff | ((uVar3 & 0x40) >> 6) << 0xc;
-  uVar1 = DAT_00fd52;
-  if ((((((uVar1 & 0x10) == 0) && (uVar1 = DAT_00fd50, (uVar1 & 0x100) == 0)) &&
-       ((uVar1 = DAT_00fdf4, (uVar1 & 0x80) == 0 &&
-        ((uVar1 = DAT_00fd2c, (uVar1 & 0x40) == 0 && (uVar1 = DAT_00fd56, (uVar1 & 0x4000) == 0)))))
-       ) && ((uVar1 = DAT_00fd18, (uVar1 & 0x4000) == 0 &&
-             ((((uVar1 = DAT_00fd5c, (uVar1 & 0x10) == 0 && (uVar1 = DAT_00fd52, (uVar1 & 4) == 0))
-               && (uVar1 = DAT_00fd5c, (uVar1 & 8) == 0)) &&
-              ((uVar1 = DAT_00fd7e, (uVar1 & 1) == 0 && (uVar1 = DAT_00fd52, (uVar1 & 8) == 0)))))))
+  uVar1 = v_mon_flags_fd5c;
+  v_mon_flags_fd5c = uVar1 & 0xefff | ((uVar3 & 0x40) >> 6) << 0xc;
+  uVar1 = v_mon_flags_fd52;
+  if ((((((uVar1 & 0x10) == 0) && (uVar1 = v_air_maf_fault_flags, (uVar1 & 0x100) == 0)) &&
+       ((uVar1 = v_sys_cfg_flags, (uVar1 & 0x80) == 0 &&
+        ((uVar1 = v_mon_flags_fd2c, (uVar1 & 0x40) == 0 &&
+         (uVar1 = v_misf_flags_b, (uVar1 & 0x4000) == 0)))))) &&
+      ((uVar1 = v_mon_flags_fd18, (uVar1 & 0x4000) == 0 &&
+       ((((uVar1 = v_mon_flags_fd5c, (uVar1 & 0x10) == 0 &&
+          (uVar1 = v_mon_flags_fd52, (uVar1 & 4) == 0)) &&
+         (uVar1 = v_mon_flags_fd5c, (uVar1 & 8) == 0)) &&
+        ((uVar1 = DAT_00fd7e, (uVar1 & 1) == 0 && (uVar1 = v_mon_flags_fd52, (uVar1 & 8) == 0)))))))
       ) && ((uVar1 = DAT_00fd7c, (uVar1 & 0x800) == 0 || (uVar1 = DAT_00fd7c, (uVar1 & 0x1000) == 0)
             ))) {
     uVar1 = PSW;
@@ -38,18 +43,20 @@ void FUN_0ce566(void)
     uVar1 = PSW;
     PSW = uVar1 | 0x40;
   }
-  uVar2 = DAT_00fd5c;
+  uVar2 = v_mon_flags_fd5c;
   uVar3 = PSW;
-  uVar1 = DAT_00fd5c;
-  DAT_00fd5c = uVar1 & 0xdfff | ((uVar3 & 0x40) >> 6) << 0xd;
-  uVar1 = DAT_00fd52;
-  if ((((uVar1 & 0x10) == 0) && (uVar1 = DAT_00fd50, (uVar1 & 0x100) == 0)) &&
-     ((((uVar1 = DAT_00fd2c, (uVar1 & 0x40) == 0 &&
-        (((uVar1 = DAT_00fd18, (uVar1 & 0x4000) == 0 && (uVar1 = DAT_00fd5c, (uVar1 & 0x10) == 0))
-         && (uVar1 = DAT_00fd52, (uVar1 & 4) == 0)))) &&
-       (((uVar1 = DAT_00fd5c, (uVar1 & 8) == 0 && (uVar1 = DAT_00fdf6, (uVar1 & 0x4000) == 0)) &&
-        (uVar1 = DAT_00fd40, (uVar1 & 0x4000) == 0)))) && (uVar1 = DAT_00fdf4, (uVar1 & 0x80) == 0))
-     )) {
+  uVar1 = v_mon_flags_fd5c;
+  v_mon_flags_fd5c = uVar1 & 0xdfff | ((uVar3 & 0x40) >> 6) << 0xd;
+  uVar1 = v_mon_flags_fd52;
+  if ((((uVar1 & 0x10) == 0) && (uVar1 = v_air_maf_fault_flags, (uVar1 & 0x100) == 0)) &&
+     ((((uVar1 = v_mon_flags_fd2c, (uVar1 & 0x40) == 0 &&
+        (((uVar1 = v_mon_flags_fd18, (uVar1 & 0x4000) == 0 &&
+          (uVar1 = v_mon_flags_fd5c, (uVar1 & 0x10) == 0)) &&
+         (uVar1 = v_mon_flags_fd52, (uVar1 & 4) == 0)))) &&
+       (((uVar1 = v_mon_flags_fd5c, (uVar1 & 8) == 0 &&
+         (uVar1 = v_ign_coil_fault_flags, (uVar1 & 0x4000) == 0)) &&
+        (uVar1 = v_cam_flags_a, (uVar1 & 0x4000) == 0)))) &&
+      (uVar1 = v_sys_cfg_flags, (uVar1 & 0x80) == 0)))) {
     uVar1 = PSW;
     PSW = uVar1 & 0xffbf;
   }
@@ -57,10 +64,10 @@ void FUN_0ce566(void)
     uVar1 = PSW;
     PSW = uVar1 | 0x40;
   }
-  uVar2 = DAT_00fd5c;
+  uVar2 = v_mon_flags_fd5c;
   uVar3 = PSW;
-  uVar1 = DAT_00fd5c;
-  DAT_00fd5c = uVar1 & 0xbfff | ((uVar3 & 0x40) >> 6) << 0xe;
+  uVar1 = v_mon_flags_fd5c;
+  v_mon_flags_fd5c = uVar1 & 0xbfff | ((uVar3 & 0x40) >> 6) << 0xe;
   return;
 }
 

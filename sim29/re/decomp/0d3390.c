@@ -1,11 +1,11 @@
-// FUN_0d3390 @ 0d3390  (10 bytes)
+// cat_temp_warm_reset @ 0d3390  (10 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Warm-reset NVM init (0dde54): initializes stored catalyst temp 0xC36E = 0xF1FC8 */
 
-void FUN_0d3390(void)
+void cat_temp_warm_reset(void)
 
 {
-  DAT_00c36e = _DAT_001fc8;
+  v_cat_temp_at_stop = DAT_0f1fc8;
   return;
 }
 

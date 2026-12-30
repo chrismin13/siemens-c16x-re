@@ -1,6 +1,8 @@
-// FUN_0b560e @ 0b560e  (8 bytes)
+// imm_diag_session_reset @ 0b560e  (8 bytes)
 
-void FUN_0b560e(void)
+/* Reset PATS diagnostic session countdown 0xD7E8 = 6 (called by 0a2b54) */
+
+void imm_diag_session_reset(void)
 
 {
   DAT_00d7e8 = 6;

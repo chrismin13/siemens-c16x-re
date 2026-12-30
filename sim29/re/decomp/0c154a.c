@@ -1,12 +1,15 @@
-// FUN_0c154a @ 0c154a  (12 bytes)
+// knk_diag_500ms_cb @ 0c154a  (12 bytes)
 
-void FUN_0c154a(void)
+/* 10ms soft-timer 4 (0xF7DA) callback: sets 500ms knock diag tick 0xFD48.6 and reloads 0xF7DA = 50
+   (500ms) */
+
+void knk_diag_500ms_cb(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd48;
-  DAT_00fd48 = uVar1 | 0x40;
+  uVar1 = v_knk_flags_b;
+  v_knk_flags_b = uVar1 | 0x40;
   DAT_00f7da = 0x32;
   return;
 }

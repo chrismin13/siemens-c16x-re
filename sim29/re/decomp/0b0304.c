@@ -1,12 +1,15 @@
-// FUN_0b0304 @ 0b0304  (24 bytes)
+// obd_nvm_full_reset @ 0b0304  (24 bytes)
 
-void FUN_0b0304(void)
+/* NVM adapt clear hook: resets slot count=10, runs full clear 0b03dc(0xFFFF), simcond threshold
+   init 0b17ba & history clear 0aff30 */
+
+void obd_nvm_full_reset(void)
 
 {
-  DAT_00c3d0 = 10;
-  FUN_0b03dc(0xffff);
-  FUN_0b17ba();
-  FUN_0aff30();
+  v_obd_dtc_slot_cnt = 10;
+  obd_dtc_clear_id_or_all(0xffff);
+  obd_simcond_thresh_init();
+  obd_hist_clr_all();
   return;
 }
 

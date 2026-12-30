@@ -1,18 +1,20 @@
-// FUN_09b8f4 @ 09b8f4  (14 bytes)
+// thr_cutoff_flag_5ms @ 09b8f4  (14 bytes)
 
-void FUN_09b8f4(void)
+/* 5 ms (task 0x1D): on active PID pass mirrors v_mon_state_flags.4 (0xFD5A.4) -> 0xFD0E.9 */
+
+void thr_cutoff_flag_5ms(void)
 
 {
   ushort uVar1;
   undefined2 uVar2;
   ushort uVar3;
   
-  uVar1 = DAT_00fd0e;
-  if (((uVar1 & 0x20) == 0) || (uVar1 = DAT_00fd0e, (uVar1 & 0x40) == 0)) {
-    uVar2 = DAT_00fd0e;
-    uVar3 = DAT_00fd5a;
-    uVar1 = DAT_00fd0e;
-    DAT_00fd0e = uVar1 & 0xfdff | ((uVar3 & 0x10) >> 4) << 9;
+  uVar1 = v_thr_misf_flags;
+  if (((uVar1 & 0x20) == 0) || (uVar1 = v_thr_misf_flags, (uVar1 & 0x40) == 0)) {
+    uVar2 = v_thr_misf_flags;
+    uVar3 = v_mon_state_flags;
+    uVar1 = v_thr_misf_flags;
+    v_thr_misf_flags = uVar1 & 0xfdff | ((uVar3 & 0x10) >> 4) << 9;
   }
   return;
 }

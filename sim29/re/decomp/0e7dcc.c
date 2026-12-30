@@ -1,11 +1,12 @@
-// FUN_0e7dcc @ 0e7dcc  (408 bytes)
+// sys_wdm_answer_3 @ 0e7dcc  (408 bytes)
 
 /* WARNING: Removing unreachable block (ram,0x0e7f0e) */
 /* WARNING: Removing unreachable block (ram,0x0e7f54) */
 /* WARNING: Removing unreachable block (ram,0x0e7ef4) */
 /* WARNING: Removing unreachable block (ram,0x0e7ee8) */
+/* WDM CPU-instruction & Q/A test function 3 (exact 1.0000 match to S75 09a82a) */
 
-ushort FUN_0e7dcc(ushort param_1)
+ushort sys_wdm_answer_3(ushort param_1)
 
 {
   short sVar1;

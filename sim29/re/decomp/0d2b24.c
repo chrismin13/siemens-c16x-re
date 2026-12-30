@@ -1,8 +1,9 @@
-// FUN_0d2b24 @ 0d2b24  (188 bytes)
+// sens_ect_circuit_diag @ 0d2b24  (188 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 100 ms (0d2992) & init (0d3512/0d35f4) ECT sensor circuit diag: checks ADC 0xF916 against 0xF1F48
+   (open) / 0xF1F50 (short), reports OBD fault 0x32, sets 0xFD72.8 & status 0xE303 */
 
-void FUN_0d2b24(void)
+void sens_ect_circuit_diag(void)
 
 {
   short sVar1;
@@ -11,15 +12,15 @@ void FUN_0d2b24(void)
   ushort uVar4;
   byte bVar5;
   
-  FUN_0d2c9a();
+  sens_ect_circuit_inhibit();
   uVar2 = DAT_00fd72;
   if ((uVar2 & 0x400) == 0) {
     bVar5 = 0x10;
     uVar2 = DAT_00f916;
-    if (_DAT_001f48 < (uVar2 & 0x3ff)) {
+    if (DAT_0f1f48 < (uVar2 & 0x3ff)) {
       bVar5 = 0x11;
     }
-    else if ((uVar2 & 0x3ff) < _DAT_001f50) {
+    else if ((uVar2 & 0x3ff) < DAT_0f1f50) {
       bVar5 = 0x12;
     }
   }
@@ -27,9 +28,12 @@ void FUN_0d2b24(void)
     bVar5 = 0;
   }
   sVar1 = (short)(bVar5 & 0x10) >> 4;
-  *(ushort *)(uint3)_DAT_006510 = *(ushort *)(uint3)_DAT_006510 & 0xffef | sVar1 << 4;
-  if ((sVar1 != 0) && (((*(ushort *)(uint3)_DAT_006510 & 0x200) == 0 || ((bVar5 & 0xf) != 0)))) {
-    FUN_0ae28c(0x32,bVar5,DAT_001743,DAT_001799,1);
+  *(ushort *)((uint3)((ushort)PTR_DAT_092510 & 0x3fff) + 0xf0000) =
+       *(ushort *)((uint3)((ushort)PTR_DAT_092510 & 0x3fff) + 0xf0000) & 0xffef | sVar1 << 4;
+  if ((sVar1 != 0) &&
+     (((*(ushort *)((uint3)((ushort)PTR_DAT_092510 & 0x3fff) + 0xf0000) & 0x200) == 0 ||
+      ((bVar5 & 0xf) != 0)))) {
+    obd_fault_report_deb(0x32,bVar5,DAT_0f1743,DAT_0f1799,1);
     uVar3 = PSW;
   }
   uVar3 = PSW;
@@ -40,7 +44,7 @@ void FUN_0d2b24(void)
   uVar4 = PSW;
   uVar2 = DAT_00fd72;
   DAT_00fd72 = uVar2 & 0xfeff | ((uVar4 & 0x40) >> 6) << 8;
-  DAT_00e303 = (byte)*(undefined2 *)(uint3)_DAT_006510 & 0xf;
+  v_ect_diag_st = (byte)*(undefined2 *)((uint3)((ushort)PTR_DAT_092510 & 0x3fff) + 0xf0000) & 0xf;
   return;
 }
 

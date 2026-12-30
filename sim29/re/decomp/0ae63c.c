@@ -1,19 +1,28 @@
-// FUN_0ae63c @ 0ae63c  (72 bytes)
+// obd_fault_status_clr @ 0ae63c  (72 bytes)
 
-void FUN_0ae63c(short param_1)
+/* Clears single fault ID's RAM status bits (0..5,8..10) & test/fail counters (+2/+3) in 0x92316[id]
+   without touching stored slot */
+
+void obd_fault_status_clr(short param_1)
 
 {
   ushort uVar1;
   
-  uVar1 = *(ushort *)(uint3)(param_1 * 10 + 0x631c);
-  *(undefined1 *)(uint3)(uVar1 + 3) = 0;
-  *(undefined1 *)(uint3)(uVar1 + 2) = 0;
-  *(ushort *)(uint3)uVar1 = *(ushort *)(uint3)uVar1 & 0xfff0;
-  *(ushort *)(uint3)uVar1 = *(ushort *)(uint3)uVar1 & 0xffef;
-  *(ushort *)(uint3)uVar1 = *(ushort *)(uint3)uVar1 & 0xfbff;
-  *(ushort *)(uint3)uVar1 = *(ushort *)(uint3)uVar1 & 0xffdf;
-  *(ushort *)(uint3)uVar1 = *(ushort *)(uint3)uVar1 & 0xfeff;
-  *(ushort *)(uint3)uVar1 = *(ushort *)(uint3)uVar1 & 0xfdff;
+  uVar1 = *(ushort *)((uint3)(ushort)(param_1 * 10) + 0x9231c);
+  *(undefined1 *)((uint3)(uVar1 + 3 & 0x3fff) + 0xf0000) = 0;
+  *(undefined1 *)((uint3)(uVar1 + 2 & 0x3fff) + 0xf0000) = 0;
+  *(ushort *)((uint3)(uVar1 & 0x3fff) + 0xf0000) =
+       *(ushort *)((uint3)(uVar1 & 0x3fff) + 0xf0000) & 0xfff0;
+  *(ushort *)((uint3)(uVar1 & 0x3fff) + 0xf0000) =
+       *(ushort *)((uint3)(uVar1 & 0x3fff) + 0xf0000) & 0xffef;
+  *(ushort *)((uint3)(uVar1 & 0x3fff) + 0xf0000) =
+       *(ushort *)((uint3)(uVar1 & 0x3fff) + 0xf0000) & 0xfbff;
+  *(ushort *)((uint3)(uVar1 & 0x3fff) + 0xf0000) =
+       *(ushort *)((uint3)(uVar1 & 0x3fff) + 0xf0000) & 0xffdf;
+  *(ushort *)((uint3)(uVar1 & 0x3fff) + 0xf0000) =
+       *(ushort *)((uint3)(uVar1 & 0x3fff) + 0xf0000) & 0xfeff;
+  *(ushort *)((uint3)(uVar1 & 0x3fff) + 0xf0000) =
+       *(ushort *)((uint3)(uVar1 & 0x3fff) + 0xf0000) & 0xfdff;
   return;
 }
 

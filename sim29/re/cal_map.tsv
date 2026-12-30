@@ -1,0 +1,3547 @@
+start	end	kind	descriptor	lib_func	dims	readers	note
+f0000	f000f	header					cal ID '7M51BBC F19J0000'
+f0010	f003f	header					3x compat ID '111F1981J0000000'
+f0040	f004f	header					CRC seed 'J0' (0x304A) + '10133312AA  '
+f0050	f00cf	header					in-cal VID metadata block (parsed by 0db280..0db590)
+f00d0	f00d0	scalar			u8	0db2d6	
+f00d1	f00d5	filler					0xFF padding
+f00d6	f00f5	header					'7M51BBC .HEX*...' build/part metadata
+f00f6	f0132	filler					0xFF padding
+f0133	f014f	unknown					
+f0150	f0a3d	table			127x18 B	obd_fault_report	name=m_obd_fault_rec_tbl; 127-entry OBD-II fault-record table (via ROM 0x92316, 18 B/id: 6x u16 DTC + 4x u8 env + mil_class + rsv); extent guessed up to next known item
+f0a3e	f0a4e	axis			17 u8	obd_fault_report	OBD nibble axis 1 (17 B)
+f0a4f	f0a5f	axis			17 u8	obd_fault_report	OBD nibble axis 2 (17 B)
+f0a60	f0a6f	axis	934ca		7 u16	0c8c66	name=m_air_manif_wall_ofs
+f0a70	f0a79	axis	934ee		4 u16	0c8eee	name=m_air_intake_pdrop
+f0a7a	f0a87	axis	936ea		6 u16	0d0cda	name=m_ped_corr_dyn_tol_k
+f0a88	f0a95	axis	934c2		6 u16	0c87c4	name=m_air_maf_lag_pt1
+f0a96	f0a9d	unknown					
+f0a9e	f0aab	axis	91f9e,91fa6,93456		6 u16	0ac614,0c7c3e	name=m_air_ve_baro_ofs,m_air_ve_baro_slope,m_air_charge_max_baro
+f0aac	f0ab5	axis	934ba		4 u16	0c87c4	name=m_air_maf_lag_tau
+f0ab6	f0abe	axis	9350a	lib_axis_set_a_u8	8 u8	09ef48,0c8fb6	name=m_air_maf_filt_gain,c_baro_rpm_axis; split axis A
+f0abf	f0abf	unknown					
+f0ac0	f0ad1	axis		lib_axis_set_a_u16	8 u16	0c9890	split axis A
+f0ad2	f0cbd	unknown					
+f0cbe	f0ccd	table			16 u8	obd_fault_report	name=m_obd_fault_class_tbl; OBD fault class bitmask (wrench/limp/MIL/OBD-II)
+f0cbe	f0cbe	table			u8[]	0a2f36,0a32de,0ae684,0af016,0af610,0afa92,0b0c10,0b0f8a,0b1e7c	name=m_obd_fault_class_tbl; extent guessed up to next known item; indexed base
+f0cce	f0d0d	table			16x4 u8	obd_fault_report	name=m_obd_mil_prio_tbl; OBD fault class params {inc_step, mil_thresh, heal_dec, evict_prio}
+f0cce	f0cce	table			u8[]	0af016,0b01e0,0b076e	name=m_obd_mil_prio_tbl; extent guessed up to next known item; indexed base
+f0d0e	f0d25	table			12 u16	obd_fault_report	name=m_obd_misf_dtc_tbl; Misfire DTC table (firing order 1-3-4-2: P0301/303/304/302/300)
+f0d0e	f0d0f	table			u16[]	0aec1e,0af610,0afca0	name=m_obd_misf_dtc_tbl; extent guessed up to next known item; indexed base
+f0d16	f0d17	scalar			u16	0aec1e,0af610,0afca0	
+f0d18	f0d19	scalar			u16	0aec1e,0af610,0afca0	
+f0d22	f0d23	scalar			u16	0a2f36,0a32de,0a351e,0aec1e	
+f0d24	f0d25	scalar			u16	0a2f36,0a32de,0a351e,0aec1e	
+f0d26	f0f25	table			256 u16	io_maf_lin_init	name=m_maf_curve_data; MAF sensor 256-point u16 linearization curve (383/512 B diff in Caterham 7U1LBA); extent guessed up to next known item
+f0f26	f0f2b	map1d	910ca	lib_map1d_u8_x8	6 u8 (x u8 @f4634)	09d418	name=m_ac_press_rise_max,m_ac_press_rise_max_data
+f0f2c	f0f33	map1d		lib_split1d_u8	8 u8 (A @f529f)	0c9890	split
+f0f34	f0f3b	map1d		lib_split1d_u8	8 u8 (A @f529f)	0c9890	split
+f0f3c	f0f81	map2d	934ca	lib_map2d_u16_x16y16	5x7 u16 (x u16 @f472e, y u16 @f0a60)	0c8c66	name=m_air_manif_wall_ofs
+f0f82	f1041	map2d		lib_split2d_u16	12x8 u16 (A @f51c6, B @f485c)	0c8c66	name=m_air_vol_pratio_data; split
+f1042	f1101	map2d		lib_split2d_u16	12x8 u16 (A @f51c6, B @f4e60)	0c8c66	name=m_air_vol_temp_data; split
+f1102	f1107	map1d	93456	lib_map1d_u8_x16	6 u8 (x u16 @f0a9e)	0c7c3e	name=m_air_charge_max_baro
+f1108	f1147	map2d	90f86	lib_map2d_u8_x8y8	8x8 u8 (x u8 @f565d, y u8 @f5592)	09ae8e	name=m_fuel_vid_ast_at,m_fuel_vid_ast_at_data
+f1148	f1187	map2d	90f92	lib_map2d_u8_x8y8	8x8 u8 (x u8 @f565d, y u8 @f5592)	09ae8e	name=m_fuel_vid_ast_mt,m_fuel_vid_ast_mt_data
+f1188	f11c7	map2d	9344a	lib_map2d_u8_x8y8	8x8 u8 (x u8 @f529f, y u8 @f566f)	0c7c3e	name=m_air_charge_max_2d
+f11c8	f11cf	map1d	90f7e	lib_map1d_u8_x8	8 u8 (x u8 @f5592)	09ae8e	name=m_fuel_vid_crank_fac,m_fuel_vid_crank_fac_data
+f11d0	f124f	map2d		lib_split2d_u16	8x8 u16 (A @f52d8, B @f5710)	0d7168	split
+f1250	f12cf	map2d		lib_split2d_u16	8x8 u16 (A @f52d8, B @f5710)	0d7168	name=m_antijerk_gain_mt_g5; split
+f12d0	f12d5	unknown					
+f12d6	f1355	map2d	932e8	lib_map2d_u16_x16y8	8x8 u16 (x u16 @f515c, y u8 @f537e)	0bff26	name=m_lam_cat_prot_delta
+f1356	f1395	map2d	932f4	lib_map2d_u8_x8y8	8x8 u8 (x u8 @f4f88, y u8 @f537e)	0bff26	name=m_lam_cat_prot_gear_fac
+f1396	f1415	map2d	9201c	lib_map2d_u16_x8y8	8x8 u16 (x u8 @f4f88, y u8 @f537e)	0ad1aa	name=m_eng_gear_load_th,m_eng_gear_load_th_data
+f1416	f1429	map1d		lib_split1d_u8	20 u8 (A @f51e0)	0c922a	name=m_air_maf_limp_data; split
+f142a	f15b9	map2d		lib_split2d_u8	20x20 u8 (A @f56e6, B @f51e0)	0c922a	name=m_air_maf_fallback_data; split
+f15ba	f15eb	map2d	9360c	lib_map2d_u16_x8y16	5x5 u16 (x u8 @f5556, y u16 @f4974)	0cd4d4	name=m_idle_rpm_alt_off
+f15ec	f15f1	map1d	936ea	lib_map1d_u8_x16	6 u8 (x u16 @f0a7a)	0d0cda	name=m_ped_corr_dyn_tol_k
+f15f2	f15fb	map1d	910d2	lib_map1d_u16_x8	5 u16 (x u8 @f553f)	09cc72	name=m_ac_cold_inhibit_t,m_ac_cold_inhibit_t_data
+f15fc	f1603	map1d	92fa8	lib_map1d_u8_x8	8 u8 (x u8 @f52c2)	0bcb84	
+f1604	f1643	map2d	90f9e	lib_map2d_u8_x8y8	8x8 u8 (x u8 @f565d, y u8 @f5592)	09ae8e	name=m_fuel_vid_run_a_at,m_fuel_vid_run_a_at_data
+f1644	f1683	map2d	90faa	lib_map2d_u8_x8y8	8x8 u8 (x u8 @f565d, y u8 @f5592)	09ae8e	name=m_fuel_vid_run_a_mt,m_fuel_vid_run_a_mt_data
+f1684	f16c3	map2d	90fb6	lib_map2d_u8_x8y8	8x8 u8 (x u8 @f565d, y u8 @f5592)	09ae8e	name=m_fuel_vid_run_b_at,m_fuel_vid_run_b_at_data
+f16c4	f1703	map2d	90fc2	lib_map2d_u8_x8y8	8x8 u8 (x u8 @f565d, y u8 @f5592)	09ae8e	name=m_fuel_vid_run_b_mt,m_fuel_vid_run_b_mt_data
+f1704	f1704	scalar			u8	09c2ce	
+f1705	f1705	scalar			u8	0d5212	
+f1706	f1706	scalar			u8	0a4d32	
+f1707	f1707	scalar			u8	09d44e	
+f1708	f1708	scalar			u8	09e238	
+f1709	f1709	scalar			u8	09e238	
+f170a	f170a	scalar			u8	0a03b4	
+f170b	f170b	scalar			u8	0a07d2	
+f170c	f170c	scalar			u8	0a07d2	
+f170d	f170d	scalar			u8	0bbd20	
+f170e	f170e	scalar			u8	0a0d48	
+f170f	f170f	scalar			u8	0a0d48	
+f1710	f1710	scalar			u8	0a6b04,0a6e1e	
+f1711	f1711	scalar			u8	0a6e1e,0a70fc	
+f1712	f1712	scalar			u8	0a6b04,0a6e1e	
+f1713	f1713	scalar			u8	0a73c2	
+f1714	f1714	scalar			u8	0a6b04,0a6e1e	
+f1715	f1715	scalar			u8	0a71a4	
+f1716	f1716	scalar			u8	0a6b04,0a6e1e	
+f1717	f1717	scalar			u8	0a726e	
+f1718	f1718	scalar			u8	0a756e	
+f1719	f1719	scalar			u8	09c2ce	
+f171a	f171a	scalar			u8	09c4ec	
+f171b	f171b	scalar			u8	0ab30c	
+f171c	f171c	scalar			u8	0ab12c	
+f171d	f171d	scalar			u8	0ab12c	
+f171e	f171e	scalar			u8	0ab7b8	
+f171f	f171f	scalar			u8	0a86a4	
+f1720	f1720	scalar			u8	0a86a4	
+f1721	f1721	scalar			u8	0ac066	
+f1722	f1722	scalar			u8	0acb7e	
+f1723	f1723	scalar			u8	0aca88	
+f1724	f1724	scalar			u8	0a99c0	
+f1725	f1725	scalar			u8	0b2754	
+f1726	f1726	scalar			u8	0b412e	
+f1727	f1727	scalar			u8	0b412e	
+f1728	f1728	scalar			u8	0b7e1e	
+f1729	f1729	scalar			u8	0addec,0ae02e,0c922a	
+f172a	f172a	unknown					
+f172b	f172b	scalar			u8	0c6dfe	
+f172c	f172c	scalar			u8	0addec,0ae02e,0c922a	
+f172d	f172d	scalar			u8	0addec,0ae02e,0c922a	
+f172e	f172e	scalar			u8	0addec,0ae02e,0c922a	
+f172f	f172f	scalar			u8	0addec,0ae02e,0c922a	
+f1730	f1730	scalar			u8	0addec,0ae02e,0c922a	
+f1731	f1731	scalar			u8	0a09e2	
+f1732	f1732	scalar			u8	0a0af2	
+f1733	f1733	scalar			u8	0a0af2	
+f1734	f1734	scalar			u8	0bbc08	
+f1735	f1735	scalar			u8	0ccee4	
+f1736	f1736	scalar			u8	0d5212	
+f1737	f1737	scalar			u8	0ccbb6	
+f1738	f1738	scalar			u8	0d04d4,0d0fc2	
+f1739	f1739	scalar			u8	0addec,0ae02e,0d04d4,0d0bf4	
+f173a	f173a	scalar			u8	0addec,0ae02e,0d04d4,0d0b1c	
+f173b	f173b	scalar			u8	0addec,0ae02e,0d04d4,0d0a44	
+f173c	f173c	scalar			u8	0d04d4,0d0e82	
+f173d	f173d	scalar			u8	0d04d4,0d0cda	
+f173e	f173e	scalar			u8	0cbd00	
+f173f	f173f	scalar			u8	0bb492	
+f1740	f1740	scalar			u8	0bb408	
+f1741	f1741	scalar			u8	09f37e	
+f1742	f1742	scalar			u8	0d2662	
+f1743	f1743	scalar			u8	0d2b24	
+f1744	f1744	scalar			u8	0d2be0	
+f1745	f1745	scalar			u8	0d4a14	
+f1746	f1746	scalar			u8	0d644c	
+f1747	f1747	scalar			u8	0d644c	
+f1748	f1748	scalar			u8	0d644c	
+f1749	f1749	scalar			u8	0d644c	
+f174a	f174a	scalar			u8	0cca52	name=c_wdm_qa_tq_step
+f174b	f174b	scalar			u8	0ccab0	name=c_wdm_qa_cut_step
+f174c	f174c	scalar			u8	0dacec	
+f174d	f174d	scalar			u8	09e43e	
+f174e	f174e	scalar			u8	0dae54	
+f174f	f174f	scalar			u8	0dae54	
+f1750	f1750	scalar			u8	0dbb3e	
+f1751	f1751	scalar			u8	0dbb3e	
+f1752	f1752	scalar			u8	0dbb3e	
+f1753	f1753	scalar			u8	0db5e6	
+f1754	f1754	scalar			u8	0db5e6	
+f1755	f1755	scalar			u8	0db5e6	
+f1756	f1756	scalar			u8	0db956	
+f1757	f1757	scalar			u8	0dba1a	
+f1758	f1758	scalar			u8	0dbfc6	
+f1759	f1759	scalar			u8	0dbfc6	
+f175a	f175a	scalar			u8	0dbfc6	
+f175b	f175b	scalar			u8	0dbfc6	
+f175c	f175c	scalar			u8	0a4d32	
+f175d	f175d	scalar			u8	09d44e	
+f175e	f175e	scalar			u8	09e238	
+f175f	f175f	scalar			u8	09e238	
+f1760	f1760	scalar			u8	0a03b4	
+f1761	f1761	scalar			u8	0a07d2	
+f1762	f1762	scalar			u8	0a07d2	
+f1763	f1763	scalar			u8	0bbd20	
+f1764	f1764	scalar			u8	0a0d48	
+f1765	f1765	scalar			u8	0a0c9a,0a0ce4,0a0d48	
+f1766	f1766	scalar			u8	0a6b04,0a6e1e	
+f1767	f1767	scalar			u8	0a6e1e,0a70fc	
+f1768	f1768	scalar			u8	0a6b04,0a6e1e	
+f1769	f1769	scalar			u8	0a73c2	
+f176a	f176a	scalar			u8	0a6b04,0a6e1e	
+f176b	f176b	scalar			u8	0a71a4	
+f176c	f176c	scalar			u8	0a6b04,0a6e1e	
+f176d	f176d	scalar			u8	0a726e	
+f176e	f176e	scalar			u8	0a756e	
+f176f	f176f	scalar			u8	09c2ce	
+f1770	f1770	scalar			u8	09c4ec	
+f1771	f1771	scalar			u8	0ab30c	
+f1772	f1772	scalar			u8	0ab12c	
+f1773	f1773	scalar			u8	0ab12c	
+f1774	f1774	scalar			u8	0ab7b8	
+f1775	f1775	scalar			u8	0a86a4	
+f1776	f1776	scalar			u8	0a86a4	
+f1777	f1777	scalar			u8	0ac066	
+f1778	f1778	scalar			u8	0acb7e	
+f1779	f1779	scalar			u8	0aca88	
+f177a	f177a	scalar			u8	0a99c0	
+f177b	f177b	scalar			u8	0b2754	
+f177c	f177c	scalar			u8	0b412e	
+f177d	f177d	scalar			u8	0b412e	
+f177e	f177e	scalar			u8	0b7e1e	
+f177f	f177f	scalar			u8	0addec,0ae02e,0c922a	
+f1780	f1780	unknown					
+f1781	f1781	scalar			u8	0c6dfe	
+f1782	f1782	scalar			u8	0addec,0ae02e,0c922a	
+f1783	f1783	scalar			u8	0addec,0ae02e,0c922a	
+f1784	f1784	scalar			u8	0addec,0ae02e,0c922a	
+f1785	f1785	scalar			u8	0addec,0ae02e,0c922a	
+f1786	f1786	scalar			u8	0addec,0ae02e,0c922a	
+f1787	f1787	scalar			u8	0a09e2	
+f1788	f1788	scalar			u8	0a0af2	
+f1789	f1789	scalar			u8	0a0af2	
+f178a	f178a	scalar			u8	0bbc08	
+f178b	f178b	scalar			u8	0ccee4	
+f178c	f178c	scalar			u8	0d5212	
+f178d	f178d	scalar			u8	0ccbb6	
+f178e	f178e	scalar			u8	0d04d4,0d0fc2	
+f178f	f178f	scalar			u8	0addec,0ae02e,0d04d4,0d0bf4	
+f1790	f1790	scalar			u8	0addec,0ae02e,0d04d4,0d0b1c	
+f1791	f1791	scalar			u8	0addec,0ae02e,0d04d4,0d0a44	
+f1792	f1792	scalar			u8	0d04d4,0d0e82	
+f1793	f1793	scalar			u8	0d04d4,0d0cda	
+f1794	f1794	scalar			u8	0cbd00	
+f1795	f1795	scalar			u8	0bb492	
+f1796	f1796	scalar			u8	0bb408	
+f1797	f1797	scalar			u8	09f37e	
+f1798	f1798	scalar			u8	0d2662	
+f1799	f1799	scalar			u8	0d2b24	
+f179a	f179a	scalar			u8	0d2be0	
+f179b	f179b	scalar			u8	0d4a14	
+f179c	f179c	scalar			u8	0d644c	
+f179d	f179d	scalar			u8	0d644c	
+f179e	f179e	scalar			u8	0d644c	
+f179f	f179f	scalar			u8	0d644c	
+f17a0	f17a0	scalar			u8	0cca52	name=c_wdm_qa_tq_lim
+f17a1	f17a1	scalar			u8	0ccab0	name=c_wdm_qa_cut_lim
+f17a2	f17a2	scalar			u8	0dacec	
+f17a3	f17a3	scalar			u8	09e43e	
+f17a4	f17a4	scalar			u8	0dae54	
+f17a5	f17a5	scalar			u8	0dae54	
+f17a6	f17a6	scalar			u8	0dbb3e	
+f17a7	f17a7	scalar			u8	0dbb3e	
+f17a8	f17a8	scalar			u8	0dbb3e	
+f17a9	f17a9	scalar			u8	0db5e6	
+f17aa	f17aa	scalar			u8	0db5e6	
+f17ab	f17ab	scalar			u8	0db5e6	
+f17ac	f17ac	scalar			u8	0db956	
+f17ad	f17ad	scalar			u8	0dba1a	
+f17ae	f17ae	scalar			u8	0dbfc6	
+f17af	f17af	scalar			u8	0dbfc6	
+f17b0	f17b0	scalar			u8	0dbfc6	
+f17b1	f17b1	scalar			u8	0dbfc6	
+f17b2	f17b2	scalar			u8	0d1e7e	
+f17b3	f17b3	scalar			u8	0d1bf6	
+f17b4	f17b4	scalar			u8	0d1bf6	
+f17b5	f17b5	scalar			u8	0a7b84	
+f17b6	f17b6	scalar			u8	0a7b84	
+f17b7	f17b7	scalar			u8	09d750	
+f17b8	f17b8	scalar			u8	09cc72	
+f17b9	f17b9	scalar			u8	09cc72	
+f17ba	f17ba	scalar			u8	09cc72	name=c_ac_press_hi_th
+f17bb	f17bb	unknown					
+f17bc	f17bd	scalar			u16	09d750,0a4d32	name=c_ac_press_adc_max
+f17be	f17be	scalar			u8	09cc72	name=c_ac_press_lo_th
+f17bf	f17bf	unknown					
+f17c0	f17c1	scalar			u16	09d750,0a4d32,0a4dec	name=c_ac_press_adc_min
+f17c2	f17c2	scalar			u8	09d69a,09d750	
+f17c3	f17c3	scalar			u8	09cc5a	
+f17c4	f17c5	scalar			u16	09c884	name=c_tq_revlim_hard_ofs
+f17c6	f17c7	scalar			u16	09dc44	
+f17c8	f17c9	scalar			u16	09dc44	
+f17ca	f17cb	scalar			u16	09dc44	
+f17cc	f17cc	scalar			u8	09dc44	
+f17cd	f17cd	scalar			u8	09dc44	
+f17ce	f17cf	scalar			u16	09ddba	
+f17d0	f17d1	scalar			u16	09ddba	
+f17d2	f17d3	scalar			u16	09ddba	
+f17d4	f17d5	scalar			u16	09ddba	
+f17d6	f17d7	scalar			u16	09ddba	
+f17d8	f17d9	scalar			u16	09dc08,09ddba	
+f17da	f17db	scalar			u16	09ddba	
+f17dc	f17dd	scalar			u16	09ddba	
+f17de	f17df	scalar			u16	09ddba	
+f17e0	f17e1	scalar			u16	09ddba	
+f17e2	f17e2	scalar			u8	09e238	
+f17e3	f17e3	scalar			u8	09e238	
+f17e4	f17e5	scalar			u16	09ddba	
+f17e6	f17e7	scalar			u16	09ddba	
+f17e8	f17e8	scalar			u8	0db2d6	
+f17e9	f17e9	scalar			u8	0db2d6	
+f17ea	f17ea	scalar			u8	0db2d6	
+f17eb	f17eb	unknown					
+f17ec	f17ed	scalar			u16	09ddba,09e68e	
+f17ee	f17ef	scalar			u16	09ddba,09e68e	
+f17f0	f17f1	scalar			u16	09e97c	
+f17f2	f17f3	scalar			u16	09e97c	
+f17f4	f17f5	scalar			u16	09e7fa	
+f17f6	f17f7	scalar			u16	09e7fa	
+f17f8	f17f8	scalar			u8	09dc44	
+f17f9	f17f9	scalar			u8	09dc44	
+f17fa	f17fa	scalar			u8	09dc44	
+f17fb	f17fb	unknown					
+f17fc	f17fd	scalar			u16	0ac1be	
+f17fe	f17ff	scalar			u16	09eeec	name=c_baro_dflt
+f1800	f1801	scalar			u16	09ef48,09f212	name=c_baro_max
+f1802	f1803	scalar			u16	09ef48,09f212	name=c_baro_min
+f1804	f1805	scalar			u16	0cdc18	
+f1806	f1807	scalar			u16	0ac1be	
+f1808	f1809	scalar			u16	0ce3d8	
+f180a	f180b	scalar			u16	0c9e4e	
+f180c	f180d	scalar			u16	09f212	
+f180e	f180f	scalar			u16	09ef48	
+f1810	f1811	scalar			u16	09ef48	
+f1812	f1813	scalar			u16	0c922a	
+f1814	f1815	scalar			u16	09ae2c	name=c_fuel_vid_odo_max
+f1816	f1817	scalar			u16	09ae2c	
+f1818	f1819	scalar			u16	0c8638	
+f181a	f181b	scalar			u16	0c8638	
+f181c	f181c	scalar			u8	0c8638	
+f181d	f181d	scalar			u8	0c8638	
+f181e	f181f	scalar			u16	0c8638	
+f1820	f1821	scalar			u16	0c8638	
+f1822	f1823	scalar			u16	0c8432	
+f1824	f1825	scalar			u16	0c8432	
+f1826	f1827	scalar			u16	0d14a8	
+f1828	f1829	scalar			u16	0c8960	
+f182a	f182b	scalar			u16	0a07d2	
+f182c	f182d	scalar			u16	0a07d2	
+f182e	f182f	scalar			u16	0a07d2	
+f1830	f1831	scalar			u16	0a07d2	
+f1832	f1833	scalar			u16	0a07d2	
+f1834	f1835	scalar			u16	0a07d2	
+f1836	f1837	scalar			u16	0a058e	
+f1838	f1839	scalar			u16	0a058e	
+f183a	f183a	scalar			u8	0a058e	
+f183b	f183b	scalar			u8	0a058e	
+f183c	f183c	scalar			u8	0a058e	
+f183d	f183d	scalar			u8	0a058e	
+f183e	f183e	scalar			u8	0a058e	
+f183f	f183f	scalar			u8	0a058e	name=c_cool_thst_ect_hi
+f1840	f1840	scalar			u8	0a058e	
+f1841	f1841	scalar			u8	0a058e	name=c_cool_thst_ect_mid
+f1842	f1842	scalar			u8	0a058e	
+f1843	f1843	scalar			u8	0a058e	
+f1844	f1844	scalar			u8	0b86b6,0bd476	name=c_cam_ex_max_stroke
+f1845	f1845	scalar			u8	0b86b6	name=c_cam_in_max_stroke
+f1846	f1846	scalar			u8	0a0c9a	
+f1847	f1847	unknown					
+f1848	f1849	scalar			u16	0b8e5e	
+f184a	f184b	scalar			u16	0bb85e	
+f184c	f184c	scalar			u8	0bb5f0	name=c_cam_dt_meas_thr
+f184d	f184d	scalar			u8	0bcb84	
+f184e	f184e	scalar			u8	0c9060	
+f184f	f184f	scalar			u8	0c9060	
+f1850	f1850	scalar			u8	0c9060	
+f1851	f1851	scalar			u8	0c9060	
+f1852	f1852	scalar			u8	0b98e2	
+f1853	f1853	scalar			u8	0b98e2	
+f1854	f1854	scalar			u8	0b94c4,0b98e2,0bb5f0,0bb85e	
+f1855	f1855	scalar			u8	0b8e5e	
+f1856	f1856	scalar			u8	0bb7b4	name=c_cam_range_margin
+f1857	f1857	scalar			u8	0bb85e	
+f1858	f1858	scalar			u8	0bb85e	
+f1859	f1859	scalar			u8	0b98e2,0bb7b4	name=c_cam_park_pos_tol
+f185a	f185a	scalar			u8	0b8e5e	name=c_cam_adapt_step_max
+f185b	f185b	scalar			u8	0a0d48	name=c_cam_in_tooth_tol
+f185c	f185c	scalar			u8	0a0c88,0a0c9a	name=c_cam_in_tooth_nom0
+f185d	f185d	scalar			u8	0a0c88,0a0c9a	name=c_cam_in_tooth_nom1
+f185e	f185e	scalar			u8	0c9060	
+f185f	f185f	scalar			u8	0c9060	
+f1860	f1860	scalar			u8	0c9060	
+f1861	f1861	scalar			u8	0c9060	
+f1862	f1862	scalar			u8	0b8348	name=c_cam_config
+f1863	f1863	scalar			u8	0b85e4,0b8632,0b86b6,0b97b6,0b98e2,0bcb84,0bcf58,0bd39c,0bd476	name=c_cam_ex_park
+f1864	f1864	scalar			u8	0b85e4,0b8632,0b86b6,0b97b6,0b98e2,0bcf58,0bd39c,0bd476,0d4366	name=c_cam_in_park
+f1865	f1865	scalar			u8	0bcd42	name=c_cam_overlap_ofs_a
+f1866	f1866	scalar			u8	0bcd42	name=c_cam_overlap_ofs_b
+f1867	f1868	unknown					
+f1869	f1869	scalar			u8	0b98e2	
+f186a	f186b	scalar			u16	0bcb06	name=c_cam_ex_edge_ofs
+f186c	f186d	scalar			u16	0bca66	name=c_cam_in_edge_ofs
+f186e	f186e	scalar			u8	0bd476	name=c_cam_hotoil_recov_step
+f186f	f186f	unknown					
+f1870	f1871	scalar			u16	0bd476	
+f1872	f1873	scalar			u16	0bd476	
+f1874	f1875	scalar			u16	0b86b6	
+f1876	f1877	scalar			u16	0b86b6	
+f1878	f1878	scalar			u8	0b86b6	
+f1879	f1879	scalar			u8	0b86b6	
+f187a	f187a	scalar			u8	0b86b6	name=c_cam_ex_park_snap
+f187b	f187b	scalar			u8	0b86b6	name=c_cam_in_park_snap
+f187c	f187d	unknown					
+f187e	f187e	scalar			u8	0bcb84	name=c_cam_ex_unstick_tol
+f187f	f187f	scalar			u8	0a5b0e	
+f1880	f1880	scalar			u8	0a5baa	
+f1881	f1881	scalar			u8	0a5baa	
+f1882	f1882	scalar			u8	0a5b0e	
+f1883	f1883	scalar			u8	0a5b0e	
+f1884	f1884	scalar			u8	0a5b0e	
+f1885	f1885	scalar			u8	0a5b0e	
+f1886	f1886	scalar			u8	0a5b0e	
+f1887	f1887	scalar			u8	0a5b0e	
+f1888	f1889	scalar			u16	09ed64	
+f188a	f188a	scalar			u8	0a5baa	
+f188b	f188b	scalar			u8	0a5baa	
+f188c	f188c	scalar			u8	09c07e	name=c_obd_ubatt_lo_th
+f188d	f188d	scalar			u8	0a5b0e	name=c_can_4f0_b5_ovr
+f188e	f188e	scalar			u8	0c4e74	
+f188f	f188f	scalar			u8	0cde94	name=c_cat_diag_score_max
+f1890	f1891	scalar			u16	0aa706	
+f1892	f1893	scalar			u16	0cdc18	
+f1894	f1895	scalar			u16	0aa706	
+f1896	f1897	scalar			u16	0a9b52	name=c_evap_vap_step_lim
+f1898	f1899	scalar			u16	0b2602	
+f189a	f189b	scalar			u16	0a9284	
+f189c	f189d	scalar			u16	0aaf56	name=c_evap_ts_vap_lo
+f189e	f189f	scalar			u16	0aaf56	name=c_evap_ts_vap_hi
+f18a0	f18a1	scalar			u16	0a9af8,0a9b06	name=c_evap_vap_init
+f18a2	f18a2	scalar			u8	09c17c	name=c_obd_cat_mode
+f18a3	f18a3	unknown					
+f18a4	f18a5	scalar			u16	0db2d6	name=c_vid_def_axle_ratio
+f18a6	f18a7	scalar			u16	0db2d6	name=c_vid_def_vss_rev_fac
+f18a8	f18a8	scalar			u8	0db2d6	
+f18a9	f18a9	scalar			u8	0db2d6	
+f18aa	f18aa	scalar			u8	0db2d6	
+f18ab	f18ab	scalar			u8	0db2d6	
+f18ac	f18ad	scalar			u16	0db2d6	
+f18ae	f18af	scalar			u16	0db2d6	
+f18b0	f18b0	scalar			u8	0db2d6	
+f18b1	f18b1	scalar			u8	0db2d6	
+f18b2	f18b2	scalar			u8	0db2d6	
+f18b3	f18b3	scalar			u8	0db2d6	
+f18b4	f18b4	scalar			u8	0b0c10	name=c_obd_mil_cfg_a
+f18b5	f18b5	scalar			u8	0b0c10	name=c_obd_mil_cfg_b
+f18b6	f18b6	scalar			u8	0b0c10	
+f18b7	f18b7	unknown					
+f18b8	f18b9	scalar			u16	0cccea	
+f18ba	f18ba	scalar			u8	0aaac6	
+f18bb	f18bb	scalar			u8	0aa962,0aaa12,0aaac6	name=c_evap_pwm_freq_hi
+f18bc	f18bc	scalar			u8	0aaac6	
+f18bd	f18bd	scalar			u8	0aaac6	name=c_evap_pwm_freq_test
+f18be	f18be	scalar			u8	0aaac6	
+f18bf	f18bf	scalar			u8	0aaac6	
+f18c0	f18c0	scalar			u8	0aaac6	
+f18c1	f18c1	scalar			u8	0aaac6	
+f18c2	f18c2	scalar			u8	0aaac6	
+f18c3	f18c3	scalar			u8	0aaac6	
+f18c4	f18c4	scalar			u8	0a99c0	
+f18c5	f18c5	scalar			u8	0a99c0	
+f18c6	f18c6	scalar			u8	09d7d0	
+f18c7	f18c7	scalar			u8	0c8378	
+f18c8	f18c8	scalar			u8	0c8638	
+f18c9	f18c9	scalar			u8	0c8824	
+f18ca	f18ca	scalar			u8	0b98e2	
+f18cb	f18cb	scalar			u8	0b98e2	
+f18cc	f18cd	scalar			u16	0c50d4	
+f18ce	f18cf	scalar			u16	0c5128	
+f18d0	f18d0	scalar			u8	0b30dc	name=c_ign_knk_filt_k
+f18d1	f18d1	unknown					
+f18d2	f18d3	scalar			u16	09c884	
+f18d4	f18d5	scalar			u16	09c884	
+f18d6	f18d6	scalar			u8	0b98e2	
+f18d7	f18d7	unknown					
+f18d8	f18d9	scalar			u16	0d2cee,0d315a	
+f18da	f18db	scalar			u16	0d2cee,0d315a	
+f18dc	f18dd	scalar			u16	0d2cee	
+f18de	f18df	scalar			u16	0d2cee	
+f18e0	f18e1	scalar			u16	0d7978	
+f18e2	f18e2	scalar			u8	0d8a7a	name=c_tq_aux_res_k
+f18e3	f18e3	scalar			u8	0b6fda	
+f18e4	f18e5	scalar			u16	0d7978	
+f18e6	f18e7	scalar			u16	0d90a8	name=c_tq_loss_max_k
+f18e8	f18e9	scalar			u16	0d911e	name=c_tq_antistall_loss_k
+f18ea	f18eb	scalar			u16	0d7978	
+f18ec	f18ec	scalar			u8	0d8d36	name=c_tq_loss_base_k
+f18ed	f18ed	scalar			u8	0c5d5c	
+f18ee	f18ee	scalar			u8	0c577c	
+f18ef	f18ef	scalar			u8	0c5d5c	
+f18f0	f18f0	scalar			u8	0c577c	
+f18f1	f18f1	scalar			u8	0dabe2	
+f18f2	f18f3	scalar			u16	0a000c	
+f18f4	f18f4	scalar			u8	09c2ce	
+f18f5	f18f5	unknown					
+f18f6	f18f7	scalar			u16	0a000c	
+f18f8	f18f8	scalar			u8	0a4dec	name=c_acps_det_min_hits
+f18f9	f18f9	scalar			u8	0a4dec	name=c_acps_det_samples
+f18fa	f18fb	scalar			u16	0cc046	
+f18fc	f18fc	scalar			u8	0c82e0,0c8638	
+f18fd	f18fd	scalar			u8	0bb20a	name=c_cam_flush_max_cycles
+f18fe	f18fe	scalar			u8	0bcd7e	
+f18ff	f18ff	scalar			u8	0bcd7e	
+f1900	f1900	scalar			u8	0bcd7e	
+f1901	f1901	scalar			u8	0bcd7e	
+f1902	f1902	scalar			u8	0db5e6	
+f1903	f1903	unknown					
+f1904	f1905	scalar			u16	0a7b84	
+f1906	f1906	scalar			u8	0cedba	
+f1907	f1907	scalar			u8	09d232,09d32c	
+f1908	f1908	scalar			u8	0c9060	
+f1909	f1909	scalar			u8	0cedba	
+f190a	f190a	scalar			u8	0d09b6,0d0fc2	name=c_ped_brk_ovr_steady_t
+f190b	f190b	scalar			u8	0d09b6,0d0fc2	name=c_ped_brk_ovr_delay
+f190c	f190c	scalar			u8	0d0008	
+f190d	f190d	scalar			u8	0d0008	
+f190e	f190e	scalar			u8	0eece4	name=c_app1_pwm_min_edges
+f190f	f190f	scalar			u8	0b0634,0b2048,0b20ba,0b20f0,0b211e	name=c_obd_aging_cycles
+f1910	f1911	scalar			u16	0cedba	
+f1912	f1913	scalar			u16	0c8432	
+f1914	f1915	unknown					
+f1916	f1917	scalar			u16	0c7c3e	name=c_air_pred_seg_min
+f1918	f1919	scalar			u16	0c7c3e	name=c_air_model_seg_min
+f191a	f191a	scalar			u8	0b576e,0b5d9c,0b64fe	
+f191b	f191b	scalar			u8	0b17cc,0b1992	
+f191c	f191c	scalar			u8	0b66d8,0b678c	
+f191d	f191d	scalar			u8	0bb20a	name=c_cam_flush_half_per
+f191e	f191e	scalar			u8	0bcb84	
+f191f	f191f	unknown					
+f1920	f1921	scalar			u16	0c5d5c	
+f1922	f1923	scalar			u16	0c577c	
+f1924	f1925	scalar			u16	0c75fe	
+f1926	f1926	scalar			u8	0dbfc6	
+f1927	f1927	unknown					
+f1928	f1929	scalar			u16	0b407a	
+f192a	f192b	scalar			u16	0b407a	
+f192c	f192c	scalar			u8	0bbe6a	name=c_cam_diag_settle_cnt
+f192d	f192d	scalar			u8	09fe66	
+f192e	f192e	scalar			u8	09fe66	
+f192f	f192f	unknown					
+f1930	f1931	scalar			u16	0acd88	
+f1932	f1933	scalar			u16	0acd88	
+f1934	f1934	scalar			u8	0ceb7a	
+f1935	f1935	scalar			u8	0d4740	
+f1936	f1936	scalar			u8	0d4740	
+f1937	f1937	scalar			u8	0c6918	
+f1938	f1938	scalar			u8	0c7110	
+f1939	f193d	unknown					
+f193e	f193f	scalar			u16	0aa840	
+f1940	f1941	scalar			u16	0e8a10	name=c_ubatt_mrel_diff_max
+f1942	f1943	scalar			u16	0aa840	
+f1944	f1947	unknown					
+f1948	f1949	scalar			u16	09d232	
+f194a	f194b	scalar			u16	09d232	
+f194c	f194d	scalar			u16	09cc72	
+f194e	f194e	scalar			u8	0cc482	
+f194f	f194f	scalar			u8	0bb5ae	
+f1950	f1950	scalar			u8	0bb5ae	
+f1951	f1951	scalar			u8	0b5c48	
+f1952	f1952	scalar			u8	0b5c48	
+f1953	f1953	scalar			u8	0b4710	
+f1954	f1954	scalar			u8	0b4710,0b5b86,0b5d9c	
+f1955	f1955	scalar			u8	0b4710,0b5708,0b6686	
+f1956	f1956	scalar			u8	0ac70e,0ac98a	name=c_fpump_fb_off_deb
+f1957	f1957	scalar			u8	0b0c10	name=c_obd_mil_blink_t
+f1958	f1958	scalar			u8	0b6fda	
+f1959	f1959	scalar			u8	0cc482	
+f195a	f195d	unknown					
+f195e	f195f	scalar			u16	0a9284	name=c_evap_steady_cnt
+f1960	f1960	scalar			u8	0ac70e,0ac98a	name=c_fpump_fb_on_deb
+f1961	f1961	scalar			u8	0ac876	name=c_fpump_prime_time
+f1962	f1962	scalar			u8	0ac876	
+f1963	f1963	scalar			u8	09f63e	
+f1964	f1964	scalar			u8	0b5404	
+f1965	f1965	scalar			u8	0bb5ae	
+f1966	f1966	scalar			u8	0bb5ae	
+f1967	f1967	scalar			u8	0b542a,0b6140	
+f1968	f1968	scalar			u8	0b5476,0b64fe	
+f1969	f1969	scalar			u8	0b5be2	
+f196a	f196a	scalar			u8	0b5d9c,0b67ba	
+f196b	f196b	scalar			u8	0cc482	
+f196c	f196c	scalar			u8	09cc5a	
+f196d	f196d	scalar			u8	0c7dd4	
+f196e	f196e	scalar			u8	0a03b4	
+f196f	f196f	unknown					
+f1970	f1971	scalar			u16	0dbfc6	
+f1972	f1973	scalar			u16	0dbfc6	
+f1974	f1974	scalar			u8	0d162e	
+f1975	f1975	scalar			u8	0d162e	
+f1976	f1977	scalar			u16	0d1e7e	
+f1978	f1979	scalar			u16	0c5d5c	
+f197a	f197b	scalar			u16	0c5d5c	
+f197c	f197d	scalar			u16	0c5d5c	
+f197e	f197f	scalar			u16	0c577c	
+f1980	f1981	scalar			u16	0c577c	
+f1982	f1983	scalar			u16	0c577c	
+f1984	f1985	scalar			u16	0d03d4	name=c_app1_pwm_kick_hys
+f1986	f1987	scalar			u16	0d0b1c	name=c_app1_pwm_hi_flt
+f1988	f1989	scalar			u16	0d0b1c	name=c_app1_pwm_lo_flt
+f198a	f198b	scalar			u16	0d0008	name=c_app1_pwm_max
+f198c	f198d	scalar			u16	0d0008	name=c_app1_pwm_min_deg
+f198e	f198f	scalar			u16	0d0008	name=c_app1_pwm_min_norm
+f1990	f1991	scalar			u16	0d03d4	name=c_app1_pwm_kickdn
+f1992	f1992	scalar			u8	0a7b84	name=c_fan_hw_mode
+f1993	f1993	scalar			u8	0a7b84	
+f1994	f1994	scalar			u8	0a7b84	name=c_fan_relay_on_thr
+f1995	f1995	scalar			u8	0a7b84	
+f1996	f1996	scalar			u8	0a86a4	
+f1997	f1997	scalar			u8	0a86a4	
+f1998	f1998	scalar			u8	0a7b84	name=c_fan_softstart_init
+f1999	f1999	scalar			u8	0a7b84	name=c_fan_slew_dn
+f199a	f199a	scalar			u8	0a7b84	name=c_fan_slew_up
+f199b	f199b	scalar			u8	0a7b84	
+f199c	f199c	scalar			u8	0a7b84	name=c_fan_duty_max
+f199d	f199d	scalar			u8	0a7b84	
+f199e	f199e	scalar			u8	0a7b84	
+f199f	f199f	scalar			u8	0a7b84	
+f19a0	f19a0	scalar			u8	0a7b84	
+f19a1	f19a1	scalar			u8	0a7b84	name=c_fan_ect_d_min
+f19a2	f19a2	scalar			u8	0a7b84	name=c_fan_ect_setpoint
+f19a3	f19a3	unknown					
+f19a4	f19a5	scalar			u16	0ab932	
+f19a6	f19a7	scalar			u16	0ac066	
+f19a8	f19a9	scalar			u16	0ac066	
+f19aa	f19ab	scalar			u16	0b35a4	name=c_ign_eff_margin
+f19ac	f19ad	scalar			u16	0b35a4	name=c_ign_eff_margin_aj
+f19ae	f19af	scalar			u16	0b35a4	name=c_ign_eff_margin_idle
+f19b0	f19b1	scalar			u16	0d8e4c	name=c_tq_cylcut_eff_hyst
+f19b2	f19b3	scalar			u16	0ceff6	
+f19b4	f19b5	scalar			u16	0cf256	
+f19b6	f19b7	scalar			u16	0d8b4e	
+f19b8	f19b8	scalar			u8	0d8b4e	
+f19b9	f19b9	scalar			u8	0d457a	
+f19ba	f19ba	scalar			u8	09e238	
+f19bb	f19bb	scalar			u8	0cc4fc	name=c_misf_gear_mask
+f19bc	f19bc	scalar			u8	0c9e4e	
+f19bd	f19bd	unknown					
+f19be	f19bf	scalar			u16	0c9e4e	
+f19c0	f19c1	scalar			u16	0c9e4e	
+f19c2	f19c3	scalar			u16	0c9e4e	
+f19c4	f19c5	scalar			u16	0c9e4e	
+f19c6	f19c6	scalar			u8	0d33b4	
+f19c7	f19c7	scalar			u8	0bd476	
+f19c8	f19c8	scalar			u8	0bd476	
+f19c9	f19c9	unknown					
+f19ca	f19cb	scalar			u16	0cc046	
+f19cc	f19cd	scalar			u16	0cc046	
+f19ce	f19ce	scalar			u8	0c5d5c	
+f19cf	f19cf	scalar			u8	0c577c	
+f19d0	f19d0	scalar			u8	0c5d5c	
+f19d1	f19d1	scalar			u8	0c577c	
+f19d2	f19d2	scalar			u8	0c5d5c	
+f19d3	f19d3	scalar			u8	0c577c	
+f19d4	f19d4	scalar			u8	0d0e82	
+f19d5	f19d6	unknown					
+f19d7	f19d7	scalar			u8	0d4bd0	
+f19d8	f19d8	scalar			u8	0d4bd0	
+f19d9	f19d9	scalar			u8	0d4bd0	
+f19da	f19db	scalar			u16	0d40ec,0d46a4,0d4ad6	name=c_fuel_inj_flow_fac
+f19dc	f19dd	unknown					
+f19de	f19df	scalar			u16	0d8ff2	name=c_tq_ped_blend_dn
+f19e0	f19e0	scalar			u8	0cc75e	name=c_wdm_qa_blend_dn
+f19e1	f19e1	unknown					
+f19e2	f19e3	scalar			u16	0d8ff2	name=c_tq_ped_blend_up
+f19e4	f19e4	scalar			u8	0cc75e	name=c_wdm_qa_blend_up
+f19e5	f19e5	scalar			u8	0c5d5c	
+f19e6	f19e6	scalar			u8	0c577c	
+f19e7	f19e7	scalar			u8	0cfba4	
+f19e8	f19e8	scalar			u8	0cfba4	
+f19e9	f19e9	scalar			u8	0cfba4	
+f19ea	f19ea	scalar			u8	09e97c	
+f19eb	f19eb	scalar			u8	0ab932	
+f19ec	f19ec	scalar			u8	0ab932	
+f19ed	f19ed	scalar			u8	0ab932	
+f19ee	f19ee	scalar			u8	0ab932	
+f19ef	f19ef	scalar			u8	0ab932	
+f19f0	f19f0	scalar			u8	0ac1be	
+f19f1	f19f1	unknown					
+f19f2	f19f3	scalar			u16	0d870e	
+f19f4	f19f5	scalar			u16	0d870e	
+f19f6	f19f7	scalar			u16	0b6fda	
+f19f8	f19f9	scalar			u16	0b6fda	
+f19fa	f19fb	scalar			u16	0b6fda	
+f19fc	f19fd	scalar			u16	0b6fda	
+f19fe	f19ff	scalar			u16	0b6fda	
+f1a00	f1a01	scalar			u16	0b6fda	
+f1a02	f1a03	scalar			u16	0d7978	
+f1a04	f1a05	scalar			u16	0ab47e	name=c_tq_low_load_hyst
+f1a06	f1a06	scalar			u8	09cb54	name=c_tq_eng_inertia
+f1a07	f1a07	unknown					
+f1a08	f1a09	scalar			u16	0c9e4e	
+f1a0a	f1a0b	scalar			u16	0c9e4e	
+f1a0c	f1a0c	scalar			u8	0c745a	
+f1a0d	f1a0d	scalar			u8	0c6bb2	
+f1a0e	f1a0e	scalar			u8	0ceb7a	
+f1a0f	f1a0f	scalar			u8	0ceb7a	
+f1a10	f1a10	scalar			u8	0c64c6	
+f1a11	f1a11	scalar			u8	0c75fe	
+f1a12	f1a13	scalar			u16	0d1bf6	
+f1a14	f1a14	scalar			u8	0d1bf6	
+f1a15	f1a15	unknown					
+f1a16	f1a17	scalar			u16	0d162e	
+f1a18	f1a19	scalar			u16	0d7978	name=c_gbox_vss_rev_fac_alt
+f1a1a	f1a1a	scalar			u8	0dcdce	
+f1a1b	f1a1b	scalar			u8	0dcdce	
+f1a1c	f1a1c	scalar			u8	0a7b84	
+f1a1d	f1a1d	scalar			u8	0a7b84	
+f1a1e	f1a1e	scalar			u8	0a7b84	
+f1a1f	f1a1f	scalar			u8	0a7b84	
+f1a20	f1a20	scalar			u8	0a7b84	
+f1a21	f1a21	scalar			u8	0a7b84	
+f1a22	f1a22	scalar			u8	0a840e	
+f1a23	f1a23	scalar			u8	0a7b84	
+f1a24	f1a24	scalar			u8	0a7b84	
+f1a25	f1a25	scalar			u8	0a7b84	
+f1a26	f1a26	scalar			u8	0a7b84	
+f1a27	f1a27	scalar			u8	0a7b84	
+f1a28	f1a28	scalar			u8	0a7b84	
+f1a29	f1a29	scalar			u8	0a7b84	
+f1a2a	f1a2a	scalar			u8	0a7b84	
+f1a2b	f1a2b	scalar			u8	0a7b84	
+f1a2c	f1a2c	scalar			u8	0a7b84	
+f1a2d	f1a2d	scalar			u8	0a7b84	
+f1a2e	f1a2f	scalar			u16	0adc24	name=c_fuel_cons_unit_div
+f1a30	f1a31	scalar			u16	0adc24	
+f1a32	f1a33	scalar			u16	0adc24	
+f1a34	f1a35	scalar			u16	0adc24	
+f1a36	f1a37	unknown					
+f1a38	f1a39	scalar			u16	0d7168	name=c_antijerk_iir_b0
+f1a3a	f1a3b	scalar			u16	0d7168	name=c_antijerk_iir_b1
+f1a3c	f1a3d	scalar			u16	0d7168	name=c_antijerk_iir_b2
+f1a3e	f1a3f	scalar			u16	0d7168	name=c_antijerk_iir_a1
+f1a40	f1a41	scalar			u16	0d7168	name=c_antijerk_iir_a2
+f1a42	f1a42	scalar			u8	0c9e4e	
+f1a43	f1a43	scalar			u8	0d8ff2	name=c_tq_ped_rpm_k
+f1a44	f1a45	scalar			u16	0cc75e	name=c_wdm_qa_iir_b0
+f1a46	f1a47	scalar			u16	0cc75e	name=c_wdm_qa_iir_b1
+f1a48	f1a49	scalar			u16	0cc75e	name=c_wdm_qa_iir_a1
+f1a4a	f1a4b	scalar			u16	0a949e	
+f1a4c	f1a4d	scalar			u16	0a97ea	
+f1a4e	f1a4f	scalar			u16	0aa706,0aa840	
+f1a50	f1a51	scalar			u16	0ceff6	
+f1a52	f1a53	scalar			u16	0cf256	
+f1a54	f1a55	scalar			u16	0d0a44	name=c_app1_freq_max
+f1a56	f1a57	scalar			u16	0d0a44	name=c_app1_freq_min
+f1a58	f1a58	scalar			u8	0a600a	name=c_can_fuel_low_thr
+f1a59	f1a59	unknown					
+f1a5a	f1a5b	scalar			u16	0aa706	
+f1a5c	f1a5d	scalar			u16	0aff82	
+f1a5e	f1a5e	scalar			u8	0a058e	
+f1a5f	f1a5f	scalar			u8	0a058e	
+f1a60	f1a60	scalar			u8	0c9e4e	
+f1a61	f1a61	scalar			u8	0a000c	
+f1a62	f1a62	scalar			u8	0a000c	
+f1a63	f1a63	scalar			u8	0a000c	
+f1a64	f1a64	scalar			u8	0a000c	
+f1a65	f1a65	unknown					
+f1a66	f1a67	scalar			u16	0a000c	name=c_gear_ratio_hi
+f1a68	f1a69	scalar			u16	0a000c	
+f1a6a	f1a6b	scalar			u16	0a000c	
+f1a6c	f1a6d	scalar			u16	0a000c	
+f1a6e	f1a6f	scalar			u16	0a000c	
+f1a70	f1a71	scalar			u16	0a000c	
+f1a72	f1a73	scalar			u16	0a000c	name=c_gear_ratio_lo
+f1a74	f1a75	scalar			u16	0a000c	
+f1a76	f1a77	scalar			u16	0a000c	
+f1a78	f1a79	scalar			u16	0a000c	
+f1a7a	f1a7b	scalar			u16	0a000c	
+f1a7c	f1a7d	scalar			u16	0a000c	
+f1a7e	f1a7e	scalar			u8	0a000c	
+f1a7f	f1a7f	scalar			u8	0bcd7e	
+f1a80	f1a80	scalar			u8	0d7978	
+f1a81	f1a81	scalar			u8	0b28a4,0b2d82	name=c_ign_ofs_all
+f1a82	f1a82	scalar			u8	0b28a4,0b2d82	name=c_ign_ofs_cyl1
+f1a83	f1a83	scalar			u8	0b28a4,0b2d82	
+f1a84	f1a84	scalar			u8	0b28a4,0b2d82	
+f1a85	f1a85	scalar			u8	0b28a4,0b2d82	
+f1a86	f1a86	scalar			u8	0b3404	
+f1a87	f1a87	scalar			u8	0b3404	
+f1a88	f1a88	scalar			u8	0b3404	
+f1a89	f1a89	scalar			u8	0b2810	name=c_ign_init_angle
+f1a8a	f1a8a	scalar			u8	0c1e28	name=c_knk_ret_step_default
+f1a8b	f1a8b	scalar			u8	0c2372,0c2e72	
+f1a8c	f1a8c	scalar			u8	0c2372,0c2e72	
+f1a8d	f1a8d	scalar			u8	0c1e72	name=c_knk_trans_ramp_step
+f1a8e	f1a8e	scalar			u8	0b28a4,0b2d82	name=c_ign_fixed_angle
+f1a8f	f1a8f	scalar			u8	0cc92a	name=c_wdm_qa_ign_max
+f1a90	f1a90	scalar			u8	0c6918	
+f1a91	f1a91	scalar			u8	0c7110	
+f1a92	f1a92	scalar			u8	0b7212	
+f1a93	f1a93	unknown					
+f1a94	f1a95	scalar			u16	0b937a	name=c_cam_hold_adapt_max
+f1a96	f1a97	scalar			u16	0b937a	name=c_cam_hold_adapt_min
+f1a98	f1a9d	unknown					
+f1a9e	f1a9e	scalar			u8	0b661c,0b6686,0b66d8	
+f1a9f	f1a9f	unknown					
+f1aa0	f1aa1	scalar			u16	0c22c4	name=c_knk_gain_adapt_tgt
+f1aa2	f1aa3	scalar			u16	0c2dc4	
+f1aa4	f1aa4	scalar			u8	0c1556,0c22c4	name=c_knk_gain_adapt_cnt
+f1aa5	f1aa5	scalar			u8	0c261c,0c2dc4	
+f1aa6	f1aa7	scalar			u16	0c22c4,0c2dc4	
+f1aa8	f1aa8	scalar			u8	0c22c4,0c2dc4	
+f1aa9	f1aa9	scalar			u8	0c22c4,0c2dc4	
+f1aaa	f1aaa	scalar			u8	0c22c4,0c2dc4	
+f1aab	f1aab	scalar			u8	0c22c4,0c2dc4	
+f1aac	f1aad	scalar			u16	0c22c4	name=c_knk_gain_adapt_db
+f1aae	f1aaf	scalar			u16	0c2dc4	
+f1ab0	f1ab1	scalar			u16	0c1556,0c261c	name=c_knk_diag_adc_min
+f1ab2	f1ab2	scalar			u8	0c1556	
+f1ab3	f1ab3	scalar			u8	0c261c	
+f1ab4	f1ab4	scalar			u8	0bfb52	name=c_knk_gain_adapt_max_b1
+f1ab5	f1ab5	scalar			u8	0bfc72	name=c_knk_gain_adapt_max_b2
+f1ab6	f1ab6	scalar			u8	0bfb52	name=c_knk_gain_adapt_min_b1
+f1ab7	f1ab7	scalar			u8	0bfc72	name=c_knk_gain_adapt_min_b2
+f1ab8	f1ab8	scalar			u8	0c1c7c	
+f1ab9	f1ab9	scalar			u8	0c1556,0c261c	name=c_knk_fault_ret
+f1aba	f1aba	scalar			u8	0c1e72	
+f1abb	f1abb	scalar			u8	0c1e72	
+f1abc	f1abc	scalar			u8	0c1556,0c1c7c,0c261c	
+f1abd	f1abd	scalar			u8	0c1556	
+f1abe	f1abe	scalar			u8	0c261c	
+f1abf	f1abf	scalar			u8	0c1556,0c261c	
+f1ac0	f1ac0	scalar			u8	0c1556,0c261c	
+f1ac1	f1ac1	scalar			u8	0c1556,0c261c	
+f1ac2	f1ac2	scalar			u8	0c1556,0c261c	
+f1ac3	f1ac3	scalar			u8	0c1556,0c261c	
+f1ac4	f1ac5	scalar			u16	0c1556,0c261c	name=c_knk_det_thr_fl
+f1ac6	f1ac7	scalar			u16	0c1556,0c261c	name=c_knk_det_thr_pl
+f1ac8	f1ac8	scalar			u8	0c1556,0c261c	
+f1ac9	f1ac9	scalar			u8	0c2372	
+f1aca	f1aca	scalar			u8	0c2e72	
+f1acb	f1acb	unknown					
+f1acc	f1acd	scalar			u16	0c2372,0c2e72	
+f1ace	f1acf	scalar			u16	0c2372,0c2e72	
+f1ad0	f1ad1	scalar			u16	0c2372	
+f1ad2	f1ad3	scalar			u16	0c2e72	
+f1ad4	f1ad5	scalar			u16	0c2372,0c2e72	
+f1ad6	f1ad6	scalar			u8	0c1e28	name=c_knk_step_lo_load_cut
+f1ad7	f1ad7	scalar			u8	0c1e28	name=c_knk_step_hi_load_cut
+f1ad8	f1ad8	scalar			u8	0c12e2	
+f1ad9	f1ad9	unknown					
+f1ada	f1adb	scalar			u16	0c12e2	
+f1adc	f1adc	scalar			u8	0c12e2	
+f1add	f1add	scalar			u8	0c12e2	
+f1ade	f1ade	scalar			u8	0c2242	name=c_knk_noise_pt1_up
+f1adf	f1adf	scalar			u8	0c2d42	
+f1ae0	f1ae0	scalar			u8	0c2242	name=c_knk_noise_pt1_dn
+f1ae1	f1ae1	scalar			u8	0c2d42	
+f1ae2	f1ae2	scalar			u8	0c2242	name=c_knk_noise_knk_step
+f1ae3	f1ae3	scalar			u8	0c2d42	
+f1ae4	f1ae4	scalar			u8	0c2242	
+f1ae5	f1ae5	scalar			u8	0c2d42	
+f1ae6	f1ae6	scalar			u8	0c1556	
+f1ae7	f1ae7	scalar			u8	0c261c	
+f1ae8	f1ae8	scalar			u8	0c1556,0c261c	
+f1ae9	f1ae9	scalar			u8	0c2372	
+f1aea	f1aea	scalar			u8	0c2e72	
+f1aeb	f1aeb	scalar			u8	0c2372	
+f1aec	f1aec	scalar			u8	0c2e72	
+f1aed	f1aed	unknown					
+f1aee	f1aef	scalar			u16	0c2372,0c2e72	
+f1af0	f1af0	scalar			u8	0c1c7c	name=c_knk_adapt_init_max
+f1af1	f1af1	unknown					
+f1af2	f1af3	scalar			u16	0c2372	
+f1af4	f1af5	scalar			u16	0c2e72	
+f1af6	f1af7	scalar			u16	0c2372,0c2e72	
+f1af8	f1af8	scalar			u8	0bfb52,0bfc72	name=c_knk_win_start
+f1af9	f1af9	scalar			u8	0bfb52,0bfc72	name=c_knk_win_len
+f1afa	f1afb	scalar			u16	0d1e7e	
+f1afc	f1afc	scalar			u8	0c4b90	
+f1afd	f1afd	scalar			u8	0c4b90	
+f1afe	f1aff	scalar			u16	0a9284	
+f1b00	f1b01	scalar			u16	0a9284	
+f1b02	f1b03	scalar			u16	0c549e	
+f1b04	f1b05	scalar			u16	0a9b52	
+f1b06	f1b06	scalar			u8	0c3a80,0c3afc	
+f1b07	f1b07	scalar			u8	0c3a80,0c3afc	
+f1b08	f1b09	scalar			u16	0c31be	
+f1b0a	f1b0b	scalar			u16	0c31be	
+f1b0c	f1b0d	scalar			u16	0c31be	
+f1b0e	f1b0f	scalar			u16	0ce3d8	name=c_lam_trim_rich_lim
+f1b10	f1b11	scalar			u16	0c31be	
+f1b12	f1b13	scalar			u16	0ce3d8	name=c_lam_trim_lean_lim
+f1b14	f1b15	scalar			u16	0cdcda	
+f1b16	f1b17	scalar			u16	0c4f3e	
+f1b18	f1b19	scalar			u16	0c542c	
+f1b1a	f1b1b	scalar			u16	0cdcda	
+f1b1c	f1b1d	scalar			u16	0c4f3e	
+f1b1e	f1b1e	scalar			u8	0c3360	
+f1b1f	f1b1f	scalar			u8	0c549e	
+f1b20	f1b20	scalar			u8	0dba1a	
+f1b21	f1b21	scalar			u8	0c3a08	
+f1b22	f1b22	scalar			u8	0c3b78,0c3c82	
+f1b23	f1b23	scalar			u8	0c3360	
+f1b24	f1b25	scalar			u16	0c3b78,0c3c82	
+f1b26	f1b27	scalar			u16	0c3b78,0c3c82	
+f1b28	f1b28	scalar			u8	0c4e74	
+f1b29	f1b29	scalar			u8	0dc790	
+f1b2a	f1b2b	scalar			u16	0c4d40	
+f1b2c	f1b2d	scalar			u16	0c4556	
+f1b2e	f1b2f	scalar			u16	0c4556	
+f1b30	f1b31	scalar			u16	0c4542,0c454c,0c4556	
+f1b32	f1b33	scalar			u16	0bff26	name=c_lam_tgt_enrich_off
+f1b34	f1b35	scalar			u16	0c4d40	
+f1b36	f1b37	scalar			u16	0c4d40	
+f1b38	f1b39	scalar			u16	0c4d40	
+f1b3a	f1b3b	scalar			u16	0c4d40	
+f1b3c	f1b3d	scalar			u16	0c4556	
+f1b3e	f1b3f	scalar			u16	0c4556	
+f1b40	f1b41	scalar			u16	0c4556	
+f1b42	f1b43	scalar			u16	0c4556	
+f1b44	f1b45	scalar			u16	0c4556	
+f1b46	f1b47	scalar			u16	0c8432	
+f1b48	f1b48	scalar			u8	0b39fc	name=c_ign_vct_corr_slew
+f1b49	f1b49	unknown					
+f1b4a	f1b4b	scalar			u16	09b98a	
+f1b4c	f1b4c	scalar			u8	0b1992	
+f1b4d	f1b4d	scalar			u8	0c6bb2	
+f1b4e	f1b4f	scalar			u16	0c7078	
+f1b50	f1b51	scalar			u16	0c6c26	
+f1b52	f1b53	scalar			u16	0c922a	name=c_air_maf_fallback_scale
+f1b54	f1b54	scalar			u8	0a9284	
+f1b55	f1b55	scalar			u8	0a9284	
+f1b56	f1b57	scalar			u16	0cdcda	
+f1b58	f1b59	scalar			u16	0c4f3e	
+f1b5a	f1b5b	scalar			u16	0c8d38	
+f1b5c	f1b5c	scalar			u8	0c8d38	
+f1b5d	f1b5d	scalar			u8	0c8d38	
+f1b5e	f1b5f	scalar			u16	0d644c	
+f1b60	f1b61	scalar			u16	0c9060	
+f1b62	f1b63	scalar			u16	0d644c	
+f1b64	f1b65	scalar			u16	0a000c	
+f1b66	f1b67	scalar			u16	0a000c	
+f1b68	f1b68	scalar			u8	0c53d2	
+f1b69	f1b69	unknown					
+f1b6a	f1b6b	scalar			u16	0cdcda	
+f1b6c	f1b6d	scalar			u16	0a9284	name=c_evap_chg_delta_max
+f1b6e	f1b6f	scalar			u16	0c4f3e	
+f1b70	f1b71	scalar			u16	0ad1aa	
+f1b72	f1b72	scalar			u8	09c436	
+f1b73	f1b73	unknown					
+f1b74	f1b75	scalar			u16	0c5590	
+f1b76	f1b77	scalar			u16	0cedba	
+f1b78	f1b79	scalar			u16	0db956	
+f1b7a	f1b7b	scalar			u16	0cdcda	
+f1b7c	f1b7d	scalar			u16	0c5128	
+f1b7e	f1b7f	scalar			u16	0c5128	
+f1b80	f1b81	scalar			u16	0c4f3e	
+f1b82	f1b83	scalar			u16	0db956	
+f1b84	f1b85	scalar			u16	0cedba	
+f1b86	f1b87	scalar			u16	0c6788	
+f1b88	f1b89	scalar			u16	0c5590	
+f1b8a	f1b8b	scalar			u16	0c78a0	
+f1b8c	f1b8d	scalar			u16	0c922a	
+f1b8e	f1b8f	scalar			u16	0ceb7a	
+f1b90	f1b91	scalar			u16	0c922a	
+f1b92	f1b93	scalar			u16	0ceb7a	
+f1b94	f1b95	scalar			u16	0db5e6	
+f1b96	f1b97	scalar			u16	0c5d5c	
+f1b98	f1b99	scalar			u16	0c577c	
+f1b9a	f1b9b	scalar			u16	0c5128	
+f1b9c	f1b9d	scalar			u16	0c5128	
+f1b9e	f1b9e	scalar			u8	0c3a08	
+f1b9f	f1b9f	scalar			u8	0c3a08	
+f1ba0	f1ba1	scalar			u16	0b69bc	
+f1ba2	f1ba3	scalar			u16	0d644c	
+f1ba4	f1ba4	scalar			u8	0ce3d8	
+f1ba5	f1ba5	unknown					
+f1ba6	f1ba7	scalar			u16	0dbb3e	
+f1ba8	f1ba8	scalar			u8	0c8f48	
+f1ba9	f1ba9	unknown					
+f1baa	f1bab	scalar			u16	0c8f48	
+f1bac	f1bad	scalar			u16	0c922a	
+f1bae	f1baf	scalar			u16	0c922a	
+f1bb0	f1bb1	scalar			u16	0c922a	
+f1bb2	f1bb3	scalar			u16	0c922a	
+f1bb4	f1bb5	scalar			u16	0c9060	
+f1bb6	f1bb7	scalar			u16	0c9060	
+f1bb8	f1bb9	scalar			u16	0c9060	
+f1bba	f1bbb	scalar			u16	0c9060	
+f1bbc	f1bbd	scalar			u16	0c9060	
+f1bbe	f1bbf	scalar			u16	0a97ea	
+f1bc0	f1bc1	scalar			u16	0dbfc6	
+f1bc2	f1bc2	scalar			u8	0d2124	
+f1bc3	f1bc3	unknown					
+f1bc4	f1bc5	scalar			u16	09ef48	
+f1bc6	f1bc6	scalar			u8	0c9e4e	
+f1bc7	f1bc7	scalar			u8	0c9e4e	
+f1bc8	f1bc9	scalar			u16	0cbebc	
+f1bca	f1bcb	scalar			u16	0c7e2e	
+f1bcc	f1bcd	scalar			u16	0c7e2e	
+f1bce	f1bcf	scalar			u16	0c7e2e	
+f1bd0	f1bd1	scalar			u16	0d8b4e	name=c_tq_gear_lim_rpm_hi
+f1bd2	f1bd2	scalar			u8	0ab30c	name=c_ckp_adc_win_len
+f1bd3	f1bd3	unknown					
+f1bd4	f1bd5	scalar			u16	0c3dc6	
+f1bd6	f1bd7	scalar			u16	0c3dc6	
+f1bd8	f1bd8	scalar			u8	0c4b90	
+f1bd9	f1bd9	scalar			u8	0c4b90	
+f1bda	f1bdb	scalar			u16	0c3dc6	
+f1bdc	f1bdd	scalar			u16	0c3dc6	
+f1bde	f1bdf	scalar			u16	0c3dc6	
+f1be0	f1be1	scalar			u16	0c3dc6	
+f1be2	f1be2	scalar			u8	0dc790	
+f1be3	f1be3	scalar			u8	0dc790	
+f1be4	f1be5	scalar			u16	0c9c4e	name=c_fuel_stoich_fac
+f1be6	f1be6	scalar			u8	0adb8a	name=c_fuel_cons_seg_div
+f1be7	f1be7	unknown					
+f1be8	f1be9	scalar			u16	0d4bd0	
+f1bea	f1bea	scalar			u8	0dd5e8	
+f1beb	f1beb	scalar			u8	0dd5e8	
+f1bec	f1bed	scalar			u16	0c4b90	
+f1bee	f1bee	scalar			u8	0c3dc6	
+f1bef	f1bef	scalar			u8	0c3dc6	
+f1bf0	f1bf0	scalar			u8	0c3dc6	
+f1bf1	f1bf1	scalar			u8	0c3dc6	
+f1bf2	f1bf2	scalar			u8	0c3dc6	
+f1bf3	f1bf3	unknown					
+f1bf4	f1bf5	scalar			u16	0c3dc6	
+f1bf6	f1bf7	scalar			u16	0c3dc6	
+f1bf8	f1bf9	scalar			u16	0c3dc6	
+f1bfa	f1bfb	scalar			u16	0c3dc6	
+f1bfc	f1bfd	scalar			u16	0c3dc6	
+f1bfe	f1bff	scalar			u16	0c3dc6	
+f1c00	f1c01	scalar			u16	0c3dc6	
+f1c02	f1c03	scalar			u16	0c9a96	
+f1c04	f1c05	scalar			u16	0c9a96	
+f1c06	f1c06	scalar			u8	0c4b90	
+f1c07	f1c07	scalar			u8	0c3dc6,0c4b90	
+f1c08	f1c08	scalar			u8	0c4b90	
+f1c09	f1c09	scalar			u8	0d46a4	
+f1c0a	f1c0b	scalar			u16	0d8b4e	name=c_tq_gear_lim_rpm_lo
+f1c0c	f1c0d	scalar			u16	09b98a	name=c_misf_cat_cyl_burst
+f1c0e	f1c0e	scalar			u8	09b98a	
+f1c0f	f1c0f	scalar			u8	09b98a	
+f1c10	f1c10	scalar			u8	09b98a	
+f1c11	f1c11	scalar			u8	0ddf38,0de108,0de204	
+f1c12	f1c12	scalar			u8	09b98a	name=c_misf_cut_max_cyl
+f1c13	f1c13	scalar			u8	09b98a	
+f1c14	f1c14	scalar			u8	0cb9ce	
+f1c15	f1c15	scalar			u8	0cb64e	
+f1c16	f1c17	scalar			u16	09b98a	name=c_misf_cat_bank_th
+f1c18	f1c19	scalar			u16	09b98a	name=c_misf_cat_tot_th
+f1c1a	f1c1b	scalar			u16	09b98a	
+f1c1c	f1c1d	scalar			u16	09b98a	name=c_misf_em1_at_th
+f1c1e	f1c1f	scalar			u16	09b98a	name=c_misf_em1_mt_th
+f1c20	f1c21	scalar			u16	09b98a	
+f1c22	f1c23	scalar			u16	09b98a	name=c_misf_em2_at_th
+f1c24	f1c25	scalar			u16	09b98a	name=c_misf_em2_mt_th
+f1c26	f1c26	scalar			u8	0be0d2	
+f1c27	f1c27	scalar			u8	0be0d2	
+f1c28	f1c28	scalar			u8	0be0d2	
+f1c29	f1c29	scalar			u8	0be0d2	
+f1c2a	f1c2a	scalar			u8	0be0d2	
+f1c2b	f1c2b	scalar			u8	0be0d2	
+f1c2c	f1c2c	scalar			u8	0be0d2	
+f1c2d	f1c2d	scalar			u8	0be0d2	
+f1c2e	f1c2e	scalar			u8	0be0d2	
+f1c2f	f1c4b	unknown					
+f1c4c	f1c4c	scalar			u8	0bf51c,0c0018	name=c_obd_m06_mask_00_hi
+f1c4d	f1c57	unknown					
+f1c58	f1c58	scalar			u8	0bf51c,0c0018	name=c_obd_m06_mask_00_lo
+f1c59	f1c59	scalar			u8	0bf51c,0c00ca	name=c_obd_m06_mask_20_hi
+f1c5a	f1c5b	unknown					
+f1c5c	f1c5c	scalar			u8	0bf51c,0c00ca	name=c_obd_m06_mask_20_lo
+f1c5d	f1c5d	scalar			u8	0bf51c,0c0102	name=c_obd_m06_mask_40_hi
+f1c5e	f1c65	unknown					
+f1c66	f1c66	scalar			u8	09b0a0	name=c_thr_ff_filt
+f1c67	f1c67	unknown					
+f1c68	f1c69	scalar			u16	09b0a0	name=c_thr_duty_override
+f1c6a	f1c6b	scalar			u16	09b0a0	name=c_thr_pid_aw_i_th
+f1c6c	f1c6d	scalar			u16	09b0a0	name=c_thr_limp_i_jump
+f1c6e	f1c6f	scalar			u16	09b0a0	name=c_thr_pid_i_min
+f1c70	f1c71	scalar			u16	09b0a0	name=c_thr_pid_i_max
+f1c72	f1c72	scalar			u8	0a54fa	
+f1c73	f1c73	scalar			u8	0a54fa	
+f1c74	f1c74	scalar			u8	0cde94	
+f1c75	f1c75	scalar			u8	0a000c	
+f1c76	f1c76	scalar			u8	09d364	name=c_ac_rpm_hi_off
+f1c77	f1c77	scalar			u8	09d380	
+f1c78	f1c78	scalar			u8	09d380	name=c_ac_rpm_lo_on
+f1c79	f1c79	scalar			u8	09c1dc	
+f1c7a	f1c7a	scalar			u8	0b4710,0b6248	
+f1c7b	f1c7b	scalar			u8	09d364	name=c_ac_rpm_hi_on
+f1c7c	f1c7c	scalar			u8	09d380	name=c_ac_rpm_lo_off
+f1c7d	f1c7d	scalar			u8	0c3a08	
+f1c7e	f1c7e	scalar			u8	0c3a08	
+f1c7f	f1c7f	scalar			u8	0c922a	
+f1c80	f1c80	scalar			u8	0c922a	
+f1c81	f1c81	scalar			u8	0c922a	
+f1c82	f1c82	scalar			u8	0c922a	
+f1c83	f1c83	scalar			u8	09c436	
+f1c84	f1c84	scalar			u8	09c1dc	name=c_cool_byp_vss_max
+f1c85	f1c85	scalar			u8	0b8e5e,0b94c4	name=c_cam_adapt_rpm_thr
+f1c86	f1c86	scalar			u8	0cbd00	
+f1c87	f1c87	scalar			u8	09b89e	name=c_thr_pid_10ms_rpm
+f1c88	f1c88	scalar			u8	09b89e	name=c_thr_pid_10ms_hyst
+f1c89	f1c89	scalar			u8	0a54fa	
+f1c8a	f1c8a	scalar			u8	0bca1c	name=c_cam_alt_bank_rpm
+f1c8b	f1c8b	scalar			u8	0d3a4a	name=c_fuel_cut_rpm_stg1
+f1c8c	f1c8c	scalar			u8	0d3a4a	
+f1c8d	f1c8d	scalar			u8	0d3a4a	name=c_fuel_cut_rpm_stg2
+f1c8e	f1c8e	scalar			u8	0d3a4a	
+f1c8f	f1c8f	scalar			u8	0bca1c	
+f1c90	f1c90	scalar			u8	0c8638	
+f1c91	f1c91	scalar			u8	0c8638	
+f1c92	f1c92	scalar			u8	0c8638	
+f1c93	f1c93	scalar			u8	0c8638	
+f1c94	f1c94	scalar			u8	0b7e1e	
+f1c95	f1c95	scalar			u8	0a9284	name=c_evap_rpm_min
+f1c96	f1c96	scalar			u8	0a9284	
+f1c97	f1c97	unknown					
+f1c98	f1c99	scalar			u16	0cdcda	
+f1c9a	f1c9b	scalar			u16	0c4f3e	
+f1c9c	f1c9d	scalar			u16	0b6fda	
+f1c9e	f1c9e	scalar			u8	0ba1f6	name=c_cam_posctrl_rpm_max
+f1c9f	f1c9f	unknown					
+f1ca0	f1ca1	scalar			u16	0d7168	
+f1ca2	f1ca3	scalar			u16	0d7168	
+f1ca4	f1ca5	scalar			u16	0d7168	
+f1ca6	f1ca7	scalar			u16	0d7168	
+f1ca8	f1ca8	scalar			u8	0cd5d0	
+f1ca9	f1ca9	scalar			u8	0cd5d0	
+f1caa	f1caa	scalar			u8	0acd88	
+f1cab	f1cab	unknown					
+f1cac	f1cad	scalar			u16	0acd88	
+f1cae	f1caf	scalar			u16	0b69bc	
+f1cb0	f1cb1	scalar			u16	0cd5d0	
+f1cb2	f1cb2	scalar			u8	0cd5d0	
+f1cb3	f1cb3	unknown					
+f1cb4	f1cb5	scalar			u16	0d7168	
+f1cb6	f1cb7	scalar			u16	0d7168	
+f1cb8	f1cb9	scalar			u16	0b79c2	
+f1cba	f1cbb	scalar			u16	0d911e	name=c_tq_runup_err_hi
+f1cbc	f1cbd	scalar			u16	0d911e	name=c_tq_runup_err_lo
+f1cbe	f1cbf	scalar			u16	0c53d2	
+f1cc0	f1cc1	scalar			u16	0cdcda	
+f1cc2	f1cc3	scalar			u16	0a9284	
+f1cc4	f1cc5	scalar			u16	0c4f3e	
+f1cc6	f1cc6	scalar			u8	0aaac6	
+f1cc7	f1cc7	scalar			u8	0aaac6	
+f1cc8	f1cc8	scalar			u8	0aaac6	
+f1cc9	f1cc9	unknown					
+f1cca	f1ccb	scalar			u16	0d162e	
+f1ccc	f1ccc	scalar			u8	09c884	
+f1ccd	f1ccd	scalar			u8	0ad1aa,0ad362	
+f1cce	f1cce	scalar			u8	0b69bc	
+f1ccf	f1ccf	scalar			u8	0d988e	name=c_tq_damp_z2_tipin_grad
+f1cd0	f1cd0	scalar			u8	0d94aa	name=c_tq_damp_z1_idle_grad
+f1cd1	f1cd1	scalar			u8	0d988e	name=c_tq_damp_z2_tipout_grad
+f1cd2	f1cd2	scalar			u8	0ba1f6	
+f1cd3	f1cd3	unknown					
+f1cd4	f1cd5	scalar			u16	0a9284	
+f1cd6	f1cd6	scalar			u8	0acd88	
+f1cd7	f1cd7	scalar			u8	0acd88,0ad2dc	
+f1cd8	f1cd8	scalar			u8	0c5128	
+f1cd9	f1cd9	scalar			u8	0c5128	
+f1cda	f1cdb	scalar			u16	0cd7e6	name=c_limp_rpm_l2_min
+f1cdc	f1cdc	scalar			u8	0acd88	name=c_eng_stall_rpm_th
+f1cdd	f1cdd	scalar			u8	0c573c	
+f1cde	f1cdf	scalar			u16	0c9e4e	
+f1ce0	f1ce1	scalar			u16	0a9284	
+f1ce2	f1ce3	scalar			u16	0d162e	
+f1ce4	f1ce4	scalar			u8	0d4366	
+f1ce5	f1ce5	unknown					
+f1ce6	f1ce7	scalar			u16	0c9e4e	
+f1ce8	f1ce8	scalar			u8	0cd7e6	name=c_limp_rpm_etc_ped_k
+f1ce9	f1ce9	scalar			u8	0ad1aa,0ad362	
+f1cea	f1ceb	scalar			u16	0cd7e6	name=c_limp_rpm_maf_cap
+f1cec	f1ced	scalar			u16	0c9cd0,0c9e4e	
+f1cee	f1cef	scalar			u16	0cd7e6	name=c_limp_rpm_fallback
+f1cf0	f1cf0	scalar			u8	0cd7e6	name=c_limp_rpm_cap_base
+f1cf1	f1cf1	scalar			u8	0ccab0	name=c_wdm_qa_limp_rpm
+f1cf2	f1cf2	scalar			u8	0cd7e6	name=c_limp_rpm_etc_base
+f1cf3	f1cf3	scalar			u8	0bcd7e	
+f1cf4	f1cf4	scalar			u8	0c9060	
+f1cf5	f1cf5	scalar			u8	0bbe6a	
+f1cf6	f1cf7	scalar			u16	0a6ac8	name=c_can_diag_rpm_min
+f1cf8	f1cf9	scalar			u16	0c9e4e	
+f1cfa	f1cfb	scalar			u16	0d162e	
+f1cfc	f1cfd	scalar			u16	0c9e4e	
+f1cfe	f1cfe	scalar			u8	0ad1aa	
+f1cff	f1cff	scalar			u8	0ce3d8	
+f1d00	f1d01	scalar			u16	0c9e4e	
+f1d02	f1d02	scalar			u8	0bcd7e	
+f1d03	f1d03	scalar			u8	0d04d4	
+f1d04	f1d04	scalar			u8	0bbe6a	
+f1d05	f1d05	unknown					
+f1d06	f1d07	scalar			u16	09b98a	
+f1d08	f1d09	scalar			u16	0c9060	
+f1d0a	f1d0b	scalar			u16	0c9060	
+f1d0c	f1d0d	scalar			u16	0c9060	
+f1d0e	f1d0f	scalar			u16	0c9060	
+f1d10	f1d10	scalar			u8	0d0fc2	name=c_ped_brk_ovr_rpm
+f1d11	f1d11	unknown					
+f1d12	f1d13	scalar			u16	0b1992	
+f1d14	f1d15	scalar			u16	0cd4d4	
+f1d16	f1d17	scalar			u16	0cd2e0	name=c_idle_tgt_floor_cat
+f1d18	f1d18	scalar			u8	0cd2e0	name=c_idle_tgt_rate_dn
+f1d19	f1d19	scalar			u8	0cd2e0	name=c_idle_tgt_rate_up
+f1d1a	f1d1a	scalar			u8	0cd2e0	
+f1d1b	f1d1b	scalar			u8	0cd2e0	
+f1d1c	f1d1c	scalar			u8	0cd1fe,0cd2e0	name=c_idle_vss_mov_thr
+f1d1d	f1d1d	scalar			u8	0cd1fe	name=c_idle_vss_mov_hys
+f1d1e	f1d1f	scalar			u16	0d7168	name=c_antijerk_rpm_max
+f1d20	f1d21	scalar			u16	0d7168	name=c_antijerk_rpm_min
+f1d22	f1d22	scalar			u8	0dbfc6	
+f1d23	f1d23	unknown					
+f1d24	f1d25	scalar			u16	0dc790	
+f1d26	f1d27	scalar			u16	0dc790	
+f1d28	f1d28	scalar			u8	0c8fb6	
+f1d29	f1d29	unknown					
+f1d2a	f1d2b	scalar			u16	09dc44	
+f1d2c	f1d2c	scalar			u8	09b98a	
+f1d2d	f1d2d	scalar			u8	09b98a	
+f1d2e	f1d2e	scalar			u8	09b98a	
+f1d2f	f1d2f	scalar			u8	09b98a	
+f1d30	f1d31	scalar			u16	0cc046	
+f1d32	f1d32	scalar			u8	0b5022	
+f1d33	f1d33	scalar			u8	0b69bc	
+f1d34	f1d34	scalar			u8	0b69bc	
+f1d35	f1d35	scalar			u8	0b69bc	
+f1d36	f1d36	scalar			u8	0c9e4e	
+f1d37	f1d37	unknown					
+f1d38	f1d39	scalar			u16	0c9e4e	
+f1d3a	f1d3a	scalar			u8	0cc046	
+f1d3b	f1d3b	scalar			u8	0cc046	
+f1d3c	f1d3c	scalar			u8	0be0d2	
+f1d3d	f1d3d	scalar			u8	0afa92,0b17ba,0b1e7c	name=c_obd_rdy_supp_b
+f1d3e	f1d3e	scalar			u8	0afa92,0b17ba,0b1e7c	name=c_obd_rdy_supp_c
+f1d3f	f1d3f	scalar			u8	0dbf20,0dbfc6	
+f1d40	f1d43	unknown					
+f1d44	f1d45	scalar			u16	0c8638	
+f1d46	f1d47	scalar			u16	0c8638	
+f1d48	f1d49	scalar			u16	0c8638	
+f1d4a	f1d4b	scalar			u16	0c8638	
+f1d4c	f1d4d	scalar			u16	0c8960	
+f1d4e	f1d4f	scalar			u16	0c7f3e,0c8162	
+f1d50	f1d51	scalar			u16	0aa706,0aa840	
+f1d52	f1d53	scalar			u16	0a9284	
+f1d54	f1d55	scalar			u16	0c7e2e,0c7f3e	
+f1d56	f1d57	scalar			u16	0c8960	
+f1d58	f1d58	scalar			u8	0be0d2	
+f1d59	f1d59	scalar			u8	0be0d2	
+f1d5a	f1d5a	scalar			u8	0cff70	name=c_psp_on_thresh
+f1d5b	f1d5b	scalar			u8	0cff70	name=c_psp_hys
+f1d5c	f1d5d	scalar			u16	0d0008	name=c_ped_deadzone
+f1d5e	f1d5e	scalar			u8	0ab932	
+f1d5f	f1d5f	unknown					
+f1d60	f1d61	scalar			u16	0d0fc2	name=c_ped_brk_ovr_min
+f1d62	f1d62	scalar			u8	0b7d40	name=c_fuel_clearflood_ped
+f1d63	f1d63	unknown					
+f1d64	f1d65	scalar			u16	0d0fc2	
+f1d66	f1d67	scalar			u16	0d0fc2	
+f1d68	f1d69	scalar			u16	0d0008	name=c_ped_app1_slew_max
+f1d6a	f1d6b	scalar			u16	0d0008	name=c_ped_app2_slew_max
+f1d6c	f1d6d	scalar			u16	0d0008	name=c_ped_deg_ramp_up
+f1d6e	f1d6f	scalar			u16	0d0008	name=c_ped_deg_clamp_max
+f1d70	f1d71	scalar			u16	0d0008	name=c_ped_brk_ovr_ramp_dn
+f1d72	f1d73	scalar			u16	0d0008	name=c_ped_brk_ovr_ramp_up
+f1d74	f1d74	scalar			u8	0ad1aa	name=c_eng_wot_ped_hyst
+f1d75	f1d75	unknown					
+f1d76	f1d77	scalar			u16	0d0e82	name=c_ped_corr_dyn_max
+f1d78	f1d79	scalar			u16	0d0e82	name=c_ped_corr_dyn_tol
+f1d7a	f1d7b	scalar			u16	0d0cda	name=c_ped_corr_stat_tol
+f1d7c	f1d99	unknown					
+f1d9a	f1d9a	scalar			u8	0c6dfe	
+f1d9b	f1d9b	scalar			u8	0c6dfe	
+f1d9c	f1d9c	scalar			u8	0ceff6	
+f1d9d	f1d9d	scalar			u8	0cf256	
+f1d9e	f1d9e	scalar			u8	0ceff6	
+f1d9f	f1d9f	scalar			u8	0cf256	
+f1da0	f1da1	scalar			u16	0dbb3e	
+f1da2	f1da3	scalar			u16	0dbb3e	
+f1da4	f1da5	scalar			u16	0c78a0	
+f1da6	f1da7	scalar			u16	0ceff6	
+f1da8	f1da9	scalar			u16	0cf256	
+f1daa	f1dab	scalar			u16	0db5e6	
+f1dac	f1dad	scalar			u16	0db5e6	
+f1dae	f1dae	scalar			u8	0d7978	
+f1daf	f1daf	scalar			u8	0d7978	
+f1db0	f1db0	scalar			u8	0d7978	
+f1db1	f1db1	scalar			u8	0d7978	
+f1db2	f1db2	scalar			u8	0d7978	
+f1db3	f1db3	scalar			u8	09b98a	
+f1db4	f1db4	scalar			u8	09b98a	
+f1db5	f1db5	unknown					
+f1db6	f1db7	scalar			u16	0d7912,0d7978	name=c_gbox_ratio_g1_hi
+f1db8	f1db9	scalar			u16	0d7978	
+f1dba	f1dbb	scalar			u16	0d7978	
+f1dbc	f1dbd	scalar			u16	0d7978	
+f1dbe	f1dbf	scalar			u16	0d7978	
+f1dc0	f1dc1	scalar			u16	0d7978	name=c_gbox_ratio_g1_lo
+f1dc2	f1dc3	scalar			u16	0d7978	
+f1dc4	f1dc5	scalar			u16	0d7978	
+f1dc6	f1dc7	scalar			u16	0d7978	
+f1dc8	f1dc9	scalar			u16	0d7978	
+f1dca	f1dca	scalar			u8	0cf7ae	
+f1dcb	f1dcb	scalar			u8	0cf7ae	
+f1dcc	f1dcc	scalar			u8	0cf7ae	
+f1dcd	f1dcd	scalar			u8	0cf7ae	
+f1dce	f1dcf	scalar			u16	0aa5ec	
+f1dd0	f1dd0	scalar			u8	09f542	
+f1dd1	f1dd1	scalar			u8	0cb64e	
+f1dd2	f1dd2	scalar			u8	09ef48	
+f1dd3	f1dd3	scalar			u8	0d4366,0d457a	
+f1dd4	f1dd4	scalar			u8	0d4366	
+f1dd5	f1dd5	scalar			u8	0ce3d8	
+f1dd6	f1dd7	scalar			u16	0d2662	name=c_starter_fb_adc_max
+f1dd8	f1dd8	scalar			u8	0b83ac	name=c_cam_start_revs
+f1dd9	f1dd9	unknown					
+f1dda	f1ddb	scalar			u16	0cfba4	
+f1ddc	f1ddd	scalar			u16	0cfba4	
+f1dde	f1ddf	scalar			u16	0cf7ae	
+f1de0	f1de0	scalar			u8	0cfba4	
+f1de1	f1de1	unknown					
+f1de2	f1de3	scalar			u16	0cde94	name=c_cat_diag_cycles
+f1de4	f1de4	scalar			u8	0ceb7a	
+f1de5	f1de5	unknown					
+f1de6	f1de7	scalar			u16	0aad98	name=c_evap_ts_ph1_dur
+f1de8	f1de9	scalar			u16	0aad98	name=c_evap_ts_ph2_dur
+f1dea	f1dea	scalar			u8	0d1bf6	
+f1deb	f1deb	scalar			u8	0d1bf6	
+f1dec	f1ded	scalar			u16	09d6a8	
+f1dee	f1dee	scalar			u8	0d7168	
+f1def	f1df3	unknown					
+f1df4	f1df4	scalar			u8	09e1e6,09e238	
+f1df5	f1df5	unknown					
+f1df6	f1df7	scalar			u16	09dc44	
+f1df8	f1df9	scalar			u16	09e576	
+f1dfa	f1dfb	scalar			u16	09e576	
+f1dfc	f1dfd	scalar			u16	09e97c	
+f1dfe	f1dfe	scalar			u8	09d896,09d99a	name=c_alt_pwm_off_hold
+f1dff	f1dff	scalar			u8	09eef6,09ef26	
+f1e00	f1e01	scalar			u16	09ef48	
+f1e02	f1e03	scalar			u16	09eef6,09ef26,09ef48	
+f1e04	f1e05	scalar			u16	0bd476	
+f1e06	f1e07	scalar			u16	0d14e2	
+f1e08	f1e08	scalar			u8	0d644c	
+f1e09	f1e09	scalar			u8	0b86b6	
+f1e0a	f1e0b	scalar			u16	09c07e	
+f1e0c	f1e0c	scalar			u8	0aca88	
+f1e0d	f1e0d	unknown					
+f1e0e	f1e0f	scalar			u16	0e5dcc	
+f1e10	f1e11	scalar			u16	0d8b4e	
+f1e12	f1e12	scalar			u8	0c5d5c,0c6288,0c62ee	
+f1e13	f1e13	scalar			u8	0c577c,0c5c98,0c5cfa	
+f1e14	f1e15	scalar			u16	0c5d5c,0c6288,0c62ee	
+f1e16	f1e17	scalar			u16	0c577c,0c5c98,0c5cfa	
+f1e18	f1e18	scalar			u8	0c5d5c,0c6288,0c62ee	
+f1e19	f1e19	scalar			u8	0c577c,0c5c98,0c5cfa	
+f1e1a	f1e1a	scalar			u8	09e7fa	
+f1e1b	f1e1b	unknown					
+f1e1c	f1e1d	scalar			u16	0aaf56	
+f1e1e	f1e1f	scalar			u16	0a9b52	name=c_evap_sm_tmr_a
+f1e20	f1e21	scalar			u16	0a9b52	
+f1e22	f1e23	scalar			u16	0a9b52	name=c_evap_sm_tmr_b
+f1e24	f1e24	scalar			u8	0db5e6	
+f1e25	f1e25	scalar			u8	09c436	
+f1e26	f1e27	scalar			u16	0a84e8	
+f1e28	f1e29	scalar			u16	0a84e8	name=c_fan_relay_delay
+f1e2a	f1e2b	scalar			u16	0bca04,0bcd7e	
+f1e2c	f1e2d	scalar			u16	0c5128	
+f1e2e	f1e2f	scalar			u16	0c5128	
+f1e30	f1e31	scalar			u16	0bcd7e	
+f1e32	f1e32	scalar			u8	0db5e6	
+f1e33	f1e33	scalar			u8	0d7978	
+f1e34	f1e34	scalar			u8	0c8c3e,0c8d38	
+f1e35	f1e35	unknown					
+f1e36	f1e37	scalar			u16	0a9b52	name=c_evap_relearn_win
+f1e38	f1e39	scalar			u16	0aa5ec	
+f1e3a	f1e3a	scalar			u8	0a6a04,0a6a30,0a6a7e,0a6a9c,0a6abc,0a6ac8	name=c_can_diag_delay
+f1e3b	f1e3b	scalar			u8	0ceff6	
+f1e3c	f1e3c	scalar			u8	0cf256	
+f1e3d	f1e3d	unknown					
+f1e3e	f1e3f	scalar			u16	0a9284	
+f1e40	f1e41	scalar			u16	0c64c6	
+f1e42	f1e42	scalar			u8	0bb20a	
+f1e43	f1e43	unknown					
+f1e44	f1e45	scalar			u16	0a9b52	
+f1e46	f1e46	scalar			u8	0bb20a	
+f1e47	f1e47	scalar			u8	0c6842	
+f1e48	f1e48	scalar			u8	0accd6,0ad1aa	
+f1e49	f1e49	scalar			u8	0c9890	
+f1e4a	f1e4a	scalar			u8	0dbb3e	
+f1e4b	f1e4b	scalar			u8	0dbb3e	
+f1e4c	f1e4d	scalar			u16	0db5e6	
+f1e4e	f1e4f	scalar			u16	0d160e,0d162e	
+f1e50	f1e50	scalar			u8	0d6076,0d60f0	
+f1e51	f1e51	scalar			u8	0a7b84	
+f1e52	f1e52	scalar			u8	0a8474	
+f1e53	f1e53	scalar			u8	0d160e,0d162e	
+f1e54	f1e55	scalar			u16	0ce662	
+f1e56	f1e56	scalar			u8	0d160e,0d162e	
+f1e57	f1e57	scalar			u8	0accd6,0ad1aa	
+f1e58	f1e58	scalar			u8	0e8a10	name=c_ubatt_plaus_deb
+f1e59	f1e59	unknown					
+f1e5a	f1e5b	scalar			u16	0a840e	name=c_fan_ex_intvl_min
+f1e5c	f1e5d	scalar			u16	0a7b84,0a840e	
+f1e5e	f1e5f	scalar			u16	0a7b84	name=c_fan_afterrun_max
+f1e60	f1e60	scalar			u8	0a840e	
+f1e61	f1e61	scalar			u8	09cc72	
+f1e62	f1e62	scalar			u8	0d2124	
+f1e63	f1e63	scalar			u8	0d51b4,0d51de	name=c_thr_postoff_delay_s
+f1e64	f1e75	unknown					
+f1e76	f1e76	scalar			u8	0b7212	
+f1e77	f1e77	unknown					
+f1e78	f1e79	scalar			u16	0a9284	
+f1e7a	f1e7b	scalar			u16	0ce662	
+f1e7c	f1e7d	scalar			u16	0ce662	
+f1e7e	f1e7f	scalar			u16	0c3360	
+f1e80	f1e81	scalar			u16	0c3360	
+f1e82	f1e83	scalar			u16	0c3360	
+f1e84	f1e85	scalar			u16	0c3360	
+f1e86	f1e87	scalar			u16	0a9284	
+f1e88	f1e88	scalar			u8	0c3c82	
+f1e89	f1e89	scalar			u8	0c3c82	
+f1e8a	f1e8a	scalar			u8	0c3b78	
+f1e8b	f1e8b	scalar			u8	0c3b78	
+f1e8c	f1e8c	scalar			u8	0c7110	
+f1e8d	f1e8d	scalar			u8	0c7110	
+f1e8e	f1e8e	scalar			u8	0c7110	
+f1e8f	f1e8f	scalar			u8	0c6918	
+f1e90	f1e90	scalar			u8	0c6918	
+f1e91	f1e91	scalar			u8	0c6918	
+f1e92	f1e92	scalar			u8	0c6918	
+f1e93	f1e93	scalar			u8	0c6f46	
+f1e94	f1e94	scalar			u8	0c6882	
+f1e95	f1e95	scalar			u8	0acd88,0ad136	
+f1e96	f1e97	scalar			u16	0b79c2	
+f1e98	f1e99	scalar			u16	0d1286	name=c_pwrdn_afterrun_t
+f1e9a	f1e9b	scalar			u16	0d1286	name=c_pwrdn_wdm_t
+f1e9c	f1e9c	scalar			u8	0d5212,0d619a	
+f1e9d	f1e9d	scalar			u8	0d6076	
+f1e9e	f1e9e	scalar			u8	0d5212	
+f1e9f	f1e9f	unknown					
+f1ea0	f1ea1	scalar			u16	0aad98,0aaf56	name=c_evap_ts_pause_dur
+f1ea2	f1ea3	scalar			u16	0c3dc6	
+f1ea4	f1ea4	scalar			u8	0acd88	
+f1ea5	f1ea5	scalar			u8	0b98e2	
+f1ea6	f1ea6	scalar			u8	0dbb3e	
+f1ea7	f1ea7	unknown					
+f1ea8	f1ea9	scalar			u16	09c026	
+f1eaa	f1eab	scalar			u16	0cccea	
+f1eac	f1ead	scalar			u16	0b79c2	
+f1eae	f1eae	scalar			u8	0b79c2	
+f1eaf	f1eaf	scalar			u8	0a54fa	
+f1eb0	f1eb0	scalar			u8	0cd2e0	
+f1eb1	f1ece	unknown					
+f1ecf	f1ecf	scalar			u8	0d7168	
+f1ed0	f1ed0	scalar			u8	0d7168	
+f1ed1	f1ed1	scalar			u8	0a54fa	
+f1ed2	f1ed2	scalar			u8	0a54fa	
+f1ed3	f1ed3	unknown					
+f1ed4	f1ed5	scalar			u16	09c7b2,0b7212,0cff70	name=c_psp_hold_20ms
+f1ed6	f1ed7	scalar			u16	0d4228	
+f1ed8	f1ed9	scalar			u16	0b7212	
+f1eda	f1edb	scalar			u16	0b7212	
+f1edc	f1edd	scalar			u16	0b7212	
+f1ede	f1edf	scalar			u16	0b7212	
+f1ee0	f1ee0	scalar			u8	0c9e4e	
+f1ee1	f1ee1	unknown					
+f1ee2	f1ee3	scalar			u16	0bcd7e	
+f1ee4	f1ee4	scalar			u8	0c6354,0c6370,0c638c	
+f1ee5	f1ee5	unknown					
+f1ee6	f1ee7	scalar			u16	0ba1f6	
+f1ee8	f1ee9	scalar			u16	0ce662	
+f1eea	f1eeb	scalar			u16	0ce3d8	
+f1eec	f1eed	scalar			u16	0ce662	
+f1eee	f1eef	scalar			u16	0ce3d8	
+f1ef0	f1ef1	scalar			u16	0ce662	
+f1ef2	f1ef3	scalar			u16	0ce32e,0ce36e,0ce394,0ce3d8	
+f1ef4	f1ef4	scalar			u8	09e97c	
+f1ef5	f1ef5	scalar			u8	09e97c	
+f1ef6	f1ef7	scalar			u16	0d37de	
+f1ef8	f1ef9	scalar			u16	0d37de	
+f1efa	f1efb	scalar			u16	0d37de	
+f1efc	f1efd	scalar			u16	09c07e	name=c_obd_ubatt_lo_tmr
+f1efe	f1efe	scalar			u8	0d5212,0d619a,0d6290	
+f1eff	f1eff	unknown					
+f1f00	f1f01	scalar			u16	0ccbaa,0ccbb6,0cccde	name=c_thr_track_deb
+f1f02	f1f03	scalar			u16	09b08e,09b0a0,09b888	name=c_thr_pid_aw_tmr
+f1f04	f1f04	scalar			u8	0d644c	
+f1f05	f1f05	unknown					
+f1f06	f1f07	scalar			u16	0c91a0,0c922a	
+f1f08	f1f09	scalar			u16	0c91a0,0c922a	
+f1f0a	f1f0b	scalar			u16	0da866	name=c_tq_l1_hold_passes
+f1f0c	f1f0c	scalar			u8	0cc75e	name=c_wdm_qa_hold_lim
+f1f0d	f1f0d	scalar			u8	0acc92	name=c_eng_stat_ac_time
+f1f0e	f1f0e	scalar			u8	0dae54	
+f1f0f	f1f0f	scalar			u8	0dba1a	
+f1f10	f1f11	scalar			u16	0cfba4	
+f1f12	f1f13	scalar			u16	0cfba4	
+f1f14	f1f15	scalar			u16	0d1bf6	
+f1f16	f1f17	scalar			u16	0dbf20,0dbfc6	
+f1f18	f1f19	scalar			u16	0d1bf6	
+f1f1a	f1f1b	scalar			u16	0d1318	name=c_pwrdn_settle_t
+f1f1c	f1f1c	scalar			u8	0ac1be	
+f1f1d	f1f1d	unknown					
+f1f1e	f1f1f	scalar			u16	09e96a,09e97c	name=c_amb_temp_dflt
+f1f20	f1f20	scalar			u8	09e97c	
+f1f21	f1f21	unknown					
+f1f22	f1f23	scalar			u16	09e97c	
+f1f24	f1f25	scalar			u16	09e97c	
+f1f26	f1f27	scalar			u16	09e97c	
+f1f28	f1f29	scalar			u16	09e97c	
+f1f2a	f1f2a	scalar			u8	09e97c	
+f1f2b	f1f2b	unknown					
+f1f2c	f1f2d	scalar			u16	09e96a,09e97c	name=c_batt_temp_dflt
+f1f2e	f1f2f	scalar			u16	0ceff6	
+f1f30	f1f31	scalar			u16	0cf256	
+f1f32	f1f32	unknown					
+f1f33	f1f33	scalar			u8	09d30e,09d34e	name=c_ac_ect_cut_th
+f1f34	f1f34	scalar			u8	0c5590	
+f1f35	f1f35	unknown					
+f1f36	f1f36	scalar			u8	0b6fda	name=c_idle_adapt_ect_max
+f1f37	f1f37	scalar			u8	0b6fda	name=c_idle_adapt_ect_min
+f1f38	f1f38	scalar			u8	0b98e2	
+f1f39	f1f39	scalar			u8	09c1dc	name=c_cool_byp_ect_max
+f1f3a	f1f3a	scalar			u8	0ab932	
+f1f3b	f1f3b	scalar			u8	0ac1be	
+f1f3c	f1f3c	scalar			u8	0ac1be	
+f1f3d	f1f3d	scalar			u8	0d14e2	
+f1f3e	f1f3e	scalar			u8	0ac1be	
+f1f3f	f1f3f	scalar			u8	0d4228	
+f1f40	f1f40	scalar			u8	0a8474	name=c_fan_ect_hot_run
+f1f41	f1f41	scalar			u8	0a8474	
+f1f42	f1f42	scalar			u8	0a7b84	
+f1f43	f1f43	scalar			u8	09d30e	
+f1f44	f1f44	scalar			u8	09c1dc	
+f1f45	f1f45	scalar			u8	0ac1be	
+f1f46	f1f46	scalar			u8	0d2be0	
+f1f47	f1f47	scalar			u8	0c3a08	
+f1f48	f1f49	scalar			u16	0d2b24	
+f1f4a	f1f4a	scalar			u8	0ac1be	
+f1f4b	f1f4b	scalar			u8	0d457a	
+f1f4c	f1f4c	scalar			u8	0d5212	
+f1f4d	f1f4d	scalar			u8	0cdc18	
+f1f4e	f1f4e	scalar			u8	0a926a	name=c_evap_ect_en_min
+f1f4f	f1f4f	unknown					
+f1f50	f1f51	scalar			u16	0d2b24	
+f1f52	f1f52	scalar			u8	0ac1be	
+f1f53	f1f53	scalar			u8	0cc4fc	name=c_misf_ect_min
+f1f54	f1f54	scalar			u8	0ad1aa	
+f1f55	f1f55	scalar			u8	0ce3d8	
+f1f56	f1f56	scalar			u8	0d4228	
+f1f57	f1f57	scalar			u8	0ce988	
+f1f58	f1f58	scalar			u8	0c9e4e	
+f1f59	f1f59	scalar			u8	0acd88	
+f1f5a	f1f5a	scalar			u8	0d4228	
+f1f5b	f1f5b	scalar			u8	0d4228	
+f1f5c	f1f5c	scalar			u8	0d5212	
+f1f5d	f1f5d	scalar			u8	0a8474	name=c_fan_ect_hot_off
+f1f5e	f1f5e	scalar			u8	0d4366	
+f1f5f	f1f5f	scalar			u8	0ab932	
+f1f60	f1f60	scalar			u8	0ab932	
+f1f61	f1f61	scalar			u8	0ab932	
+f1f62	f1f62	scalar			u8	0a7b84	
+f1f63	f1f63	scalar			u8	0ab932	
+f1f64	f1f64	scalar			u8	0ab932	
+f1f65	f1f65	scalar			u8	0ab932	
+f1f66	f1f66	scalar			u8	0ab932	
+f1f67	f1f67	unknown					
+f1f68	f1f69	scalar			u16	09e97c	
+f1f6a	f1f6a	scalar			u8	0d15d2	
+f1f6b	f1f6b	scalar			u8	0d3512,0d35f4,0d3680	
+f1f6c	f1f6c	scalar			u8	0d2be0	
+f1f6d	f1f6d	unknown					
+f1f6e	f1f6f	scalar			u16	0d33e6	
+f1f70	f1f70	scalar			u8	0d4dde	
+f1f71	f1f71	scalar			u8	0d4dde	
+f1f72	f1f72	scalar			u8	09d3b6	
+f1f73	f1f73	scalar			u8	0afc66	name=c_obd_warmup_dect_th
+f1f74	f1f74	scalar			u8	0afc66	name=c_obd_warmup_ect_th
+f1f75	f1f75	scalar			u8	0e639c,0e6526	
+f1f76	f1f76	scalar			u8	0e639c,0e6526	
+f1f77	f1f77	unknown					
+f1f78	f1f79	scalar			u16	0e639c,0e6526	
+f1f7a	f1f7b	scalar			u16	0e639c,0e6526	
+f1f7c	f1f7d	scalar			u16	0e639c,0e6526	
+f1f7e	f1f7f	scalar			u16	0e639c,0e6526	
+f1f80	f1f81	scalar			u16	0e63e0	name=c_ign_coil_diag_rpm_min
+f1f82	f1f82	unknown					
+f1f83	f1f83	scalar			u8	0e63e0	name=c_ign_coil_diag_ub_max
+f1f84	f1f84	scalar			u8	0e63e0	name=c_ign_coil_diag_ub_min
+f1f85	f1f85	unknown					
+f1f86	f1f87	scalar			u16	0e639c,0e6526	
+f1f88	f1f89	scalar			u16	0e63e0	
+f1f8a	f1f8b	scalar			u16	0e63e0	
+f1f8c	f1f8d	scalar			u16	0b3802	name=c_ign_dwell_ofs
+f1f8e	f1f8f	scalar			u16	0b367a	name=c_ign_dwell_init
+f1f90	f1f91	scalar			u16	0b407a	
+f1f92	f1f93	scalar			u16	0b407a	
+f1f94	f1f94	scalar			u8	0b3802	name=c_ign_dwell_ubatt_hi
+f1f95	f1f97	unknown					
+f1f98	f1f99	scalar			u16	0c4556	
+f1f9a	f1f9b	scalar			u16	0c4556	
+f1f9c	f1f9d	scalar			u16	0c4556	
+f1f9e	f1f9f	scalar			u16	0c4556	
+f1fa0	f1fa1	scalar			u16	0c4556	
+f1fa2	f1fa3	scalar			u16	0c4556	
+f1fa4	f1fa5	scalar			u16	0cb9ce	
+f1fa6	f1fa7	unknown					
+f1fa8	f1fa9	scalar			u16	0c6dfe	
+f1faa	f1fab	scalar			u16	0b396a	
+f1fac	f1fad	scalar			u16	0b396a	
+f1fae	f1faf	scalar			u16	0d2cee	
+f1fb0	f1fb1	scalar			u16	0c4556	
+f1fb2	f1fb3	scalar			u16	0c4556	
+f1fb4	f1fb5	scalar			u16	0c4556	
+f1fb6	f1fb7	scalar			u16	0c4556	
+f1fb8	f1fb9	scalar			u16	0c4556	
+f1fba	f1fbb	scalar			u16	0c4556	
+f1fbc	f1fbd	scalar			u16	0a78ae	
+f1fbe	f1fbf	scalar			u16	0a78ae	name=c_cat_heat_temp_exit
+f1fc0	f1fc1	scalar			u16	0c5590	
+f1fc2	f1fc3	scalar			u16	0c6788,0dbb3e	
+f1fc4	f1fc4	scalar			u8	0ce988	
+f1fc5	f1fc5	unknown					
+f1fc6	f1fc7	scalar			u16	0d2cee	
+f1fc8	f1fc9	scalar			u16	0d3390	
+f1fca	f1fcb	scalar			u16	0c5d5c	
+f1fcc	f1fcd	scalar			u16	0c577c	
+f1fce	f1fce	scalar			u8	0cdc18	
+f1fcf	f1fcf	scalar			u8	0cdc18	
+f1fd0	f1fd0	scalar			u8	0cdc18	
+f1fd1	f1fd1	unknown					
+f1fd2	f1fd3	scalar			u16	0c78a0	
+f1fd4	f1fd5	scalar			u16	0ceff6	
+f1fd6	f1fd7	scalar			u16	0cf256	
+f1fd8	f1fd9	scalar			u16	0ceff6	
+f1fda	f1fdb	scalar			u16	0cf256	
+f1fdc	f1fed	unknown					
+f1fee	f1fef	scalar			u16	0cccea	name=c_thr_devctl_max
+f1ff0	f1ff1	scalar			u16	0cccea	name=c_thr_devctl_min
+f1ff2	f1ff3	scalar			u16	0d8b4e	
+f1ff4	f1ff5	scalar			u16	0d480c	
+f1ff6	f1ff7	scalar			u16	0d480c	
+f1ff8	f1ff9	scalar			u16	0d480c	
+f1ffa	f1ffb	scalar			u16	0d480c	
+f1ffc	f1ffd	scalar			u16	0d480c	
+f1ffe	f1fff	scalar			u16	0d40ec	
+f2000	f2001	scalar			u16	0d40ec	name=c_fuel_inj_ti_min
+f2002	f2002	scalar			u8	0d4228	
+f2003	f2003	scalar			u8	0ac1be	
+f2004	f2004	scalar			u8	0d15d2	
+f2005	f2005	scalar			u8	09d3b6	
+f2006	f2007	scalar			u16	0d4a14	
+f2008	f2008	scalar			u8	0ac1be	
+f2009	f2009	scalar			u8	09d3b6	
+f200a	f200a	scalar			u8	0a9284	name=c_evap_idle_temp_min
+f200b	f200b	unknown					
+f200c	f200d	scalar			u16	0d4a14	
+f200e	f200e	scalar			u8	0ce3d8	
+f200f	f200f	scalar			u8	0d4228	
+f2010	f2010	scalar			u8	0cc046	
+f2011	f2011	scalar			u8	0d4228	
+f2012	f2012	scalar			u8	0d4228	
+f2013	f2013	scalar			u8	0d5212	
+f2014	f2014	scalar			u8	0d3512	
+f2015	f2015	scalar			u8	0d4dde	
+f2016	f2017	scalar			u16	0d3a0e	
+f2018	f2019	scalar			u16	0c4556	
+f201a	f201b	scalar			u16	0c4556	
+f201c	f201d	scalar			u16	0c4556	
+f201e	f201e	scalar			u8	0d4dde	
+f201f	f201f	scalar			u8	0ac1be	
+f2020	f2020	scalar			u8	0b83da,0bd476	name=c_cam_oil_temp_hyst
+f2021	f2021	scalar			u8	0bbe6a	name=c_cam_diag_oil_max
+f2022	f2022	scalar			u8	0ac1be	
+f2023	f2023	scalar			u8	0b8e5e,0b94c4	name=c_cam_adapt_oil_max
+f2024	f2024	scalar			u8	0bcd7e	
+f2025	f2025	scalar			u8	0bbe6a	
+f2026	f2026	scalar			u8	0bcd7e	name=c_cam_flush_oil_min
+f2027	f2027	scalar			u8	0bbe6a	name=c_cam_diag_oil_min
+f2028	f2028	scalar			u8	0ac1be	
+f2029	f2029	scalar			u8	0b83da	name=c_cam_oil_temp_min
+f202a	f202a	scalar			u8	0bbe6a	
+f202b	f202b	unknown					
+f202c	f202d	scalar			u16	0d4dde	
+f202e	f202f	scalar			u16	0d4dde	
+f2030	f2030	scalar			u8	0d4740	
+f2031	f2031	scalar			u8	0d4740	
+f2032	f2033	scalar			u16	0c8d38	
+f2034	f2034	scalar			u8	0c8d38	
+f2035	f2035	scalar			u8	0cdcda	
+f2036	f2036	scalar			u8	0c4f3e	
+f2037	f2037	scalar			u8	0c4f3e	
+f2038	f2038	scalar			u8	0cdcda	
+f2039	f2039	unknown					
+f203a	f203b	scalar			u16	0c922a	
+f203c	f203d	scalar			u16	0c922a	
+f203e	f203e	scalar			u8	0b69bc	
+f203f	f203f	scalar			u8	0c8d38	
+f2040	f2040	scalar			u8	0c8d38	
+f2041	f2041	unknown					
+f2042	f2043	scalar			u16	0c4f3e	
+f2044	f2045	scalar			u16	0c4f3e	
+f2046	f2047	scalar			u16	0cdcda	
+f2048	f2049	scalar			u16	0cdcda	
+f204a	f204a	scalar			u8	09ef48	
+f204b	f204b	unknown					
+f204c	f204d	scalar			u16	0d5212,0d5f4a	name=c_thr_lh_ang_fallback
+f204e	f204f	scalar			u16	09ef48	
+f2050	f2051	scalar			u16	0c922a	
+f2052	f2053	scalar			u16	0c922a	
+f2054	f2055	scalar			u16	0c922a	
+f2056	f2057	scalar			u16	0c922a	
+f2058	f2059	scalar			u16	0d5212,0d5f4a	name=c_thr_lh_ang_max
+f205a	f205a	scalar			u8	0c9060	
+f205b	f205b	unknown					
+f205c	f205d	scalar			u16	0d644c	
+f205e	f205f	scalar			u16	0d644c	
+f2060	f2061	scalar			u16	0d5212,0d5f4a	name=c_thr_adc_to_ang_scale
+f2062	f2063	scalar			u16	09b0a0	name=c_thr_sp_lo_zone
+f2064	f2065	scalar			u16	0d5212	
+f2066	f2067	scalar			u16	09b0a0	name=c_thr_sp_slew_stop
+f2068	f2069	scalar			u16	09b0a0	name=c_thr_sp_slew
+f206a	f206b	scalar			u16	09b0a0	name=c_thr_limp_deadband
+f206c	f206d	scalar			u16	0c8960	
+f206e	f206f	scalar			u16	09b0a0	name=c_thr_sp_max
+f2070	f2071	scalar			u16	09b0a0	name=c_thr_sp_min_run
+f2072	f2073	scalar			u16	09b0a0	name=c_thr_sp_min_idle
+f2074	f2075	scalar			u16	0d5212	
+f2076	f2077	scalar			u16	0d5212	
+f2078	f2079	scalar			u16	0d5212	
+f207a	f207b	scalar			u16	09b0a0	name=c_thr_sp_hi_zone
+f207c	f207d	scalar			u16	0d644c	
+f207e	f207f	scalar			u16	0d870e	
+f2080	f2081	scalar			u16	0d81a6	
+f2082	f2083	scalar			u16	0d81a6	
+f2084	f2085	scalar			u16	0d8aba	name=c_tq_launch_res_decay
+f2086	f2087	scalar			u16	09c6c4	
+f2088	f2089	scalar			u16	09c6c4	
+f208a	f208b	scalar			u16	0cbebc	
+f208c	f208d	scalar			u16	0b7212	
+f208e	f208f	scalar			u16	0b7212	
+f2090	f2091	scalar			u16	0b7212	
+f2092	f2093	scalar			u16	0b7212	
+f2094	f2095	scalar			u16	0da416	
+f2096	f2097	scalar			u16	0da416	
+f2098	f2099	scalar			u16	0da416	
+f209a	f209b	scalar			u16	0da416	
+f209c	f209d	scalar			u16	0da416	
+f209e	f209f	scalar			u16	0da416	
+f20a0	f20a1	scalar			u16	0da416	
+f20a2	f20a3	scalar			u16	0da416	
+f20a4	f20a4	scalar			u8	0c9e4e	
+f20a5	f20a5	scalar			u8	0c9e4e	
+f20a6	f20a7	scalar			u16	0b6fda	
+f20a8	f20a9	scalar			u16	0b6fda	
+f20aa	f20ab	scalar			u16	0b6fda	
+f20ac	f20ad	scalar			u16	0b6fda	
+f20ae	f20af	scalar			u16	0b6fda	
+f20b0	f20b1	scalar			u16	0b6fda	
+f20b2	f20b3	scalar			u16	0da866	name=c_tq_l1_ramp_dn
+f20b4	f20b5	scalar			u16	0da866	name=c_tq_l1_ramp_up
+f20b6	f20b6	scalar			u8	0b7b54	
+f20b7	f20b7	unknown					
+f20b8	f20b9	scalar			u16	0b71dc,0b7212	
+f20ba	f20bb	scalar			u16	0b71dc,0b7212	
+f20bc	f20bc	scalar			u8	0d8f4e	name=c_tq_runup_fall_k
+f20bd	f20bd	unknown					
+f20be	f20bf	scalar			u16	0b7212	
+f20c0	f20c1	scalar			u16	0b7212	
+f20c2	f20c3	scalar			u16	0b7212	
+f20c4	f20c5	scalar			u16	0b7212	
+f20c6	f20c7	scalar			u16	0d94aa	name=c_tq_damp_deadband
+f20c8	f20c9	scalar			u16	0d94aa,0d988e	name=c_tq_damp_tipin_z12
+f20ca	f20cb	scalar			u16	0d94aa,0d988e	name=c_tq_damp_tipin_z23
+f20cc	f20cd	scalar			u16	0d7978	
+f20ce	f20cf	scalar			u16	0da416	name=c_tq_spark_min_hyst
+f20d0	f20d1	scalar			u16	0c8960	
+f20d2	f20d3	scalar			u16	0c8960	
+f20d4	f20d5	scalar			u16	0d90a8,0da9be	name=c_tq_max_fac
+f20d6	f20d7	scalar			u16	0da1fc,0da20e	name=c_tq_etc_fault_lim_hi
+f20d8	f20d9	scalar			u16	0da20e	name=c_tq_etc_fault_lim_lo
+f20da	f20da	scalar			u8	0da20e	name=c_tq_etc_fault_vss_hi
+f20db	f20db	scalar			u8	0da20e	name=c_tq_etc_fault_vss_lo
+f20dc	f20dd	scalar			u16	0da20e	name=c_tq_etc_fault_rate
+f20de	f20df	scalar			u16	0da1fc,0da20e	name=c_tq_etc_normal_lim
+f20e0	f20e1	scalar			u16	09c87a,09c884	name=c_tq_revlim_max
+f20e2	f20e3	scalar			u16	09c884	name=c_tq_revlim_ramp
+f20e4	f20e5	scalar			u16	0da830,0da842,0da866	name=c_tq_l1_idle_lim
+f20e6	f20e7	scalar			u16	0da416	name=c_tq_test_fixed
+f20e8	f20e9	scalar			u16	0d7978	name=c_gbox_ratio_g1_nom
+f20ea	f20eb	scalar			u16	0d7978	
+f20ec	f20ed	scalar			u16	0d7978	
+f20ee	f20ef	scalar			u16	0d7978	
+f20f0	f20f1	scalar			u16	0d7978	
+f20f2	f20f2	scalar			u8	0c7110	
+f20f3	f20f3	scalar			u8	0c745a	
+f20f4	f20f4	scalar			u8	0c7110	
+f20f5	f20f5	scalar			u8	0c7110	
+f20f6	f20f6	scalar			u8	0c7110	
+f20f7	f20f7	scalar			u8	0c7110	
+f20f8	f20f8	scalar			u8	0c7110	
+f20f9	f20f9	scalar			u8	0c6bb2	
+f20fa	f20fa	scalar			u8	0c6918	
+f20fb	f20fb	scalar			u8	0c6918	
+f20fc	f20fc	scalar			u8	0c6918	
+f20fd	f20fd	scalar			u8	0c6918	
+f20fe	f20fe	scalar			u8	0c6918	
+f20ff	f20ff	scalar			u8	0c6918	
+f2100	f2101	scalar			u16	0ab30c	name=c_ckp_adc_pp_max
+f2102	f2103	scalar			u16	0ab30c	name=c_ckp_adc_hi_max
+f2104	f2105	scalar			u16	0ab30c	name=c_ckp_adc_lo_min
+f2106	f2107	scalar			u16	0d03d4	name=c_app2_adc_kick_hys
+f2108	f2109	scalar			u16	0d0bf4	name=c_app2_adc_hi_flt
+f210a	f210b	scalar			u16	0d0bf4	name=c_app2_adc_lo_flt
+f210c	f210d	scalar			u16	0d0008	name=c_app2_adc_max
+f210e	f210f	scalar			u16	0d0008	name=c_app2_adc_min_deg
+f2110	f2111	scalar			u16	0d0008	name=c_app2_adc_min_norm
+f2112	f2113	scalar			u16	0d03d4	name=c_app2_adc_kickdn
+f2114	f2115	scalar			u16	0d644c	
+f2116	f2117	scalar			u16	0d644c	
+f2118	f2119	scalar			u16	0d644c	
+f211a	f211b	scalar			u16	0d644c	
+f211c	f211d	scalar			u16	0d5076,0d5128,0d5164,0d5e50,0d619a	name=c_thr_stop1_lo_def
+f211e	f211f	scalar			u16	0d5076,0d5128,0d5164,0d5e50,0d619a	name=c_thr_stop2_lo_def
+f2120	f2121	scalar			u16	0d6290	
+f2122	f2123	scalar			u16	0d5212	
+f2124	f2125	scalar			u16	0d5212	
+f2126	f2127	scalar			u16	0d619a	
+f2128	f2129	scalar			u16	0d5212,0d5ecc	
+f212a	f212b	scalar			u16	0d5212	
+f212c	f212d	scalar			u16	0d5212	
+f212e	f212f	scalar			u16	0d6076	
+f2130	f2131	scalar			u16	0d5076,0d5128,0d5164,0d5e50,0d619a	name=c_thr_lh1_def
+f2132	f2133	scalar			u16	0d5076,0d5128,0d5164,0d5e50,0d619a	name=c_thr_lh2_def
+f2134	f2134	scalar			u8	09cc72,09d3b6	
+f2135	f2135	unknown					
+f2136	f2137	scalar			u16	09e68e	name=c_alt_volt_crank_off
+f2138	f2139	scalar			u16	09e606,09e64a,09e68e	name=c_alt_volt_ramp_start
+f213a	f213a	scalar			u8	09e238	name=c_alt_ubatt_hi_thr
+f213b	f213b	scalar			u8	09d896,09d99a	name=c_alt_pwm_off_duty
+f213c	f213d	scalar			u16	09e7fa	
+f213e	f213f	scalar			u16	09e7fa	
+f2140	f2141	scalar			u16	09e7fa	name=c_alt_volt_cmd_max
+f2142	f2143	scalar			u16	09e7fa	name=c_alt_volt_cmd_min
+f2144	f2144	scalar			u8	09e238	name=c_alt_ubatt_lo_thr
+f2145	f2145	scalar			u8	09d99a	name=c_alt_pwm_fixed_duty
+f2146	f2146	scalar			u8	0bb2fa,0bb7b4	name=c_cam_diag_ubatt_min
+f2147	f2147	scalar			u8	09cc72	
+f2148	f2148	scalar			u8	0dacec	
+f2149	f2149	scalar			u8	0b83da	name=c_cam_ubatt_max
+f214a	f214a	scalar			u8	0dabe2	
+f214b	f214b	scalar			u8	0dabe2	
+f214c	f214d	scalar			u16	09d44e	
+f214e	f214e	scalar			u8	0bcd7e	
+f214f	f214f	scalar			u8	0d162e	
+f2150	f2150	scalar			u8	0dacec	
+f2151	f2151	scalar			u8	0b7e1e	
+f2152	f2152	scalar			u8	0b83da	name=c_cam_ubatt_min
+f2153	f2153	scalar			u8	0dabe2	
+f2154	f2154	scalar			u8	0ccee4	name=c_thr_safepin_ubatt
+f2155	f2155	scalar			u8	0dabe2	
+f2156	f2156	scalar			u8	0dabe2	
+f2157	f2157	scalar			u8	0acc92	name=c_eng_stat_vss_th
+f2158	f2158	scalar			u8	0d5212	
+f2159	f2159	scalar			u8	0c7110	
+f215a	f215a	scalar			u8	0c6918	
+f215b	f215b	scalar			u8	0d2458	
+f215c	f215d	scalar			u16	09e43e	
+f215e	f215f	scalar			u16	09e43e	
+f2160	f2161	scalar			u16	0e8a10	name=c_ubatt_kl15_max
+f2162	f2163	scalar			u16	0e8a10	name=c_ubatt_kl15_min
+f2164	f2165	scalar			u16	0e8a10	name=c_ubatt_mrel_max
+f2166	f2167	scalar			u16	0e8a10	name=c_ubatt_mrel_min
+f2168	f2169	scalar			u16	0e88e4	name=c_mrel_sticky_thresh
+f216a	f216b	scalar			u16	0dae54	
+f216c	f216d	scalar			u16	0dae54	
+f216e	f216f	scalar			u16	0dae54	
+f2170	f2171	scalar			u16	0dae54	
+f2172	f2173	scalar			u16	0dae54	
+f2174	f2175	scalar			u16	0dae54	
+f2176	f2177	scalar			u16	0dae54	
+f2178	f2179	scalar			u16	0c79e6,0c7b74	
+f217a	f217b	scalar			u16	0c78a0	
+f217c	f217d	scalar			u16	0c78a0	
+f217e	f217f	scalar			u16	0c79e6,0c7b74	
+f2180	f2181	scalar			u16	0c78a0	
+f2182	f2183	scalar			u16	0c78a0	
+f2184	f2185	scalar			u16	0cde94	
+f2186	f2187	scalar			u16	0cde94	
+f2188	f2189	scalar			u16	0cde94	
+f218a	f218b	scalar			u16	0cde94	
+f218c	f218d	scalar			u16	0c75fe	
+f218e	f218f	scalar			u16	0c75fe	
+f2190	f2191	scalar			u16	0dba1a	
+f2192	f2193	scalar			u16	0dbb3e	
+f2194	f2195	scalar			u16	0c6788	
+f2196	f2197	scalar			u16	0dbb3e	
+f2198	f2199	scalar			u16	0c6788	
+f219a	f219b	scalar			u16	0c64c6	
+f219c	f219d	scalar			u16	0c64c6	
+f219e	f219f	scalar			u16	0cedba	
+f21a0	f21a1	scalar			u16	0ceb7a	
+f21a2	f21a3	scalar			u16	0c6462	
+f21a4	f21a5	scalar			u16	0c6462	
+f21a6	f21a7	scalar			u16	0dbb3e	
+f21a8	f21a9	scalar			u16	0dbb3e	
+f21aa	f21ab	scalar			u16	0ceb7a	
+f21ac	f21ad	scalar			u16	0c5128	
+f21ae	f21af	scalar			u16	0c6462,0c64c6	
+f21b0	f21b1	scalar			u16	0cf7ae	
+f21b2	f21b3	scalar			u16	0c752a	
+f21b4	f21b5	scalar			u16	0c752a	
+f21b6	f21b7	scalar			u16	0c5d5c	
+f21b8	f21b9	scalar			u16	0c577c	
+f21ba	f21bb	scalar			u16	0c5d5c	
+f21bc	f21bd	scalar			u16	0c577c	
+f21be	f21be	scalar			u8	0c5590	
+f21bf	f21bf	unknown					
+f21c0	f21c1	scalar			u16	0db5e6	
+f21c2	f21c3	scalar			u16	0db5e6	
+f21c4	f21c5	scalar			u16	0db5e6	
+f21c6	f21c7	scalar			u16	0db5e6	
+f21c8	f21c9	scalar			u16	0db956	
+f21ca	f21cb	scalar			u16	0c752a,0c75fe	
+f21cc	f21cc	scalar			u8	0a03b4	
+f21cd	f21cd	unknown					
+f21ce	f21cf	scalar			u16	0a5cd4	name=c_can_280_cru_hyst
+f21d0	f21d0	scalar			u8	09ef48	
+f21d1	f21d1	scalar			u8	0ab5ce	name=c_odo_vss_fault_inc
+f21d2	f21d3	scalar			u16	0d1bf6	
+f21d4	f21d5	scalar			u16	0d1e7e	
+f21d6	f21d6	scalar			u8	0d1e7e	
+f21d7	f21d7	scalar			u8	0d8aba	name=c_tq_launch_res_vss_off
+f21d8	f21d8	scalar			u8	0d8aba	name=c_tq_launch_res_vss_on
+f21d9	f21d9	scalar			u8	0ad4be	
+f21da	f21db	scalar			u16	0dbfc6	
+f21dc	f21dd	scalar			u16	0dbfc6	
+f21de	f21df	scalar			u16	0dbfc6	
+f21e0	f21e1	scalar			u16	0dbfc6	
+f21e2	f21e2	scalar			u8	0cdc18	
+f21e3	f21e3	unknown					
+f21e4	f21e5	scalar			u16	0d1bf6	name=c_cru_vss_max
+f21e6	f21e7	scalar			u16	0dbfc6	
+f21e8	f21e8	scalar			u8	0ab932	
+f21e9	f21e9	scalar			u8	0ce988	
+f21ea	f21ea	scalar			u8	0ab932	
+f21eb	f21eb	scalar			u8	0cdc18	
+f21ec	f21ed	scalar			u16	0d1bf6	name=c_cru_vss_min
+f21ee	f21ee	scalar			u8	09c436	
+f21ef	f21ef	scalar			u8	0a000c	
+f21f0	f21f0	scalar			u8	0ad1aa	
+f21f1	f21f1	scalar			u8	0ce988	
+f21f2	f21f2	scalar			u8	0bcd7e	
+f21f3	f21f3	scalar			u8	0cbebc	
+f21f4	f21f4	scalar			u8	0d0fc2	name=c_ped_brk_ovr_vss
+f21f5	f21f5	unknown					
+f21f6	f21f7	scalar			u16	0d1bf6	
+f21f8	f21f9	scalar			u16	0d1bf6	
+f21fa	f21fb	scalar			u16	0d1bf6	
+f21fc	f21fd	scalar			u16	0d1bf6	
+f21fe	f21ff	scalar			u16	0dbf20,0dbfc6	
+f2200	f2200	scalar			u8	0b55b4	
+f2201	f2201	unknown					
+f2202	f2203	scalar			u16	0d1bf6	name=c_cru_set_vss_max
+f2204	f2205	scalar			u16	0d1bf6	name=c_cru_set_vss_min
+f2206	f2207	scalar			u16	0d162e	
+f2208	f2209	scalar			u16	0d1e7e	
+f220a	f220b	scalar			u16	0d1e7e	
+f220c	f220d	scalar			u16	0d162e	
+f220e	f220f	scalar			u16	0d162e	
+f2210	f2211	scalar			u16	0d162e	
+f2212	f2213	scalar			u16	0d162e	
+f2214	f2214	scalar			u8	0d8ff2	name=c_tq_ped_vss_hi
+f2215	f2215	scalar			u8	0cc75e	name=c_wdm_qa_vss_hi
+f2216	f2216	scalar			u8	0d8ff2	name=c_tq_ped_vss_lo
+f2217	f2217	scalar			u8	0cc75e	name=c_wdm_qa_vss_lo
+f2218	f2219	scalar			u16	0a03b4	
+f221a	f221a	scalar			u8	0dc746	
+f221b	f221b	scalar			u8	0dc746	
+f221c	f221c	scalar			u8	0dc746	
+f221d	f221d	scalar			u8	0dc6fa	
+f221e	f221e	scalar			u8	0dc6fa	
+f221f	f221f	scalar			u8	0dc6fa	
+f2220	f2220	scalar			u8	0dccf2	
+f2221	f2221	scalar			u8	0dccf2	
+f2222	f2223	scalar			u16	0db2d6	
+f2224	f2224	unknown					
+f2225	f2225	scalar			u8	09cc72,09d400,09d750,09d7fa,09d844,09ff80,0a4d32,0a4dec,0a52ee,0a7b84,0d870e	name=c_ac_tq_mode
+f2226	f2226	scalar			u8	09d6a8	name=c_ac_force_equip
+f2227	f2227	scalar			u8	0c8638	
+f2228	f2228	scalar			u8	0b8e5e	
+f2229	f2229	scalar			u8	0d7168	
+f222a	f222a	scalar			u8	0d7168	
+f222b	f222b	scalar			u8	0d7168	
+f222c	f222c	scalar			u8	0d7168	
+f222d	f222d	scalar			u8	0d7168	
+f222e	f222e	scalar			u8	09d99a	name=c_alt_pwm_fixed_en
+f222f	f222f	scalar			u8	09ddba	
+f2230	f2230	scalar			u8	09eef6,09ef26,0c8302,0c8eee,0d28f4	name=c_baro_sens_en
+f2231	f2231	scalar			u8	0a78ae	
+f2232	f2232	scalar			u8	0c8432	
+f2233	f2233	scalar			u8	0d8e4c	
+f2234	f2234	scalar			u8	0ba1f6	
+f2235	f2235	scalar			u8	0bcb84	name=c_cam_ex_unstick_en
+f2236	f2236	scalar			u8	09ed64	name=c_amb_temp_can_en
+f2237	f2237	scalar			u8	0a5b0e	
+f2238	f2238	scalar			u8	0b1354	
+f2239	f2239	scalar			u8	0b039e	
+f223a	f223a	scalar			u8	0aff10	
+f223b	f223b	scalar			u8	0db2d6	
+f223c	f223c	scalar			u8	0db294	name=c_vid_ignore
+f223d	f223d	scalar			u8	0db2d6	
+f223e	f223e	scalar			u8	09c026	
+f223f	f223f	scalar			u8	09b98a	
+f2240	f2240	scalar			u8	09b98a	
+f2241	f2241	scalar			u8	09b98a	
+f2242	f2242	scalar			u8	09b98a	
+f2243	f2243	scalar			u8	09b98a	
+f2244	f2244	scalar			u8	0da416	name=c_tq_cat_retard_en
+f2245	f2245	scalar			u8	0cdc18	
+f2246	f2246	scalar			u8	0aaac6	
+f2247	f2247	scalar			u8	0aaac6	
+f2248	f2248	scalar			u8	0d162e	
+f2249	f2249	scalar			u8	0d162e	
+f224a	f224a	scalar			u8	0cb9ce	
+f224b	f224b	scalar			u8	0cb9ce	
+f224c	f224c	scalar			u8	0bbe6a	name=c_cam_active_test_en
+f224d	f224d	scalar			u8	0b7212	
+f224e	f224e	scalar			u8	0ab932	
+f224f	f224f	scalar			u8	0ac6c6	name=c_air_dens_filt_en
+f2250	f2250	scalar			u8	0b8e5e	
+f2251	f2251	scalar			u8	0c8d38	
+f2252	f2252	scalar			u8	0bcd7e	
+f2253	f2253	scalar			u8	0bd2e0,0bd33e	name=c_cam_dt_meas_en
+f2254	f2254	scalar			u8	0b69bc	
+f2255	f2255	scalar			u8	0b69bc	
+f2256	f2256	scalar			u8	09b98a	
+f2257	f2257	scalar			u8	09b98a	
+f2258	f2258	scalar			u8	0cc046	
+f2259	f2259	scalar			u8	0cbd00,0cc046	
+f225a	f225a	scalar			u8	0b0000,0b01e0,0b140a,0b1518,0b188e	name=c_obd_simcond_en
+f225b	f225b	scalar			u8	0b69bc	
+f225c	f225c	scalar			u8	0db2d6,0db590	name=c_vid_enable
+f225d	f225d	scalar			u8	0c7c3e,0c8162	name=c_air_maf_direct_en
+f225e	f225e	scalar			u8	0a0cf2,0aafce,0ab098,0ab12c,0ab30c	name=c_ckp_limp_bypass
+f225f	f225f	scalar			u8	0ae28c	name=c_obd_first_fail_log_en
+f2260	f2260	scalar			u8	0cbd00	
+f2261	f2261	scalar			u8	0c9e4e	
+f2262	f2262	scalar			u8	0a7b84	
+f2263	f2263	scalar			u8	0ac5ba	
+f2264	f2264	scalar			u8	0a949e	
+f2265	f2265	scalar			u8	0a949e	
+f2266	f2266	scalar			u8	0cb9ce	
+f2267	f2267	scalar			u8	0d8f0c	
+f2268	f2268	scalar			u8	0a000c	name=c_gear_raw_mode
+f2269	f2269	scalar			u8	0d8e4c	
+f226a	f226a	scalar			u8	0b28a4,0b2d82	name=c_ign_fixed_angle_en
+f226b	f226b	scalar			u8	0b3230	
+f226c	f226c	scalar			u8	0b2810	name=c_ign_final_path_en
+f226d	f226d	scalar			u8	0cb64e,0cb952	
+f226e	f226e	scalar			u8	0acd88	
+f226f	f226f	scalar			u8	0cdb90	
+f2270	f2270	scalar			u8	0b69bc	
+f2271	f2271	scalar			u8	0b2602	
+f2272	f2272	scalar			u8	0adb8a	name=c_fuel_cons_add_en
+f2273	f2273	scalar			u8	09b0a0	
+f2274	f2274	scalar			u8	0d911e	name=c_tq_overrun_keep_floor
+f2275	f2275	scalar			u8	0c5d5c	
+f2276	f2276	scalar			u8	0c577c	
+f2277	f2277	unknown					
+f2278	f2278	scalar			u8	0b0c10	
+f2279	f2279	scalar			u8	0ab7b8	
+f227a	f227a	scalar			u8	0cd912	
+f227b	f227b	scalar			u8	0a9b52	
+f227c	f227c	scalar			u8	0cb64e,0cb90c	
+f227d	f227d	scalar			u8	0c2372,0c2e72	
+f227e	f227e	scalar			u8	0a9b52	
+f227f	f227f	scalar			u8	0c3108	
+f2280	f2280	scalar			u8	0c3a08	
+f2281	f2281	scalar			u8	0c3b78,0c3c82	
+f2282	f2282	scalar			u8	0c4d40	
+f2283	f2283	scalar			u8	0cc570	
+f2284	f2284	scalar			u8	0c7078	
+f2285	f2285	unknown					
+f2286	f2286	scalar			u8	0c6c26	
+f2287	f2288	unknown					
+f2289	f2289	scalar			u8	0c8432	
+f228a	f228a	scalar			u8	0d2124	
+f228b	f228c	unknown					
+f228d	f228d	scalar			u8	0c7e2e	
+f228e	f228e	scalar			u8	09ef48,09f212,0c8eee	name=c_baro_map_start_en
+f228f	f228f	scalar			u8	0c3dc6	
+f2290	f2290	scalar			u8	0c3dc6	
+f2291	f2291	scalar			u8	0c3dc6	
+f2292	f2292	scalar			u8	0c9a96	
+f2293	f2293	scalar			u8	09b98a	name=c_misf_eval_dis
+f2294	f2294	scalar			u8	0cb64e	
+f2295	f2295	scalar			u8	0ccee4,0d5212	
+f2296	f2296	scalar			u8	0d8e4c	
+f2297	f2297	scalar			u8	0d8324	
+f2298	f2298	scalar			u8	0d2458	
+f2299	f2299	scalar			u8	0cc046	
+f229a	f229a	scalar			u8	0cbd00	
+f229b	f229b	scalar			u8	0d0fc2	name=c_ped_brk_ovr_en
+f229c	f229c	unknown					
+f229d	f229d	scalar			u8	0cb64e	name=c_misf_test_inj_en
+f229e	f229e	unknown					
+f229f	f229f	scalar			u8	0c638c	
+f22a0	f22a0	scalar			u8	0e8080	name=c_l2_cal_cks_bypass
+f22a1	f22a1	scalar			u8	0b68f0,0b69bc	
+f22a2	f22a2	scalar			u8	0ac5ba	
+f22a3	f22a3	scalar			u8	09e97c	name=c_amb_temp_fixed_en
+f22a4	f22a4	scalar			u8	0c9890	
+f22a5	f22a5	scalar			u8	0c9890	
+f22a6	f22b7	unknown					
+f22b8	f22b8	scalar			u8	0cccea	
+f22b9	f22b9	scalar			u8	0d40ec	
+f22ba	f22ba	scalar			u8	0d8324	
+f22bb	f22bb	scalar			u8	0cccea	
+f22bc	f22bc	scalar			u8	09b0a0,0cccea	
+f22bd	f22bd	scalar			u8	09b0a0,0cccea	
+f22be	f22be	scalar			u8	0c8960	name=c_thr_sp_override_en
+f22bf	f22bf	scalar			u8	0d8a7a	name=c_tq_aux_res_dis
+f22c0	f22c0	scalar			u8	09ddba	name=c_alt_ramp_mod_en
+f22c1	f22c1	scalar			u8	0d8324	
+f22c2	f22c2	scalar			u8	0b7212	
+f22c3	f22c3	scalar			u8	0b7212	
+f22c4	f22c4	scalar			u8	0da416	name=c_tq_ign_force_coord
+f22c5	f22c5	scalar			u8	0da416	name=c_tq_ign_veto_coord
+f22c6	f22c6	scalar			u8	0d9492,0d949e	name=c_tq_flag_fd82_8
+f22c7	f22c7	scalar			u8	0b35a4	name=c_ign_tq_cap_dis
+f22c8	f22c8	scalar			u8	0da866	name=c_tq_l1_softlim_dis
+f22c9	f22c9	scalar			u8	0da866	name=c_tq_l1_ign_lim_dis
+f22ca	f22ca	unknown					
+f22cb	f22cb	scalar			u8	0da866	name=c_tq_l1_air_lim_dis
+f22cc	f22cc	scalar			u8	0d7978	
+f22cd	f22cd	scalar			u8	0d94aa	name=c_tq_damp_bypass
+f22ce	f22ce	scalar			u8	0acd88	
+f22cf	f22cf	scalar			u8	0da416	name=c_tq_test_mode
+f22d0	f22d0	scalar			u8	0be0d2	name=c_obd_pid_mask_opt
+f22d1	f22d1	scalar			u8	0c79e6,0c7b74	
+f22d2	f22d2	unknown					
+f22d3	f22d3	scalar			u8	0d1bf6	name=c_cru_ovr_err_en
+f22d4	f22d4	scalar			u8	0d1bf6	name=c_cru_und_err_en
+f22d5	f22d5	scalar			u8	0d1bf6	
+f22d6	f22d6	scalar			u8	0d162e	
+f22d7	f22d7	scalar			u8	0d162e	
+f22d8	f22d8	unknown					
+f22d9	f22d9	scalar			u8	0dc67e	name=c_fuel_tc_cam_en
+f22da	f22da	scalar			u8	0db2d6	
+f22db	f22db	scalar			u8	0db2d6	
+f22dc	f22dc	scalar			u8	0db2d6	
+f22dd	f22dd	scalar			u8	0db2d6	name=c_vid_def_vss_src
+f22de	f22de	scalar			u8	0db2d6	
+f22df	f22df	scalar			u8	0db2d6	
+f22e0	f22e0	scalar			u8	0db2d6	
+f22e1	f22e1	scalar			u8	0db2d6	
+f22e2	f22e2	scalar			u8	0b3730	name=c_ign_coil_temp_w_ect
+f22e3	f22e3	scalar			u8	0b3730	
+f22e4	f22e4	scalar			u8	0b3730	
+f22e5	f22e5	scalar			u8	0b3730	
+f22e6	f22e6	scalar			u8	0d5212	
+f22e7	f22e7	unknown					
+f22e8	f22e9	scalar			u16	0d5212	
+f22ea	f22ea	scalar			u8	0d5212	
+f22eb	f22eb	scalar			u8	0d5212	
+f22ec	f22ec	scalar			u8	0b3802	
+f22ed	f22ed	scalar			u8	0b3802	
+f22ee	f22ef	scalar			u16	0d5212	
+f22f0	f22f0	scalar			u8	0d5212	
+f22f1	f22f1	scalar			u8	0d5212	
+f22f2	f22f2	scalar			u8	0d5212	
+f22f3	f22f3	scalar			u8	0d457a	
+f22f4	f2305	unknown					
+f2306	f3eff	filler					0xFF padding
+f3f00	f3f01	unknown					
+f3f02	f3f02	scalar			u8	094082	name=c_mon_ped2_step
+f3f03	f3f03	scalar			u8	0942e6	name=c_mon_cruise_step
+f3f04	f3f04	scalar			u8	09414a	name=c_mon_ext_tq_step
+f3f05	f3f05	scalar			u8	09464e	name=c_mon_load_plaus_step
+f3f06	f3f06	scalar			u8	095a22	name=c_mon_rpm_step
+f3f07	f3f07	scalar			u8	095c1e	name=c_mon_ped_dyn_step
+f3f08	f3f08	scalar			u8	095c1e	name=c_mon_ped_stat_step
+f3f09	f3f09	scalar			u8	09464e	name=c_mon_tps_diff_step
+f3f0a	f3f0a	scalar			u8	096590	name=c_mon_idle_i_step
+f3f0b	f3f0b	scalar			u8	096590	name=c_mon_idle_p_step
+f3f0c	f3f0c	scalar			u8	096c1c	name=c_mon_loss_tq_step
+f3f0d	f3f0d	scalar			u8	096d64	name=c_mon_max_tq_step
+f3f0e	f3f0e	scalar			u8	096eac	name=c_mon_min_tq_step
+f3f0f	f3f0f	scalar			u8	096366	name=c_mon_tq_cmp_step
+f3f10	f3f10	scalar			u8	09597e	name=c_mon_limp_rpm_step
+f3f11	f3f11	scalar			u8	094082	name=c_mon_ped2_lim
+f3f12	f3f12	scalar			u8	0942e6	name=c_mon_cruise_lim
+f3f13	f3f13	scalar			u8	09414a	name=c_mon_ext_tq_lim
+f3f14	f3f14	scalar			u8	09464e	name=c_mon_load_plaus_lim
+f3f15	f3f15	scalar			u8	095a22	name=c_mon_rpm_lim
+f3f16	f3f16	scalar			u8	095c1e	name=c_mon_ped_dyn_lim
+f3f17	f3f17	scalar			u8	095c1e	name=c_mon_ped_stat_lim
+f3f18	f3f18	scalar			u8	09464e	name=c_mon_tps_diff_lim
+f3f19	f3f19	scalar			u8	096590	name=c_mon_idle_i_lim
+f3f1a	f3f1a	scalar			u8	096590	name=c_mon_idle_p_lim
+f3f1b	f3f1b	scalar			u8	096c1c	name=c_mon_loss_tq_lim
+f3f1c	f3f1c	scalar			u8	096d64	name=c_mon_max_tq_lim
+f3f1d	f3f1d	scalar			u8	096eac	name=c_mon_min_tq_lim
+f3f1e	f3f1e	scalar			u8	096366	name=c_mon_tq_cmp_lim
+f3f1f	f3f1f	scalar			u8	09597e	name=c_mon_limp_rpm_lim
+f3f20	f3f20	scalar			u8	09414a	name=c_mon_ext_tq_ubatt_max
+f3f21	f3f21	scalar			u8	094a9e	name=c_mon_dtc23_ok_cnt
+f3f22	f3f22	scalar			u8	094a9e	name=c_mon_dtc25_ok_cnt
+f3f23	f3f23	scalar			u8	094a9e,094b90	name=c_mon_dtc24_ok_cnt
+f3f24	f3f24	scalar			u8	0942e6	name=c_mon_cruise_min_gear
+f3f25	f3f25	unknown					
+f3f26	f3f27	scalar			u16	095c1e	name=c_mon_app1_offset
+f3f28	f3f29	scalar			u16	095c1e	name=c_mon_app1_gain
+f3f2a	f3f2a	scalar			u8	095c1e	name=c_mon_ped_dyn_filt_k
+f3f2b	f3f2b	unknown					
+f3f2c	f3f2d	scalar			u16	096590	name=c_mon_idle_i_ramp_k
+f3f2e	f3f2f	scalar			u16	096590	name=c_mon_idle_p_ramp_k
+f3f30	f3f30	scalar			u8	0970d2	name=c_mon_ped_blend_dn_step
+f3f31	f3f31	scalar			u8	0970d2	name=c_mon_ped_blend_up_step
+f3f32	f3f33	scalar			u16	0970d2	name=c_mon_perm_iir_b0
+f3f34	f3f35	scalar			u16	0970d2	name=c_mon_perm_iir_b1
+f3f36	f3f37	scalar			u16	0970d2	name=c_mon_perm_iir_a1
+f3f38	f3f38	scalar			u8	0961b0	name=c_mon_ign_opt_ofs
+f3f39	f3f39	unknown					
+f3f3a	f3f3b	scalar			u16	09464e	name=c_mon_load_pt1_k
+f3f3c	f3f3c	scalar			u8	095332	name=c_mon_active_rpm_min
+f3f3d	f3f3d	scalar			u8	095a22	name=c_mon_rpm_tol
+f3f3e	f3f3e	scalar			u8	096590	name=c_mon_idle_err_off_thr
+f3f3f	f3f3f	scalar			u8	09597e,0cd7e6	name=c_mon_limp_rpm_cap
+f3f40	f3f40	scalar			u8	09464e	name=c_mon_load_plaus_rpm_min
+f3f41	f3f41	scalar			u8	095c1e	name=c_mon_pedal_rpm_min
+f3f42	f3f42	scalar			u8	096eac	name=c_mon_min_tq_crank_rpm
+f3f43	f3f43	scalar			u8	09464e	name=c_mon_tps_diff_rpm_min
+f3f44	f3f44	scalar			u8	095c1e	name=c_mon_pedal_degrad_max
+f3f45	f3f45	scalar			u8	095c1e	name=c_mon_ped_dyn_tol
+f3f46	f3f46	scalar			u8	095c1e	name=c_mon_ped_stat_tol
+f3f47	f3f47	scalar			u8	0942e6	name=c_mon_cruise_hold_cnt
+f3f48	f3f48	scalar			u8	09414a	name=c_mon_ext_tq_hold_cnt
+f3f49	f3f49	scalar			u8	0960ce	name=c_mon_ect_step_div
+f3f4a	f3f4a	scalar			u8	097078,0970d2	name=c_mon_perm_hold_cnt
+f3f4b	f3f4b	scalar			u8	0950b8,095332	name=c_mon_active_delay_cnt
+f3f4c	f3f4c	scalar			u8	0960ce	name=c_mon_ect_ratelim
+f3f4d	f3f4d	scalar			u8	0960ce	name=c_mon_ect_sub_hi
+f3f4e	f3f4e	scalar			u8	0960ce	name=c_mon_ect_sub_lo
+f3f4f	f3f4f	scalar			u8	096590	name=c_mon_idle_i_ramp_ofs
+f3f50	f3f50	scalar			u8	096590	name=c_mon_idle_i_max
+f3f51	f3f51	scalar			u8	096590	name=c_mon_idle_p_ramp_ofs
+f3f52	f3f52	scalar			u8	096590	name=c_mon_idle_p_margin
+f3f53	f3f53	unknown					
+f3f54	f3f55	scalar			u16	096590	name=c_mon_idle_i_off_max
+f3f56	f3f56	scalar			u8	096590	name=c_mon_idle_p_off_max
+f3f57	f3f57	scalar			u8	096590	name=c_mon_idle_i_floor
+f3f58	f3f59	scalar			u16	095c1e	name=c_mon_app2_offset
+f3f5a	f3f5a	scalar			u8	095c1e	name=c_mon_app2_gain
+f3f5b	f3f5b	scalar			u8	094082	name=c_mon_ped2_wdm_tol
+f3f5c	f3f5c	scalar			u8	09464e	name=c_mon_tps_fallback
+f3f5d	f3f5d	scalar			u8	09464e	name=c_mon_tps_diff_tol
+f3f5e	f3f5e	scalar			u8	0942e6	name=c_mon_cruise_ubatt_min
+f3f5f	f3f5f	scalar			u8	0970d2	name=c_mon_ped_blend_vss_hi
+f3f60	f3f60	scalar			u8	0970d2	name=c_mon_ped_blend_vss_lo
+f3f61	f3f63	unknown					
+f3f64	f3ffb	filler					0xFF padding
+f3ffc	f3fff	checksum					name=c_l2_cal_checksum; Level-2 monitor cal additive checksum (u32 LE, seed 0xA5A5A5A5)
+f4000	f4013	unknown					
+f4014	f401a	axis	933a0		6 u8	0c6882	
+f401b	f401b	unknown					
+f401c	f4025	axis	910e4		4 u16	09d750	name=m_ac_press_lin
+f4026	f4033	axis	91d6a		6 u16	0a7b84	name=m_fan_ac_press
+f4034	f403a	axis	91d72		6 u8	0a7b84	name=m_fan_ac_press_d
+f403b	f4041	axis	910ec		6 u8	09d7fa	name=m_ac_r134a_sat_press
+f4042	f4055	axis		lib_axis_set_a_u16	9 u16	0cbebc	split axis A
+f4056	f4063	axis	91d96		6 u16	0a9460	name=m_evap_baro_corr
+f4064	f4071	axis	938e2		6 u16	0d3b56,0d3b68	
+f4072	f407f	axis	92852		6 u16	0b1394	name=m_obd_clv_baro
+f4080	f4091	axis		lib_axis_set_a_u16	8 u16	0d644c	split axis A
+f4092	f409f	axis	91f96		6 u16	0ac1be	name=m_cool_thst_baro_corr
+f40a0	f40c9	axis		lib_axis_set_b_u16	20 u16	0c8960	name=m_thr_area_axis; split axis B
+f40ca	f40d2	axis		lib_axis_set_b_u8	8 u8	0d4366	split axis B
+f40d3	f40db	axis		lib_axis_set_a_u8	8 u8	0d4366	split axis A
+f40dc	f40e9	axis	93a7c		6 u16	0d7978	
+f40ea	f40f0	axis	93388		6 u8	0c5590	
+f40f1	f40f7	axis	9331c,93324		6 u8	0c50fc,0c5128	
+f40f8	f4105	axis	91e16		6 u16	0aa3ba	name=m_evap_ramp_vap_k
+f4106	f4117	axis	93b22		8 u16	0d8a7a	name=m_tq_aux_res
+f4118	f4125	axis	91ec6		6 u16	0aaf56	name=m_evap_ts_dur
+f4126	f412a	unknown					
+f412b	f4133	axis	91ea6		8 u8	0aaac6	name=m_evap_duty_lin
+f4134	f4141	axis	93996		6 u16	0d4dde	
+f4142	f4148	axis	9376e		6 u8	0d2cee	
+f4149	f4159	axis	92f86		16 u8	0bc636	
+f415a	f4167	axis	93902		6 u16	0d3bba	
+f4168	f4175	axis	9390e		6 u16	0d3bba	
+f4176	f4183	axis		lib_axis_set_a_u16	6 u16	0d4308	split axis A
+f4184	f4191	axis		lib_axis_set_a_u16	6 u16	0d4366	split axis A
+f4192	f419e	axis	9354a		12 u8	0c9c6c	
+f419f	f41ab	axis	93556		12 u8	0c9c6c	
+f41ac	f41b2	axis	93742		6 u8	0d1e7e	
+f41b3	f41b3	unknown					
+f41b4	f41c5	axis	91d3e		8 u16	0a7b84	name=m_fan_ect_d
+f41c6	f41d3	axis	93756		6 u16	0d2cee	
+f41d4	f41f5	axis	92d28		16 u16	0b35a4	name=m_ign_retard_from_eff
+f41f6	f4217	axis	91d12		16 u16	0a51a2	name=m_can_cruise_ped
+f4218	f421b	axis	91d62		3 u8	0a7b84	name=m_fan_stage_to_duty
+f421c	f4235	axis	91d82		12 u16	0a949e	name=m_evap_valve_duty
+f4236	f4243	unknown					
+f4244	f4251	axis		lib_axis_set_b_u16	6 u16	0d3ce2	split axis B
+f4252	f425a	axis	91f6a		8 u8	0ac1be	name=m_cool_thst_tgt_ect
+f425b	f4264	axis	93ad0		9 u8	0d8324	
+f4265	f426d	axis	912c4		8 u8	0a000c	name=m_gear_ratio_filt_k
+f426e	f4276	unknown					
+f4277	f427f	axis	91d0a		8 u8	0a5888	name=m_can_gear_231
+f4280	f4288	axis	91d02		8 u8	0a54fa	name=m_can_shift_lamp
+f4289	f428f	axis	93b32		6 u8	0d8b4e	name=m_tq_gear_limit_mt
+f4290	f4294	axis	92dd2		4 u8	0b68f0,0b69bc	name=m_fuel_cut_stride
+f4295	f429d	axis	935d0		8 u8	0cc92a	name=m_wdm_qa_ign_eff
+f429e	f42a4	axis	91f86		6 u8	0ac1be	name=m_cool_thst_vss_corr
+f42a5	f42a9	axis		lib_axis_idx_a_u8	4 u8	0c1e72	split axis A
+f42aa	f42ae	axis	93210		4 u8	0c2372,0c2e72	
+f42af	f42af	unknown					
+f42b0	f42bd	axis	937da		6 u16	0d2cee	
+f42be	f42cb	axis	9378e		6 u16	0d31e8	
+f42cc	f42d5	axis		lib_axis_set_a_u16	4 u16	0cc53e	split axis A
+f42d6	f42e3	axis		lib_axis_set_b_u16	6 u16	0cb9ce	split axis B
+f42e4	f42ff	unknown					
+f4300	f430d	axis		lib_axis_set_b_u16	6 u16	0c9e4e	split axis B
+f430e	f4321	axis		lib_axis_set_a_u16	9 u16	0c9e4e	split axis A
+f4322	f4335	axis		lib_axis_set_b_u16	9 u16	0cc046	split axis B
+f4336	f4349	axis		lib_axis_set_b_u16	9 u16	0cc046	split axis B
+f434a	f4357	axis	93574		6 u16	0cb9ce	name=m_misf_cat_dmg_2d
+f4358	f4360	axis	935c4		8 u8	0cc92a	name=m_wdm_qa_ign_opt
+f4361	f4365	axis		lib_axis_idx_b_u8	4 u8	0c1e72	split axis B
+f4366	f436e	axis	932dc		8 u8	0c4556	name=m_lam_cat_prot_base
+f436f	f436f	unknown					
+f4370	f4389	axis		lib_axis_set_a_u16	12 u16	0c9a96	split axis A
+f438a	f4392	axis	935b8		8 u8	0cc92a	name=m_wdm_qa_tq_load
+f4393	f4393	unknown					
+f4394	f43a1	axis	93380		6 u16	0c5590	
+f43a2	f43af	axis	93264		6 u16	0c3360	
+f43b0	f43c1	axis		lib_axis_set_b_u16	8 u16	0d8d36	split axis B
+f43c2	f43cf	axis	93378		6 u16	0c5590	
+f43d0	f43d8	axis	93364		8 u8	0c4e74	
+f43d9	f43e1	axis	92846		8 u8	0b1394	name=m_obd_clv_load
+f43e2	f43ea	axis	93308		8 u8	0c5128	name=m_lam_postcat_tgt
+f43eb	f43eb	unknown					
+f43ec	f43f9	axis	937da		6 u16	0d2cee	
+f43fa	f4407	axis	9379e		6 u16	0d31e8	
+f4408	f4415	axis	936aa		6 u16	0ceff6	name=m_lam_o2_up_htr_maf
+f4416	f4423	axis	936b2		6 u16	0cf256	name=m_lam_o2_dn_htr_maf
+f4424	f4431	axis	93756		6 u16	0d2cee	
+f4432	f443f	axis	9333c		6 u16	0c5128	
+f4440	f444d	axis	93314		6 u16	0c5128	
+f444e	f4461	axis	938a6		9 u16	0d33e6	
+f4462	f4473	axis	936a2	lib_axis_set_a_u16	8 u16	0ceb7a	name=m_lam_o2_dn_fall_ref; split axis A
+f4474	f4485	ptrtarget	ptr@93522				data via program pointer table; extent to next item
+f4486	f448f	axis		lib_axis_set_b_u16	4 u16	0c8960	split axis B
+f4490	f4494	axis	93956		4 u8	0d4dde	
+f4495	f4495	unknown					
+f4496	f44a1	axis	9327c		5 u16	0c3dc6	name=m_lam_ltft_gain_a
+f44a2	f44b3	axis	932a4		8 u16	0c3dc6	
+f44b4	f44bf	axis	93288		5 u16	0c3dc6	name=m_lam_ltft_gain_b
+f44c0	f44d1	axis	932b4		8 u16	0c3dc6	
+f44d2	f44e3	axis	932ac		8 u16	0c3dc6	
+f44e4	f4505	axis		lib_axis_set_b_u16	16 u16	0c9a96	split axis B
+f4506	f4509	axis		lib_axis_set_a_u8	3 u8	0ab47e	split axis A
+f450a	f4510	axis	92014		6 u8	0ad1aa	name=m_eng_wot_load_th
+f4511	f4521	axis		lib_axis_set_a_u8	16 u8	0d8ff2	name=ax_tq_ped_standstill_rpm; split axis A
+f4522	f452a	axis	935a0,935ac		8 u8	0cc75e	name=m_wdm_qa_ped_low,m_wdm_qa_ped_high
+f452b	f4531	axis	912c4		6 u8	0a000c	name=m_gear_ratio_filt_k
+f4532	f453a	axis	935c4		8 u8	0cc92a	name=m_wdm_qa_ign_opt
+f453b	f4548	unknown					
+f4549	f454d	axis	93218		4 u8	0c2372,0c2e72	
+f454e	f4556	axis	93370		8 u8	0c549e	
+f4557	f455f	axis		lib_axis_set_b_u8	8 u8	0bfe62	split axis B
+f4560	f4568	axis		lib_axis_set_b_u8	8 u8	0bfe62	split axis B
+f4569	f4571	axis	932dc		8 u8	0c4556	name=m_lam_cat_prot_base
+f4572	f4576	axis	935d8		4 u8	0cca52	name=m_wdm_qa_tq_tol
+f4577	f457b	axis		lib_axis_set_a_u8	4 u8	0da866	name=ax_tq_l1_softlim_rpm; split axis A
+f457c	f4582	axis	935b8		6 u8	0cc92a	name=m_wdm_qa_tq_load
+f4583	f458b	axis	93a84		8 u8	0d7978	
+f458c	f459c	axis		lib_axis_set_a_u8	16 u8	0d8ff2	name=ax_tq_ped_moving_rpm; split axis A
+f459d	f45a3	axis	91f6a		6 u8	0ac1be	name=m_cool_thst_tgt_ect
+f45a4	f45aa	axis	92fa0		6 u8	0bcb06	name=m_cam_ex_edge_comp
+f45ab	f45b1	axis	92f98		6 u8	0bca66	name=m_cam_in_edge_comp
+f45b2	f45ba	axis	91f2e		8 u8	0ab932	name=m_cool_thst_ff_b
+f45bb	f45c3	axis	91d32		8 u8	0a78ae	name=m_cat_heat_at_drv
+f45c4	f45cc	axis	91d26		8 u8	0a78ae	name=m_cat_heat_at_idle
+f45cd	f45d3	axis		lib_axis_set_a_u8	6 u8	0cb9ce	split axis A
+f45d4	f45da	axis		lib_axis_set_a_u8	6 u8	0c9e4e	split axis A
+f45db	f45e7	axis		lib_axis_set_a_u8	12 u8	0bff26	split axis A
+f45e8	f45f4	axis		lib_axis_set_a_u8	12 u8	0bff26	split axis A
+f45f5	f45fd	axis	92846		8 u8	0b1394	name=m_obd_clv_load
+f45fe	f4604	axis		lib_axis_set_a_u8	6 u8	0c9e4e	split axis A
+f4605	f4615	axis		lib_axis_set_a_u8	16 u8	0d644c	split axis A
+f4616	f461b	axis	93b96		5 u8	0dbfc6	
+f461c	f4622	axis		lib_axis_set_a_u8	6 u8	0c7d9a	split axis A
+f4623	f4633	axis	91d12		16 u8	0a51a2	name=m_can_cruise_ped
+f4634	f463a	axis	910c2,910ca		6 u8	09d232,09d418	name=m_ac_wot_cut_th,m_ac_press_rise_max
+f463b	f4641	axis	93466		6 u8	0c7d44	name=m_air_manif_vol_rpm
+f4642	f464a	axis		lib_axis_set_b_u8	8 u8	0d4366,0d457a	split axis B
+f464b	f4653	axis	91f22		8 u8	0ab932	name=m_cool_thst_ff_a
+f4654	f4658	axis		lib_axis_set_a_u8	4 u8	0d644c	split axis A
+f4659	f4661	axis		lib_axis_set_a_u8	8 u8	0cccea	split axis A
+f4662	f466a	axis	93aac		8 u8	0d81a6	name=m_tq_cat_heat_res_pl
+f466b	f4673	axis	93ac4		8 u8	0d81a6	name=m_tq_cat_heat_res_idle
+f4674	f467a	axis	93b2a		6 u8	0d8aba	name=m_tq_launch_res
+f467b	f4681	axis	910aa		6 u8	09c884	name=m_tq_revlim_drpm_th
+f4682	f4688	axis	9200c		6 u8	0ad1aa	name=m_eng_wot_ped_th
+f4689	f468f	axis	933b4		6 u8	0c6918	
+f4690	f46a9	axis	92dde,92df6		12 u16	0b7212	name=m_idle_air_tq_a,m_idle_spark_tq_a
+f46aa	f46c3	axis	92dea,92e02		12 u16	0b7212	name=m_idle_air_tq_b,m_idle_spark_tq_b
+f46c4	f46dd	axis	92e2a		12 u16	0b7212	name=m_idle_i_ss_curve
+f46de	f46f7	axis	92e0e		12 u16	0b7212	name=m_idle_i_step
+f46f8	f4709	axis		lib_axis_set_a_u16	8 u16	0b7b54	split axis A
+f470a	f471b	axis	93b46		8 u16	0d8f4e	name=m_tq_runup_floor
+f471c	f4724	axis	92dea,92e02		8 u8	0b7212	name=m_idle_air_tq_b,m_idle_spark_tq_b
+f4725	f472d	axis	92e0e		8 u8	0b7212	name=m_idle_i_step
+f472e	f4739	axis	934ca		5 u16	0c8c66	name=m_air_manif_wall_ofs
+f473a	f4742	axis	93364		8 u8	0c4e74	
+f4743	f4743	unknown					
+f4744	f4751	axis	93a98		6 u16	0d7978	
+f4752	f4773	axis		lib_axis_set_a_u16	16 u16	0cbebc	split axis A
+f4774	f477d	axis	93532		4 u16	0c9c6c	name=m_fuel_crank_a
+f477e	f4787	axis	9353e		4 u16	0c9c6c	name=m_fuel_crank_b
+f4788	f4795	axis	93574		6 u16	0cb9ce	name=m_misf_cat_dmg_2d
+f4796	f479c	axis	933f2		6 u8	0c7110	
+f479d	f47a5	axis	93308		8 u8	0c5128	name=m_lam_postcat_tgt
+f47a6	f47b9	axis		lib_axis_set_a_u16	9 u16	0cc046	split axis A
+f47ba	f47cd	axis		lib_axis_set_a_u16	9 u16	0cc046	split axis A
+f47ce	f47db	axis		lib_axis_set_a_u16	6 u16	0c9e4e	split axis A
+f47dc	f47e4	axis		lib_axis_set_a_u8	8 u8	0d8324	split axis A
+f47e5	f47e5	unknown					
+f47e6	f47f7	axis		lib_axis_set_a_u16	8 u16	0d911e	name=ax_tq_antistall_ratio; split axis A
+f47f8	f4809	axis		lib_axis_set_a_u16	8 u16	0b7b54	split axis A
+f480a	f4817	axis		lib_axis_set_a_u16	6 u16	0d8cd2	split axis A
+f4818	f4820	axis		lib_axis_set_a_u8	8 u8	0d94aa	name=ax_tq_damp_res_rpm; split axis A
+f4821	f4826	axis	92e76		5 u8	0b7c06	name=m_inj_skip_mask
+f4827	f4835	axis	93796		14 u8	0d31e8	
+f4836	f483e	axis	92dae		8 u8	0b685e,0b68ac,0b68f0,0b69bc	name=m_fuel_cut_seq
+f483f	f483f	unknown					
+f4840	f484d	axis	93782		6 u16	0d31e8	
+f484e	f485b	axis	93a60		6 u16	0d7978	
+f485c	f486d	axis		lib_axis_set_b_u16	8 u16	0c8c66	split axis B
+f486e	f487b	axis	9346e		6 u16	0c8432	
+f487c	f488d	axis		lib_axis_set_a_u16	8 u16	0c8960	split axis A
+f488e	f48a7	axis	9391a		12 u16	0d40ec	
+f48a8	f48b5	ptrtarget	ptr@9382a				data via program pointer table; extent to next item
+f48b6	f48bf	axis	936e2		4 u16	0cff70	name=m_sens_psp_adc_to_pres
+f48c0	f48c6	axis	93618		6 u8	0cd2e0	name=m_idle_rpm_ped_assist
+f48c7	f48cd	axis	91f8e		6 u8	0ac1be	name=m_cool_thst_rpm_corr
+f48ce	f48d8	axis		lib_axis_set_a_u8	10 u8	0cccea	split axis A
+f48d9	f48e1	axis	935a0,935ac		8 u8	0cc75e	name=m_wdm_qa_ped_low,m_wdm_qa_ped_high
+f48e2	f48f3	axis	93398		8 u16	0c5d5c	
+f48f4	f4905	axis	93390		8 u16	0c577c	
+f4906	f490a	axis	93580		4 u8	0cb9ce	
+f490b	f4914	axis	92e96		9 u8	0b868c	name=m_cam_mode_sel
+f4915	f4915	unknown					
+f4916	f4927	axis		lib_axis_set_a_u16	8 u16	09e97c	name=c_batt_soak_axis; split axis A
+f4928	f4933	axis	93604		5 u16	0cd4d4	name=m_idle_rpm_ubatt_off
+f4934	f4941	axis	9397e		6 u16	0d4dde	
+f4942	f4953	axis	92e32		8 u16	0b7212	name=m_idle_flare_fac
+f4954	f4965	axis		lib_axis_set_a_u16	8 u16	0bfe62	split axis A
+f4966	f4973	axis	93ab8		6 u16	0d81a6	
+f4974	f497f	axis	9360c		5 u16	0cd4d4	name=m_idle_rpm_alt_off
+f4980	f4991	axis	9370e		8 u16	0d14e2	
+f4992	f49a3	axis	93706		8 u16	0d14e2	
+f49a4	f49ac	axis	92d70		8 u8	0b3730	name=m_ign_dwell_temp_fac
+f49ad	f49ad	unknown					
+f49ae	f49c3	axis		lib_axis_set_a_u16	10 u16	0cccea	split axis A
+f49c4	f49cc	axis	91096		8 u8	09c7b2	name=m_tq_psp_loss_decay
+f49cd	f49d3	axis	93872		6 u8	0d32c2	
+f49d4	f49da	axis	91f76		6 u8	0ac1be	name=m_cool_thst_iat_corr
+f49db	f49e1	axis	91f7e		6 u8	0ac1be	name=m_cool_thst_amb_corr
+f49e2	f49ef	axis		lib_axis_set_a_u16	6 u16	09e97c	name=c_alt_volt_batt_axis; split axis A
+f49f0	f49f9	axis	9396e		9 u8	0d4dde	
+f49fa	f49fe	axis	9397e		4 u8	0d4dde	
+f49ff	f4a07	axis	92e32		8 u8	0b7212	name=m_idle_flare_fac
+f4a08	f4a10	axis	93b46		8 u8	0d8f4e	name=m_tq_runup_floor
+f4a11	f4a19	axis		lib_axis_set_b_u8	8 u8	0bfe62	split axis B
+f4a1a	f4a20	axis	933a0		6 u8	0c6882	
+f4a21	f4a29	axis		lib_axis_set_a_u8	8 u8	0d8dfa	split axis A
+f4a2a	f4a2f	axis	934a6		5 u8	0c8302	
+f4a30	f4a71	axis	93896		32 u16	0d3512,0d35f4,0d373e	name=m_sens_ect_ntc
+f4a72	f4a7a	axis	91f46		8 u8	0ab932	name=m_cool_thst_err_p
+f4a7b	f4a83	axis	91f3a		8 u8	0ab932	name=m_cool_thst_dect
+f4a84	f4a8c	axis	91d46		8 u8	0a7b84	name=m_fan_ect_p
+f4a8d	f4a92	axis	9374e		5 u8	0d258a,0d2626	
+f4a93	f4a99	axis	91d4e		6 u8	0a7b84	name=m_fan_afterrun
+f4a9a	f4aab	axis	91f3a		8 u16	0ab932	name=m_cool_thst_dect
+f4aac	f4ab0	axis		lib_axis_set_b_u8	4 u8	0cc53e	split axis B
+f4ab1	f4ab7	axis	934d6		6 u8	0c8c66	
+f4ab8	f4ac0	axis	92d94		8 u8	0b39fc	name=m_ign_vct_temp_w
+f4ac1	f4ac9	axis	9107e		8 u8	09c7b2	name=m_tq_psp_res_ect
+f4aca	f4ad2	axis	93300		8 u8	0c4cf8	name=m_lam_dfco_enrich
+f4ad3	f4ad7	axis	93b96		4 u8	0dbfc6	
+f4ad8	f4ae0	axis	93b52		8 u8	0d9398	name=m_tq_start_ect
+f4ae1	f4ae6	axis	91e46		5 u8	0aa6b0	name=m_evap_ect_mult
+f4ae7	f4af0	axis		lib_axis_set_a_u8	9 u8	0cbebc	split axis A
+f4af1	f4afb	axis	9394a		10 u8	0d4d2e,0d4d44	name=m_cam_oil_temp
+f4afc	f4b04	axis		lib_axis_set_b_u8	8 u8	0cccea	split axis B
+f4b05	f4b0f	axis		lib_axis_set_a_u8	10 u8	0cccea	split axis A
+f4b10	f4b16	axis	91f4e		6 u8	0ab932	name=m_cool_thst_lim_a
+f4b17	f4b1d	axis	91f56		6 u8	0ab932	name=m_cool_thst_lim_b
+f4b1e	f4b26	axis	91f2e		8 u8	0ab932	name=m_cool_thst_ff_b
+f4b27	f4b2b	axis		lib_axis_set_a_u8	4 u8	0a7750	split axis A
+f4b2c	f4b30	axis	93692		4 u8	0ce30e	name=m_lam_trim_crank_oil
+f4b31	f4b39	axis	9342a		8 u8	0c75be	
+f4b3a	f4b3e	axis		lib_axis_set_a_u8	4 u8	0d8cac	split axis A
+f4b3f	f4b46	axis	91026		7 u8	09c1dc	name=m_cool_byp_t_max
+f4b47	f4b4e	axis	9102e		7 u8	09c1dc	name=m_cool_byp_t_min
+f4b4f	f4b53	axis		lib_axis_set_b_u8	4 u8	0d41ae	split axis B
+f4b54	f4b5c	axis	9392a		8 u8	0d49bc	
+f4b5d	f4b65	axis	92d94		8 u8	0b39fc	name=m_ign_vct_temp_w
+f4b66	f4b6c	axis	93ab8		6 u8	0d81a6	
+f4b6d	f4b72	axis	938be		5 u8	0d3680	
+f4b73	f4b78	axis	938a6		5 u8	0d33e6	
+f4b79	f4b7f	axis	938b2		6 u8	0d33e6	
+f4b80	f4b86	axis	933de		6 u8	0c6f46,0c6fe4	
+f4b87	f4b8b	axis		lib_axis_set_a_u8	4 u8	0d8d36	split axis A
+f4b8c	f4b94	axis	9370e		8 u8	0d14e2	
+f4b95	f4b99	axis	92d64		4 u8	0b367a	name=m_ign_coil_temp_init
+f4b9a	f4ba0	axis		lib_axis_set_b_u8	6 u8	0d8cd2	split axis B
+f4ba1	f4ba1	unknown					
+f4ba2	f4baf	axis	933f2		6 u16	0c7110	
+f4bb0	f4bbd	axis	933b4		6 u16	0c6918	
+f4bbe	f4bdf	axis	92d84		16 u16	0b396a	name=m_ign_retard_max_exh
+f4be0	f4bed	axis	91d1e		6 u16	0a78ae	name=m_cat_heat_temp_fac
+f4bee	f4bf4	axis	93a6c		6 u8	0d7978	
+f4bf5	f4bfb	axis	933ac		6 u8	0c6882,0c6918	
+f4bfc	f4c05	axis		lib_axis_set_a_u16	4 u16	0d4366,0d457a	split axis A
+f4c06	f4c0c	axis	93962		6 u8	0d4dde	
+f4c0d	f4c13	axis	93ae6		6 u8	0d870e	name=m_ac_tq_press
+f4c14	f4c35	axis	9389e		16 u16	0d37a6	name=m_sens_iat_ntc
+f4c36	f4c3e	axis	91d7a		8 u8	0a7b84	name=m_fan_iat_soak
+f4c3f	f4c43	axis	938f6		4 u8	0d3b84	
+f4c44	f4c48	axis	938ea		4 u8	0d3b84	
+f4c49	f4c4d	axis		lib_axis_set_a_u8	4 u8	0d41ae	split axis A
+f4c4e	f4c52	axis		lib_axis_set_a_u8	4 u8	0d41ae	split axis A
+f4c53	f4c59	axis		lib_axis_set_a_u8	6 u8	0d644c	split axis A
+f4c5a	f4c60	axis	938b2		6 u8	0d33e6	
+f4c61	f4c67	axis	933de		6 u8	0c6f46,0c6fe4	
+f4c68	f4c6c	axis	92d64		4 u8	0b367a	name=m_ign_coil_temp_init
+f4c6d	f4c73	axis	91d9e		6 u8	0a9460	name=m_evap_temp_corr
+f4c74	f4c7c	axis		lib_axis_set_a_u8	8 u8	0c7d44	split axis A
+f4c7d	f4c85	axis		lib_axis_set_b_u8	8 u8	0d8dfa	split axis B
+f4c86	f4c8e	axis		lib_axis_set_a_u8	8 u8	0d8324	split axis A
+f4c8f	f4c99	axis	9394a		10 u8	0d4d2e,0d4d44	name=m_cam_oil_temp
+f4c9a	f4c9e	axis	9369a		4 u8	0ce32e	name=m_lam_trim_stop_oil
+f4c9f	f4c9f	unknown					
+f4ca0	f4cb3	axis	9398a		9 u16	0d4dde	
+f4cb4	f4cc5	axis	90fde,90ff6		8 u16	09b0a0	name=m_thr_pid_d_5ms,m_thr_pid_d_10ms
+f4cc6	f4cd7	axis	90fd6,90fee		8 u16	09b0a0	name=m_thr_pid_i_5ms,m_thr_pid_i_10ms
+f4cd8	f4ce9	axis	90fce,90fe6		8 u16	09b0a0	name=m_thr_pid_p_5ms,m_thr_pid_p_10ms
+f4cea	f4cf0	axis	9101e,935e4		6 u8	09b0a0,0ccbb6	name=m_thr_aw_err_th,m_thr_track_err_lim
+f4cf1	f4cf1	unknown					
+f4cf2	f4d03	axis	9100e		8 u16	09b0a0	name=m_thr_i_spring_scale
+f4d04	f4d25	axis		lib_axis_set_b_u16	16 u16	0d644c	split axis B
+f4d26	f4d3f	axis	90ffe		12 u16	09b0a0	name=m_thr_spring_ff
+f4d40	f4d51	axis	93a84		8 u16	0d7978	
+f4d52	f4d5b	axis		lib_axis_set_a_u8	9 u8	0c9e4e	split axis A
+f4d5c	f4d69	axis	93a98		6 u16	0d7978	
+f4d6a	f4d7b	axis	93aa4		8 u16	0d7978	
+f4d7c	f4d8d	axis	91f22		8 u16	0ab932	name=m_cool_thst_ff_a
+f4d8e	f4d9f	axis		lib_axis_set_a_u16	8 u16	0bfe62	split axis A
+f4da0	f4db1	axis		lib_axis_set_a_u16	8 u16	0bfe62	split axis A
+f4db2	f4dc3	axis	91d32		8 u16	0a78ae	name=m_cat_heat_at_drv
+f4dc4	f4dd5	axis	91d26		8 u16	0a78ae	name=m_cat_heat_at_idle
+f4dd6	f4de7	axis	93aac		8 u16	0d81a6	name=m_tq_cat_heat_res_pl
+f4de8	f4df9	axis	93ac4		8 u16	0d81a6	name=m_tq_cat_heat_res_idle
+f4dfa	f4dfe	axis	935d8		4 u8	0cca52	name=m_wdm_qa_tq_tol
+f4dff	f4dff	unknown					
+f4e00	f4e19	axis	93b5a		12 u16	0da416	name=m_tq_inv_air_charge
+f4e1a	f4e1e	axis		lib_axis_set_b_u8	4 u8	0da866	name=ax_tq_l1_softlim_perm; split axis B
+f4e1f	f4e1f	unknown					
+f4e20	f4e2d	axis	93a74,93a90		6 u16	0d7978	
+f4e2e	f4e36	axis		lib_axis_set_a_u8	8 u8	0d3ce2	split axis A
+f4e37	f4e37	unknown					
+f4e38	f4e45	axis		lib_axis_set_a_u16	6 u16	09d99a	split axis A
+f4e46	f4e4e	axis	91016		8 u8	09b0a0	name=m_thr_aw_ubatt_lim
+f4e4f	f4e57	axis	91006		8 u8	09b0a0	name=m_thr_ubatt_gain
+f4e58	f4e5e	axis	92ed6		6 u8	0b94c4	
+f4e5f	f4e5f	unknown					
+f4e60	f4e71	axis		lib_axis_set_b_u16	8 u16	0c8c66	split axis B
+f4e72	f4e83	axis	939b4		8 u16	0d644c	
+f4e84	f4e95	axis		lib_axis_set_b_u16	8 u16	0c9890	split axis B
+f4e96	f4e9c	axis	93962		6 u8	0d4dde	
+f4e9d	f4ea2	axis	910f4		5 u8	09ed64	name=m_amb_temp_vss_filt
+f4ea3	f4ea9	axis	93742		6 u8	0d1e7e	
+f4eaa	f4eb0	ptrtarget	ptr@933da				data via program pointer table; extent to next item
+f4eb1	f4eb7	axis	91d5a		6 u8	0a7b84	name=m_fan_vss_lim
+f4eb8	f4ebe	axis	93a60		6 u8	0d7978	
+f4ebf	f4ec1	axis	93ad0		2 u8	0d8324	
+f4ec2	f4ec9	axis		lib_axis_set_a_u8	7 u8	09e97c	name=c_batt_vss_axis; split axis A
+f4eca	f4eda	axis	93568		16 u8	0cb64e	name=m_misf_test_pattern
+f4edb	f4eeb	axis	93568		16 u8	0cb64e	name=m_misf_test_pattern
+f4eec	f4ef4	axis	93af2,93b16		8 u8	0d870e	name=m_ac_tq_temp,m_ac_tq_trans
+f4ef5	f4efb	axis	93a3c,93a48,93a54		6 u8	0d7878	name=m_tq_alt_load_0
+f4efc	f4f0f	axis	93588		9 u16	0cbebc	name=m_misf_min_load_en
+f4f10	f4f1b	axis		lib_axis_set_a_u16	5 u16	0b8e5e	split axis A
+f4f1c	f4f28	axis		lib_axis_set_a_u8	12 u8	0ba1f6	split axis A
+f4f29	f4f31	axis	92eba		8 u8	0b8e5e	
+f4f32	f4f3a	axis	939bc	lib_axis_set_a_u8,lib_axis_set_b_u8	8 u8	0ac636,0c7e2e,0c8960,0c9890,0d644c	name=m_air_ve_cam_b_axis; split axis A; split axis B
+f4f3b	f4f3e	axis	92dae,92dd2		3 u8	0b685e,0b68ac,0b68f0,0b69bc	name=m_fuel_cut_seq,m_fuel_cut_stride
+f4f3f	f4f3f	unknown					
+f4f40	f4f47	axis	91dde	lib_axis_set_a_u16	3 u16	0a9b52,0aa840	name=m_evap_vap_gain_fast; split axis A
+f4f48	f4f59	unknown					
+f4f5a	f4f6b	axis	91046,91052		8 u16	09c6c4	name=m_tq_cold_res_mt,m_tq_cold_res_at
+f4f6c	f4f7d	axis		lib_axis_set_a_u16	8 u16	0c8960	split axis A
+f4f7e	f4f87	axis		lib_axis_set_a_u8	9 u8	09c884	split axis A
+f4f88	f4f90	axis	9201c,932f4		8 u8	0ad1aa,0bff26	name=m_eng_gear_load_th,m_lam_cat_prot_gear_fac
+f4f91	f4f99	axis	91076		8 u8	09c6c4	name=m_tq_cold_res_gear_at
+f4f9a	f4fa2	axis	939ce,939de,939ee,93a06	lib_axis_idx_a_u8	8 u8	0d7168	split axis A
+f4fa3	f4fab	axis	92dc6,92e22	lib_axis_idx_a_u8,lib_axis_set_b_u8	8 u8	0b68f0,0b69bc,0b7212,0d94aa,0d988e	name=m_fuel_cut_hold_b,m_idle_gear_fac_b,ax_tq_damp_gear_at; split axis A; split axis B
+f4fac	f4fb4	axis	9106e,91fd4,91fe0,91fec,91ff4,92000		8 u8	09c6c4,0acd88,0ad2f8	name=m_tq_cold_res_gear_mt,m_eng_overrun_rpm_norm,m_eng_overrun_rpm_ac,m_eng_cold_overrun_dly,m_eng_overrun_rpm_cat,m_eng_fc_delay
+f4fb5	f4fbd	axis	939d6,939e6,939fa,93a12	lib_axis_idx_a_u8	8 u8	0d7168	name=m_antijerk_obs_fb_mt; split axis A
+f4fbe	f4fc6	axis	92dba,92e1a	lib_axis_idx_a_u8,lib_axis_set_b_u8	8 u8	0b68f0,0b69bc,0b7212,0d94aa,0d988e	name=m_fuel_cut_hold_a,m_idle_gear_fac_a,ax_tq_damp_gear_mt; split axis A; split axis B
+f4fc7	f4fd7	axis	92d04,92d8c		16 u8	0b30dc,0b39b2	name=m_ign_eff,m_ign_eff_min_alias
+f4fd8	f4ff1	axis	931f8,93204		12 u16	0c1e28	name=m_knk_step_mid_load,m_knk_step_hi_load
+f4ff2	f4ff9	unknown					
+f4ffa	f500b	axis		lib_axis_set_a_u16	8 u16	0b32be,0b3526	split axis A
+f500c	f501d	axis	93594	lib_axis_set_b_u16	8 u16	0cc046	name=m_misf_ign_diff_max; split axis B
+f501e	f5037	axis		lib_axis_set_b_u16	12 u16	0d90a8,0d93b4	name=ax_tq_ind_charge; split axis B
+f5038	f503e	axis	93666,93672		6 u8	0cde94	name=m_cat_diag_ref_at,m_cat_diag_ref_mt
+f503f	f5047	axis	93776		8 u8	0d31e8	name=m_cat_egt_base
+f5048	f5050	axis	93936		8 u8	0d49d6	
+f5051	f5051	unknown					
+f5052	f5063	axis	93228,93230,93238,93240,93248,93250,93258	lib_axis_set_b_u16	8 u16	0c3360,0c3b78,0c3c82	name=m_lam_osc_adapt_gain; split axis B
+f5064	f5071	axis	936ca,936d6		6 u16	0cfba4	
+f5072	f5083	axis	9341e		8 u16	0c7b22	name=m_lam_exh_delay
+f5084	f5091	axis	91e0e,91e1e,91e4e,91e56,91e5e	lib_axis_set_a_u16	6 u16	0a949e,0a97ea,0a9b52,0aa3ba,0aa840	name=m_evap_ramp_dn,m_evap_ramp_st4,m_evap_vap_gain_norm,m_evap_vap_gain_st3,m_evap_vap_gain_st4; split axis A
+f5092	f509e	axis	92d1c	lib_axis_set_b_u8	12 u8	0b32be,0b3404,0b3526,0bfd90	name=m_ign_retard_lim; split axis B
+f509f	f50a2	axis		lib_axis_set_a_u8	3 u8	0c1556,0c261c	split axis A
+f50a3	f50ab	axis		lib_axis_set_b_u8	8 u8	0b39fc	split axis B
+f50ac	f50b4	axis		lib_axis_set_b_u8	8 u8	0b39fc	split axis B
+f50b5	f50bb	axis		lib_axis_set_b_u8	6 u8	0b45f8	split axis B
+f50bc	f50c4	axis		lib_axis_set_b_u8	8 u8	0b39fc	split axis B
+f50c5	f50cd	axis		lib_axis_set_b_u8	8 u8	0b39fc	split axis B
+f50ce	f50da	axis		lib_axis_set_b_u8	12 u8	0b39fc	split axis B
+f50db	f50e7	axis	91de6,91df2,91e2e,91e3a	lib_axis_set_b_u8	12 u8	0a9b52,0aa3ba,0aa6b0	name=m_evap_max_fuel_frac,m_evap_tgt_air_frac,m_evap_max_air_frac,m_evap_min_air_frac; split axis B
+f50e8	f50f5	axis	92fc0	lib_axis_set_b_u16	6 u16	0b86b6,0bd476	name=m_cam_catheat_scale; split axis B
+f50f6	f510f	axis		lib_axis_set_b_u16	12 u16	0b86b6	split axis B
+f5110	f511d	axis	93782,937ae,937b6,9383a,93846		6 u16	0d2cee,0d31e8	
+f511e	f512b	axis	936ba,936c2		6 u16	0cf7ae	name=m_lam_o2_up_resp_maf
+f512c	f5139	axis	937c6,937fe,9381e		6 u16	0d2cee,0d315a	
+f513a	f5147	axis	937e6,937ee,93806,9380e		6 u16	0d2cee,0d315a	
+f5148	f515b	axis	9343a,93442		9 u16	0c7b74	
+f515c	f516d	axis	932e8		8 u16	0bff26	name=m_lam_cat_prot_delta
+f516e	f517f	axis		lib_axis_set_b_u16	8 u16	0dcf12,0dd248	split axis B
+f5180	f5191	axis	93588		8 u16	0cbebc	name=m_misf_min_load_en
+f5192	f51b3	axis		lib_axis_set_a_u16	16 u16	0d8d36	split axis A
+f51b4	f51bc	axis	92dba,92dc6	lib_axis_set_a_u8	8 u8	0b68f0,0b69bc,0d988e	name=m_fuel_cut_hold_a,m_fuel_cut_hold_b,ax_tq_damp_rpm; split axis A
+f51bd	f51c5	axis	931e8,931f0,93220		8 u8	0c1556,0c261c	name=m_knk_diag_diff_thr,m_knk_diag_ref
+f51c6	f51df	axis		lib_axis_set_a_u16	12 u16	0c8c66	split axis A
+f51e0	f5209	axis	9345e,934fe,936f2	lib_axis_set_a_u16,lib_axis_set_b_u16	20 u16	0ac636,0c7c3e,0c8960,0c8fb6,0c922a,0d14a8	name=m_air_charge_max_rpm,m_air_maf_puls_corr,m_air_thr_flow_20x20,m_air_rpm_20_axis; split axis A; split axis B
+f520a	f522b	axis	92e8e,92fb8	lib_axis_set_a_u16	16 u16	0b868c,0b86b6,0bd476	name=m_cam_fl_pedal_thr,m_cam_catheat_pedal_thr; split axis A
+f522c	f5233	ptrtarget	ptr@910b6,ptr@910be				data via program pointer table; extent to next item
+f5234	f5241	axis	92fc0,92fe4	lib_axis_set_a_u16	6 u16	0b86b6,0bd476	name=m_cam_catheat_scale,m_cam_hot_oil_thr; split axis A
+f5242	f5248	axis	93344,9334c,93656,9365e		6 u8	0c5128,0cdc18	name=m_cat_diag_load_min,m_cat_diag_load_max
+f5249	f5259	axis	93b5a	lib_axis_set_a_u8	16 u8	0d90a8,0d93b4,0da416	name=m_tq_inv_air_charge,ax_tq_ind_rpm; split axis A
+f525a	f5260	axis	93666,93672		6 u8	0cde94	name=m_cat_diag_ref_at,m_cat_diag_ref_mt
+f5261	f5269	axis	93776		8 u8	0d31e8	name=m_cat_egt_base
+f526a	f5272	axis	93936,93942		8 u8	0d49d6,0d4bd0	
+f5273	f5279	axis	9348e,9349a,934ae		6 u8	0c8432,0c87c4	name=m_air_pi_kp,m_air_pi_ki
+f527a	f5282	axis		lib_axis_set_a_u8	8 u8	0d4366	split axis A
+f5283	f5287	axis		lib_axis_set_a_u8	4 u8	0ba1f6	split axis A
+f5288	f5290	axis	93258	lib_axis_set_a_u8	8 u8	0c3360,0c3b78,0c3c82	name=m_lam_osc_adapt_gain; split axis A
+f5291	f5297	axis	93294,9329c		6 u8	0c3dc6	
+f5298	f529e	axis	936ca,936d6		6 u8	0cfba4	
+f529f	f52a7	axis	91fae,91fb6,9344a	lib_axis_set_a_u8,lib_axis_set_b_u8	8 u8	0ac6c6,0c7c3e,0c8960,0c922a,0c9890	name=m_air_dens_filt_fac,m_air_dens_temp_fac,m_air_charge_max_2d; split axis A; split axis B
+f52a8	f52ae	axis	92e86		6 u8	0b83da	name=m_cam_oil_temp_max
+f52af	f52b3	axis	92fb0		4 u8	0bd1ea	name=m_cam_seg_div
+f52b4	f52b8	axis	92eae,92ec6,92ede,92f50		4 u8	0b8e5e,0b94c4,0bb85e	
+f52b9	f52c1	axis		lib_axis_set_a_u8	8 u8	0ba1f6	split axis A
+f52c2	f52ca	axis	92fa8	lib_axis_set_b_u8	8 u8	0ba1f6,0bcb84	split axis B
+f52cb	f52d7	axis	92fcc,92fd8		12 u8	0bd476	
+f52d8	f52e0	axis		lib_axis_set_a_u8	8 u8	0d7168	split axis A
+f52e1	f52f1	axis	92d1c,931e0,931f8,93204	lib_axis_set_a_u8	16 u8	0b32be,0b3404,0b3526,0bfb52,0bfc72,0bfd90,0c1e0e,0c1e28	name=m_ign_retard_lim,m_knk_en_load_thr,m_knk_step_mid_load,m_knk_step_hi_load; split axis A
+f52f2	f52f6	axis		lib_axis_idx_a_u8	4 u8	0c1e72	split axis A
+f52f7	f52f9	axis		lib_axis_idx_a_u8	2 u8	0bfb52,0bfc72	split axis A
+f52fa	f530a	axis		lib_axis_set_b_u8	16 u8	0c1556,0c261c	split axis B
+f530b	f5313	axis	9341e		8 u8	0c7b22	name=m_lam_exh_delay
+f5314	f531a	axis	93ae6,93af2,93afe,93b0a,93b16		6 u8	0d870e	name=m_ac_tq_press,m_ac_tq_temp,m_ac_tq_ramp_in,m_ac_tq_ramp_out,m_ac_tq_trans
+f531b	f5327	axis	93b66,93b72,93b7e,93b8a	lib_axis_set_a_u8	12 u8	0d911e,0da416	name=m_tq_min_ind_mt_diseng,m_tq_min_ind_mt_eng,m_tq_min_ind_at_diseng,m_tq_min_ind_at_eng,ax_tq_min_rpm; split axis A
+f5328	f532c	axis		lib_axis_set_a_u8	4 u8	0bcb84	split axis A
+f532d	f5333	axis		lib_axis_set_a_u8	6 u8	0cc046	split axis A
+f5334	f533c	axis		lib_axis_set_a_u8	8 u8	0b39fc	split axis A
+f533d	f5345	axis		lib_axis_set_a_u8	8 u8	0b39fc	split axis A
+f5346	f534e	axis		lib_axis_set_a_u8	8 u8	0b45f8	split axis A
+f534f	f5355	axis	91dae,91db6		6 u8	0a949e	name=m_evap_delay_steps,m_evap_delay_pt1
+f5356	f5362	axis	91de6,91df2,91e2e,91e3a	lib_axis_set_a_u8	12 u8	0a9b52,0aa3ba,0aa6b0	name=m_evap_max_fuel_frac,m_evap_tgt_air_frac,m_evap_max_air_frac,m_evap_min_air_frac; split axis A
+f5363	f536b	axis	92000		8 u8	0acd88	name=m_eng_fc_delay
+f536c	f5374	axis	92d48,92d54,92d5c		8 u8	0b3802	name=m_ign_dwell_base,m_ign_dwell_fac_min,m_ign_dwell_fac_max
+f5375	f537d	axis	934de,934e6		8 u8	0c8d38	
+f537e	f5386	axis	9201c,932e8,932f4		8 u8	0ad1aa,0bff26	name=m_eng_gear_load_th,m_lam_cat_prot_delta,m_lam_cat_prot_gear_fac
+f5387	f538f	axis		lib_axis_set_a_u8	8 u8	0b39fc	split axis A
+f5390	f5398	axis		lib_axis_set_a_u8	8 u8	0b39fc	split axis A
+f5399	f53a9	axis		lib_axis_set_a_u8	16 u8	0b39fc	split axis A
+f53aa	f53ae	axis	93956,93976,9398a		4 u8	0d4dde	
+f53af	f53b7	axis	91046,91052		8 u8	09c6c4	name=m_tq_cold_res_mt,m_tq_cold_res_at
+f53b8	f53c0	axis		lib_axis_set_a_u8	8 u8	0dc790,0dcf12,0dd248	split axis A
+f53c1	f53c1	unknown					
+f53c2	f53c9	axis	92d30,92d3c		3 u16	0aff9a	name=m_ign_start_adv_flt,m_ign_start_adv
+f53ca	f53d2	axis	93a3c,93a48,93a54		8 u8	0d7878	name=m_tq_alt_load_0
+f53d3	f53d9	axis	934f6		6 u8	0c9060	name=m_air_puls_thr
+f53da	f53ed	axis	93a06,93a12		9 u16	0d7168	
+f53ee	f5401	axis	939ee,939fa		9 u16	0d7168	
+f5402	f540a	axis	92dde,92df6		8 u8	0b7212	name=m_idle_air_tq_a,m_idle_spark_tq_a
+f540b	f540b	unknown					
+f540c	f541d	axis	9109e		8 u16	09c7b2	name=m_tq_psp_res_2d
+f541e	f542f	axis	91086,9108e		8 u16	09c7b2	name=m_tq_psp_loss_hi,m_tq_psp_loss_lo
+f5430	f5441	axis		lib_axis_set_a_u16	8 u16	0cc046	split axis A
+f5442	f5453	axis	93594		8 u16	0cc046	name=m_misf_ign_diff_max
+f5454	f5479	axis		lib_axis_set_b_u16	18 u16	0c8960	split axis B
+f547a	f5487	axis	93b32,93b3e		6 u16	0d8b4e	name=m_tq_gear_limit_mt,m_tq_gear_limit_fb
+f5488	f5491	axis	9348e,9349a		4 u16	0c87c4	name=m_air_pi_kp,m_air_pi_ki
+f5492	f54b3	axis		lib_axis_set_a_u16	16 u16	0c7e2e,0c8960	split axis A
+f54b4	f54cd	axis	91d82,91da6		12 u16	0a949e	name=m_evap_valve_duty,m_evap_max_flow_dp
+f54ce	f54de	axis		lib_axis_set_b_u8	16 u8	0d8ff2	name=ax_tq_ped_y; split axis B
+f54df	f54e3	axis		lib_axis_idx_a_u8	4 u8	0d3a4a	split axis A
+f54e4	f54f5	axis	93b0a		8 u16	0d870e	name=m_ac_tq_ramp_out
+f54f6	f5507	axis	93afe		8 u16	0d870e	name=m_ac_tq_ramp_in
+f5508	f5515	axis	93872,9387e,9388a		6 u16	0d32c2	
+f5516	f5523	axis	91d4e		6 u16	0a7b84	name=m_fan_afterrun
+f5524	f5535	axis	9109e,92e4e,92e56,92e5e		8 u16	09c7b2,0b7212	name=m_tq_psp_res_2d,m_idle_boost_a,m_idle_boost_b,m_idle_boost_c
+f5536	f553e	axis		lib_axis_set_a_u8	8 u8	0c577c,0c5d5c	split axis A
+f553f	f5544	axis	91036,9103e,910d2		5 u8	09c674,09cc72	name=m_tq_cold_win_t_min,m_tq_cold_win_t_max,m_ac_cold_inhibit_t
+f5545	f554b	axis	935f8	lib_axis_set_b_u8	6 u8	0cd1fe,0cd4d4	name=m_idle_rpm_init_u16; split axis B
+f554c	f5555	axis	935ec		9 u8	0cd1fe,0cd4d4	name=m_idle_rpm_base_u8
+f5556	f555b	axis	9360c		5 u8	0cd4d4	name=m_idle_rpm_alt_off
+f555c	f5562	axis	91fd4,91fe0,91ff4		6 u8	0ad2f8	name=m_eng_overrun_rpm_norm,m_eng_overrun_rpm_ac,m_eng_overrun_rpm_cat
+f5563	f556c	axis	935ec		9 u8	0cd1fe,0cd4d4	name=m_idle_rpm_base_u8
+f556d	f5575	axis	936fe,9371a		8 u8	0d14e2	
+f5576	f557e	axis		lib_axis_set_a_u8	8 u8	0b8d96	split axis A
+f557f	f5584	axis	9327c,93288		5 u8	0c3dc6	name=m_lam_ltft_gain_a,m_lam_ltft_gain_b
+f5585	f5591	axis	93532,9353e,9354a,93556,938ea,938f6,93902,9390e,93922,9392a		12 u8	0c9c6c,0d3b84,0d3bba,0d46a4,0d49bc	name=m_fuel_crank_a,m_fuel_crank_b,m_fuel_crank_ti
+f5592	f559a	axis	90f7e,90f86,90f92,90f9e,90faa,90fb6,90fc2,92d0c,92d30,92d3c		8 u8	09ae8e,0aff9a,0b2886	name=m_fuel_vid_crank_fac,m_fuel_vid_ast_at,m_fuel_vid_ast_mt,m_fuel_vid_run_a_at,m_fuel_vid_run_a_mt,m_fuel_vid_run_b_at,m_fuel_vid_run_b_mt,m_ign_afterstart_step,m_ign_start_adv_flt,m_ign_start_adv
+f559b	f55a1	axis	935f8	lib_axis_set_a_u8	6 u8	0cd1fe,0cd4d4	name=m_idle_rpm_init_u16; split axis A
+f55a2	f55aa	axis		lib_axis_idx_a_u8	8 u8	0a7750	split axis A
+f55ab	f55b4	axis	91fcc		9 u8	0acd88	name=m_eng_crk_to_run_rpm
+f55b5	f55bb	axis	92d14		6 u8	0b33ee	name=m_ign_coolant_ofs
+f55bc	f55c0	axis	93b66,93b72,93b7e,93b8a	lib_axis_set_b_u8	4 u8	0d911e,0da416	name=m_tq_min_ind_mt_diseng,m_tq_min_ind_mt_eng,m_tq_min_ind_at_diseng,m_tq_min_ind_at_eng,ax_tq_min_ect; split axis B
+f55c1	f55c9	axis	9105e,91066		8 u8	09c6c4	name=m_tq_cold_res_ect_mt,m_tq_cold_res_ect_at
+f55ca	f55d2	axis		lib_axis_set_a_u8	8 u8	0b45ae	split axis A
+f55d3	f55db	axis	92e3e,92e46		8 u8	0b7212	name=m_idle_i_ect_fac,m_idle_p_ect_fac
+f55dc	f55e4	axis	93762,937ce		8 u8	0d2cee	name=m_cat_lightoff_air
+f55e5	f55ed	axis		lib_axis_set_a_u8,lib_axis_set_b_u8	8 u8	0b8d96,0bd404	split axis A; split axis B
+f55ee	f55f4	axis	9326c,93274,93432		6 u8	0c3176,0c75be,0c78a0	
+f55f5	f55fb	axis	937be,937f6,93816		6 u8	0d2cba,0d2cee	
+f55fc	f5606	axis		lib_axis_set_a_u8	10 u8	0d23b0,0d23f6	split axis A
+f5607	f560f	axis		lib_axis_set_a_u8,lib_axis_set_b_u8	8 u8	0dc6a8,0dc790,0dce70,0dcf12,0dd248	split axis A; split axis B
+f5610	f5614	axis	93ba2		4 u8	0dc790	name=m_fuel_tc_min_delta
+f5615	f5615	unknown					
+f5616	f5627	axis		lib_axis_set_a_u16	8 u16	0bd476	split axis A
+f5628	f5635	axis	9387e,9388a		6 u16	0d32c2	
+f5636	f5643	axis	933ea,933fe		6 u16	0c6f46	
+f5644	f5655	axis		lib_axis_set_b_u16	8 u16	0d4366	split axis B
+f5656	f565c	axis	93762,937ce		6 u8	0d2cee	name=m_cat_lightoff_air
+f565d	f5665	axis	90f86,90f92,90f9e,90faa,90fb6,90fc2		8 u8	09ae8e	name=m_fuel_vid_ast_at,m_fuel_vid_ast_mt,m_fuel_vid_run_a_at,m_fuel_vid_run_a_mt,m_fuel_vid_run_b_at,m_fuel_vid_run_b_mt
+f5666	f566e	axis		lib_axis_set_b_u8	8 u8	0b45ae	split axis B
+f566f	f5677	axis	91fb6,9344a		8 u8	0ac6c6,0c7c3e	name=m_air_dens_temp_fac,m_air_charge_max_2d
+f5678	f5688	axis		lib_axis_set_a_u8	16 u8	0b937a,0bc2b2,0d4d44	split axis A
+f5689	f568d	axis		lib_axis_set_a_u8	4 u8	0ba1f6	split axis A
+f568e	f5696	axis		lib_axis_set_b_u8	8 u8	0bbfd2,0bc928	split axis B
+f5697	f569f	axis		lib_axis_set_a_u8,lib_axis_set_b_u8	8 u8	0ba1f6,0bb1c0	split axis A; split axis B
+f56a0	f56a6	axis	92e7e,92ee6		6 u8	0b83ac,0b98e2	name=m_cam_start_delay
+f56a7	f56ab	axis	92eae,92eba,92f50	lib_axis_set_a_u8	4 u8	0b8e5e,0bb85e,0bbfa0	split axis A
+f56ac	f56b4	axis		lib_axis_set_b_u8	8 u8	0ba1f6	split axis B
+f56b5	f56bd	axis		lib_axis_set_a_u8	8 u8	0ba1f6	split axis A
+f56be	f56c6	axis	92fcc,92fd8		8 u8	0bd476	
+f56c7	f56cf	unknown					
+f56d0	f56d8	axis		lib_axis_set_a_u8	8 u8	0d8324	split axis A
+f56d9	f56d9	unknown					
+f56da	f56e5	axis	934ae,9350a		5 u16	0c8432,0c8fb6	name=m_air_maf_filt_gain
+f56e6	f570f	axis	934fe,936f2	lib_axis_set_a_u16	20 u16	0c8fb6,0c922a,0d14a8	name=m_air_maf_puls_corr,m_air_thr_flow_20x20,c_air_thr_flow_y_axis; split axis A
+f5710	f5721	axis		lib_axis_set_b_u16	8 u16	0d7168	split axis B
+f5722	f5737	unknown					
+f5738	f5740	axis		lib_axis_set_a_u8	8 u8	0bbfd2,0bc928	split axis A
+f5741	f5749	axis		lib_axis_set_a_u8	8 u8	0aaac6	split axis A
+f574a	f574e	axis		lib_axis_set_a_u8,lib_axis_set_b_u8	4 u8	0ba1f6,0bbfd2,0bc2b2,0bc928	split axis A; split axis B
+f574f	f5757	axis	92d48,92d70,92d7c		8 u8	0b3730,0b3802	name=m_ign_dwell_base,m_ign_dwell_temp_fac,m_ign_dwell_crank_fac
+f5758	f5771	axis	9332c,93334,93354,9335c		12 u16	0c5128	
+f5772	f578b	axis		lib_axis_set_b_u16	12 u16	0ac636	name=m_air_ve_overlap_axis; split axis B
+f578c	f5792	axis	937a6,9383a,93846,93852,9385a,93862,9386a		6 u8	0d2cee,0d31e8	
+f5793	f5793	unknown					
+f5794	f579d	axis	93722,9372a		4 u16	0d162e	
+f579e	f57a7	axis	93732,9373a		4 u16	0d1e7e	
+f57a8	f57b1	table			u8[]	0cc60e	name=c_wdm_qa_in_tq_cnt; extent guessed up to next known item; indexed base
+f57b2	f57bb	table			u8[]	0cc60e	name=c_wdm_qa_in_rpm_cnt; extent guessed up to next known item; indexed base
+f57bc	f57cf	table			10 u16	sys_wdm_l3_task	name=c_wdm_qa_answers; DO NOT EDIT: Level-3 WDM Q/A 10 expected answers
+f57bc	f57bd	table			u16[]	0e7858	name=c_wdm_qa_answers; extent guessed up to next known item; indexed base
+f57d0	f57d7	map1d	91d0a	lib_step1d_u8_x8	8 u8 (x u8 @f4277)	0a5888	name=m_can_gear_231; step (no interpolation)
+f57d8	f57db	map1d		lib_split1d_step_u8	4 u8 (A @f54df)	0d3a4a	split, step
+f57dc	f57df	map1d		lib_split1d_step_u8	4 u8 (A @f54df)	0d3a4a	split, step
+f57e0	f57e3	map1d		lib_split1d_step_u8	4 u8 (A @f54df)	0d3a4a	split, step
+f57e4	f57e7	map1d		lib_split1d_step_u8	4 u8 (A @f54df)	0d3a4a	split, step
+f57e8	f57f0	map1d	92e96	lib_step1d_u8_x8	9 u8 (x u8 @f490b)	0b868c	name=m_cam_mode_sel; step (no interpolation)
+f57f1	f57f1	unknown					
+f57f2	f5801	map1d	939de	lib_step1d_u16_x8	8 u16 (x u8 @f4f9a)	0d7168	step (no interpolation)
+f5802	f5811	map1d	939e6	lib_step1d_u16_x8	8 u16 (x u8 @f4fb5)	0d7168	step (no interpolation)
+f5812	f5817	map1d	9376e	lib_step1d_u8_x8	6 u8 (x u8 @f4142)	0d2cee	step (no interpolation)
+f5818	f581b	map1d		lib_split1d_step_u8	4 u8 (A @f54df)	0d3a4a	split, step
+f581c	f581f	map1d		lib_split1d_step_u8	4 u8 (A @f54df)	0d3a4a	split, step
+f5820	f5825	map1d	92e7e	lib_step1d_u8_x8	6 u8 (x u8 @f56a0)	0b83ac	name=m_cam_start_delay; step (no interpolation)
+f5826	f582d	map1d	91076	lib_step1d_u8_x8	8 u8 (x u8 @f4f91)	09c6c4	name=m_tq_cold_res_gear_at,m_tq_cold_res_gear_at_data; step (no interpolation)
+f582e	f5835	map1d	9106e	lib_step1d_u8_x8	8 u8 (x u8 @f4fac)	09c6c4	name=m_tq_cold_res_gear_mt,m_tq_cold_res_gear_mt_data; step (no interpolation)
+f5836	f5845	map1d		lib_split1d_step_u16	8 u16 (A @f4f9a)	0d7168	split, step
+f5846	f5855	map1d		lib_split1d_step_u16	8 u16 (A @f4fb5)	0d7168	name=m_antijerk_inv_inertia_mt; split, step
+f5856	f5867	map1d		lib_split1d_step_u16	9 u16 (A @f4f7e)	09c884	name=m_tq_revlim_ki_at; split, step
+f5868	f5879	map1d		lib_split1d_step_u16	9 u16 (A @f4f7e)	09c884	name=m_tq_revlim_ki_mt; split, step
+f587a	f5882	map1d		lib_split1d_step_u8	9 u8 (A @f4f7e)	09c884	name=m_tq_revlim_kp_at; split, step
+f5883	f588b	map1d		lib_split1d_step_u8	9 u8 (A @f4f7e)	09c884	name=m_tq_revlim_kp_mt; split, step
+f588c	f589b	map1d	92e1a	lib_step1d_u16_x8	8 u16 (x u8 @f4fbe)	0b7212	name=m_idle_gear_fac_a; step (no interpolation)
+f589c	f58ab	map1d	92e22	lib_step1d_u16_x8	8 u16 (x u8 @f4fa3)	0b7212	name=m_idle_gear_fac_b; step (no interpolation)
+f58ac	f58b9	map1d	93796	lib_step1d_u8_x8	14 u8 (x u8 @f4827)	0d31e8	step (no interpolation)
+f58ba	f58ba	table			u8[]	0cc60e	name=c_wdm_qa_in_blend; extent guessed up to next known item; indexed base
+f58bb	f58c3	filler					0xFF padding
+f58c4	f58d3	map1d	939ce	lib_step1d_u16_x8	8 u16 (x u8 @f4f9a)	0d7168	step (no interpolation)
+f58d4	f58e3	map1d	939d6	lib_step1d_u16_x8	8 u16 (x u8 @f4fb5)	0d7168	name=m_antijerk_obs_fb_mt; step (no interpolation)
+f58e4	f58ef	map1d	92014	lib_step1d_u16_x8	6 u16 (x u8 @f450a)	0ad1aa	name=m_eng_wot_load_th,m_eng_wot_load_th_data; step (no interpolation)
+f58f0	f58f9	table			u8[]	0cc60e	name=c_wdm_qa_in_cru_dem; extent guessed up to next known item; indexed base
+f58fa	f5909	map1d	92f86	lib_step1d_u8_x8	16 u8 (x u8 @f4149)	0bc636	step (no interpolation)
+f590a	f5969	map2d	912c4	lib_step2d_u16_x8y8	6x8 u16 (x u8 @f452b, y u8 @f4265)	0a000c	name=m_gear_ratio_filt_k; step (no interpolation)
+f596a	f5973	table			u8[]	0cc60e	name=c_wdm_qa_in_ign_act; extent guessed up to next known item; indexed base
+f5974	f597d	table			u8[]	0cc60e	name=c_wdm_qa_in_ign_cor; extent guessed up to next known item; indexed base
+f597e	f598d	map2d		lib_split2d_step_u8	4x4 u8 (A @f52f2, B @f4361)	0c1e72	name=m_knk_trans_ret_data; split, step
+f598e	f5991	map1d		lib_split1d_step_u8	4 u8 (A @f52f2)	0c1e72	name=m_knk_trans_hold_data; split, step
+f5992	f5995	map1d		lib_split1d_step_u8	4 u8 (A @f42a5)	0c1e72	name=m_knk_trans_temp_fac_data; split, step
+f5996	f599f	table			u8[]	0cc60e	name=c_wdm_qa_in_inj_b; extent guessed up to next known item; indexed base
+f59a0	f59b3	table			u16[]	0cc60e	name=c_wdm_qa_in_cyl_msk; extent guessed up to next known item; indexed base
+f59b4	f59bf	map1d	92ed6	lib_step1d_u16_x8	6 u16 (x u8 @f4e58)	0b94c4	step (no interpolation)
+f59c0	f59c1	map1d		lib_split1d_step_u8	2 u8 (A @f52f7)	0bfb52	name=m_knk_ic_bp_b1_data; split, step
+f59c2	f59c3	map1d		lib_split1d_step_u8	2 u8 (A @f52f7)	0bfc72	name=m_knk_ic_bp_b2_data; split, step
+f59c4	f59cb	map1d	93210	lib_step1d_u16_x8	4 u16 (x u8 @f42aa)	0c2372,0c2e72	step (no interpolation)
+f59cc	f59db	map1d	931e0	lib_step1d_u8_x8	16 u8 (x u8 @f52e1)	0c1e0e	name=m_knk_en_load_thr,m_knk_en_load_thr_data; step (no interpolation)
+f59dc	f59e7	table			u16[]	0c1556,0c261c	name=m_knk_heavy_thr_data; extent guessed up to next known item; indexed base
+f59e8	f59ef	map1d	93218	lib_step1d_u16_x8	4 u16 (x u8 @f4549)	0c2372,0c2e72	step (no interpolation)
+f59f0	f59ff	map1d	93370	lib_step1d_u16_x8	8 u16 (x u8 @f454e)	0c549e	step (no interpolation)
+f5a00	f5a09	table			u8[]	0cc60e	name=c_wdm_qa_in_load; extent guessed up to next known item; indexed base
+f5a0a	f5a99	map2d	9354a	lib_step2d_u8_x8y8	12x12 u8 (x u8 @f4192, y u8 @f5585)	0c9c6c	step (no interpolation)
+f5a9a	f5b29	map2d	93556	lib_step2d_u8_x8y8	12x12 u8 (x u8 @f419f, y u8 @f5585)	0c9c6c	step (no interpolation)
+f5b2a	f5b39	map1d	93942	lib_step1d_u16_x8	8 u16 (x u8 @f526a)	0d4bd0	step (no interpolation)
+f5b3a	f5b43	table			u8[]	0cc60e	name=c_wdm_qa_in_rpm; extent guessed up to next known item; indexed base
+f5b44	f5b4b	map1d	91d02	lib_step1d_u8_x8	8 u8 (x u8 @f4280)	0a54fa	name=m_can_shift_lamp; step (no interpolation)
+f5b4c	f5b7b	map2d	91fe0	lib_step2d_u8_x8y8	6x8 u8 (x u8 @f555c, y u8 @f4fac)	0ad2f8	name=m_eng_overrun_rpm_ac,m_eng_overrun_rpm_ac_data; step (no interpolation)
+f5b7c	f5b83	map1d	91fec	lib_step1d_u8_x8	8 u8 (x u8 @f4fac)	0acd88	name=m_eng_cold_overrun_dly; step (no interpolation)
+f5b84	f5bb3	map2d	91ff4	lib_step2d_u8_x8y8	6x8 u8 (x u8 @f555c, y u8 @f4fac)	0ad2f8	name=m_eng_overrun_rpm_cat,m_eng_overrun_rpm_cat_data; step (no interpolation)
+f5bb4	f5be3	map2d	91fd4	lib_step2d_u8_x8y8	6x8 u8 (x u8 @f555c, y u8 @f4fac)	0ad2f8	name=m_eng_overrun_rpm_norm,m_eng_overrun_rpm_norm_data; step (no interpolation)
+f5be4	f5bef	map2d	92dd2	lib_step2d_u8_x8y8	3x4 u8 (x u8 @f4f3b, y u8 @f4290)	0b68f0,0b69bc	name=m_fuel_cut_stride; step (no interpolation)
+f5bf0	f5bf9	map1d	92e76	lib_step1d_u16_x8	5 u16 (x u8 @f4821)	0b7c06	name=m_inj_skip_mask,m_inj_skip_mask_data; step (no interpolation)
+f5bfa	f5c11	map2d	92dae	lib_step2d_u8_x8y8	3x8 u8 (x u8 @f4f3b, y u8 @f4836)	0b685e,0b68ac,0b68f0,0b69bc	name=m_fuel_cut_seq; step (no interpolation)
+f5c12	f5c1b	table			u8[]	0cc60e	name=c_wdm_qa_in_inj_a; extent guessed up to next known item; indexed base
+f5c1c	f5c2b	map1d	92e8e,92fb8	lib_step1d_u8_x16	16 u8 (x u16 @f520a)	0b868c,0bd476	name=m_cam_fl_pedal_thr,m_cam_catheat_pedal_thr; step (no interpolation)
+f5c2c	f5c35	table			u8[]	0cc60e	name=c_wdm_qa_in_pedal; extent guessed up to next known item; indexed base
+f5c36	f5c3b	map1d	9200c	lib_step1d_u8_x8	6 u8 (x u8 @f4682)	0ad1aa	name=m_eng_wot_ped_th,m_eng_wot_ped_th_data; step (no interpolation)
+f5c3c	f5c3f	map1d	92fb0	lib_step1d_u8_x8	4 u8 (x u8 @f52af)	0bd1ea	name=m_cam_seg_div; step (no interpolation)
+f5c40	f5d3f	map2d	93568	lib_step2d_u8_x8y8	16x16 u8 (x u8 @f4eca, y u8 @f4edb)	0cb64e	name=m_misf_test_pattern; step (no interpolation)
+f5d40	f5d43	map1d	93580	lib_step1d_u8_x8	4 u8 (x u8 @f4906)	0cb9ce	step (no interpolation)
+f5d44	f5d57	table			u16[]	0cc60e	name=c_wdm_qa_in_flags_a; extent guessed up to next known item; indexed base
+f5d58	f5d6b	table			u16[]	0cc60e	name=c_wdm_qa_in_flags_b; extent guessed up to next known item; indexed base
+f5d6c	f5d6f	map1d	9369a	lib_map1d_u8_x8	4 u8 (x u8 @f4c9a)	0ce32e	name=m_lam_trim_stop_oil
+f5d70	f5d73	map1d	93692	lib_map1d_u8_x8	4 u8 (x u8 @f4b2c)	0ce30e	name=m_lam_trim_crank_oil
+f5d74	f5d79	map1d	92ee6	lib_step1d_u8_x8	6 u8 (x u8 @f56a0)	0b98e2	step (no interpolation)
+f5d7a	f5d89	map1d		lib_split1d_step_u16	8 u16 (A @f55a2)	0a7750	name=m_cat_heat_t_max_data; split, step
+f5d8a	f5d91	map1d	9342a	lib_step1d_u8_x8	8 u8 (x u8 @f4b31)	0c75be	step (no interpolation)
+f5d92	f5d97	map1d	91f4e	lib_step1d_u8_x8	6 u8 (x u8 @f4b10)	0ab932	name=m_cool_thst_lim_a; step (no interpolation)
+f5d98	f5d9d	map1d	91f56	lib_step1d_u8_x8	6 u8 (x u8 @f4b17)	0ab932	name=m_cool_thst_lim_b; step (no interpolation)
+f5d9e	f5dad	map1d		lib_split1d_step_u16	8 u16 (A @f55a2)	0a7750	name=m_cat_heat_t_ph1_data; split, step
+f5dae	f5db9	map1d	93432	lib_step1d_u16_x8	6 u16 (x u8 @f55ee)	0c75be,0c78a0	step (no interpolation)
+f5dba	f5dc9	map1d	932a4	lib_step1d_u16_x16	8 u16 (x u16 @f44a2)	0c3dc6	step (no interpolation)
+f5dca	f5dd9	map1d	932b4	lib_step1d_u16_x16	8 u16 (x u16 @f44c0)	0c3dc6	step (no interpolation)
+f5dda	f5de9	map1d	932ac	lib_step1d_u16_x16	8 u16 (x u16 @f44d2)	0c3dc6	step (no interpolation)
+f5dea	f5df2	map1d		lib_split1d_step_u8	9 u8 (A @f4f7e)	09c884	name=m_tq_revlim_lead_at; split, step
+f5df3	f5dfb	map1d		lib_split1d_step_u8	9 u8 (A @f4f7e)	09c884	name=m_tq_revlim_lead_mt; split, step
+f5dfc	f5e05	table			u8[]	0cc60e	name=c_wdm_qa_in_hold; extent guessed up to next known item; indexed base
+f5e06	f5e0b	map1d	936ba	lib_step1d_u8_x16	6 u8 (x u16 @f511e)	0cf7ae	name=m_lam_o2_up_resp_maf; step (no interpolation)
+f5e0c	f5e11	map1d	936c2	lib_step1d_u8_x16	6 u8 (x u16 @f511e)	0cf7ae	step (no interpolation)
+f5e12	f5e1b	map1d	910f4	lib_step1d_u16_x8	5 u16 (x u8 @f4e9d)	09ed64	name=m_amb_temp_vss_filt; step (no interpolation)
+f5e1c	f5e21	map1d	9326c	lib_step1d_u8_x8	6 u8 (x u8 @f55ee)	0c3176	step (no interpolation)
+f5e22	f5e27	map1d	93274	lib_step1d_u8_x8	6 u8 (x u8 @f55ee)	0c3176	step (no interpolation)
+f5e28	f5e57	map2d	91f6a	lib_step2d_u8_x8y8	6x8 u8 (x u8 @f459d, y u8 @f4252)	0ac1be	name=m_cool_thst_tgt_ect; step (no interpolation)
+f5e58	f5e5d	map1d	91f8e	lib_step1d_u8_x8	6 u8 (x u8 @f48c7)	0ac1be	name=m_cool_thst_rpm_corr; step (no interpolation)
+f5e5e	f5e63	map1d	91f76	lib_step1d_u8_x8	6 u8 (x u8 @f49d4)	0ac1be	name=m_cool_thst_iat_corr; step (no interpolation)
+f5e64	f5e69	map1d	91f7e	lib_step1d_u8_x8	6 u8 (x u8 @f49db)	0ac1be	name=m_cool_thst_amb_corr; step (no interpolation)
+f5e6a	f5e71	map1d		lib_split1d_step_u16	4 u16 (A @f52f2)	0c1e72	name=m_knk_trans_grad_thr_data; split, step
+f5e72	f5e85	table			u16[]	0cc60e	name=c_wdm_qa_in_idle_tq; extent guessed up to next known item; indexed base
+f5e86	f5e99	table			u16[]	0cc60e	name=c_wdm_qa_in_loss_tq; extent guessed up to next known item; indexed base
+f5e9a	f5ead	table			u16[]	0cc60e	name=c_wdm_qa_in_max_tq; extent guessed up to next known item; indexed base
+f5eae	f5ec1	table			u16[]	0cc60e	name=c_wdm_qa_in_min_tq; extent guessed up to next known item; indexed base
+f5ec2	f5ed1	map1d		lib_split1d_step_u16	8 u16 (A @f4fbe)	0d94aa,0d988e	name=m_tq_damp_tipout_z12_at_data; split, step
+f5ed2	f5ee1	map1d		lib_split1d_step_u16	8 u16 (A @f4fbe)	0d94aa,0d988e	name=m_tq_damp_tipout_z12_mt_data; split, step
+f5ee2	f5ef1	map1d		lib_split1d_step_u16	8 u16 (A @f4fbe)	0d94aa,0d988e	name=m_tq_damp_tipout_z23_at_data; split, step
+f5ef2	f5f01	map1d		lib_split1d_step_u16	8 u16 (A @f4fbe)	0d94aa,0d988e	name=m_tq_damp_tipout_z23_mt_data; split, step
+f5f02	f5f15	table			u16[]	0cc60e	name=c_wdm_qa_in_ext_tq; extent guessed up to next known item; indexed base
+f5f16	f5f1f	table			u8[]	0cc60e	name=c_wdm_qa_in_perm_z1; extent guessed up to next known item; indexed base
+f5f20	f5f29	table			u8[]	0cc60e	name=c_wdm_qa_in_perm_hi; extent guessed up to next known item; indexed base
+f5f2a	f5f33	table			u8[]	0cc60e	name=c_wdm_qa_in_vss; extent guessed up to next known item; indexed base
+f5f34	f5f37	map1d	910e4	lib_map1d_u8_x16	4 u8 (x u16 @f401c)	09d750	name=m_ac_press_lin,m_ac_press_lin_data
+f5f38	f5f3d	map1d	910ec	lib_map1d_u8_x8	6 u8 (x u8 @f403b)	09d7fa	name=m_ac_r134a_sat_press,m_ac_r134a_sat_press_data
+f5f3e	f5f43	ptrtarget	ptr@910ba				name=m_ac_release_delay_data; data via program pointer table; extent to next item
+f5f44	f5f49	ptrtarget	ptr@910b2				name=m_ac_engage_delay_data; data via program pointer table; extent to next item
+f5f4a	f5f91	map2d		lib_split2d_u16	6x6 u16 (A @f559b, B @f5545)	0cd1fe,0cd4d4	name=m_idle_tgt_stat_ac_data; split
+f5f92	f5fc1	map2d	938ea	lib_map2d_u8_x8y8	4x12 u8 (x u8 @f4c44, y u8 @f5585)	0d3b84	
+f5fc2	f5ff1	map2d	938f6	lib_map2d_u8_x8y8	4x12 u8 (x u8 @f4c3f, y u8 @f5585)	0d3b84	
+f5ff2	f6039	map2d	93902	lib_map2d_u8_x16y8	6x12 u8 (x u16 @f415a, y u8 @f5585)	0d3bba	
+f603a	f6081	map2d	9390e	lib_map2d_u8_x16y8	6x12 u8 (x u16 @f4168, y u8 @f5585)	0d3bba	
+f6082	f6087	map1d		lib_split1d_u8	6 u8 (A @f4176)	0d4308	split
+f6088	f6097	map2d		lib_split2d_u8	4x4 u8 (A @f4c49, B @f4b4f)	0d41ae	split
+f6098	f60df	map2d	937da	lib_map2d_u16_x16y16	6x6 u16 (x u16 @f42b0, y u16 @f43ec)	0d2cee	
+f60e0	f6127	map2d	93782	lib_map2d_u16_x16y16	6x6 u16 (x u16 @f4840, y u16 @f5110)	0d31e8	
+f6128	f6133	map1d	9379e	lib_map1d_u16_x16	6 u16 (x u16 @f43fa)	0d31e8	
+f6134	f61b3	ptrtarget	ptr@9382e				data via program pointer table; extent to next item
+f61b4	f61bc	map1d	93442	lib_map1d_u8_x16	9 u8 (x u16 @f5148)	0c7b74	
+f61bd	f61c5	map1d	9343a	lib_map1d_u8_x16	9 u8 (x u16 @f5148)	0c7b74	
+f61c6	f6205	map2d		lib_split2d_u8	8x8 u8 (A @f53b8, B @f516e)	0dd248	split
+f6206	f6245	map2d		lib_split2d_u8	8x8 u8 (A @f53b8, B @f516e)	0dd248	split
+f6246	f6285	map2d		lib_split2d_u8	8x8 u8 (A @f53b8, B @f516e)	0dd248	split
+f6286	f62c5	map2d		lib_split2d_u8	8x8 u8 (A @f53b8, B @f516e)	0dd248	split
+f62c6	f62cd	map1d		lib_split1d_u8	8 u8 (A @f5607)	0dd248	split
+f62ce	f62d5	map1d		lib_split1d_u8	8 u8 (A @f5607)	0dd248	split
+f62d6	f62dd	map1d		lib_split1d_u8	8 u8 (A @f53b8)	0dd248	split
+f62de	f62e5	map1d		lib_split1d_u8	8 u8 (A @f53b8)	0dd248	split
+f62e6	f62ed	map1d		lib_split1d_u8	8 u8 (A @f5607)	0dd248	split
+f62ee	f62f5	map1d		lib_split1d_u8	8 u8 (A @f5607)	0dd248	split
+f62f6	f62fd	map1d		lib_split1d_u8	8 u8 (A @f5607)	0dd248	split
+f62fe	f6305	map1d		lib_split1d_u8	8 u8 (A @f5607)	0dd248	split
+f6306	f630d	map1d		lib_split1d_u8	8 u8 (A @f5607)	0dd248	split
+f630e	f6315	map1d		lib_split1d_u8	8 u8 (A @f5607)	0dd248	split
+f6316	f631d	map1d		lib_split1d_u8	8 u8 (A @f5607)	0dd248	split
+f631e	f6325	map1d		lib_split1d_u8	8 u8 (A @f5607)	0dd248	split
+f6326	f632d	map1d		lib_split1d_u8	8 u8 (A @f4916)	09e97c	name=c_batt_soak_decay; split
+f632e	f638d	map2d	93a3c	lib_map2d_u16_x8y8	8x6 u16 (x u8 @f53ca, y u8 @f4ef5)	0d7878	name=m_tq_alt_load_0
+f638e	f63ed	map2d	93a48	lib_map2d_u16_x8y8	8x6 u16 (x u8 @f53ca, y u8 @f4ef5)	0d7878	
+f63ee	f644d	map2d	93a54	lib_map2d_u16_x8y8	8x6 u16 (x u8 @f53ca, y u8 @f4ef5)	0d7878	
+f644e	f6453	map1d		lib_split1d_u8	6 u8 (A @f4e38)	09d99a	name=m_alt_pwm1_duty; split
+f6454	f645b	map1d	934ee	lib_map1d_u16_x16	4 u16 (x u16 @f0a70)	0c8eee	name=m_air_intake_pdrop
+f645c	f646b	map1d		lib_split1d_u16	8 u16 (A @f0ab6)	09ef48	name=c_baro_wot_dp_ofs; split
+f646c	f647d	map1d		lib_split1d_u16	9 u16 (A @f4042)	0cbebc	split
+f647e	f648d	map1d		lib_split1d_u16	8 u16 (A @f529f)	0c922a	split
+f648e	f6497	map1d	934a6	lib_map1d_u16_x8	5 u16 (x u8 @f4a2a)	0c8302	
+f6498	f64a7	map1d		lib_split1d_u16	8 u16 (A @f529f)	0c922a	split
+f64a8	f64d7	map2d	9349a	lib_map2d_u16_x8y16	6x4 u16 (x u8 @f5273, y u16 @f5488)	0c87c4	name=m_air_pi_ki
+f64d8	f6507	ptrtarget	ptr@93482				data via program pointer table; extent to next item
+f6508	f6537	map2d	9348e	lib_map2d_u16_x8y16	6x4 u16 (x u8 @f5273, y u16 @f5488)	0c87c4	name=m_air_pi_kp
+f6538	f6567	ptrtarget	ptr@93476				data via program pointer table; extent to next item
+f6568	f6887	map2d	936f2	lib_map2d_u16_x16y16	20x20 u16 (x u16 @f51e0, y u16 @f56e6)	0d14a8	name=m_air_thr_flow_20x20,m_air_thr_flow_20x20_data
+f6888	f688f	map1d		lib_split1d_u8	8 u8 (A @f5607)	0dd248	split
+f6890	f6897	map1d		lib_split1d_u8	8 u8 (A @f5607)	0dd248	split
+f6898	f68d7	map2d		lib_split2d_u8	8x8 u8 (A @f53b8, B @f516e)	0dd248	split
+f68d8	f68df	map1d		lib_split1d_u8	8 u8 (A @f53b8)	0dd248	split
+f68e0	f68e7	map1d		lib_split1d_u8	8 u8 (A @f53b8)	0dd248	split
+f68e8	f68ef	map1d		lib_split1d_u8	8 u8 (A @f5607)	0dd248	split
+f68f0	f692f	map2d		lib_split2d_u8	8x8 u8 (A @f53b8, B @f516e)	0dd248	split
+f6930	f6937	map1d		lib_split1d_u8	8 u8 (A @f5607)	0dd248	split
+f6938	f693f	map1d		lib_split1d_u8	8 u8 (A @f5607)	0dd248	split
+f6940	f6947	map1d		lib_split1d_u8	8 u8 (A @f5607)	0dd248	split
+f6948	f694f	map1d		lib_split1d_u8	8 u8 (A @f5607)	0dd248	split
+f6950	f698f	map2d		lib_split2d_u8	8x8 u8 (A @f53b8, B @f516e)	0dd248	split
+f6990	f6997	map1d		lib_split1d_u8	8 u8 (A @f5607)	0dd248	split
+f6998	f699f	map1d		lib_split1d_u8	8 u8 (A @f5607)	0dd248	split
+f69a0	f69a7	map1d		lib_split1d_u8	8 u8 (A @f5607)	0dd248	split
+f69a8	f69e7	map2d		lib_split2d_u8	8x8 u8 (A @f53b8, B @f516e)	0dd248	split
+f69e8	f69f7	map1d		lib_split1d_u16	8 u16 (A @f55e5)	0bd404	name=m_cam_ex_catheat_a_data; split
+f69f8	f6a07	map1d		lib_split1d_u16	8 u16 (A @f55e5)	0bd404	name=m_cam_in_catheat_a_data; split
+f6a08	f6a17	map1d		lib_split1d_u16	8 u16 (A @f55e5)	0bd404	name=m_cam_ex_catheat_b_data; split
+f6a18	f6a27	map1d		lib_split1d_u16	8 u16 (A @f55e5)	0bd404	name=m_cam_in_catheat_b_data; split
+f6a28	f6a37	map1d		lib_split1d_u16	8 u16 (A @f5616)	0bd476	split
+f6a38	f6a47	map1d		lib_split1d_u16	8 u16 (A @f5616)	0bd476	split
+f6a48	f6aa7	map2d	92fd8	lib_map2d_u8_x8y8	12x8 u8 (x u8 @f52cb, y u8 @f56be)	0bd476	
+f6aa8	f6b07	map2d	92fcc	lib_map2d_u8_x8y8	12x8 u8 (x u8 @f52cb, y u8 @f56be)	0bd476	
+f6b08	f6b17	map1d		lib_split1d_u8	16 u8 (A @f520a)	0b86b6	name=m_cam_ex_fl_cold_data; split
+f6b18	f6b27	map1d		lib_split1d_u8	16 u8 (A @f520a)	0b86b6	name=m_cam_in_fl_cold_data; split
+f6b28	f6b4b	map2d		lib_split2d_u8	6x6 u8 (A @f5234, B @f50e8)	0b86b6	name=m_cam_ex_idle_cold_data; split
+f6b4c	f6b6f	map2d		lib_split2d_u8	6x6 u8 (A @f5234, B @f50e8)	0b86b6	name=m_cam_in_idle_cold_data; split
+f6b70	f6c2f	map2d		lib_split2d_u8	16x12 u8 (A @f520a, B @f50f6)	0b86b6	name=m_cam_ex_pl_cold_data; split
+f6c30	f6cef	map2d		lib_split2d_u8	16x12 u8 (A @f520a, B @f50f6)	0b86b6	name=m_cam_in_pl_cold_data; split
+f6cf0	f6cff	map1d		lib_split1d_u8	16 u8 (A @f520a)	0b86b6	name=m_cam_ex_fl_warm_data; split
+f6d00	f6d0f	map1d		lib_split1d_u8	16 u8 (A @f520a)	0b86b6	name=m_cam_in_fl_warm_data; split
+f6d10	f6d33	map2d		lib_split2d_u8	6x6 u8 (A @f5234, B @f50e8)	0b86b6	name=m_cam_ex_idle_warm_data; split
+f6d34	f6d57	map2d		lib_split2d_u8	6x6 u8 (A @f5234, B @f50e8)	0b86b6	name=m_cam_in_idle_warm_data; split
+f6d58	f6e17	map2d		lib_split2d_u8	16x12 u8 (A @f520a, B @f50f6)	0b86b6	name=m_cam_ex_pl_warm_data; split
+f6e18	f6ed7	map2d		lib_split2d_u8	16x12 u8 (A @f520a, B @f50f6)	0b86b6	name=m_cam_in_pl_warm_data; split
+f6ed8	f6f79	map2d		lib_split2d_u16	9x9 u16 (A @f47a6, B @f4322)	0cc046	split
+f6f7a	f701b	map2d		lib_split2d_u16	9x9 u16 (A @f47ba, B @f4336)	0cc046	split
+f701c	f7027	map1d	91e4e	lib_map1d_u16_x16	6 u16 (x u16 @f5084)	0aa3ba,0aa840	name=m_evap_vap_gain_norm
+f7028	f702d	map1d	91dde	lib_map1d_u16_x16,lib_split1d_u16	3 u16 (x u16 @f4f40)	0a9b52,0aa840	name=m_evap_vap_gain_fast; split
+f702e	f7039	map1d	91e5e	lib_map1d_u16_x16	6 u16 (x u16 @f5084)	0aa3ba	name=m_evap_vap_gain_st4
+f703a	f7045	map1d	91e56	lib_map1d_u16_x16	6 u16 (x u16 @f5084)	0aa3ba	name=m_evap_vap_gain_st3
+f7046	f704b	map1d	92fa0	lib_map1d_u8_x8	6 u8 (x u8 @f45a4)	0bcb06	name=m_cam_ex_edge_comp
+f704c	f7051	map1d	92f98	lib_map1d_u8_x8	6 u8 (x u8 @f45ab)	0bca66	name=m_cam_in_edge_comp
+f7052	f70e1	map2d	91d82	lib_map2d_u8_x16y16	12x12 u8 (x u16 @f421c, y u16 @f54b4)	0a949e	name=m_evap_valve_duty,m_evap_valve_duty_data
+f70e2	f70e9	map1d	91ea6	lib_map1d_u8_x8	8 u8 (x u8 @f412b)	0aaac6	name=m_evap_duty_lin
+f70ea	f70f1	map1d		lib_split1d_u8	8 u8 (A @f5741)	0aaac6	split
+f70f2	f70f9	map1d		lib_split1d_u8	8 u8 (A @f5741)	0aaac6	split
+f70fa	f7101	map1d		lib_split1d_u8	8 u8 (A @f5741)	0aaac6	split
+f7102	f7109	map1d		lib_split1d_u8	8 u8 (A @f487c)	0c8960	name=m_thr_area_pt1_data; split
+f710a	f7115	map1d	9333c	lib_map1d_u16_x16	6 u16 (x u16 @f4432)	0c5128	
+f7116	f711d	map1d	91fae	lib_map1d_u8_x8	8 u8 (x u8 @f529f)	0ac6c6	name=m_air_dens_filt_fac,m_air_dens_filt_fac_data
+f711e	f7129	map1d	934c2	lib_map1d_u16_x16	6 u16 (x u16 @f0a88)	0c87c4	name=m_air_maf_lag_pt1
+f712a	f712f	map1d	93264	lib_map1d_u8_x16	6 u8 (x u16 @f43a2)	0c3360	
+f7130	f713b	map1d	9386a	lib_map1d_u16_x8	6 u16 (x u8 @f578c)	0d2cee	
+f713c	f7147	unknown					
+f7148	f7153	map1d	93862	lib_map1d_u16_x8	6 u16 (x u8 @f578c)	0d2cee	
+f7154	f715f	unknown					
+f7160	f716b	map1d	9385a	lib_map1d_u16_x8	6 u16 (x u8 @f578c)	0d2cee	
+f716c	f7177	unknown					
+f7178	f7183	map1d	93852	lib_map1d_u16_x8	6 u16 (x u8 @f578c)	0d2cee	
+f7184	f718f	unknown					
+f7190	f719b	map1d	937b6	lib_map1d_u16_x16	6 u16 (x u16 @f5110)	0d2cee	
+f719c	f71a7	unknown					
+f71a8	f71b3	map1d	937ee	lib_map1d_u16_x16	6 u16 (x u16 @f513a)	0d2cee	
+f71b4	f71bf	unknown					
+f71c0	f71cb	map1d	937e6	lib_map1d_u16_x16	6 u16 (x u16 @f513a)	0d2cee	
+f71cc	f71d7	unknown					
+f71d8	f71e3	map1d	937ae	lib_map1d_u16_x16	6 u16 (x u16 @f5110)	0d2cee	
+f71e4	f71ef	unknown					
+f71f0	f71fb	map1d	9380e	lib_map1d_u16_x16	6 u16 (x u16 @f513a)	0d315a	
+f71fc	f7207	map1d	93806	lib_map1d_u16_x16	6 u16 (x u16 @f513a)	0d315a	
+f7208	f724f	map2d	93962	lib_map2d_u16_x8y8	6x6 u16 (x u8 @f4e96, y u8 @f4c06)	0d4dde	
+f7250	f7261	map1d	9396e	lib_map1d_u16_x8	9 u16 (x u8 @f49f0)	0d4dde	
+f7262	f7269	map1d	93976	lib_map1d_u16_x8	4 u16 (x u8 @f53aa)	0d4dde	
+f726a	f7299	map2d	9397e	lib_map2d_u16_x16y8	6x4 u16 (x u16 @f4934, y u8 @f49fa)	0d4dde	
+f729a	f72a9	map1d	93aa4	lib_map1d_u16_x16	8 u16 (x u16 @f4d6a)	0d7978	
+f72aa	f72b1	map1d		lib_split1d_u8	8 u8 (A @f5607)	0dcf12	split
+f72b2	f72b9	map1d		lib_split1d_u8	8 u8 (A @f5607)	0dcf12	split
+f72ba	f72c1	map1d		lib_split1d_u8	8 u8 (A @f5607)	0dc6a8	split
+f72c2	f72c9	map1d		lib_split1d_u8	8 u8 (A @f5607)	0dcf12	split
+f72ca	f72d1	map1d		lib_split1d_u8	8 u8 (A @f5607)	0dcf12	split
+f72d2	f72d9	map1d		lib_split1d_u8	8 u8 (A @f5607)	0dc6a8	split
+f72da	f72e1	ptrtarget	ptr@93516				data via program pointer table; extent to next item
+f72e2	f72ff	map2d	934ae	lib_map2d_u8_x8y16	6x5 u8 (x u8 @f5273, y u16 @f56da)	0c8432	
+f7300	f7303	map1d	92ec6	lib_map1d_u8_x8	4 u8 (x u8 @f52b4)	0b8e5e	
+f7304	f7323	map2d	92eae,92f50	lib_map2d_u16_x8y8	4x4 u16 (x u8 @f52b4, y u8 @f56a7)	0b8e5e,0bb85e	
+f7324	f7327	map1d	92ede	lib_map1d_u8_x8	4 u8 (x u8 @f52b4)	0b94c4	
+f7328	f7333	map1d	937fe	lib_map1d_u16_x16	6 u16 (x u16 @f512c)	0d2cee	
+f7334	f733f	map1d	937c6	lib_map1d_u16_x16	6 u16 (x u16 @f512c)	0d2cee	
+f7340	f734b	map1d	9381e	lib_map1d_u16_x16	6 u16 (x u16 @f512c)	0d315a	
+f734c	f738b	map2d	93594	lib_map2d_u8_x16y16	8x8 u8 (x u16 @f5442, y u16 @f500c)	0cc046	name=m_misf_ign_diff_max
+f738c	f739b	map2d		lib_split2d_u8	4x4 u8 (A @f42cc, B @f4aac)	0cc53e	split
+f739c	f73db	map2d		lib_split2d_u8	8x8 u8 (A @f5430, B @f500c)	0cc046	split
+f73dc	f73e1	map1d	93380	lib_map1d_u8_x16	6 u8 (x u16 @f4394)	0c5590	
+f73e2	f73ef	map1d	91026	lib_map1d_u16_x8	7 u16 (x u8 @f4b3f)	09c1dc	name=m_cool_byp_t_max,m_cool_byp_t_max_data
+f73f0	f73fd	map1d	9102e	lib_map1d_u16_x8	7 u16 (x u8 @f4b47)	09c1dc	name=m_cool_byp_t_min,m_cool_byp_t_min_data
+f73fe	f7411	map1d		lib_split1d_u16	10 u16 (A @f55fc)	0d23b0,0d23f6	name=m_starter_hold_delay_data; split
+f7412	f741b	map1d		lib_split1d_u8	10 u8 (A @f55fc)	0d23b0,0d23f6	name=m_starter_max_time_data; split
+f741c	f7420	map1d	9374e	lib_map1d_u8_x8	5 u8 (x u8 @f4a8d)	0d258a,0d2626	
+f7421	f7423	map1d	91d62	lib_map1d_u8_x8	3 u8 (x u8 @f4218)	0a7b84	name=m_fan_stage_to_duty
+f7424	f74a3	map2d	91f2e	lib_map2d_u16_x8y8	8x8 u16 (x u8 @f45b2, y u8 @f4b1e)	0ab932	name=m_cool_thst_ff_b
+f74a4	f74b3	map1d	91f46	lib_map1d_u16_x8	8 u16 (x u8 @f4a72)	0ab932	name=m_cool_thst_err_p
+f74b4	f7533	map2d	91f3a	lib_map2d_u16_x8y16	8x8 u16 (x u8 @f4a7b, y u16 @f4a9a)	0ab932	name=m_cool_thst_dect
+f7534	f7539	map1d	934d6	lib_map1d_u8_x8	6 u8 (x u8 @f4ab1)	0c8c66	
+f753a	f7541	map1d	935d0	lib_map1d_u8_x8	8 u8 (x u8 @f4295)	0cc92a	name=m_wdm_qa_ign_eff,m_wdm_qa_ign_eff_data
+f7542	f75c1	map2d	91fb6	lib_map2d_u16_x8y8	8x8 u16 (x u8 @f529f, y u8 @f566f)	0ac6c6	name=m_air_dens_temp_fac,m_air_dens_temp_fac_data
+f75c2	f75cd	map1d	91f9e	lib_map1d_u16_x16	6 u16 (x u16 @f0a9e)	0ac614	name=m_air_ve_baro_ofs,m_air_ve_baro_ofs_data
+f75ce	f770d	map2d		lib_split2d_u16	20x8 u16 (A @f51e0, B @f4f32)	0ac636	name=m_air_ve_ofs_cam_b; split
+f770e	f78ed	map2d		lib_split2d_u16	20x12 u16 (A @f51e0, B @f5772)	0ac636	name=m_air_ve_ofs_overlap; split
+f78ee	f78f9	map1d	91fa6	lib_map1d_u16_x16	6 u16 (x u16 @f0a9e)	0ac614	name=m_air_ve_baro_slope,m_air_ve_baro_slope_data
+f78fa	f7a39	map2d		lib_split2d_u16	20x8 u16 (A @f51e0, B @f4f32)	0ac636	name=m_air_ve_slope_cam_b; split
+f7a3a	f7c19	map2d		lib_split2d_u16	20x12 u16 (A @f51e0, B @f5772)	0ac636	name=m_air_ve_slope_overlap; split
+f7c1a	f7c21	map1d		lib_split1d_u8	8 u8 (A @f527a)	0d4366	split
+f7c22	f7c2d	map1d		lib_split1d_u16	6 u16 (A @f532d)	0cc046	split
+f7c2e	f7c39	map1d		lib_split1d_u16	6 u16 (A @f532d)	0cc046	split
+f7c3a	f7c45	map1d		lib_split1d_u16	6 u16 (A @f532d)	0cc046	split
+f7c46	f7c4b	map1d	91d96	lib_map1d_u8_x16	6 u8 (x u16 @f4056)	0a9460	name=m_evap_baro_corr
+f7c4c	f7c51	map1d	9346e	lib_map1d_u8_x16	6 u8 (x u16 @f486e)	0c8432	
+f7c52	f7c75	map2d	92fc0	lib_map2d_u8_x16y16	6x6 u8 (x u16 @f5234, y u16 @f50e8)	0bd476	name=m_cam_catheat_scale
+f7c76	f7cb5	map2d		lib_split2d_u8	8x8 u8 (A @f5576, B @f55e5)	0b8d96	name=m_cam_ex_blend_idle_data; split
+f7cb6	f7cf5	map2d		lib_split2d_u8	8x8 u8 (A @f5576, B @f55e5)	0b8d96	name=m_cam_in_blend_idle_data; split
+f7cf6	f7d35	map2d		lib_split2d_u8	8x8 u8 (A @f5576, B @f55e5)	0b8d96	name=m_cam_ex_blend_pl_data; split
+f7d36	f7d75	map2d		lib_split2d_u8	8x8 u8 (A @f5576, B @f55e5)	0b8d96	name=m_cam_in_blend_pl_data; split
+f7d76	f7d81	map1d	9331c	lib_map1d_u16_x8	6 u16 (x u8 @f40f1)	0c50fc,0c5128	
+f7d82	f7d8d	map1d	93324	lib_map1d_u16_x8	6 u16 (x u8 @f40f1)	0c5128	
+f7d8e	f7d93	map1d	93388	lib_map1d_u8_x8	6 u8 (x u8 @f40ea)	0c5590	
+f7d94	f7dd3	map2d	91d32	lib_map2d_u8_x8y16	8x8 u8 (x u8 @f45bb, y u16 @f4db2)	0a78ae	name=m_cat_heat_at_drv
+f7dd4	f7e13	map2d	91d26	lib_map2d_u8_x8y16	8x8 u8 (x u8 @f45c4, y u16 @f4dc4)	0a78ae	name=m_cat_heat_at_idle
+f7e14	f7e23	map1d		lib_split1d_u16	8 u16 (A @f4c86)	0d8324	split
+f7e24	f7e2b	ptrtarget	ptr@92f30	struct@92f24		0ba1f6,0bd33e	data via program pointer table; extent to next item
+f7e2c	f7e33	ptrtarget	ptr@92f0c	struct@92f00		0ba1f6,0bd2e0	data via program pointer table; extent to next item
+f7e34	f7e3f	map1d	93314	lib_map1d_u16_x16	6 u16 (x u16 @f4440)	0c5128	
+f7e40	f7e63	map2d		lib_split2d_u8	6x6 u8 (A @f45cd, B @f42d6)	0cb9ce	split
+f7e64	f7e6c	map1d		lib_split1d_u8	9 u8 (A @f4d52)	0c9e4e	split
+f7e6d	f7e90	map2d		lib_split2d_u8	6x6 u8 (A @f45cd, B @f42d6)	0cb9ce	split
+f7e91	f7eb4	map2d		lib_split2d_u8	6x6 u8 (A @f45cd, B @f42d6)	0cb9ce	split
+f7eb5	f7ef4	map2d		lib_split2d_u8	8x8 u8 (A @f5738, B @f568e)	0bbfd2,0bc928	split
+f7ef5	f7f34	map2d		lib_split2d_u8	8x8 u8 (A @f5738, B @f568e)	0bbfd2,0bc928	split
+f7f35	f7f35	unknown					
+f7f36	f7fb5	map2d	93364	lib_map2d_u16_x8y8	8x8 u16 (x u8 @f473a, y u8 @f43d0)	0c4e74	
+f7fb6	f7fc1	map1d	9378e	lib_map1d_u16_x16	6 u16 (x u16 @f42be)	0d31e8	
+f7fc2	f7fe9	ptrtarget	ptr@9351e				data via program pointer table; extent to next item
+f7fea	f7fef	map1d	936aa	lib_map1d_u8_x16	6 u8 (x u16 @f4408)	0ceff6	name=m_lam_o2_up_htr_maf
+f7ff0	f7ff5	map1d	936b2	lib_map1d_u8_x16	6 u8 (x u16 @f4416)	0cf256	name=m_lam_o2_dn_htr_maf
+f7ff6	f7ff9	map1d		lib_split1d_u8	4 u8 (A @f4c4e)	0d41ae	split
+f7ffa	f7fff	filler					0xFF padding
+f8000	f805f	map2d	9392a	lib_map2d_u8_x8y8	12x8 u8 (x u8 @f5585, y u8 @f4b54)	0d49bc	
+f8060	f809f	map2d	93936	lib_map2d_u8_x8y8	8x8 u8 (x u8 @f526a, y u8 @f5048)	0d49d6	
+f80a0	f80a3	map1d		lib_split1d_u8	4 u8 (A @f4c4e)	0d41ae	split
+f80a4	f8133	map2d	93a06	lib_map2d_u16_x16y8	9x8 u16 (x u16 @f53da, y u8 @f4f9a)	0d7168	
+f8134	f81c3	map2d	93a12	lib_map2d_u16_x16y8	9x8 u16 (x u16 @f53da, y u8 @f4fb5)	0d7168	
+f81c4	f81d3	map1d		lib_split1d_u16	8 u16 (A @f47e6)	0d911e	name=m_tq_antistall_k_data; split
+f81d4	f8263	map2d	939ee	lib_map2d_u16_x16y8	9x8 u16 (x u16 @f53ee, y u8 @f4f9a)	0d7168	
+f8264	f82f3	map2d	939fa	lib_map2d_u16_x16y8	9x8 u16 (x u16 @f53ee, y u8 @f4fb5)	0d7168	
+f82f4	f8333	map2d	92e32	lib_map2d_u8_x8y16	8x8 u8 (x u8 @f49ff, y u16 @f4942)	0b7212	name=m_idle_flare_fac
+f8334	f8343	map1d	92e5e	lib_map1d_u16_x16	8 u16 (x u16 @f5524)	0b7212	name=m_idle_boost_c
+f8344	f8353	map1d	92e46	lib_map1d_u16_x8	8 u16 (x u8 @f55d3)	0b7212	name=m_idle_p_ect_fac
+f8354	f8363	map1d	92e3e	lib_map1d_u16_x8	8 u16 (x u8 @f55d3)	0b7212	name=m_idle_i_ect_fac
+f8364	f8387	map2d		lib_split2d_u8	6x6 u8 (A @f47ce, B @f4300)	0c9e4e	split
+f8388	f83c7	map2d	9370e	lib_map2d_u8_x16y8	8x8 u8 (x u16 @f4980, y u8 @f4b8c)	0d14e2	
+f83c8	f83cd	map1d	938e2	lib_map1d_u8_x16	6 u8 (x u16 @f4064)	0d3b56,0d3b68	
+f83ce	f83d5	map1d	9371a	lib_map1d_u8_x8	8 u8 (x u8 @f556d)	0d14e2	
+f83d6	f83dd	map1d	936fe	lib_map1d_u8_x8	8 u8 (x u8 @f556d)	0d14e2	
+f83de	f8401	map2d	93846	lib_map2d_u8_x8y16	6x6 u8 (x u8 @f578c, y u16 @f5110)	0d2cee	
+f8402	f8425	unknown					
+f8426	f8449	map2d	9383a	lib_map2d_u8_x8y16	6x6 u8 (x u8 @f578c, y u16 @f5110)	0d2cee	
+f844a	f846d	unknown					
+f846e	f8475	map1d		lib_split1d_u8	8 u8 (A @f5536)	0c5d5c	split
+f8476	f847d	map1d		lib_split1d_u8	8 u8 (A @f5536)	0c5d5c	split
+f847e	f8485	map1d		lib_split1d_u8	8 u8 (A @f5536)	0c577c	split
+f8486	f848d	map1d		lib_split1d_u8	8 u8 (A @f5536)	0c577c	split
+f848e	f84cd	map2d	92d94	lib_map2d_u8_x8y8	8x8 u8 (x u8 @f4ab8, y u8 @f4b5d)	0b39fc	name=m_ign_vct_temp_w
+f84ce	f850d	map2d	92d70	lib_map2d_u8_x8y8	8x8 u8 (x u8 @f574f, y u8 @f49a4)	0b3730	name=m_ign_dwell_temp_fac
+f850e	f8531	map2d	9388a	lib_map2d_u8_x16y16	6x6 u8 (x u16 @f5508, y u16 @f5628)	0d32c2	
+f8532	f8555	map2d	9387e	lib_map2d_u8_x16y16	6x6 u8 (x u16 @f5508, y u16 @f5628)	0d32c2	
+f8556	f859d	map2d	93872	lib_map2d_u16_x8y16	6x6 u16 (x u8 @f49cd, y u16 @f5508)	0d32c2	
+f859e	f85a9	ptrtarget	ptr@93826				data via program pointer table; extent to next item
+f85aa	f85c1	map1d	9391a	lib_map1d_u16_x16	12 u16 (x u16 @f488e)	0d40ec	
+f85c2	f85c7	map1d	91d9e	lib_map1d_u8_x8	6 u8 (x u8 @f4c6d)	0a9460	name=m_evap_temp_corr
+f85c8	f8607	map2d		lib_split2d_u8	8x8 u8 (A @f0ac0, B @f529f)	0c9890	split
+f8608	f8647	map2d		lib_split2d_u8	8x8 u8 (A @f0ac0, B @f529f)	0c9890	split
+f8648	f8687	map2d		lib_split2d_u8	8x8 u8 (A @f0ac0, B @f529f)	0c9890	split
+f8688	f86c7	map2d		lib_split2d_u8	8x8 u8 (A @f0ac0, B @f529f)	0c9890	split
+f86c8	f86eb	map2d	93ab8	lib_map2d_u8_x16y8	6x6 u8 (x u16 @f4966, y u8 @f4b66)	0d81a6	
+f86ec	f86f1	map1d	91d1e	lib_map1d_u8_x16	6 u8 (x u16 @f4be0)	0a78ae	name=m_cat_heat_temp_fac
+f86f2	f86f9	map1d	91066	lib_map1d_u8_x8	8 u8 (x u8 @f55c1)	09c6c4	name=m_tq_cold_res_ect_at,m_tq_cold_res_ect_at_data
+f86fa	f8701	map1d	9105e	lib_map1d_u8_x8	8 u8 (x u8 @f55c1)	09c6c4	name=m_tq_cold_res_ect_mt,m_tq_cold_res_ect_mt_data
+f8702	f8709	map1d	9107e	lib_map1d_u8_x8	8 u8 (x u8 @f4ac1)	09c7b2	name=m_tq_psp_res_ect,m_tq_psp_res_ect_data
+f870a	f8789	map2d		lib_split2d_u16	8x8 u16 (A @f52d8, B @f5710)	0d7168	split
+f878a	f8809	map2d		lib_split2d_u16	8x8 u16 (A @f52d8, B @f5710)	0d7168	split
+f880a	f8889	map2d		lib_split2d_u16	8x8 u16 (A @f52d8, B @f5710)	0d7168	split
+f888a	f8909	map2d		lib_split2d_u16	8x8 u16 (A @f52d8, B @f5710)	0d7168	split
+f890a	f8989	map2d		lib_split2d_u16	8x8 u16 (A @f52d8, B @f5710)	0d7168	split
+f898a	f8a09	map2d		lib_split2d_u16	8x8 u16 (A @f52d8, B @f5710)	0d7168	split
+f8a0a	f8a89	map2d		lib_split2d_u16	8x8 u16 (A @f52d8, B @f5710)	0d7168	split
+f8a8a	f8b09	map2d		lib_split2d_u16	8x8 u16 (A @f52d8, B @f5710)	0d7168	split
+f8b0a	f8b89	map2d		lib_split2d_u16	8x8 u16 (A @f52d8, B @f5710)	0d7168	split
+f8b8a	f8c09	map2d		lib_split2d_u16	8x8 u16 (A @f52d8, B @f5710)	0d7168	split
+f8c0a	f8c89	map2d		lib_split2d_u16	8x8 u16 (A @f52d8, B @f5710)	0d7168	split
+f8c8a	f8d09	map2d		lib_split2d_u16	8x8 u16 (A @f52d8, B @f5710)	0d7168	split
+f8d0a	f8d89	map2d		lib_split2d_u16	8x8 u16 (A @f52d8, B @f5710)	0d7168	name=m_antijerk_gain_mt_g1; split
+f8d8a	f8e09	map2d		lib_split2d_u16	8x8 u16 (A @f52d8, B @f5710)	0d7168	split
+f8e0a	f8e89	map2d		lib_split2d_u16	8x8 u16 (A @f52d8, B @f5710)	0d7168	split
+f8e8a	f8f09	map2d		lib_split2d_u16	8x8 u16 (A @f52d8, B @f5710)	0d7168	split
+f8f0a	f8f19	map1d		lib_split1d_u16	8 u16 (A @f47dc)	0d8324	split
+f8f1a	f8f61	map2d	93742	lib_map2d_u16_x8y8	6x6 u16 (x u8 @f41ac, y u8 @f4ea3)	0d1e7e	
+f8f62	f8f91	map2d	93b0a	lib_map2d_u8_x8y16	6x8 u8 (x u8 @f5314, y u16 @f54e4)	0d870e	name=m_ac_tq_ramp_out
+f8f92	f8fc1	map2d	93afe	lib_map2d_u8_x8y16	6x8 u8 (x u8 @f5314, y u16 @f54f6)	0d870e	name=m_ac_tq_ramp_in
+f8fc2	f9009	map2d	93a98	lib_map2d_u16_x16y16	6x6 u16 (x u16 @f4744, y u16 @f4d5c)	0d7978	
+f900a	f9015	map1d	93a6c	lib_map1d_u16_x8	6 u16 (x u8 @f4bee)	0d7978	
+f9016	f9021	map1d	93a90	lib_map1d_u16_x16	6 u16 (x u16 @f4e20)	0d7978	
+f9022	f9029	map1d	91096	lib_map1d_u8_x8	8 u8 (x u8 @f49c4)	09c7b2	name=m_tq_psp_loss_decay,m_tq_psp_loss_decay_data
+f902a	f902f	map1d		lib_split1d_u16	3 u16 (A @f4506)	0ab47e	name=m_tq_low_load_th_data; split
+f9030	f922f	map2d		lib_split2d_u16	16x16 u16 (A @f4511, B @f54ce)	0d8ff2	name=m_tq_pedal_standstill_data; split
+f9230	f926f	map2d	935a0	lib_map2d_u8_x8y8	8x8 u8 (x u8 @f4522, y u8 @f48d9)	0cc75e	name=m_wdm_qa_ped_low,m_wdm_qa_ped_low_data
+f9270	f946f	map2d		lib_split2d_u16	16x16 u16 (A @f458c, B @f54ce)	0d8ff2	name=m_tq_pedal_moving_data; split
+f9470	f94af	map2d	935ac	lib_map2d_u8_x8y8	8x8 u8 (x u8 @f4522, y u8 @f48d9)	0cc75e	name=m_wdm_qa_ped_high,m_wdm_qa_ped_high_data
+f94b0	f94b5	ptrtarget	ptr@933d6				data via program pointer table; extent to next item
+f94b6	f94bb	map1d	937a6	lib_map1d_u8_x8	6 u8 (x u8 @f578c)	0d31e8	
+f94bc	f94c1	unknown					
+f94c2	f94c7	map1d	91d72	lib_map1d_u8_x8	6 u8 (x u8 @f4034)	0a7b84	name=m_fan_ac_press_d
+f94c8	f94cd	map1d	91d6a	lib_map1d_u8_x16	6 u8 (x u16 @f4026)	0a7b84	name=m_fan_ac_press
+f94ce	f94d5	map1d	91d46	lib_map1d_u8_x8	8 u8 (x u8 @f4a84)	0a7b84	name=m_fan_ect_p,m_fan_ect_p_data
+f94d6	f94dd	map1d	91d3e	lib_map1d_u8_x16	8 u8 (x u16 @f41b4)	0a7b84	name=m_fan_ect_d
+f94de	f9501	map2d	91d4e	lib_map2d_u8_x16y8	6x6 u8 (x u16 @f5516, y u8 @f4a93)	0a7b84	name=m_fan_afterrun,m_fan_afterrun_data
+f9502	f9509	map1d	91d7a	lib_map1d_u8_x8	8 u8 (x u8 @f4c36)	0a7b84	name=m_fan_iat_soak
+f950a	f950f	map1d	91d5a	lib_map1d_u8_x8	6 u8 (x u8 @f4eb1)	0a7b84	name=m_fan_vss_lim
+f9510	f9515	map1d		lib_split1d_u8	6 u8 (A @f45d4)	0c9e4e	split
+f9516	f952d	map1d	91da6	lib_map1d_u16_x16	12 u16 (x u16 @f54b4)	0a949e	name=m_evap_max_flow_dp
+f952e	f9539	map1d		lib_split1d_u16	6 u16 (A @f5084)	0a949e	split
+f953a	f9545	map1d		lib_split1d_u16	6 u16 (A @f5084)	0a949e	split
+f9546	f954d	map1d		lib_split1d_u16	4 u16 (A @f574a)	0bbfd2,0bc928	name=m_cam_pwm_freq_a_data; split
+f954e	f9555	map1d		lib_split1d_u16	4 u16 (A @f574a)	0bbfd2,0bc928	name=m_cam_pwm_freq_b_data; split
+f9556	f955b	map1d	91dae	lib_map1d_u8_x8	6 u8 (x u8 @f534f)	0a949e	name=m_evap_delay_steps
+f955c	f9561	map1d	91db6	lib_map1d_u8_x8	6 u8 (x u8 @f534f)	0a949e	name=m_evap_delay_pt1
+f9562	f9621	map2d		lib_split2d_u8	16x12 u8 (A @f52e1, B @f5092)	0b32be	name=m_ign_base_data; split
+f9622	f9629	map1d		lib_split1d_u8	8 u8 (A @f4ffa)	0b32be	name=m_ign_base_lam_data; split
+f962a	f9669	map2d		lib_split2d_u8	8x8 u8 (A @f55ca, B @f5666)	0b45ae	name=m_ign_temp_base_data; split
+f966a	f9699	map2d		lib_split2d_u8	8x6 u8 (A @f5346, B @f50b5)	0b45f8	name=m_ign_temp_w_neg_data; split
+f969a	f96c9	map2d		lib_split2d_u8	8x6 u8 (A @f5346, B @f50b5)	0b45f8	name=m_ign_temp_w_pos_data; split
+f96ca	f9709	map2d		lib_split2d_u8	8x8 u8 (A @f5390, B @f50c5)	0b39fc	name=m_ign_vct_cold_base_data; split
+f970a	f97c9	map2d		lib_split2d_u8	16x12 u8 (A @f5399, B @f50ce)	0b39fc	name=m_ign_vct_warm_base_data; split
+f97ca	f9809	map2d		lib_split2d_u8	8x8 u8 (A @f5390, B @f50c5)	0b39fc	name=m_ign_vct_cold_opt_data; split
+f980a	f98c9	map2d		lib_split2d_u8	16x12 u8 (A @f5399, B @f50ce)	0b39fc	name=m_ign_vct_warm_opt_data; split
+f98ca	f98cf	map1d	92d14	lib_map1d_u8_x8	6 u8 (x u8 @f55b5)	0b33ee	name=m_ign_coolant_ofs
+f98d0	f998f	map2d	92d1c	lib_map2d_u8_x8y8	16x12 u8 (x u8 @f52e1, y u8 @f5092)	0b3404	name=m_ign_retard_lim
+f9990	f999f	map1d	92d84	lib_map1d_u8_x16	16 u8 (x u16 @f4bbe)	0b396a	name=m_ign_retard_max_exh
+f99a0	f99af	map1d	92d28	lib_map1d_u8_x16	16 u8 (x u16 @f41d4)	0b35a4	name=m_ign_retard_from_eff
+f99b0	f9a6f	map2d	931f8	lib_map2d_u8_x8y16	16x12 u8 (x u8 @f52e1, y u16 @f4fd8)	0c1e28	name=m_knk_step_mid_load,m_knk_step_mid_load_data
+f9a70	f9b2f	map2d	93204	lib_map2d_u8_x8y16	16x12 u8 (x u8 @f52e1, y u16 @f4fd8)	0c1e28	name=m_knk_step_hi_load,m_knk_step_hi_load_data
+f9b30	f9b37	map1d	92d0c	lib_map1d_u8_x8	8 u8 (x u8 @f5592)	0b2886	name=m_ign_afterstart_step
+f9b38	f9b77	map2d		lib_split2d_u8	8x8 u8 (A @f5334, B @f50a3)	0b39fc	name=m_ign_vct_fl_base_data; split
+f9b78	f9bb7	map2d		lib_split2d_u8	8x8 u8 (A @f5334, B @f50a3)	0b39fc	name=m_ign_vct_fl_opt_data; split
+f9bb8	f9bf7	map2d		lib_split2d_u8	8x8 u8 (A @f533d, B @f50ac)	0b39fc	name=m_ign_vct_m4_base_data; split
+f9bf8	f9c37	map2d		lib_split2d_u8	8x8 u8 (A @f533d, B @f50ac)	0b39fc	name=m_ign_vct_m4_opt_data; split
+f9c38	f9c77	map2d		lib_split2d_u8	8x8 u8 (A @f5387, B @f50bc)	0b39fc	name=m_ign_vct_m2_base_data; split
+f9c78	f9cb7	map2d		lib_split2d_u8	8x8 u8 (A @f5387, B @f50bc)	0b39fc	name=m_ign_vct_m2_opt_data; split
+f9cb8	f9d77	map2d		lib_split2d_u8	16x12 u8 (A @f52e1, B @f5092)	0b3526	name=m_ign_opt_data; split
+f9d78	f9d7f	map1d		lib_split1d_u8	8 u8 (A @f4ffa)	0b3526	name=m_ign_opt_lam_data; split
+f9d80	f9dbf	map2d	935c4	lib_map2d_u8_x8y8	8x8 u8 (x u8 @f4532, y u8 @f4358)	0cc92a	name=m_wdm_qa_ign_opt,m_wdm_qa_ign_opt_data
+f9dc0	f9dff	map2d		lib_split2d_u8	8x8 u8 (A @f55ca, B @f5666)	0b45ae	name=m_ign_temp_opt_data; split
+f9e00	f9e2f	map2d		lib_split2d_u8	8x6 u8 (A @f5346, B @f50b5)	0b45f8	name=m_ign_temp_w_opt_data; split
+f9e30	f9e47	map2d	92d30	lib_map2d_u8_x16y8	3x8 u8 (x u16 @f53c2, y u8 @f5592)	0aff9a	name=m_ign_start_adv_flt,m_ign_start_adv_flt_data
+f9e48	f9e5f	map2d	92d3c	lib_map2d_u8_x16y8	3x8 u8 (x u16 @f53c2, y u8 @f5592)	0aff9a	name=m_ign_start_adv,m_ign_start_adv_data
+f9e60	f9e83	map2d	93756	lib_map2d_u8_x16y16	6x6 u8 (x u16 @f41c6, y u16 @f4424)	0d2cee	
+f9e84	f9ee3	map2d	937ce	lib_map2d_u16_x8y8	8x6 u16 (x u8 @f55dc, y u8 @f5656)	0d2cee	name=m_cat_lightoff_air,m_cat_lightoff_air_data
+f9ee4	f9f43	map2d	93762	lib_map2d_u16_x8y8	8x6 u16 (x u8 @f55dc, y u8 @f5656)	0d2cee	
+f9f44	f9fc3	map2d		lib_split2d_u16	16x4 u16 (A @f5678, B @f574a)	0bc2b2	split
+f9fc4	fa003	map2d	92eba	lib_map2d_u16_x8y8	8x4 u16 (x u8 @f4f29, y u8 @f56a7)	0b8e5e	
+fa004	fa017	ptrtarget	ptr@92eaa	struct@92ea6		0b8e5e,0bd33e	data via program pointer table; extent to next item
+fa018	fa32b	ptrtarget	ptr@92ea2	struct@92e9e		0b8e5e,0bd2e0	data via program pointer table; extent to next item
+fa32c	fa33b	map1d		lib_split1d_u8	16 u8 (A @f52e1)	0bfb52	name=m_knk_ic_int_b1_data; split
+fa33c	fa34b	map1d		lib_split1d_u8	16 u8 (A @f52e1)	0bfc72	name=m_knk_ic_int_b2_data; split
+fa34c	fa35b	map1d	931e8	lib_map1d_u16_x8	8 u16 (x u8 @f51bd)	0c1556	name=m_knk_diag_diff_thr
+fa35c	fa36b	map1d	93220	lib_map1d_u16_x8	8 u16 (x u8 @f51bd)	0c261c	
+fa36c	fa39b	map2d		lib_split2d_u8	3x16 u8 (A @f509f, B @f52fa)	0c1556,0c261c	name=m_knk_ratio_gain_c0_data; split
+fa39c	fa3cb	map2d		lib_split2d_u8	3x16 u8 (A @f509f, B @f52fa)	0c1556,0c261c	name=m_knk_ratio_gain_c1_data; split
+fa3cc	fa3fb	map2d		lib_split2d_u8	3x16 u8 (A @f509f, B @f52fa)	0c1556,0c261c	name=m_knk_ratio_gain_c2_data; split
+fa3fc	fa42b	map2d		lib_split2d_u8	3x16 u8 (A @f509f, B @f52fa)	0c1556,0c261c	name=m_knk_ratio_gain_c3_data; split
+fa42c	fa45b	map2d		lib_split2d_u8	3x16 u8 (A @f509f, B @f52fa)	0c1556,0c261c	name=m_knk_ratio_ofs_c0_data; split
+fa45c	fa48b	map2d		lib_split2d_u8	3x16 u8 (A @f509f, B @f52fa)	0c1556,0c261c	split
+fa48c	fa4bb	map2d		lib_split2d_u8	3x16 u8 (A @f509f, B @f52fa)	0c1556,0c261c	split
+fa4bc	fa4eb	map2d		lib_split2d_u8	3x16 u8 (A @f509f, B @f52fa)	0c1556,0c261c	split
+fa4ec	fa4f3	map1d	931f0	lib_map1d_u8_x8	8 u8 (x u8 @f51bd)	0c1556,0c261c	name=m_knk_diag_ref
+fa4f4	fa573	map2d		lib_split2d_u16	8x8 u16 (A @f5288, B @f5052)	0c3360	split
+fa574	fa5f3	map2d		lib_split2d_u16	8x8 u16 (A @f5288, B @f5052)	0c3360	split
+fa5f4	fa603	map1d	93248	lib_map1d_u16_x16	8 u16 (x u16 @f5052)	0c3360	
+fa604	fa613	map1d	93250	lib_map1d_u16_x16	8 u16 (x u16 @f5052)	0c3360	
+fa614	fa693	map2d		lib_split2d_u16	8x8 u16 (A @f5288, B @f5052)	0c3360	split
+fa694	fa6a3	map1d	93230	lib_map1d_u16_x16	8 u16 (x u16 @f5052)	0c3360	
+fa6a4	fa723	map2d		lib_split2d_u16	8x8 u16 (A @f5288, B @f5052)	0c3360	split
+fa724	fa7a3	map2d		lib_split2d_u16	8x8 u16 (A @f5288, B @f5052)	0c3360	split
+fa7a4	fa7b3	map1d	93238	lib_map1d_u16_x16	8 u16 (x u16 @f5052)	0c3360	
+fa7b4	fa7c3	map1d	93240	lib_map1d_u16_x16	8 u16 (x u16 @f5052)	0c3360	
+fa7c4	fa843	map2d		lib_split2d_u16	8x8 u16 (A @f5288, B @f5052)	0c3360	split
+fa844	fa853	map1d	93228	lib_map1d_u16_x16	8 u16 (x u16 @f5052)	0c3360	
+fa854	fa8d3	map2d		lib_split2d_u16	8x8 u16 (A @f4954, B @f4a11)	0bfe62	name=m_lam_base_start_data; split
+fa8d4	fa953	map2d		lib_split2d_u16	8x8 u16 (A @f4d8e, B @f4557)	0bfe62	name=m_lam_base_idle_data; split
+fa954	fa9d3	map2d		lib_split2d_u16	8x8 u16 (A @f4da0, B @f4560)	0bfe62	name=m_lam_base_pl_data; split
+fa9d4	faa53	map2d	932dc	lib_map2d_u16_x8y8	8x8 u16 (x u8 @f4569, y u8 @f4366)	0c4556	name=m_lam_cat_prot_base
+faa54	faa6b	map1d		lib_split1d_u16	12 u16 (A @f45db)	0bff26	name=m_lam_fl_tgt_a_data; split
+faa6c	faa83	map1d		lib_split1d_u16	12 u16 (A @f45e8)	0bff26	name=m_lam_fl_tgt_b_data; split
+faa84	faa93	map1d	93300	lib_map1d_u16_x8	8 u16 (x u8 @f4aca)	0c4cf8	name=m_lam_dfco_enrich
+faa94	faa9f	map1d	93a7c	lib_map1d_u16_x16	6 u16 (x u16 @f40dc)	0d7978	
+faaa0	faadf	map2d	92846	lib_map2d_u8_x8y8	8x8 u8 (x u8 @f45f5, y u8 @f43d9)	0b1394	name=m_obd_clv_load,m_obd_clv_load_data
+faae0	faae5	map1d	92852	lib_map1d_u8_x16	6 u8 (x u16 @f4072)	0b1394	name=m_obd_clv_baro,m_obd_clv_baro_data
+faae6	fab05	map1d		lib_split1d_u16	16 u16 (A @f4752)	0cbebc	split
+fab06	fab11	map1d		lib_split1d_u16	6 u16 (A @f45fe)	0c9e4e	split
+fab12	fab19	map1d		lib_split1d_u8	8 u8 (A @f4080)	0d644c	split
+fab1a	fab21	map1d	939bc	lib_map1d_u8_x8	8 u8 (x u8 @f4f32)	0d644c	
+fab22	fab29	map1d	939b4	lib_map1d_u8_x16	8 u8 (x u16 @f4e72)	0d644c	
+fab2a	fad29	map2d		lib_split2d_u16	16x16 u16 (A @f4605, B @f4d04)	0d644c	name=m_thr_ang_to_air_16x16_data; split
+fad2a	fae29	map2d		lib_split2d_u16	16x8 u16 (A @f5492, B @f4f32)	0c7e2e,0c8960	name=m_air_psi_intercept_data; split
+fae2a	faf29	map2d		lib_split2d_u16	16x8 u16 (A @f5492, B @f4f32)	0c7e2e,0c8960	name=m_air_psi_slope_data; split
+faf2a	faf35	map1d	93378	lib_map1d_u16_x16	6 u16 (x u16 @f43c2)	0c5590	
+faf36	faf45	ptrtarget	ptr@9352a				data via program pointer table; extent to next item
+faf46	fb0d5	map2d	934fe	lib_map2d_u8_x16y16	20x20 u8 (x u16 @f51e0, y u16 @f56e6)	0c8fb6	name=m_air_maf_puls_corr
+fb0d6	fb0e1	map1d	9365e	lib_map1d_u16_x8	6 u16 (x u8 @f5242)	0cdc18	name=m_cat_diag_load_max
+fb0e2	fb0ed	map1d	93656	lib_map1d_u16_x8	6 u16 (x u8 @f5242)	0cdc18	name=m_cat_diag_load_min,m_cat_diag_load_min_data
+fb0ee	fb0f9	map1d	9334c	lib_map1d_u16_x8	6 u16 (x u8 @f5242)	0c5128	
+fb0fa	fb105	map1d	93344	lib_map1d_u16_x8	6 u16 (x u8 @f5242)	0c5128	
+fb106	fb119	map1d	9345e	lib_map1d_u8_x16	20 u8 (x u16 @f51e0)	0c7c3e	name=m_air_charge_max_rpm
+fb11a	fb129	map1d		lib_split1d_u16	8 u16 (A @f4c74)	0c7d44	split
+fb12a	fb135	map1d	934f6	lib_map1d_u16_x8	6 u16 (x u8 @f53d3)	0c9060	name=m_air_puls_thr
+fb136	fb15d	map2d	9350a	lib_map2d_u8_x8y16	8x5 u8 (x u8 @f0ab6, y u16 @f56da)	0c8fb6	name=m_air_maf_filt_gain
+fb15e	fb2dd	map2d	93b5a	lib_map2d_u16_x8y16	16x12 u16 (x u8 @f5249, y u16 @f4e00)	0da416	name=m_tq_inv_air_charge
+fb2de	fb2e3	map1d		lib_split1d_u8	6 u8 (A @f4c53)	0d644c	split
+fb2e4	fb30b	map2d	93b96	lib_map2d_u16_x8y8	5x4 u16 (x u8 @f4616, y u8 @f4ad3)	0dbfc6	
+fb30c	fb311	map1d	93294	lib_map1d_u8_x8	6 u8 (x u8 @f5291)	0c3dc6	
+fb312	fb32a	map2d	9327c	lib_map2d_u8_x8y16	5x5 u8 (x u8 @f557f, y u16 @f4496)	0c3dc6	name=m_lam_ltft_gain_a
+fb32b	fb330	map1d	9329c	lib_map1d_u8_x8	6 u8 (x u8 @f5291)	0c3dc6	
+fb331	fb349	map2d	93288	lib_map2d_u8_x8y16	5x5 u8 (x u8 @f557f, y u16 @f44b4)	0c3dc6	name=m_lam_ltft_gain_b
+fb34a	fb351	map1d	93ba2	lib_map1d_u16_x8	4 u16 (x u8 @f5610)	0dc790	name=m_fuel_tc_min_delta
+fb352	fb3d1	map?		lib_split2d_u16		0dcd2e	split data, axis set elsewhere
+fb3d2	fb451	map?		lib_split2d_u16		0dcd2e	split data, axis set elsewhere
+fb452	fb461	map?		lib_split1d_u16		0dcdce	split data, axis set elsewhere
+fb462	fb471	map?		lib_split1d_u16		0dcdce	split data, axis set elsewhere
+fb472	fb5f1	map2d		lib_split2d_u16	12x16 u16 (A @f4370, B @f44e4)	0c9a96	name=m_fuel_base_trim_data; split
+fb5f2	fb771	unknown					
+fb772	fb7d1	map2d	93532	lib_map2d_u16_x16y8	4x12 u16 (x u16 @f4774, y u8 @f5585)	0c9c6c	name=m_fuel_crank_a
+fb7d2	fb831	map2d	9353e	lib_map2d_u16_x16y8	4x12 u16 (x u16 @f477e, y u8 @f5585)	0c9c6c	name=m_fuel_crank_b
+fb832	fb841	map1d		lib_split1d_u16	8 u16 (A @f5607)	0dcf12	split
+fb842	fb851	map1d		lib_split1d_u16	8 u16 (A @f5607)	0dcf12	split
+fb852	fb8d1	map2d		lib_split2d_u16	8x8 u16 (A @f53b8, B @f516e)	0dcf12	split
+fb8d2	fb951	map2d		lib_split2d_u16	8x8 u16 (A @f53b8, B @f516e)	0dcf12	split
+fb952	fb9d1	map2d		lib_split2d_u16	8x8 u16 (A @f53b8, B @f516e)	0dcf12	split
+fb9d2	fba51	map2d		lib_split2d_u16	8x8 u16 (A @f53b8, B @f516e)	0dcf12	split
+fba52	fba61	map1d	93b52	lib_map1d_u16_x8	8 u16 (x u8 @f4ad8)	0d9398	name=m_tq_start_ect
+fba62	fba69	map1d		lib_split1d_u8	8 u8 (A @f5607)	0dcf12	split
+fba6a	fba71	map1d		lib_split1d_u8	8 u8 (A @f5607)	0dcf12	split
+fba72	fbab1	map2d		lib_split2d_u8	8x8 u8 (A @f53b8, B @f516e)	0dcf12	split
+fbab2	fbaf1	map2d		lib_split2d_u8	8x8 u8 (A @f53b8, B @f516e)	0dcf12	split
+fbaf2	fbb31	map2d		lib_split2d_u8	8x8 u8 (A @f53b8, B @f516e)	0dcf12	split
+fbb32	fbb71	map2d		lib_split2d_u8	8x8 u8 (A @f53b8, B @f516e)	0dcf12	split
+fbb72	fbb89	map1d	93922	lib_map1d_u16_x8	12 u16 (x u8 @f5585)	0d46a4	name=m_fuel_crank_ti,m_fuel_crank_ti_data
+fbb8a	fbbad	map2d	93574	lib_map2d_u8_x16y16	6x6 u8 (x u16 @f4788, y u16 @f434a)	0cb9ce	name=m_misf_cat_dmg_2d
+fbbae	fbbc5	map1d	90ffe	lib_map1d_u16_x16	12 u16 (x u16 @f4d26)	09b0a0	name=m_thr_spring_ff,m_thr_spring_ff_data
+fbbc6	fbbd5	map1d	90fde	lib_map1d_u16_x16	8 u16 (x u16 @f4cb4)	09b0a0	name=m_thr_pid_d_5ms,m_thr_pid_d_5ms_data
+fbbd6	fbbe5	map1d	90ff6	lib_map1d_u16_x16	8 u16 (x u16 @f4cb4)	09b0a0	name=m_thr_pid_d_10ms,m_thr_pid_d_10ms_data
+fbbe6	fbbf5	map1d	90fd6	lib_map1d_u16_x16	8 u16 (x u16 @f4cc6)	09b0a0	name=m_thr_pid_i_5ms,m_thr_pid_i_5ms_data
+fbbf6	fbbfd	map1d	9100e	lib_map1d_u8_x16	8 u8 (x u16 @f4cf2)	09b0a0	name=m_thr_i_spring_scale,m_thr_i_spring_scale_data
+fbbfe	fbc0d	map1d	90fee	lib_map1d_u16_x16	8 u16 (x u16 @f4cc6)	09b0a0	name=m_thr_pid_i_10ms,m_thr_pid_i_10ms_data
+fbc0e	fbc1d	map1d	91016	lib_map1d_u16_x8	8 u16 (x u8 @f4e46)	09b0a0	name=m_thr_aw_ubatt_lim,m_thr_aw_ubatt_lim_data
+fbc1e	fbc2d	map1d	90fce	lib_map1d_u16_x16	8 u16 (x u16 @f4cd8)	09b0a0	name=m_thr_pid_p_5ms,m_thr_pid_p_5ms_data
+fbc2e	fbc3d	map1d	90fe6	lib_map1d_u16_x16	8 u16 (x u16 @f4cd8)	09b0a0	name=m_thr_pid_p_10ms,m_thr_pid_p_10ms_data
+fbc3e	fbc45	map1d	91006	lib_map1d_u8_x8	8 u8 (x u8 @f4e4f)	09b0a0	name=m_thr_ubatt_gain,m_thr_ubatt_gain_data
+fbc46	fbc4b	map1d	910aa	lib_map1d_u8_x8	6 u8 (x u8 @f467b)	09c884	name=m_tq_revlim_drpm_th,m_tq_revlim_drpm_th_data
+fbc4c	fbc4f	map1d		lib_split1d_u8	4 u8 (A @f56a7)	0bbfa0	name=m_cam_diag_rpm_max_data; split
+fbc50	fbc58	map1d	91fcc	lib_map1d_u8_x8	9 u8 (x u8 @f55ab)	0acd88	name=m_eng_crk_to_run_rpm,m_eng_crk_to_run_rpm_data
+fbc59	fbca9	map2d	935ec	lib_map2d_u8_x8y8	9x9 u8 (x u8 @f5563, y u8 @f554c)	0cd1fe,0cd4d4	name=m_idle_rpm_base_u8
+fbcaa	fbcad	map1d		lib_split1d_u8	4 u8 (A @f4b27)	0a7750	name=m_cat_heat_rpm_min_data; split
+fbcae	fbcb1	map1d		lib_split1d_u8	4 u8 (A @f56a7)	0bbfa0	name=m_cam_diag_rpm_min_data; split
+fbcb2	fbcc5	map1d		lib_split1d_u16	10 u16 (A @f55fc)	0d23f6	name=m_starter_exit_rpm_data; split
+fbcc6	fbccf	map1d	93604	lib_map1d_u16_x16	5 u16 (x u16 @f4928)	0cd4d4	name=m_idle_rpm_ubatt_off
+fbcd0	fbd17	map2d	935f8	lib_map2d_u16_x8y8,lib_split2d_u16	6x6 u16 (x u8 @f559b, y u8 @f5545)	0cd1fe,0cd4d4	name=m_idle_rpm_init_u16,m_idle_tgt_stat_noac_data; split
+fbd18	fbd23	map1d	93618	lib_map1d_u16_x8	6 u16 (x u8 @f48c0)	0cd2e0	name=m_idle_rpm_ped_assist
+fbd24	fbd6b	map2d		lib_split2d_u16	6x6 u16 (A @f559b, B @f5545)	0cd1fe,0cd4d4	name=m_idle_tgt_psp_stat_data; split
+fbd6c	fbdb3	map2d		lib_split2d_u16	6x6 u16 (A @f559b, B @f5545)	0cd1fe,0cd4d4	name=m_idle_tgt_psp_mov_data; split
+fbdb4	fbdd7	map2d	93ad0	lib_map2d_u16_x8y8	9x2 u16 (x u8 @f425b, y u8 @f4ebf)	0d8324	
+fbdd8	fbddd	map1d		lib_split1d_u16	3 u16 (A @f4f40)	0aa840	split
+fbdde	fbe9d	map2d	92dde	lib_map2d_u16_x16y8	12x8 u16 (x u16 @f4690, y u8 @f5402)	0b7212	name=m_idle_air_tq_a
+fbe9e	fbf5d	map2d	92dea	lib_map2d_u16_x16y8	12x8 u16 (x u16 @f46aa, y u8 @f471c)	0b7212	name=m_idle_air_tq_b
+fbf5e	fbf6d	map1d	92e4e	lib_map1d_u16_x16	8 u16 (x u16 @f5524)	0b7212	name=m_idle_boost_a
+fbf6e	fbfff	filler					0xFF padding
+fc000	fc0bf	map2d	92df6	lib_map2d_u16_x16y8	12x8 u16 (x u16 @f4690, y u8 @f5402)	0b7212	name=m_idle_spark_tq_a
+fc0c0	fc17f	map2d	92e02	lib_map2d_u16_x16y8	12x8 u16 (x u16 @f46aa, y u8 @f471c)	0b7212	name=m_idle_spark_tq_b
+fc180	fc18f	map1d	92e56	lib_map1d_u16_x16	8 u16 (x u16 @f5524)	0b7212	name=m_idle_boost_b
+fc190	fc195	map1d		lib_split1d_u8	6 u8 (A @f461c)	0c7d9a	name=m_air_pred_lead_data; split
+fc196	fc199	map1d	936e2	lib_map1d_u8_x16	4 u8 (x u16 @f48b6)	0cff70	name=m_sens_psp_adc_to_pres,m_sens_psp_adc_to_pres_data
+fc19a	fc299	map2d	91d12	lib_map2d_u8_x8y16	16x16 u8 (x u8 @f4623, y u16 @f41f6)	0a51a2	name=m_can_cruise_ped,m_can_cruise_ped_data
+fc29a	fc29f	map1d	910c2	lib_map1d_u8_x8	6 u8 (x u8 @f4634)	09d232	name=m_ac_wot_cut_th,m_ac_wot_cut_th_data
+fc2a0	fc2ab	map1d	93466	lib_map1d_u16_x8	6 u16 (x u8 @f463b)	0c7d44	name=m_air_manif_vol_rpm
+fc2ac	fc2b7	map1d	91e0e	lib_map1d_u16_x16,lib_split1d_u16	6 u16 (x u16 @f5084)	0aa3ba	name=m_evap_ramp_dn; split
+fc2b8	fc2c3	map1d		lib_split1d_u16	6 u16 (A @f5084)	0aa3ba	split
+fc2c4	fc2cf	map1d		lib_split1d_u16	6 u16 (A @f5084)	0aa3ba	split
+fc2d0	fc2db	map1d	91e16	lib_map1d_u16_x16	6 u16 (x u16 @f40f8)	0aa3ba	name=m_evap_ramp_vap_k
+fc2dc	fc2e7	map1d	91e1e	lib_map1d_u16_x16	6 u16 (x u16 @f5084)	0aa3ba	name=m_evap_ramp_st4
+fc2e8	fc2f3	map1d		lib_split1d_u16	6 u16 (A @f5084)	0aa3ba	split
+fc2f4	fc413	map2d	91e2e	lib_map2d_u16_x8y8	12x12 u16 (x u8 @f5356, y u8 @f50db)	0a9b52	name=m_evap_max_air_frac,m_evap_max_air_frac_data
+fc414	fc533	map2d	91df2	lib_map2d_u16_x8y8	12x12 u16 (x u8 @f5356, y u8 @f50db)	0aa3ba	name=m_evap_tgt_air_frac,m_evap_tgt_air_frac_data
+fc534	fc653	map2d	91e3a	lib_map2d_u16_x8y8,lib_split2d_u16	12x12 u16 (x u8 @f5356, y u8 @f50db)	0a9b52,0aa3ba	name=m_evap_min_air_frac,m_evap_min_air_frac_data; split
+fc654	fc773	map2d	91de6	lib_map2d_u16_x8y8	12x12 u16 (x u8 @f5356, y u8 @f50db)	0aa6b0	name=m_evap_max_fuel_frac,m_evap_max_fuel_frac_data
+fc774	fc778	map1d	91e46	lib_map1d_u8_x8	5 u8 (x u8 @f4ae1)	0aa6b0	name=m_evap_ect_mult,m_evap_ect_mult_data
+fc779	fc780	map1d	93706	lib_map1d_u8_x16	8 u8 (x u16 @f4992)	0d14e2	
+fc781	fc781	unknown					
+fc782	fc793	map1d		lib_split1d_u16	9 u16 (A @f430e)	0c9e4e	split
+fc794	fc7db	map2d		lib_split2d_u16	6x6 u16 (A @f559b, B @f5545)	0cd1fe,0cd4d4	name=m_idle_tgt_mov_ac_data; split
+fc7dc	fc823	map2d		lib_split2d_u16	6x6 u16 (A @f559b, B @f5545)	0cd1fe,0cd4d4	name=m_idle_tgt_mov_noac_data; split
+fc824	fc863	map2d		lib_split2d_u8	8x8 u8 (A @f527a, B @f5644)	0d4366	split
+fc864	fc869	map1d		lib_split1d_u8	6 u8 (A @f4184)	0d4366	split
+fc86a	fc8a9	map2d		lib_split2d_u8	8x8 u8 (A @f40d3, B @f40ca)	0d4366	split
+fc8aa	fc8c9	map2d		lib_split2d_u8	4x8 u8 (A @f4bfc, B @f4642)	0d4366,0d457a	split
+fc8ca	fc8d1	map1d	934ba	lib_map1d_u16_x16	4 u16 (x u16 @f0aac)	0c87c4	name=m_air_maf_lag_tau
+fc8d2	fc8e1	ptrtarget	ptr@92f44	struct@92f24		0ba1f6,0bd33e	data via program pointer table; extent to next item
+fc8e2	fc8f1	ptrtarget	ptr@92f20	struct@92f00		0ba1f6,0bd2e0	data via program pointer table; extent to next item
+fc8f2	fc931	map2d	9341e	lib_map2d_u8_x8y16	8x8 u8 (x u8 @f530b, y u16 @f5072)	0c7b22	name=m_lam_exh_delay
+fc932	fc941	map1d		lib_split1d_u16	8 u16 (A @f0ab6)	09ef48	split
+fc942	fc94b	map1d	91036	lib_map1d_u16_x8	5 u16 (x u8 @f553f)	09c674	name=m_tq_cold_win_t_min,m_tq_cold_win_t_min_data
+fc94c	fc955	map1d	9103e	lib_map1d_u16_x8	5 u16 (x u8 @f553f)	09c674	name=m_tq_cold_win_t_max,m_tq_cold_win_t_max_data
+fc956	fc9b5	ptrtarget	ptr@92f2c	struct@92f24		0ba1f6,0bd33e	data via program pointer table; extent to next item
+fc9b6	fca15	ptrtarget	ptr@92f08	struct@92f00		0ba1f6,0bd2e0	data via program pointer table; extent to next item
+fca16	fca75	ptrtarget	ptr@92f28	struct@92f24		0ba1f6,0bd33e	data via program pointer table; extent to next item
+fca76	fcad5	ptrtarget	ptr@92f04	struct@92f00		0ba1f6,0bd2e0	data via program pointer table; extent to next item
+fcad6	fcb15	map2d		lib_split2d_u8	8x8 u8 (A @f51b4, B @f4fa3)	0d988e	name=m_tq_damp_to_z1_at_data; split
+fcb16	fcb55	map2d		lib_split2d_u8	8x8 u8 (A @f51b4, B @f4fbe)	0d988e	name=m_tq_damp_to_z1_mt_data; split
+fcb56	fcb95	map2d		lib_split2d_u8	8x8 u8 (A @f51b4, B @f4fa3)	0d988e	name=m_tq_damp_to_z2_at_data; split
+fcb96	fcbd5	map2d		lib_split2d_u8	8x8 u8 (A @f51b4, B @f4fbe)	0d988e	name=m_tq_damp_to_z2_mt_data; split
+fcbd6	fcc15	map2d		lib_split2d_u8	8x8 u8 (A @f51b4, B @f4fa3)	0d988e	name=m_tq_damp_to_z3_at_data; split
+fcc16	fcc55	map2d		lib_split2d_u8	8x8 u8 (A @f51b4, B @f4fbe)	0d988e	name=m_tq_damp_to_z3_mt_data; split
+fcc56	fcc95	map2d		lib_split2d_u8	8x8 u8 (A @f51b4, B @f4fa3)	0d988e	name=m_tq_damp_to_z1_idle_at_data; split
+fcc96	fccd5	map2d		lib_split2d_u8	8x8 u8 (A @f51b4, B @f4fbe)	0d988e	name=m_tq_damp_to_z1_idle_mt_data; split
+fccd6	fccdd	map1d		lib_split1d_u8	8 u8 (A @f5697)	0bb1c0	name=m_cam_ex_park_ofs_data; split
+fccde	fcce5	map1d		lib_split1d_u8	8 u8 (A @f5697)	0bb1c0	name=m_cam_in_park_ofs_data; split
+fcce6	fccf1	map1d		lib_split1d_u16	6 u16 (A @f5084)	0a9b52	split
+fccf2	fccf9	unknown					
+fccfa	fcd05	map1d		lib_split1d_u16	6 u16 (A @f5084)	0a97ea	split
+fcd06	fcd1d	map1d	93354	lib_map1d_u16_x16	12 u16 (x u16 @f5758)	0c5128	
+fcd1e	fcd35	map1d	9335c	lib_map1d_u16_x16	12 u16 (x u16 @f5758)	0c5128	
+fcd36	fcd3d	map1d		lib_split1d_u8	8 u8 (A @f56d0)	0d8324	split
+fcd3e	fcd55	map1d	9332c	lib_map1d_u16_x16	12 u16 (x u16 @f5758)	0c5128	
+fcd56	fcd6d	map1d	93334	lib_map1d_u16_x16	12 u16 (x u16 @f5758)	0c5128	
+fcd6e	fcded	ptrtarget	ptr@92f3c	struct@92f24		0ba1f6,0bd33e	name=m_cam_ex_invslew_b_data; data via program pointer table; extent to next item
+fcdee	fce6d	ptrtarget	ptr@92f18	struct@92f00		0ba1f6,0bd2e0	name=m_cam_in_invslew_b_data; data via program pointer table; extent to next item
+fce6e	fceed	ptrtarget	ptr@92f38	struct@92f24		0ba1f6,0bd33e	name=m_cam_ex_invslew_a_data; data via program pointer table; extent to next item
+fceee	fcf6d	ptrtarget	ptr@92f14	struct@92f00		0ba1f6,0bd2e0	name=m_cam_in_invslew_a_data; data via program pointer table; extent to next item
+fcf6e	fcf7d	map2d	92d64	lib_map2d_u8_x8y8	4x4 u8 (x u8 @f4b95, y u8 @f4c68)	0b367a	name=m_ign_coil_temp_init
+fcf7e	fcfbd	map2d		lib_split2d_u8	8x8 u8 (A @f51b4, B @f4fa3)	0d988e	name=m_tq_damp_ti_z1_at_data; split
+fcfbe	fcffd	map2d		lib_split2d_u8	8x8 u8 (A @f51b4, B @f4fbe)	0d988e	name=m_tq_damp_ti_z1_mt_data; split
+fcffe	fd03d	map2d		lib_split2d_u8	8x8 u8 (A @f51b4, B @f4fa3)	0d988e	name=m_tq_damp_ti_z2_at_data; split
+fd03e	fd07d	map2d		lib_split2d_u8	8x8 u8 (A @f51b4, B @f4fbe)	0d988e	name=m_tq_damp_ti_z2_mt_data; split
+fd07e	fd0bd	map2d		lib_split2d_u8	8x8 u8 (A @f51b4, B @f4fa3)	0d988e	name=m_tq_damp_ti_z3_at_data; split
+fd0be	fd0fd	map2d		lib_split2d_u8	8x8 u8 (A @f51b4, B @f4fbe)	0d988e	name=m_tq_damp_ti_z3_mt_data; split
+fd0fe	fd13d	map2d		lib_split2d_u8	8x8 u8 (A @f51b4, B @f4fa3)	0d988e	name=m_tq_damp_ti_z1_idle_at_data; split
+fd13e	fd17d	map2d		lib_split2d_u8	8x8 u8 (A @f51b4, B @f4fbe)	0d988e	name=m_tq_damp_ti_z1_idle_mt_data; split
+fd17e	fd1bd	map2d		lib_split2d_u8	8x8 u8 (A @f51b4, B @f4fa3)	0d988e	name=m_tq_damp_ti_z1_or_at_data; split
+fd1be	fd1fd	map2d		lib_split2d_u8	8x8 u8 (A @f51b4, B @f4fbe)	0d988e	name=m_tq_damp_ti_z1_or_mt_data; split
+fd1fe	fd27d	map2d		lib_split2d_u16	8x8 u16 (A @f5288, B @f5052)	0c3360	split
+fd27e	fd2fd	map2d		lib_split2d_u16	8x8 u16 (A @f5288, B @f5052)	0c3360	split
+fd2fe	fd37d	map2d		lib_split2d_u16	8x8 u16 (A @f5288, B @f5052)	0c3360	split
+fd37e	fd3fd	map2d		lib_split2d_u16	8x8 u16 (A @f5288, B @f5052)	0c3360	split
+fd3fe	fd43d	map2d	93258	lib_map2d_u8_x8y16	8x8 u8 (x u8 @f5288, y u16 @f5052)	0c3b78,0c3c82	name=m_lam_osc_adapt_gain
+fd43e	fd47d	map2d		lib_split2d_u8	8x8 u8 (A @f5288, B @f5052)	0c3360	split
+fd47e	fd483	map1d	933fe	lib_map1d_u8_x16	6 u8 (x u16 @f5636)	0c6f46	
+fd484	fd48f	map1d	91ec6	lib_map1d_u16_x16	6 u16 (x u16 @f4118)	0aaf56	name=m_evap_ts_dur,m_evap_ts_dur_data
+fd490	fd4cf	map2d	92000	lib_map2d_u8_x8y8	8x8 u8 (x u8 @f5363, y u8 @f4fac)	0acd88	name=m_eng_fc_delay,m_eng_fc_delay_data
+fd4d0	fd4d7	map1d		lib_split1d_u8	8 u8 (A @f47f8)	0b7b54	name=m_idle_d_gain_data; split
+fd4d8	fd517	map2d	92dc6	lib_map2d_u8_x8y8	8x8 u8 (x u8 @f4fa3, y u8 @f51b4)	0b68f0,0b69bc	name=m_fuel_cut_hold_b
+fd518	fd557	map2d	92dba	lib_map2d_u8_x8y8	8x8 u8 (x u8 @f4fbe, y u8 @f51b4)	0b68f0,0b69bc	name=m_fuel_cut_hold_a
+fd558	fd567	unknown					
+fd568	fd587	ptrtarget	ptr@92f40	struct@92f24		0ba1f6,0bd33e	data via program pointer table; extent to next item
+fd588	fd5a7	ptrtarget	ptr@92f1c	struct@92f00		0ba1f6,0bd2e0	data via program pointer table; extent to next item
+fd5a8	fd5ef	map2d	936ca	lib_map2d_u16_x8y16	6x6 u16 (x u8 @f5298, y u16 @f5064)	0cfba4	
+fd5f0	fd637	map2d	936d6	lib_map2d_u16_x8y16	6x6 u16 (x u8 @f5298, y u16 @f5064)	0cfba4	
+fd638	fd63e	map1d		lib_split1d_u8	7 u8 (A @f4ec2)	09e97c	name=c_batt_vss_cool_fac; split
+fd63f	fd63f	unknown					
+fd640	fd651	map1d		lib_split1d_u16	9 u16 (A @f4ae7)	0cbebc	split
+fd652	fd691	map2d	91f22	lib_map2d_u8_x8y16	8x8 u8 (x u8 @f464b, y u16 @f4d7c)	0ab932	name=m_cool_thst_ff_a
+fd692	fd697	map1d	91f96	lib_map1d_u8_x16	6 u8 (x u16 @f4092)	0ac1be	name=m_cool_thst_baro_corr
+fd698	fd69d	map1d	91f86	lib_map1d_u8_x8	6 u8 (x u8 @f429e)	0ac1be	name=m_cool_thst_vss_corr
+fd69e	fd6f7	map2d	938a6	lib_map2d_u16_x16y8	9x5 u16 (x u16 @f444e, y u8 @f4b73)	0d33e6	
+fd6f8	fd6fc	map1d	938be	lib_map1d_u8_x8	5 u8 (x u8 @f4b6d)	0d3680	
+fd6fd	fd6fd	unknown					
+fd6fe	fd745	map2d	938b2	lib_map2d_u16_x8y8	6x6 u16 (x u8 @f4b79, y u8 @f4c5a)	0d33e6	
+fd746	fd785	map1d	93896	lib_map1d_u16_x16	32 u16 (x u16 @f4a30)	0d3512,0d35f4,0d373e	name=m_sens_ect_ntc,m_sens_ect_ntc_data
+fd786	fd805	map2d	92d48	lib_map2d_u16_x8y8	8x8 u16 (x u8 @f574f, y u8 @f536c)	0b3802	name=m_ign_dwell_base
+fd806	fd80d	map1d	92d5c	lib_map1d_u8_x8	8 u8 (x u8 @f536c)	0b3802	name=m_ign_dwell_fac_max
+fd80e	fd815	map1d	92d54	lib_map1d_u8_x8	8 u8 (x u8 @f536c)	0b3802	name=m_ign_dwell_fac_min
+fd816	fd81d	map1d	92d7c	lib_map1d_u8_x8	8 u8 (x u8 @f574f)	0b3802	name=m_ign_dwell_crank_fac
+fd81e	fd89d	map2d	93776	lib_map2d_u16_x8y8	8x8 u16 (x u8 @f5261, y u8 @f503f)	0d31e8	name=m_cat_egt_base
+fd89e	fd91d	unknown					
+fd91e	fd929	map1d	937f6	lib_map1d_u16_x8	6 u16 (x u8 @f55f5)	0d2cee	
+fd92a	fd935	map1d	937be	lib_map1d_u16_x8	6 u16 (x u8 @f55f5)	0d2cee	
+fd936	fd941	map1d	93816	lib_map1d_u16_x8	6 u16 (x u8 @f55f5)	0d2cba	
+fd942	fd965	map2d	93a60	lib_map2d_u8_x8y16	6x6 u8 (x u8 @f4eb8, y u16 @f484e)	0d7978	
+fd966	fd9ad	map2d	933de	lib_map2d_u16_x8y8	6x6 u16 (x u8 @f4b80, y u8 @f4c61)	0c6f46,0c6fe4	
+fd9ae	fd9d1	map2d	933a0	lib_map2d_u8_x8y8	6x6 u8 (x u8 @f4a1a, y u8 @f4014)	0c6882	
+fd9d2	fda31	map2d		lib_split2d_u16	8x6 u16 (A @f4e2e, B @f4244)	0d3ce2	name=m_fuel_inj_deadtime_data; split
+fda32	fda41	map1d	9389e	lib_map1d_u8_x16	16 u8 (x u16 @f4c14)	0d37a6	name=m_sens_iat_ntc,m_sens_iat_ntc_data
+fda42	fda81	map2d		lib_split2d_u8	8x8 u8 (A @f4f32, B @f4e84)	0c9890	split
+fda82	fdae5	map2d	9394a	lib_map2d_u8_x8y8	10x10 u8 (x u8 @f4c8f, y u8 @f4af1)	0d4d2e,0d4d44	name=m_cam_oil_temp
+fdae6	fdaed	map1d	93732	lib_map1d_u16_x16	4 u16 (x u16 @f579e)	0d1e7e	
+fdaee	fdaf5	map1d	9373a	lib_map1d_u16_x16	4 u16 (x u16 @f579e)	0d1e7e	
+fdaf6	fdb01	map1d	93996	lib_map1d_u16_x16	6 u16 (x u16 @f4134)	0d4dde	
+fdb02	fdb05	map1d		lib_split1d_u8	4 u8 (A @f5328)	0bcb84	split
+fdb06	fdb0b	map1d	92e86	lib_map1d_u8_x8	6 u8 (x u8 @f52a8)	0b83da	name=m_cam_oil_temp_max
+fdb0c	fdb11	map1d	92fe4	lib_step1d_u8_x16	6 u8 (x u16 @f5234)	0bd476	name=m_cam_hot_oil_thr; step (no interpolation)
+fdb12	fdb15	map1d		lib_split1d_u8	4 u8 (A @f5328)	0bcb84	split
+fdb16	fdb5d	map2d	9398a	lib_map2d_u16_x16y8	9x4 u16 (x u16 @f4ca0, y u8 @f53aa)	0d4dde	
+fdb5e	fdb6d	map2d	93956	lib_map2d_u8_x8y8	4x4 u8 (x u8 @f53aa, y u8 @f4490)	0d4dde	
+fdb6e	fdc8d	map2d		lib_split2d_u16	8x18 u16 (A @f4f6c, B @f5454)	090ada(direct),0c8960	name=m_thr_wot_boost_data; split
+fdc8e	fdc99	map1d	9101e,935e4	lib_map1d_u16_x8	6 u16 (x u8 @f4cea)	09b0a0,0ccbb6	name=m_thr_aw_err_th,m_thr_track_err_lim,m_thr_aw_err_th_data
+fdc9a	fdca1	map1d	934e6	lib_map1d_u8_x8	8 u8 (x u8 @f5375)	0c8d38	
+fdca2	fdca9	map1d	934de	lib_map1d_u8_x8	8 u8 (x u8 @f5375)	0c8d38	
+fdcaa	fdcb9	map1d		lib_split1d_u16	8 u16 (A @f529f)	0c8960	split
+fdcba	fdcc1	map1d		lib_split1d_u8	8 u8 (A @f0ab6)	09ef48	name=c_baro_wot_thr_min; split
+fdcc2	fdcc9	map1d		lib_split1d_u16	4 u16 (A @f4654)	0d644c	split
+fdcca	fdd49	map2d		lib_split2d_u16	8x8 u16 (A @f4659, B @f4afc)	0cccea	split
+fdd4a	fdd5d	map1d		lib_split1d_u16	10 u16 (A @f49ae)	0cccea	split
+fdd5e	fdd71	map1d		lib_split1d_u16	10 u16 (A @f4b05)	0cccea	split
+fdd72	fdd85	map1d		lib_split1d_u16	10 u16 (A @f48ce)	0cccea	split
+fdd86	fe0a5	map2d		lib_split2d_u16	20x20 u16 (A @f51e0, B @f40a0)	0c8960	name=m_thr_inv_area_ang_data; split
+fe0a6	fe0e5	map2d		lib_split2d_u16	8x4 u16 (A @f529f, B @f4486)	0c8960	name=m_thr_wot_ang_lim_data; split
+fe0e6	fe165	map2d	93aac	lib_map2d_u16_x8y16	8x8 u16 (x u8 @f4662, y u16 @f4dd6)	0d81a6	name=m_tq_cat_heat_res_pl
+fe166	fe1e5	map2d	93ac4	lib_map2d_u16_x8y16	8x8 u16 (x u8 @f466b, y u16 @f4de8)	0d81a6	name=m_tq_cat_heat_res_idle
+fe1e6	fe1f5	map1d	93b22	lib_map1d_u16_x16	8 u16 (x u16 @f4106)	0d8a7a	name=m_tq_aux_res
+fe1f6	fe201	map1d	93b2a	lib_map1d_u16_x8	6 u16 (x u8 @f4674)	0d8aba	name=m_tq_launch_res
+fe202	fe281	map2d	91052	lib_map2d_u16_x8y16	8x8 u16 (x u8 @f53af, y u16 @f4f5a)	09c6c4	name=m_tq_cold_res_at,m_tq_cold_res_at_data
+fe282	fe301	map2d	91046	lib_map2d_u16_x8y16	8x8 u16 (x u8 @f53af, y u16 @f4f5a)	09c6c4	name=m_tq_cold_res_mt,m_tq_cold_res_mt_data
+fe302	fe381	map2d	9109e	lib_map2d_u16_x16y16	8x8 u16 (x u16 @f5524, y u16 @f540c)	09c7b2	name=m_tq_psp_res_2d,m_tq_psp_res_2d_data
+fe382	fe391	map1d		lib_split1d_u16	8 u16 (A @f4818)	0d94aa	name=m_tq_damp_res_cap_data; split
+fe392	fe411	map2d	93a84	lib_map2d_u16_x16y8	8x8 u16 (x u16 @f4d40, y u8 @f4583)	0d7978	
+fe412	fe4a1	map2d	93588	lib_map2d_u16_x16y16	8x9 u16 (x u16 @f5180, y u16 @f4efc)	0cbebc	name=m_misf_min_load_en
+fe4a2	fe4b9	map1d	92e2a	lib_map1d_u16_x16	12 u16 (x u16 @f46c4)	0b7212	name=m_idle_i_ss_curve
+fe4ba	fe579	map2d	92e0e	lib_map2d_u16_x16y8	12x8 u16 (x u16 @f46de, y u8 @f4725)	0b7212	name=m_idle_i_step
+fe57a	fe5d9	map2d	93af2	lib_map2d_u16_x8y8	6x8 u16 (x u8 @f5314, y u8 @f4eec)	0d870e	name=m_ac_tq_temp
+fe5da	fe621	map2d	93ae6	lib_map2d_u16_x8y8	6x6 u16 (x u8 @f5314, y u8 @f4c0d)	0d870e	name=m_ac_tq_press
+fe622	fe681	map2d	93b16	lib_map2d_u16_x8y8	6x8 u16 (x u8 @f5314, y u8 @f4eec)	0d870e	name=m_ac_tq_trans
+fe682	fe6c9	map2d		lib_split2d_u16	6x6 u16 (A @f480a, B @f4b9a)	0d8cd2	name=m_tq_loss_floor_data; split
+fe6ca	fe6d9	map1d	91086	lib_map1d_u16_x16	8 u16 (x u16 @f541e)	09c7b2	name=m_tq_psp_loss_hi,m_tq_psp_loss_hi_data
+fe6da	fe6e9	map1d	9108e	lib_map1d_u16_x16	8 u16 (x u16 @f541e)	09c7b2	name=m_tq_psp_loss_lo,m_tq_psp_loss_lo_data
+fe6ea	fe6f5	map1d	93b3e	lib_map1d_u16_x16	6 u16 (x u16 @f547a)	0d8b4e	name=m_tq_gear_limit_fb
+fe6f6	fe705	map1d		lib_split1d_u16	8 u16 (A @f46f8)	0b7b54	name=m_idle_d_tq_data; split
+fe706	fe785	map2d	93b46	lib_map2d_u16_x16y8	8x8 u16 (x u16 @f470a, y u8 @f4a08)	0d8f4e	name=m_tq_runup_floor
+fe786	fe7cd	map2d	93b32	lib_map2d_u16_x16y8	6x6 u16 (x u16 @f547a, y u8 @f4289)	0d8b4e	name=m_tq_gear_limit_mt
+fe7ce	fe8cd	map2d		lib_split2d_u16	16x8 u16 (A @f5192, B @f43b0)	0d8d36	name=m_tq_loss_base_data; split
+fe8ce	fe94d	map2d		lib_split2d_u16	8x8 u16 (A @f4a21, B @f4c7d)	0d8dfa	name=m_tq_loss_ect_data; split
+fe94e	fe955	map1d		lib_split1d_u16	4 u16 (A @f4b87)	0d8d36	name=m_tq_loss_start_decay_data; split
+fe956	fe95d	map1d		lib_split1d_u16	4 u16 (A @f4b3a)	0d8cac	name=m_tq_loss_start_data; split
+fe95e	fe96d	map2d	935d8	lib_map2d_u8_x8y8	4x4 u8 (x u8 @f4572, y u8 @f4dfa)	0cca52	name=m_wdm_qa_tq_tol,m_wdm_qa_tq_tol_data
+fe96e	fe9cd	map2d	93b7e	lib_map2d_u16_x8y8	12x4 u16 (x u8 @f531b, y u8 @f55bc)	0da416	name=m_tq_min_ind_at_diseng
+fe9ce	fea2d	map2d	93b8a	lib_map2d_u16_x8y8	12x4 u16 (x u8 @f531b, y u8 @f55bc)	0da416	name=m_tq_min_ind_at_eng
+fea2e	fea8d	map2d	93b66	lib_map2d_u16_x8y8	12x4 u16 (x u8 @f531b, y u8 @f55bc)	0da416	name=m_tq_min_ind_mt_diseng
+fea8e	feaed	map2d	93b72	lib_map2d_u16_x8y8	12x4 u16 (x u8 @f531b, y u8 @f55bc)	0da416	name=m_tq_min_ind_mt_eng
+feaee	feb4d	map2d		lib_split2d_u16	12x4 u16 (A @f531b, B @f55bc)	0d911e	name=m_tq_min_comb_data; split
+feb4e	feccd	map2d		lib_split2d_u16	16x12 u16 (A @f5249, B @f501e)	0d90a8,0d93b4	name=m_tq_ind_from_charge_data; split
+fecce	fecfd	map2d	935b8	lib_map2d_u8_x8y8	6x8 u8 (x u8 @f457c, y u8 @f438a)	0cc92a	name=m_wdm_qa_tq_load,m_wdm_qa_tq_load_data
+fecfe	fed09	map1d	93a74	lib_map1d_u16_x16	6 u16 (x u16 @f4e20)	0d7978	
+fed0a	fed19	map1d	93398	lib_map1d_u16_x16	8 u16 (x u16 @f48e2)	0c5d5c	
+fed1a	fed29	map1d	93390	lib_map1d_u16_x16	8 u16 (x u16 @f48f4)	0c577c	
+fed2a	fed4d	map2d	933f2	lib_map2d_u8_x8y16	6x6 u8 (x u8 @f4796, y u16 @f4ba2)	0c7110	
+fed4e	fed53	map1d	933ea	lib_map1d_u8_x16	6 u8 (x u16 @f5636)	0c6f46	
+fed54	fed77	map2d	933b4	lib_map2d_u8_x8y16	6x6 u8 (x u8 @f4689, y u16 @f4bb0)	0c6918	
+fed78	fed7d	map1d	933ac	lib_map1d_u8_x8	6 u8 (x u8 @f4bf5)	0c6882,0c6918	
+fed7e	fed85	map1d		lib_split1d_u8	8 u8 (A @f5607)	0dcf12	split
+fed86	fed8d	map1d		lib_split1d_u8	8 u8 (A @f5607)	0dcf12	split
+fed8e	fed95	map1d		lib_split1d_u8	8 u8 (A @f5607)	0dc6a8	split
+fed96	fed9d	map1d		lib_split1d_u8	8 u8 (A @f5607)	0dcf12	split
+fed9e	feda5	map1d		lib_split1d_u8	8 u8 (A @f5607)	0dcf12	split
+feda6	fedad	map1d		lib_split1d_u8	8 u8 (A @f5607)	0dc6a8	split
+fedae	fedb3	map1d		lib_split1d_u8	6 u8 (A @f49e2)	09e97c	name=c_alt_volt_tgt_curve; split
+fedb4	fedfb	map2d	93666	lib_map2d_u16_x8y8	6x6 u16 (x u8 @f525a, y u8 @f5038)	0cde94	name=m_cat_diag_ref_at
+fedfc	fee43	map2d	93672	lib_map2d_u16_x8y8	6x6 u16 (x u8 @f525a, y u8 @f5038)	0cde94	name=m_cat_diag_ref_mt
+fee44	fee4b	map1d	936a2	lib_map1d_u8_x16	8 u8 (x u16 @f4462)	0ceb7a	name=m_lam_o2_dn_fall_ref
+fee4c	feecb	map2d	93308	lib_map2d_u16_x8y8	8x8 u16 (x u8 @f479d, y u8 @f43e2)	0c5128	name=m_lam_postcat_tgt
+feecc	feed3	map1d	93722	lib_map1d_u16_x16	4 u16 (x u16 @f5794)	0d162e	
+feed4	feedb	map1d	9372a	lib_map1d_u16_x16	4 u16 (x u16 @f5794)	0d162e	
+feedc	feee3	map1d		lib_split1d_u8	8 u8 (A @f5607)	0dce70	split
+feee4	feeeb	map1d		lib_split1d_u8	8 u8 (A @f5607)	0dce70	split
+feeec	fef0b	map1d	92d04,92d8c	lib_map1d_u16_x8	16 u16 (x u8 @f4fc7)	0b30dc,0b39b2	name=m_ign_eff,m_ign_eff_min_alias
+fef0c	ff541	filler					0xFF padding
+ff542	ff543	unknown					
+ff544	ff54d	axis	93f68		4 u16	09464e	name=m_mon_density,ax_mon_density_baro
+ff54e	ff556	axis	93f8c		8 u8	0961b0	name=m_mon_ign_eff,ax_mon_ign_eff_dign
+ff557	ff55f	axis	93f80		8 u8	0961b0	name=m_mon_ign_opt,ax_mon_ign_opt_load
+ff560	ff568	axis	93f74		8 u8	0961b0	name=m_mon_tq_from_load,ax_mon_tq_load_y
+ff569	ff56b	axis		lib_axis_set_a_u8	2 u8	09464e	name=ax_mon_load_tol_x; split axis A
+ff56c	ff574	axis	93fdc,93fe8		8 u8	0970d2	name=m_mon_pedal_low,m_mon_pedal_high,ax_mon_pedal_rpm
+ff575	ff57a	axis	93fac		5 u8	096c1c	name=m_mon_loss_tq_max,ax_mon_loss_tq_rpm
+ff57b	ff57f	axis		lib_axis_set_a_u8	4 u8	096366	name=ax_mon_tq_tol_rpm; split axis A
+ff580	ff588	axis	93f80		8 u8	0961b0	name=m_mon_ign_opt,ax_mon_ign_opt_rpm
+ff589	ff591	axis		lib_axis_set_a_u8	8 u8	09464e	name=ax_mon_load_model_rpm; split axis A
+ff592	ff598	axis	93fb8		6 u8	096d64	name=m_mon_tq_max_curve,ax_mon_tq_max_rpm
+ff599	ff59f	axis	93fd0		6 u8	096eac	name=m_mon_min_comb_tq,ax_mon_min_comb_rpm
+ff5a0	ff5a6	axis	93f74		6 u8	0961b0	name=m_mon_tq_from_load,ax_mon_tq_load_rpm
+ff5a7	ff5ab	axis	93fc0		4 u8	096eac	name=m_mon_min_tq_idle_err,ax_mon_min_tq_err
+ff5ac	ff5b0	axis	93f9c		4 u8	096590	name=m_mon_idle_p_allow,ax_mon_idle_p_err
+ff5b1	ff5b9	axis	93fdc,93fe8		8 u8	0970d2	name=m_mon_pedal_low,m_mon_pedal_high,ax_mon_pedal_y
+ff5ba	ff5bf	axis	93fac		5 u8	096c1c	name=m_mon_loss_tq_max,ax_mon_loss_tq_ect
+ff5c0	ff5c6	axis	93fc8		6 u8	096eac	name=m_mon_min_tq_cool_k,ax_mon_min_tq_cool_ect
+ff5c7	ff5cc	axis	93fa4		5 u8	096590	name=m_mon_idle_p_coolant,ax_mon_idle_p_ect
+ff5cd	ff5d2	axis	93f94		5 u8	096590	name=m_mon_idle_target_max,ax_mon_idle_tgt_ect
+ff5d3	ff5d7	axis	93fd0		4 u8	096eac	name=m_mon_min_comb_tq,ax_mon_min_comb_ect
+ff5d8	ff5de	axis	93f68		6 u8	09464e	name=m_mon_density,ax_mon_density_iat
+ff5df	ff5e3	axis		lib_axis_set_b_u8	4 u8	096366	name=ax_mon_tq_tol_perm; split axis B
+ff5e4	ff5ec	axis		lib_axis_set_b_u8	8 u8	09464e	name=ax_mon_load_model_tps; split axis B
+ff5ed	ff5f4	map1d	93f8c	lib_map1d_u8_x8	8 u8 (x u8 @ff54e)	0961b0	name=m_mon_ign_eff,m_mon_ign_eff_data
+ff5f5	ff5f5	unknown					
+ff5f6	ff601	map1d	93fc8	lib_map1d_u16_x8	6 u16 (x u8 @ff5c0)	096eac	name=m_mon_min_tq_cool_k,m_mon_min_tq_cool_k_data
+ff602	ff619	map2d	93f68	lib_map2d_u8_x8y16	6x4 u8 (x u8 @ff5d8, y u16 @ff544)	09464e	name=m_mon_density,m_mon_density_data
+ff61a	ff61e	map1d	93fa4	lib_map1d_u8_x8	5 u8 (x u8 @ff5c7)	096590	name=m_mon_idle_p_coolant,m_mon_idle_p_coolant_data
+ff61f	ff65e	map2d	93fdc	lib_map2d_u8_x8y8	8x8 u8 (x u8 @ff56c, y u8 @ff5b1)	0970d2	name=m_mon_pedal_low,m_mon_pedal_low_data
+ff65f	ff69e	map2d	93fe8	lib_map2d_u8_x8y8	8x8 u8 (x u8 @ff56c, y u8 @ff5b1)	0970d2	name=m_mon_pedal_high,m_mon_pedal_high_data
+ff69f	ff6de	map2d	93f80	lib_map2d_u8_x8y8	8x8 u8 (x u8 @ff580, y u8 @ff557)	0961b0	name=m_mon_ign_opt,m_mon_ign_opt_data
+ff6df	ff71e	map2d		lib_split2d_u8	8x8 u8 (A @ff589, B @ff5e4)	09464e	split
+ff71f	ff720	map1d		lib_split1d_u8	2 u8 (A @ff569)	09464e	split
+ff721	ff725	map1d	93f94	lib_map1d_u8_x8	5 u8 (x u8 @ff5cd)	096590	name=m_mon_idle_target_max,m_mon_idle_target_max_data
+ff726	ff729	map1d	93f9c	lib_map1d_u8_x8	4 u8 (x u8 @ff5ac)	096590	name=m_mon_idle_p_allow,m_mon_idle_p_allow_data
+ff72a	ff742	map2d	93fac	lib_map2d_u8_x8y8	5x5 u8 (x u8 @ff575, y u8 @ff5ba)	096c1c	name=m_mon_loss_tq_max,m_mon_loss_tq_max_data
+ff743	ff748	map1d	93fb8	lib_map1d_u8_x8	6 u8 (x u8 @ff592)	096d64	name=m_mon_tq_max_curve,m_mon_tq_max_curve_data
+ff749	ff74c	map1d	93fc0	lib_map1d_u8_x8	4 u8 (x u8 @ff5a7)	096eac	name=m_mon_min_tq_idle_err,m_mon_min_tq_idle_err_data
+ff74d	ff74d	unknown					
+ff74e	ff76d	map2d		lib_split2d_u16	4x4 u16 (A @f4577, B @f4e1a)	0da866	split
+ff76e	ff77d	map2d		lib_split2d_u8	4x4 u8 (A @ff57b, B @ff5df)	096366	split
+ff77e	ff7ad	map2d	93fd0	lib_map2d_u16_x8y8	6x4 u16 (x u8 @ff599, y u8 @ff5d3)	096eac	name=m_mon_min_comb_tq,m_mon_min_comb_tq_data
+ff7ae	ff7dd	map2d	93f74	lib_map2d_u8_x8y8	6x8 u8 (x u8 @ff5a0, y u8 @ff560)	0961b0	name=m_mon_tq_from_load,m_mon_tq_from_load_data
+ff7de	ff7df	unknown					
+ff7e0	ff7eb	filler					0xFF padding
+ff7ec	ff7ef	unknown					
+ff7f0	ff7fb	checksum					Main cal CRC-16/ARC record: crc16, n=1, range 0xF00F6..0xFF7EF
+ff7fc	ff7ff	filler					0xFF padding
+ff800	fffef	header					Ford 2 KB per-car VID block (0xFF in service PHF; RAM-overlaid by 099c20)
+ffff0	ffff3	checksum					Bootloader programming-complete marker (42 24 48 90 in live flash)
+ffff4	fffff	filler					0xFF padding

@@ -1,6 +1,8 @@
-// FUN_09a410 @ 09a410  (6 bytes)
+// sys_rst_unexp_cnt_clear @ 09a410  (6 bytes)
 
-void FUN_09a410(void)
+/* Clears unexpected-reset counter byte 0xC1FE to 0 (called by sys_cold_counters_reset 0e99de) */
+
+void sys_rst_unexp_cnt_clear(void)
 
 {
   DAT_00c1fe = 0;

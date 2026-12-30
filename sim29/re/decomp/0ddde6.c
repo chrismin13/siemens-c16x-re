@@ -1,9 +1,11 @@
-// FUN_0ddde6 @ 0ddde6  (6 bytes)
+// sys_seg_hook_0c8c34 @ 0ddde6  (6 bytes)
 
-void FUN_0ddde6(void)
+/* segment hook (via task 0x08 0d2714): thin wrapper calling 0c8c34 */
+
+void sys_seg_hook_0c8c34(void)
 
 {
-  FUN_0c8c34();
+  air_thr_rate_reset();
   return;
 }
 

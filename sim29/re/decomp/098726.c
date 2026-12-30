@@ -1,6 +1,8 @@
-// FUN_098726 @ 098726  (74 bytes)
+// lib_div_s32_s16_rnd_sat @ 098726  (74 bytes)
 
-short FUN_098726(undefined2 param_1,undefined2 param_2,short param_3)
+/* s32 (R13:R12) / s16 R14, rounded half away from zero, clamp s16 */
+
+short lib_div_s32_s16_rnd_sat(undefined2 param_1,undefined2 param_2,short param_3)
 
 {
   short sVar1;

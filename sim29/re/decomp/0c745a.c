@@ -1,39 +1,41 @@
-// FUN_0c745a @ 0c745a  (176 bytes)
+// lam_htr2_duty_calc @ 0c745a  (176 bytes)
 
 /* WARNING: Removing unreachable block (ram,0x0c74e6) */
+/* Computes downstream O2 heater 2 PWM duty 0xCF54 with V_eff^2/v_ubatt^2 compensation -> writes
+   v_lam_htr2_duty (0xF7C2) */
 
-int FUN_0c745a(void)
+int lam_htr2_duty_calc(void)
 
 {
-  short sVar1;
-  byte bVar2;
+  byte bVar1;
+  short sVar2;
   byte bVar3;
   undefined1 uVar4;
   ushort uVar5;
   undefined2 uVar6;
   undefined4 uVar7;
   
-  DAT_00d008 = 0xce28;
-  sVar1 = DAT_00cf52;
-  if (sVar1 == 0) {
-    sVar1 = DAT_00d008;
-    *(undefined1 *)(uint3)(sVar1 + 300) = *(undefined1 *)(uint3)(sVar1 + 0x134);
+  v_lam_bank_ptr = 0xce28;
+  if (DAT_0f0f52 == 0) {
+    sVar2 = v_lam_bank_ptr;
+    *(undefined1 *)((uint3)(sVar2 + 300U & 0x3fff) + 0xf0000) =
+         *(undefined1 *)((uint3)(sVar2 + 0x134U & 0x3fff) + 0xf0000);
   }
   else {
-    uVar4 = DAT_00cf56;
-    uVar5 = FUN_0984de(uVar4,(short)DAT_0020f3);
-    uVar7 = FUN_098e44(uVar5 << 8,uVar5 >> 8,uVar5);
-    bVar2 = DAT_00e382;
-    bVar3 = DAT_00e382;
-    uVar6 = FUN_09888e((short)uVar7,(short)((uint)uVar7 >> 0x10),(ushort)bVar2 * (ushort)bVar3);
-    uVar6 = FUN_098e08(uVar6,DAT_001a0c);
-    uVar4 = FUN_098a20(uVar6,5,0xfb);
-    sVar1 = DAT_00d008;
-    *(undefined1 *)(uint3)(sVar1 + 300) = uVar4;
+    uVar5 = lib_add_u16_s16_sat_u16(DAT_0f0f56,(short)DAT_0f20f3);
+    uVar7 = lib_mul_u32_u16_sat(uVar5 << 8,uVar5 >> 8,uVar5);
+    bVar1 = v_ubatt;
+    bVar3 = v_ubatt;
+    uVar6 = lib_div_u32_u16_rnd_sat
+                      ((short)uVar7,(short)((uint)uVar7 >> 0x10),(ushort)bVar1 * (ushort)bVar3);
+    uVar6 = lib_mul_u16_u8_shr7_sat(uVar6,DAT_0f1a0c);
+    uVar4 = lib_clamp_u16(uVar6,5,0xfb);
+    sVar2 = v_lam_bank_ptr;
+    *(undefined1 *)((uint3)(sVar2 + 300U & 0x3fff) + 0xf0000) = uVar4;
   }
-  bVar2 = DAT_00cf54;
-  DAT_00f7c2 = (short)((uint)bVar2 * 12000000 >> 0x10);
-  return (uint)bVar2 * 12000000;
+  bVar1 = v_lam_htr2_pct;
+  v_lam_htr2_duty = (short)((uint)bVar1 * 12000000 >> 0x10);
+  return (uint)bVar1 * 12000000;
 }
 
 

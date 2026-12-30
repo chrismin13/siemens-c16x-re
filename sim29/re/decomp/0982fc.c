@@ -1,6 +1,8 @@
-// FUN_0982fc @ 0982fc  (54 bytes)
+// lib_step1d_u8_x16 @ 0982fc  (54 bytes)
 
-undefined1 FUN_0982fc(ushort param_1,ushort param_2)
+/* 1D step lookup: u8 data, u16 axis, x=R13 -> data[largest i with a[i]<=x] */
+
+undefined1 lib_step1d_u8_x16(ushort param_1,ushort param_2)
 
 {
   ushort *puVar1;
@@ -8,9 +10,9 @@ undefined1 FUN_0982fc(ushort param_1,ushort param_2)
   ushort *puVar3;
   ushort uVar4;
   
-  uVar4 = *(ushort *)(uint3)param_1;
-  psVar2 = *(short **)(uint3)(param_1 + 4);
-  DPP0 = *(undefined2 *)(uint3)(param_1 + 6);
+  uVar4 = *(ushort *)((uint3)(param_1 & 0x3fff) + 0xf0000);
+  psVar2 = *(short **)((uint3)(param_1 + 4 & 0x3fff) + 0xf0000);
+  DPP0 = *(undefined2 *)((uint3)(param_1 + 6 & 0x3fff) + 0xf0000);
   puVar3 = (ushort *)((short)psVar2 + *psVar2 + *psVar2);
   if (param_2 < *puVar3) {
     puVar1 = (ushort *)(psVar2 + 1);
@@ -22,7 +24,8 @@ undefined1 FUN_0982fc(ushort param_1,ushort param_2)
   uVar4 = uVar4 + ((ushort)((short)puVar3 - (short)(psVar2 + 1)) >> 1);
 LAB_098328:
   DPP0 = 0x3c;
-  return *(undefined1 *)((uint3)uVar4 + (uint3)*(ushort *)(uint3)(param_1 + 2) * 0x4000);
+  return *(undefined1 *)
+          ((uint3)uVar4 + (uint3)*(ushort *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000) * 0x4000);
 }
 
 

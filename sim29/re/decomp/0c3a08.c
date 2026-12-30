@@ -1,6 +1,9 @@
-// FUN_0c3a08 @ 0c3a08  (120 bytes)
+// lam_pi_osc_adapt_enable @ 0c3a08  (120 bytes)
 
-void FUN_0c3a08(short param_1)
+/* Check steady ECT/RPM/load window (0xF1F47, 0xF1C7D..E, 0xF1B9E..F) and debounce switching-period
+   adaptation enable 0xFDB6.10/.11 */
+
+void lam_pi_osc_adapt_enable(short param_1)
 
 {
   ushort uVar1;
@@ -8,36 +11,38 @@ void FUN_0c3a08(short param_1)
   undefined2 uVar3;
   ushort uVar4;
   
-  uVar1 = DAT_00fdae;
-  if ((((((uVar1 & 1) == 0) || (bVar2 = DAT_00e30e, bVar2 <= DAT_001f47)) ||
-       (bVar2 = DAT_00e2c0, bVar2 <= DAT_001c7e)) ||
-      ((bVar2 = DAT_00e2c0, DAT_001c7d <= bVar2 || (bVar2 = DAT_00e254, bVar2 <= DAT_001b9f)))) ||
-     ((bVar2 = DAT_00e254, DAT_001b9e <= bVar2 || (uVar1 = DAT_00fd28, (uVar1 & 0x8000) != 0)))) {
-    *(undefined1 *)(uint3)(param_1 + 0x5a) = 0;
-    uVar1 = DAT_00fdb6;
-    DAT_00fdb6 = uVar1 & 0xfbff;
+  uVar1 = v_lam_cl_flags;
+  if ((((((uVar1 & 1) == 0) || (bVar2 = v_ect, bVar2 <= DAT_0f1f47)) ||
+       (bVar2 = v_rpm_u8, bVar2 <= DAT_0f1c7e)) ||
+      ((bVar2 = v_rpm_u8, DAT_0f1c7d <= bVar2 || (bVar2 = v_air_load_u8, bVar2 <= DAT_0f1b9f)))) ||
+     ((bVar2 = v_air_load_u8, DAT_0f1b9e <= bVar2 ||
+      (uVar1 = v_fan_evap_flags_fd28, (uVar1 & 0x8000) != 0)))) {
+    *(undefined1 *)((uint3)(param_1 + 0x5aU & 0x3fff) + 0xf0000) = 0;
+    uVar1 = v_lam_adapt_flags;
+    v_lam_adapt_flags = uVar1 & 0xfbff;
   }
   else {
     uVar1 = param_1 + 0x5a;
-    if (*(byte *)(uint3)uVar1 < DAT_001b21) {
-      *(char *)(uint3)uVar1 = *(char *)(uint3)uVar1 + '\x01';
-      uVar1 = DAT_00fdb6;
-      DAT_00fdb6 = uVar1 & 0xfbff;
+    if (*(byte *)((uint3)(uVar1 & 0x3fff) + 0xf0000) < DAT_0f1b21) {
+      *(char *)((uint3)(uVar1 & 0x3fff) + 0xf0000) =
+           *(char *)((uint3)(uVar1 & 0x3fff) + 0xf0000) + '\x01';
+      uVar1 = v_lam_adapt_flags;
+      v_lam_adapt_flags = uVar1 & 0xfbff;
     }
     else {
-      uVar1 = DAT_00fdb6;
-      DAT_00fdb6 = uVar1 | 0x400;
-      uVar1 = DAT_00fdb6;
-      if (((uVar1 & 0x800) == 0) && (DAT_002280 != '\0')) {
-        DAT_00c32a = 0;
-        DAT_00c32c = 0;
+      uVar1 = v_lam_adapt_flags;
+      v_lam_adapt_flags = uVar1 | 0x400;
+      uVar1 = v_lam_adapt_flags;
+      if (((uVar1 & 0x800) == 0) && (DAT_0f2280 != '\0')) {
+        v_lam_osc_trim_lean = 0;
+        v_lam_osc_trim_rich = 0;
       }
     }
   }
-  uVar3 = DAT_00fdb6;
-  uVar1 = DAT_00fdb6;
-  uVar4 = DAT_00fdb6;
-  DAT_00fdb6 = uVar4 & 0xf7ff | ((uVar1 & 0x400) >> 10) << 0xb;
+  uVar3 = v_lam_adapt_flags;
+  uVar1 = v_lam_adapt_flags;
+  uVar4 = v_lam_adapt_flags;
+  v_lam_adapt_flags = uVar4 & 0xf7ff | ((uVar1 & 0x400) >> 10) << 0xb;
   return;
 }
 

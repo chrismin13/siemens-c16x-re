@@ -1,12 +1,13 @@
-// FUN_09e96a @ 09e96a  (18 bytes)
+// alt_temp_nvm_clear @ 09e96a  (18 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* NVM adapt-clear hook (0dde54): resets NVM ambient temp 0xC294=c_amb_temp_dflt (0xF1F1E, 25 C) and
+   NVM battery temp 0xC296=c_batt_temp_dflt (0xF1F2C, 20 C) */
 
-void FUN_09e96a(void)
+void alt_temp_nvm_clear(void)
 
 {
-  DAT_00c296 = _DAT_001f2c;
-  DAT_00c294 = _DAT_001f1e;
+  v_nvm_batt_temp_u16 = c_batt_temp_dflt;
+  v_nvm_amb_temp_u16 = c_amb_temp_dflt;
   return;
 }
 

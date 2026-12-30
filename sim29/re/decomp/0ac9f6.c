@@ -1,59 +1,62 @@
-// FUN_0ac9f6 @ 0ac9f6  (72 bytes)
+// io_fpump_out_drv @ 0ac9f6  (72 bytes)
 
-void FUN_0ac9f6(void)
+/* Drives fuel-pump relay bit v_odrvA_out.12 (0xFDC4.12) & status 0xFD2E.9 from 0xFD2E.14 or KWP
+   actuator test override 0xCA82.7 / 0xCAB4 */
+
+void io_fpump_out_drv(void)
 
 {
   ushort uVar1;
   short sVar2;
   
   uVar1 = DAT_00ca82;
-  if (((uVar1 & 0x80) != 0) && (uVar1 = DAT_00fd30, (uVar1 & 0x100) != 0)) {
+  if (((uVar1 & 0x80) != 0) && (uVar1 = v_eng_state_flags, (uVar1 & 0x100) != 0)) {
     sVar2 = DAT_00cab4;
     if (sVar2 != 0) {
       uVar1 = DAT_00fd9c;
       DAT_00fd9c = uVar1 | 0x2000;
       uVar1 = DAT_00fd9c;
       if ((uVar1 & 0x1000) == 0) {
-        uVar1 = DAT_00fdc4;
-        DAT_00fdc4 = uVar1 | 0x1000;
+        uVar1 = v_odrvA_out;
+        v_odrvA_out = uVar1 | 0x1000;
       }
-      uVar1 = DAT_00fd2e;
-      DAT_00fd2e = uVar1 | 0x200;
+      uVar1 = v_thst_fpump_flags;
+      v_thst_fpump_flags = uVar1 | 0x200;
       return;
     }
     uVar1 = DAT_00fd9c;
     DAT_00fd9c = uVar1 & 0xdfff;
     uVar1 = DAT_00fd9c;
     if ((uVar1 & 0x1000) == 0) {
-      uVar1 = DAT_00fdc4;
-      DAT_00fdc4 = uVar1 & 0xefff;
+      uVar1 = v_odrvA_out;
+      v_odrvA_out = uVar1 & 0xefff;
     }
-    uVar1 = DAT_00fd2e;
-    DAT_00fd2e = uVar1 & 0xfdff;
+    uVar1 = v_thst_fpump_flags;
+    v_thst_fpump_flags = uVar1 & 0xfdff;
     return;
   }
-  uVar1 = DAT_00fd2e;
+  uVar1 = v_thst_fpump_flags;
   if ((uVar1 & 0x4000) != 0) {
     uVar1 = DAT_00fd9c;
     DAT_00fd9c = uVar1 | 0x2000;
     uVar1 = DAT_00fd9c;
     if ((uVar1 & 0x1000) == 0) {
-      uVar1 = DAT_00fdc4;
-      DAT_00fdc4 = uVar1 | 0x1000;
+      uVar1 = v_odrvA_out;
+      v_odrvA_out = uVar1 | 0x1000;
     }
-    uVar1 = DAT_00fd2e;
-    DAT_00fd2e = uVar1 | 0x200;
+    uVar1 = v_thst_fpump_flags;
+    v_thst_fpump_flags = uVar1 | 0x200;
     return;
   }
   uVar1 = DAT_00fd9c;
   DAT_00fd9c = uVar1 & 0xdfff;
   uVar1 = DAT_00fd9c;
   if ((uVar1 & 0x1000) == 0) {
-    uVar1 = DAT_00fdc4;
-    DAT_00fdc4 = uVar1 & 0xefff;
+    uVar1 = v_odrvA_out;
+    v_odrvA_out = uVar1 & 0xefff;
   }
-  uVar1 = DAT_00fd2e;
-  DAT_00fd2e = uVar1 & 0xfdff;
+  uVar1 = v_thst_fpump_flags;
+  v_thst_fpump_flags = uVar1 & 0xfdff;
   return;
 }
 

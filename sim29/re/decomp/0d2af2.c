@@ -1,23 +1,26 @@
-// FUN_0d2af2 @ 0d2af2  (50 bytes)
+// sys_task_43_1s_q3_b @ 0d2af2  (50 bytes)
 
-void FUN_0d2af2(void)
+/* Task 0x43 (1 s Q3 exh/immo/fuel): ign exh lim 0b396a, cat ambient prep 0d33b4, immo 1s 0b649c,
+   fuel 1s 0dc746, +6 slow monitors */
+
+void sys_task_43_1s_q3_b(void)
 
 {
   char cVar1;
   
-  FUN_0b396a();
-  FUN_0b039e();
-  FUN_0b1354();
-  FUN_0cff58();
-  FUN_0ce662();
-  FUN_0cf764();
-  FUN_0d33b4();
+  ign_exh_temp_retard_lim();
+  obd_task_1s_group();
+  obd_first_fail_clr_1s();
+  cool_oil_temp_copy_1s();
+  lam_postcat_diag_1s();
+  lam_o2_up_thresh_calc_1s();
+  cat_ambient_prep_1s();
   cVar1 = DAT_00d7f8;
   if (cVar1 != '\0') {
-    FUN_0b649c();
+    imm_task_1s_timers();
   }
-  FUN_09d7d0();
-  FUN_0dc746();
+  ac_amb_temp_filt_1s();
+  fuel_tc_timers_1s();
   return;
 }
 

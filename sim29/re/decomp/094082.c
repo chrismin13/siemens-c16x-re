@@ -1,6 +1,9 @@
-// FUN_094082 @ 094082  (126 bytes)
+// mon_ped2_compare @ 094082  (126 bytes)
 
-void FUN_094082(void)
+/* slot 0 (40 ms, flow 0xE3C4): |0xE3D0-0xE3CE| > 0xF3F5B (14) debounced 0xF3F02/0xF3F11 (1/12) ->
+   fault 0xFD18.14 sub-code 1 (S75 0a4f88) */
+
+void mon_ped2_compare(void)
 
 {
   char cVar1;
@@ -11,51 +14,51 @@ void FUN_094082(void)
   ushort uVar6;
   byte bVar7;
   
-  cVar1 = DAT_00e3c4;
-  DAT_00e3c4 = cVar1 + '\x05';
-  uVar5 = DAT_00fdee;
+  cVar1 = v_mon_flow_slot0;
+  v_mon_flow_slot0 = cVar1 + '\x05';
+  uVar5 = v_mon_cpl_bits_a;
   uVar6 = PSW;
   PSW = uVar6 & 0xffbf | (uVar5 & 1 ^ 1) << 6;
   uVar5 = PSW;
   if ((uVar5 & 1) != 0) {
-    uVar5 = DAT_00fd9a;
-    DAT_00fd9a = uVar5 | 0x80;
-    uVar5 = DAT_00fdf0;
-    DAT_00fdf0 = uVar5 & 0xbfff;
+    uVar5 = v_mon_wdm_flags;
+    v_mon_wdm_flags = uVar5 | 0x80;
+    uVar5 = v_mon_cpl_bits_b;
+    v_mon_cpl_bits_b = uVar5 & 0xbfff;
   }
   uVar2 = DAT_00e3ce;
   bVar7 = DAT_00e3ce;
   bVar3 = DAT_00e3cf;
   if (bVar7 != (byte)~bVar3) {
-    uVar5 = DAT_00fd9a;
-    DAT_00fd9a = uVar5 | 0x80;
-    uVar5 = DAT_00fdf0;
-    DAT_00fdf0 = uVar5 & 0xbfff;
+    uVar5 = v_mon_wdm_flags;
+    v_mon_wdm_flags = uVar5 | 0x80;
+    uVar5 = v_mon_cpl_bits_b;
+    v_mon_cpl_bits_b = uVar5 & 0xbfff;
   }
   uVar4 = DAT_00e3d0;
-  bVar7 = FUN_0990e2(uVar4,uVar2);
-  if (DAT_003f5b < bVar7) {
-    FUN_094002((short)&DAT_00e022,(short)&DAT_00e023,DAT_003f02,DAT_003f11);
+  bVar7 = lib_absdiff_u8(uVar4,uVar2);
+  if (c_mon_ped2_wdm_tol < bVar7) {
+    mon_cnt_inc(0xe022,0xe023,c_mon_ped2_step,c_mon_ped2_lim);
     uVar5 = PSW;
     if ((uVar5 & 0x40) != 0) {
-      uVar5 = DAT_00fd18;
-      DAT_00fd18 = uVar5 | 0x4000;
-      uVar5 = DAT_00fdee;
-      DAT_00fdee = uVar5 & 0xfffe;
-      uVar5 = DAT_00fd18;
+      uVar5 = v_mon_flags_fd18;
+      v_mon_flags_fd18 = uVar5 | 0x4000;
+      uVar5 = v_mon_cpl_bits_a;
+      v_mon_cpl_bits_a = uVar5 & 0xfffe;
+      uVar5 = v_mon_flags_fd18;
       if ((uVar5 & 0x4000) == 0) {
-        uVar5 = DAT_00fd9a;
-        DAT_00fd9a = uVar5 | 0x80;
-        uVar5 = DAT_00fdf0;
-        DAT_00fdf0 = uVar5 & 0xbfff;
+        uVar5 = v_mon_wdm_flags;
+        v_mon_wdm_flags = uVar5 | 0x80;
+        uVar5 = v_mon_cpl_bits_b;
+        v_mon_cpl_bits_b = uVar5 & 0xbfff;
       }
     }
   }
   else {
-    FUN_094046((short)&DAT_00e022,(short)&DAT_00e023);
+    mon_cnt_dec(0xe022,0xe023);
   }
-  cVar1 = DAT_00e3c4;
-  DAT_00e3c4 = cVar1 << 1;
+  cVar1 = v_mon_flow_slot0;
+  v_mon_flow_slot0 = cVar1 << 1;
   return;
 }
 

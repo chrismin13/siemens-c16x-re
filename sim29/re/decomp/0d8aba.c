@@ -1,8 +1,9 @@
-// FUN_0d8aba @ 0d8aba  (104 bytes)
+// tq_launch_reserve @ 0d8aba  (104 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* 10 ms (task 0x0F): manual standstill/launch torque reserve v_tq_launch_res (0xF716) = map
+   0x93B2A(rpm)-0x8000 below 10/11 km/h when 0xFD1C.13, decays by 0xF2084 */
 
-void FUN_0d8aba(void)
+void tq_launch_reserve(void)
 
 {
   undefined1 uVar1;
@@ -11,34 +12,34 @@ void FUN_0d8aba(void)
   short sVar4;
   undefined2 uVar5;
   
-  uVar3 = DAT_00fd8c;
-  if ((((uVar3 & 0x10) == 0) && (uVar3 = DAT_00fd30, (uVar3 & 0x100) == 0)) &&
-     (uVar3 = DAT_00fdf4, (uVar3 & 8) == 0)) {
-    uVar3 = DAT_00fd1c;
-    if ((((uVar3 & 0x2000) == 0) || (bVar2 = DAT_00e39e, DAT_0021d8 <= bVar2)) ||
-       (uVar3 = DAT_00fd2c, (uVar3 & 0x2000) != 0)) {
-      uVar3 = DAT_00fd1c;
-      if ((((uVar3 & 0x2000) == 0) || (bVar2 = DAT_00e39e, DAT_0021d7 <= bVar2)) ||
-         (uVar3 = DAT_00fd2c, (uVar3 & 0x2000) != 0)) {
-        uVar3 = DAT_00fd80;
-        DAT_00fd80 = uVar3 & 0xbfff;
+  uVar3 = v_vss_tc_flags;
+  if ((((uVar3 & 0x10) == 0) && (uVar3 = v_eng_state_flags, (uVar3 & 0x100) == 0)) &&
+     (uVar3 = v_sys_cfg_flags, (uVar3 & 8) == 0)) {
+    uVar3 = v_baro_hist_flags;
+    if ((((uVar3 & 0x2000) == 0) || (bVar2 = v_vss_kmh, c_tq_launch_res_vss_on <= bVar2)) ||
+       (uVar3 = v_mon_flags_fd2c, (uVar3 & 0x2000) != 0)) {
+      uVar3 = v_baro_hist_flags;
+      if ((((uVar3 & 0x2000) == 0) || (bVar2 = v_vss_kmh, c_tq_launch_res_vss_off <= bVar2)) ||
+         (uVar3 = v_mon_flags_fd2c, (uVar3 & 0x2000) != 0)) {
+        uVar3 = v_tq_flags_a;
+        v_tq_flags_a = uVar3 & 0xbfff;
       }
     }
     else {
-      uVar3 = DAT_00fd80;
-      DAT_00fd80 = uVar3 | 0x4000;
+      uVar3 = v_tq_flags_a;
+      v_tq_flags_a = uVar3 | 0x4000;
     }
-    uVar3 = DAT_00fd80;
+    uVar3 = v_tq_flags_a;
     if ((uVar3 & 0x4000) != 0) {
-      uVar1 = DAT_00e2c0;
-      sVar4 = FUN_09808a(0x7b2a,uVar1);
-      DAT_00f716 = sVar4 + -0x8000;
+      uVar1 = v_rpm_u8;
+      sVar4 = lib_map1d_u16_x8(0x7b2a,uVar1);
+      v_tq_launch_res = sVar4 + -0x8000;
       return;
     }
-    sVar4 = DAT_00f716;
+    sVar4 = v_tq_launch_res;
     if (0 < sVar4) {
-      uVar5 = FUN_09909e(sVar4,_DAT_002084);
-      DAT_00f716 = uVar5;
+      uVar5 = lib_sub_sat_u16(sVar4,c_tq_launch_res_decay);
+      v_tq_launch_res = uVar5;
     }
   }
   return;

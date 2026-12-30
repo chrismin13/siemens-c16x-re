@@ -1,6 +1,8 @@
-// FUN_0e99ca @ 0e99ca  (4 bytes)
+// sys_check_stub_b @ 0e99ca  (4 bytes)
 
-void FUN_0e99ca(void)
+/* Stub returning PSW.C=0 (no error) */
+
+void sys_check_stub_b(void)
 
 {
   ushort uVar1;

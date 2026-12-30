@@ -1,14 +1,17 @@
-// FUN_0bbbea @ 0bbbea  (16 bytes)
+// cam_diag_init @ 0bbbea  (16 bytes)
 
-void FUN_0bbbea(void)
+/* Power-on init: inhibits cam tracking diagnostics (0xCC66=1, 0xCD7C=1) and sets 0xFD42.3 (S75 twin
+   0bf1fc) */
+
+void cam_diag_init(void)
 
 {
   ushort uVar1;
   
   DAT_00cc66 = 1;
   DAT_00cd7c = 1;
-  uVar1 = DAT_00fd42;
-  DAT_00fd42 = uVar1 | 8;
+  uVar1 = v_cam_flags_b;
+  v_cam_flags_b = uVar1 | 8;
   return;
 }
 

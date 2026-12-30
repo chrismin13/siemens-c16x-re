@@ -1,6 +1,10 @@
-// FUN_09597e @ 09597e  (110 bytes)
+// mon_limp_rpm_check @ 09597e  (110 bytes)
 
-void FUN_09597e(void)
+/* slot 2 (40 ms, flow 0xE3C6): if 0xFD58.14 (limp req) & mon rpm 0xE2CE > 0xF3F3F (84=2688 rpm) &
+   (0xF54A & 0xF)!=0 (any inj active), debounced 0xF3F10/0xF3F1F (1/12) -> 0xFD5C.3 -> heavy
+   reaction (S75 0a5460) */
+
+void mon_limp_rpm_check(void)
 
 {
   byte bVar1;
@@ -8,42 +12,42 @@ void FUN_09597e(void)
   ushort uVar3;
   ushort uVar4;
   
-  cVar2 = DAT_00e3c6;
-  DAT_00e3c6 = cVar2 + '\x05';
-  uVar3 = DAT_00fdee;
+  cVar2 = v_mon_flow_slot2;
+  v_mon_flow_slot2 = cVar2 + '\x05';
+  uVar3 = v_mon_cpl_bits_a;
   uVar4 = PSW;
   PSW = uVar4 & 0xffbf | (uVar3 >> 0xf ^ 1) << 6;
   uVar3 = PSW;
   if ((uVar3 & 1) != 0) {
-    uVar3 = DAT_00fd9a;
-    DAT_00fd9a = uVar3 | 0x80;
-    uVar3 = DAT_00fdf0;
-    DAT_00fdf0 = uVar3 & 0xbfff;
+    uVar3 = v_mon_wdm_flags;
+    v_mon_wdm_flags = uVar3 | 0x80;
+    uVar3 = v_mon_cpl_bits_b;
+    v_mon_cpl_bits_b = uVar3 & 0xbfff;
   }
-  uVar3 = DAT_00fd58;
-  if ((((uVar3 & 0x4000) == 0) || (bVar1 = DAT_00e2ce, bVar1 <= DAT_003f3f)) ||
+  uVar3 = v_mon_enable_flags;
+  if ((((uVar3 & 0x4000) == 0) || (bVar1 = v_mon_rpm, bVar1 <= c_mon_limp_rpm_cap)) ||
      ((DAT_00f54a & 0xf) == 0)) {
-    FUN_094046((short)&DAT_00e2cc,(short)&DAT_00e2cd);
+    mon_cnt_dec(0xe2cc,0xe2cd);
   }
   else {
-    FUN_094002((short)&DAT_00e2cc,(short)&DAT_00e2cd,DAT_003f10,DAT_003f1f);
+    mon_cnt_inc(0xe2cc,0xe2cd,c_mon_limp_rpm_step,c_mon_limp_rpm_lim);
     uVar3 = PSW;
     if ((uVar3 & 0x40) != 0) {
-      uVar3 = DAT_00fd5c;
-      DAT_00fd5c = uVar3 | 8;
-      uVar3 = DAT_00fdee;
-      DAT_00fdee = uVar3 & 0x7fff;
-      uVar3 = DAT_00fd5c;
+      uVar3 = v_mon_flags_fd5c;
+      v_mon_flags_fd5c = uVar3 | 8;
+      uVar3 = v_mon_cpl_bits_a;
+      v_mon_cpl_bits_a = uVar3 & 0x7fff;
+      uVar3 = v_mon_flags_fd5c;
       if ((uVar3 & 8) == 0) {
-        uVar3 = DAT_00fd9a;
-        DAT_00fd9a = uVar3 | 0x80;
-        uVar3 = DAT_00fdf0;
-        DAT_00fdf0 = uVar3 & 0xbfff;
+        uVar3 = v_mon_wdm_flags;
+        v_mon_wdm_flags = uVar3 | 0x80;
+        uVar3 = v_mon_cpl_bits_b;
+        v_mon_cpl_bits_b = uVar3 & 0xbfff;
       }
     }
   }
-  cVar2 = DAT_00e3c6;
-  DAT_00e3c6 = cVar2 << 1;
+  cVar2 = v_mon_flow_slot2;
+  v_mon_flow_slot2 = cVar2 << 1;
   return;
 }
 

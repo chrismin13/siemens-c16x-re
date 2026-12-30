@@ -1,6 +1,8 @@
-// FUN_09609a @ 09609a  (52 bytes)
+// mon_coolant_init @ 09609a  (52 bytes)
 
-void FUN_09609a(void)
+/* seeds mon coolant 0xE305=0xE30E (~0xE307) and step timer 0xE306=0 (~0xE308) (S75 0a57da) */
+
+void mon_coolant_init(void)
 
 {
   byte bVar1;
@@ -8,24 +10,24 @@ void FUN_09609a(void)
   byte bVar3;
   ushort uVar4;
   
-  bVar3 = DAT_00e30e;
-  DAT_00e305 = bVar3;
-  DAT_00e307 = ~bVar3;
-  bVar1 = DAT_00e305;
+  bVar3 = v_ect;
+  v_mon_ect = bVar3;
+  v_mon_ect_cpl = ~bVar3;
+  bVar1 = v_mon_ect;
   if (bVar3 != bVar1) {
-    uVar4 = DAT_00fd9a;
-    DAT_00fd9a = uVar4 | 0x80;
-    uVar4 = DAT_00fdf0;
-    DAT_00fdf0 = uVar4 & 0xbfff;
+    uVar4 = v_mon_wdm_flags;
+    v_mon_wdm_flags = uVar4 | 0x80;
+    uVar4 = v_mon_cpl_bits_b;
+    v_mon_cpl_bits_b = uVar4 & 0xbfff;
   }
-  DAT_00e306 = 0;
-  DAT_00e308 = 0xff;
-  cVar2 = DAT_00e306;
+  v_mon_ect_timer = 0;
+  v_mon_ect_timer_cpl = 0xff;
+  cVar2 = v_mon_ect_timer;
   if (cVar2 != '\0') {
-    uVar4 = DAT_00fd9a;
-    DAT_00fd9a = uVar4 | 0x80;
-    uVar4 = DAT_00fdf0;
-    DAT_00fdf0 = uVar4 & 0xbfff;
+    uVar4 = v_mon_wdm_flags;
+    v_mon_wdm_flags = uVar4 | 0x80;
+    uVar4 = v_mon_cpl_bits_b;
+    v_mon_cpl_bits_b = uVar4 & 0xbfff;
   }
   return;
 }

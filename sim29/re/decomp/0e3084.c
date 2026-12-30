@@ -1,8 +1,11 @@
-// FUN_0e3084 @ 0e3084  (162 bytes)
+// io_adc_mux_prime @ 0e3084  (162 bytes)
 
 /* WARNING: Removing unreachable block (ram,0x0e30d4) */
+/* Boot external 8:1 analog mux prime: steps P3.12/P3.4/P2.8 across ch 0..7 waiting 1500 T1 ticks
+   (4.0 ms) each, stores ADC ch6 (0xD4EC&0x3FF) into v_adc_mux[0..7] (0xF914..0xF923), selects
+   prog_adc_mux_seq[0] */
 
-void FUN_0e3084(void)
+void io_adc_mux_prime(void)
 
 {
   ushort uVar1;
@@ -27,7 +30,7 @@ void FUN_0e3084(void)
     if ((0x5dc < (ushort)(sVar2 - sVar6)) && (!bVar5)) {
       sVar6 = T1;
       uVar1 = DAT_00d4ec;
-      *(ushort *)(uint3)((short)&DAT_00f914 + (ushort)bVar4 * 2) = uVar1 & 0x3ff;
+      (&v_adc_mux)[bVar4] = uVar1 & 0x3ff;
       if (bVar3) {
         bVar5 = true;
       }
@@ -35,7 +38,7 @@ void FUN_0e3084(void)
         bVar4 = bVar4 + 1;
         if (7 < bVar4) {
           bVar3 = true;
-          bVar4 = DAT_0042c0;
+          bVar4 = (byte)prog_adc_mux_seq;
         }
       }
       if ((bVar4 & 1) == 0) {

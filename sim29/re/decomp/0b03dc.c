@@ -1,6 +1,9 @@
-// FUN_0b03dc @ 0b03dc  (262 bytes)
+// obd_dtc_clear_id_or_all @ 0b03dc  (262 bytes)
 
-void FUN_0b03dc(short param_1)
+/* Clears all 10 DTC slots + all 127 fault statuses + freeze frames + simcond + counters when
+   arg==0xFFFF, or clears single fault ID & its slot */
+
+void obd_dtc_clear_id_or_all(short param_1)
 
 {
   byte bVar1;
@@ -10,46 +13,49 @@ void FUN_0b03dc(short param_1)
   ushort uVar5;
   
   if (param_1 == -1) {
-    for (uVar4 = 0; bVar1 = DAT_00c3d0, uVar4 < bVar1; uVar4 = uVar4 + 1) {
-      FUN_0afeb2(uVar4 & 0xff);
+    for (uVar4 = 0; bVar1 = v_obd_dtc_slot_cnt, uVar4 < bVar1; uVar4 = uVar4 + 1) {
+      obd_slot_archive_hist(uVar4 & 0xff);
     }
-    for (uVar4 = 0; bVar1 = DAT_00c3d0, uVar4 < bVar1; uVar4 = uVar4 + 1) {
-      FUN_0afe3a(uVar4 & 0xff);
+    for (uVar4 = 0; bVar1 = v_obd_dtc_slot_cnt, uVar4 < bVar1; uVar4 = uVar4 + 1) {
+      obd_slot_clr_sym_masks(uVar4 & 0xff);
     }
-    for (uVar4 = (ushort)&DAT_00c3ea; uVar4 < (ushort)&UNK_00c44e; uVar4 = uVar4 + 1) {
-      *(undefined1 *)(uint3)uVar4 = 0;
+    for (uVar4 = 0xc3ea; uVar4 < 0xc44e; uVar4 = uVar4 + 1) {
+      *(undefined1 *)((uint3)(uVar4 & 0x3fff) + 0xf0000) = 0;
     }
-    DAT_00c3d0 = 0;
+    v_obd_dtc_slot_cnt = 0;
     uVar4 = 0;
     do {
       uVar5 = 0;
-      uVar3 = *(ushort *)(uint3)(uVar4 * 10 + 0x631c);
+      uVar3 = *(ushort *)((uint3)(uVar4 * 10) + 0x9231c);
       do {
-        *(undefined1 *)(uint3)uVar3 = 0;
+        *(undefined1 *)((uint3)(uVar3 & 0x3fff) + 0xf0000) = 0;
         uVar5 = uVar5 + 1;
         uVar3 = uVar3 + 1;
       } while (uVar5 < 4);
-      FUN_0df536();
+      sys_call_far_r4r5();
       uVar4 = uVar4 + 1;
     } while (uVar4 < 0x7f);
-    FUN_0b1794();
-    FUN_0b087c(0xff);
-    FUN_0b2048();
-    FUN_0b1c90(0xffff);
-    FUN_0b1228();
+    obd_dtc_trip_arm_all();
+    obd_ff_buf_clear(0xff);
+    obd_counters_reset_all();
+    obd_simcond_clear(0xffff);
+    obd_clr_extra_hooks();
   }
   else {
-    uVar4 = *(ushort *)(uint3)(param_1 * 10 + 0x631c);
-    *(undefined1 *)(uint3)(uVar4 + 3) = 0;
-    *(undefined1 *)(uint3)(uVar4 + 2) = 0;
-    *(ushort *)(uint3)uVar4 = *(ushort *)(uint3)uVar4 & 0xfeff;
-    *(ushort *)(uint3)uVar4 = *(ushort *)(uint3)uVar4 & 0xffdf;
-    *(ushort *)(uint3)uVar4 = *(ushort *)(uint3)uVar4 & 0xfdff;
-    FUN_0df536();
-    bVar2 = FUN_0b04e2(param_1);
-    bVar1 = DAT_00c3d0;
+    uVar4 = *(ushort *)((uint3)(ushort)(param_1 * 10) + 0x9231c);
+    *(undefined1 *)((uint3)(uVar4 + 3 & 0x3fff) + 0xf0000) = 0;
+    *(undefined1 *)((uint3)(uVar4 + 2 & 0x3fff) + 0xf0000) = 0;
+    *(ushort *)((uint3)(uVar4 & 0x3fff) + 0xf0000) =
+         *(ushort *)((uint3)(uVar4 & 0x3fff) + 0xf0000) & 0xfeff;
+    *(ushort *)((uint3)(uVar4 & 0x3fff) + 0xf0000) =
+         *(ushort *)((uint3)(uVar4 & 0x3fff) + 0xf0000) & 0xffdf;
+    *(ushort *)((uint3)(uVar4 & 0x3fff) + 0xf0000) =
+         *(ushort *)((uint3)(uVar4 & 0x3fff) + 0xf0000) & 0xfdff;
+    sys_call_far_r4r5();
+    bVar2 = obd_slot_find_by_id(param_1);
+    bVar1 = v_obd_dtc_slot_cnt;
     if (bVar2 < bVar1) {
-      FUN_0b05a4(bVar2,bVar2);
+      obd_slot_delete_compact(bVar2,bVar2);
     }
   }
   return;

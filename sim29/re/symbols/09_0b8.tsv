@@ -1,0 +1,393 @@
+kind	addr	name	comment	confidence
+# === Functions: Dual Ti-VCT Cam Phaser Controller (0b8e1e..0bd733, 76 funcs) ===
+func	0b8e1e	cam_ex_ramp_tmr_cb	10ms soft-timer 15 (0xF7F0) callback: clears exhaust target ramp latch 0xCD8D	high
+func	0b8e24	cam_adapt_init	Power-on init of per-bank cam hold-duty adaptation flags (+0xB8/+0xB9=1, +0xAE=0xFFFF)	high
+func	0b8e3c	cam_adapt_stop_reset	Engine-stop reset of per-bank cam hold-duty adaptation accumulators (+0xB2/+0xB6=0, +0xAE=0xFFFF)	high
+func	0b8e5e	cam_adapt	Closed-loop hold-duty adaptation step (param block 0x92E9E in / 0x92EA6 ex; S75 twin 0bc4b0)	high
+func	0b9318	cam_hold_adapt_nvm_clear	NVM clear: binds bank hold-duty table ptr (+0xBE -> 0xC2DE in / 0xC2FE ex) and seeds 16 words to 0x8000 (50%)	high
+func	0b9358	cam_hold_adapt_ptr_init	Power-on init: binds bank hold-duty table ptr (+0xBE -> 0xC2DE in / 0xC2FE ex; S75 twin 0aa346)	high
+func	0b937a	cam_hold_adapt_learn	Updates 16-bin solenoid-temp hold-duty table (0xC2DE/0xC2FE) clamped to [0xF1A96,0xF1A94] (34..66% Q16; S75 twin 0aa368)	high
+func	0b9498	cam_hold_adapt_zero_all	Zeroes both 16-word cam hold-duty adaptation tables 0xC2DE and 0xC2FE	high
+func	0b94b6	cam_drift_pos_init	Seeds per-bank drift start angle (+0xCE) to bank park angle from param block (0x92ECE/0x92ED2; S75 twin 0aa456)	high
+func	0b94c4	cam_drift_meas	Measures cam phaser hold drift over edge count and computes Q16 duty correction +0xCA (S75 twin 0aa464)	high
+func	0b97b6	cam_park_nvm_reset	Resets persistent intake/exhaust learned park angles (0xC31E/0xC322) to cal park (0xF1864/0xF1863) and offsets (0xC320/0xC324) to 0	high
+func	0b97d0	cam_struct_init	Initializes phaser struct park/offset pointers (0xC31E..0xC324), clears filters, seeds actual & target angles to park (0x92EEE/0x92EF2; S75 twin 0bca82)	high
+func	0b9872	cam_start_nop	Empty RETS stub called from cam_sys_start (0bd074)	high
+func	0b9874	cam_struct_stop	Engine-stop reset of phaser mode state (+0x1D/+0x1E/+0x1F=0), thermal re-adapt timer 0xF824=0, flags 0xFD40.2/.3/.5 (S75 twin 0bcb4a)	high
+func	0b989c	cam_park_nvm_clear	NVM clear: re-binds park pointers (0xC31E..0xC324), resets stored park byte to cal park and offset word to 0	high
+func	0b98e2	cam_ctrl_mode	Phaser operating mode, park end-stop learning, thermal re-adaptation & measured angle filter -> param+0x24/+0x25 (0x92EEE/0x92EF2; S75 twin 0bcb90)	high
+func	0ba0f8	cam_therm_adapt_tmr_cb	100ms soft-timer 15 (0xF824) callback: sets thermal re-adaptation flag 0xFD40.3 (S75 twin 0bd410)	high
+func	0ba0fc	cam_pos_ctrl_init	Sets bank channel ID (+0x34 = 1 in / 2 ex), clears +0x66, and calls cam_park_target (0bb1c0)	high
+func	0ba148	cam_pos_ctrl_stop_reset	Engine-stop reset of position-controller states, re-arms CC10 (intake) / CC11 (exhaust) capture & clears 0xFD40.7/.8	high
+func	0ba1f6	cam_pos_ctrl	Dual-bank closed-loop Smith-predictor + feedforward + PI cam position controller (0x92F00 in / 0x92F24 ex; S75 twin 0bd52a)	high
+func	0bb1c0	cam_park_target	1s lookup of park-position offset vs oil temp (0xFCCDE in -> 0xCC7C, 0xFCCD6 ex -> 0xCD92; S75 twin 0be5d2)	high
+func	0bb202	cam_flush_init	Power-on init: sets cold-oil solenoid flush cycle counter 0xE1A0 = 1 (S75 twin 0be610)	high
+func	0bb20a	cam_flush_wave_step	10ms cold-oil solenoid flush square-wave generator (up to 50 cycles, half-period 5 ticks, duties -> 0xE19E/0xE19F; S75 twin 0be618)	high
+func	0bb2fa	cam_sol_stage_diag	100ms intake (bit 2) & exhaust (bit 0) solenoid smart-driver fault check on 0xF870..0xF876 -> 0bb408/0bb492 (S75 twin 0be6ee)	high
+func	0bb408	cam_in_sol_fault_rep	Reports intake VVT solenoid electrical fault id 0x6E (P0010) via 0ae28c (S75 twin 0be822)	high
+func	0bb492	cam_ex_sol_fault_rep	Reports exhaust VVT solenoid electrical fault id 0x6F (P0013) via 0ae28c (S75 twin 0be85e)	high
+func	0bb51c	cam_fault_flags_merge	100ms merges solenoid, cam-sensor, crank & torque-monitor faults into 0xFD40.14/.15 and 0xFD42.0 (S75 twin 0be89a)	high
+func	0bb58e	cam_deadtime_meas_init	Power-on init of hydraulic dead-time measurement state (+0xA5/+0xA6 = 0)	high
+func	0bb59e	cam_deadtime_meas_stop	Engine-stop reset of hydraulic dead-time measurement state (+0xA5/+0xA6 = 0)	high
+func	0bb5ae	cam_deadtime_cal_load	Loads cal dead-time defaults (0xF1950/0xF1966 -> 0xCC7E/7F in, 0xF194F/0xF1965 -> 0xCD94/95 ex) in closed-loop run	high
+func	0bb5f0	cam_deadtime_meas	Measures actual hydraulic dead-time (10ms ticks) from hold->slew transition until |dAngle| >= 0xF184C -> +0xA2/+0xA3 (gated by 0xF2253)	high
+func	0bb784	cam_diag_ptrs_init	Binds persistent cam diagnostic counter pointers (0xC326 in / 0xC328 ex) into phaser structs (S75 twin 0be954)	high
+func	0bb7aa	cam_diag_nvm_clear	Clears persistent cam diagnostic counters 0xC326 and 0xC328 on NVM adaptive clear (S75 twin 0be9c2)	high
+func	0bb7b4	cam_park_pos_diag	100ms park-position & operating-range plausibility check (0x92F5C in / 0x92F66 ex) -> cam_park_fault_rep 0bbc08 (S75 twin 0be9fa)	high
+func	0bb85e	cam_ctrl_track_diag	Per-rev closed-loop cam tracking & slow-response diagnostic (0x92F5C in / 0x92F66 ex) -> 0bbd20/0bbe38 (S75 twin 0beaf2)	high
+func	0bbbea	cam_diag_init	Power-on init: inhibits cam tracking diagnostics (0xCC66=1, 0xCD7C=1) and sets 0xFD42.3 (S75 twin 0bf1fc)	high
+func	0bbbfa	cam_diag_stop_inhibit	Engine-stop hook (0ddb62): sets cam tracking diagnostic inhibit flags 0xCC66=1 and 0xCD7C=1	high
+func	0bbc08	cam_park_fault_rep	Reports park/range fault id 0x6A (intake P0011) or 0x6C (exhaust P0014) via 0ae28c (S75 twin 0bf340)	high
+func	0bbd20	cam_track_fault_rep	Reports closed-loop tracking fault id 0x57 (intake P0011) or 0x58 (exhaust P0014) via 0ae28c (S75 twin 0bf398/0bf3c2)	high
+func	0bbe38	cam_active_fault_stub	Active-test diagnostic fault helper stub called by cam_ctrl_track_diag (0bb85e)	high
+func	0bbe6a	cam_diag_enable_cond	Evaluates cam tracking & active-test diagnostic enable conditions (settle count 0xF192C, oil 0xF2027..0xF2021, rpm 0xE1A5..0xE1A6; S75 twin 0bf472)	high
+func	0bbf72	cam_diag_override_snap	100ms snapshots actuator-test override enable & duty from 0xCAA8/0xCADC (in) and 0xCAAA/0xCADE (ex) into phaser structs	high
+func	0bbfa0	cam_diag_temp_limits	1s lookup of cam diagnostic RPM min/max (0xFBCAE->0xE1A5, 0xFBC4C->0xE1A6, 1504..4992 rpm) vs oil temp 0xE2D4 (S75 twin 0bf636)	high
+func	0bbfd2	cam_pwm_init	Initializes 300 Hz VVT solenoid PWM (PW2 intake / PW3 exhaust), ubatt/sol-temp duty scale tables & initial park duty (0x92F7C/0x92F8E; S75 twin 0c0000)	high
+func	0bc2b2	cam_pwm_output	Computes closed-loop / park-hold / dither solenoid PWM duty and writes PW2 (intake) / PW3 (exhaust) shadow regs (0x92F7C/0x92F8E; S75 twin 0c02a2)	high
+func	0bc636	cam_pwm_idle_hold	10ms drives park-hold, actuator-override, exhaust unstick, or cold-flush duty to PW2/PW3 when stopped or state 0 (S75 twin 0c070e)	high
+func	0bc928	cam_pwm_tables_upd	100ms updates 300 Hz PWM freq (0xF9546/4E -> 0xCB6A/6C) and ubatt×sol-temp duty scales (0xF7EF5/EB5 -> 0xE1AB/AC; S75 twin 0c0924)	high
+func	0bca04	cam_flush_tmr_boot_init	Boot hook (0dd90c): initializes flush elapsed counter 0xCB7A = 0xF1E2A (200)	high
+func	0bca0e	cam_flush_tmr_stop_clr	Engine-stop hook (0ddcb2): zeroes flush elapsed counter 0xCB7A = 0	high
+func	0bca14	cam_flush_cnt_clr	Hook (0ddb62): zeroes flush post-start counter 0xCB76 = 0	high
+func	0bca1a	cam_seg_hook_nop	Empty RETS hook called from cam_task_seg (0bd1ea) when segment divider fires	high
+func	0bca1c	cam_alt_bank_sched	Intake cam event 10 helper (0de038): above 3712 rpm (0xF1C8A) toggles 0xFD42.14/.15 on alternating revolutions to share CPU load between banks	high
+func	0bca66	cam_in_edge_decode	Intake cam event 10 helper (0de038): decodes CC10 v_cam_in_angle*10/6 (0.375 degCA/LSB) + RPM comp 0x6F98 + ofs 0xF186C -> 0xCB80, snaps load 0xCB72	high
+func	0bcb06	cam_ex_edge_decode	Exhaust cam event 9 helper (0de0a2): decodes CC11 v_cam_ex_angle*10/6 + RPM comp 0x6FA0 + ofs 0xF186A + 0x168 -> inverted 255-x in 0xCC96	high
+func	0bcb84	cam_ex_park_unstick	10ms exhaust-only lock-pin / park-release unstick state machine (enabled by 0xF2235=1, tol 0xF187E=26 Focus / 11 Caterham)	high
+func	0bcd42	cam_overlap_calc	Computes valve overlap (((0xF1866+0xF1865)/2 + 200) - ex - in) clamped [-310,455] -> 0xCB6E/70/74 (S75 twin 0bfa04)	high
+func	0bcd7e	cam_flush_enable_mgr	10ms Q2 (task 0x2F 0d2932): manages cold-oil flush enable (0xFD42.8), PWM HW cutoff (PW2/PW3/CC10/CC11) & calls cam_flush_hook 0bd1e4	high
+func	0bcf42	cam_flush_1s_tick	1s Q3 (task 0x42 0d2aac): saturating 1s increment of 0xCB78 when flush active flag 0xFD44.2 is set	high
+func	0bcf58	cam_park_disp_calc	Computes signed cam displacement from park ([+0x14]-park for intake, park-[+0x14] for exhaust) -> [struct+8]	high
+func	0bcfae	cam_ex_unstick_reset_a	Helper for cam_ex_park_unstick (0bcb84): clears counter 0xE1AE, sets 0xFD44.5, clears 0xFD44.4	high
+func	0bcfb8	cam_ex_unstick_reset_b	Helper for cam_ex_park_unstick (0bcb84): clears 0xFD42.12/.13 and 0xFD44.6, sets 0xFD44.5, snaps 0xCCA8->0xF3F0 and 0xCDAE->0xCB7C	high
+func	0bcfd2	cam_sys_init	Master VVT power-on init (calls 17 subsystem & per-bank init routines for intake 0xCB7E and exhaust 0xCC94; S75 match 0c0a00)	high
+func	0bd074	cam_sys_start	Master VVT crank->run hook (0dde06): calls 0b83ac, cam_start_nop (0b9872), cam_catheat_ofs_init (0bd404; S75 twin 0c0ab6)	high
+func	0bd082	cam_sys_stop	Master VVT engine-stop reset for both phasers (0ddcb2; clears 0xE1AF/0xCDAE, calls stop resets; S75 twin 0c0ac4)	high
+func	0bd0e4	cam_nvm_adapt_clear	Master VVT NVM adaptive-reset hook (0dde54): clears hold-duty tables, learned park angles & diag counters (S75 twin 0c0b46)	high
+func	0bd132	cam_task_1s	Task 0x52 (1s Q3): calls cam_cold_blend_upd (0b8d96), cam_park_target (0bb1c0), 0d4d44, cam_diag_temp_limits (0bbfa0; S75 twin 0c0b90)	high
+func	0bd144	cam_task_10ms	Task 0x3A (10ms Q2): increments 0xCDAE tick, calls cam_pwm_idle_hold (0bc636) for both banks and cam_ex_park_unstick (0bcb84) for exhaust (S75 twin 0c0ba2)	high
+func	0bd186	cam_task_100ms	Task 0x3B (100ms Q2): fault merge, solenoid stage diag, actuator override snap, park diag & PWM tables update (S75 twin 0c0bdc)	high
+func	0bd1e4	cam_flush_hook	Wrapper called by cam_flush_enable_mgr (0bcd7e) -> cam_flush_wave_step (0bb20a; S75 twin 0c0c3a)	high
+func	0bd1ea	cam_task_seg	Task 0x37 (VVT coordinator, queued by intake cam event 10): seg divider 0x6FB0, target offsets/schedule, diag, fallback queue 0x38/0x39 (S75 twin 0c0c40)	high
+func	0bd2e0	cam_in_ctrl_task	Task 0x38 (intake cam event): mode, disp, pos_ctrl, adapt, drift, hold_learn, PWM, overlap, deadtime (0xCB7E/0xCC6C; S75 match 0c0d56)	high
+func	0bd33e	cam_ex_ctrl_task	Task 0x39 (exhaust cam event): mode, disp, pos_ctrl, adapt, drift, hold_learn, PWM, overlap, deadtime (0xCC94/0xCD82; S75 match 0c0db4)	high
+func	0bd39c	cam_tgt_park_seed	Seeds default target park angles 0xCC6E = 0xF1864 (in) and 0xCD84 = 0xF1863 (ex) before offset/schedule step	high
+func	0bd3be	cam_tgt_ofs_init	Power-on init of target offsets (0xCC86/0xCD9C=0), map-enable flags (0xCC8D/0xCDA3=1), slew rates (0xFF), clears 0xFD44.11/.12 (S75 twin 0c0e12)	high
+func	0bd404	cam_catheat_ofs_init	Start-coolant lookup of catalyst-heating cam offsets 0xCC88/8A (in) & 0xCD9E/A0 (ex) from 0xF69E8..0xF6A18 (all 0 in cal; S75 twin 0c0e54)	high
+func	0bd476	cam_target_offsets_rates	Hot-oil exhaust park protection (0x6FE4: 106C<=1400rpm / 135C>=1500rpm), cat-heat offsets (0x6FC0, cal 0) & load-grad slew rates (S75 twin 0c0ec2)	high
+# === Functions: OBD-II / ISO 15031-5 (SAE J1979) Diagnostic Services $01-$09 (0bd734..0bfb1b, 42 funcs) ===
+func	0bd734	obd_freeze_frame_read	Reads OBD-II Mode $02 freeze-frame buffer (28B into 0xCDB4) via 0af610 when refresh latch 0xE1B0 is set	high
+func	0bd784	obd_pid_read_scale	Reads live PID RAM variable from descriptor table 0x92FEC (type table 0x92AAA) and scales via 0b23d8 -> 0xCDD4	high
+func	0bd840	obd_val_read_scale	Reads 8/16-bit value at near RAM addr R12 with format type R13 (table 0x92AAA) and scales via 0b23d8 -> 0xCDD6	high
+func	0bd8de	obd_ff_pid_read_scale	Reads & scales freeze-frame PID R12 from 0xCDB4 buffer via offset/type table 0x9304E -> [R13] [unused]	high
+func	0bd9aa	obd_mode03_read_dtcs	OBD-II Mode $03: reads stored emission DTC count (0af596 mask 0x440) and DTC list (0af33c) into response buffer	high
+func	0bda08	obd_mode04_clear_dtcs	OBD-II Mode $04: checks engine stopped (0xFD30.8, rpm==0, 0c000c) then clears DTCs (0af982) & calls 0c0004, else NRC 0x22	high
+func	0bda36	obd_mode07_read_dtcs	OBD-II Mode $07: reads pending emission DTC count (0af596 mask 0x410) and DTC list (0af33c) into response buffer	high
+func	0bda94	obd_pid01_mil_dtc_cnt	OBD-II Mode $01 PID $01 byte A: stored DTC count (clamped 0x7F) | 0x80 if MIL active (0xC3D3==1 or 2)	high
+func	0bdac8	obd_rdy_byte_b	OBD-II Mode $01 PID $01 byte B: reads readiness word 0xF688/0xF68A via 0afa92, returns high byte of 0xF688	high
+func	0bdaf2	obd_rdy_byte_c	OBD-II Mode $01 PID $01 byte C: reads readiness word 0xF688/0xF68A via 0afa92, stores low byte of 0xF68A	high
+func	0bdb1c	obd_rdy_byte_d	OBD-II Mode $01 PID $01 byte D: reads readiness word 0xF688/0xF68A via 0afa92, stores low byte of 0xF688	high
+func	0bdb3c	obd_fuel_sys_status_fmt	Maps fuel system status code 1..9 (0x01..0x09) to output byte, else 0 (Mode $01 PID $03)	high
+func	0bdb8e	obd_ff_dtc_read	Copies freeze-frame triggering DTC bytes (0xCDB5:0xCDB4) to [R12..R12+1] if freeze frame valid (0xE1B1==1) [unused]	high
+func	0bdbb2	obd_m06_rdy_cat	Mode $06 readiness check (table 0x93188, MID $21 Catalyst): tests 0xF68A bit 0 & fault word [0x92786]	high
+func	0bdc06	obd_m06_rdy_hcat	Mode $06 readiness check: tests 0xF68A bit 1 (Heated Catalyst) [unused]	high
+func	0bdc48	obd_m06_rdy_evap	Mode $06 readiness check: tests 0xF68A bit 2 (EVAP System) [unused]	high
+func	0bdc8a	obd_m06_rdy_secair	Mode $06 readiness check: tests 0xF68A bit 3 (Secondary Air System) [unused]	high
+func	0bdcd4	obd_m06_rdy_ac	Mode $06 readiness check: tests 0xF68A bit 4 (A/C Refrigerant) [unused]	high
+func	0bdd1e	obd_m06_rdy_o2_b1s1_v	Mode $06 readiness check (MID $01 TID $01/$02 O2 B1S1 voltage): tests 0xF68A bit 5 & fault words [0x927CC]/[0x927C2]	high
+func	0bdd9a	obd_m06_rdy_o2_b1s1_sw	Mode $06 readiness check (MID $01 TID $03..$06/$90/$91 O2 B1S1 switch): tests 0xF68A bit 5 & [0x927CC]	high
+func	0bddf2	obd_m06_rdy_o2_b1s1_res	Mode $06 readiness check (MID $01 TID $92/$93 O2 B1S1 response): tests 0xF68A bit 5 & [0x927C2]	high
+func	0bde4a	obd_m06_rdy_o2_b1s2_a	Mode $06 readiness check (MID $02 TID $90 O2 B1S2): tests 0xF68A bit 5 & [0x927B8]	high
+func	0bdea2	obd_m06_rdy_o2_b1s2_b	Mode $06 readiness check (MID $02 TID $91 O2 B1S2): tests 0xF68A bit 5 & [0x927AE]	high
+func	0bdefa	obd_m06_rdy_o2h_b1s1	Mode $06 readiness check (MID $41 TID $90 O2 Heater B1S1): tests 0xF68A bit 6 & [0x92808]	high
+func	0bdf52	obd_m06_rdy_o2h_b1s2	Mode $06 readiness check (MID $42 TID $90 O2 Heater B1S2): tests 0xF68A bit 6 & [0x927FE]	high
+func	0bdfaa	obd_m06_rdy_egr_vvt	Mode $06 readiness check: tests 0xF68A bit 7 / 0xF688 bit 7 (EGR/VVT System) [unused]	high
+func	0bdff4	obd_m06_rdy_misfire	Mode $06 readiness check: tests 0xF688 bit 8 / bit 12 (Misfire Monitor) [unused]	high
+func	0be03e	obd_m06_rdy_fuel	Mode $06 readiness check: tests 0xF688 bit 9 / bit 13 (Fuel System Monitor) [unused]	high
+func	0be088	obd_m06_rdy_ccm	Mode $06 readiness check: tests 0xF688 bit 10 / bit 14 (Comprehensive Component Monitor) [unused]	high
+func	0be0d2	obd_modes_01_04_07_proc	Main OBD-II processor for Modes $01 (live PIDs & masks), $02 (freeze frame), $03 (stored DTCs), $04 (clear), $07 (pending DTCs)	high
+func	0bf26e	obd_nrc_write	Writes 3-byte ISO 14230/15031 negative response (0x7F, SID, NRC) to response buffer if 0xE1C1==1 and no positive response sent	high
+func	0bf2b8	obd_nrc_latch	Latches first negative response code (NRC=R12, SID=R13) into 0xE1C3/0xE1C4 with flag 0xE1C1=1	high
+func	0bf2da	obd_pos_sid_write	Writes positive response SID (R12 + 0x40) at response start pointer 0xCDDA	high
+func	0bf2e8	obd_resp_append_be	Appends PID byte (R15) and big-endian payload (R12, len R13) to OBD-II response buffer, prefixing SID+0x40 if first item	high
+func	0bf366	obd_isotp_task	Task 0x40 (Q2): OBD-II ISO-TP service processor on CAN1 0x7E8 (API idx 0x19); sends 7F xx 78 ResponsePending every 4.0s while 0xE1EB!=0	high
+func	0bf4de	obd_isotp_tmr_cb	10ms soft-timer 25 (0xF804) callback: sets 0xE1F9=1 and re-enqueues Q2 task 0x40 (obd_isotp_task 0bf366)	high
+func	0bf516	obd_isotp_busy_clr	Clears OBD-II ISO-TP pending/busy flag 0xE1ED = 0 (called from KWP/OBD diag init 0a2bd0)	high
+func	0bf51c	obd_mode06_proc	OBD-II Mode $06 (On-Board Monitoring Test Results) dispatcher for MIDs 0x00,0x01,0x02,0x20,0x21,0x40,0x41,0x42 using table 0x930A4	high
+func	0bf890	obd_mode09_proc	OBD-II Mode $09 (Vehicle Information) dispatcher: matches infotype in table 0x931B4 (0x00/0x02/0x04/0x06) and calls via 0df536	high
+func	0bf942	obd_pid_mask_query_chk	Scans requested PID/MID list: returns bit 0 if any multiple of 0x20 (supported-mask query), bit 1 if any non-0x20 item	high
+func	0bf9be	obd_resp_maxlen_set	Sets max OBD-II response buffer length 0xCDF0 = R12	high
+func	0bf9c4	obd_service_dispatch	Top-level OBD-II Mode $01/$02/$03/$04/$06/$07/$09 router called by obd_isotp_task (0bf366)	high
+# === Functions: Knock Window / Knock IC SPI Setup & Target Lambda Helpers (0bfb1c..0c0003, 10 funcs) ===
+func	0bfb1c	knk_window_boot_init	Boot hook (0dd90c): wrapper calling knk_window_reset (0bfe42)	high
+func	0bfb22	knk_ic_gain_adapt_zero	NVM cold-init hook (0ddec8): zeroes 4-cyl knock IC gain adaptation offsets 0xE794[0..3]	high
+func	0bfb32	knk_window_stop_reset	Engine-stop hook (0ddcb2): wrapper calling knk_window_reset (0bfe42)	high
+func	0bfb38	knk_ic_gain_adapt_clear	NVM adaptive clear hook (09b054): zeroes 0xE794[0..3] via protected NVM write 09aa26	high
+func	0bfb52	knk_ic_cfg_bank1	Configures knock IC integrator time (0xFA32C), bandpass (0xF59C0), gain (0bfd90), gain adapt (0xE794 clamped [-15,+30] Focus / [-20,+20] Caterham) & window (bank 1)	high
+func	0bfc72	knk_ic_cfg_bank2	Configures knock IC integrator time (0xFA33C), bandpass (0xF59C2), gain (0bfd90), gain adapt & window (bank 2, called from 0c261c)	high
+func	0bfd90	knk_ic_gain_lookup	Looks up per-cyl 2D knock IC gain map (0xFA02C/0EC/1AC/26C, rpm×load) + NVM gain adapt 0xE794[cyl], clamped <=0x3F -> 0xE232/0xF4FB	high
+func	0bfe42	knk_window_reset	Resets all 4 cylinders' knock window start/len (0xE22A/0xE22E) to 0x0C and calls knk_window_angle_set(12,12)	high
+func	0bfe62	lam_tgt_base_calc	20ms (from 0d3c3a): computes base target lambda 0xD010/0xD00E (1024=lambda 1.0) from non-idle/idle maps (0xFA954/0xFA8D4) + start-ECT map (0xFA854)	high
+func	0bff26	lam_tgt_fl_protect_calc	20ms (from 0d3c3a): computes full-load lambda 0xD016 (0xFAA54/6C: 0.85..0.82) & cat-protection lambda 0xD018 (0x72E8/0x72F4) -> min 0xD01A (1229 if off)	high
+# === Functions: OBD-II Mode $04/$06/$09 Formatters & CALID Init (0c0004..0c12a7, 9 Ghidra + 4 Mode $09 gap funcs) ===
+func	0c0004	obd_mode04_post_clear	Called by obd_mode04_clear_dtcs (0bda08): invokes 09f256(1) to reset secondary readiness/diagnostic monitors	high
+func	0c000c	obd_mode04_cond_chk	Called by obd_mode04_clear_dtcs (0bda08): returns 1 if 0xFDFE.4 is clear (clear-DTCs allowed)	high
+func	0c0018	obd_m06_mask_00	OBD-II Mode $06 MID $00 supported-MID bitmask builder (0xF1C4C&0xC0 .. 0xF1C58&0x01)	high
+func	0c008c	obd_m06_mask_20	OBD-II Mode $06 MID $20 supported-MID bitmask builder (0xF1C59&0x80 .. 0xF1C5C&0x01)	high
+func	0c00ca	obd_m06_mask_20_frag	Unused Mode $06 MID $20 mask tail fragment (writes 0xF1C59&0x80 .. 0xF1C5C&0x01) [unused]	high
+func	0c0102	obd_m06_mask_40	OBD-II Mode $06 MID $40 supported-MID bitmask builder (0xF1C5D&0xC0: 0x00 Focus/Morgan, 0xC0 Caterham)	high
+func	0c0312	obd_m06_can_fmt	OBD-II CAN Mode $06 9-byte test-result formatter (MID, TID, UASID, val16, min16, max16; calls readiness cb via 0df536 & scales via 0bd840)	high
+func	0c0616	obd_m09_infotype_00	GAP function (table 0x931B4[0]): OBD-II Mode $09 Infotype $00 supported infotypes bitmask	high
+func	0c0670	obd_m09_infotype_02_vin	GAP function (table 0x931B4[1]): OBD-II Mode $09 Infotype $02 VIN (Vehicle Identification Number) formatter	high
+func	0c0746	obd_m09_infotype_04_calid	GAP function (table 0x931B4[2]): OBD-II Mode $09 Infotype $04 CALID formatter (reads 0xCDDC..0xCDEB)	high
+func	0c082a	obd_m09_infotype_06_cvn	GAP function (table 0x931B4[3]): OBD-II Mode $09 Infotype $06 CVN (Calibration Verification Number) formatter	high
+func	0c0900	obd_m06_kwp_fmt	Legacy ISO-9141/KWP Mode $06 6-byte test-result formatter (calls readiness cb via 0df536 & scales via 0bd840) [unused]	high
+func	0c123a	obd_m09_calid_init	Copies 11-byte calibration ID string from cal header 0xF0008..0xF000E + 0xF0004..0xF0007 into 0xCDDC..0xCDEB (zero-padded to 16B)	high
+# === Functions: Knock Control Core & Diagnostics (0c12a8..0c2371, 15 funcs) ===
+func	0c12a8	knk_adapt_nvm_zero	NVM cold-init hook (0ddec8): zeroes 4-cyl knock retard adaptation array 0xE790[0..3]	high
+func	0c12b8	knk_ctrl_boot_init	Boot hook (0dd90c): wrapper calling knk_ctrl_init (0c1c7c)	high
+func	0c12be	knk_ctrl_stop_reset	Engine-stop hook (0ddcb2): wrapper calling knk_ctrl_init (0c1c7c)	high
+func	0c12c4	knk_adapt_nvm_clear	NVM adaptive-clear hook (09b054): zeroes 0xE790[0..3] via 09aa26 and clears 0xE21B	high
+func	0c12e2	knk_ctrl_event_task	Task 0x0C (knock event bit 11): RPM-gradient transient filter 0xCDFA, hold timer 0xE204, bank dispatch 0c1556/0c261c, 4-cyl avg retard 0xE1FE	high
+func	0c144c	knk_timers_10ms	10ms Q2 (task 0x2E 0d2928): decrements 8 knock recovery timers 0xCE10..0xCE1E (10ms) and 8 diag timers 0xE208..0xE20B/0xE221..0xE224 (500ms via 0xFD48.6)	high
+func	0c154a	knk_diag_500ms_cb	10ms soft-timer 4 (0xF7DA) callback: sets 500ms knock diag tick 0xFD48.6 and reloads 0xF7DA = 50 (500ms)	high
+func	0c1556	knk_ctrl_bank1	Main knock detection, sensor/IC diag (DTC ids 0x1C/0x1E/0x20 -> P0325, fallback -11.25 degCA), per-cyl ratio 0xCDFC, calls 0c2242/0c22c4/0c2372/0c1e72/0bfb52	high
+func	0c1c7c	knk_ctrl_init	Initializes knock control flags (0xFD44/46/48), heals DTCs 0x1C..0x20, clamps NVM adapt 0xE790 <= 0xF1AF0 (24), resets noise floors & retard arrays	high
+func	0c1dfe	knk_adc_sample_read	Stores v_adc_knk_int >> 2 into current firing cylinder's knock integrator byte 0xE1FF[v_knk_cyl_idx]	high
+func	0c1e0e	knk_load_enable_chk	Compares load 0xE254 against 1D RPM threshold map 0x71E0 (0xF59CC) -> sets/clears knock-enable flag 0xFD46.13	high
+func	0c1e28	knk_retard_step_lookup	Looks up knock fast-retard step 0xE211 (0.375 degCA/LSB) from 16x12 maps 0x71F8 (0xF99B0, load 18..68) or 0x7204 (0xF9A70, load >=69), else 0xF1A8A (0)	high
+func	0c1e72	knk_trans_and_final_retard	Proactive load-gradient transient spark retard state machine (0..27 counts = 0..10.125 degCA -> 0xE21E) and final per-cyl signed retard 0xE1FA[0..3]	high
+func	0c2242	knk_noise_floor_filter	Updates per-cyl Q8.8 knock noise floor 0xCE04[cyl] via asymmetric PT1 (0xF1ADE up / 0xF1AE0 down) or fixed step +0xF1AE2 during knock	high
+func	0c22c4	knk_ic_gain_adapt_chk	Computes knock IC gain adaptation error 0xCDF8 = (noise_floor - 0xF1AA0) when |err| > 0xF1AAC under steady-state window (rpm 1056..6112, ECT >=39.8C)	high
+# === Key RAM Variables (VVT, OBD-II, Lambda Target, Knock) ===
+ram	0c2de	v_cam_in_hold_adapt	16x u16 intake cam solenoid-temp hold-duty adaptation table (Q16, init 0x8000 = 50%, clamped 34..66%)	high
+ram	0c2fe	v_cam_ex_hold_adapt	16x u16 exhaust cam solenoid-temp hold-duty adaptation table (Q16, init 0x8000 = 50%, clamped 34..66%)	high
+ram	0c31e	v_cam_in_park_nvm	u16 persistent learned intake cam park angle (init 0xF1864 = 213)	high
+ram	0c320	v_cam_in_park_ofs_nvm	s16 persistent learned intake cam park offset	high
+ram	0c322	v_cam_ex_park_nvm	u16 persistent learned exhaust cam park angle (init 0xF1863 = 216)	high
+ram	0c324	v_cam_ex_park_ofs_nvm	s16 persistent learned exhaust cam park offset	high
+ram	0c326	v_cam_in_diag_cnt_nvm	u16 persistent intake cam diagnostic counter (0bb784/0bb7aa)	high
+ram	0c328	v_cam_ex_diag_cnt_nvm	u16 persistent exhaust cam diagnostic counter (0bb784/0bb7aa)	high
+ram	0cb58	v_cam_ctrl_state	u16 VVT controller enable state (0=off, 1=park-learn, 2=closed-loop run, 3=sensor fault, 4=crank/warm)	high
+ram	0cb6a	v_cam_pwm_freq_a	u16 VVT solenoid PWM frequency A (300 Hz from 0xF9546)	high
+ram	0cb6c	v_cam_pwm_freq_b	u16 VVT solenoid PWM frequency B (300 Hz from 0xF954E)	high
+ram	0cb6e	v_cam_overlap	s16 computed intake/exhaust valve overlap (0bcd42)	high
+ram	0cb72	v_cam_load	u16 air-charge load snapshot taken on intake cam edge (0bca66) for VVT target maps	high
+ram	0cb76	v_cam_flush_start_cnt	u16 cold-oil flush post-start counter (0bcd7e/0bca14)	high
+ram	0cb78	v_cam_flush_1s_cnt	u16 cold-oil flush elapsed seconds counter (0bcf42/0bcd7e)	high
+ram	0cb7a	v_cam_flush_elap_cnt	u16 cold-oil flush elapsed 10ms counter (0bca04/0bcd7e)	high
+ram	0cb7e	v_cam_in_struct	Intake cam phaser state struct (size 0x116: +0=dis, +2=raw 0xCB80, +0x14=actual 0xCB92, +0x32=ctrl_mode, +0x34=chan 1)	high
+ram	0cb80	v_cam_in_angle_raw	u8 raw decoded intake cam angle (0.375 degCA/LSB, park 213; 0bca66)	high
+ram	0cb92	v_cam_in_angle_act	u8 adapted/filtered intake cam actual angle (0.375 degCA/LSB; 0b98e2/0bcd42)	high
+ram	0cc6c	v_cam_in_param	Intake cam target/param struct (size 0x26: +4=final_tgt 0xCC70, +9/+10=blend, +0x1A=ofs 0xCC86, +0x24=actual_out)	high
+ram	0cc70	v_cam_in_tgt	u8 final intake cam target angle (0.375 degCA/LSB, park 213; 0b86b6)	high
+ram	0cc7c	v_cam_in_park_ofs	u8 intake park offset vs oil temp (0bb1c0)	high
+ram	0cc86	v_cam_in_tgt_ofs	s16 intake target offset from cat-heat (0bd476)	high
+ram	0cc94	v_cam_ex_struct	Exhaust cam phaser state struct (size 0x116: +0=dis, +2=raw 0xCC96, +0x14=actual 0xCCA8, +0x32=ctrl_mode, +0x34=chan 2)	high
+ram	0cc96	v_cam_ex_angle_raw	u8 raw decoded inverted exhaust cam angle (0.375 degCA/LSB, park 216; 0bcb06)	high
+ram	0cca8	v_cam_ex_angle_act	u8 adapted/filtered exhaust cam actual angle (0.375 degCA/LSB; 0b98e2/0bcd42/0bcb84)	high
+ram	0cd82	v_cam_ex_param	Exhaust cam target/param struct (size 0x26: +4=final_tgt 0xCD86, +9/+10=blend, +0x1A=ofs 0xCD9C, +0x24=actual_out)	high
+ram	0cd86	v_cam_ex_tgt	u8 final exhaust cam target angle (0.375 degCA/LSB, park 216; 0b86b6)	high
+ram	0cd8d	v_cam_ex_ramp_active	u8 exhaust target ramp active latch (cleared by 10ms timer 15 cb 0b8e1e)	high
+ram	0cd92	v_cam_ex_park_ofs	u8 exhaust park offset vs oil temp (0bb1c0)	high
+ram	0cd9c	v_cam_ex_tgt_ofs	s16 exhaust target offset from hot-oil protection / cat-heat (0bd476)	high
+ram	0cdaa	v_cam_param_ptr	u16 near pointer to active bank param struct (0xCC6C intake / 0xCD82 exhaust)	high
+ram	0cdac	v_cam_struct_ptr	u16 near pointer to active bank phaser struct (0xCB7E intake / 0xCC94 exhaust)	high
+ram	0cdae	v_cam_tick_10ms	u16 10ms free-running VVT tick counter incremented in cam_task_10ms (0bd144)	high
+ram	0cdb4	v_obd_ff_buf	28-byte OBD-II Mode $02 freeze-frame data buffer (filled by obd_freeze_frame_read 0bd734)	high
+ram	0cdd0	v_obd_scale_out	u16 output word of OBD-II PID scaler 0b23d8 (0bd784/0bd840/0bd8de)	high
+ram	0cdd8	v_obd_resp_ptr	u16 current write pointer into OBD-II response buffer (0be0d2/0bf2e8)	high
+ram	0cdda	v_obd_resp_start	u16 start pointer of current OBD-II response buffer (0be0d2/0bf2da)	high
+ram	0cddc	v_obd_calid_str	16-byte OBD-II Mode $09 CALID string buffer populated by obd_m09_calid_init (0c123a)	high
+ram	0cdf0	v_obd_resp_maxlen	u16 max response length for current OBD-II request (0bf9be)	high
+ram	0cdf2	v_obd_pend_tmr	u16 10ms counter to 400 (4.0s) for sending 7F xx 78 ResponsePending (0bf366)	high
+ram	0cdf4	v_obd_req_ptr	u16 pointer to current OBD-II request buffer (0bf9c4)	high
+ram	0cdf6	v_obd_out_ptr	u16 pointer to OBD-II response start (req + req_len; 0bf9c4)	high
+ram	0cdf8	v_knk_gain_adapt_err	s16 knock IC gain adaptation error (noise_floor - target; 0c22c4 -> 0bfb52/0bfc72)	high
+ram	0cdfa	v_knk_rpm_grad_filt	u16 filtered absolute RPM gradient for knock transient & gain-adapt gating (0c12e2/0c22c4)	high
+ram	0cdfc	v_knk_excess_ratio	u16 normalized knock-to-noise ratio used for knock detection & retard step map lookup (0c1556/0c1e28)	high
+ram	0ce00	v_knk_diag_int_filt	u16 PT1-filtered knock integrator value for P0325 sensor diagnostics (0c1556)	high
+ram	0ce02	v_knk_diag_int_diff	u16 |v_adc_knk_int - filt| for knock sensor plausibility check (0c1556)	high
+ram	0ce04	v_knk_noise_floor	4x u16 per-cylinder Q8.8 filtered knock background noise floor (0c2242/0c1556)	high
+ram	0ce10	v_knk_recov_tmrs	8x u16 10ms knock retard recovery down-counters decremented by knk_timers_10ms (0c144c)	high
+ram	0d00e	v_lam_tgt_sp	u16 base target lambda setpoint (1024 = lambda 1.0; copy of 0xD010 from lam_tgt_base_calc 0bfe62)	high
+ram	0d010	v_lam_tgt_base	u16 base target lambda (1024 = lambda 1.0; computed in lam_tgt_base_calc 0bfe62)	high
+ram	0d016	v_lam_tgt_fl	u16 full-load enrichment target lambda (870..840 = lambda 0.85..0.82; 0bff26)	high
+ram	0d018	v_lam_tgt_cat_prot	u16 catalyst/component-protection target lambda (1023..921 = lambda 1.00..0.90; 0bff26)	high
+ram	0d01a	v_lam_tgt_enrich	u16 active enrichment target lambda = min(0xD016, 0xD018) or 1229 (0bff26)	high
+ram	0e19e	v_cam_in_flush_duty	u8 intake solenoid cold-oil flush duty command (0bb20a -> 0bc636)	high
+ram	0e19f	v_cam_ex_flush_duty	u8 exhaust solenoid cold-oil flush duty command (0bb20a -> 0bc636)	high
+ram	0e1a0	v_cam_flush_cycle_cnt	u8 cold-oil flush cycle counter (1..50; 0bb202/0bb20a)	high
+ram	0e1a5	v_cam_diag_rpm_min	u8 cam diagnostic min RPM threshold (32 rpm/LSB; 0bbfa0 -> 0bbe6a)	high
+ram	0e1a6	v_cam_diag_rpm_max	u8 cam diagnostic max RPM threshold (32 rpm/LSB; 0bbfa0 -> 0bbe6a)	high
+ram	0e1ab	v_cam_pwm_scale_a	u8 VVT solenoid PWM ubatt×temp duty scale factor A (0bbfd2/0bc928)	high
+ram	0e1ac	v_cam_pwm_scale_b	u8 VVT solenoid PWM ubatt×temp duty scale factor B (0bbfd2/0bc928)	high
+ram	0e1af	v_cam_seg_div_cnt	u8 VVT coordinator segment divider counter (0bd1ea/0bd082)	high
+ram	0e1b4	v_obd_resp_len	u8 byte length of OBD-II Mode $01-$04/$07 response (0be0d2/0bf2e8)	high
+ram	0e1eb	v_obd_pend_flag	u8 non-zero while OBD-II request requires async retry / 7F xx 78 ResponsePending (0bf366)	high
+ram	0e1ed	v_obd_isotp_busy	u8 OBD-II ISO-TP task busy flag (0bf366/0bf516)	high
+ram	0e1ee	v_obd_req_len	u8 current OBD-II request length in bytes (0bf9c4)	high
+ram	0e1ef	v_obd_out_len	u8 current OBD-II response length in bytes (0bf9c4/0bf51c/0bf890)	high
+ram	0e1f0	v_obd_req_copy	8-byte copy of pending OBD-II request for ResponsePending retries (0bf366)	high
+ram	0e1fa	v_knk_final_ret	4x s8 per-cylinder final signed knock spark retard (-0..-127 counts, 0.375 degCA/LSB; 0c1e72/0c1556)	high
+ram	0e1fe	v_knk_avg_ret	s8 4-cylinder average signed knock spark retard (0c12e2)	high
+ram	0e1ff	v_knk_int_cyl	4x u8 per-cylinder knock integrator ADC sample >> 2 (0c1dfe/0c1556)	high
+ram	0e205	v_knk_init_skip	u8 post-start firing skip countdown (init 4) to seed noise floor before knock detection (0c1556/0c1c7c)	high
+ram	0e211	v_knk_ret_step	u8 current knock fast-retard step (0.375 degCA/LSB) from 0c1e28	high
+ram	0e216	v_knk_fast_ret	4x u8 per-cylinder fast knock retard magnitude (0.375 degCA/LSB; 0c1e72/0c1c7c)	high
+ram	0e21d	v_knk_trans_state	u8 proactive load-gradient transient spark retard state (0=idle, 1=active, 2=hold, 3=ramp-out; 0c1e72)	high
+ram	0e21e	v_knk_trans_ret	u8 proactive transient spark retard magnitude (0..27 counts = 0..10.125 degCA; 0c1e72)	high
+ram	0e226	v_knk_ic_bp_cyl	4x u8 per-cylinder knock IC bandpass filter code (0bfb52/0bfc72)	high
+ram	0e22a	v_knk_win_start_cyl	4x u8 per-cylinder knock window start angle (0.625 degCA/LSB; 0bfb52/0bfe42)	high
+ram	0e22e	v_knk_win_len_cyl	4x u8 per-cylinder knock window length (0.625 degCA/LSB; 0bfb52/0bfe42)	high
+ram	0e232	v_knk_ic_gain_cyl	4x u8 per-cylinder knock IC programmable gain code 0..63 (0bfd90)	high
+ram	0e23a	v_knk_ic_int_cyl	4x u8 per-cylinder knock IC integrator time-constant code (0bfb52/0bfc72)	high
+ram	0e790	v_knk_adapt_ret	4x u8 NVM-backed per-cylinder knock retard adaptation (clamped <=24 on init; 0c12a8/0c1c7c/0c1e72)	high
+ram	0e794	v_knk_ic_gain_adapt	4x s8 NVM-backed per-cylinder knock IC gain adaptation offset (0bfb22/0bfb52/0bfd90)	high
+ram	0f4f9	v_knk_ic_bank_sel	u8 active cylinder knock IC channel select (1=bank1, 0=bank2; 0bfb52/0bfc72)	high
+ram	0f4fa	v_knk_ic_bp_active	u8 active cylinder knock IC bandpass filter code sent over SPI (0bfb52/0bfc72)	high
+ram	0f4fb	v_knk_ic_gain_active	u8 active cylinder knock IC gain code sent over SPI (0bfd90)	high
+ram	0f4fc	v_knk_ic_int_active	u8 active cylinder knock IC integrator time-constant code sent over SPI (0bfb52/0bfc72)	high
+ram	0f688	v_obd_rdy_lo	u16 OBD-II Mode $01 PID $01 readiness status word low (bytes B/D; 0bdac8..0be088)	high
+ram	0f68a	v_obd_rdy_hi	u16 OBD-II Mode $01 PID $01 readiness status word high (byte C; 0bdac8..0be088)	high
+ram	0fd40	v_cam_flags_a	Bit-addr VVT flags A (.2/.3/.5 adapt/therm, .7/.8 pos_ctrl, .9/.10 flush, .12/.13 sol diag, .14/.15 fault merge)	high
+ram	0fd42	v_cam_flags_b	Bit-addr VVT flags B (.0 ex fault, .1 override, .3/.4 active test, .7 cam fault snap, .8/.10 flush en, .12/.13 unstick, .14/.15 alt-bank)	high
+ram	0fd44	v_cam_flags_c	Bit-addr VVT flags C (.0 alt-bank en, .1/.2/.3 flush, .4/.5/.6/.7 unstick, .10 seg_div, .11/.12 hot-oil, .14/.15 knk sensor fault)	high
+ram	0fd46	v_knk_flags_a	Bit-addr knock flags A (.0/.9/.10 DTC active 0x20/0x1C/0x1E, .3..6 cyl bank2 sel, .7/.8 trans, .11 knock det, .12 heavy, .13 load en, .14 gain adapt, .15 diag ok)	high
+ram	0fd48	v_knk_flags_b	Bit-addr knock flags B (.1/.2 bank2 DTCs 0x1D/0x1F, .5 10ms recov active, .6 500ms diag tick from 0c154a)	high
+# === Key Prog Parameter Blocks & Dispatch Tables (0x92xxx..0x93xxx) ===
+prog	92e9e	p_cam_in_adapt_cfg	Intake cam_adapt (0b8e5e) param block: park 0xF1864, snap 0xF187B, dwell map 0xFA018	high
+prog	92ea6	p_cam_ex_adapt_cfg	Exhaust cam_adapt (0b8e5e) param block: park 0xF1863, snap 0xF187A, dwell map 0xFA004	high
+prog	92ece	p_cam_in_drift_cfg	Intake cam_drift_meas (0b94c4) param block: park 0xF1864, max_stroke 0xF1845	high
+prog	92ed2	p_cam_ex_drift_cfg	Exhaust cam_drift_meas (0b94c4) param block: park 0xF1863, max_stroke 0xF1844	high
+prog	92eee	p_cam_in_mode_cfg	Intake cam_ctrl_mode (0b98e2) param block: park 0xF1864, edge_tol 0xF1868	high
+prog	92ef2	p_cam_ex_mode_cfg	Exhaust cam_ctrl_mode (0b98e2) param block: park 0xF1863, edge_tol 0xF1867	high
+prog	92f00	p_cam_in_posctrl_cfg	36B intake cam_pos_ctrl (0ba1f6) param block (park, snap, duty/inv-slew/hold/seat maps)	high
+prog	92f24	p_cam_ex_posctrl_cfg	36B exhaust cam_pos_ctrl (0ba1f6) param block (park, snap, duty/inv-slew/hold/seat maps)	high
+prog	92f48	p_cam_in_dt_cfg	Intake cam_deadtime_meas (0bb5f0) param block: park 0xF1864, max_stroke 0xF1845	high
+prog	92f4c	p_cam_ex_dt_cfg	Exhaust cam_deadtime_meas (0bb5f0) param block: park 0xF1863, max_stroke 0xF1844	high
+prog	92f5c	p_cam_in_diag_cfg	Intake cam_park_pos_diag/track_diag (0bb7b4/0bb85e) param block: park, stroke, tol, snap	high
+prog	92f66	p_cam_ex_diag_cfg	Exhaust cam_park_pos_diag/track_diag (0bb7b4/0bb85e) param block: park, stroke, tol, snap	high
+prog	92f7c	p_cam_in_pwm_cfg	18B intake cam_pwm_init/output/upd (0bbfd2/0bc2b2/0bc928) param block (park, snap, min/max/hold duty, dither maps)	high
+prog	92f8e	p_cam_ex_pwm_cfg	18B exhaust cam_pwm_init/output/upd (0bbfd2/0bc2b2/0bc928) param block (park, snap, min/max/hold duty, dither maps)	high
+prog	92aaa	p_obd_scale_types	OBD-II PID/Mode $06 data-type & scaling descriptor table (stride 10B; 0bd784/0bd840/0bd8de)	high
+prog	92fec	p_obd_pid_table	OBD-II Mode $01 live PID RAM-pointer & type descriptor table (stride 4B; 0bd784)	high
+prog	9304e	p_obd_ff_pid_table	OBD-II Mode $02 freeze-frame offset & type table (stride 2B; 0bd8de)	high
+prog	930a4	p_obd_m06_table	15x 18B OBD-II Mode $06 test descriptor table (MIDs 0x01/0x02/0x21/0x41/0x42, count at 0x931B2; 0bf51c)	high
+prog	931b4	p_obd_m09_table	4x 6B OBD-II Mode $09 infotype dispatch table (0x00/0x02/0x04/0x06 -> 0c0616..0c082a, count at 0x931CC; 0bf890)	high
+# === Key Calibration Scalars & Maps (VVT, OBD-II, Lambda Target, Knock) ===
+cal	f1844	c_cam_ex_max_stroke	u8 exhaust cam max stroke = 120 (45.0 degCA @ 0.375 degCA/LSB; 0bd476/0b86b6)	high
+cal	f1845	c_cam_in_max_stroke	u8 intake cam max stroke = 133 (49.875 degCA @ 0.375 degCA/LSB; 0b86b6)	high
+cal	f184c	c_cam_dt_meas_thr	u8 cam dead-time measurement movement threshold (0bb5f0)	high
+cal	f1856	c_cam_range_margin	u8 active-mode operating-range diagnostic margin = 27 (10.125 degCA; 0bb7b4)	high
+cal	f1859	c_cam_park_pos_tol	u8 park-position diagnostic tolerance = 32 (12.0 degCA; 0bb7b4)	high
+cal	f185a	c_cam_adapt_step_max	u8 max target step for hold-duty adaptation = 8 (3.0 degCA; 0b8e5e)	high
+cal	f1863	c_cam_ex_park	u8 exhaust cam mechanical park angle = 216 (0.375 degCA/LSB, smaller = more retard; 0bd39c/0bcb84/0bcf58)	high
+cal	f1864	c_cam_in_park	u8 intake cam mechanical park angle = 213 (0.375 degCA/LSB, smaller = more advance; 0bd39c/0bcf58)	high
+cal	f1865	c_cam_overlap_ofs_a	u8 valve overlap geometry constant A = 173 (0bcd42)	high
+cal	f1866	c_cam_overlap_ofs_b	u8 valve overlap geometry constant B = 173 (0bcd42)	high
+cal	f186a	c_cam_ex_edge_ofs	s16 exhaust cam CC11 edge-decode angle offset = -643 (0bcb06) [s16]	high
+cal	f186c	c_cam_in_edge_ofs	s16 intake cam CC10 edge-decode angle offset = +53 (0bca66) [s16]	high
+cal	f186e	c_cam_hotoil_recov_step	u8 hot-oil exhaust park recovery ramp step = 160 (0bd476)	high
+cal	f187a	c_cam_ex_park_snap	u8 exhaust park snap deadband = 6 (2.25 degCA; 0b86b6/0ba1f6)	high
+cal	f187b	c_cam_in_park_snap	u8 intake park snap deadband = 6 (2.25 degCA; 0b86b6/0ba1f6)	high
+cal	f187e	c_cam_ex_unstick_tol	u8 exhaust park-unstick tolerance = 26 Focus/Morgan (9.75 degCA) vs 11 Caterham (4.125 degCA; 0bcb84)	high
+cal	f18fd	c_cam_flush_max_cycles	u8 cold-oil solenoid flush max cycles = 50 (0bb20a)	high
+cal	f191d	c_cam_flush_half_per	u8 cold-oil solenoid flush half-period = 5 (50ms; 0bb20a)	high
+cal	f192c	c_cam_diag_settle_cnt	u8 cam diagnostic target-settled edge count = 40 (0bbe6a)	high
+cal	f1a94	c_cam_hold_adapt_max	u16 cam hold-duty adaptation upper clamp = 43254 (66.0% Q16; 0b937a)	high
+cal	f1a96	c_cam_hold_adapt_min	u16 cam hold-duty adaptation lower clamp = 22282 (34.0% Q16; 0b937a)	high
+cal	f1c85	c_cam_adapt_rpm_thr	u8 cam adaptation min RPM threshold = 25 (800 rpm @ 32 rpm/LSB; 0b8e5e/0b94c4)	high
+cal	f1c8a	c_cam_alt_bank_rpm	u8 high-RPM bank-alternation threshold = 116 (3712 rpm @ 32 rpm/LSB; 0bca1c)	high
+cal	f1c9e	c_cam_posctrl_rpm_max	u8 cam position controller init max RPM = 214 (6848 rpm; 0ba1f6)	high
+cal	f2021	c_cam_diag_oil_max	u8 cam tracking diag max oil temp = 160 (120 C @ raw-40; 0bbe6a)	high
+cal	f2023	c_cam_adapt_oil_max	u8 cam adaptation max oil temp = 155 (115 C @ raw-40; 0b8e5e/0b94c4)	high
+cal	f2026	c_cam_flush_oil_min	u8 cold-oil flush min oil temp = 20 (-20 C @ raw-40; 0bcd7e)	high
+cal	f2027	c_cam_diag_oil_min	u8 cam tracking diag min oil temp = 40 (0 C @ raw-40; 0bbe6a)	high
+cal	f2146	c_cam_diag_ubatt_min	u8 VVT diagnostic min battery voltage = 98 (0bb2fa/0bb7b4)	high
+cal	f2235	c_cam_ex_unstick_en	u8 exhaust park-unstick state machine enable = 1 (0bcb84)	high
+cal	f224c	c_cam_active_test_en	u8 VVT active-test diagnostic enable = 0 (disabled; 0bbe6a)	high
+cal	f2253	c_cam_dt_meas_en	u8 cam hydraulic dead-time measurement enable (0bd2e0/0bd33e)	high
+cal	f1c4c	c_obd_m06_mask_00_hi	u8 OBD-II Mode $06 MID $01/$02 enable bitmask (0bf51c/0c0018)	high
+cal	f1c58	c_obd_m06_mask_00_lo	u8 OBD-II Mode $06 MID $20 presence bitmask (0bf51c/0c0018)	high
+cal	f1c59	c_obd_m06_mask_20_hi	u8 OBD-II Mode $06 MID $21 enable bitmask (0bf51c/0c008c)	high
+cal	f1c5c	c_obd_m06_mask_20_lo	u8 OBD-II Mode $06 MID $40 presence bitmask = 0x00 Focus/Morgan, 0x01 Caterham (0bf51c/0c008c)	high
+cal	f1c5d	c_obd_m06_mask_40_hi	u8 OBD-II Mode $06 MID $41/$42 enable bitmask = 0x00 Focus/Morgan, 0xC0 Caterham (0bf51c/0c0102)	high
+cal	f22d0	c_obd_pid_mask_opt	u8 OBD-II Mode $01 supported-PID option byte = 1 Focus/Morgan (0xFF), 0 Caterham (0xBF; 0be0d2)	high
+cal	f1b32	c_lam_tgt_enrich_off	u16 default enrichment target lambda when inactive = 1229 (lambda 1.20; 0bff26)	high
+cal	f1a8a	c_knk_ret_step_default	u8 default knock retard step below load 18 = 0 (0c1e28)	high
+cal	f1a8d	c_knk_trans_ramp_step	u8 proactive transient spark retard recovery step = 1 (0.375 degCA/firing; 0c1e72)	high
+cal	f1aa0	c_knk_gain_adapt_tgt	u16 knock IC gain adaptation noise-floor target = 12850 (0c22c4)	high
+cal	f1aa4	c_knk_gain_adapt_cnt	u8 knock IC gain adaptation sample countdown = 7 (0c22c4)	high
+cal	f1aac	c_knk_gain_adapt_db	u16 knock IC gain adaptation deadband = 2570 (0c22c4)	high
+cal	f1ab0	c_knk_diag_adc_min	u16 P0325 knock sensor min ADC threshold = 74 Focus/Morgan vs 51 Caterham (0c1556)	high
+cal	f1ab4	c_knk_gain_adapt_max_b1	s8 knock IC bank-1 gain adapt max = +30 Focus/Morgan vs +20 Caterham (0bfb52) [s8]	high
+cal	f1ab5	c_knk_gain_adapt_max_b2	s8 knock IC bank-2 gain adapt max = +30 Focus/Morgan vs +20 Caterham (0bfc72) [s8]	high
+cal	f1ab6	c_knk_gain_adapt_min_b1	s8 knock IC bank-1 gain adapt min = -15 Focus/Morgan vs -20 Caterham (0bfb52) [s8]	high
+cal	f1ab7	c_knk_gain_adapt_min_b2	s8 knock IC bank-2 gain adapt min = -15 Focus/Morgan vs -20 Caterham (0bfc72) [s8]	high
+cal	f1ab9	c_knk_fault_ret	u8 knock sensor/IC fault fallback retard = 30 (-11.25 degCA; 0c1556)	high
+cal	f1ac4	c_knk_det_thr_fl	u16 knock detection ratio threshold (full-load) = 24576 (0c1556)	high
+cal	f1ac6	c_knk_det_thr_pl	u16 knock detection ratio threshold (part-load) = 24576 (0c1556)	high
+cal	f1ad6	c_knk_step_lo_load_cut	u8 knock retard step map min load = 18 (0c1e28)	high
+cal	f1ad7	c_knk_step_hi_load_cut	u8 knock retard step high-load map switch = 69 (0c1e28)	high
+cal	f1ade	c_knk_noise_pt1_up	u8 knock noise-floor upward PT1 coefficient = 28/256 (0c2242)	high
+cal	f1ae0	c_knk_noise_pt1_dn	u8 knock noise-floor downward PT1 coefficient = 99/256 (0c2242)	high
+cal	f1ae2	c_knk_noise_knk_step	u8 knock noise-floor fixed increment during knock = 2 (0c2242)	high
+cal	f1af0	c_knk_adapt_init_max	u8 max NVM knock adaptation retained at startup = 24 (9.0 degCA; 0c1c7c)	high
+cal	f1af8	c_knk_win_start	u8 knock measurement window start = 10 (6.25 degCA @ 0.625 degCA/LSB; 0bfb52/0bfc72)	high
+cal	f1af9	c_knk_win_len	u8 knock measurement window length = 60 (37.5 degCA @ 0.625 degCA/LSB; 0bfb52/0bfc72)	high
+# === Key Calibration Map Descriptors (0x92xxx..0x93xxx) & Split-Map Data (0xFxxxx) ===
+map	92f98	m_cam_in_edge_comp	1x6 u8 intake cam edge-decode RPM compensation (data 0xF704C: 128..132; 0bca66)	high
+map	92fa0	m_cam_ex_edge_comp	1x6 u8 exhaust cam edge-decode RPM compensation (data 0xF7046: 128..132; 0bcb06)	high
+map	92fb0	m_cam_seg_div	1x4 u8 VVT coordinator segment divider vs RPM32 (data 0xF5C3C: flat 1; 0bd1ea)	high
+map	92fb8	m_cam_catheat_pedal_thr	1x16 u8 catalyst-heating VVT pedal threshold (data 0xF5C1C: flat 230 = 90.2%; 0bd476)	high
+map	92fc0	m_cam_catheat_scale	6x6 u8 catalyst-heating VVT scale factor vs RPM×load (data 0xF7C52: all 0; 0bd476)	high
+map	92fe4	m_cam_hot_oil_thr	1x6 u8 hot-oil exhaust park-protection oil temp threshold vs RPM (data 0xFDB0C: 106C <=1400rpm / 135C >=1500rpm; 0bd476)	high
+map	931e0	m_knk_en_load_thr	1x16 u8 knock adaptation load-enable threshold vs RPM32 (data 0xF59CC: 92 @ <=896rpm, 28/24 above; 0c1e0e)	high
+map	931e8	m_knk_diag_diff_thr	1x8 u16 P0325 knock integrator diff threshold vs RPM32 (data 0xFA34C: all 0; 0c1556)	high
+map	931f0	m_knk_diag_ref	1x8 u8 P0325 knock sensor min valid-sample count vs RPM32 (data 0xFA4EC: 10..5; 0c1556)	high
+map	931f8	m_knk_step_mid_load	16x12 u8 knock fast-retard step (load 18..68, rpm32×ratio; data 0xF99B0: 0..13 counts = 0..4.875 degCA; 0c1e28)	high
+map	93204	m_knk_step_hi_load	16x12 u8 knock fast-retard step (load >=69, rpm32×ratio; data 0xF9A70: 0..8 counts = 0..3.0 degCA; 0c1e28)	high
+map	932e8	m_lam_cat_prot_delta	8x8 u16 catalyst-protection lambda enrichment delta vs load×RPM32 (data 0xF12D6: 0..102; 0bff26)	high
+map	932f4	m_lam_cat_prot_gear_fac	8x8 u8 catalyst-protection gear×RPM32 scale factor (data 0xF1356: flat 100%; 0bff26)	high
+cal	f69e8	m_cam_ex_catheat_a_data	1x8 u16 exhaust catalyst-heating offset A vs start-ECT (+160 offset, all 0; 0bd404)	high
+cal	f69f8	m_cam_in_catheat_a_data	1x8 u16 intake catalyst-heating offset A vs start-ECT (+160 offset, all 0; 0bd404)	high
+cal	f6a08	m_cam_ex_catheat_b_data	1x8 u16 exhaust catalyst-heating offset B vs start-ECT (+160 offset, all 0; 0bd404)	high
+cal	f6a18	m_cam_in_catheat_b_data	1x8 u16 intake catalyst-heating offset B vs start-ECT (+160 offset, all 0; 0bd404)	high
+cal	f9546	m_cam_pwm_freq_a_data	1x4 u16 VVT solenoid PWM frequency A vs ubatt = flat 300 Hz (0bbfd2/0bc928)	high
+cal	f954e	m_cam_pwm_freq_b_data	1x4 u16 VVT solenoid PWM frequency B vs ubatt = flat 300 Hz (0bbfd2/0bc928)	high
+cal	fbcae	m_cam_diag_rpm_min_data	1x4 u8 cam tracking diag min RPM vs oil temp = flat 47 (1504 rpm; 0bbfa0)	high
+cal	fbc4c	m_cam_diag_rpm_max_data	1x4 u8 cam tracking diag max RPM vs oil temp = flat 156 (4992 rpm; 0bbfa0)	high
+cal	fccde	m_cam_in_park_ofs_data	1x8 u8 intake park offset vs oil temp (0bb1c0/0ba1f6)	high
+cal	fccd6	m_cam_ex_park_ofs_data	1x8 u8 exhaust park offset vs oil temp (0bb1c0/0ba1f6)	high
+cal	fceee	m_cam_in_invslew_a_data	8x8 u16 intake hydraulic time-const / inv-slew A vs rpm32×oil (0ba1f6)	high
+cal	fce6e	m_cam_ex_invslew_a_data	8x8 u16 exhaust hydraulic time-const / inv-slew A vs rpm32×oil (0ba1f6)	high
+cal	fcdee	m_cam_in_invslew_b_data	8x8 u16 intake hydraulic time-const / inv-slew B vs rpm32×oil (0ba1f6)	high
+cal	fcd6e	m_cam_ex_invslew_b_data	8x8 u16 exhaust hydraulic time-const / inv-slew B vs rpm32×oil (0ba1f6)	high
+cal	f99b0	m_knk_step_mid_load_data	16x12 u8 knock fast-retard step data for load 18..68 (0..13 counts; 0c1e28)	high
+cal	f9a70	m_knk_step_hi_load_data	16x12 u8 knock fast-retard step data for load >=69 (0..8 counts; 0c1e28)	high
+cal	f597e	m_knk_trans_ret_data	4x4 u8 proactive load-gradient transient spark retard (0..27 counts = 0..10.125 degCA; 0c1e72)	high
+cal	f598e	m_knk_trans_hold_data	1x4 u8 proactive transient spark retard hold count vs RPM32 = [3,3,3,3] (0c1e72)	high
+cal	f5992	m_knk_trans_temp_fac_data	1x4 u8 proactive transient spark retard temp scale = [255,255,255,255] (0c1e72)	high
+cal	f59c0	m_knk_ic_bp_b1_data	1x2 u8 knock IC bank-1 bandpass filter code vs RPM32 = [44,53] (0bfb52)	high
+cal	f59c2	m_knk_ic_bp_b2_data	1x2 u8 knock IC bank-2 bandpass filter code vs RPM32 = [44,57] (0bfc72)	high
+cal	f59cc	m_knk_en_load_thr_data	1x16 u8 knock adaptation load-enable threshold data (0c1e0e)	high
+cal	f59dc	m_knk_heavy_thr_data	4x u16 per-cylinder heavy-knock ratio threshold = [21299,21299,21299,21299] (0c1556)	high
+cal	f5e6a	m_knk_trans_grad_thr_data	1x4 s16 proactive transient spark retard load-gradient threshold vs RPM32 = [12065,12065,7678,2194] (0c1e72)	high
+cal	fa02c	m_knk_ic_gain_c0_data	2D u8 cyl-0 knock IC programmable gain map (rpm×load; 0bfd90)	high
+cal	fa0ec	m_knk_ic_gain_c1_data	2D u8 cyl-1 knock IC programmable gain map (rpm×load; 0bfd90)	high
+cal	fa1ac	m_knk_ic_gain_c2_data	2D u8 cyl-2 knock IC programmable gain map (rpm×load; 0bfd90)	high
+cal	fa26c	m_knk_ic_gain_c3_data	2D u8 cyl-3 knock IC programmable gain map (rpm×load; 0bfd90)	high
+cal	fa32c	m_knk_ic_int_b1_data	1x16 u8 knock IC bank-1 integrator time-constant code vs RPM32 = 1..18 (0bfb52)	high
+cal	fa33c	m_knk_ic_int_b2_data	1x16 u8 knock IC bank-2 integrator time-constant code vs RPM32 = 0..22 (0bfc72)	high
+cal	fa36c	m_knk_ratio_gain_c0_data	3x16 u8 cyl-0 knock ratio gain map vs load×RPM32 = 41..51 (0c1556)	high
+cal	fa39c	m_knk_ratio_gain_c1_data	3x16 u8 cyl-1 knock ratio gain map vs load×RPM32 = 40..49 (0c1556)	high
+cal	fa3cc	m_knk_ratio_gain_c2_data	3x16 u8 cyl-2 knock ratio gain map vs load×RPM32 = 41..52 (0c1556)	high
+cal	fa3fc	m_knk_ratio_gain_c3_data	3x16 u8 cyl-3 knock ratio gain map vs load×RPM32 = 42..49 (0c1556)	high
+cal	fa42c	m_knk_ratio_ofs_c0_data	3x16 u8 cyl-0 knock ratio offset map vs load×RPM32 = 3..21 (0c1556)	high
+cal	fa854	m_lam_base_start_data	8x8 u16 base target lambda start-timer×ECT map (+0x8000 offset, 33792..33827 = lambda 1.000..1.034; 0bfe62)	high
+cal	fa8d4	m_lam_base_idle_data	8x8 u16 idle base target lambda lean-offset map (0..72; 0bfe62)	high
+cal	fa954	m_lam_base_pl_data	8x8 u16 part-load base target lambda lean-offset map (0..72; 0bfe62)	high
+cal	faa54	m_lam_fl_tgt_a_data	1x12 u16 full-load target lambda A vs RPM32 (870..840 = lambda 0.850..0.820; 0bff26)	high
+cal	faa6c	m_lam_fl_tgt_b_data	1x12 u16 full-load target lambda B vs RPM32 (flat 870 = lambda 0.850; 0bff26)	high

@@ -1,11 +1,13 @@
-// FUN_0e9ae8 @ 0e9ae8  (14 bytes)
+// sys_reset_counts_clear @ 0e9ae8  (14 bytes)
 
-void FUN_0e9ae8(void)
+/* Clears 32-bit normal-boot counter 0xC380:0xC382 and 16-bit running-reset counter 0xE778 */
+
+void sys_reset_counts_clear(void)
 
 {
-  DAT_00c380 = 0;
+  v_boot_cnt_32 = 0;
   DAT_00c382 = 0;
-  DAT_00e778 = 0;
+  v_run_reset_cnt = 0;
   return;
 }
 

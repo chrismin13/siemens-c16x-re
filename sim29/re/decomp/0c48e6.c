@@ -1,55 +1,56 @@
-// FUN_0c48e6 @ 0c48e6  (232 bytes)
+// lam_5ms_sched_div @ 0c48e6  (232 bytes)
 
-void FUN_0c48e6(void)
+/* 5 ms hook in task 0x1D (0d27b4); toggles 0xFD4A.3 (10 ms divider), snapshots 0xFDAE..0xFDB6 into
+   bank-1 struct 0xCE28 (0xD008=0xCE28), queues Q1 tasks 0x1E (0c49ce) & 0x1F (0c4a30) */
+
+void lam_5ms_sched_div(void)
 
 {
   ushort uVar1;
   ushort uVar2;
-  undefined2 uVar3;
   
-  uVar1 = DAT_00fd4a;
+  uVar1 = v_lam_flags_a;
   if ((uVar1 & 8) == 0) {
-    uVar3 = DAT_00fdae;
-    DAT_00ce28 = uVar3;
-    uVar1 = DAT_00fdb0;
-    DAT_00cede = uVar1 & 0xf;
-    uVar1 = DAT_00fdb0;
-    DAT_00cf0a = uVar1 & 0xfff0;
-    uVar1 = DAT_00fdb2;
-    DAT_00ce84 = uVar1 & 0x7f;
-    uVar1 = DAT_00fdb2;
-    DAT_00ceaa = uVar1 & 0xff80;
-    uVar1 = DAT_00fdb4;
-    DAT_00cf76 = uVar1 & 0x3ff;
-    uVar1 = DAT_00fdb4;
-    DAT_00cea4 = uVar1 & 0xf000;
-    uVar1 = DAT_00fdb6;
-    DAT_00ce2a = uVar1 & 0xfff;
-    uVar1 = DAT_00fdb6;
-    DAT_00cedc = uVar1 & 0x7000;
-    DAT_00d008 = 0xce28;
+    DAT_0f0e28 = v_lam_cl_flags;
+    uVar1 = v_lam_o2_flags;
+    DAT_0f0ede = uVar1 & 0xf;
+    uVar1 = v_lam_o2_flags;
+    DAT_0f0f0a = uVar1 & 0xfff0;
+    uVar1 = v_lam_sw_flags;
+    DAT_0f0e84 = uVar1 & 0x7f;
+    uVar1 = v_lam_sw_flags;
+    DAT_0f0eaa = uVar1 & 0xff80;
+    uVar1 = v_lam_purge_flags;
+    PTR_DAT_0f0f76._0_2_ = uVar1 & 0x3ff;
+    uVar1 = v_lam_purge_flags;
+    DAT_0f0ea4 = uVar1 & 0xf000;
+    uVar1 = v_lam_adapt_flags;
+    DAT_0f0e2a = uVar1 & 0xfff;
+    uVar1 = v_lam_adapt_flags;
+    DAT_0f0edc = uVar1 & 0x7000;
+    v_lam_bank_ptr = 0xce28;
   }
   else {
-    DAT_00d008 = 0xce28;
+    v_lam_bank_ptr = 0xce28;
   }
-  uVar1 = DAT_00fd4a;
-  uVar2 = DAT_00fd4a;
-  DAT_00fd4a = uVar2 & 0xfff7 | ((uVar1 & 8) >> 3 ^ 1) << 3;
-  uVar1 = DAT_00fd4a;
+  uVar1 = v_lam_flags_a;
+  uVar2 = v_lam_flags_a;
+  v_lam_flags_a = uVar2 & 0xfff7 | ((uVar1 & 8) >> 3 ^ 1) << 3;
+  uVar1 = v_lam_flags_a;
   if ((uVar1 & 8) == 0) {
-    *(undefined1 *)(uint3)(DAT_00f431 - 0xbca) = 0x1e;
+    *(undefined1 *)((uint3)DAT_00f431 + 0xf436) = 0x1e;
     DAT_00f431 = DAT_00f431 + 1 & 0x1f;
-    if (DAT_00f431 == DAT_00f430) {
+    if (DAT_00f431 == v_sched_q1_head) {
       uVar1 = DAT_00fd96;
       DAT_00fd96 = uVar1 | 0x40;
-      DAT_00f430 = DAT_00f430 + 1 & 0x1f;
+      v_sched_q1_head = v_sched_q1_head + 1 & 0x1f;
     }
-    *(undefined1 *)(uint3)(DAT_00f431 - 0xbca) = 0x1f;
+    *(undefined1 *)((uint3)DAT_00f431 + 0xf436) = 0x1f;
     DAT_00f431 = DAT_00f431 + 1 & 0x1f;
-    if (DAT_00f431 == DAT_00f430) {
+    if (DAT_00f431 == v_sched_q1_head) {
       uVar1 = DAT_00fd96;
       DAT_00fd96 = uVar1 | 0x40;
-      DAT_00f430 = DAT_00f430 + 1 & 0x1f;
+      v_sched_q1_head = v_sched_q1_head + 1 & 0x1f;
     }
   }
   return;

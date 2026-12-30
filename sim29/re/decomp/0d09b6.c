@@ -1,26 +1,29 @@
-// FUN_0d09b6 @ 0d09b6  (142 bytes)
+// sens_pedal_diag_reset @ 0d09b6  (142 bytes)
 
-void FUN_0d09b6(void)
+/* Helper (0d0442/0d0448): clears pedal diag flags/timers 0xFD60/62/64, 0xD214..36, reloads
+   brake-override timers 0xE2DF/E0, resets DTCs 0x2A..0x2F via 0ae63c */
+
+void sens_pedal_diag_reset(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd60;
-  DAT_00fd60 = uVar1 & 0xfeff;
-  uVar1 = DAT_00fd60;
-  DAT_00fd60 = uVar1 & 0xfdff;
-  uVar1 = DAT_00fd62;
-  DAT_00fd62 = uVar1 & 0xffbf;
-  uVar1 = DAT_00fd62;
-  DAT_00fd62 = uVar1 & 0xfdff;
-  uVar1 = DAT_00fd62;
-  DAT_00fd62 = uVar1 & 0xfbff;
-  uVar1 = DAT_00fd62;
-  DAT_00fd62 = uVar1 & 0xfeff;
-  uVar1 = DAT_00fd62;
-  DAT_00fd62 = uVar1 & 0xbfff;
-  uVar1 = DAT_00fd62;
-  DAT_00fd62 = uVar1 & 0x7fff;
+  uVar1 = v_pedal_flags_a;
+  v_pedal_flags_a = uVar1 & 0xfeff;
+  uVar1 = v_pedal_flags_a;
+  v_pedal_flags_a = uVar1 & 0xfdff;
+  uVar1 = v_pedal_flags_b;
+  v_pedal_flags_b = uVar1 & 0xffbf;
+  uVar1 = v_pedal_flags_b;
+  v_pedal_flags_b = uVar1 & 0xfdff;
+  uVar1 = v_pedal_flags_b;
+  v_pedal_flags_b = uVar1 & 0xfbff;
+  uVar1 = v_pedal_flags_b;
+  v_pedal_flags_b = uVar1 & 0xfeff;
+  uVar1 = v_pedal_flags_b;
+  v_pedal_flags_b = uVar1 & 0xbfff;
+  uVar1 = v_pedal_flags_b;
+  v_pedal_flags_b = uVar1 & 0x7fff;
   DAT_00d22a = 0;
   DAT_00d236 = 0;
   DAT_00d21e = 0;
@@ -33,26 +36,26 @@ void FUN_0d09b6(void)
   DAT_00d218 = 0;
   DAT_00d224 = 0;
   DAT_00d226 = 0;
-  uVar1 = DAT_00fd62;
-  DAT_00fd62 = uVar1 & 0xff7f;
-  DAT_00e2e0 = DAT_00190b;
-  DAT_00e2df = DAT_00190a;
-  uVar1 = DAT_00fd64;
-  DAT_00fd64 = uVar1 & 0xffdf;
-  uVar1 = DAT_00fd64;
-  DAT_00fd64 = uVar1 & 0xffbf;
-  uVar1 = DAT_00fd64;
-  DAT_00fd64 = uVar1 & 0xfffb;
-  uVar1 = DAT_00fd64;
-  DAT_00fd64 = uVar1 & 0xfff7;
-  uVar1 = DAT_00fd64;
-  DAT_00fd64 = uVar1 & 0xffef;
-  FUN_0ae63c(0x2d);
-  FUN_0ae63c(0x2c);
-  FUN_0ae63c(0x2b);
-  FUN_0ae63c(0x2f);
-  FUN_0ae63c(0x2e);
-  FUN_0ae63c(0x2a);
+  uVar1 = v_pedal_flags_b;
+  v_pedal_flags_b = uVar1 & 0xff7f;
+  DAT_00e2e0 = c_ped_brk_ovr_delay;
+  DAT_00e2df = c_ped_brk_ovr_steady_t;
+  uVar1 = v_mon_ped_flags;
+  v_mon_ped_flags = uVar1 & 0xffdf;
+  uVar1 = v_mon_ped_flags;
+  v_mon_ped_flags = uVar1 & 0xffbf;
+  uVar1 = v_mon_ped_flags;
+  v_mon_ped_flags = uVar1 & 0xfffb;
+  uVar1 = v_mon_ped_flags;
+  v_mon_ped_flags = uVar1 & 0xfff7;
+  uVar1 = v_mon_ped_flags;
+  v_mon_ped_flags = uVar1 & 0xffef;
+  obd_fault_status_clr(0x2d);
+  obd_fault_status_clr(0x2c);
+  obd_fault_status_clr(0x2b);
+  obd_fault_status_clr(0x2f);
+  obd_fault_status_clr(0x2e);
+  obd_fault_status_clr(0x2a);
   return;
 }
 

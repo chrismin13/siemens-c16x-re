@@ -1,6 +1,10 @@
-// FUN_0a52ee @ 0a52ee  (524 bytes)
+// can_tx_205_tq_status @ 0a52ee  (524 bytes)
 
-void FUN_0a52ee(void)
+/* CAN1 TX 0x205 (10 ms, 8B, table 0x912D0[2]): packs severe/minor PCM fault bits
+   (0xFD3A/52/50/2C/F4/5C/2E + DTCs 0x92740/54), net torque 0xC8D4, min torque 0xD3A2, drive state
+   0xE35B, and max torque */
+
+void can_tx_205_tq_status(void)
 
 {
   ushort uVar1;
@@ -10,11 +14,13 @@ void FUN_0a52ee(void)
   short sVar5;
   
   DAT_00c938 = 0;
-  uVar1 = DAT_00fd3a;
-  if (((((((uVar1 & 0x100) == 0) && (uVar1 = DAT_00fd52, (uVar1 & 0x10) == 0)) &&
-        (uVar1 = DAT_00fd50, (uVar1 & 0x100) == 0)) &&
-       ((uVar1 = DAT_00fd2c, (uVar1 & 0x40) == 0 && (uVar1 = DAT_00fdf4, (uVar1 & 0x80) == 0)))) &&
-      (uVar1 = DAT_00fd5c, (uVar1 & 0x1000) == 0)) && (uVar1 = DAT_00fd2e, (uVar1 & 0x100) == 0)) {
+  uVar1 = v_ign_flags_b;
+  if (((((((uVar1 & 0x100) == 0) && (uVar1 = v_mon_flags_fd52, (uVar1 & 0x10) == 0)) &&
+        (uVar1 = v_air_maf_fault_flags, (uVar1 & 0x100) == 0)) &&
+       ((uVar1 = v_mon_flags_fd2c, (uVar1 & 0x40) == 0 &&
+        (uVar1 = v_sys_cfg_flags, (uVar1 & 0x80) == 0)))) &&
+      (uVar1 = v_mon_flags_fd5c, (uVar1 & 0x1000) == 0)) &&
+     (uVar1 = v_thst_fpump_flags, (uVar1 & 0x100) == 0)) {
     uVar1 = PSW;
     PSW = uVar1 & 0xffbf;
   }
@@ -24,21 +30,26 @@ void FUN_0a52ee(void)
   }
   uVar1 = PSW;
   if ((uVar1 & 0x40) == 0) {
-    if ((((((DAT_002225 != '\0') || (uVar1 = DAT_00fd14, (uVar1 & 0x8000) == 0)) &&
-          ((uVar1 = DAT_00fd18, (uVar1 & 1) == 0 &&
-           (((uVar1 = DAT_00fd1a, (uVar1 & 0x200) == 0 && (uVar1 = DAT_00fd1a, (uVar1 & 0x100) == 0)
-             ) && (uVar1 = DAT_00fdf2, (uVar1 & 2) == 0)))))) &&
-         ((uVar1 = DAT_00fd86, (uVar1 & 0x1000) == 0 && (uVar1 = DAT_00fd86, (uVar1 & 0x2000) == 0))
-         )) && (uVar1 = DAT_00fd56, (uVar1 & 8) == 0)) &&
-       ((((uVar1 = DAT_00fd56, (uVar1 & 0x20) == 0 && (uVar1 = DAT_00c946, (uVar1 & 0x10) == 0)) &&
+    if ((((((c_ac_tq_mode != '\0') || (uVar1 = v_tq_revlim_ac_flags, (uVar1 & 0x8000) == 0)) &&
+          ((uVar1 = v_mon_flags_fd18, (uVar1 & 1) == 0 &&
+           (((uVar1 = v_alt_ctrl_flags, (uVar1 & 0x200) == 0 &&
+             (uVar1 = v_alt_ctrl_flags, (uVar1 & 0x100) == 0)) &&
+            (uVar1 = v_diag_hist_flags, (uVar1 & 2) == 0)))))) &&
+         ((uVar1 = v_sens_pwr_flags, (uVar1 & 0x1000) == 0 &&
+          (uVar1 = v_sens_pwr_flags, (uVar1 & 0x2000) == 0)))) &&
+        (uVar1 = v_misf_flags_b, (uVar1 & 8) == 0)) &&
+       ((((uVar1 = v_misf_flags_b, (uVar1 & 0x20) == 0 &&
+          (uVar1 = v_can_rx_flags_a, (uVar1 & 0x10) == 0)) &&
          ((uVar1 = DAT_00fd72, (uVar1 & 0x100) == 0 &&
-          (((uVar1 = DAT_00fd78, (uVar1 & 2) == 0 && (uVar1 = DAT_00fd3e, (uVar1 & 0x1000) == 0)) &&
-           (uVar1 = DAT_00fd30, (uVar1 & 2) == 0)))))) &&
-        (((uVar1 = DAT_00fd5c, (uVar1 & 0x200) == 0 && (uVar1 = DAT_00fd88, (uVar1 & 0x100) == 0))
-         && ((uVar1 = DAT_00fdf8, (uVar1 & 0x80) == 0 &&
-             (((uVar1 = DAT_00fdf6, (uVar1 & 0x400) == 0 &&
-               (uVar1 = DAT_00fd5e, (uVar1 & 0x800) == 0)) &&
-              (uVar1 = DAT_00fd5e, (uVar1 & 0x1000) == 0)))))))))) {
+          (((uVar1 = DAT_00fd78, (uVar1 & 2) == 0 &&
+            (uVar1 = v_inj_cut_flags, (uVar1 & 0x1000) == 0)) &&
+           (uVar1 = v_eng_state_flags, (uVar1 & 2) == 0)))))) &&
+        (((uVar1 = v_mon_flags_fd5c, (uVar1 & 0x200) == 0 &&
+          (uVar1 = v_vid_o2_flags, (uVar1 & 0x100) == 0)) &&
+         ((uVar1 = DAT_00fdf8, (uVar1 & 0x80) == 0 &&
+          (((uVar1 = v_ign_coil_fault_flags, (uVar1 & 0x400) == 0 &&
+            (uVar1 = v_obd_lam_psp_flags, (uVar1 & 0x800) == 0)) &&
+           (uVar1 = v_obd_lam_psp_flags, (uVar1 & 0x1000) == 0)))))))))) {
       uVar1 = PSW;
       uVar2 = PSW;
       PSW = uVar2 & 0xffbf | ((uVar1 & 8) >> 3 ^ 1) << 6;
@@ -76,30 +87,30 @@ LAB_0a540c:
   bVar3 = DAT_00c938;
   DAT_00c938 = bVar3 | (byte)((ushort)sVar5 >> 8) & 0x1f;
   DAT_00c939 = (char)sVar5;
-  sVar5 = DAT_00d3a2;
+  sVar5 = v_tq_min;
   sVar5 = (sVar5 >> 5) + 0x200;
   if (sVar5 < 0) {
     sVar5 = 0;
   }
   bVar3 = (byte)((ushort)sVar5 >> 8) & 0x1f;
   DAT_00c93a = bVar3;
-  uVar1 = DAT_00fd60;
+  uVar1 = v_pedal_flags_a;
   if ((uVar1 & 0x80) != 0) {
     DAT_00c93a = bVar3 | 0x20;
   }
-  uVar1 = DAT_00fd1e;
-  if (((uVar1 & 0x10) != 0) || (uVar1 = DAT_00c946, (uVar1 & 8) != 0)) {
+  uVar1 = v_eng_thst_flags;
+  if (((uVar1 & 0x10) != 0) || (uVar1 = v_can_rx_flags_a, (uVar1 & 8) != 0)) {
     bVar3 = DAT_00c93a;
     DAT_00c93a = bVar3 | 0x40;
   }
-  uVar1 = DAT_00fdf4;
+  uVar1 = v_sys_cfg_flags;
   if ((uVar1 & 0x20) != 0) {
     bVar3 = DAT_00c93a;
     DAT_00c93a = bVar3 | 0x80;
   }
   DAT_00c93b = (char)sVar5;
   cVar4 = '\0';
-  bVar3 = DAT_00e35b;
+  bVar3 = v_tq_coord_src;
   if (2 < bVar3) {
     if (bVar3 == 3) {
       cVar4 = '\x03';
@@ -118,7 +129,7 @@ LAB_0a540c:
   DAT_00c93c = cVar4 << 5 | 2;
   DAT_00c93d = 0;
   DAT_00c93e = 0;
-  uVar1 = DAT_00d466;
+  uVar1 = v_tq_can_net_curr;
   sVar5 = (uVar1 >> 5) + 0x200;
   DAT_00c93e = (char)((ushort)sVar5 >> 8);
   DAT_00c93f = (char)sVar5;

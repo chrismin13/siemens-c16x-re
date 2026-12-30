@@ -1,38 +1,39 @@
-// FUN_0cbca8 @ 0cbca8  (52 bytes)
+// misf_prep_boot_init @ 0cbca8  (52 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Boot init (0dd90c): resets misfire prep state (0cc58e), clears 0xFD58.0..3/.6, 0xFD56.15,
+   0xD17C/86, arms 50 ms timer 0xF7FA=5, syncs DTC 0x30 flag 0xFD58.9 */
 
-void FUN_0cbca8(void)
+void misf_prep_boot_init(void)
 
 {
   ushort uVar1;
   undefined2 uVar2;
   ushort uVar3;
   
-  FUN_0cc58e();
-  uVar1 = DAT_00fd58;
-  DAT_00fd58 = uVar1 & 0xfffe;
-  uVar1 = DAT_00fd58;
-  DAT_00fd58 = uVar1 & 0xfffd;
-  uVar1 = DAT_00fd58;
-  DAT_00fd58 = uVar1 & 0xfffb;
-  uVar1 = DAT_00fd58;
-  DAT_00fd58 = uVar1 & 0xfff7;
+  misf_prep_state_reset();
+  uVar1 = v_mon_enable_flags;
+  v_mon_enable_flags = uVar1 & 0xfffe;
+  uVar1 = v_mon_enable_flags;
+  v_mon_enable_flags = uVar1 & 0xfffd;
+  uVar1 = v_mon_enable_flags;
+  v_mon_enable_flags = uVar1 & 0xfffb;
+  uVar1 = v_mon_enable_flags;
+  v_mon_enable_flags = uVar1 & 0xfff7;
   DAT_00d17c = 0;
-  DAT_00f7fa = 5;
-  uVar1 = DAT_00fd56;
-  DAT_00fd56 = uVar1 & 0x7fff;
+  v_tmr_10ms_10_misf = 5;
+  uVar1 = v_misf_flags_b;
+  v_misf_flags_b = uVar1 & 0x7fff;
   DAT_00d186 = 0;
-  uVar1 = DAT_00fd58;
-  DAT_00fd58 = uVar1 & 0xffbf;
+  uVar1 = v_mon_enable_flags;
+  v_mon_enable_flags = uVar1 & 0xffbf;
   uVar2 = PSW;
   uVar1 = PSW;
   uVar3 = PSW;
   PSW = uVar3 & 0xffbf | ((uVar1 & 8) >> 3 ^ 1) << 6;
-  uVar2 = DAT_00fd58;
+  uVar2 = v_mon_enable_flags;
   uVar3 = PSW;
-  uVar1 = DAT_00fd58;
-  DAT_00fd58 = uVar1 & 0xfdff | ((uVar3 & 0x40) >> 6) << 9;
+  uVar1 = v_mon_enable_flags;
+  v_mon_enable_flags = uVar1 & 0xfdff | ((uVar3 & 0x40) >> 6) << 9;
   return;
 }
 

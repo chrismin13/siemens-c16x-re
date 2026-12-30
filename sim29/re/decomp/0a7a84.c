@@ -1,10 +1,12 @@
-// FUN_0a7a84 @ 0a7a84  (10 bytes)
+// cool_fan_exercise_nvm_clr @ 0a7a84  (10 bytes)
 
-void FUN_0a7a84(void)
+/* NVM adapt-clear hook (0dde54): clears cooling fan anti-seize exercise timers 0xC2B4 and 0xC27D */
+
+void cool_fan_exercise_nvm_clr(void)
 
 {
-  DAT_00c2b4 = 0;
-  DAT_00c27d = 0;
+  v_fan_ex_idle_min = 0;
+  v_fan_ex_run_min = 0;
   return;
 }
 

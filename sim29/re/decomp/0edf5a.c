@@ -1,6 +1,9 @@
-// FUN_0edf5a @ 0edf5a  (24 bytes)
+// ign_isr_cc20_kick @ 0edf5a  (24 bytes)
 
-void FUN_0edf5a(void)
+/* vec 0x34 CC20IC (bank 0xFBFA): per-segment coil kick (0xF542, tbl 0x90C22); sets CC12IC.7 or
+   CC13IC.7 at teeth 12/30/48/66 if coil state!=0 */
+
+void ign_isr_cc20_kick(void)
 
 {
   ushort uVar1;
@@ -9,7 +12,7 @@ void FUN_0edf5a(void)
   PSW = uVar1 & 0xfff | 0x9000;
                     /* WARNING: Could not emulate address calculation at 0x0edf6c */
                     /* WARNING: Treating indirect jump as call */
-  (*(code *)((uint3)*(ushort *)((ushort)DAT_00f542 * 2 + 0x4c22) | 0xe0000))();
+  (*(code *)((uint3)*(ushort *)((ushort)v_ign_kick_coil * 2 + 0x4c22) | 0xe0000))();
   return;
 }
 

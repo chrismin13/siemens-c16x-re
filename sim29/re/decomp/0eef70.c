@@ -1,6 +1,9 @@
-// FUN_0eef70 @ 0eef70  (290 bytes)
+// io_trap63_drv_retry_tmr @ 0eef70  (290 bytes)
 
-void FUN_0eef70(void)
+/* vec 0x63 TRAP 0x63 (bank 0xFC4E): 4-ch output-driver fault retry holdoff timers (0xF840..0xF846,
+   reload 0x97=151) masking 0xF85E -> 0xF860 */
+
+void io_trap63_drv_retry_tmr(void)
 
 {
   short sVar1;

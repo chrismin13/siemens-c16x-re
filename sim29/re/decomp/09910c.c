@@ -1,6 +1,8 @@
-// FUN_09910c @ 09910c  (16 bytes)
+// lib_sub_s16_u16_sat_s16 @ 09910c  (16 bytes)
 
-short FUN_09910c(short param_1,short param_2)
+/* s16 a - u16 b -> s16, clamp low 0x8000 */
+
+short lib_sub_s16_u16_sat_s16(short param_1,short param_2)
 
 {
   if (param_1 < param_1 - param_2) {

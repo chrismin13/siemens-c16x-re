@@ -1,15 +1,17 @@
-// FUN_0aff60 @ 0aff60  (30 bytes)
+// ign_can_fault_flag_upd @ 0aff60  (30 bytes)
 
-void FUN_0aff60(void)
+/* Called by ign_can_fault_diag_100ms: ORs fault flags 0xFDF4.8/10/12 -> 0xFD38.11 */
+
+void ign_can_fault_flag_upd(void)
 
 {
   undefined2 uVar1;
   ushort uVar2;
   ushort uVar3;
   
-  uVar2 = DAT_00fdf4;
-  if ((((uVar2 & 0x400) == 0) && (uVar2 = DAT_00fdf4, (uVar2 & 0x1000) == 0)) &&
-     (uVar2 = DAT_00fdf4, (uVar2 & 0x100) == 0)) {
+  uVar2 = v_sys_cfg_flags;
+  if ((((uVar2 & 0x400) == 0) && (uVar2 = v_sys_cfg_flags, (uVar2 & 0x1000) == 0)) &&
+     (uVar2 = v_sys_cfg_flags, (uVar2 & 0x100) == 0)) {
     uVar2 = PSW;
     PSW = uVar2 & 0xffbf;
   }
@@ -17,10 +19,10 @@ void FUN_0aff60(void)
     uVar2 = PSW;
     PSW = uVar2 | 0x40;
   }
-  uVar1 = DAT_00fd38;
+  uVar1 = v_ign_flags_a;
   uVar3 = PSW;
-  uVar2 = DAT_00fd38;
-  DAT_00fd38 = uVar2 & 0xf7ff | ((uVar3 & 0x40) >> 6) << 0xb;
+  uVar2 = v_ign_flags_a;
+  v_ign_flags_a = uVar2 & 0xf7ff | ((uVar3 & 0x40) >> 6) << 0xb;
   return;
 }
 

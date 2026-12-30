@@ -1,34 +1,40 @@
-// FUN_097440 @ 097440  (94 bytes)
+// lib_axis_set_b_u16 @ 097440  (94 bytes)
 
-void FUN_097440(ushort param_1,undefined2 param_2,ushort param_3)
+/* split axis B, word axis (R12 off, R13 page, R14 x) -> idx 0xF412, count 0xF413, frac 0xF71A;
+   restores DPP0=0x3C */
+
+void lib_axis_set_b_u16(ushort param_1,undefined2 param_2,ushort param_3)
 
 {
-  ushort *puVar1;
+  short sVar1;
   ushort *puVar2;
   ushort *puVar3;
   ushort *puVar4;
+  ushort *puVar5;
   
   DPP0 = param_2;
-  puVar2 = (ushort *)(param_1 + 2);
-  puVar1 = (ushort *)(param_1 + *(short *)(uint3)param_1 * 2);
-  DAT_00f413 = (undefined1)*(short *)(uint3)param_1;
-  puVar4 = puVar1;
-  if ((param_3 < *puVar1) && (puVar4 = puVar2, param_3 != *puVar2 && *puVar2 <= param_3)) {
+  puVar3 = (ushort *)(param_1 + 2);
+  sVar1 = *(short *)((uint3)(param_1 & 0x3fff) + 0xf0000);
+  puVar2 = (ushort *)(param_1 + sVar1 * 2);
+  v_lib_axis_b_cnt = (undefined1)sVar1;
+  puVar5 = puVar2;
+  if ((param_3 < *puVar2) && (puVar5 = puVar3, param_3 != *puVar3 && *puVar3 <= param_3)) {
     do {
-      puVar3 = puVar1;
-      puVar1 = puVar3 + -1;
-    } while (param_3 < *puVar1);
-    puVar4 = puVar1;
-    if (param_3 != *puVar1) {
-      DAT_00f412 = (char)((ushort)((short)puVar1 - (short)puVar2) >> 1);
-      DAT_00f71a = (short)(((uint)(param_3 - *puVar1) << 0x10) /
-                          (uint)(*(short *)ZEXT23(puVar3) - *puVar1));
+      puVar4 = puVar2;
+      puVar2 = puVar4 + -1;
+    } while (param_3 < *puVar2);
+    puVar5 = puVar2;
+    if (param_3 != *puVar2) {
+      v_lib_axis_b_idx = (char)((ushort)((short)puVar2 - (short)puVar3) >> 1);
+      v_lib_axis_b_frac =
+           (short)(((uint)(param_3 - *puVar2) << 0x10) /
+                  (uint)(*(short *)((uint3)((ushort)puVar4 & 0x3fff) + 0xf0000) - *puVar2));
       DPP0 = 0x3c;
       return;
     }
   }
-  DAT_00f412 = (char)((ushort)((short)puVar4 - (short)puVar2) >> 1);
-  DAT_00f71a = 0;
+  v_lib_axis_b_idx = (char)((ushort)((short)puVar5 - (short)puVar3) >> 1);
+  v_lib_axis_b_frac = 0;
   DPP0 = 0x3c;
   return;
 }

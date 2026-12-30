@@ -1,6 +1,9 @@
-// FUN_0d33b4 @ 0d33b4  (50 bytes)
+// cat_ambient_prep_1s @ 0d33b4  (50 bytes)
 
-void FUN_0d33b4(void)
+/* 1 s (task 0x43 0d2af2) cat-temp ambient & flag sync: scales ambient temp 0xE02F -> 0xD27C,
+   mirrors 0xFD72.12/.13 -> 0xFD74.0/.1, copies 0xE18D -> 0xE30D */
+
+void cat_ambient_prep_1s(void)
 
 {
   byte bVar1;
@@ -9,10 +12,10 @@ void FUN_0d33b4(void)
   ushort uVar4;
   undefined2 uVar5;
   
-  uVar3 = DAT_00fd30;
+  uVar3 = v_eng_state_flags;
   if ((uVar3 & 0x8000) != 0) {
-    bVar1 = DAT_00e02f;
-    uVar5 = FUN_098d14(bVar1 - 0x40,(ushort)DAT_0019c6 << 4);
+    bVar1 = v_amb_temp;
+    uVar5 = lib_mul_s16_shr8_sat(bVar1 - 0x40,(ushort)DAT_0f19c6 << 4);
     DAT_00d27c = uVar5;
     uVar5 = DAT_00fd74;
     uVar3 = DAT_00fd72;

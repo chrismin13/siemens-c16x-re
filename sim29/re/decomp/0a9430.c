@@ -1,12 +1,14 @@
-// FUN_0a9430 @ 0a9430  (4 bytes)
+// evap_lam_timer_cb @ 0a9430  (4 bytes)
 
-void FUN_0a9430(void)
+/* Timer callback (0xF834): clears EVAP lambda-excursion inhibit bit 0xFD28.10 */
+
+void evap_lam_timer_cb(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd28;
-  DAT_00fd28 = uVar1 & 0xfbff;
+  uVar1 = v_fan_evap_flags_fd28;
+  v_fan_evap_flags_fd28 = uVar1 & 0xfbff;
   return;
 }
 

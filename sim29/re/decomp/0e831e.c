@@ -1,13 +1,16 @@
-// FUN_0e831e @ 0e831e  (16 bytes)
+// nvm_lock_dec @ 0e831e  (16 bytes)
 
-void FUN_0e831e(void)
+/* Boot-table entry 0x9020C: saturating-decrements power-down/NVM lock refcount v_nvm_lock_cnt
+   (0xE3BE) */
+
+void nvm_lock_dec(void)
 
 {
   undefined1 uVar1;
   
-  uVar1 = DAT_00e3be;
-  uVar1 = FUN_099064(uVar1,1);
-  DAT_00e3be = uVar1;
+  uVar1 = v_nvm_lock_cnt;
+  uVar1 = lib_sub_sat_u8(uVar1,1);
+  v_nvm_lock_cnt = uVar1;
   return;
 }
 

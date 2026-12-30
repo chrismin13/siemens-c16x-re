@@ -1,6 +1,8 @@
-// FUN_098bfa @ 098bfa  (38 bytes)
+// lib_mul_s16_u16_s32 @ 098bfa  (38 bytes)
 
-int FUN_098bfa(ushort param_1,ushort param_2)
+/* s16 a * u16 b -> s32 R5:R4 */
+
+int lib_mul_s16_u16_s32(ushort param_1,ushort param_2)
 
 {
   ushort uVar1;

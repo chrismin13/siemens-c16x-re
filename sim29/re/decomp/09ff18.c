@@ -1,18 +1,21 @@
-// FUN_09ff18 @ 09ff18  (16 bytes)
+// obd_inh_thst_diag @ 09ff18  (16 bytes)
 
-void FUN_09ff18(void)
+/* Inhibit helper (0a07d2): sets mapped-thermostat diag inhibit 0xFD1E.15 if 0xFD5C.12 or 0xFD18.14
+   set */
+
+void obd_inh_thst_diag(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fd5c;
-  if (((uVar1 & 0x1000) == 0) && (uVar1 = DAT_00fd18, (uVar1 & 0x4000) == 0)) {
-    uVar1 = DAT_00fd1e;
-    DAT_00fd1e = uVar1 & 0x7fff;
+  uVar1 = v_mon_flags_fd5c;
+  if (((uVar1 & 0x1000) == 0) && (uVar1 = v_mon_flags_fd18, (uVar1 & 0x4000) == 0)) {
+    uVar1 = v_eng_thst_flags;
+    v_eng_thst_flags = uVar1 & 0x7fff;
     return;
   }
-  uVar1 = DAT_00fd1e;
-  DAT_00fd1e = uVar1 | 0x8000;
+  uVar1 = v_eng_thst_flags;
+  v_eng_thst_flags = uVar1 | 0x8000;
   return;
 }
 

@@ -1,23 +1,26 @@
-// FUN_0b20ba @ 0b20ba  (54 bytes)
+// obd_mil_counters_reset @ 0b20ba  (54 bytes)
 
-void FUN_0b20ba(void)
+/* Reset MIL-on time (0xC3E9, 0xC816), MIL-on distance (0xC7FE, base 0xC806/C808), and warmup
+   countdown 0xC3E5 = 0xF190F */
+
+void obd_mil_counters_reset(void)
 
 {
   undefined2 uVar1;
   undefined4 uVar2;
   
   DAT_00c3e9 = 0;
-  DAT_00c816 = 0;
-  DAT_00c7fe = 0;
-  uVar1 = DAT_00c2b8;
-  uVar1 = DAT_00c2ba;
-  uVar2 = FUN_0df670();
+  v_obd_time_mil_min = 0;
+  v_obd_dist_mil = 0;
+  uVar1 = v_odo_total_lo;
+  uVar1 = v_odo_total_hi;
+  uVar2 = lib_rt_div_u32();
   uVar1 = (undefined2)((uint)uVar2 >> 0x10);
   DAT_00c826 = (short)uVar2;
   DAT_00c828 = uVar1;
   DAT_00c806 = (short)uVar2;
   DAT_00c808 = uVar1;
-  DAT_00c3e5 = DAT_00190f;
+  v_obd_mil_warmup_cnt = c_obd_aging_cycles;
   return;
 }
 

@@ -1,6 +1,9 @@
-// FUN_0ee6a2 @ 0ee6a2  (48 bytes)
+// io_isr_ssc_err @ 0ee6a2  (48 bytes)
 
-void FUN_0ee6a2(void)
+/* vec 0x2F SSCEIC (bank 0xFC0C): SPI/SSC error dispatcher (calls active ERR handler tbl
+   0x90C4E[R3]), clears SSCCON error flags & re-enables TX */
+
+void io_isr_ssc_err(void)
 
 {
   ushort uVar1;

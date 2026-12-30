@@ -1,27 +1,28 @@
-// FUN_0d6076 @ 0d6076  (122 bytes)
+// thr_stop_settle_init @ 0d6076  (122 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Helper (0d5212): arms TPS1/TPS2 stop-settle tolerance window (param +/- 0xF212E), settle passes
+   0xF1E50, timeout 0xF1E9D */
 
-void FUN_0d6076(short param_1,short param_2)
+void thr_stop_settle_init(short param_1,short param_2)
 
 {
   ushort uVar1;
   undefined2 uVar2;
   
-  DAT_00f404 = DAT_001e50;
-  DAT_00f405 = DAT_001e50;
-  DAT_00f403 = DAT_001e9d;
-  DAT_00d30a = _DAT_00212e + param_1;
-  if (0x3ff < (ushort)(_DAT_00212e + param_1)) {
+  DAT_00f404 = DAT_0f1e50;
+  DAT_00f405 = DAT_0f1e50;
+  DAT_00f403 = DAT_0f1e9d;
+  DAT_00d30a = DAT_0f212e + param_1;
+  if (0x3ff < (ushort)(DAT_0f212e + param_1)) {
     DAT_00d30a = 0x3ff;
   }
-  DAT_00d30e = _DAT_00212e + param_2;
-  if (0x3ff < (ushort)(_DAT_00212e + param_2)) {
+  DAT_00d30e = DAT_0f212e + param_2;
+  if (0x3ff < (ushort)(DAT_0f212e + param_2)) {
     DAT_00d30e = 0x3ff;
   }
-  uVar2 = FUN_09909e(param_1,_DAT_00212e);
+  uVar2 = lib_sub_sat_u16(param_1,DAT_0f212e);
   DAT_00d30c = uVar2;
-  uVar2 = FUN_09909e(param_2,_DAT_00212e);
+  uVar2 = lib_sub_sat_u16(param_2,DAT_0f212e);
   DAT_00d310 = uVar2;
   uVar1 = DAT_00fd78;
   DAT_00fd78 = uVar1 | 0x200;

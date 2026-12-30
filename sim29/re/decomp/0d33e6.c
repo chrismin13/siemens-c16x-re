@@ -1,8 +1,10 @@
-// FUN_0d33e6 @ 0d33e6  (296 bytes)
+// sens_ect_model_step @ 0d33e6  (296 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Substitute ECT thermal model step (called by 0d37de; param_1=1 warmup PT1 via maps 938a6/938b2
+   clamp 0xF1F6E, param_1=0 overrun cooldown toward start ECT 0xE310): writes complement-paired
+   warm-RAM 0xE7C4/0xE7C5 */
 
-void FUN_0d33e6(undefined2 param_1)
+void sens_ect_model_step(undefined2 param_1)
 
 {
   bool bVar1;
@@ -22,15 +24,15 @@ void FUN_0d33e6(undefined2 param_1)
   int iVar15;
   
   if ((char)param_1 == '\0') {
-    bVar8 = DAT_00e7c4;
-    bVar6 = DAT_00e310;
+    bVar8 = v_ect_model_nvm;
+    bVar6 = v_ect_at_start;
     if (bVar6 <= bVar8) {
       uVar2 = DAT_00d28c;
-      bVar6 = DAT_00e310;
-      uVar11 = FUN_09909e(uVar2,(ushort)bVar6 << 8);
-      uVar2 = DAT_00d0da;
-      uVar5 = DAT_00e310;
-      uVar12 = FUN_097c9a(0x78a6,uVar2,uVar5,param_1);
+      bVar6 = v_ect_at_start;
+      uVar11 = lib_sub_sat_u16(uVar2,(ushort)bVar6 << 8);
+      uVar2 = v_air_maf_pi_ref;
+      uVar5 = v_ect_at_start;
+      uVar12 = lib_map2d_u16_x16y8(0x78a6,uVar2,uVar5,param_1);
       uVar14 = (ushort)((uint)uVar11 * (uint)uVar12);
       uVar11 = (ushort)((uint)uVar11 * (uint)uVar12 >> 0x10);
       uVar12 = DAT_00d28c;
@@ -50,7 +52,7 @@ void FUN_0d33e6(undefined2 param_1)
         sVar13 = 0;
         uVar14 = 0;
       }
-      bVar6 = DAT_00e310;
+      bVar6 = v_ect_at_start;
       uVar11 = (ushort)bVar6 * 0x100;
       if ((uVar11 - uVar14 != (ushort)(sVar13 != 0) || sVar13 != 0) &&
           (uVar14 <= uVar11 && (uVar11 != uVar14 || sVar13 == 0))) {
@@ -62,25 +64,25 @@ void FUN_0d33e6(undefined2 param_1)
       uVar2 = DAT_00d28c;
       DAT_00d28e = uVar2;
       uVar5 = DAT_00d28c._1_1_;
-      FUN_09aac4((short)&DAT_00e7c4,(short)&UNK_00e7c5,uVar5);
+      sys_pair8_write(0xe7c4,0xe7c5,uVar5);
     }
   }
   else {
-    uVar2 = DAT_00d0da;
-    uVar5 = DAT_00e310;
-    uVar9 = FUN_097c9a(0x78a6,uVar2,uVar5,param_1);
-    uVar5 = DAT_00e310;
-    uVar7 = DAT_00e311;
-    uVar10 = FUN_097e3e(0x78b2,uVar5,uVar7);
+    uVar2 = v_air_maf_pi_ref;
+    uVar5 = v_ect_at_start;
+    uVar9 = lib_map2d_u16_x16y8(0x78a6,uVar2,uVar5,param_1);
+    uVar5 = v_ect_at_start;
+    uVar7 = v_iat;
+    uVar10 = lib_map2d_u16_x8y8(0x78b2,uVar5,uVar7);
     uVar2 = DAT_00d28a;
     uVar3 = DAT_00d28c;
-    iVar15 = FUN_09861a(uVar2,uVar3,uVar10,uVar9);
+    iVar15 = lib_pt1_hl32_u16(uVar2,uVar3,uVar10,uVar9);
     uVar14 = (ushort)((uint)iVar15 >> 0x10);
     sVar13 = (short)iVar15;
-    if (_DAT_001f6e - uVar14 == (ushort)(sVar13 != 0) && sVar13 == 0 ||
-        (_DAT_001f6e < uVar14 || _DAT_001f6e == uVar14 && sVar13 != 0)) {
-      iVar15 = (uint)_DAT_001f6e << 0x10;
-      DAT_00e314 = 8;
+    if (DAT_0f1f6e - uVar14 == (ushort)(sVar13 != 0) && sVar13 == 0 ||
+        (DAT_0f1f6e < uVar14 || DAT_0f1f6e == uVar14 && sVar13 != 0)) {
+      iVar15 = (uint)DAT_0f1f6e << 0x10;
+      v_ect_model_state = 8;
       uVar14 = DAT_00fd74;
       DAT_00fd74 = uVar14 | 0x10;
     }
@@ -89,7 +91,7 @@ void FUN_0d33e6(undefined2 param_1)
     uVar2 = DAT_00d28c;
     DAT_00d28e = uVar2;
     uVar5 = DAT_00d28c._1_1_;
-    FUN_09aac4((short)&DAT_00e7c4,(short)&UNK_00e7c5,uVar5);
+    sys_pair8_write(0xe7c4,0xe7c5,uVar5);
   }
   return;
 }

@@ -1,6 +1,9 @@
-// FUN_097078 @ 097078  (90 bytes)
+// mon_perm_tq_init @ 097078  (90 bytes)
 
-void FUN_097078(void)
+/* clears permitted torque 0xD46A (~0xD46C), prev 0xE37B, blend 0xE37D, loads fall hold
+   0xE37C=0xF3F4A (7) (S75 0a85da) */
+
+void mon_perm_tq_init(void)
 
 {
   short sVar1;
@@ -8,41 +11,41 @@ void FUN_097078(void)
   byte bVar3;
   ushort uVar4;
   
-  DAT_00d46a = 0;
-  DAT_00d46c = 0xffff;
-  sVar1 = DAT_00d46a;
+  v_mon_perm_tq = 0;
+  v_mon_perm_tq_cpl = 0xffff;
+  sVar1 = v_mon_perm_tq;
   if (sVar1 != 0) {
-    uVar4 = DAT_00fd9a;
-    DAT_00fd9a = uVar4 | 0x80;
-    uVar4 = DAT_00fdf0;
-    DAT_00fdf0 = uVar4 & 0xbfff;
+    uVar4 = v_mon_wdm_flags;
+    v_mon_wdm_flags = uVar4 | 0x80;
+    uVar4 = v_mon_cpl_bits_b;
+    v_mon_cpl_bits_b = uVar4 & 0xbfff;
   }
-  DAT_00e37b = 0;
-  DAT_00e380 = 0xff;
-  cVar2 = DAT_00e37b;
+  v_mon_perm_tq_prev = 0;
+  v_mon_perm_tq_prev_cpl = 0xff;
+  cVar2 = v_mon_perm_tq_prev;
   if (cVar2 != '\0') {
-    uVar4 = DAT_00fd9a;
-    DAT_00fd9a = uVar4 | 0x80;
-    uVar4 = DAT_00fdf0;
-    DAT_00fdf0 = uVar4 & 0xbfff;
+    uVar4 = v_mon_wdm_flags;
+    v_mon_wdm_flags = uVar4 | 0x80;
+    uVar4 = v_mon_cpl_bits_b;
+    v_mon_cpl_bits_b = uVar4 & 0xbfff;
   }
-  DAT_00e37c = DAT_003f4a;
-  DAT_00e37f = ~DAT_003f4a;
-  bVar3 = DAT_00e37c;
-  if (bVar3 != DAT_003f4a) {
-    uVar4 = DAT_00fd9a;
-    DAT_00fd9a = uVar4 | 0x80;
-    uVar4 = DAT_00fdf0;
-    DAT_00fdf0 = uVar4 & 0xbfff;
+  v_mon_perm_hold_cnt = c_mon_perm_hold_cnt;
+  v_mon_perm_hold_cnt_cpl = ~c_mon_perm_hold_cnt;
+  bVar3 = v_mon_perm_hold_cnt;
+  if (bVar3 != c_mon_perm_hold_cnt) {
+    uVar4 = v_mon_wdm_flags;
+    v_mon_wdm_flags = uVar4 | 0x80;
+    uVar4 = v_mon_cpl_bits_b;
+    v_mon_cpl_bits_b = uVar4 & 0xbfff;
   }
-  DAT_00e37d = 0;
-  DAT_00e381 = 0xff;
-  cVar2 = DAT_00e37d;
+  v_mon_ped_blend = 0;
+  v_mon_ped_blend_cpl = 0xff;
+  cVar2 = v_mon_ped_blend;
   if (cVar2 != '\0') {
-    uVar4 = DAT_00fd9a;
-    DAT_00fd9a = uVar4 | 0x80;
-    uVar4 = DAT_00fdf0;
-    DAT_00fdf0 = uVar4 & 0xbfff;
+    uVar4 = v_mon_wdm_flags;
+    v_mon_wdm_flags = uVar4 | 0x80;
+    uVar4 = v_mon_cpl_bits_b;
+    v_mon_cpl_bits_b = uVar4 & 0xbfff;
   }
   return;
 }

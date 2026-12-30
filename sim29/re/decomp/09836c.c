@@ -1,6 +1,8 @@
-// FUN_09836c @ 09836c  (56 bytes)
+// lib_step1d_u8_x8 @ 09836c  (56 bytes)
 
-undefined1 FUN_09836c(ushort param_1,byte param_2)
+/* 1D step lookup: u8 data, u8 axis, x=RL13 -> data[largest i with a[i]<=x] */
+
+undefined1 lib_step1d_u8_x8(ushort param_1,byte param_2)
 
 {
   byte *pbVar1;
@@ -8,10 +10,10 @@ undefined1 FUN_09836c(ushort param_1,byte param_2)
   byte *pbVar3;
   byte *pbVar4;
   
-  pbVar4 = *(byte **)(uint3)param_1;
-  uVar2 = *(ushort *)(uint3)(param_1 + 4);
-  DPP0 = *(undefined2 *)(uint3)(param_1 + 6);
-  pbVar3 = (byte *)(*(byte *)(uint3)uVar2 + uVar2);
+  pbVar4 = *(byte **)((uint3)(param_1 & 0x3fff) + 0xf0000);
+  uVar2 = *(ushort *)((uint3)(param_1 + 4 & 0x3fff) + 0xf0000);
+  DPP0 = *(undefined2 *)((uint3)(param_1 + 6 & 0x3fff) + 0xf0000);
+  pbVar3 = (byte *)(*(byte *)((uint3)(uVar2 & 0x3fff) + 0xf0000) + uVar2);
   if (param_2 < *pbVar3) {
     pbVar1 = (byte *)(uVar2 + 1);
     if (param_2 == *pbVar1 || param_2 < *pbVar1) goto LAB_09839a;
@@ -22,7 +24,8 @@ undefined1 FUN_09836c(ushort param_1,byte param_2)
   pbVar4 = pbVar3 + ((short)pbVar4 - (short)(uVar2 + 1));
 LAB_09839a:
   DPP0 = 0x3c;
-  return *(undefined1 *)(ZEXT23(pbVar4) + (uint3)*(ushort *)(uint3)(param_1 + 2) * 0x4000);
+  return *(undefined1 *)
+          (ZEXT23(pbVar4) + (uint3)*(ushort *)((uint3)(param_1 + 2 & 0x3fff) + 0xf0000) * 0x4000);
 }
 
 

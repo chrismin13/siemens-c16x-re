@@ -1,8 +1,8 @@
-// FUN_09c2b4 @ 09c2b4  (22 bytes)
+// drv_clutch_sw_boot_b @ 09c2b4  (22 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Boot init (0dd90c): reads DTC 0x17 (P0704) status bit 8 from 0x92402 and initializes 0xFD12.12 */
 
-ushort FUN_09c2b4(void)
+ushort drv_clutch_sw_boot_b(void)
 
 {
   undefined2 uVar1;
@@ -13,11 +13,11 @@ ushort FUN_09c2b4(void)
   uVar2 = PSW;
   uVar3 = PSW;
   PSW = uVar3 & 0xffbf | ((uVar2 & 8) >> 3 ^ 1) << 6;
-  uVar1 = DAT_00fd12;
+  uVar1 = v_obd_byp_clutch_flags;
   uVar3 = PSW;
-  uVar2 = DAT_00fd12;
-  DAT_00fd12 = uVar2 & 0xefff | ((uVar3 & 0x40) >> 6) << 0xc;
-  return *(ushort *)(uint3)_DAT_006402 >> 8 & 1;
+  uVar2 = v_obd_byp_clutch_flags;
+  v_obd_byp_clutch_flags = uVar2 & 0xefff | ((uVar3 & 0x40) >> 6) << 0xc;
+  return *(ushort *)((uint3)((ushort)PTR_DAT_092402 & 0x3fff) + 0xf0000) >> 8 & 1;
 }
 
 

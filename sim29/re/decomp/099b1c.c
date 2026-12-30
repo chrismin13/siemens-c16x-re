@@ -1,8 +1,10 @@
-// FUN_099b1c @ 099b1c  (246 bytes)
+// nvm_cal_vid_flush @ 099b1c  (246 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Power-down flash commit (called by 0d1460): verifies 12-B build IDs (0xF0010/20/30 vs
+   0x9013C/48/54), stages cal/VID in ext RAM, calls bootloader flash erase via 0x0020A (magic 'e' AC
+   CA 35, sector 0x0F0000), then programs cal 099cd6 and VID 099e22 */
 
-void FUN_099b1c(void)
+void nvm_cal_vid_flush(void)
 
 {
   undefined2 uVar1;
@@ -13,15 +15,17 @@ void FUN_099b1c(void)
   
   uVar5 = DAT_00fdaa;
   if ((uVar5 & 4) != 0) {
-    uVar4 = (ushort)&UNK_00fee0;
+    uVar4 = 0xfee0;
     uVar5 = 0;
     do {
       sVar3 = (short)uVar4 >> 0xf;
       uVar4 = uVar4 << 1 | -sVar3;
       if ((-sVar3 != 0) &&
-         (((*(char *)(uint3)(uVar5 + 0x10) != *(char *)(uint3)(uVar5 + 0x413c) ||
-           (*(char *)(uint3)(uVar5 + 0x20) != *(char *)(uint3)(uVar5 + 0x4148))) ||
-          (*(char *)(uint3)(uVar5 + 0x30) != *(char *)(uint3)(uVar5 + 0x4154))))) {
+         (((*(char *)((uint3)(uVar5 + 0x10 & 0x3fff) + 0xf0000) != *(char *)((uint3)uVar5 + 0x9013c)
+           || (*(char *)((uint3)(uVar5 + 0x20 & 0x3fff) + 0xf0000) !=
+               *(char *)((uint3)uVar5 + 0x90148))) ||
+          (*(char *)((uint3)(uVar5 + 0x30 & 0x3fff) + 0xf0000) != *(char *)((uint3)uVar5 + 0x90154))
+          ))) {
         uVar5 = DAT_00fdaa;
         DAT_00fdaa = uVar5 & 0xfffb;
         break;
@@ -41,7 +45,7 @@ void FUN_099b1c(void)
     if (((uVar5 & 8) == 0) || (uVar5 = DAT_00fdaa, (uVar5 & 4) != 0)) {
       uVar5 = DAT_00fdaa;
       if (((uVar5 & 4) != 0) && (uVar5 = DAT_00fdaa, (uVar5 & 8) == 0)) {
-        FUN_099b12();
+        nvm_vid_overlay_check();
         uVar1 = DAT_00fdaa;
         uVar5 = DAT_00fdaa;
         uVar4 = DAT_00fdaa;
@@ -49,7 +53,7 @@ void FUN_099b1c(void)
       }
     }
     else {
-      FUN_099a8a(uVar2);
+      nvm_cal_flash_to_ram(uVar2);
       uVar5 = DAT_00fdaa;
       DAT_00fdaa = uVar5 | 4;
     }
@@ -62,18 +66,18 @@ void FUN_099b1c(void)
     DAT_00c090 = 0;
     DAT_00c092 = 0xf;
     DAT_00c04a = 0x20;
-    FUN_0df536();
+    sys_call_far_r4r5();
     uVar5 = DAT_00fd0a;
     if ((uVar5 & 2) != 0) {
       uVar5 = DAT_00fdaa;
       if ((uVar5 & 4) != 0) {
-        FUN_099cd6();
+        nvm_cal_ram_to_flash();
         uVar5 = DAT_00fdaa;
         DAT_00fdaa = uVar5 & 0xfffb;
       }
       uVar5 = DAT_00fdaa;
       if ((uVar5 & 8) != 0) {
-        FUN_099e22();
+        nvm_vid_ram_to_flash();
         uVar5 = DAT_00fdaa;
         DAT_00fdaa = uVar5 & 0xfff7;
       }

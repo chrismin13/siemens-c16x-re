@@ -1,6 +1,8 @@
-// FUN_098fee @ 098fee  (12 bytes)
+// lib_abs_s16_sat @ 098fee  (12 bytes)
 
-short FUN_098fee(short param_1)
+/* abs(s16) saturated (0x8000 -> 0x7FFF) */
+
+short lib_abs_s16_sat(short param_1)
 
 {
   if (param_1 < 0) {

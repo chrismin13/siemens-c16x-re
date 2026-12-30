@@ -1,6 +1,9 @@
-// FUN_0d51fc @ 0d51fc  (22 bytes)
+// thr_adapt_postoff_1s @ 0d51fc  (22 bytes)
 
-void FUN_0d51fc(void)
+/* 1 s (task 0x42 0d2aac): decrements post-KL15-off ETC stop-learn wait counter 0xF406; sets
+   0xFD7A.11 at 0 */
+
+void thr_adapt_postoff_1s(void)
 
 {
   ushort uVar1;

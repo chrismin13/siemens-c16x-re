@@ -1,6 +1,8 @@
-// FUN_098580 @ 098580  (56 bytes)
+// lib_lerp_u16 @ 098580  (56 bytes)
 
-ushort FUN_098580(ushort param_1,ushort param_2,ushort param_3)
+/* u16 a + round((b-a)*f/65536), at least 1 LSB toward b when (b-a)*f != 0; blend and PT1 step */
+
+ushort lib_lerp_u16(ushort param_1,ushort param_2,ushort param_3)
 
 {
   int iVar1;

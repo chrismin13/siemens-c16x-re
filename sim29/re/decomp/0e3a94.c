@@ -1,6 +1,10 @@
-// FUN_0e3a94 @ 0e3a94  (78 bytes)
+// can2_obj_init @ 0e3a94  (78 bytes)
 
-void FUN_0e3a94(void)
+/* CAN2 msg-object table init: clears 15 TX slot ptrs 0xD50C[15], maps 5 CCP descriptors at 0x902EA
+   (MO1..MO5: 0x7E8 rx, 0x7EA..0x7ED tx) into v_can2_obj_ptrs 0xE51A and v_can2_obj_mask 0xE518,
+   state 0xE516=0 */
+
+void can2_obj_init(void)
 
 {
   ushort uVar1;
@@ -10,21 +14,21 @@ void FUN_0e3a94(void)
   
   uVar2 = 0;
   do {
-    *(undefined2 *)(uint3)((short)&DAT_00d50c + uVar2 * 2) = 0;
+    *(undefined2 *)((int3)&v_can2_tx_q + (uint3)(uVar2 << 1)) = 0;
     uVar2 = uVar2 + 1;
   } while (uVar2 < 0xf);
   sVar3 = 0x42ea;
   uVar4 = 0;
   uVar2 = 0;
   do {
-    uVar1 = (*(short *)(uint3)(sVar3 + 4) + 0x11f0U & 0xf0) >> 4;
-    *(short *)(uint3)((short)&DAT_00e51a + uVar1 * 2) = sVar3;
+    uVar1 = (*(short *)((uint3)(sVar3 + 4U & 0x3fff) + 0xf0000) + 0x11f0U & 0xf0) >> 4;
+    *(short *)((int3)&DAT_00e51a + (uint3)(uVar1 << 1)) = sVar3;
     sVar3 = sVar3 + 10;
     uVar4 = uVar4 | 1 << uVar1;
     uVar2 = uVar2 + 1;
   } while (uVar2 < 5);
   DAT_00e518 = uVar4;
-  DAT_00e516 = 0;
+  v_can2_hw_state = 0;
   return;
 }
 

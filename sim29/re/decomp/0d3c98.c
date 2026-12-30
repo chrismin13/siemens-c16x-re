@@ -1,10 +1,12 @@
-// FUN_0d3c98 @ 0d3c98  (10 bytes)
+// fuel_task_1s_coord @ 0d3c98  (10 bytes)
 
-void FUN_0d3c98(void)
+/* 1 s (task 0x33 0d2a58) fuel warmup coordinator: calls 0c4556 and warmup factor lookup 0d49bc */
+
+void fuel_task_1s_coord(void)
 
 {
-  FUN_0c4556();
-  FUN_0d49bc();
+  lam_cat_prot_1s_task();
+  fuel_warmup_ect_1s();
   return;
 }
 

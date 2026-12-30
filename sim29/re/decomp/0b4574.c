@@ -1,9 +1,11 @@
-// FUN_0b4574 @ 0b4574  (10 bytes)
+// ign_opt_sum_init @ 0b4574  (10 bytes)
 
-void FUN_0b4574(void)
+/* Cold init (0dd90c): init optimum spark advance sum 0xE174 = 0x3F (63 = TDC) */
+
+void ign_opt_sum_init(void)
 
 {
-  DAT_00e174 = 0x3f;
+  v_ign_opt_sum = 0x3f;
   return;
 }
 

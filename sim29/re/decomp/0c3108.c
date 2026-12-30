@@ -1,19 +1,22 @@
-// FUN_0c3108 @ 0c3108  (110 bytes)
+// lam_pi_ctrl_reset @ 0c3108  (110 bytes)
 
-void FUN_0c3108(void)
+/* Reset lambda PI controller flags (0xFDAE, v_knk_flags_b.7/.8), bank-1 struct fields
+   0xCE28..0xCE82, and osc trims 0xC32A/0xC32C if 0xF227F!=0 (boot 0c4b02 / stall 0c4ad8) */
+
+void lam_pi_ctrl_reset(void)
 
 {
   ushort uVar1;
   
-  uVar1 = DAT_00fdae;
-  DAT_00fdae = uVar1 & 0xff7f;
-  uVar1 = DAT_00fdae;
-  DAT_00fdae = uVar1 & 0xfeff;
-  uVar1 = DAT_00fdae;
-  DAT_00fdae = uVar1 & 0xfbff;
-  uVar1 = DAT_00fdae;
-  DAT_00fdae = uVar1 & 0x7fff;
-  DAT_00ce28 = 0;
+  uVar1 = v_lam_cl_flags;
+  v_lam_cl_flags = uVar1 & 0xff7f;
+  uVar1 = v_lam_cl_flags;
+  v_lam_cl_flags = uVar1 & 0xfeff;
+  uVar1 = v_lam_cl_flags;
+  v_lam_cl_flags = uVar1 & 0xfbff;
+  uVar1 = v_lam_cl_flags;
+  v_lam_cl_flags = uVar1 & 0x7fff;
+  v_lam_bank1_struct = 0;
   DAT_00ce57 = 0;
   DAT_00ce5a = 0;
   DAT_00ce6a = 0;
@@ -31,14 +34,14 @@ void FUN_0c3108(void)
   DAT_00ce81 = 0;
   DAT_00ce80 = 0;
   DAT_00ce82 = 0;
-  if (DAT_00227f != '\0') {
-    DAT_00c32c = 0;
-    DAT_00c32a = 0;
+  if (DAT_0f227f != '\0') {
+    v_lam_osc_trim_rich = 0;
+    v_lam_osc_trim_lean = 0;
   }
-  uVar1 = DAT_00fd48;
-  DAT_00fd48 = uVar1 & 0xff7f;
-  uVar1 = DAT_00fd48;
-  DAT_00fd48 = uVar1 & 0xfeff;
+  uVar1 = v_knk_flags_b;
+  v_knk_flags_b = uVar1 & 0xff7f;
+  uVar1 = v_knk_flags_b;
+  v_knk_flags_b = uVar1 & 0xfeff;
   return;
 }
 

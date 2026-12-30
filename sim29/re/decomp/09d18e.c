@@ -1,13 +1,16 @@
-// FUN_09d18e @ 09d18e  (16 bytes)
+// ac_pulse_seg_dec @ 09d18e  (16 bytes)
 
-void FUN_09d18e(void)
+/* Segment hook (task 0x0A 0d275c): decrements A/C cold-start pulse segment counter 0xE018 down to 0
+    */
+
+void ac_pulse_seg_dec(void)
 
 {
   char cVar1;
   
-  cVar1 = DAT_00e018;
+  cVar1 = v_ac_pulse_seg_cnt;
   if (cVar1 != '\0') {
-    DAT_00e018 = cVar1 + -1;
+    v_ac_pulse_seg_cnt = cVar1 + -1;
   }
   return;
 }

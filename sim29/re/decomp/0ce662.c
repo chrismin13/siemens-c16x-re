@@ -1,8 +1,9 @@
-// FUN_0ce662 @ 0ce662  (308 bytes)
+// lam_postcat_diag_1s @ 0ce662  (308 bytes)
 
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* Task 0x43 (1 s Q3): monitors post-cat trim integrator 0xCE96 vs upper/lower limits 0xF1E7A/7C
+   over window 0xF1EF0, reports DTC 0x74 via 0ae4fc -> 0xFD5C.15 */
 
-void FUN_0ce662(void)
+void lam_postcat_diag_1s(void)
 
 {
   ushort uVar1;
@@ -12,28 +13,28 @@ void FUN_0ce662(void)
   ushort uVar5;
   
   uVar5 = 0;
-  uVar1 = DAT_00fd5e;
-  if ((((uVar1 & 1) == 0) && (uVar1 = DAT_00fd28, (uVar1 & 0x8000) == 0)) &&
+  uVar1 = v_obd_lam_psp_flags;
+  if ((((uVar1 & 1) == 0) && (uVar1 = v_fan_evap_flags_fd28, (uVar1 & 0x8000) == 0)) &&
      (uVar1 = DAT_00ce84, (uVar1 & 1) != 0)) {
     uVar5 = 0x10;
     uVar1 = DAT_00d1ec;
-    if (uVar1 < _DAT_001ef0) {
+    if (uVar1 < DAT_0f1ef0) {
       uVar1 = PSW;
       uVar4 = PSW;
       PSW = uVar4 & 0xffbf | ((uVar1 & 8) >> 3 ^ 1) << 6;
       uVar1 = PSW;
       if ((uVar1 & 0x40) == 0) {
         uVar1 = DAT_00d1e6;
-        if (uVar1 <= _DAT_001e54) {
+        if (uVar1 <= DAT_0f1e54) {
           DAT_00d1e6 = uVar1 + 1;
         }
         uVar1 = DAT_00d1e6;
-        if (uVar1 == _DAT_001e54) {
+        if (uVar1 == DAT_0f1e54) {
           uVar5 = 0x30;
         }
       }
       sVar2 = DAT_00ce96;
-      if (_DAT_001e7a < sVar2) {
+      if (DAT_0f1e7a < sVar2) {
         sVar2 = DAT_00d1e8;
         if (sVar2 != -1) {
           DAT_00d1e8 = sVar2 + 1;
@@ -42,7 +43,7 @@ void FUN_0ce662(void)
       }
       else {
         sVar2 = DAT_00ce96;
-        if (sVar2 < _DAT_001e7c) {
+        if (sVar2 < DAT_0f1e7c) {
           sVar2 = DAT_00d1ea;
           if (sVar2 != -1) {
             DAT_00d1ea = sVar2 + 1;
@@ -51,13 +52,14 @@ void FUN_0ce662(void)
         }
       }
       sVar2 = DAT_00d1ec;
-      if (((sVar2 != 0) || ((*(ushort *)(uint3)_DAT_0067a4 & 0xf) != 0)) &&
+      if (((sVar2 != 0) ||
+          ((*(ushort *)((uint3)((ushort)PTR_DAT_0927a4 & 0x3fff) + 0xf0000) & 0xf) != 0)) &&
          (sVar2 = DAT_00d1ec, sVar2 != -1)) {
         DAT_00d1ec = sVar2 + 1;
       }
       uVar1 = DAT_00d1e8;
-      if (((_DAT_001ee8 < uVar1) || (uVar1 = DAT_00d1ea, _DAT_001eec < uVar1)) &&
-         (_DAT_001e7c < _DAT_001e7a)) {
+      if (((DAT_0f1ee8 < uVar1) || (uVar1 = DAT_00d1ea, DAT_0f1eec < uVar1)) &&
+         (DAT_0f1e7c < DAT_0f1e7a)) {
         uVar5 = uVar5 | 0x60;
         uVar1 = DAT_00ce84;
         if ((uVar1 & 0x20) == 0) {
@@ -81,11 +83,11 @@ void FUN_0ce662(void)
     DAT_00d1e8 = 0;
     DAT_00e2d3 = 0;
   }
-  FUN_0ae4fc(0x74,uVar5,1);
-  uVar3 = DAT_00fd5c;
+  obd_fault_report_imm(0x74,uVar5,1);
+  uVar3 = v_mon_flags_fd5c;
   uVar1 = PSW;
-  uVar5 = DAT_00fd5c;
-  DAT_00fd5c = uVar5 & 0x7fff | ((uVar1 & 0x40) >> 6) << 0xf;
+  uVar5 = v_mon_flags_fd5c;
+  v_mon_flags_fd5c = uVar5 & 0x7fff | ((uVar1 & 0x40) >> 6) << 0xf;
   return;
 }
 

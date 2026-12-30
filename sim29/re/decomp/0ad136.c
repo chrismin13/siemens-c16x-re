@@ -1,18 +1,21 @@
-// FUN_0ad136 @ 0ad136  (40 bytes)
+// eng_overrun_cnt_task @ 0ad136  (40 bytes)
 
-void FUN_0ad136(void)
+/* Task 0x36 (Q1 10 ms): increments overrun duration counter 0xE11F while overrun active
+   (0xFD30.12), clears 0xFD32.7 at 0xF1E95 */
+
+void eng_overrun_cnt_task(void)
 
 {
   char cVar1;
   ushort uVar2;
   
   cVar1 = DAT_00e11f;
-  if (cVar1 == DAT_001e95) {
-    uVar2 = DAT_00fd32;
-    DAT_00fd32 = uVar2 & 0xff7f;
+  if (cVar1 == DAT_0f1e95) {
+    uVar2 = v_eng_wot_io_flags;
+    v_eng_wot_io_flags = uVar2 & 0xff7f;
   }
   cVar1 = DAT_00e11f;
-  if ((cVar1 != -1) && (uVar2 = DAT_00fd30, (uVar2 & 0x1000) != 0)) {
+  if ((cVar1 != -1) && (uVar2 = v_eng_state_flags, (uVar2 & 0x1000) != 0)) {
     DAT_00e11f = cVar1 + '\x01';
     return;
   }

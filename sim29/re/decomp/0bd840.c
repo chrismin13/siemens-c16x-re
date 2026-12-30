@@ -1,33 +1,38 @@
-// FUN_0bd840 @ 0bd840  (158 bytes)
+// obd_val_read_scale @ 0bd840  (158 bytes)
 
-undefined2 FUN_0bd840(ushort param_1,byte param_2)
+/* Reads 8/16-bit value at near RAM addr R12 with format type R13 (table 0x92AAA) and scales via
+   0b23d8 -> 0xCDD6 */
+
+undefined2 obd_val_read_scale(ushort param_1,byte param_2)
 
 {
   char cVar1;
   undefined2 uVar2;
   
-  DAT_00cdd0 = 0;
-  cVar1 = *(char *)(uint3)((ushort)param_2 * 10 + 0x6aaa);
+  v_obd_scale_out = 0;
+  cVar1 = *(char *)((uint3)((ushort)param_2 * 10) + 0x92aaa);
   if (cVar1 == '\0') {
-    DAT_00cdd2._0_1_ = *(undefined1 *)(uint3)param_1;
+    DAT_00cdd2._0_1_ = *(undefined1 *)((uint3)(param_1 & 0x3fff) + 0xf0000);
   }
   else if (cVar1 == '\x01') {
-    DAT_00cdd2._0_1_ = *(undefined1 *)(uint3)param_1;
+    DAT_00cdd2._0_1_ = *(undefined1 *)((uint3)(param_1 & 0x3fff) + 0xf0000);
   }
   else if (cVar1 == '\x02') {
-    DAT_00cdd2 = (ushort)*(byte *)(uint3)(param_1 + 1) * 0x100 + (ushort)*(byte *)(uint3)param_1;
+    DAT_00cdd2 = (ushort)*(byte *)((uint3)(param_1 + 1 & 0x3fff) + 0xf0000) * 0x100 +
+                 (ushort)*(byte *)((uint3)(param_1 & 0x3fff) + 0xf0000);
   }
   else if (cVar1 == '\x03') {
-    DAT_00cdd2 = (ushort)*(byte *)(uint3)(param_1 + 1) * 0x100 + (ushort)*(byte *)(uint3)param_1;
+    DAT_00cdd2 = (ushort)*(byte *)((uint3)(param_1 + 1 & 0x3fff) + 0xf0000) * 0x100 +
+                 (ushort)*(byte *)((uint3)(param_1 & 0x3fff) + 0xf0000);
   }
   else {
-    DAT_00cdd2._0_1_ = *(undefined1 *)(uint3)param_1;
+    DAT_00cdd2._0_1_ = *(undefined1 *)((uint3)(param_1 & 0x3fff) + 0xf0000);
   }
   uVar2 = DAT_00cdd2;
-  FUN_0b23d8(uVar2,(short)&DAT_00cdd0,param_2);
-  uVar2 = DAT_00cdd0;
+  diag_pid_scale(uVar2,0xcdd0,param_2);
+  uVar2 = v_obd_scale_out;
   DAT_00cdd6 = uVar2;
-  return (short)&DAT_00cdd6;
+  return 0xcdd6;
 }
 
 

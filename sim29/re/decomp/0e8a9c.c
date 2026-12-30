@@ -1,6 +1,9 @@
-// FUN_0e8a9c @ 0e8a9c  (58 bytes)
+// io_cc17_vss_init @ 0e8a9c  (58 bytes)
 
-void FUN_0e8a9c(void)
+/* Init CC17 (P8.1) rising-edge capture (CCM4[7:4]=0x9, ESFR CC17IC=0x7A, PEC2 PECC2=4), resets
+   counters 0xF426/0xF428/0xF740/0xF742 and clears 8-entry ring buffer via 0e8ad6 */
+
+void io_cc17_vss_init(void)
 
 {
   ushort uVar1;
@@ -12,9 +15,9 @@ void FUN_0e8a9c(void)
   uVar1 = CCM4;
   CCM4 = uVar1 & 0xff6f | 0xf0;
   T3IC = 0x7a;
-  FUN_0e8ad6();
+  io_cc17_buf_clear();
   DAT_00f428 = 0;
-  DAT_00f740 = 0;
+  v_vss_period_sum = 0;
   DAT_00f742 = 0;
   DAT_00f426 = 0;
   DAT_00fcea = 0xff1c;

@@ -1,15 +1,17 @@
-// FUN_0b21f4 @ 0b21f4  (22 bytes)
+// obd_warmup_cnt_inc @ 0b21f4  (22 bytes)
 
-void FUN_0b21f4(void)
+/* Increment saturating u8 OBD warmup-cycle counter 0xC3E8 (max 255) and call 0x0B15A0 */
+
+void obd_warmup_cnt_inc(void)
 
 {
   char cVar1;
   
-  cVar1 = DAT_00c3e8;
+  cVar1 = v_obd_warmup_cycles;
   if (cVar1 != -1) {
-    DAT_00c3e8 = cVar1 + '\x01';
+    v_obd_warmup_cycles = cVar1 + '\x01';
   }
-  FUN_0b15a0();
+  obd_hook_stub_0b15a0();
   return;
 }
 
