@@ -2,7 +2,7 @@ name = "v11"
 sha256 = ["0578979e"]
 file = "SA58300A_custom_v11.dr"
 title = "95 RON knock prevention and persistent knock learning"
-status = "Built and simulated 30 December 2026; ready to flash (also built as v11_stock_tstat for stock 105 C thermostats)"
+status = "Flashed and road-tested 30 December 2026 on 95 RON petrol (0/1,947 knock samples, 0/240 learned cells; also built as v11_stock_tstat for stock 105 C thermostats)"
 order = 11
 series = true
 based_on = "v10"
@@ -13,8 +13,8 @@ changed = [
   "Set key-off knock-adaptation decay to zero so learned per-cylinder knock protection survives parking instead of wiping 1.125 degrees every key-off, and slowed low-rev knock recovery so it stops forgetting between pulls while still recovering cleanly on 98 RON or LPG",
   "Adopted GM's 2010-2011 Z16XER hot-intake-air spark weight table for stronger hot-weather pull-away knock protection without pulling timing at idle or light load",
 ]
-drove = "Built from the 35-minute 95 RON vs LPG knock drive on v10 (2026-12-30_0238_v10: 426 knock samples across all four cylinders on fresh 95 RON, peak 4.12 degrees, 21/240 learned cells in 1152-2912 rpm, versus zero new dynamic knock on LPG). Not flashed yet."
-learned = "On v10 with fresh 95 RON, 87.6% of knock occurred in steady load rather than tip-in, and key-off decay erased 19 of the 21 learned cells on a single shutdown while fast low-rev recovery erased learned retard in seconds between pulls."
+drove = "Flashed 30 December 2026 (17:23 EET) and road-tested on 95 RON petrol (2026-12-30_1733_v11, 14.5 min, +12 C warmer intake air than v10): 0 of 1,947 dynamic knock samples (0.0% of high load) and 0 of 240 learned knock cells across full-throttle 5th-gear and uphill 3rd-gear pulls, with knock detection confirmed active. Owner confirmed \"still green, very nice\"."
+learned = "The surgical 0.75-2.25 degree base-spark trim completely eliminated 95 RON detonation even at +12 C higher intake air temperature. Also captured a rolling coast sag to 705 rpm (-75 rpm for 2 s) and confirmed warm exhaust cam retard jumping to 35-37 degrees at 1000-1250 rpm."
 
 [why]
 "spark/normal" = { why = "Fresh 95 RON knocked across all four cylinders in 1248-3808 rpm at medium-to-high load (426 samples, up to 4.12 degrees dynamic and 2.25 degrees learned) while LPG produced zero new dynamic knock. Retarding all four cam-corner base maps equally by 0.75-2.25 degrees strictly inside that pocket stops knock before it starts while keeping idle, light cruise, high revs, and the Level-2 optimum spark maps 100% stock.", catch = "On a steep 7% highway hill in 5th gear at wide-open throttle, cruise simulation dips 0.72 km/h more (5.53 -> 6.25 km/h); on 95 RON stock timing knocked 2.25-3.75 degrees there anyway." }

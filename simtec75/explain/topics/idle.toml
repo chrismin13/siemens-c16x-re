@@ -62,6 +62,20 @@ sure = "code"
 at = 130
 
 [[setting]]
+id = "rolling"
+title = "Faster idle while rolling"
+items = ["m_idle_speed_floor"]
+say = "Keeps the idle speed slightly higher while the car is still moving, then glides back down once you stop."
+text = """
+The idle target never drops below this floor at each road speed. When set below the normal warm idle it stays inactive. Raising it gently above walking pace gives the engine extra margin when you press the clutch or come out of fuel cut while coasting, without raising the parked idle or bumper-to-bumper traffic crawl.
+"""
+higher = "softer catches when pressing the clutch while rolling, and slightly less engine braking at low speed"
+lower = "drops straight to the parked idle speed while coasting, which can dip briefly on sudden clutch-in"
+affects = "Coasting to a stop with the clutch pressed or coming out of overrun fuel cut."
+sure = "solid"
+at = 20
+
+[[setting]]
 id = "reserve"
 title = "Air kept ready at idle"
 items = ["m_idle_reserve"]

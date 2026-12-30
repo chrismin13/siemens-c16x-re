@@ -67,6 +67,20 @@ sure = "solid"
 at = 3008
 
 [[setting]]
+id = "full_pedal"
+title = "How far down the pedal switches to full-load cams"
+items = ["m_cam_fl_pedal_thr"]
+say = "Past this pedal position, the ECU switches from the normal driving cam maps to the full-load curves."
+text = """
+Compares the raw pedal position directly against this line at each engine speed. Lowering it lets the full-load cam positions engage cleanly as soon as you press near the floor, instead of needing the very last few percent of pedal travel.
+"""
+higher = "you have to press closer to the carpet before full-load cam timing switches in"
+lower = "full-load cam timing engages a little earlier on firm presses"
+affects = "Firm, near-full-throttle pulls."
+sure = "solid"
+at = 3008
+
+[[setting]]
 id = "speed"
 title = "How fast the cams may turn"
 items = ["m_cam_ex_slew_rate", "m_cam_in_slew_rate"]

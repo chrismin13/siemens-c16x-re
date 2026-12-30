@@ -659,6 +659,10 @@ class Variant:
     knk_cell_adapt_adv: tuple[int, ...] | None = None  # 0x7C884 (6x u16 at [512,832,2112,3488,4992,6016] rpm): advance recovery rate /256 per knock-free firing
     ign_base_retard_counts: dict[int, dict[int, int]] | None = None  # row_idx (0..15) -> {col_idx (0..11): counts to subtract} applied equally to all 4 cam corner maps 0x76164/224/2E4/3A4
     va_ign_temp_base_w: bool = False    # True = copy GM 2010-2011 Z16XER VA58301A hot-IAT negative spark weight map 0x765CC (8x6 u8)
+    rolling_idle_kmh: tuple[int, ...] | None = None   # 0x74485 (6x u8 after length byte 0x74484=6): speed breakpoints for rolling idle floor 0x91F6A
+    rolling_idle_rpm: tuple[int, ...] | None = None   # 0x7D038 (6x u16): rolling idle floor target rpm (descriptor 0x91F6A; stock inactive 255)
+    ex_vvt_min_raw_by_row: dict[int, int] | None = None  # row_idx (0..3 only) -> min u8 raw in m_cam_ex_base_warm (0x7560D, park=171, 0.375 deg/count)
+    cam_fl_pedal_thr: int | None = None               # 0x7513F (16x u8, desc 0x91D02): full-load 1D VVT pedal threshold (stock 243 = 95.3%)
 
     @property
     def out_cal(self) -> Path:
@@ -962,6 +966,35 @@ VARIANTS["v11"] = replace(
 
 VARIANTS["v11_stock_tstat"] = replace(
     VARIANTS["v11"], label="v11_stock_tstat", diff_name="DIFF_v11_stock_tstat.md",
+    custom_cooling=False,
+    overheat_protection="stock_tstat",
+    custom_ols=True,
+)
+
+# v12: Ford SIM29 (1.6 Ti-VCT) cross-ECU calibration refinements on top of v11 (after 2026-12-30_1733_v11 confirmed 0/1947 knock on 95 RON):
+# 1. Rolling idle floor (0x91F6A: speed axis 0x74485 + target 0x7D038): stays 780 rpm up to 7 km/h (parked & 1st-gear crawl untouched),
+#    lifts gently to 820 rpm @ 10 km/h and 840 rpm @ 15+ km/h so rolling clutch-in stops catch +53 rpm higher and glide cleanly to 780 rpm.
+# 2. Low-RPM warm exhaust VVT trim (0x7560D, rows 0-3 = 512..1248 rpm only; rows 4-15 = 1504..6600 rpm 100% stock):
+#    caps retard to <=10.1 deg (raw>=144) at 512-800 rpm, <=15.0 deg (raw>=131) at 992 rpm, <=27.0 deg (raw>=99) at 1248 rpm.
+#    Cuts low-RPM tip-in exhaust cam swing (800 rpm: 27.4->0 deg, 992 rpm: 39->15 deg, 1248 rpm: 39->27 deg) while 0ba6f6 auto-retards base spark.
+# 3. Full-load 1D VVT pedal threshold (0x7513F, desc 0x91D02): 243 (95.3%) -> 230 (90.2%, matching Ford 7M51BBC) so WOT VVT engages cleanly.
+V12_EX_VVT_MIN_RAW: dict[int, int] = {
+    0: 144,  # 512 rpm:  <= 10.1 deg retard (matches Opel idle/cold maps)
+    1: 144,  # 800 rpm:  <= 10.1 deg retard (eliminates 27.4 deg tip-in swing)
+    2: 131,  # 992 rpm:  <= 15.0 deg retard (matches Ford 7M51BBC 15.4 deg @ 1000 rpm)
+    3: 99,   # 1248 rpm: <= 27.0 deg retard (smooth ramp into stock 39 deg @ 1504+ rpm)
+}
+
+VARIANTS["v12"] = replace(
+    VARIANTS["v11"], label="v12", diff_name="DIFF_v12.md",
+    rolling_idle_kmh=(0, 7, 10, 15, 30, 100),
+    rolling_idle_rpm=(780, 780, 820, 840, 840, 840),
+    ex_vvt_min_raw_by_row=V12_EX_VVT_MIN_RAW,
+    cam_fl_pedal_thr=230,
+)
+
+VARIANTS["v12_stock_tstat"] = replace(
+    VARIANTS["v12"], label="v12_stock_tstat", diff_name="DIFF_v12_stock_tstat.md",
     custom_cooling=False,
     overheat_protection="stock_tstat",
     custom_ols=True,
@@ -1294,6 +1327,19 @@ def apply_all_edits(p: CalPatcher, prog: bytes, var: Variant):
     p.set_u16_array(g3, "E8", 0x7CFDC, new_idle_ac, "m_idle_target_man_ac",
                     "Match cold A/C idle; 80 C warm A/C idle stays stock 850 rpm",
                     str(old_idle_ac), str(new_idle_ac))
+
+    if var.rolling_idle_kmh is not None or var.rolling_idle_rpm is not None:
+        assert var.rolling_idle_kmh is not None and var.rolling_idle_rpm is not None
+        assert len(var.rolling_idle_kmh) == 6 and len(var.rolling_idle_rpm) == 6
+        assert stock[0x4484] == 6, "Expected axis length byte 6 at 0x74484"
+        old_ri_kmh = list(stock[0x4485:0x4485 + 6])
+        old_ri_rpm = [struct.unpack_from("<H", stock, 0xD038 + 2 * i)[0] for i in range(6)]
+        p.set_bytes(g3, "E6, rolling coast catch", 0x74485, list(var.rolling_idle_kmh), "ax_idle_vss_floor_kmh",
+                    "Exclusive speed axis for rolling idle floor 0x91F6A (0x74484 length byte=6 untouched; 0 other PROG refs): keeps 0-7 km/h strictly at stock 780 rpm for parked & 1st-gear traffic crawl",
+                    f"{old_ri_kmh} km/h", f"{list(var.rolling_idle_kmh)} km/h")
+        p.set_u16_array(g3, "E6, rolling coast catch", 0x7D038, list(var.rolling_idle_rpm), "m_idle_vss_floor_rpm",
+                        "Ford SIM29-style gentle rolling idle floor (780 rpm <=7 km/h, 820 @ 10 km/h, 840 @ 15+ km/h; glides back to 780 in 0.6 s at stops via 100 rpm/s slew): lifts rolling clutch-in catch +53 rpm and cures coast-out-of-cut sag",
+                        f"{old_ri_rpm} rpm (inactive)", f"{list(var.rolling_idle_rpm)} rpm")
 
     # =========================================================================
     # GROUP 4: Overrun Fuel Cut & Smooth Re-Entry (E13, E16)
@@ -1665,6 +1711,40 @@ def apply_all_edits(p: CalPatcher, prog: bytes, var: Variant):
                         "Adopt GM 2010-2011 Z16XER (VA58301A) hot-IAT negative spark weight map (8x6 u8): strengthens >32 C IAT pull-away retard at 512-992 rpm high load (0.20-0.60 -> 0.50-0.70) while removing idle/light-load (load 26) hot retard (0.20-0.60 -> 0.00)",
                         f"SA58300A 8x6 (col0={old_w[0::6]})", f"VA58301A 8x6 (col0={va_w[0::6]})")
 
+    # =========================================================================
+    # GROUP 9: Low-RPM Warm Exhaust VVT Trim & Full-Load VVT Threshold (Ford SIM29-inspired)
+    # Only trims rows 0-3 (512..1248 rpm) toward park (less internal EGR) so tip-in cam swing
+    # drops sharply while 0ba6f6 auto-retards base spark. Rows 4-15 (1504..6600 rpm), warm idle
+    # VVT (0x755C5), cold VVT, intake VVT, and VVT slew stay 100% stock.
+    # =========================================================================
+    if var.ex_vvt_min_raw_by_row is not None or var.cam_fl_pedal_thr is not None:
+        g9 = "9. Low-RPM Warm Exhaust VVT Trim & Full-Load VVT Threshold"
+        if var.ex_vvt_min_raw_by_row is not None:
+            ex_addr = 0x7560D
+            raw_ex = list(stock[ex_addr - CAL_BASE:ex_addr - CAL_BASE + 192])
+            mod_ex = list(raw_ex)
+            n_changed = 0
+            for r_idx, min_raw in var.ex_vvt_min_raw_by_row.items():
+                assert 0 <= r_idx <= 3, f"Low-RPM VVT trim restricted to rows 0..3 (<=1248 rpm), got row {r_idx}"
+                assert 0 <= min_raw <= 171, f"Exhaust VVT raw must be <= park (171), got {min_raw}"
+                for c_idx in range(12):
+                    idx = r_idx * 12 + c_idx
+                    if mod_ex[idx] < min_raw:
+                        mod_ex[idx] = min_raw
+                        n_changed += 1
+            caps_str = ", ".join(f"r{r}<={(171 - v) * 0.375:.1f} deg" for r, v in sorted(var.ex_vvt_min_raw_by_row.items()))
+            p.set_bytes(g9, "E1, E5, low-rpm response", ex_addr, mod_ex, "m_cam_ex_base_warm",
+                        f"Cap warm part-load exhaust VVT retard strictly in 512-1248 rpm ({caps_str}; rows 4-15 / 1504-6600 rpm, idle 0x755C5, cold, intake & KTEO 100% stock): slashes low-RPM tip-in cam swing (800 rpm 27.4->0 deg, 992 rpm 39->15 deg, 1248 rpm 39->27 deg) while 0ba6f6 auto-retards base spark",
+                        "stock SA58300A (38-39 deg retard @ 800-1248 rpm)", f"{n_changed}/192 cells capped toward park ({caps_str})")
+        if var.cam_fl_pedal_thr is not None:
+            assert 200 <= var.cam_fl_pedal_thr <= 243
+            old_thr = list(stock[0x513F:0x513F + 16])
+            new_thr = [var.cam_fl_pedal_thr] * 16
+            p.set_bytes(g9, "WOT VVT alignment", 0x7513F, new_thr, "m_cam_fl_pedal_thr",
+                        f"Lower full-load 1D VVT pedal threshold from 95.3% (243) to {var.cam_fl_pedal_thr * 100 / 255:.1f}% ({var.cam_fl_pedal_thr}, matching Ford 7M51BBC) so 1D WOT VVT engages cleanly where the pedal map already commands full load",
+                        f"flat {old_thr[0]} ({old_thr[0] * 100 / 255:.1f}%)",
+                        f"flat {new_thr[0]} ({new_thr[0] * 100 / 255:.1f}%)")
+
 
 # ---------------------------------------------------------------------------
 # Offline 10 ms Load-Change Damping Simulator (approximate moving-state FUN_0d1538 math,
@@ -1796,13 +1876,16 @@ def verify_safety(prog: bytes, stock: bytes, mod: bytes, edits: list[EditRecord]
     unexpected = [a for a in diff_addrs if a not in allowed]
     assert not unexpected, f"UNEXPECTED MODIFIED BYTES outside EditRecords: {[hex(a) for a in unexpected[:10]]}"
     untouched_note = (
-        "optimum spark maps (L2 ref), knock thresholds/-12 deg max retard, warm transient spark retard (0x76DAC), exhaust VVT, fueling, rev limiter 100% untouched"
-        if var.ign_base_retard_counts is not None else (
-            "base/optimum spark maps, knock, VVT, fueling, rev limiter 100% untouched"
-            if var.alt_filt is not None else (
-                "base/optimum spark maps, knock, VVT, fueling, rev limiter, alternator/fan load filters 100% untouched"
-                if (var.ignpath_blend_dn_flare is not None or var.ignpath_blend_dn_idle is not None) else
-                "VVT, fueling, spark, knock, rev limiter, alternator/fan load filters 100% untouched"
+        "optimum spark maps (L2 ref), knock thresholds/-12 deg max retard, warm transient spark retard (0x76DAC), exhaust VVT >=1504 rpm & idle/cold/intake VVT, fueling, rev limiter 100% untouched"
+        if var.ex_vvt_min_raw_by_row is not None else (
+            "optimum spark maps (L2 ref), knock thresholds/-12 deg max retard, warm transient spark retard (0x76DAC), exhaust VVT, fueling, rev limiter 100% untouched"
+            if var.ign_base_retard_counts is not None else (
+                "base/optimum spark maps, knock, VVT, fueling, rev limiter 100% untouched"
+                if var.alt_filt is not None else (
+                    "base/optimum spark maps, knock, VVT, fueling, rev limiter, alternator/fan load filters 100% untouched"
+                    if (var.ignpath_blend_dn_flare is not None or var.ignpath_blend_dn_idle is not None) else
+                    "VVT, fueling, spark, knock, rev limiter, alternator/fan load filters 100% untouched"
+                )
             )
         )
     )
@@ -1999,6 +2082,31 @@ def verify_safety(prog: bytes, stock: bytes, mod: bytes, edits: list[EditRecord]
                 assert mod[base_off + i] <= stock[base_off + i], f"SPARK SAFETY VIOLATION: advanced timing at 0x{CAL_BASE + base_off + i:05X}"
         assert mod[0x6814:0x6BD4] == stock[0x6814:0x6BD4], "m_ign_opt_* must remain 100% stock"
         checks.append("PASS: Base spark edits strictly retard-only (zero advance in any cell of all 4 cam corner maps); all 5 m_ign_opt_* maps 100% stock.")
+
+    if var.rolling_idle_kmh is not None:
+        assert mod[0x4484] == 6, "Rolling idle axis length byte 0x74484 must stay 6"
+        ri_kmh = list(mod[0x4485:0x4485 + 6])
+        ri_rpm = [struct.unpack_from("<H", mod, 0xD038 + 2 * i)[0] for i in range(6)]
+        assert ri_kmh == sorted(ri_kmh) and ri_kmh[0] == 0 and ri_kmh[1] >= 7
+        assert ri_rpm[0] <= 780 and ri_rpm[1] <= 780 and max(ri_rpm) <= l2_cap and ri_rpm == sorted(ri_rpm)
+        checks.append(f"PASS: Rolling idle floor verified (`{ri_kmh}` km/h -> `{ri_rpm}` rpm; strictly <=780 rpm up to `{ri_kmh[1]} km/h`, max `{max(ri_rpm)}` < `{l2_cap}` L2 cap).")
+
+    if var.ex_vvt_min_raw_by_row is not None:
+        # Rows 4..15 (1504..6600 rpm) must be 100% stock; rows 0..3 strictly stock <= mod <= 171 (park)
+        assert mod[0x560D + 4 * 12:0x560D + 16 * 12] == stock[0x560D + 4 * 12:0x560D + 16 * 12], "Exhaust VVT rows 4..15 must remain 100% stock"
+        for i in range(4 * 12):
+            assert stock[0x560D + i] <= mod[0x560D + i] <= 171, f"Exhaust VVT safety violation at row {i // 12} col {i % 12}"
+        # Warm idle VVT (0x755C5), cold VVT (0x75285/0x75345), intake VVT (0x756CD), slew maps (0x74B70/0x74BD0) 100% stock
+        assert mod[0x55C5:0x560D] == stock[0x55C5:0x560D], "Idle VVT maps must remain 100% stock"
+        assert mod[0x5285:0x5405] == stock[0x5285:0x5405], "Cold VVT maps must remain 100% stock"
+        assert mod[0x56CD:0x56CD + 192] == stock[0x56CD:0x56CD + 192], "Warm intake VVT map must remain 100% stock"
+        assert mod[0x4B70:0x4C30] == stock[0x4B70:0x4C30], "VVT slew maps must remain 100% stock"
+        checks.append("PASS: Warm exhaust VVT trim strictly in 512-1248 rpm moving toward park only (rows 4-15 >=1504 rpm, idle, cold, intake & slew 100% stock).")
+
+    if var.cam_fl_pedal_thr is not None:
+        thr = list(mod[0x513F:0x513F + 16])
+        assert thr == [var.cam_fl_pedal_thr] * 16 and 200 <= thr[0] <= 243
+        checks.append(f"PASS: Full-load 1D VVT pedal threshold = `{thr[0]}` (`{thr[0] * 100 / 255:.1f}%` pedal, flat across all 16 RPM cells).")
 
     return checks
 
