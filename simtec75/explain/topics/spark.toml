@@ -86,6 +86,22 @@ pick = 90
 at = 45
 
 [[setting]]
+id = "temperature_weight"
+title = "Where hot-air pullback applies"
+items = ["m_ign_temp_w_base_neg"]
+say = "How much of the hot-air spark pullback is used at each speed and load."
+text = """
+Hot intake air mainly makes the engine knock under load, not at light cruise or idle. This weight lets the ECU pull timing hard under load without wasting efficiency when coasting or idling.
+"""
+higher = "stronger spark pullback when intake air is hot"
+lower = "less pullback in that speed and load zone"
+affects = "Hot summer pull-away and traffic smoothness."
+sure = "solid"
+along = "col"
+pick = 2016
+at = 48
+
+[[setting]]
 id = "starting"
 title = "Spark while starting"
 items = ["m_ign_start"]

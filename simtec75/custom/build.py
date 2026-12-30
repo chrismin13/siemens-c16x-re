@@ -652,7 +652,13 @@ class Variant:
     fc_cyl_masks: tuple[int, ...] | None = None          # 0x7194A (9x u16): 8-event injection-skip bitmasks indexed by 0..8 (ESP / soft revlim)
     strict_no_gear_specific: bool = False
     verify_neutral_stability: bool = False
-    custom_cooling: bool = True   # True = 96 C lower-opening thermostat fan/afterrun/overheat + 7,500 km OLS; False = stock 105 C map thermostat & stock OLS
+    custom_cooling: bool = True         # True = 96 C lower-opening thermostat fan/afterrun; False = stock 105 C fan curves
+    overheat_protection: str = "96c"    # "96c" (105.75 C tstat / 111.9 C AC / 119.25 C OLS), "stock_tstat" (111.75 C tstat / 115.1 C AC / 119.25 C OLS), or "off" (stock)
+    custom_ols: bool = True             # True = 7,500 km / 180-day Oil Life System; False = stock 35,000 km / 720-day OLS
+    knk_adapt_decay: int | None = None              # 0x701BF: NVM key-off knock-adapt decay counts (stock 3 = +1.125 deg/save; 0 = remember across trips)
+    knk_cell_adapt_adv: tuple[int, ...] | None = None  # 0x7C884 (6x u16 at [512,832,2112,3488,4992,6016] rpm): advance recovery rate /256 per knock-free firing
+    ign_base_retard_counts: dict[int, dict[int, int]] | None = None  # row_idx (0..15) -> {col_idx (0..11): counts to subtract} applied equally to all 4 cam corner maps 0x76164/224/2E4/3A4
+    va_ign_temp_base_w: bool = False    # True = copy GM 2010-2011 Z16XER VA58301A hot-IAT negative spark weight map 0x765CC (8x6 u8)
 
     @property
     def out_cal(self) -> Path:
@@ -925,7 +931,40 @@ VARIANTS["v10"] = replace(
 VARIANTS["v10_stock_tstat"] = replace(
     VARIANTS["v10"], label="v10_stock_tstat", diff_name="DIFF_v10_stock_tstat.md",
     custom_cooling=False,
+    overheat_protection="off",
+    custom_ols=False,
     oil_idle_floor=(700, 700, 700, 700, 900, 1000),  # stock 0x7D02C
+)
+
+# v11: surgical 95 RON knock prevention + knock-adaptation persistence on top of v10 (from 2026-12-30_0238_v10 95 RON vs LPG drive).
+# RPM axis (0x743F8, 16): [512, 800, 992, 1248, 1504, 1792, 2016, 2304, 2496, 3008, 3808, 4192, 4800, 5408, 6016, 6496]
+# Load axis (0x74409, 12): [9, 15, 20, 25, 31, 38, 44, 57, 70, 84, 96, 114]
+# Counts subtracted equally from all 4 cam corner base maps (0x76164/224/2E4/3A4); 1 count = 0.375 deg (4 = -1.50 deg, 6 = -2.25 deg).
+# Idle (<=992 rpm), light cruise (load<=25), >=4192 rpm, all m_ign_opt_* (L2 reference), and knock sensor thresholds stay 100% stock.
+V11_IGN_BASE_RETARD: dict[int, dict[int, int]] = {
+    3:  {4: 3, 5: 4, 6: 4, 7: 6, 8: 6, 9: 6, 10: 4},  # 1248 rpm
+    4:  {4: 4, 5: 4, 6: 4, 7: 6, 8: 6, 9: 6, 10: 4},  # 1504 rpm
+    5:  {4: 4, 5: 4, 6: 4, 7: 6, 8: 6, 9: 6, 10: 4},  # 1792 rpm
+    6:  {4: 4, 5: 4, 6: 4, 7: 6, 8: 6, 9: 6, 10: 4},  # 2016 rpm
+    7:  {4: 4, 5: 4, 6: 4, 7: 6, 8: 6, 9: 6, 10: 4},  # 2304 rpm
+    8:  {4: 2, 5: 3, 6: 4, 7: 6, 8: 6, 9: 6, 10: 4},  # 2496 rpm (medium load tapered)
+    9:  {                  7: 4, 8: 6, 9: 6, 10: 4},  # 3008 rpm (high load only; load<=44 had 0/23 knock)
+    10: {                        8: 3, 9: 3, 10: 2},  # 3808 rpm (high-load taper; >=4192 rpm had 0/48 knock)
+}
+
+VARIANTS["v11"] = replace(
+    VARIANTS["v10"], label="v11", diff_name="DIFF_v11.md",
+    knk_adapt_decay=0,
+    knk_cell_adapt_adv=(6, 6, 4, 3, 2, 2),
+    ign_base_retard_counts=V11_IGN_BASE_RETARD,
+    va_ign_temp_base_w=True,
+)
+
+VARIANTS["v11_stock_tstat"] = replace(
+    VARIANTS["v11"], label="v11_stock_tstat", diff_name="DIFF_v11_stock_tstat.md",
+    custom_cooling=False,
+    overheat_protection="stock_tstat",
+    custom_ols=True,
 )
 
 
@@ -1398,8 +1437,12 @@ def apply_all_edits(p: CalPatcher, prog: bytes, var: Variant):
 
     # =========================================================================
     # GROUP 5: Cooling Fan (T1), Overheat Protection (T2) & Oil Life System (T3)
-    # Skipped when custom_cooling=False (stock 105 C map thermostat & stock OLS).
+    # Split cleanly into:
+    #   - custom_cooling: 96 C lower-opening thermostat fan/afterrun (stock 105 C fans when False)
+    #   - overheat_protection: "96c", "stock_tstat" (conservative overheat guard for stock 105 C stat), or "off"
+    #   - custom_ols: 7,500 km / 180-day Oil Life System
     # =========================================================================
+    ect_fmt = lambda v: f"{v} ({v*0.75-48:.2f} C)"
     if var.custom_cooling:
         g5 = "5. Cooling Fan (96 C Thermostat), Overheat Protection & Oil Life System"
 
@@ -1417,7 +1460,6 @@ def apply_all_edits(p: CalPatcher, prog: bytes, var: Variant):
                         str([round(x * 0.1875 - 48, 1) for x in old_fan_dn]) + " C",
                         str([round(x * 0.1875 - 48, 1) for x in new_fan_dn]) + " C")
 
-        ect_fmt = lambda v: f"{v} ({v*0.75-48:.2f} C)"
         p.set_u8(g5, "T1, T2", 0x70362, 204, "c_fan_afterrun_on_ect",
                  "Enable key-off fan afterrun above 105.0 C (was 120.0 C) to prevent hot shutdown heat-soak", ect_fmt)
         p.set_u8(g5, "T1, T2", 0x70361, 195, "c_fan_afterrun_off_ect",
@@ -1436,17 +1478,23 @@ def apply_all_edits(p: CalPatcher, prog: bytes, var: Variant):
                         "Allow up to 60 s key-off fan afterrun at >= 105 C ECT (was 0 s unless oil >= 120 C); stops early at 98.25 C & gentle on battery",
                         str([v // 10 for v in old_ar_r3]) + " s", str([v // 10 for v in new_ar_r3]) + " s")
 
-        # Earlier map-thermostat overheat force-open (0x7036B: 117.75 C -> 105.75 C, clears below 100.5 C)
-        # Normal driving stays 93-100 C so heater stays off; only activates if cooling climbs to Stage 2 fan temp!
-        p.set_u8(g5, "T1, T2", 0x7036B, 205, "c_thst_overheat_open_ect",
-                 "Force map-thermostat heater to 100% wide-open at 105.75 C (was 117.75 C; clears <100.5 C) — zero normal wear, +12 C earlier overheat protection", ect_fmt)
+    if var.overheat_protection != "off":
+        g5 = ("5. Cooling Fan (96 C Thermostat), Overheat Protection & Oil Life System"
+              if var.custom_cooling else "5. Overheat Protection (Stock 105 C Thermostat) & Oil Life System")
+        if var.overheat_protection == "96c":
+            thst_open, thst_why = 205, "Force map-thermostat heater to 100% wide-open at 105.75 C (was 117.75 C; clears <100.5 C) — zero normal wear, +12 C earlier overheat protection"
+            ac_cut, ac_why = 853, "Cut A/C compressor heat load early at 111.9 C (was 122.1 C) — protects cooling margin and alerts driver immediately"
+            ac_hyst_why = "3.9 C hysteresis for A/C overheat cutout (re-enables at 108.0 C)"
+        elif var.overheat_protection == "stock_tstat":
+            thst_open, thst_why = 213, "Force map-thermostat heater to 100% wide-open at 111.75 C (was 117.75 C; right at stock Stage 2 fan) — zero normal 105 C wear, +6 C earlier overheat rescue"
+            ac_cut, ac_why = 870, "Cut A/C compressor heat load earlier at 115.1 C (was 122.1 C; above stock Stage 2 fan) — dumps heat load 7 C earlier without interrupting normal A/C"
+            ac_hyst_why = "3.9 C hysteresis for A/C overheat cutout (re-enables at 111.2 C)"
+        else:
+            raise ValueError(f"unknown overheat_protection {var.overheat_protection!r}")
 
-        # Earlier A/C overheat cut-out (122.1 C -> 111.9 C, back on at 108.0 C)
-        p.set_u16(g5, "T2", 0x70786, 853, "c_ac_overheat_ect_q2",
-                  "Cut A/C compressor heat load early at 111.9 C (was 122.1 C) — protects cooling margin and alerts driver immediately",
-                  lambda v: f"{v} ({v*0.1875-48:.2f} C)")
-        p.set_u8(g5, "T2", 0x70372, 21, "c_ac_overheat_ect_hyst",
-                 "3.9 C hysteresis for A/C overheat cutout (re-enables at 108.0 C)", lambda v: f"{v} ({v*0.1875:.2f} C)")
+        p.set_u8(g5, "T1, T2", 0x7036B, thst_open, "c_thst_overheat_open_ect", thst_why, ect_fmt)
+        p.set_u16(g5, "T2", 0x70786, ac_cut, "c_ac_overheat_ect_q2", ac_why, lambda v: f"{v} ({v*0.1875-48:.2f} C)")
+        p.set_u8(g5, "T2", 0x70372, 21, "c_ac_overheat_ect_hyst", ac_hyst_why, lambda v: f"{v} ({v*0.1875:.2f} C)")
 
         old_oil_idle = [struct.unpack_from("<H", stock, 0xD02C + 2 * i)[0] for i in range(6)]
         new_oil_idle = list(var.oil_idle_floor)
@@ -1465,6 +1513,9 @@ def apply_all_edits(p: CalPatcher, prog: bytes, var: Variant):
         p.set_u8(g5, "T2, T3", 0x702A8, 223, "c_ols_overheat_ect",
                  "Trip OLS overheat oil-change warning at 119.25 C (for 3 s; stock 141.75 C disabled)", ect_fmt)
 
+    if var.custom_ols:
+        g5 = ("5. Cooling Fan (96 C Thermostat), Overheat Protection & Oil Life System"
+              if var.custom_cooling else "5. Overheat Protection (Stock 105 C Thermostat) & Oil Life System")
         # Oil Life System -> balanced 7,500 km / 6 months (180 days) with idling/severe-duty scaling
         p.set_u16(g5, "T3", 0x7074E, 180, "c_ols_days_max",
                   "Set oil-life calendar limit to 180 days / 6 months (stock 720 days / 24 months)", lambda v: f"{v} days")
@@ -1563,6 +1614,56 @@ def apply_all_edits(p: CalPatcher, prog: bytes, var: Variant):
                     f"Scale cruise engagement integral seed uniformly by {var.cruise_i_init_scale:.2f}x (preserving physical speed/aero-drag ratio) to soften the first tick when resuming or setting from fuel cut",
                     f"min={min(raw_i)} max={max(raw_i)} ({min(raw_i)/1.28:.0f}..{max(raw_i)/1.28:.0f}% demand)",
                     f"min={min(new_i)} max={max(new_i)} ({min(new_i)/1.28:.0f}..{max(new_i)/1.28:.0f}% demand)")
+
+    # =========================================================================
+    # GROUP 8: 95 RON Knock Prevention & Adaptation Persistence (M8)
+    # All edits strictly RETARD or preserve learned retard (never advance timing).
+    # Knock sensor thresholds, -12 deg max retard, m_ign_opt_* (L2 reference),
+    # warm transient retard (0x76DAC), exhaust VVT, and fueling stay 100% stock.
+    # =========================================================================
+    if (var.knk_adapt_decay is not None or var.knk_cell_adapt_adv is not None
+            or var.ign_base_retard_counts is not None or var.va_ign_temp_base_w):
+        g8 = "8. 95 RON Knock Prevention & Adaptation Persistence (M8)"
+        if var.knk_adapt_decay is not None:
+            p.set_u8(g8, "M8, 95 RON knock", 0x701BF, var.knk_adapt_decay, "c_knk_adapt_decay",
+                     "Keep learned 60-cell per-cylinder knock retard across key-off NVM saves (stock 3 = +1.125 deg wiped per key-off, erasing 19/21 learned 95 RON cells); still unlearns cleanly on 98 RON/LPG",
+                     lambda v: f"{v} (+{v * 0.375:.3f} deg/save)")
+        if var.knk_cell_adapt_adv is not None:
+            assert len(var.knk_cell_adapt_adv) == 6
+            old_adv = [struct.unpack_from("<H", stock, 0xC884 + 2 * i)[0] for i in range(6)]
+            new_adv = list(var.knk_cell_adapt_adv)
+            p.set_u16_array(g8, "M8, 95 RON knock", 0x7C884, new_adv, "m_knk_cell_adapt",
+                            "Calm low-rpm knock-adaptation advance recovery ([512,832,2112,3488,4992,6016] rpm): stock [34,34,...] erased ~0.375 deg/s at 1500 rpm between pulls; [6,6,...] holds 95 RON learning while still recovering cleanly on 98 RON/LPG",
+                            f"{old_adv} (/256 per firing)", f"{new_adv} (/256 per firing)")
+        if var.ign_base_retard_counts is not None:
+            base_maps = [
+                (0x76164, "m_ign_base_cam00"),
+                (0x76224, "m_ign_base_cam01"),
+                (0x762E4, "m_ign_base_cam10"),
+                (0x763A4, "m_ign_base_cam11"),
+            ]
+            max_cnt = max(cnt for cols in var.ign_base_retard_counts.values() for cnt in cols.values())
+            n_cells = sum(len(cols) for cols in var.ign_base_retard_counts.values())
+            for addr, name in base_maps:
+                raw = list(stock[addr - CAL_BASE:addr - CAL_BASE + 192])
+                mod_m = list(raw)
+                for r_idx, cols in var.ign_base_retard_counts.items():
+                    for c_idx, cnt in cols.items():
+                        assert 0 <= r_idx < 16 and 0 <= c_idx < 12 and cnt >= 0
+                        idx = r_idx * 12 + c_idx
+                        assert mod_m[idx] >= cnt + 20, f"{name}[{r_idx},{c_idx}] raw {mod_m[idx]} too close to floor"
+                        mod_m[idx] -= cnt
+                p.set_bytes(g8, "M8, 95 RON knock", addr, mod_m, name,
+                            f"Surgical -{max_cnt * 0.375:.2f} deg max base-spark trim across {n_cells}/192 cells (1248-3808 rpm, medium/high load) matched identically across all 4 cam corner maps from 2026-12-30_0238_v10 95 RON knock logs; idle, light cruise <=25, >=4192 rpm, and m_ign_opt_* 100% stock",
+                            "stock SA58300A (16x12 u8)", f"{n_cells} cells retarded -0.75..-2.25 deg (0 advance anywhere)")
+        if var.va_ign_temp_base_w:
+            va_path = SIMTEC_DIR / "sps/VA58301A.dr"
+            va_bytes = va_path.read_bytes()
+            va_w = list(va_bytes[0x65CC:0x65CC + 48])
+            old_w = list(stock[0x65CC:0x65CC + 48])
+            p.set_bytes(g8, "M8, hot-IAT knock", 0x765CC, va_w, "m_ign_temp_base_w",
+                        "Adopt GM 2010-2011 Z16XER (VA58301A) hot-IAT negative spark weight map (8x6 u8): strengthens >32 C IAT pull-away retard at 512-992 rpm high load (0.20-0.60 -> 0.50-0.70) while removing idle/light-load (load 26) hot retard (0.20-0.60 -> 0.00)",
+                        f"SA58300A 8x6 (col0={old_w[0::6]})", f"VA58301A 8x6 (col0={va_w[0::6]})")
 
 
 # ---------------------------------------------------------------------------
@@ -1695,11 +1796,14 @@ def verify_safety(prog: bytes, stock: bytes, mod: bytes, edits: list[EditRecord]
     unexpected = [a for a in diff_addrs if a not in allowed]
     assert not unexpected, f"UNEXPECTED MODIFIED BYTES outside EditRecords: {[hex(a) for a in unexpected[:10]]}"
     untouched_note = (
-        "base/optimum spark maps, knock, VVT, fueling, rev limiter 100% untouched"
-        if var.alt_filt is not None else (
-            "base/optimum spark maps, knock, VVT, fueling, rev limiter, alternator/fan load filters 100% untouched"
-            if (var.ignpath_blend_dn_flare is not None or var.ignpath_blend_dn_idle is not None) else
-            "VVT, fueling, spark, knock, rev limiter, alternator/fan load filters 100% untouched"
+        "optimum spark maps (L2 ref), knock thresholds/-12 deg max retard, warm transient spark retard (0x76DAC), exhaust VVT, fueling, rev limiter 100% untouched"
+        if var.ign_base_retard_counts is not None else (
+            "base/optimum spark maps, knock, VVT, fueling, rev limiter 100% untouched"
+            if var.alt_filt is not None else (
+                "base/optimum spark maps, knock, VVT, fueling, rev limiter, alternator/fan load filters 100% untouched"
+                if (var.ignpath_blend_dn_flare is not None or var.ignpath_blend_dn_idle is not None) else
+                "VVT, fueling, spark, knock, rev limiter, alternator/fan load filters 100% untouched"
+            )
         )
     )
     checks.append(f"PASS: Exact allowlist verified — all `{len(diff_addrs)}` modified bytes belong strictly to explicit edits + checksums ({untouched_note}).")
@@ -1875,15 +1979,26 @@ def verify_safety(prog: bytes, stock: bytes, mod: bytes, edits: list[EditRecord]
     if var.label != "v1":
         checks += verify_v2(stock, mod, pmaps, l2, var)
 
-    # 9. Fan hysteresis sanity
+    # 9. Fan hysteresis & spark-retard-only sanity
     f_up = [struct.unpack_from("<H", mod, 0x132E + 2 * i)[0] * 0.1875 - 48 for i in range(5)]
     f_dn = [struct.unpack_from("<H", mod, 0x133A + 2 * i)[0] * 0.1875 - 48 for i in range(5)]
     if var.custom_cooling:
         assert f_up[1] > f_dn[1] > 96.0 and f_up[2] > f_dn[2] > f_up[1]
         checks.append(f"PASS: Fan hysteresis valid — S1 ON `{f_up[1]:.1f} C` / OFF `{f_dn[1]:.1f} C` (>96 C stat), S2 ON `{f_up[2]:.1f} C` / OFF `{f_dn[2]:.1f} C`.")
+    elif var.overheat_protection == "stock_tstat":
+        assert mod[0x132E:0x1344] == stock[0x132E:0x1344] and mod[0x362] == stock[0x362]
+        assert mod[0x36B] == 213 and struct.unpack_from("<H", mod, 0x786)[0] == 870
+        checks.append(f"PASS: Stock 105 C fan curves preserved (S1 ON `{f_up[1]:.1f} C` / OFF `{f_dn[1]:.1f} C`) with conservative overheat guard (tstat force-open `111.75 C`, A/C cut `115.1 C`, OLS overheat `119.25 C`) and 7,500 km OLS.")
     else:
         assert mod[0x132E:0x1344] == stock[0x132E:0x1344] and mod[0x36B] == stock[0x36B] and mod[0x362] == stock[0x362]
         checks.append(f"PASS: Stock 105 C thermostat cooling & Oil Life System 100% preserved — S1 ON `{f_up[1]:.1f} C` / OFF `{f_dn[1]:.1f} C`, S2 ON `{f_up[2]:.1f} C` / OFF `{f_dn[2]:.1f} C`.")
+
+    if var.ign_base_retard_counts is not None:
+        for base_off in (0x6164, 0x6224, 0x62E4, 0x63A4):
+            for i in range(192):
+                assert mod[base_off + i] <= stock[base_off + i], f"SPARK SAFETY VIOLATION: advanced timing at 0x{CAL_BASE + base_off + i:05X}"
+        assert mod[0x6814:0x6BD4] == stock[0x6814:0x6BD4], "m_ign_opt_* must remain 100% stock"
+        checks.append("PASS: Base spark edits strictly retard-only (zero advance in any cell of all 4 cam corner maps); all 5 m_ign_opt_* maps 100% stock.")
 
     return checks
 

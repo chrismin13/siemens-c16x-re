@@ -1,0 +1,23 @@
+name = "v11"
+sha256 = ["0578979e"]
+file = "SA58300A_custom_v11.dr"
+title = "95 RON knock prevention and persistent knock learning"
+status = "Built and simulated 30 December 2026; ready to flash (also built as v11_stock_tstat for stock 105 C thermostats)"
+order = 11
+series = true
+based_on = "v10"
+
+wanted = "Keep everything that worked on v10 (\"Truly, utterly beautiful\") while eliminating audible light knock on fresh 95 RON petrol under low- and mid-rev load, stopping the ECU from forgetting learned knock retard every time the car is parked, and adding GM's newer hot-air spark weight table."
+changed = [
+  "Trimmed the four cam-corner base spark maps identically by 0.75 to 2.25 degrees only inside the logged 95 RON knock pocket (1248 to 3808 rpm, medium to high load), leaving idle, light cruise, above 4192 rpm, optimum spark (Level-2 reference), and knock detection thresholds completely stock",
+  "Set key-off knock-adaptation decay to zero so learned per-cylinder knock protection survives parking instead of wiping 1.125 degrees every key-off, and slowed low-rev knock recovery so it stops forgetting between pulls while still recovering cleanly on 98 RON or LPG",
+  "Adopted GM's 2010-2011 Z16XER hot-intake-air spark weight table for stronger hot-weather pull-away knock protection without pulling timing at idle or light load",
+]
+drove = "Built from the 35-minute 95 RON vs LPG knock drive on v10 (2026-12-30_0238_v10: 426 knock samples across all four cylinders on fresh 95 RON, peak 4.12 degrees, 21/240 learned cells in 1152-2912 rpm, versus zero new dynamic knock on LPG). Not flashed yet."
+learned = "On v10 with fresh 95 RON, 87.6% of knock occurred in steady load rather than tip-in, and key-off decay erased 19 of the 21 learned cells on a single shutdown while fast low-rev recovery erased learned retard in seconds between pulls."
+
+[why]
+"spark/normal" = { why = "Fresh 95 RON knocked across all four cylinders in 1248-3808 rpm at medium-to-high load (426 samples, up to 4.12 degrees dynamic and 2.25 degrees learned) while LPG produced zero new dynamic knock. Retarding all four cam-corner base maps equally by 0.75-2.25 degrees strictly inside that pocket stops knock before it starts while keeping idle, light cruise, high revs, and the Level-2 optimum spark maps 100% stock.", catch = "On a steep 7% highway hill in 5th gear at wide-open throttle, cruise simulation dips 0.72 km/h more (5.53 -> 6.25 km/h); on 95 RON stock timing knocked 2.25-3.75 degrees there anyway." }
+"spark/temperature_weight" = { why = "GM updated this table in 2010-2011 Z16XER calibrations (VA58301A) to apply stronger hot-intake-air spark pullback during low-rev high-load pull-away (512-992 rpm) while removing unnecessary hot-air retard at idle and very light load." }
+"knock/forgets_on_stop" = { why = "Stock key-off decay erased 1.125 degrees from every learned cylinder cell on every shutdown, wiping 19 of 21 learned 95 RON cells overnight so the engine had to knock all over again on the next drive. Zero keeps learned protection across trips until higher-octane fuel lets it recover naturally." }
+"knock/unlearns" = { why = "Stock low-rev recovery (34/256 per firing) erased learned knock retard ~10x faster at 1500 rpm (~0.375 deg/s) than at mid/high revs, causing knock to return between traffic lights. Lowering the bottom two cells to 6/256 holds protection between pulls while still recovering cleanly on 98 RON or LPG." }

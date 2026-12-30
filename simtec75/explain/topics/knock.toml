@@ -90,3 +90,30 @@ lower = "further below zero: it may learn more"
 affects = "How the car pulls after a tank of poor petrol. It learns back slowly."
 sure = "code"
 at = 2000
+
+[[setting]]
+id = "forgets_on_stop"
+title = "How much it forgets when you switch off"
+items = ["c_knk_adapt_decay"]
+say = "Each time the ECU saves its memory at key-off, it moves every learned cylinder back toward zero by this much."
+text = """
+If the ECU forgets a step every time you park, marginal petrol has to knock all over again on the next trip before it backs off again.
+"""
+higher = "forgets learned knock sooner after parking"
+lower = "keeps learned knock across trips until clean fuel lets it recover on the road"
+affects = "Whether light knocking on lower-octane petrol returns every time you restart the car."
+sure = "solid"
+
+[[setting]]
+id = "unlearns"
+title = "How fast learned knock fades while driving"
+items = ["m_knk_cell_adapt"]
+say = "Once the quick pullback has cleared, each clean firing slowly moves the cylinder's learned table back toward zero."
+text = """
+This runs per firing without knock, by engine speed. Too fast at low revs and the ECU forgets what it learned between one hill or traffic light and the next.
+"""
+higher = "moves back to normal timing sooner on good fuel, but forgets marginal fuel quicker"
+lower = "holds learned protection longer between pulls; still recovers cleanly on higher-octane petrol or LPG"
+affects = "Whether light knock comes back a few seconds after the ECU just quieted it down."
+sure = "solid"
+at = 2112
