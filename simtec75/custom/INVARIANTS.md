@@ -1,6 +1,6 @@
 # Simtec 75 Calibration Invariants & Lessons Learned (`Z16XER` / `SA58300A`)
 
-Read this before designing or editing any calibration (`v10+`) or program change. Current on-car calibration: **`v11`** (`0578979e`, since 2026-12-30 17:23 EET, verified `0/1,947` knock on 95 RON, see [CHANGES_v11.md](CHANGES_v11.md)); **`v12`** (`7b62ae2c`, [CHANGES_v12.md](CHANGES_v12.md)) is built and verified ready to flash. Historical files (`CHANGES_v1..v9.md`, `DIFF_v1..v9.md`, `v5_study/`, `v6_study/`, `scorecard.py`) are kept for reference links only.
+Read this before designing or editing any calibration (`v10+`) or program change. Current on-car calibration: **`v12`** (`7b62ae2c`, since 2026-12-30 18:35 EET, rolling idle + low-RPM warm exhaust VVT verified on `2026-12-30_1836_v12`, see [CHANGES_v12.md](CHANGES_v12.md)). Historical files (`CHANGES_v1..v9.md`, `DIFF_v1..v9.md`, `v5_study/`, `v6_study/`, `scorecard.py`) are kept for reference links only.
 
 ## 1. Non-negotiable hardware, fuel & safety invariants
 

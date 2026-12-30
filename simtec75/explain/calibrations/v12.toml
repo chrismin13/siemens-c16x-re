@@ -2,7 +2,7 @@ name = "v12"
 sha256 = ["7b62ae2c"]
 file = "SA58300A_custom_v12.dr"
 title = "Rolling idle floor and low-rev exhaust cam polish"
-status = "Built and simulated 30 December 2026; ready to flash (also built as v12_stock_tstat for stock 105 C thermostats)"
+status = "On the car since 30 December 2026 (18:35 EET); first 23.5-min hot-city 95 RON drive logged (also built as v12_stock_tstat for stock 105 C thermostats)"
 order = 12
 series = true
 based_on = "v11"
@@ -12,8 +12,8 @@ changed = [
   "Enabled the unused rolling idle floor table with its own speed axis: stays at stock 780 rpm up to 7 km/h (parked and 1st-gear crawl untouched), lifts gently to 820 rpm at 10 km/h and 840 rpm at 15+ km/h, and glides back to 780 rpm in 0.55 s when stopping",
   "Trimmed warm part-load exhaust cam retard strictly in the lowest four rev rows (512 to 1248 rpm) toward park (10.1 deg at 512-800 rpm, 15.0 deg at 992 rpm, 27.0 deg at 1248 rpm), leaving 1504-6600 rpm, full-load switch, idle, cold, intake, and cam slew maps 100% stock",
 ]
-drove = "Built right after v11's 95 RON check drive (2026-12-30_1733_v11: 0/1,947 knock samples, 0/240 learned cells) confirmed a rolling coast sag to 705 rpm and warm exhaust cam retard jumping to 35-37 degrees at 1000-1250 rpm. Not flashed yet."
-learned = "C166 firmware simulation confirms zero regressions in Normal or Sport, 60-120 ms quicker light tip-ins, +56 rpm higher rolling clutch-in catch, and automatic 0.75-10.12 degree base-spark pullback from the 4-corner ignition model across all loaded low-rev cells as internal EGR is reduced."
+drove = "Flashed 30 December 2026 (18:35 EET) and driven 23.5 min in hot city traffic on 95 RON (2026-12-30_1836_v12, 34.5 C median / 47.2 C peak intake air): shake dropped to 6.7 rpm, upshift flare +3 rpm / 90 ms, rolling coast catches stayed 790-827 rpm (owner: \"This is great, this is actually really nice. Look at that. Beautiful\"), low-rev exhaust cam dropped to 10.5 deg (<1000 rpm) and 22.5 deg (1000-1250 rpm), and learned knock cells shrank from 4 to 3."
+learned = "Rolling idle and low-rev exhaust cam trim worked as modelled with zero new low-rev knock. A full-throttle 1st-gear redline pull stayed knock-free through 3808 rpm (trimmed zone), then Cyl 1 peaked 5.25 deg at 4584-6334 rpm where spark is still stock SA58300A."
 
 [why]
 "idle/rolling" = { why = "On v11, coasting out of fuel cut at 26 km/h still sagged to 705 rpm (-75 rpm for 2 s). Activating the rolling idle floor strictly above 7 km/h (820 rpm at 10 km/h, 840 rpm from 15 km/h up) raises the rolling clutch-in catch by +56 rpm and glides back to 780 rpm in 0.55 s at stops, while leaving parked idle and 6 km/h 1st-gear traffic crawl 100% unchanged.", catch = "Slightly gentler engine braking between 10 and 20 km/h right as revs approach 840 rpm." }
