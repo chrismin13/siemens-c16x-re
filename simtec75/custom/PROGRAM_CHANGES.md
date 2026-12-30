@@ -2,7 +2,7 @@
 
 > **Track rule:** Calibration-only files (`SA58300A_custom_v*.dr`) always run standalone on the stock `O758301C` program. Any custom program build (`p2`, future `p3`) keeps its **own independent companion calibration file** (with feature switch bytes in unused space `0x77CB0…`, blank = stock behavior), so either track can be flashed and rolled back independently.
 >
-> **Current state (2026-12-26):** Calibration-only **`v8`** is on the car (53-minute check drive `2026-12-26_0102_v8` reviewed), and **`v9`** (`b575e799`) is built and simulated as the next calibration-only flash. **`p2`** is still built and simulated on top of `v5` (see [../program/README.md](../program/README.md)), **never flashed**. Once `v9` is driven and refined, we will rebase the custom program on the settled calibration and add whichever ideas below still matter on the car.
+> **Current state (2026-12-30):** Calibration-only **`v10`** (`64efbe02`) is on the car, and **`v11`** (`0578979e`, 95 RON knock prevention + knock-adaptation persistence) is built, simulated, and ready to flash/drive first. **`p2`** is still built and simulated on top of `v5` (see [../program/README.md](../program/README.md)), **never flashed**. Once `v11` is road-tested on 95 RON (and `v12` settles rolling idle / optional low-RPM VVT), we will rebase the custom program onto the settled calibration and add whichever ideas below still matter on the car.
 
 Things calibration (`SA58300A.dr`) cannot do cleanly because the logic lives in code (`O758301C.BIN`).
 
@@ -34,6 +34,17 @@ Things calibration (`SA58300A.dr`) cannot do cleanly because the logic lives in 
 
 ---
 
+## 2b. New ideas from Ford SIM29 (`1.6 Ti-VCT`) cross-ECU reverse engineering (2026-12-30)
+
+| # | Idea | Why it matters (from `../siemens-c16x-re/compare/SIMTEC75_VS_SIM29.md`) | Where | Priority |
+|---|---|---|---|---|
+| 13 | **Ford-style Damping Air Reserve (`C1`)** | In SIM29 `0d94aa`, whenever load-change damping is ramping torque up, Ford injects up to `+15 Nm` (`0xFE382` → `0xD3D6`) into the **existing torque-reserve coordinator**: the throttle opens early to pre-fill the intake manifold while spark absorbs the excess air so actual torque follows the exact smooth damped ramp with zero clunk. Factory-grade replacement/upgrade for `p2`'s `al_up` air lead. | `0d1538`, `0d1ed4` | **High** (evaluate for `p2`/`p3` rebase; fully testable in `simtec_emu` `AirLoop`/`GearLoop`) |
+| 14 | **Hot-oil exhaust cam park protection (`C2`)** | In SIM29 `0bd476` (`0xFDB0C`), Ford parks the exhaust cam phaser whenever modelled oil temp exceeds `106 °C` at `≤ 1400 rpm` (or `135 °C` at any RPM) to protect the phaser when hot, thin oil + low RPM mean minimal oil pressure. Especially relevant for this MY2007 `Z16XER`, which has no oil-to-coolant heat exchanger. | `0c0ec2`, `0c15e0` | **Medium** (summer longevity protection for `p2`/`p3`) |
+
+*(Calibration-only `v12` candidates to test after the `v11` 95 RON drive — not program edits: **Rolling idle floor** `0x7D038`/`0x74484` [`820 rpm @ 10 km/h`, `840 rpm @ 15+ km/h`, `0x7029B = 4`], already verified in `calsim check` vs `v11` with 0 regressions and `-120 ms` Normal / `-60 ms` Sport faster light tip-ins; and optional **low-RPM warm exhaust VVT** `0x7560D` trim strictly in `512–1248 rpm` pending `v11` 95 RON knock & `cam_ex_deg` logs. B1 `0x73147` PT1 and B2 `0x705A8` fast fade-in were tested and ruled out.)*
+
+---
+
 ## 3. Open / needs data before deciding
 
 - **Wheel-speed-based driveline shake damping:** Standard ECU anti-jerk (`0d23ee`) only sees engine RPM and can only retard spark (never advance past base spark), which our C166 `DriveLoop` test confirmed barely affects low-speed 2nd-gear ringing (`0.55` vs `0.54 m/s²`). Measuring wheel-vs-engine speed twist directly from ABS CAN (`0x140`/`0x280`/`0x290`/`0x383`) is theoretically cleaner, **but** needs one short `--wheels` recording first to check frame rate and resolution (<0.1 km/h at ≥50 Hz).
@@ -46,7 +57,7 @@ Things calibration (`SA58300A.dr`) cannot do cleanly because the logic lives in 
 
 - **Anything that adds extra A/C compressor cycles:** Rejected by owner (clutch wear + already marginal cooling).
 - **Separate persistent fuel trims for LPG:** Requires modifying adaptation flash layout (`nvm_store_all`, `0df7d4`) next to immobilizer & odometer data; petrol barely runs warm enough to learn anyway. Fix the intake air leak first, and only revisit if warm petrol vs LPG STFT gap exceeds ~5% afterwards.
-- **Reducing VVT exhaust EGR (`0x7560D`) or warm transient spark retard (`0x76DAC`):** Owner confirmed light metallic clicking (knock) on 95 RON under low/mid-RPM load that disappears on 98 RON, and wants the car 100% safe on 95 RON. Our simulator has no combustion-knock model, so both stay stock.
+- **Reducing warm transient spark retard (`0x76DAC`):** Keep 100% stock for 95 RON light-knock safety. *(Re-evaluated 2026-12-30 for **low-RPM warm exhaust VVT `0x7560D`**: Ford SIM29 keeps `800–1250 rpm` exhaust retard near park while Opel slams `38–39°`, and Opel's 4-corner spark model `0ba6f6` automatically pulls `10–25°` less advance when exhaust moves toward park. Still keep `0x7560D` stock until `v11`'s 95 RON knock + `cam_ex_deg` road data is reviewed, because `simtec_emu` has no combustion-knock or dynamic VVT EGR model.)*
 - **Reading the pedal map at 10 ms instead of 20 ms (`0ce720`):** Saves at most 10 ms against ~150–250 ms of intake fill lag; not worth touching.
 - **Patching the anti-stall upward-crossing "tooth" (`0d0a98` at `0.85×` / `663 rpm`):** Harmless `+2–3 Nm` bump that rarely triggers (0/23 starts on `v8` dropped below `751 rpm`), and sits right next to Level-2 anti-stall mirror checks; not worth patching.
 
