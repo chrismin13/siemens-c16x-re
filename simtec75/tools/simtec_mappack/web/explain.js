@@ -268,9 +268,9 @@ function progLens() {
   const el = $("#lens"), pa = PROG[P.a], pb = PROG[P.b], cmp = P.a !== P.b;
   const n = PROG_ORDER.filter((id) => progDiff(FEAT[id]).changed).length;
   el.innerHTML = (cmp
-    ? `<a class="btn" href="${toProg("program")}" style="background:none;padding:6px 4px"><span><i class="key a"></i>${esc(pa?.short || P.a)}</span> <span><i class="key b"></i>${esc(pb?.short || P.b)}</span></a>` +
+    ? `<a class="btn prog-who" href="${toProg("program")}" style="padding:6px 4px"><span><i class="key a"></i>${esc(pa?.short || P.a)}</span> <span><i class="key b"></i>${esc(pb?.short || P.b)}</span></a>` +
       `<div class="seg only" role="group" aria-label="What to show"><button data-ponly="1" aria-pressed="${P.only}">${count(n, "difference")}</button><button data-ponly="" aria-pressed="${!P.only}">All ${PROG_ORDER.length}</button></div>`
-    : `<a class="btn" href="${toProg("program")}">${esc(pa?.name || P.a)}</a>`);
+    : `<a class="btn prog-who" href="${toProg("program")}">${esc(pa?.name || P.a)}</a>`);
   for (const b of el.querySelectorAll("[data-ponly]")) b.onclick = () => linkProg({ only: !!b.dataset.ponly });
 }
 function lens() {
