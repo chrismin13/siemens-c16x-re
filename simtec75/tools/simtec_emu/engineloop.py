@@ -70,6 +70,7 @@ class EngineLoop(AirLoop):
         c["E488"] = (40 + coolant_c) << 8
         c["D74E"] = 0x2E2B
         c.call(0xDCD76, limit=5_000_000)
+        c[0xFDDE] = 0x000F                                      # all 4 injectors firing so Level-2 mon_tq_actual (0xCB6D) is active
         c.s["D752"] = car.air.learnt
         c.b[0xCB55] = round((coolant_c + 48) / .75)
         c["E46E"] = c.b[0xCB55] * 4

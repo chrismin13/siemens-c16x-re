@@ -805,7 +805,7 @@ patches = ["heat_and_log"]
 items = ["oh_on", "oh_hi", "oh_lo", "oh_deb", "oh_every", "oh_id", "oh_chime", "oh_lamp", "oh_gauge"]
 switch = "oh_on"
 in = ["p2", "p3"]
-why = "This Astra has no coolant temperature gauge on the dashboard — only a red lamp (which we already lowered in the cluster to 107 °C). Adding an audible chime and flashing engine light at 109.5 °C means that if both radiator fan stages (100 and 105 °C) still can't keep the engine cool, you hear it immediately even without staring at the dash."
+why = "This Astra has no coolant temperature gauge on the dashboard — only a red lamp (which we already lowered in the cluster to 107 °C). Adding an audible chime and flashing engine light at 109.5 °C on the 96 °C mechanical-thermostat build (or 116.25 °C on the stock 105 °C thermostat build) means that if the radiator fans still can't keep the engine cool, you hear it immediately even without staring at the dash."
 catch = "A sudden coolant leak that leaves the temperature sensor sitting in air or steam can read falsely low and fool ANY temperature warning. Also, the steering-column chime message format was verified from CIM M:10.62 while this car runs M:10.57 — we should test the chime once parked before relying on it. The engine light flashes like a misfire warning, so the chime tells them apart."
 safety = "Only triggers with the engine running after coolant stays continuously hot for 2 seconds, and clears cleanly below 106.5 °C. Leaves the cluster temperature value untouched unless configured."
 sim = "Verified in the C166 emulator: sends the exact chime message every 10 s and sets the flashing engine-light bit once above 109.5 °C for 2 s, clearing below 106.5 °C."
@@ -819,7 +819,7 @@ related = ["cooling/fan_on", "cooling/thermostat", "ac/too_hot"]
 [feature.behavior]
 stock = "No audible overheat chime from the ECU — relies solely on the instrument cluster's red coolant lamp."
 p2 = "Chimes every 10 s and flashes the engine light if coolant stays at or above 109.5 °C for 2 s with the engine running, clearing below 106.5 °C."
-p3 = "Chimes every 10 s and flashes the engine light if coolant stays at or above 109.5 °C for 2 s with the engine running, clearing below 106.5 °C."
+p3 = "Chimes every 10 s and flashes the engine light if coolant stays hot for 2 s with the engine running: 109.5 °C on / 106.5 °C off on the 96 °C thermostat build (116.25 °C on / 113.25 °C off on the stock 105 °C thermostat build)."
 
 [[feature.knob]]
 label = "Overheat warning"
@@ -873,21 +873,21 @@ patches = ["idle_support"]
 items = ["ac_on", "ac_cap", "el_on", "el_nm"]
 switch = "ac_on"
 in = ["p3"]
-why = "When the A/C compressor clutches in, the factory ECU runs that load through a slow 1.3-second filter before adding pull — so the engine takes the hit first and catches up second. Similarly, switching on heavy electrical loads (heated rear window, power windows, steering-wheel/fan draw) pulls battery voltage down suddenly and loads the alternator. Adding an immediate lead for the A/C lag and a fast decaying catch on ≥0.4 V dips keeps idle steady."
+why = "When the A/C compressor clutches in, the factory ECU runs that load through a slow 1.3-second filter before adding pull — so the engine takes the hit first and catches up second. Similarly, switching on heavy electrical loads (heated rear window, power windows, steering-wheel/fan draw) pulls battery voltage down suddenly and loads the alternator. Adding an immediate lead for the A/C lag and a fast decaying catch on >0.4 V (≥0.5 V) dips keeps idle steady."
 catch = "Never cycles or disconnects the A/C compressor (respecting your rule against extra clutch wear). Only acts at idle or very light gas (<10% pedal)."
 safety = "Both catches plus fan spin-up share one hard combined ceiling of 10 Nm total, only run at idle or <10% pedal, and stand down automatically in limp mode or safety-monitor reaction."
-sim = "Verified in the C166 emulator: immediately cancels the 1.3 s A/C loss filter lag up to +8 Nm and catches sudden ≥0.4 V battery dips up to +4 Nm with 0 safety-monitor faults."
+sim = "Verified in the C166 emulator: immediately cancels the 1.3 s A/C loss filter lag up to +8 Nm and catches sudden >0.4 V (≥0.5 V) battery dips up to +4 Nm with 0 safety-monitor faults."
 detail = """
 Combines two fast load-catch estimators inside the 100 Hz floor path (only active at idle or below ~10% gas, and sharing a single 10 Nm hard cap with the fan spin-up pulse):
 
 - **Fast A/C catch:** Compares the ECU's instantaneous A/C compressor load against the slow 1.28 s filtered loss value; whenever the filtered loss is lagging behind, bridges the exact gap (up to +8 Nm) immediately and fades naturally to 0 as the factory filter catches up.
-- **Electrical-dip catch:** Tracks a slow 1.28 s baseline of battery voltage; if voltage drops suddenly by 0.4 V or more below baseline, injects 0.5 Nm per 0.1 V of dip (up to +4 Nm) and decays smoothly over ~0.9 s.
+- **Electrical-dip catch:** Tracks a slow 1.28 s baseline of battery voltage; if voltage drops suddenly by more than 0.4 V (≥0.5 V) below baseline, injects 0.5 Nm per 0.1 V of dip (up to +4 Nm) and decays smoothly over ~0.9 s.
 """
 related = ["ac/load", "ac/switch_on", "idle/alternator_load", "sensors/battery"]
 
 [feature.behavior]
 stock = "Waits on a slow 1.3 s loss filter when A/C engages, and waits for revs to fall before reacting to sudden electrical loads."
-p3 = "Bridges the A/C load filter lag immediately (up to +8 Nm) and catches sudden ≥0.4 V electrical dips (up to +4 Nm) at idle or light gas."
+p3 = "Bridges the A/C load filter lag immediately (up to +8 Nm) and catches sudden >0.4 V (≥0.5 V) electrical dips (up to +4 Nm) at idle or light gas."
 
 [[feature.knob]]
 label = "Fast A/C compressor catch"

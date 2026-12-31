@@ -257,122 +257,196 @@ lvc_even:
     add   r12,#2
     sub   r5,#1
     jmp   ne,lvc_even
-    ; Safety ceilings on live-tunable torque/RPM/time parameters (preserve 0xFF/0xFFFF stock blank)
+    ; Safety ceilings on live-tunable torque/RPM/time parameters.
+    ; Preserve 0xFF/0xFFFF stock blank ONLY when the owning feature switch is OFF (!= 1);
+    ; whenever a feature is ON (== 1), enforce its ceiling unconditionally so $3D 0xFF/0xFFFF cannot bypass it.
     mov   r4,[lv_ls_res_max]
+    movb  rl5,[lv_ls_on]
+    cmpb  rl5,#1
+    jmp   eq,lvc_lrm_chk
     cmp   r4,#0xffff
-    jmp   eq,lvc_fi
+    jmp   eq,lvc_lrr
+lvc_lrm_chk:
     cmp   r4,#384                   ; <= 12.0 Nm spark cushion
-    jmp   ule,lvc_fi
+    jmp   ule,lvc_lrr
     mov   r4,#384
     mov   [lv_ls_res_max],r4
+lvc_lrr:
+    mov   r4,[lv_ls_res_rpm]
+    movb  rl5,[lv_ls_on]
+    cmpb  rl5,#1
+    jmp   eq,lvc_lrr_chk
+    cmp   r4,#0xffff
+    jmp   eq,lvc_fi
+lvc_lrr_chk:
+    cmp   r4,#2000                  ; <= 2000 rpm low-RPM spark cushion cutoff
+    jmp   ule,lvc_fi
+    mov   r4,#2000
+    mov   [lv_ls_res_rpm],r4
 lvc_fi:
     movbz r4,[lv_fi_nm]
+    movb  rl5,[lv_fi_on]
+    cmpb  rl5,#1
+    jmp   eq,lvc_fi_chk
     cmp   r4,#0xff
     jmp   eq,lvc_el
+lvc_fi_chk:
     cmp   r4,#8                     ; <= 8 Nm fan inrush
     jmp   ule,lvc_el
     movb  rl4,#8
     movb  [lv_fi_nm],rl4
 lvc_el:
     movbz r4,[lv_el_nm]
+    movb  rl5,[lv_el_on]
+    cmpb  rl5,#1
+    jmp   eq,lvc_el_chk
     cmp   r4,#0xff
     jmp   eq,lvc_ac
+lvc_el_chk:
     cmp   r4,#8                     ; <= 8 Nm electrical dip catch
     jmp   ule,lvc_ac
     movb  rl4,#8
     movb  [lv_el_nm],rl4
 lvc_ac:
     movbz r4,[lv_ac_cap]
+    movb  rl5,[lv_ac_on]
+    cmpb  rl5,#1
+    jmp   eq,lvc_ac_chk
     cmp   r4,#0xff
     jmp   eq,lvc_cg
+lvc_ac_chk:
     cmp   r4,#12                    ; <= 12 Nm A/C lag catch
     jmp   ule,lvc_cg
     movb  rl4,#12
     movb  [lv_ac_cap],rl4
 lvc_cg:
     movbz r4,[lv_cg_rpm]
+    movb  rl5,[lv_cg_on]
+    cmpb  rl5,#1
+    jmp   eq,lvc_cg_chk
     cmp   r4,#0xff
     jmp   eq,lvc_cgs
+lvc_cg_chk:
     cmp   r4,#250                   ; <= +250 rpm cold-start glide
     jmp   ule,lvc_cgs
     movb  rl4,#250
     movb  [lv_cg_rpm],rl4
 lvc_cgs:
     movbz r4,[lv_cg_sec]
+    movb  rl5,[lv_cg_on]
+    cmpb  rl5,#1
+    jmp   eq,lvc_cgs_chk
     cmp   r4,#0xff
     jmp   eq,lvc_drs
+lvc_cgs_chk:
     cmp   r4,#40                    ; <= 40 s cold-start glide
     jmp   ule,lvc_drs
     movb  rl4,#40
     movb  [lv_cg_sec],rl4
 lvc_drs:
     movbz r4,[lv_dr_scale]
+    movb  rl5,[lv_dr_on]
+    cmpb  rl5,#1
+    jmp   eq,lvc_drs_chk
     cmp   r4,#0xff
     jmp   eq,lvc_clm
+lvc_drs_chk:
     cmp   r4,#64                    ; <= 2.0x Damping Air Reserve scale
     jmp   ule,lvc_clm
     movb  rl4,#64
     movb  [lv_dr_scale],rl4
 lvc_clm:
     mov   r4,[lv_cr_cl_max]
+    movb  rl5,[lv_cr_sh_on]
+    cmpb  rl5,#1
+    jmp   eq,lvc_clm_chk
     cmp   r4,#0xffff
     jmp   eq,lvc_scb
+lvc_clm_chk:
     cmp   r4,#500                   ; <= 5.0 s max clutch shift hold
     jmp   ule,lvc_scb
     mov   r4,#500
     mov   [lv_cr_cl_max],r4
 lvc_scb:
     mov   r4,[lv_sc_band]
+    movb  rl5,[lv_sc_on]
+    cmpb  rl5,#1
+    jmp   eq,lvc_scb_chk
     cmp   r4,#0xffff
     jmp   eq,lvc_pfm
+lvc_scb_chk:
     cmp   r4,#255                   ; <= +-8.0 Nm (guarantees 256*255 fits u16)
     jmp   ule,lvc_pfm
     mov   r4,#255
     mov   [lv_sc_band],r4
 lvc_pfm:
     movbz r4,[lv_pf_max]
+    movb  rl5,[lv_pf_on]
+    cmpb  rl5,#1
+    jmp   eq,lvc_pfm_chk
     cmp   r4,#0xff
     jmp   eq,lvc_nsg
+lvc_pfm_chk:
     cmp   r4,#60                    ; <= 23.5% pedal (guarantees 60*1024 fits u16)
     jmp   ule,lvc_nsg
     movb  rl4,#60
     movb  [lv_pf_max],rl4
 lvc_nsg:
     movbz r4,[lv_ls_ns_gain]
+    movb  rl5,[lv_ls_nostack]
+    cmpb  rl5,#1
+    jmp   eq,lvc_nsg_chk
     cmp   r4,#0xff
     jmp   eq,lvc_lrp
+lvc_nsg_chk:
     cmp   r4,#128                   ; <= 4.0 Nm/count (guarantees 255*128 fits u16)
     jmp   ule,lvc_lrp
     movb  rl4,#128
     movb  [lv_ls_ns_gain],rl4
 lvc_lrp:
     movbz r4,[lv_ls_res_ped]
+    movb  rl5,[lv_ls_on]
+    cmpb  rl5,#1
+    jmp   eq,lvc_lrp_chk
     cmp   r4,#0xff
     jmp   eq,lvc_izb
+lvc_lrp_chk:
     cmp   r4,#100                   ; <= 39% pedal (guarantees 384*50 fits u16)
     jmp   ule,lvc_izb
     movb  rl4,#100
     movb  [lv_ls_res_ped],rl4
 lvc_izb:
     movbz r4,[lv_iz_band]
+    movb  rl5,[lv_iz_on]
+    cmpb  rl5,#1
+    jmp   eq,lvc_izb_chk
     cmp   r4,#0xff
     jmp   eq,lvc_fcs
+lvc_izb_chk:
     cmp   r4,#60                    ; <= +600 rpm
     jmp   ule,lvc_fcs
     movb  rl4,#60
     movb  [lv_iz_band],rl4
 lvc_fcs:
     movbz r4,[lv_fc_step]
+    movb  rl5,[lv_fc_on]
+    cmpb  rl5,#1
+    jmp   eq,lvc_fcs_chk
     cmp   r4,#0xff
     jmp   eq,lvc_csr
+lvc_fcs_chk:
     cmp   r4,#128                   ; <= 4.0 Nm/10 ms
     jmp   ule,lvc_csr
     movb  rl4,#128
     movb  [lv_fc_step],rl4
 lvc_csr:
     movbz r4,[lv_cr_so_rate]
+    movb  rl5,[lv_cr_so_on]
+    cmpb  rl5,#1
+    jmp   eq,lvc_csr_chk
     cmp   r4,#0xff
     jmp   eq,lvc_vlg
+lvc_csr_chk:
     cmp   r4,#0
     jmp   eq,lvc_vlg                ; 0 = off (instant cut)
     cmp   r4,#15
@@ -386,8 +460,12 @@ lvc_csr_hi:
     movb  [lv_cr_so_rate],rl4
 lvc_vlg:
     movbz r4,[lv_vl_gain]
+    movb  rl5,[lv_vl_on]
+    cmpb  rl5,#1
+    jmp   eq,lvc_vlg_chk
     cmp   r4,#0xff
     jmp   eq,lvc_done
+lvc_vlg_chk:
     cmp   r4,#64
     jmp   ule,lvc_done
     movb  rl4,#64
@@ -696,6 +774,9 @@ pp_tick:
     jmp   ne,pp_dec
     jb    v_clutch_flags.7,pp_dec
     jb    v_flt_stored.10,pp_dec
+    mov   r5,[ct_held]
+    cmp   r5,[ct_hold]
+    jmp   nc,pp_dec                     ; 3 s key-hold clutch override stays valid during pre-prime
     jmp   uc,pp_cancel                  ; clutch lifted -> cancel pre-prime immediately!
 pp_dec:
     sub   r4,#1
@@ -729,12 +810,12 @@ chk_preprime:
     movbz r4,[op_st]
     and   r4,#2
     jmp   ne,allowed_yes                ; oil-prime armed: crank right away without fuel pump prime
+    mov   r4,[pp_wait]
+    cmp   r4,#0
+    jmp   ne,allowed_no                 ; still counting down pre-prime (check BEFORE pp_idle_s!)
     mov   r4,[pp_idle_s]
     cmp   r4,[pp_idle_thr]
     jmp   c,allowed_yes                 ; pump ran recently -> crank immediately
-    mov   r4,[pp_wait]
-    cmp   r4,#0
-    jmp   ne,allowed_no                 ; still counting down pre-prime
     movbz r4,[pp_dly_t]
     cmp   r4,#0
     jmp   eq,allowed_yes
@@ -1207,7 +1288,7 @@ fr_knk_next:
     jmp   ne,fr_knk_loop
     mov   r4,r5
     movb  [tr_knk_pk],rl4
-    ; Sum 4 cylinder misfire counts (clamped 255)
+    ; Sum 4 cylinder misfire counts (clamped 255) and keep sticky trip peak
     mov   r9,#v_misf_cyl_cnt
     mov   r13,#4
     mov   r12,#0
@@ -1221,6 +1302,9 @@ fr_misf_n:
     add   r9,#2
     sub   r13,#1
     jmp   ne,fr_misf_loop
+    movbz r5,[tr_misf_pk]
+    cmp   r12,r5
+    jmp   ule,fr_done
     mov   r4,r12
     movb  [tr_misf_pk],rl4
 fr_done:
@@ -1914,6 +1998,9 @@ oil_temp_koeo_fix:
     mov   [pp_idle_s],r4
     jmp   uc,oi_chk
 oi_pump_on:
+    mov   r4,[pp_wait]
+    cmp   r4,#0
+    jmp   ne,oi_chk                 ; delayed pre-prime in progress: let pp_tick clear pp_idle_s when full wait ends
     mov   [pp_idle_s],zeros
 oi_chk:
     movb  rl4,[lv_oi_on]
@@ -2045,6 +2132,7 @@ cru_cancel_wrap:
     jb    v_cru_flags.8,ccw_clr     ; another cancel condition fired -> clear hold
     movb  rl4,#1
     movb  [cr_cl_hold],rl4
+    bset  v_cru_flags.15            ; prevent cruise PI integral from winding up while clutch is down
     rets
 ccw_clutch_up:
     movb  rl4,[cr_cl_hold]
@@ -2053,6 +2141,7 @@ ccw_clutch_up:
     movb  [cr_cl_hold],zeros
     mov   [cr_cl_tmr],zeros
     mov   [cr_dmd_f],zeros          ; ramp torque smoothly back in for the new gear
+    mov   [v_cru_demand],zeros      ; drop stale demand during the 0-90 ms before 100 ms PI re-seeds
     bset  v_cru_flags.15            ; re-init cruise integral cleanly for the new gear
     jmp   uc,ccw_stock
 ccw_not_active:
@@ -2143,6 +2232,16 @@ cm_run:
     pop   r4
     mov   [v_cru_demand],r4
     rets
+cm_hard_zero:
+    movb  rl4,[cr_soft_off]
+    cmpb  rl4,#1
+    jmp   ne,cm_hz_clr
+    mov   [v_cru_demand],zeros      ; end of glide-off or brake/clutch/fault cut -> zero v_cru_demand immediately
+cm_hz_clr:
+    mov   [cr_dmd_f],zeros
+    movb  [cr_soft_off],zeros
+    calls tq_cruise_maxsel
+    rets
 cm_chk_act:
     jnb   v_cru_flags.14,cm_inactive
     movb  [cr_soft_off],zeros
@@ -2186,29 +2285,32 @@ cm_inactive:
     movb  rl4,[cr_soft_off]
     cmpb  rl4,#1
     jmp   ne,cm_hard_zero
+    ; Manual transmission: pressing the clutch during Cancel glide-off cuts torque immediately (no rev flare)
+    movb  rl4,[v_trans_mode]
+    cmpb  rl4,#0
+    jmp   ne,cm_so_step
+    jb    v_clutch_flags.7,cm_hard_zero
+cm_so_step:
     mov   r12,[cr_dmd_f]
     movbz r13,[lv_cr_so_rate]
     shl   r13,#3
+    movb  rl4,[lv_p10_on]
+    cmpb  rl4,#1
+    jmp   eq,cm_so_rate_ok
+    shl   r13,#1                    ; 20 ms rate when p10_on != 1 -> keep same glide-off time per second
+cm_so_rate_ok:
     cmp   r13,#0
     jmp   eq,cm_hard_zero
     cmp   r12,r13
     jmp   ule,cm_hard_zero
     sub   r12,r13
     mov   [cr_dmd_f],r12
-    ; Temporarily assert FD3C.14 + v_cru_demand so stock maxsel blends smoothly (inside L2's 3.4 s hold)
-    mov   r4,[v_cru_demand]
-    push  r4
+    ; Keep v_cru_demand tracking cr_dmd_f while gliding off so Level-2 mon_cruise_check (0a605e) sees the
+    ; smooth ramp-down inside its 3.4 s post-cancel hold (c_mon_cruise_hold) instead of seeing 0 and faulting.
     mov   [v_cru_demand],r12
     bset  v_cru_flags.14
     calls tq_cruise_maxsel
     bclr  v_cru_flags.14
-    pop   r4
-    mov   [v_cru_demand],r4
-    rets
-cm_hard_zero:
-    mov   [cr_dmd_f],zeros
-    movb  [cr_soft_off],zeros
-    calls tq_cruise_maxsel
     rets
 """)
 
@@ -2421,6 +2523,21 @@ sc_run:
     mov   r9,r4
     cmp   r9,#0
     jmp   eq,sc_early_clr
+    ; Never move torque AWAY from live v_tq_target (stock 0d1538 averages target with target_prev for 1 tick,
+    ; which can produce a 1-tick positive step on the tick you lift off, or negative on stab).
+    mov   r4,[v_tq_target]
+    cmp   r9,#0
+    jmp   slt,sc_chk_tgt_neg
+    cmp   r4,r8
+    jmp   sge,sc_dir_ok
+    mov   r12,#0
+    jmp   uc,sc_apply
+sc_chk_tgt_neg:
+    cmp   r4,r8
+    jmp   sle,sc_dir_ok
+    mov   r12,#0
+    jmp   uc,sc_apply
+sc_dir_ok:
     mov   r12,r8
     cmp   r12,#0
     jmp   sge,sc_abs_ok
@@ -2435,8 +2552,6 @@ sc_abs_ok:
     mov   r5,#256
     sub   r5,r4
     mulu  r5,r12
-    mov   r5,[mdl]
-    mov   [mdl],r5
     divu  r13
     add   r4,[mdl]
     mov   r12,r9
@@ -2463,6 +2578,19 @@ sc_got_step:
     cmp   r13,#0
     jmp   eq,sc_apply
     mov   r4,[sc_step]
+    ; Reset previous step to 0 on direction reversal so abrupt lift-off never keeps accelerating
+    ; (and brisk tip-in from engine braking never dips further negative first).
+    cmp   r9,#0
+    jmp   slt,sc_chk_rev_neg
+    cmp   r4,#0
+    jmp   sge,sc_jerk_lim
+    mov   r4,#0
+    jmp   uc,sc_jerk_lim
+sc_chk_rev_neg:
+    cmp   r4,#0
+    jmp   sle,sc_jerk_lim
+    mov   r4,#0
+sc_jerk_lim:
     mov   r5,r4
     add   r5,r13
     cmp   r12,r5
@@ -2621,7 +2749,7 @@ oil_cam_park:
     calls pub_lv_ensure
     movb  rl4,[lv_op_on]
     cmpb  rl4,#1
-    jmp   ne,op_exit
+    jmp   ne,op_clr
     movbz r12,[v_oil_temp]
     movbz r13,[v_rpm32]
     movbz r4,[op_hi]

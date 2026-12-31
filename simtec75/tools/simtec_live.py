@@ -50,7 +50,7 @@ PARAMS = (
     ("iz_band",    0x25, 1, 60,   "RPM above idle target / 10 to freeze negative idle-I (default 10 = +100 rpm)"),
     ("fi_on",      0x26, 1, 1,    "Fan relay spin-up inrush torque pulse (0/1)"),
     ("fi_nm",      0x27, 1, 8,    "Fan inrush pulse amplitude, whole Nm (default 4, max 8)"),
-    ("el_on",      0x28, 1, 1,    "Fast electrical-load catch on >=0.4 V dip (0/1)"),
+    ("el_on",      0x28, 1, 1,    "Fast electrical-load catch on >0.4 V (>=0.5 V) dip (0/1)"),
     ("el_nm",      0x29, 1, 8,    "Max electrical-dip catch, whole Nm (default 4, max 8)"),
     ("ac_on",      0x2A, 1, 1,    "Fast A/C compressor load lead (0/1)"),
     ("ac_cap",     0x2B, 1, 12,   "Max fast A/C load lead, whole Nm (default 8, max 12)"),
@@ -194,7 +194,8 @@ def main():
             if args.bake:
                 build = _load_build()
                 src = build.SIMTEC / f"custom/out/SA58300A_custom_{args.base}.dr"
-                cal = build.calibration(src.read_bytes(), values=cur, ramps=build.RAMPS)
+                merged = build.CAL_OVERRIDES.get(args.base, {}) | cur
+                cal = build.calibration(src.read_bytes(), values=merged, ramps=build.RAMPS, check_overheat=True)
                 Path(args.bake).write_bytes(cal)
                 import hashlib
                 print(f"Baked ready-to-flash calibration -> {args.bake} (sha {hashlib.sha256(cal).hexdigest()[:8]})")

@@ -483,18 +483,27 @@ class Program(unittest.TestCase):
         """Full-range behavioral/oracle sweeps for cold glide, spark cushion taper, electrical dip, and cruise soft-cancel floor."""
         v12 = (SIMTEC / "custom/out/SA58300A_custom_v12.dr").read_bytes()
         cal = build.calibration(v12, {})
-        # 1) Cruise stalk-Cancel rate lower clamp: live-writing 1 must clamp to >=15 and finish well inside L2's 3.4 s window
-        e = EngineLoop(self.img, build.calibration(v12, {"cr_so_rate": 1}), settle=2)
-        self.assertGreaterEqual(e.c.b[FW["lv_cr_so_rate"]], 15)
-        e.gear, e.locked, e.clutch_nm, e.kmh = 4, True, 250, 90.0
-        e.rpm = 2700.0; e.omega = e.rpm * W
-        e.c.bit("FD3C", 14, True); e.c[0xD18E] = 24000; e.c[FW["cr_dmd_f"]] = 24000
-        for _ in range(3):
-            e.step(0)
-        e.c.bit("FD3C", 14, False); e.c.b[FW["cr_soft_off"]] = 1; e.c[FW["cr_dmd_f"]] = 24000
-        active = sum(1 for _ in range(340) if (e.step(0), e.c.b[FW["cr_soft_off"]] == 1)[1])
-        self.assertLess(active, 250)                            # < 2.5 s (safely inside L2's 3.4 s hold)
-        self.assertEqual(e.faults(), [])
+        # 1) Cruise stalk-Cancel rate lower clamp: live-writing 1 must clamp to >=15, keep L2 torque check happy
+        #    even after cru_speed_controller zeroes 0xD18E, and finish well inside L2's 3.4 s window (both p10_on=1 and 0)
+        for p10 in (1, 0):
+            e = EngineLoop(self.img, build.calibration(v12, {"cr_so_rate": 1, "p10_on": p10}), settle=2)
+            self.assertGreaterEqual(e.c.b[FW["lv_cr_so_rate"]], 15)
+            e.gear, e.locked, e.clutch_nm, e.kmh = 4, True, 250, 100.0
+            e.rpm = 3000.0; e.omega = e.rpm * W
+            for _ in range(30):
+                e.step(40.0)
+            self.assertGreater(e.c.b[0xCB6D], 20)               # verify Level-2 mon_tq_actual is genuinely active!
+            e.c.bit("FD3C", 14, True); e.c[0xD18E] = 26000; e.c[FW["cr_dmd_f"]] = 26000
+            for _ in range(30):
+                e.c.bit("FD3C", 14, True); e.c[0xD18E] = 26000
+                e.step(0)
+            # Real stalk Cancel: cru_state_machine clears FD3C.14 AND cru_speed_controller zeroes 0xD18E
+            e.c.bit("FD3C", 14, False); e.c[0xD18E] = 0
+            e.c.b[FW["cr_soft_off"]] = 1; e.c[FW["cr_dmd_f"]] = 26000
+            active = sum(1 for _ in range(340) if (e.step(0), e.c.b[FW["cr_soft_off"]] == 1)[1])
+            self.assertLess(active, 250)                        # < 2.5 s (safely inside L2's 3.4 s hold)
+            self.assertEqual(e.c[0xD18E], 0)                    # zeroed cleanly when glide-off ends
+            self.assertEqual(e.faults(), [])                    # zero L2 torque faults with active mon_tq_actual!
         # 2) Cold-start idle glide: strictly monotone decay over 20 s at 20 C, never exceeding 1150 rpm
         e = EngineLoop(self.img, cal, settle=1)
         e.c.b[0xCB55] = 91                                      # 20 C
@@ -738,17 +747,18 @@ class Program(unittest.TestCase):
         self.assertEqual(c.bit("FD3C", 8), 0)       # NOT cancelled!
         self.assertEqual(c.b[FW["cr_cl_hold"]], 1)
         self.assertEqual(c["E5EE"], 0)              # zero cruise torque -> no clutch-in rev blip!
-        # Release clutch: resumes smoothly and sets FD3C.15 to re-init integral for new gear
+        # Release clutch: resumes smoothly, clears stale wound-up demand, and sets FD3C.15 to re-init integral for new gear
         c["FD40"] = 0
         c.call(self.label("cruise_plus", "cru_cancel_wrap"))
         self.assertEqual(c.b[FW["cr_cl_hold"]], 0)
         self.assertEqual(c.bit("FD3C", 15), 1)
+        self.assertEqual(c["D18E"], 0)
         # Holding clutch past 3.5 s cancels cruise
         c["FD40"] = 1 << 7
         for _ in range(360):
             c.call(self.label("cruise_plus", "cru_cancel_wrap"))
         self.assertEqual(c.bit("FD3C", 8), 1)
-        # Stalk Cancel (no brake, FD3C.8 == 0): glides smoothly down to 0
+        # Stalk Cancel (no brake, FD3C.8 == 0): glides smoothly down to 0 and keeps 0xD18E mirroring cr_dmd_f for L2
         c["FD40"] = 0
         c["FD3C"] = (1 << 14) | (1 << 11)
         c[FW["cr_dmd_f"]] = 3000
@@ -758,11 +768,16 @@ class Program(unittest.TestCase):
         self.assertEqual(c.b[FW["cr_soft_off"]], 1)
         c.call(self.label("cruise_plus", "pub_cruise_maxsel"))
         self.assertEqual(c["E5EE"], 2800)           # smoothly stepped down by 200
-        # Pressing brake cuts immediately to 0!
+        self.assertEqual(c["D18E"], 2800)           # mirrors glide-off for Level-2 mon_cruise_check
+        # Pressing clutch during Cancel glide-off cuts immediately to 0 (no rev flare into disengaged clutch!)
+        c["FD40"] = 1 << 7
+        c.call(self.label("cruise_plus", "pub_cruise_maxsel"))
+        self.assertEqual((c["E5EE"], c["D18E"], c.b[FW["cr_soft_off"]]), (0, 0, 0))
+        # Pressing brake during Cancel glide-off also cuts immediately to 0!
+        c["FD40"] = 0; c.b[FW["cr_soft_off"]] = 1; c[FW["cr_dmd_f"]] = 3000
         c["FD40"] = 1 << 8                          # brake pressed
         c.call(self.label("cruise_plus", "pub_cruise_maxsel"))
-        self.assertEqual(c["E5EE"], 0)
-        self.assertEqual(c.b[FW["cr_soft_off"]], 0)
+        self.assertEqual((c["E5EE"], c["D18E"], c.b[FW["cr_soft_off"]]), (0, 0, 0))
 
     def test_delayed_crank_preprime_and_safe_oil_prime(self):
         """Delayed pre-prime waits 1.5 s after >=180 s pump idle & aborts if clutch lifts; oil-prime needs Cancel pressed after key-on, flashes MIL, cuts fuel, and aborts on gas/brake."""
@@ -785,11 +800,31 @@ class Program(unittest.TestCase):
         c.call(0xCE35C)
         self.assertEqual(c[FW["pp_wait"]], 0)
         self.assertEqual(c.bit("FD66", 5), 0)
-        # Hold key + clutch full 1.5 s -> starter engages right after pre-prime!
+        # Hold key + clutch full 1.5 s WITH 1 s oil_temp_koeo_fix firing mid-wait -> must NOT start early!
         c["FD40"] = 1 << 7
-        for _ in range(155):
+        started_at = None
+        for i in range(160):
+            if i in (30, 130):
+                c.call(0xCF9A8)                     # 1 s task sees pump ON; must NOT clear pp_idle_s early
             c.call(0xCE35C)
-        self.assertEqual(c.bit("FD66", 5), 1)
+            if c.bit("FD66", 5) and started_at is None:
+                started_at = i
+        self.assertEqual(started_at, 150)           # engaged at exact 1.50 s!
+        # 1b) 3 s key-hold clutch override + delayed pre-prime -> counts down full 1.5 s and cranks cleanly
+        c = Cpu(self.img, cal)
+        c.call(self.label("ram_clear", "ram_clear"))
+        c["FD8A"], c["FDBE"], c.b[0xCB57] = 1 << 11, 1, 100
+        c[FW["pp_idle_s"]] = 200
+        c["FD30"], c["FD40"] = 1 << 14, 0           # NO clutch pressed
+        started_at = None
+        for i in range(500):
+            if i % 100 == 50:
+                c.call(0xCF9A8)
+            c.call(0xCE35C)
+            if c.bit("FD66", 5) and started_at is None:
+                started_at = i
+        self.assertIsNotNone(started_at)
+        self.assertTrue(448 <= started_at <= 455, f"expected ~4.50 s (3.0 s override + 1.5 s prime), got {started_at/100:.2f} s")
         # 2) Safe oil-prime: stuck Cancel at key-on CANNOT arm
         c = Cpu(self.img, cal)
         c.call(self.label("ram_clear", "ram_clear"))
@@ -1171,6 +1206,72 @@ class Program(unittest.TestCase):
             c.call(self.label("idle_support", "support_floor"))
             c.call(0xCE35C)
             self.assertEqual((c.b[FW["cr_soft_off"]], c.b[FW["fc_act"]], c.b[FW["op_st"]] & 2, c[FW["pp_wait"]]), (0, 0, 0, 0))
+
+    def test_p3_review_regressions(self):
+        """Regression checks: S-curve reversal never overshoots, $3D 0xFF/0xFFFF clamps when ON, ls_res_rpm clamped,
+        v12_stock_tstat overheat thresholds above stock fans, op_act clears when toggled off, tr_misf_pk is sticky."""
+        v12 = (SIMTEC / "custom/out/SA58300A_custom_v12.dr").read_bytes()
+        v12_st = (SIMTEC / "custom/out/SA58300A_custom_v12_stock_tstat.dr").read_bytes()
+        cal = build.calibration(v12)
+        # 1) S-curve direction reversal: brisk tip-in -> abrupt lift-off must NEVER keep increasing v_tq_damped!
+        e = EngineLoop(self.img, cal, settle=2)
+        e.gear, e.locked, e.clutch_nm = 2, True, 250
+        e.rpm = 2000.0; e.omega = e.rpm * W; e.kmh = 2.0 * KMH_PER_KRPM[1]
+        for _ in range(30):
+            e.step(0)
+        for _ in range(12):
+            e.step(80.0)
+        peak_at_liftoff = e.c.s[0xE58A]
+        for _ in range(10):
+            e.step(0.0)
+            self.assertLessEqual(e.c.s[0xE58A], peak_at_liftoff, "S-curve kept accelerating after lift-off!")
+        self.assertEqual(e.faults(), [])
+        # 2) $3D 0xFF/0xFFFF cannot bypass ceilings when owning feature is ON, and lv_ls_res_rpm clamps <= 2000
+        c = Cpu(self.img, cal)
+        c.call(self.label("ram_clear", "ram_clear"))
+
+        def send_3d(addr, data):
+            buf = 0xC800
+            hdr = bytes([0, addr >> 8, addr & 0xFF, len(data)]) + data
+            for i, b in enumerate(hdr):
+                c.b[buf + i] = b
+            c["F422"], c["F428"], c.b[0xF435] = buf, 1 + len(hdr), 0xFF
+            c.call(0xAD2A4)
+            self.assertEqual(c.b[0xF435], 0)
+
+        send_3d(FW["lv_dr_scale"], bytes([0xFF]))
+        send_3d(FW["lv_ls_res_max"], bytes([0xFF, 0xFF]))
+        send_3d(FW["lv_ls_res_rpm"], (50000).to_bytes(2, "little"))
+        send_3d(FW["lv_sc_band"], bytes([0xFF, 0xFF]))
+        send_3d(FW["lv_pf_max"], bytes([0xFF]))
+        send_3d(FW["lv_fi_nm"], bytes([0xFF]))
+        self.assertEqual(c.b[FW["lv_dr_scale"]], 64)
+        self.assertEqual(c[FW["lv_ls_res_max"]], 384)
+        self.assertEqual(c[FW["lv_ls_res_rpm"]], 2000)
+        self.assertEqual(c[FW["lv_sc_band"]], 255)
+        self.assertEqual(c.b[FW["lv_pf_max"]], 60)
+        self.assertEqual(c.b[FW["lv_fi_nm"]], 8)
+        # 3) v12_stock_tstat overheat guard rejects 96 C oh_hi (109.5 C) and accepts CAL_OVERRIDES (116.25 C)
+        with self.assertRaises(SystemExit):
+            build.calibration(v12_st, check_overheat=True)
+        cal_st = build.calibration(v12_st, values=build.CAL_OVERRIDES["v12_stock_tstat"], check_overheat=True)
+        self.assertGreater(cal_st[0x77CD8 - 0x70000] * 0.75 - 48.0, 114.0)
+        # 4) vvt_oil_park clears op_act when lv_op_on is toggled OFF live
+        c.b[0xCB19], c.b[0xCADA], c.b[0xD63C] = 180, 31, 120
+        c.call(self.label("vvt_oil_park", "oil_cam_park"))
+        self.assertEqual(c.b[FW["op_act"]], 1)
+        c.b[FW["lv_op_on"]] = 0
+        c.call(self.label("vvt_oil_park", "oil_cam_park"))
+        self.assertEqual(c.b[FW["op_act"]], 0)
+        # 5) flight_rec_update tr_misf_pk stays sticky even if v_misf_cyl_cnt resets
+        c["FDBE"] = 8; c[FW["can_obj11"]] = c[FW["can_obj12"]] = 0x5555
+        c["E3F8"] = 5
+        c.call(self.label("heat_and_log", "can_extra"), 0)
+        self.assertEqual(c.b[FW["tr_misf_pk"]], 5)
+        c["E3F8"] = 0
+        c[FW["can_obj11"]] = c[FW["can_obj12"]] = 0x5555
+        c.call(self.label("heat_and_log", "can_extra"), 0)
+        self.assertEqual(c.b[FW["tr_misf_pk"]], 5)
 
     def test_static_safety_linter_passes_on_p3_and_catches_bugs(self):
         import lint

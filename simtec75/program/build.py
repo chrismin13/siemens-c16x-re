@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the changed ECU program and calibrations that use it. Nothing here talks to an ECU.
 
-    python3 ecu/simtec75/program/build.py            # out/O758301C_p2.BIN and out/SA58300A_<cal>_p2.dr
+    python3 ecu/simtec75/program/build.py            # out/O758301C_p3.BIN and out/SA58300A_<cal>_p3.dr
     python3 ecu/simtec75/program/build.py --list     # patch listing
 """
 import argparse
@@ -55,7 +55,7 @@ VALUES = {
     "fc_on": 1, "fc_step": 40,                                                                    # 1.25 Nm/10 ms (~160 ms smooth re-entry)
     "iz_on": 1, "iz_band": 10,                                                                    # freeze neg idle I > idle_target + 100 rpm while rolling
     "fi_on": 1, "fi_nm": 4,                                                                       # +4.0 Nm decaying ~0.9 s fan relay inrush pulse
-    "el_on": 1, "el_nm": 4,                                                                       # up to +4.0 Nm fast catch on >=0.4 V electrical dip
+    "el_on": 1, "el_nm": 4,                                                                       # up to +4.0 Nm fast catch on >0.4 V (>=0.5 V) electrical dip
     "ac_on": 1, "ac_cap": 8,                                                                      # up to +8.0 Nm fast A/C load lead (eliminates 1.28 s lag)
     # p3 Phase 2: Cold-only post-start high-idle glide + KOEO oil-temp bug fix
     "cg_on": 1, "cg_rpm": 160, "cg_sec": 20, "cg_ect": 124,                                       # +160 rpm over 20 s when ECT < 45 C (capped <=1150 rpm)
@@ -66,6 +66,14 @@ VALUES = {
     "opm_on": 1, "pp_dly_on": 1, "pp_dly_t": 150, "pp_idle_thr": 180,
     # p3 Phase 2: Rich 4 Hz HS-CAN telemetry + flight recorder, $3D live RAM tuning, optional VVT cam lead (OFF by default)
     "tr_on": 1, "lv_on": 1, "vl_on": 0, "vl_gain": 24,
+}
+# Per-calibration overrides so the generic stock 105 C thermostat build does not false-alarm in normal traffic
+# (stock 105 C fan stages are 108/110/112/114/116 C, vs 98/100/105 C on the 96 C mechanical thermostat build).
+CAL_OVERRIDES = {
+    "v12_stock_tstat": {
+        "oh_hi": 219, "oh_lo": 215,                                                               # 116.25 C on / 113.25 C off (above fan stages 1-3)
+        "op_lo": 152,                                                                             # 112 C low-RPM oil cam park (vs 106 C on 96 C stat)
+    },
 }
 # With Damping Air Reserve + S-curve active, keep v12's tuned Normal tip-in ramps at 1.0x (no blind 1.4x stretching).
 RAMPS = 1.0
@@ -107,9 +115,18 @@ def program(patches=PATCHES):
     return simtec_cks.fix_bytes(bytes(img)), listing
 
 
-def calibration(source: bytes, values=None, patches=PATCHES, ramps=1.0):
-    """A calibration with the new items filled in and its Normal tip-in ramps made longer."""
+def calibration(source: bytes, values=None, patches=PATCHES, ramps=1.0, check_overheat=False):
+    """Equip a base calibration with the p3 feature items (and optional ramp scaling)."""
     img, values = bytearray(source), VALUES | (values or {})
+    if check_overheat and values.get("oh_on") == 1:
+        # Sanity guard: overheat chime/lamp threshold must sit above fan stage 2 (ax_fan_ect_up[2] @ 0x71332)
+        fan_s2_c = int.from_bytes(source[0x71332 - 0x70000:0x71334 - 0x70000], "little") * 0.75 / 4.0 - 48.0
+        oh_hi_c = values["oh_hi"] * 0.75 - 48.0
+        oh_lo_c = values["oh_lo"] * 0.75 - 48.0
+        if oh_hi_c <= fan_s2_c or oh_lo_c >= oh_hi_c:
+            raise SystemExit(
+                f"overheat warning ({oh_hi_c:.2f}/{oh_lo_c:.2f} C) conflicts with base cal fan stage 2 ({fan_s2_c:.2f} C)"
+            )
     for desc in TIP_IN:
         d, x, y = sm.desc(desc, 3)
         for o in range(d - 0x70000, d - 0x70000 + len(sm.axis_b(x)) * len(sm.axis_b(y))):
@@ -143,7 +160,9 @@ def main():
     (out / f"O758301C_{VERSION}.BIN").write_bytes(prog)
     for c in a.cal:
         src = SIMTEC / f"custom/out/SA58300A_custom_{c}.dr"
-        (out / f"SA58300A_{c}_{VERSION}.dr").write_bytes(calibration(src.read_bytes(), ramps=RAMPS))
+        (out / f"SA58300A_{c}_{VERSION}.dr").write_bytes(
+            calibration(src.read_bytes(), values=CAL_OVERRIDES.get(c), ramps=RAMPS, check_overheat=True)
+        )
     for f in sorted(out.glob(f"*_{VERSION}.*")):
         _, stored, computed, *_ = simtec_cks.check(f.read_bytes())
         print(f"{f.relative_to(REPO)}: CRC {'ok' if stored == computed else 'WRONG'}")
