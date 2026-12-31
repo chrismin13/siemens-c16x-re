@@ -1213,19 +1213,23 @@ class Program(unittest.TestCase):
         v12 = (SIMTEC / "custom/out/SA58300A_custom_v12.dr").read_bytes()
         v12_st = (SIMTEC / "custom/out/SA58300A_custom_v12_stock_tstat.dr").read_bytes()
         cal = build.calibration(v12)
-        # 1) S-curve direction reversal: brisk tip-in -> abrupt lift-off must NEVER keep increasing v_tq_damped!
-        e = EngineLoop(self.img, cal, settle=2)
-        e.gear, e.locked, e.clutch_nm = 2, True, 250
-        e.rpm = 2000.0; e.omega = e.rpm * W; e.kmh = 2.0 * KMH_PER_KRPM[1]
-        for _ in range(30):
-            e.step(0)
-        for _ in range(12):
-            e.step(80.0)
-        peak_at_liftoff = e.c.s[0xE58A]
-        for _ in range(10):
-            e.step(0.0)
-            self.assertLessEqual(e.c.s[0xE58A], peak_at_liftoff, "S-curve kept accelerating after lift-off!")
-        self.assertEqual(e.faults(), [])
+        # 1) Universal torque-direction law: across sharp reversals (hard/light lift-off, brisk stabs, rapid taps)
+        #    in multiple gears, damped torque (0xE58A) may NEVER move away from live requested torque (0xE4E6).
+        seq = [(0.0, 20), (80.0, 12), (0.0, 15), (45.0, 10), (12.0, 10), (0.0, 12), (35.0, 6), (0.0, 6), (60.0, 6), (0.0, 10)]
+        for gear, rpm in ((1, 1500.0), (2, 2000.0), (4, 2800.0)):
+            e = EngineLoop(self.img, cal, settle=2)
+            e.gear, e.locked, e.clutch_nm = gear, True, 250
+            e.rpm = rpm; e.omega = rpm * W; e.kmh = (rpm / 1000.0) * KMH_PER_KRPM[gear - 1]
+            for ped, ticks in seq:
+                for _ in range(ticks):
+                    prev_d = e.c.s[0xE58A]
+                    e.step(ped)
+                    tgt, cur_d = e.c.s[0xE4E6], e.c.s[0xE58A]
+                    if tgt < prev_d:
+                        self.assertLessEqual(cur_d, prev_d, f"g{gear} ped={ped}: damped climbed ({prev_d}->{cur_d}) while tgt={tgt} < prev")
+                    elif tgt > prev_d:
+                        self.assertGreaterEqual(cur_d, prev_d, f"g{gear} ped={ped}: damped dropped ({prev_d}->{cur_d}) while tgt={tgt} > prev")
+            self.assertEqual(e.faults(), [])
         # 2) $3D 0xFF/0xFFFF cannot bypass ceilings when owning feature is ON, and lv_ls_res_rpm clamps <= 2000
         c = Cpu(self.img, cal)
         c.call(self.label("ram_clear", "ram_clear"))
