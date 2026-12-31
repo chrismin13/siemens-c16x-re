@@ -11,11 +11,15 @@ Examples:
     python3 -m tools.simtec_live --params
     python3 -m tools.simtec_live -p /dev/ttyUSB0 list
     python3 -m tools.simtec_live -p /dev/ttyUSB0 set vl_on=1 sc_jerk=24 fc_step=35
+    python3 -m tools.simtec_live -p /dev/ttyUSB0 diff
+    python3 -m tools.simtec_live -p /dev/ttyUSB0 save my_session.json --bake SA58300A_v12_p3_tuned.dr
     python3 -m tools.simtec_live -p /dev/ttyUSB0 log 0xE15A 0xE4E6 0xE58A 0xE58C 0xD3B8 0xE4D6 0xCB34 0xFDBE
     python3 -m tools.simtec_live -p /dev/ttyUSB0 reset
     python3 -m tools.simtec_live -p /dev/ttyUSB0 flight
 """
 import argparse
+import datetime
+import json
 import sys
 from pathlib import Path
 
@@ -93,14 +97,40 @@ def _write_3d(h, addr: int, data: bytes):
     return r
 
 
+def _decode_overlay(buf: bytes) -> dict:
+    out = {
+        "tl_a": [int.from_bytes(buf[i:i + 2], "little") for i in range(0, 8, 2)],
+        "tl_b": [int.from_bytes(buf[i:i + 2], "little") for i in range(8, 16, 2)],
+    }
+    for name, ofs, w, _, _ in PARAMS:
+        out[name] = int.from_bytes(buf[ofs:ofs + w], "little")
+    return out
+
+
+def _load_build():
+    prog_dir = Path(__file__).resolve().parent.parent / "program"
+    if str(prog_dir) not in sys.path:
+        sys.path.insert(0, str(prog_dir))
+    import build
+    return build
+
+
+def _diff_against_defaults(cur: dict) -> dict:
+    build = _load_build()
+    changed = {}
+    for k, v in cur.items():
+        if k in build.VALUES and build.VALUES[k] != v:
+            changed[k] = {"default": build.VALUES[k], "live": v}
+    return changed
+
+
 def _print_overlay(buf: bytes):
-    tl_a = [int.from_bytes(buf[i:i + 2], "little") for i in range(0, 8, 2)]
-    tl_b = [int.from_bytes(buf[i:i + 2], "little") for i in range(8, 16, 2)]
-    print("Fast-log 0x7F0:", " ".join(f"0x{a:04X}" for a in tl_a))
-    print("Fast-log 0x7F1:", " ".join(f"0x{a:04X}" for a in tl_b))
+    cur = _decode_overlay(buf)
+    print("Fast-log 0x7F0:", " ".join(f"0x{a:04X}" for a in cur["tl_a"]))
+    print("Fast-log 0x7F1:", " ".join(f"0x{a:04X}" for a in cur["tl_b"]))
     print()
     for name, ofs, w, mx, desc in PARAMS:
-        v = int.from_bytes(buf[ofs:ofs + w], "little")
+        v = cur[name]
         print(f"  {name:11s} = {v:5d}   (0x{LIVE_BASE + ofs:04X}, {w}B, max {mx:4d})  {desc}")
 
 
@@ -110,6 +140,11 @@ def main():
     ap.add_argument("--params", action="store_true", help="list all live-tunable parameter names offline and exit")
     sub = ap.add_subparsers(dest="cmd")
     sub.add_parser("list", help="read and print all live RAM tuning parameters")
+    sub.add_parser("diff", help="show only live RAM parameters that differ from build.py defaults")
+    psv = sub.add_parser("save", help="dump live RAM parameters to JSON and optionally bake a flashable .dr calibration")
+    psv.add_argument("output", help="JSON file to save live tuning snapshot into")
+    psv.add_argument("--base", default="v12", help="base calibration name for --bake (default: v12)")
+    psv.add_argument("--bake", help="optional path to write a CRC-fixed flashable .dr with these live values baked in")
     ps = sub.add_parser("set", help="write one or more live parameters (e.g. vl_on=1 sc_jerk=24)")
     ps.add_argument("pairs", nargs="+", help="name=value pairs")
     pl = sub.add_parser("log", help="swap the 8 high-speed fast-log RAM addresses (even hex words)")
@@ -130,6 +165,39 @@ def main():
             if not buf or len(buf) != LIVE_SIZE:
                 raise SystemExit("failed to read live RAM overlay 0xD7C0-0xD7FF")
             _print_overlay(buf)
+        elif args.cmd == "diff":
+            buf = h.read_mem(LIVE_BASE, LIVE_SIZE)
+            if not buf or len(buf) != LIVE_SIZE:
+                raise SystemExit("failed to read live RAM overlay 0xD7C0-0xD7FF")
+            changed = _diff_against_defaults(_decode_overlay(buf))
+            if not changed:
+                print("Live RAM matches build.py defaults (no active tweaks).")
+            else:
+                print(f"{len(changed)} live change(s) vs build.py defaults:")
+                for k, d in changed.items():
+                    print(f"  {k:11s}: {d['default']} -> {d['live']}")
+        elif args.cmd == "save":
+            buf = h.read_mem(LIVE_BASE, LIVE_SIZE)
+            if not buf or len(buf) != LIVE_SIZE:
+                raise SystemExit("failed to read live RAM overlay 0xD7C0-0xD7FF")
+            cur = _decode_overlay(buf)
+            changed = _diff_against_defaults(cur)
+            snap = {
+                "saved_at": datetime.datetime.now().isoformat(timespec="seconds"),
+                "changed": changed,
+                "values": cur,
+            }
+            Path(args.output).write_text(json.dumps(snap, indent=2) + "\n")
+            print(f"Saved live tuning snapshot ({len(changed)} change(s)) to {args.output}")
+            for k, d in changed.items():
+                print(f"  {k:11s}: {d['default']} -> {d['live']}")
+            if args.bake:
+                build = _load_build()
+                src = build.SIMTEC / f"custom/out/SA58300A_custom_{args.base}.dr"
+                cal = build.calibration(src.read_bytes(), values=cur, ramps=build.RAMPS)
+                Path(args.bake).write_bytes(cal)
+                import hashlib
+                print(f"Baked ready-to-flash calibration -> {args.bake} (sha {hashlib.sha256(cal).hexdigest()[:8]})")
         elif args.cmd == "set":
             for pair in args.pairs:
                 if "=" not in pair:
