@@ -839,6 +839,36 @@ class Program(unittest.TestCase):
         c.call(self.label("vvt_cam_lead", "cam_load_lead"))
         self.assertEqual(c["D402"], 5000)
 
+    def test_3d_off_preserves_r4_r5_and_no_odd_word_accesses(self):
+        """When lv_on != 1, diag_3d_live must preserve r4:r5 for sys_call_far_r4r5; no patch may contain odd word ops."""
+        syms = build.names()
+        for p in build.PATCHES:
+            for line in p.source.splitlines():
+                s = line.split(";")[0].strip().lower()
+                if not s or s.endswith(":"):
+                    continue
+                op, _, rest = s.partition(" ")
+                if op in ("mov", "add", "sub", "cmp", "and", "or", "xor"):
+                    for tok in rest.split(","):
+                        tok = tok.strip()
+                        if tok.startswith("[") and tok.endswith("]"):
+                            inner = tok[1:-1]
+                            if re.fullmatch(r"r\d+", inner):
+                                continue
+                            v = syms.get(inner, int(inner, 16) if inner.startswith("0x") else None)
+                            if v is not None:
+                                self.assertEqual(v & 1, 0, f"{p.name}: odd word access {s} (0x{v:04X})")
+        # Verify diag_3d_live with lv_on=0 jumps to r5:r4 with r4 and r5 completely untouched
+        v12 = (SIMTEC / "custom/out/SA58300A_custom_v12.dr").read_bytes()
+        c = Cpu(self.img, v12)                      # lv_on is 0xFF (stock)
+        # Put a tiny probe at 0x0E7000 that saves r4/r5 to 0xD7FE and returns
+        probe, _ = assemble("mov [0xd7fc],r4\n mov [0xd7fe],r5\n rets", 0xE7000, {})
+        c.load(0xE7000, probe)
+        c.r(4, 0x7000)
+        c.r(5, 0x000E)
+        c.call(self.label("live_tune", "diag_3d_live"))
+        self.assertEqual((c[0xD7FC], c[0xD7FE]), (0x7000, 0x000E))
+
 
 class DrivelineTest(unittest.TestCase):
     """DriveLoop: the engine on an elastic driveline (v6 study)."""

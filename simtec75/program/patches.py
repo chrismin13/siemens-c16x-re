@@ -2582,8 +2582,8 @@ LIVE_TUNE = Patch(
 ;   - Write live overlay: 0x00D7C0 <= addr, 1 <= N <= 64, addr + N <= 0x00D800 -> copies bytes, runs safety clamps, replies 7D A2 A1 A0 N.
 ;   - Everything outside 0xD7C0-0xD7FF is rejected with NRC 0x31 (RequestOutOfRange). Reverts automatically on key-off.
 diag_3d_live:
-    movb  rl4,[lv_on]
-    cmpb  rl4,#1
+    movb  rl1,[lv_on]               ; preserve r4/r5! sys_call_far_r4r5 jumps to r5:r4
+    cmpb  rl1,#1
     jmp   eq,lt_run
     calls sys_call_far_r4r5         ; switched off: stock boot pass-through
     rets
