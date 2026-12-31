@@ -154,13 +154,20 @@ svg .nofuel { fill:var(--soft); } svg .danger { fill:var(--hot); opacity:.16; } 
 .pbar .seg { margin-left:auto; }
 .pcustom { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:10px 0 4px; }
 .pcustom label span { display:block; font-size:13.5px; color:var(--dim); margin-bottom:3px; }
-.pstat { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; font-size:14px; color:var(--dim); margin:6px 0 14px; }
-.pstat progress { width:110px; height:8px; accent-color:var(--a); }
+.pscene { margin:8px 0 16px; }
+.pplot { display:block; width:100%; height:auto; }
+.pplot-ax { font-size:11px; fill:var(--dim); }
+.pplot-note { font-size:11px; fill:var(--ink); opacity:.8; }
+.legend i.swatch.cool { background:var(--cool); height:11px; border:1px solid var(--a); }
+.pcruise-num { display:flex; flex-direction:column; gap:2px; margin-bottom:8px; }
+.pcruise-num b { font-size:28px; line-height:1.15; font-variant-numeric:tabular-nums; }
+.pcruise-num small { color:var(--dim); }
+.pstreams { display:flex; flex-direction:column; gap:9px; }
+.pstreams > div { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 10px; font-size:14.5px; }
 .ptag { display:inline-block; font-size:12.5px; font-weight:500; padding:2px 8px; border-radius:999px; background:var(--soft); color:var(--ink); white-space:nowrap; }
 .ptag.new, .ptag.chg { background:var(--b-soft); color:var(--ink); }
 .ptag.off { background:var(--soft); color:var(--dim); }
 .ptag.live { background:var(--cool); color:var(--ink); }
-.ptag.done { background:var(--soft); color:var(--a); font-weight:600; }
 .ptags { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 14px; }
 .pcard { border-left:3px solid var(--b); padding:4px 0 4px 14px; margin:12px 0; }
 .pcard.a { border-color:var(--a); border-left-style:dashed; }
@@ -180,10 +187,6 @@ svg .nofuel { fill:var(--soft); } svg .danger { fill:var(--hot); opacity:.16; } 
 .pbox p { margin:0; }
 .pbox p + p { margin-top:6px; }
 .pbox.warn { background:var(--b-soft); }
-.rev-bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:20px 0 6px; }
-.rev-btn { display:inline-flex; align-items:center; gap:6px; font-weight:500; }
-.rev-btn[aria-pressed=true] { background:var(--a); color:var(--bg); }
-.chk { color:var(--a); font-weight:700; margin-right:5px; }
 .pbanner { display:flex; align-items:center; gap:12px; padding:12px 14px; margin:12px 0 4px; border-radius:10px; background:var(--soft); text-decoration:none; max-width:100%; }
 .pbanner:hover { background:var(--line); }
 .pbanner .ic { width:24px; height:24px; flex:none; color:var(--b); }

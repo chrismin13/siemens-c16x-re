@@ -63,6 +63,12 @@ class Texts(unittest.TestCase):
         self.assertEqual(by_id["air_lead"]["by_prog"]["p2"]["state"], "on")
         self.assertEqual(by_id["air_lead"]["by_prog"]["p3"]["state"], "off")
         self.assertEqual(by_id["vvt_cam_lead"]["by_prog"]["p3"]["state"], "off")
+        # Every feature has a dedicated interactive visual in web/scenes_program.js and nitty-gritty detail
+        psc_src = (server.WEB / "scenes_program.js").read_text()
+        psc_ids = set(re.findall(r"^PSCENE\.(\w+)\s*=", psc_src, re.M))
+        self.assertEqual(psc_ids, set(by_id))
+        for fid, f in by_id.items():
+            self.assertTrue(f.get("detail"), f"missing detail for {fid}")
         # /api/explain bundle includes programs
         b = explain.bundle()
         self.assertIn("programs", b)

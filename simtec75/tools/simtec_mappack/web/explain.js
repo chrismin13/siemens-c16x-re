@@ -9,13 +9,16 @@ const S = { a: "", b: "", cmp: false, sport: false, only: false };
 // Program comparison state: pa/pb are program ids ("stock", "p2", "p3"), ponly hides unchanged features.
 const P = { a: "stock", b: "p3", only: true };
 let DEF, T, X, FILES, BUF = {}, TOPIC = {}, WHERE = {}, NOTE = {}, SET = {}, PART = {}, ORDER = [], REL = {};
-let PROG = {}, FEAT = {}, PROG_ORDER = [], PROG_BY_TOPIC = {}, REV = new Set();
-
-function loadRev() {
-  try { REV = new Set(JSON.parse(localStorage.getItem("ecu_prog_rev") || "[]")); } catch { REV = new Set(); }
-}
-function saveRev() {
-  try { localStorage.setItem("ecu_prog_rev", JSON.stringify([...REV])); } catch { /* private window */ }
+let PROG = {}, FEAT = {}, PROG_ORDER = [], PROG_BY_TOPIC = {};
+// Remember scroll position & open <details> per page so Back/Forward feels instant and never loses your place.
+const SCROLL = {}, OPEN_DET = {};
+let _clickedLink = false, _lastTreeHtml = "";
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+try { Object.assign(SCROLL, JSON.parse(sessionStorage.getItem("ecu_scroll") || "{}")); } catch { /* ignore */ }
+function saveScroll(path, y) {
+  if (path === undefined) return;
+  SCROLL[path] = Math.round(y);
+  try { sessionStorage.setItem("ecu_scroll", JSON.stringify(SCROLL)); } catch { /* ignore */ }
 }
 
 // ---- loading ------------------------------------------------------------------------------------------------------
@@ -68,13 +71,22 @@ async function init() {
   PROG_ORDER = [...(X.programs?.features || [])].sort((p, q) => (topicRank[p.topic] ?? 99) - (topicRank[q.topic] ?? 99)).map((f) => f.id);
   PROG_BY_TOPIC = {};
   for (const id of PROG_ORDER) { const f = FEAT[id]; (PROG_BY_TOPIC[f.topic] ||= []).push(f); }
-  loadRev();
   try { const pm = JSON.parse(localStorage.getItem("ecu_prog")); if (pm && PROG[pm.a] && PROG[pm.b]) Object.assign(P, pm); } catch { /* private window */ }
   wordSetup();
   const h0 = location.hash.replace(/^#\/?/, "");
   if (!h0.includes("?") && h0 !== "program" && !h0.startsWith("program/")) {  // come back to what was shown last time
     try { const m = JSON.parse(localStorage.getItem("ecu")); if (m && byStart(m.a) && byStart(m.b)) { Object.assign(S, m); history.replaceState(null, "", to(h0)); } } catch { /* private window, or nothing saved */ }
   }
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a[href^='#']");
+    if (a) { _clickedLink = true; setTimeout(() => { _clickedLink = false; }, 120); }
+  }, true);
+  let _st = 0;
+  addEventListener("scroll", () => {
+    if (!PATH && !$("#main h1, #main .engine")) return;
+    clearTimeout(_st);
+    _st = setTimeout(() => saveScroll(PATH, scrollY), 80);
+  }, { passive: true });
   addEventListener("hashchange", route);
   $("#pick").onchange = (e) => { if (e.target.files[0]) openFile(e.target.files[0]); e.target.value = ""; };
   $("[data-tab=compare]").onclick = sheet;
@@ -151,20 +163,30 @@ async function route() {
     if (ponly !== null) P.only = ponly !== "0"; else if (q !== undefined) P.only = true;
     try { localStorage.setItem("ecu_prog", JSON.stringify({ ...P })); } catch { /* private window */ }
   }
-  const same = path === PATH && $("#main h1, #main .engine, #main .tree"), y = scrollY;
+  const prevPath = PATH, wasRendered = !!$("#main h1, #main .engine, #main .tree");
+  const same = path === prevPath && wasRendered, y = scrollY;
+  const fromClick = _clickedLink; _clickedLink = false;
+  if (wasRendered) {
+    saveScroll(prevPath, y);
+    OPEN_DET[prevPath] = [...$("#main").querySelectorAll("details[open][data-k]")].map((d) => d.dataset.k);
+  }
   PATH = path;
   S.a = (a || byStart(factory())).sha; S.b = (b || byStart(S.a)).sha;
   S.cmp = S.a !== S.b; S.sport = p.get("sport") === "1"; S.only = S.cmp && p.get("only") === "1";
   if (!isProg) {
-    try { await Promise.all(S.cmp ? [buf(S.a), buf(S.b)] : [buf(S.a)]); } catch (e) { return tell(e.message); }
+    const need = (S.cmp ? [S.a, S.b] : [S.a]).filter((sha) => !BUF[sha]);
+    if (need.length) {
+      try { await Promise.all(need.map((sha) => buf(sha))); } catch (e) { return tell(e.message); }
+      if (location.hash.replace(/^#\/?/, "").split("?")[0].replace(/^changes$/, "").replace(/^everything$/, "list") !== path) return;
+    }
     if (S.cmp) preloadSeries();
   }
-  if (location.hash.replace(/^#\/?/, "").split("?")[0].replace(/^changes$/, "").replace(/^everything$/, "list") !== path) return;  // moved on while loading
   try { localStorage.setItem("ecu", JSON.stringify({ ...S })); } catch { /* private window */ }
   if (!isProg) findDiffs();
   document.body.classList.toggle("cmp", isProg ? P.a !== P.b : S.cmp); document.body.classList.toggle("home", !path);
   const [page, ...rest] = path.split("/").map(decodeURIComponent), m = $("#main");
-  const open = same ? [...m.querySelectorAll("details[open][data-k]")].map((d) => d.dataset.k) : [];
+  const restoreList = !fromClick || ["", "program", "list", "versions"].includes(path);
+  const open = same ? (OPEN_DET[prevPath] || []) : (restoreList ? (OPEN_DET[path] || []) : []);
   redraw = []; SEEN = new Set(); m.innerHTML = ""; m.className = "pg-" + (page || "home");
   if (isProg) progLens(); else lens();
   crumbs(page || "", rest);
@@ -177,7 +199,9 @@ async function route() {
     if (t.href) t.href = t.dataset.tab === "program" ? toProg("program") : to(t.dataset.tab);
   }
   document.title = ($("h1", m)?.textContent || "What's in the ECU") + " · ECU";
-  scrollTo(0, same ? y : 0);
+  const targetY = same ? y : (restoreList && SCROLL[path] ? SCROLL[path] : 0);
+  scrollTo(0, targetY);
+  if (targetY > 0) requestAnimationFrame(() => scrollTo(0, targetY));
 }
 
 // ---- what differs -------------------------------------------------------------------------------------------------
@@ -340,8 +364,11 @@ function drawTree() {
     if (active) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   }
   for (const el of document.querySelectorAll(".tree")) {
-    el.innerHTML = html;
-    for (const a of el.querySelectorAll("a")) if (a.hash.replace(/^#\/?/, "").split("?")[0] === PATH) a.setAttribute("aria-current", "page");
+    if (el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; }
+    for (const a of el.querySelectorAll("a")) {
+      if (a.hash.replace(/^#\/?/, "").split("?")[0] === PATH) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    }
   }
   const here = $("#side .tree a[aria-current]"), side = $("#side");
   if (here && side.clientHeight) { const r = here.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight) side.scrollTop += r.top - innerHeight / 3; }
@@ -439,7 +466,7 @@ function pageTopic(m, id, sid) {
     ${!sc && sets.some((s) => s.sport) ? modeSeg() : ""}
     ${sets.length ? `<ul class="rowlist">${sets.map(settingRow).join("")}</ul>` : ""}
     ${hid ? `<p class="dim">${sets.length ? `${hid} more ${hid === 1 ? "is" : "are"} the same in both.` : "Everything here is the same in both."} <button class="plain show">Show them</button></p>` : ""}
-    ${pfs.length && !S.only ? `<h2>Program changes here (p3)</h2><ul class="rowlist">${pfs.map((f) => { const d = progDiff(f, "stock", "p3"); return `<li><a href="${toProg("program/" + f.id, { a: "stock", b: "p3", only: true })}"><span>${REV.has(f.id) ? '<span class="chk" aria-label="Reviewed">✓</span>' : ""}${esc(f.title)}<small>${esc(f.say)}</small></span><span class="val"><span class="ptag ${d.cls}">${esc(d.badge)}</span></span></a></li>`; }).join("")}</ul>` : ""}
+    ${pfs.length && !S.only ? `<h2>Program changes here (p3)</h2><ul class="rowlist">${pfs.map((f) => { const d = progDiff(f, "stock", "p3"); return `<li><a href="${toProg("program/" + f.id, { a: "stock", b: "p3", only: true })}"><span>${esc(f.title)}<small>${esc(f.say)}</small></span><span class="val"><span class="ptag ${d.cls}">${esc(d.badge)}</span></span></a></li>`; }).join("")}</ul>` : ""}
     ${sc ? figures(t) : ""}
     ${t.setting.length ? `<details data-k="how"><summary>How it works</summary><div>${paras(t.text)}</div></details>` : paras(t.text)}
     ${ps.length ? `<details class="other" data-k="other" ${t.setting.length ? "" : "open"}><summary>Other numbers <span class="dim">${Calc.num(ps.reduce((n, p) => n + (S.only ? nPart(p) : p.items.length), 0))}</span>${num(ps.reduce((n, p) => n + nPart(p), 0))}</summary>
@@ -560,7 +587,6 @@ function pageProgram(m, fid) {
   const presets = [["stock", "p3", "Factory → p3"], ["p2", "p3", "p2 → p3"], ["stock", "p2", "Factory → p2"]].filter(([a, b]) => PROG[a] && PROG[b]);
   const shown = PROG_ORDER.filter((id) => !cmp || !P.only || progDiff(FEAT[id], pa.id, pb.id).changed);
   const nDiff = PROG_ORDER.filter((id) => progDiff(FEAT[id], pa.id, pb.id).changed).length;
-  const nRev = shown.filter((id) => REV.has(id)).length;
   const opts = (sel) => vs.map((v) => `<option value="${esc(v.id)}" ${v.id === sel ? "selected" : ""}>${esc(v.name)}${v.on_car ? " (on the car)" : ""}</option>`).join("");
   const about = pb.id !== "stock" ? pb : pa;
   const sizeNote = about.new_code_bytes ? `${(about.new_code_bytes / 1024).toFixed(1)} KB of new code` : "";
@@ -569,8 +595,8 @@ function pageProgram(m, fid) {
     const ids = shown.filter((id) => g.topics.includes(FEAT[id].topic));
     if (!ids.length) return "";
     return `<section><h2>${esc(g.title)} <span class="cnt">${ids.length}</span></h2><ul class="rowlist">${ids.map((id) => {
-      const f = FEAT[id], d = progDiff(f, pa.id, pb.id), done = REV.has(id);
-      return `<li><a href="${toProg("program/" + f.id)}">${icon(f.topic)}<span>${done ? '<span class="chk" aria-label="Reviewed">✓</span>' : ""}<b>${esc(f.title)}</b><small>${tx(f.say)}</small></span><span class="val"><span class="ptag ${d.cls}">${esc(d.badge)}</span></span></a></li>`;
+      const f = FEAT[id], d = progDiff(f, pa.id, pb.id);
+      return `<li><a href="${toProg("program/" + f.id)}">${icon(f.topic)}<span><b>${esc(f.title)}</b><small>${tx(f.say)}</small></span><span class="val"><span class="ptag ${d.cls}">${esc(d.badge)}</span></span></a></li>`;
     }).join("")}</ul></section>`;
   }).join("");
 
@@ -590,22 +616,17 @@ function pageProgram(m, fid) {
       ${about.tested ? `<p class="small"><b>Testing status:</b> ${tx(about.tested)}</p>` : ""}
       ${sizeNote ? `<p class="dim small">Size: ${esc(sizeNote)} (fits easily in the ECU's free flash space; factory safety monitor untouched).</p>` : ""}
     </div></details>
-    <div class="pstat">
-      <span>Reviewed <b>${nRev} of ${shown.length}</b></span>
-      <progress value="${nRev}" max="${Math.max(1, shown.length)}"></progress>
-      ${nRev ? '<button type="button" class="plain clear-rev">Clear checkmarks</button>' : ""}
-    </div>
     ${groupsHtml || '<p class="dim">No differences between these two programs.</p>'}`;
 
   for (const b of m.querySelectorAll("[data-pre]")) b.onclick = () => { const [a, b2] = b.dataset.pre.split(":"); linkProg({ a, b: b2, only: true }); };
   for (const b of m.querySelectorAll("[data-po]")) b.onclick = () => linkProg({ only: !!b.dataset.po });
   $("#pa", m).onchange = $("#pb", m).onchange = () => linkProg({ a: $("#pa", m).value, b: $("#pb", m).value, only: true });
-  if ($(".clear-rev", m)) $(".clear-rev", m).onclick = () => { REV.clear(); saveRev(); route(); };
 }
 
 function pageProgramFeature(m, f) {
   const pa = PROG[P.a] || PROG.stock, pb = PROG[P.b] || PROG.p3, cmp = pa.id !== pb.id;
-  const da = f.by_prog[pa.id], db = f.by_prog[pb.id], d = progDiff(f, pa.id, pb.id), done = REV.has(f.id);
+  const da = f.by_prog[pa.id], db = f.by_prog[pb.id], d = progDiff(f, pa.id, pb.id);
+  const psc = typeof PSCENE !== "undefined" && PSCENE[f.id];
 
   // Merge knobs across A and B in B's display order (plus any A-only knobs)
   const kA = Object.fromEntries((da?.knobs || []).map((k) => [k.label, k]));
@@ -626,13 +647,20 @@ function pageProgramFeature(m, f) {
     return "";
   }).filter(Boolean).join("");
 
+  const nittyHtml = [
+    f.detail ? `<h4>How it works in detail</h4>${paras(f.detail)}` : "",
+    f.safety ? `<h4>What keeps it safe</h4>${paras(f.safety)}` : "",
+    f.sim ? `<h4>What simulations showed</h4>${paras(f.sim)}` : "",
+    (f.patches?.length || f.items?.length) ? `<h4>Switches &amp; internal names</h4><p class="dim small">${f.patches?.length ? `Patch: <code>${esc(f.patches.join(", "))}</code>` : ""}${f.items?.length ? `${f.patches?.length ? " · " : ""}Calibration items: <code>${esc(f.items.join(", "))}</code>` : ""}${f.live_items?.length ? `<br>Live-tunable while running (via <code>tools.simtec_live</code>): <code>${esc(f.live_items.join(", "))}</code>` : ""}</p>` : "",
+  ].filter(Boolean).join("");
+
   m.innerHTML = `<h1>${esc(f.title)}</h1>
     <p class="lead">${say(f.say)}</p>
     <div class="ptags">
       <span class="ptag ${d.cls}">${esc(d.badge)}</span>
       ${f.live ? '<span class="ptag live">Can be adjusted live while running</span>' : ""}
-      ${done ? '<span class="ptag done">✓ Reviewed</span>' : ""}
     </div>
+    ${psc ? '<div class="scene pscene"></div>' : ""}
     ${cmp
       ? `<div class="pcard a"><h3><i class="key a"></i>In ${esc(pa.name)}</h3><p>${say(da?.behavior || "Not in this program.")}</p></div>
          <div class="pcard b"><h3><i class="key b"></i>In ${esc(pb.name)}</h3><p>${say(db?.behavior || "Not in this program.")}</p></div>`
@@ -640,16 +668,12 @@ function pageProgramFeature(m, f) {
     ${knobsHtml}
     ${f.why ? `<div class="pbox"><h3>Why we changed it</h3>${paras(f.why)}</div>` : ""}
     ${f.catch ? `<div class="pbox warn"><h3>The catch / things to watch for</h3>${paras(f.catch)}</div>` : ""}
-    ${f.safety ? `<div class="pbox"><h3>What keeps it safe</h3>${paras(f.safety)}</div>` : ""}
-    ${f.sim ? `<div class="pbox"><h3>What simulations showed</h3>${paras(f.sim)}</div>` : ""}
+    ${nittyHtml ? `<details data-k="nitty"><summary>More &amp; nitty-gritty details</summary><div>${nittyHtml}</div></details>` : ""}
     ${relHtml ? `<h2>Related calibration pages</h2><ul class="rowlist">${relHtml}</ul>` : ""}
-    <div class="rev-bar">
-      <button type="button" class="rev-btn" aria-pressed="${done}">${done ? "✓ Reviewed" : "Mark as reviewed"}</button>
-      <button type="button" class="huh">I don't get this / leave feedback</button>
-    </div>
+    <p class="huhp"><button type="button" class="huh">I don't get this</button></p>
     <div class="ask"></div>`;
 
-  $(".rev-btn", m).onclick = () => { if (REV.has(f.id)) REV.delete(f.id); else REV.add(f.id); saveRev(); route(); };
+  if (psc) psc($(".pscene", m), f, pa, pb, cmp);
   questions($(".ask", m), $(".huh", m), { where: "program/" + f.id, title: "Program: " + f.title, progA: pa.name, progB: pb.name });
 
   const list = PROG_ORDER.filter((id) => id === f.id || !cmp || !P.only || progDiff(FEAT[id], pa.id, pb.id).changed);

@@ -23,7 +23,7 @@ WEB = Path(__file__).resolve().parent / "web"
 ROOT = definition.ROOT
 SIMTEC = definition.SIMTEC
 STATIC = {"/": ("explain.html", "text/html"), "/explain.css": ("explain.css", "text/css"),
-          **{f"/{n}.js": (f"{n}.js", "text/javascript") for n in ("calc", "charts", "scenes", "scenes_drive", "scenes_engine", "scenes_around", "explain")},
+          **{f"/{n}.js": (f"{n}.js", "text/javascript") for n in ("calc", "charts", "scenes", "scenes_drive", "scenes_engine", "scenes_around", "scenes_program", "explain")},
           "/details": ("index.html", "text/html")}
 IMAGES = {".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg"}
 MAX_BODY = 1 << 20

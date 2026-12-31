@@ -205,6 +205,60 @@ def _format_knob(spec: dict, raw_map: dict[str, object]) -> str | None:
     return str(v)
 
 
+def _physical_val(name: str, raw, raw_map: dict[str, object]):
+    """Convert one decoded raw item from patches.py into clean physical units for browser visuals."""
+    if raw is None:
+        return None
+    if name in ("al_on", "pp_on", "cs_on", "ch_on", "fi_on", "oh_on", "oh_lamp", "tr_on", "ls_on",
+                "ls_nostack", "fc_on", "iz_on", "el_on", "ac_on", "cg_on", "oi_on", "cr_sh_on",
+                "cr_so_on", "cr_sm_on", "ct_on", "opm_on", "pp_dly_on", "p10_on", "pf_on",
+                "sc_on", "dr_on", "op_on", "vl_on", "lv_on"):
+        return 1 if raw == 1 else 0
+    if name in ("ch_rep", "oh_deb", "oh_every", "cr_cl_max", "ct_hold", "pp_dly_t"):
+        return round(raw * 0.01, 3)  # seconds
+    if name == "fl_dly":
+        return 0.0 if raw in (0, 255) else round(raw * 0.1, 2)  # seconds
+    if name in ("cg_sec", "pp_idle_thr"):
+        return int(raw)  # seconds
+    if name in ("oh_hi", "oh_lo", "cg_ect"):
+        return round(raw * 0.75 - 48.0, 2)  # deg C
+    if name in ("op_lo", "op_hi"):
+        return int(raw - 40)  # deg C
+    if name in ("cs_grid", "cs_near"):
+        return round(raw / 128.0, 2)  # km/h
+    if name in ("ls_imax", "ls_pdmax", "ls_ns_gain", "fc_step", "sc_band", "sc_jerk", "ls_res_max"):
+        return round(raw / 32.0, 3)  # Nm
+    if name == "ls_fade":
+        return round(raw * 100.0 / 32.0, 2)  # Nm/s
+    if name == "cr_so_rate":
+        return round(raw * 8.0 / 32.0, 3)  # Nm per 10 ms
+    if name in ("fi_nm", "el_nm", "ac_cap", "cg_rpm", "ls_band", "ls_res_rpm", "tl_on", "al_cap"):
+        return int(raw)
+    if name == "iz_band":
+        return int(raw * 10)  # rpm
+    if name == "op_rpm":
+        return int(raw * 32)  # rpm
+    if name in ("pf_max", "ls_res_ped"):
+        return round(raw / 2.55, 2)  # % pedal
+    if name == "sc_min":
+        return round(raw / 256.0, 4)  # fraction
+    if name == "dr_scale":
+        return round(raw / 32.0, 4)  # multiplier
+    if name == "vl_gain":
+        return round(raw / 4.0, 2)
+    if name in ("al_rpm", "dr_rpm"):
+        return [int(x) * 32 for x in raw]
+    if name in ("al_up", "al_dn"):
+        return [round(x / 32.0, 3) for x in raw]
+    if name == "dr_cap":
+        return [int(x) for x in raw]
+    if name == "ls_kp":
+        return round(raw / 256.0, 3)
+    if name == "ls_kd":
+        return round(raw / 32.0, 3)
+    return raw
+
+
 def _program_stats(stock_bin: bytes, prog_bin: bytes) -> dict:
     """High-level binary summary (no hex addresses): changed bytes and new code size."""
     if stock_bin == prog_bin:
@@ -295,8 +349,15 @@ def load() -> dict:
                         value=val,
                         live=bool(pid == "p3" and item_key in live_names),
                     ))
-            by_prog[pid] = dict(state=st, behavior=beh, knobs=knobs)
+            vals = {}
+            if st != "stock":
+                for it_name in f.get("items", []):
+                    pv = _physical_val(it_name, rmap.get(it_name), rmap)
+                    if pv is not None:
+                        vals[it_name] = pv
+            by_prog[pid] = dict(state=st, behavior=beh, knobs=knobs, vals=vals)
         f_items = set(f.get("items", []))
+        live_list = sorted(f_items & live_names)
         features.append(dict(
             id=f["id"],
             topic=f["topic"],
@@ -306,8 +367,12 @@ def load() -> dict:
             catch=f.get("catch", ""),
             safety=f.get("safety", ""),
             sim=f.get("sim", ""),
+            detail=f.get("detail", ""),
             related=f.get("related", []),
-            live=bool(f_items & live_names),
+            patches=f.get("patches", []),
+            items=f.get("items", []),
+            live_items=live_list,
+            live=bool(live_list),
             by_prog=by_prog,
         ))
     return dict(versions=versions, features=features)
@@ -373,7 +438,7 @@ def problems(tids: set[str], sids: set[str]) -> list[str]:
                 bad.append(f"programs.toml: feature {fid!r} missing behavior.{pid}")
         # Plain-English rule: no hex addresses anywhere in user-facing text
         prose_fields = [f.get("title", ""), f.get("say", ""), f.get("why", ""), f.get("catch", ""),
-                        f.get("safety", ""), f.get("sim", ""), *beh.values()]
+                        f.get("safety", ""), f.get("sim", ""), f.get("detail", ""), *beh.values()]
         for text in prose_fields:
             m = HEX_PROSE_RE.search(str(text))
             if m:
