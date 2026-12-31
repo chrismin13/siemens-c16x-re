@@ -1,0 +1,1017 @@
+# Plain-language guide to every ECU program version (Factory, p2, p3) and every change inside them.
+# Numbers are read live from the real companion calibration files — never typed into prose when a knob holds them.
+# No hex addresses or raw memory offsets anywhere in user-facing text (checked by explain-check).
+
+[[program]]
+id = "stock"
+name = "Factory program"
+short = "Factory"
+title = "GM's original engine program"
+status = "On the car right now (running with calibration v12)"
+on_car = true
+binary = "sps/O758301C.BIN"
+cal = "sps/SA58300A.dr"
+summary = "The unmodified Opel program that came from the factory. All calibration-only versions (v1 through v12) run on this program."
+
+[[program]]
+id = "p2"
+name = "Program p2"
+short = "p2"
+title = "First custom program prototype (on v5)"
+status = "Earlier prototype — simulated only, never flashed"
+on_car = false
+based_on = "stock"
+base_cal = "v5"
+binary = "program/out/O758301C_p2.BIN"
+cal = "program/out/SA58300A_v5_p2.dr"
+summary = "Added the first 7 program features: air lead to cut intake lag, light-pedal stall help, clutch-to-start, hold-to-jump cruise by 10 km/h, radiator fan pre-torque delay, early overheat chime, fuel-pump prime on every key-on, and fast diagnostic logging."
+cal_notes = [
+  "Cruise single-click step returned from 10 km/h back to 2 km/h (holding the button now jumps in 10 km/h steps), with room to tap 35 km/h ahead.",
+  "Normal tip-in ramps were stretched 1.4x longer to absorb the sharper initial kick from Air lead.",
+]
+tested = "Simulated on recorded drives and in the full C166 engine emulator. Superseded by p3."
+
+[[program]]
+id = "p3"
+name = "Program p3"
+short = "p3"
+title = "Full driveability, cruise, care & live-tuning program (on v12)"
+status = "Built and simulated on top of v12 — never flashed yet (waiting for bench test on spare ECU)"
+on_car = false
+based_on = "p2"
+base_cal = "v12"
+binary = "program/out/O758301C_p3.BIN"
+cal = "program/out/SA58300A_v12_p3.dr"
+summary = "Builds on v12 with every proven p2 feature plus smoother low-speed throttle control (10 ms pedal, 4x finer bottom pedal, S-curve across drivetrain slack, Damping Air Reserve), anti-stacking and instant low-rev spark cushion, silky fuel-cut return to idle, instant A/C and electrical-load catches, cold-only high-idle glide, hot-oil camshaft protection, cruise shift survival and gentle Cancel, delayed crank pre-prime, safe oil-prime mode, rich telemetry, and live on-the-fly RAM adjustment."
+cal_notes = [
+  "All of v12's tuned maps (pedal, ramps, idle, cams, cooling, spark, knock, fueling) stay untouched — unlike p2, Normal tip-in ramps are NOT stretched.",
+  "Only one regular calibration setting changes vs v12: cruise single-click step returns from 10 km/h to 2 km/h because holding + or − now jumps cleanly by 10 km/h.",
+  "Every new feature has its own switch byte. Leaving any switch off or blank runs bit-for-bit identical to the Factory program.",
+]
+tested = "Passes static safety lint, 46 emulator/audit/fuzz tests (97.1% instruction coverage), 46 flasher tests, and 36 extreme safety-monitor stress tests with 0 faults. Must be bench-tested on a spare ECU before going on the car."
+
+
+# =================================================================================================
+# GROUP 1: WHILE YOU DRIVE
+# =================================================================================================
+
+[[feature]]
+id = "pedal_10ms"
+topic = "pedal_map"
+title = "Faster gas-pedal reading (100 times a second)"
+say = "Reads your foot twice as often so the engine starts reacting up to a hundredth of a second sooner."
+patches = ["pedal_fine_10ms"]
+items = ["p10_on"]
+switch = "p10_on"
+in = ["p3"]
+why = "On the factory program, the ECU only turns your pedal position into a pull request 50 times a second (every 0.02 s), even though the rest of the torque loop runs at 100 times a second. Ford's sister 1.6 engine runs this step at 100 times a second. Running it on every pass trims up to 0.01 s of dead wait right as your foot moves, while keeping Sport mode blends and pedal filters at their exact factory speed."
+catch = "The improvement on its own is subtle (~0.01 s at best) — it shines most together with the finer bottom pedal and Damping Air Reserve."
+safety = "Reads the exact same validated pedal signal as factory and skips the slow Sport/standstill blends on odd passes so nothing runs double speed. Turns off cleanly if its switch is set to Off."
+sim = "Verified in the C166 emulator: pedal response starts 10 ms earlier while Sport blends and RPM filters stay bit-for-bit identical to factory timing."
+related = ["pedal_map/map", "pedal_sensor"]
+
+[feature.behavior]
+stock = "Reads pedal demand 50 times a second (every 0.02 s)."
+p3 = "Reads pedal demand 100 times a second (every 0.01 s) while keeping slow Sport and standstill blends at their original 0.02 s pace."
+
+[[feature.knob]]
+label = "Pedal update rate"
+item = "p10_on"
+fmt = "switch"
+on = "100 times/sec (every 0.01 s)"
+off = "Factory (50 times/sec)"
+
+
+[[feature]]
+id = "pedal_fine"
+topic = "pedal_map"
+title = "4× finer control at the very bottom of the gas pedal"
+say = "Replaces coarse first-touch steps with four times finer control in the first tenth of pedal travel."
+patches = ["pedal_fine_10ms"]
+items = ["pf_on", "pf_max"]
+switch = "pf_on"
+in = ["p3"]
+why = "The factory program rounds your pedal sensor down to whole 8-bit steps (about 0.4% per step). Right off zero, jumping from step 0 to step 1 is a noticeable digital cliff when you're trying to feather the throttle in slow traffic or right above engine braking. Using the finer 10-bit pedal reading fills in three extra quarter-steps between every whole step, and eases the very first step off zero."
+catch = "Because it only softens and fills in between factory steps (never asking for more pull than factory), the very first millimeter of pedal feels slightly gentler and more progressive rather than snappy."
+safety = "Always produces less than or equal to the factory pedal request — never more — so it cannot trigger the safety monitor. Automatically drops back to factory reading if any pedal sensor fault or limp mode is active."
+sim = "In the first 2.4% of pedal travel, 8 coarse jumps become 14 smooth levels, and the very first 0-to-1 step is 4x smaller."
+related = ["pedal_map/map", "pedal_sensor/dead_bottom"]
+
+[feature.behavior]
+stock = "Rounds pedal position to whole 0.4% steps, creating a noticeable jump on the very first touch off zero."
+p3 = "Uses the finer 10-bit pedal reading to give 4× finer steps across the bottom of the pedal and a much gentler first step off zero."
+
+[[feature.knob]]
+label = "Finer bottom pedal"
+item = "pf_on"
+fmt = "switch"
+
+[[feature.knob]]
+label = "Active up to"
+item = "pf_max"
+fmt = "pct_255"
+suffix = " pedal"
+
+
+[[feature]]
+id = "scurve_lash"
+topic = "getting_on_gas"
+title = "Smooth S-curve across drivetrain slack"
+say = "Rounds off the sharp start and finish of throttle ramps and glides softly across zero pull in gears 1 to 5."
+patches = ["scurve_and_reserve"]
+items = ["sc_on", "sc_band", "sc_min", "sc_jerk"]
+switch = "sc_on"
+in = ["p3"]
+why = "Even with careful calibration of the three ramp zones, the factory ramp is made of straight-line segments with sharp corners when pull starts moving and when it crosses zero (taking up the slack in the gearbox and driveshafts). An S-curve limits how abruptly the ramp rate can change from one tick to the next, and gently slows down right across zero pull so drivetrain slack closes without a thump or rock."
+catch = "If tuned too soft, light presses across zero can feel slightly syrupy; all three shaping numbers (band width, centre slowdown, and smoothness limit) can be adjusted live while driving to dial in the exact feel."
+safety = "Only runs in gears 1 to 5 — neutral is completely untouched so upshifts and downshift blips stay crisp. Stands down automatically in limp mode or if the safety monitor triggers."
+sim = "Verified in the C166 emulator: smooths both tip-in and lift-off crossings across zero pull while keeping neutral blips 100% identical to v12."
+related = ["getting_on_gas/slack", "getting_on_gas/leave_braking", "lifting_off/slack"]
+
+[feature.behavior]
+stock = "Uses straight-line ramp segments across the three zones, leaving sharp corners at the start of a press and across zero pull."
+p3 = "Limits abrupt changes in ramp speed and eases gently across zero pull in gears 1–5; neutral stays completely untouched."
+
+[[feature.knob]]
+label = "S-curve shaping"
+item = "sc_on"
+fmt = "switch"
+
+[[feature.knob]]
+label = "Gentle zone around zero pull"
+item = "sc_band"
+fmt = "nm_q5"
+prefix = "±"
+
+[[feature.knob]]
+label = "Speed right at zero pull"
+item = "sc_min"
+fmt = "pct_256"
+suffix = " of normal ramp"
+
+[[feature.knob]]
+label = "Max change in ramp speed"
+item = "sc_jerk"
+fmt = "nm_q5"
+suffix = " per 0.01 s"
+
+
+[[feature]]
+id = "damping_air_reserve"
+topic = "getting_on_gas"
+title = "Pre-filling intake air ahead of a press (Damping Air Reserve)"
+say = "Opens the throttle early while the pull is ramping up so air is ready in the intake, while spark keeps the pull smooth."
+patches = ["scurve_and_reserve"]
+items = ["dr_on", "dr_rpm", "dr_cap", "dr_scale"]
+switch = "dr_on"
+in = ["p3"]
+why = "On a naturally aspirated engine, when you press the gas at low revs it takes around a quarter of a second to fill the intake manifold with air. That air lag makes light and medium presses feel delayed, then arrive all at once. Borrowed from Ford's sister 1.6 engine, Damping Air Reserve asks the throttle to pre-fill the intake whenever the smooth ramp is still climbing toward your foot, while spark holds actual pull right on the smooth ramp. Once the ramp catches up, it drops straight to zero."
+catch = "Burns a tiny amount of extra fuel only during the fraction of a second while the ramp is actively climbing (zero extra fuel in steady cruise, coasting, or idle). Uses slightly later spark during that brief climb, which is actually safer against knock."
+safety = "Feeds into the ECU's own factory reserve path (so fuel, spark, and torque models stay completely in sync). Capped by a rev-based table and hard-limited to 2× scale; drops to zero in idle, steady driving, limp mode, or safety-monitor intervention."
+sim = "Pre-fills up to +16 Nm of ready air on low-rev presses with 0 Nm steady-state fuel penalty and 0 safety-monitor faults."
+related = ["getting_on_gas/build", "air/filling", "setting_off/reserve"]
+
+[feature.behavior]
+stock = "Waits for the smoothed torque ramp before opening the throttle, so air arrives ~0.15–0.25 s late at low revs."
+p3 = "Opens the throttle early during rising presses (replaces p2's Air lead) while spark keeps delivered pull silky smooth; zero effect once steady."
+
+[[feature.knob]]
+label = "Damping Air Reserve"
+item = "dr_on"
+fmt = "switch"
+
+[[feature.knob]]
+label = "Max pre-fill air by revs"
+rpm_item = "dr_rpm"
+val_item = "dr_cap"
+fmt = "curve"
+scale = 1.0
+unit = " Nm"
+
+[[feature.knob]]
+label = "Overall strength"
+item = "dr_scale"
+fmt = "scale_32"
+
+
+[[feature]]
+id = "idle_support"
+topic = "anti_stall"
+title = "Stall help that stays awake under a light foot"
+say = "Keeps gentle anti-stall assistance active when you barely touch the gas pedal so the engine doesn't bog down."
+patches = ["idle_support"]
+items = ["ls_on", "ls_up", "ls_dn", "ls_kp", "ls_kd", "ls_band", "ls_imax", "ls_pdmax", "ls_fade"]
+switch = "ls_on"
+in = ["p2", "p3"]
+why = "On the factory program, the moment you touch the gas pedal by even 1%, idle control switches completely off. If the radiator fan starts, the A/C clutches in, or you let the clutch bite while holding 2–4% gas, nothing catches the dropping revs and the engine bogs or nearly stalls. This adds a one-way helper that only adds pull near or below idle speed, works identically in every gear and on both petrol and LPG, and hands back smoothly when you lift off."
+catch = "On a downhill or if real engine drag is noticeably lower than the ECU expects, 1st-gear pull-away at ~8% gas can dip slightly deeper (~30 rpm) before settling. Never pushes the car faster than idle — it only helps prevent drops below idle."
+safety = "Adds its help through the minimum-pull floor (not idle control's own P/D path, which the safety check forbids while on the pedal). Capped in p3 at 18 Nm slow + 18 Nm quick (tightened from 20 Nm in p2 for extra safety-monitor headroom). Stands down completely in limp mode or safety-monitor intervention."
+sim = "Light-pedal load test (1% gas + sudden 12 Nm load): lowest revs improve from 593 rpm to 748 rpm. 4% gas + 25 Nm clutch bite on LPG: 578 rpm to 737 rpm. Passed all 36 extreme clutch-dump safety-check stress tests with 0 faults."
+related = ["idle", "anti_stall/amount", "anti_stall/speed"]
+
+[feature.behavior]
+stock = "Idle control switches off the instant you touch the gas pedal, leaving a light foot vulnerable to bogging when a load hits."
+p2 = "Adds one-way slow and quick anti-stall help under a light pedal near/below idle speed, up to 20 Nm each."
+p3 = "Same light-pedal stall help, tightened to 18 Nm each for generous safety-monitor margin, plus limp-mode stand-down and live on/off toggle."
+
+[[feature.knob]]
+label = "Light-pedal stall help"
+item = "ls_on"
+fmt = "switch"
+
+[[feature.knob]]
+label = "Active band above idle"
+item = "ls_band"
+fmt = "rpm"
+prefix = "+"
+
+[[feature.knob]]
+label = "Max slow help"
+item = "ls_imax"
+fmt = "nm_q5"
+
+[[feature.knob]]
+label = "Max quick help"
+item = "ls_pdmax"
+fmt = "nm_q5"
+
+[[feature.knob]]
+label = "Quick drop response"
+item = "ls_kp"
+fmt = "kp_256"
+
+[[feature.knob]]
+label = "Falling-rev catch"
+item = "ls_kd"
+fmt = "kd_32"
+
+[[feature.knob]]
+label = "Hand-back rate to idle"
+item = "ls_fade"
+fmt = "nm_per_sec_q5"
+
+
+[[feature]]
+id = "idle_anti_stack"
+topic = "anti_stall"
+title = "No sudden surge on first pedal touch (anti-stacking)"
+say = "Hands over wound-up idle pull smoothly to your foot instead of piling your pedal request on top of it."
+patches = ["idle_support"]
+items = ["ls_nostack", "ls_ns_gain"]
+switch = "ls_nostack"
+in = ["p3"]
+why = "Road logs showed that after creeping at idle (e.g. rolling on the clutch up a slight slope), idle control's memory could build up +13 Nm of extra pull. Touching just 3–4% gas then stacked your pedal demand right on top of that +13 Nm, jumping requested pull suddenly and making the car lurch forward. Anti-stacking subtracts the leftover idle memory as your foot takes over whenever revs are already at or above idle."
+catch = "Only trims leftover idle memory when revs are already healthy (at or above idle target) — never takes pull away if revs are below idle or risking a stall."
+safety = "Never pulls the floor below actual engine friction loss, only activates above idle target RPM, and is live-tunable and clamped to safe bounds."
+sim = "Eliminates the sudden first-touch pull jump seen in creeping traffic logs while keeping below-idle stall catches unchanged."
+related = ["idle/memory_gain", "anti_stall/amount"]
+
+[feature.behavior]
+stock = "When you touch the gas after creeping at idle, your pedal pull stacks on top of whatever extra pull idle memory had wound up."
+p3 = "Smoothly hands wound-up idle memory over to your foot above idle speed instead of stacking them together."
+
+[[feature.knob]]
+label = "Anti-stacking handoff"
+item = "ls_nostack"
+fmt = "switch"
+
+[[feature.knob]]
+label = "Handoff rate per pedal step"
+item = "ls_ns_gain"
+fmt = "nm_q5"
+suffix = " per step"
+
+
+[[feature]]
+id = "low_rpm_cushion"
+topic = "anti_stall"
+title = "Instant spark cushion at very low revs"
+say = "Keeps a small pocket of extra air ready below 1,250 rpm and light gas so the engine can catch a sudden load instantly."
+patches = ["scurve_and_reserve"]
+items = ["ls_res_max", "ls_res_rpm", "ls_res_ped"]
+switch = "ls_res_max"
+in = ["p3"]
+why = "At very low revs with a light foot (like easing out of a junction or crawling in 1st), air takes time to reach the cylinders when the clutch bites hard. Keeping a small 6 Nm air cushion ready (hidden by slightly later spark) gives the engine instant spark-speed pull the very millisecond revs sag, fading smoothly to zero as revs climb past 1,250 rpm or you press the pedal further."
+catch = "Uses a tiny amount of extra fuel only during very-low-rev light-pedal manoeuvres (off completely at idle, at cruise, above 1,250 rpm, or above ~12% pedal)."
+safety = "Uses the ECU's native reserve coordinator, hard-capped at 12 Nm max even if adjusted live, and drops to zero in limp mode or safety-monitor reaction."
+sim = "Works alongside light-pedal stall help in the C166 emulator with 0 safety-monitor faults across all 36 stress manoeuvres."
+related = ["setting_off/reserve", "idle/reserve", "anti_stall"]
+
+[feature.behavior]
+stock = "Only holds an air cushion while your foot is completely off the gas (idle) or during the brief setting-off window."
+p3 = "Holds a small instant spark-backed cushion at very low revs under light gas, fading cleanly to zero by 1,250 rpm or ~12% pedal."
+
+[[feature.knob]]
+label = "Max instant cushion"
+item = "ls_res_max"
+fmt = "nm_q5"
+
+[[feature.knob]]
+label = "Fades out by"
+item = "ls_res_rpm"
+fmt = "rpm"
+
+[[feature.knob]]
+label = "Fades out above"
+item = "ls_res_ped"
+fmt = "pct_255"
+suffix = " pedal"
+
+
+[[feature]]
+id = "coast_idle_freeze"
+topic = "idle"
+title = "Stop idle memory draining while coasting"
+say = "Prevents idle control from learning negative pull while you coast down in gear, stopping post-coast rev dips."
+patches = ["idle_support"]
+items = ["iz_on", "iz_band"]
+switch = "iz_on"
+in = ["p3"]
+why = "While rolling in gear with your foot off the gas, the wheels spin the engine faster than idle speed. The factory idle controller sees revs above target and slowly winds its pull memory downward (negative). Then, when you finally press the clutch to stop, idle starts from a hole and revs dip before recovering. Freezing downward integration while rolling above idle+100 rpm keeps idle memory fresh for a clean catch."
+catch = "Does not interfere with normal idle learning when parked or creeping at walking pace (3 km/h or slower), and still allows upward recovery if revs drop."
+safety = "Strictly limited to rolling above 3 km/h and more than +100 rpm above idle target; can only stop downward drift, never forces pull upward."
+sim = "Verified in the C166 emulator: stops negative idle-memory drift during coast-downs while leaving parked idle regulation completely unchanged."
+related = ["idle/memory_gain", "idle/rolling", "lifting_off/to_idle"]
+
+[feature.behavior]
+stock = "Idle memory winds slowly downward whenever the wheels push revs above idle while coasting, leaving a dip when you press the clutch."
+p3 = "Freezes downward idle-memory drift while rolling above 3 km/h and well above idle speed; parked idle works identically to factory."
+
+[[feature.knob]]
+label = "Coast idle-memory freeze"
+item = "iz_on"
+fmt = "switch"
+
+[[feature.knob]]
+label = "Freezes above idle by"
+item = "iz_band"
+fmt = "rpm_x10"
+prefix = "+"
+
+
+[[feature]]
+id = "cold_idle_glide"
+topic = "idle"
+title = "Gentle cold-start high-idle glide"
+say = "Briefly raises idle after a cold start and glides smoothly back down over 20 seconds; never triggers on warm starts."
+patches = ["cold_glide_and_oil"]
+items = ["cg_on", "cg_rpm", "cg_sec", "cg_ect"]
+switch = "cg_on"
+in = ["p3"]
+why = "Right after starting a cold engine, a gentle extra bit of idle speed helps oil build pressure quickly and keeps the first seconds smooth, especially before switching over to LPG. Unlike raising the whole cold idle table (which stays high for minutes), this adds a smooth 20-second glide right after startup and leaves warm restarts completely calm."
+catch = "The engine sounds slightly livelier for the first 20 seconds on a cold morning (below 45 °C coolant) and uses a tiny sip more petrol during those 20 seconds. Zero effect once coolant is 45 °C or warmer."
+safety = "Hard-capped at 1,150 rpm (safely below the safety monitor's 1,216 rpm idle ceiling), clamped to max +250 rpm / 40 s even if tuned live, and cancels immediately in limp mode or safety-monitor reaction."
+sim = "Verified in the C166 emulator: glides smoothly from +160 rpm to 0 over 20 s on cold starts, stays strictly 0 on warm starts, and never touches the safety monitor ceiling."
+related = ["idle/target", "safety_check/idle_limit"]
+
+[feature.behavior]
+stock = "Follows the static coolant-temperature idle curve immediately after cranking, with no short post-start glide."
+p3 = "Adds a gentle, smoothly decaying idle lift right after cold starts (below 45 °C coolant), capped at 1,150 rpm; warm starts untouched."
+
+[[feature.knob]]
+label = "Cold-start glide"
+item = "cg_on"
+fmt = "switch"
+
+[[feature.knob]]
+label = "Starting lift"
+item = "cg_rpm"
+fmt = "rpm"
+prefix = "+"
+
+[[feature.knob]]
+label = "Glides down over"
+item = "cg_sec"
+fmt = "sec"
+
+[[feature.knob]]
+label = "Only when coolant is below"
+item = "cg_ect"
+fmt = "temp_ect"
+
+
+[[feature]]
+id = "cruise_tens"
+topic = "cruise"
+title = "Cruise: tap by 2 km/h, hold to jump by 10 km/h"
+say = "Short taps adjust set speed finely by 2 km/h, while holding + or − jumps cleanly to the next multiple of 10 km/h."
+patches = ["cruise_snap"]
+items = ["ch_on", "ch_rep", "cs_on", "cs_grid", "cs_near"]
+switch = "ch_on"
+in = ["p2", "p3"]
+why = "Because this car has no digital cruise speed display, holding the factory stalk button makes you guess when to let go. In calibration-only versions we used 10 km/h per tap as a workaround, losing fine 2 km/h nudges. In code, short clicks stay fine (2 km/h), while holding + or − jumps to the next round 10 km/h mark once per second (for example from 83 km/h: 90, 100, 110 — just count the seconds)."
+catch = "The ECU works in true road speed (matching GPS), while the speedometer needle typically reads 4–5 km/h higher — so snapping to 100 km/h shows about 104–105 km/h on the needle. You can still tap 35 km/h ahead of your current speed (about three jumps)."
+safety = "Uses the exact factory speed limits (25 to 238 km/h), refuses jumps more than 35 km/h away from current speed, and leaves SET, RESUME, and all cancel safety checks untouched."
+sim = "Tested through the real cruise button decoder and state machine at every 10 ms phase: 83 km/h held jumps to 90, 100, 110; single click goes to 85."
+related = ["cruise/tap", "cruise/ahead", "cruise/tap_or_hold"]
+
+[feature.behavior]
+stock = "Short taps change set speed by 2 km/h (or 10 km/h in v8–v12); holding ramps continuously until you let go."
+p2 = "Short taps are 2 km/h; holding + or − jumps to the next multiple of 10 km/h once per second."
+p3 = "Short taps are 2 km/h; holding + or − jumps to the next multiple of 10 km/h once per second."
+
+[[feature.knob]]
+label = "Hold jumps to multiples"
+item = "ch_on"
+fmt = "switch"
+
+[[feature.knob]]
+label = "Snap grid"
+item = "cs_grid"
+fmt = "kmh_q7"
+
+[[feature.knob]]
+label = "Time between hold jumps"
+item = "ch_rep"
+fmt = "sec_10ms"
+
+[[feature.knob]]
+label = "Clicks also snap to grid"
+item = "cs_on"
+fmt = "switch"
+on = "Yes (clicks snap)"
+off = "No (clicks stay 2 km/h)"
+
+[[feature.knob]]
+label = "Counts as already on grid within"
+item = "cs_near"
+fmt = "kmh_q7"
+
+
+[[feature]]
+id = "cruise_shift"
+topic = "cruise"
+title = "Cruise stays armed across quick gear changes"
+say = "Lets you change gear without losing cruise control, cutting pull right away on clutch-in so the engine doesn't rev up."
+patches = ["cruise_plus"]
+items = ["cr_sh_on", "cr_cl_max"]
+switch = "cr_sh_on"
+in = ["p3"]
+why = "On the factory program, pressing the clutch cancels cruise immediately, forcing you to press Resume after every motorway downshift or upshift. Many modern manual cars keep cruise armed across a quick shift: the moment you press the clutch, pull drops instantly to zero (so revs never flare), and when you let the clutch out in the new gear within 3.5 seconds, cruise smoothly resumes holding your set speed."
+catch = "If you press the clutch intending to cancel cruise and coast, hold it for more than 3.5 seconds, tap the brake, or press Cancel on the stalk — otherwise cruise will gently pick up again when you release the clutch."
+safety = "Brake pedal, stalk Cancel, any fault, limp mode, speed below 25 km/h, or holding the clutch longer than 3.5 s (capped at 5 s max live) cancels cruise immediately. While the clutch is down, cruise pull is forced strictly to zero."
+sim = "Verified in the C166 emulator: quick shifts keep cruise armed with instant 0 pull on clutch-in (no rev flare) and smooth resumption; holding clutch past 3.5 s or touching brake cancels immediately."
+related = ["cruise", "gears_clutch"]
+
+[feature.behavior]
+stock = "Pressing the clutch cancels cruise control right away."
+p3 = "Keeps cruise armed across quick gear changes (up to 3.5 s above 25 km/h) while dropping pull to zero immediately on clutch-in; brake or longer clutch hold cancels right away."
+
+[[feature.knob]]
+label = "Keep cruise across shifts"
+item = "cr_sh_on"
+fmt = "switch"
+
+[[feature.knob]]
+label = "Max clutch time before cancelling"
+item = "cr_cl_max"
+fmt = "sec_10ms"
+
+
+[[feature]]
+id = "cruise_smooth_cancel"
+topic = "cruise"
+title = "Smoother cruise pull and gentle stalk Cancel"
+say = "Updates cruise pull smoothly 100 times a second, and glides off gently when you press Cancel on the stalk."
+patches = ["cruise_plus"]
+items = ["cr_so_on", "cr_so_rate", "cr_sm_on"]
+switch = "cr_so_on"
+in = ["p3"]
+why = "The factory cruise controller updates its pull request in chunky 0.1 s steps, and pressing Cancel on the stalk drops pull off sharply while climbing a hill. Smoothing those 0.1 s steps at 100 times a second makes cruise hold speed more silkily, and gliding pull gently down on stalk Cancel avoids an abrupt nose-dive when disengaging on the motorway."
+catch = "Only stalk Cancel glides gently off (~0.1–0.2 s) — touching the brake pedal, clutch cancel, or any fault always cuts pull instantaneously."
+safety = "Hard instant cut on brake switch, cruise fault, limp mode, safety-monitor reaction, or fuel cut. Glide-off completes well within the safety monitor's cruise hold window."
+sim = "Verified in the C166 emulator: stalk Cancel glides pull smoothly to zero while brake cancels in a single 0.01 s tick with zero safety-monitor faults."
+related = ["cruise/how_hard", "cruise/slew"]
+
+[feature.behavior]
+stock = "Steps cruise pull every 0.1 s and drops pull abruptly when you press Cancel on the stalk."
+p3 = "Smooths cruise pull updates to 100 times a second and glides pull gently down on stalk Cancel (brake still cuts instantaneously)."
+
+[[feature.knob]]
+label = "Gentle glide on stalk Cancel"
+item = "cr_so_on"
+fmt = "switch"
+
+[[feature.knob]]
+label = "Stalk Cancel glide rate"
+item = "cr_so_rate"
+fmt = "nm_per_10ms_x8"
+
+[[feature.knob]]
+label = "100 Hz cruise pull smoothing"
+item = "cr_sm_on"
+fmt = "switch"
+
+
+# =================================================================================================
+# GROUP 2: IN THE ENGINE
+# =================================================================================================
+
+[[feature]]
+id = "air_lead"
+topic = "air"
+title = "Air lead (earlier throttle opening on presses)"
+say = "Our earlier prototype for cutting intake lag by briefly opening the throttle further — kept in p3 as an optional off-by-default switch."
+patches = ["air_lead"]
+items = ["al_on", "al_cap", "al_rpm", "al_up", "al_dn"]
+switch = "al_on"
+in = ["p2", "p3"]
+why = "In p2, Air lead was our first solution to intake-manifold filling lag: whenever requested air jumped above what the cylinders were actually getting, it briefly opened the throttle slightly further so torque followed twice as fast. In p3, Ford-style Damping Air Reserve solves the same intake lag even more cleanly by coordinating air with spark, so Air lead is switched OFF by default in p3 but kept available to compare live."
+catch = "In p2, pushing air harder without spark coordination made brisk low-rev presses hit drivetrain slack harder, which forced p2 to stretch the Normal ramps by 1.4×. In p3 it is off by default — don't run Air lead and high Damping Air Reserve aggressively together."
+safety = "Automatically off at idle, cranking, engine stopped, steady driving, and limp mode, and hard-capped so a faulty sensor can never open the throttle wildly."
+sim = "In p2 simulations it cut torque-behind-request lag from 250 ms to 130 ms; in p3 it stays off unless explicitly switched on live."
+related = ["air/filling", "getting_on_gas/build"]
+
+[feature.behavior]
+stock = "Throttle opens strictly for the current requested airflow with no extra lead."
+p2 = "On by default: briefly opens the throttle further on rising air demand (up to 1.5× gain at 800 rpm) to cut intake filling lag."
+p3 = "Off by default (replaced by Damping Air Reserve), kept in the program so it can still be switched on live for back-to-back testing."
+
+[[feature.knob]]
+label = "Air lead switch"
+item = "al_on"
+fmt = "switch"
+on = "On"
+off = "Off by default"
+
+[[feature.knob]]
+label = "Rising-air boost by revs"
+rpm_item = "al_rpm"
+val_item = "al_up"
+fmt = "curve"
+scale = 0.03125
+unit = "×"
+
+[[feature.knob]]
+label = "Closing-air boost"
+rpm_item = "al_rpm"
+val_item = "al_dn"
+fmt = "curve"
+scale = 0.03125
+unit = "×"
+
+[[feature.knob]]
+label = "Safety cap on added airflow"
+item = "al_cap"
+fmt = "int"
+suffix = " flow units"
+
+
+[[feature]]
+id = "fuelcut_reentry"
+topic = "fuel_cut"
+title = "Silky fuel-cut return to idle"
+say = "Eases engine pull back smoothly when fuel returns during an off-gas coast down to idle, removing the return thump."
+patches = ["idle_support"]
+items = ["fc_on", "fc_step"]
+switch = "fc_on"
+in = ["p3"]
+why = "When coasting down in gear with your foot off the gas, the ECU cuts fuel to save petrol. As revs fall back toward idle and the injectors wake up again, firing all four cylinders back into the idle floor can create a noticeable thump or shuffle. Ramping the pull floor smoothly back in over ~0.16 s makes fuel return virtually invisible."
+catch = "Only active when your foot is completely off the gas coming out of coasting fuel cut. If you touch the gas pedal or revs drop close to stalling, it cancels immediately so there is zero tip-in delay and zero stall risk."
+safety = "Cancels in a single tick the moment you touch the gas pedal, if revs fall more than 120 rpm below idle target (emergency anti-stall), or in limp mode / safety-monitor reaction."
+sim = "Cuts peak return-to-idle torque jump from over 6 Nm per 0.01 s down to 1.25 Nm per 0.01 s with zero added lag when touching the gas."
+related = ["fuel_cut/back", "fuel_cut/in_steps", "lifting_off/to_idle"]
+
+[feature.behavior]
+stock = "When coasting fuel cut ends near idle, pull jumps straight back to the full idle floor."
+p3 = "Ramps pull smoothly back in on off-gas coast to idle, cancelling instantly if you touch the gas or if revs drop low."
+
+[[feature.knob]]
+label = "Smooth fuel-cut return"
+item = "fc_on"
+fmt = "switch"
+
+[[feature.knob]]
+label = "Pull ramp step"
+item = "fc_step"
+fmt = "nm_q5"
+suffix = " every 0.01 s"
+
+
+[[feature]]
+id = "vvt_oil_park"
+topic = "cams"
+title = "Hot-oil exhaust camshaft protection"
+say = "Parks the exhaust camshaft phaser if oil gets very hot at low revs, protecting it when hot thin oil has low pressure."
+patches = ["vvt_oil_park"]
+items = ["op_on", "op_lo", "op_hi", "op_rpm"]
+switch = "op_on"
+in = ["p3"]
+why = "This 2007 Astra does not have an oil-to-coolant heat exchanger (added by Opel in 2008). In hot summer traffic, hot oil thins out and oil pressure at low revs is at its lowest — right when the exhaust camshaft phaser is hardest to hold steady. Borrowed directly from Ford's sister 1.6 Ti-VCT engine, this parks the exhaust cam safely whenever estimated oil temperature gets very hot at low revs (or extreme at any revs), with a 3 °C cool-down margin so it doesn't chatter."
+catch = "The ECU estimates oil temperature rather than measuring it with a real sensor. When parked on very hot oil at low revs, you may lose a tiny bit of internal EGR smoothness — in exchange for protecting expensive cam phasers."
+safety = "Only ever commands the factory park position — never commands extra cam advance or retard. Leaves all factory end-stops and fault checks untouched, and can be switched off live."
+sim = "Verified in the C166 emulator: holds normal exhaust cam targets on normal oil, parks cleanly at 106 °C (≤1,408 rpm) and 135 °C (any revs), and releases cleanly 3 °C cooler."
+related = ["cams/exhaust", "cams/resting", "idle/hot_oil"]
+
+[feature.behavior]
+stock = "Keeps commanding normal exhaust camshaft retard even when oil is very hot and oil pressure at low revs is minimal."
+p3 = "Parks the exhaust camshaft phaser if estimated oil reaches 106 °C at low revs (≤1,408 rpm) or 135 °C at any revs, with 3 °C hysteresis."
+
+[[feature.knob]]
+label = "Hot-oil cam park"
+item = "op_on"
+fmt = "switch"
+
+[[feature.knob]]
+label = "Low-rev park temperature"
+item = "op_lo"
+fmt = "temp_oil"
+
+[[feature.knob]]
+label = "Low-rev ceiling"
+item = "op_rpm"
+fmt = "rpm_x32"
+prefix = "up to "
+
+[[feature.knob]]
+label = "All-rev emergency park temperature"
+item = "op_hi"
+fmt = "temp_oil"
+
+
+[[feature]]
+id = "vvt_cam_lead"
+topic = "cams"
+title = "Optional earlier camshaft response on presses"
+say = "Off by default: can be switched on live to start moving the camshafts ~0.1 s earlier as you press the gas."
+patches = ["vvt_cam_lead"]
+items = ["vl_on", "vl_gain"]
+switch = "vl_on"
+in = ["p3"]
+why = "Camshaft phasers are driven by oil pressure and take a moment to swing when engine load rises. Because the ECU already knows you are pressing the gas before the smoothed pull finishes climbing, nudging the cam-load lookup upward slightly during a rising press gets the phasers moving ~0.1 s earlier. Kept OFF by default until we can log real cam tracking and knock margin on the car."
+catch = "Off by default because our emulator doesn't model real-world combustion knock or dynamic oil-driven phaser lag. Only enable during a logged test drive while watching knock and cam tracking."
+safety = "Strictly off by default, stands down in limp mode or safety-monitor reaction, and leaves all factory cam end-stops, slew limits, and air-estimation feedback 100% stock."
+sim = "Verified in the C166 emulator: zero change when off; nudges cam-load lookup upward on rising presses when toggled on live."
+related = ["cams/exhaust", "cams/intake", "cams/speed"]
+
+[feature.behavior]
+stock = "Camshafts only follow current measured load, starting to swing after air has already built up."
+p3 = "Off by default. Ready to switch on live during a logged drive to nudge camshafts ~0.1 s earlier on rising presses."
+
+[[feature.knob]]
+label = "Cam lead switch"
+item = "vl_on"
+fmt = "switch"
+on = "On"
+off = "Off by default (live-testable)"
+
+[[feature.knob]]
+label = "Lead strength (when enabled)"
+item = "vl_gain"
+fmt = "gain_4"
+
+
+# =================================================================================================
+# GROUP 3: AROUND THE ENGINE
+# =================================================================================================
+
+[[feature]]
+id = "fan_lead_inrush"
+topic = "cooling"
+title = "Prepare the engine before the radiator fan starts"
+say = "Adds fan pull a moment before the fan relay closes, plus a short spin-up burst in p3 to cut the idle dip in half."
+patches = ["fan_lead"]
+items = ["fl_dly", "fi_on", "fi_nm"]
+switch = "fl_dly"
+in = ["p2", "p3"]
+why = "When the big radiator fan switches on at idle, its electric motor draws a heavy starting surge that pulls the alternator and dips idle speed by 35–65 rpm. In p2 we delayed the fan relay by 0.3 s after the ECU added steady fan pull so air was already in the engine. In p3 we also add a short +4 Nm decaying burst right at the moment the relay clicks shut to match the fan's spin-up surge."
+catch = "Only delays turning a fan stage UP by 0.3 s (negligible for cooling). Turning the fan off happens immediately as before."
+safety = "The total combined load-catch pulse (fan + electrical + A/C) is hard-capped at 10 Nm and only applies at idle or light gas (<10%). Stands down completely in limp mode or safety-monitor reaction."
+sim = "Simulated fan-start idle dip shrinks from 63 rpm down to 37 rpm (nearly cut in half); heavy fan lowest revs improve from 699 to 722 rpm."
+related = ["cooling/fan_on", "idle/alternator_load", "limits/fan_alternator"]
+
+[feature.behavior]
+stock = "Switches the fan relay and adds steady fan pull at the exact same moment, with no allowance for the motor's spin-up surge."
+p2 = "Holds the rising fan relay back by 0.3 s so the engine builds steady fan pull first (~11 rpm smaller dip)."
+p3 = "Same 0.3 s pre-torque lead PLUS a short decaying +4 Nm burst right when the relay closes to catch the spin-up surge."
+
+[[feature.knob]]
+label = "Relay wait after adding fan pull"
+item = "fl_dly"
+fmt = "sec_100ms"
+
+[[feature.knob]]
+label = "Spin-up surge pulse"
+item = "fi_on"
+fmt = "switch"
+
+[[feature.knob]]
+label = "Spin-up pulse strength"
+item = "fi_nm"
+fmt = "nm_int"
+prefix = "+"
+
+
+[[feature]]
+id = "overheat_warning"
+topic = "cooling"
+title = "Early overheat chime and flashing engine light"
+say = "Chimes through the steering column every 10 seconds and flashes the engine light if coolant stays at 109.5 °C."
+patches = ["heat_and_log"]
+items = ["oh_on", "oh_hi", "oh_lo", "oh_deb", "oh_every", "oh_id", "oh_chime", "oh_lamp", "oh_gauge"]
+switch = "oh_on"
+in = ["p2", "p3"]
+why = "This Astra has no coolant temperature gauge on the dashboard — only a red lamp (which we already lowered in the cluster to 107 °C). Adding an audible chime and flashing engine light at 109.5 °C means that if both radiator fan stages (100 and 105 °C) still can't keep the engine cool, you hear it immediately even without staring at the dash."
+catch = "A sudden coolant leak that leaves the temperature sensor sitting in air or steam can read falsely low and fool ANY temperature warning. Also, the steering-column chime message format was verified from CIM M:10.62 while this car runs M:10.57 — we should test the chime once parked before relying on it. The engine light flashes like a misfire warning, so the chime tells them apart."
+safety = "Only triggers with the engine running after coolant stays continuously hot for 2 seconds, and clears cleanly below 106.5 °C. Leaves the cluster temperature value untouched unless configured."
+sim = "Verified in the C166 emulator: sends the exact chime message every 10 s and sets the flashing engine-light bit once above 109.5 °C for 2 s, clearing below 106.5 °C."
+related = ["cooling/fan_on", "cooling/thermostat", "ac/too_hot"]
+
+[feature.behavior]
+stock = "No audible overheat chime from the ECU — relies solely on the instrument cluster's red coolant lamp."
+p2 = "Chimes every 10 s and flashes the engine light if coolant stays at or above 109.5 °C for 2 s with the engine running, clearing below 106.5 °C."
+p3 = "Chimes every 10 s and flashes the engine light if coolant stays at or above 109.5 °C for 2 s with the engine running, clearing below 106.5 °C."
+
+[[feature.knob]]
+label = "Overheat warning"
+item = "oh_on"
+fmt = "switch"
+
+[[feature.knob]]
+label = "Warns at"
+item = "oh_hi"
+fmt = "temp_ect"
+
+[[feature.knob]]
+label = "Clears below"
+item = "oh_lo"
+fmt = "temp_ect"
+
+[[feature.knob]]
+label = "Must stay hot for"
+item = "oh_deb"
+fmt = "sec_10ms"
+
+[[feature.knob]]
+label = "Chime repeats every"
+item = "oh_every"
+fmt = "sec_10ms"
+
+[[feature.knob]]
+label = "Audible alert"
+item = "oh_chime"
+fmt = "chime_desc"
+
+[[feature.knob]]
+label = "Engine warning light"
+item = "oh_lamp"
+fmt = "switch"
+on = "Flashes while hot"
+off = "Off"
+
+[[feature.knob]]
+label = "Cluster temperature nudge"
+item = "oh_gauge"
+fmt = "gauge_boost"
+
+
+[[feature]]
+id = "ac_elec_catch"
+topic = "ac"
+title = "Instant catch for A/C compressor and electrical loads"
+say = "Adds pull right away when the A/C clutches in or battery voltage dips sharply, preventing idle sags without extra A/C cycling."
+patches = ["idle_support"]
+items = ["ac_on", "ac_cap", "el_on", "el_nm"]
+switch = "ac_on"
+in = ["p3"]
+why = "When the A/C compressor clutches in, the factory ECU runs that load through a slow 1.3-second filter before adding pull — so the engine takes the hit first and catches up second. Similarly, switching on heavy electrical loads (heated rear window, power windows, steering-wheel/fan draw) pulls battery voltage down suddenly and loads the alternator. Adding an immediate lead for the A/C lag and a fast decaying catch on ≥0.4 V dips keeps idle steady."
+catch = "Never cycles or disconnects the A/C compressor (respecting your rule against extra clutch wear). Only acts at idle or very light gas (<10% pedal)."
+safety = "Both catches plus fan spin-up share one hard combined ceiling of 10 Nm total, only run at idle or <10% pedal, and stand down automatically in limp mode or safety-monitor reaction."
+sim = "Verified in the C166 emulator: immediately cancels the 1.3 s A/C loss filter lag up to +8 Nm and catches sudden ≥0.4 V battery dips up to +4 Nm with 0 safety-monitor faults."
+related = ["ac/load", "ac/switch_on", "idle/alternator_load", "sensors/battery"]
+
+[feature.behavior]
+stock = "Waits on a slow 1.3 s loss filter when A/C engages, and waits for revs to fall before reacting to sudden electrical loads."
+p3 = "Bridges the A/C load filter lag immediately (up to +8 Nm) and catches sudden ≥0.4 V electrical dips (up to +4 Nm) at idle or light gas."
+
+[[feature.knob]]
+label = "Fast A/C compressor catch"
+item = "ac_on"
+fmt = "switch"
+
+[[feature.knob]]
+label = "Max A/C catch"
+item = "ac_cap"
+fmt = "nm_int"
+prefix = "up to +"
+
+[[feature.knob]]
+label = "Sudden electrical-dip catch"
+item = "el_on"
+fmt = "switch"
+
+[[feature.knob]]
+label = "Max electrical-dip catch"
+item = "el_nm"
+fmt = "nm_int"
+prefix = "up to +"
+
+
+[[feature]]
+id = "clutch_start"
+topic = "starter"
+title = "Clutch pedal required for one-touch starting"
+say = "A quick flick of the key only cranks when the clutch is pressed; holding the key for 3 seconds still overrides it."
+patches = ["clutch_start"]
+items = ["ct_on", "ct_hold"]
+switch = "ct_on"
+in = ["p2", "p3"]
+why = "Because the factory starter has no clutch interlock, enabling one-touch cranking in a calibration alone risks lunging the car forward if someone flicks the key in gear. In code, a flick of the key cranks only while the clutch pedal is pressed, and letting the clutch up mid-crank stops a one-touch start immediately. If you ever need to crank without pressing the clutch (or if the clutch switch fails), holding the key for 3 seconds overrides it — and if a clutch-switch fault is stored, holding the key starts right away."
+catch = "Important: the Astra's clutch switch trips near the TOP of pedal travel, so it only proves your foot is on the pedal — not that the clutch is pressed all the way to the floor. Always press the clutch fully down! Also, nothing on the dash explains why the starter stayed silent if you flick the key without the clutch."
+safety = "3-second key-hold override always lets you start in an emergency; stored clutch-switch fault bypasses the wait for key-hold starts; letting go of the clutch immediately halts an unattended one-touch crank."
+sim = "Tested in the real starter task across every case: clutch down, clutch up flick, clutch up 3 s hold, clutch lifted mid-crank, and stored clutch-switch fault."
+related = ["starter/keep_turning", "starter/again", "gears_clutch"]
+
+[feature.behavior]
+stock = "Cranks whenever the key is turned regardless of whether the clutch pedal is pressed."
+p2 = "Requires the clutch pedal for one-touch and immediate cranking; holding the key for 3 s overrides it, and a stored clutch-switch fault bypasses key-hold wait."
+p3 = "Requires the clutch pedal for one-touch and immediate cranking; holding the key for 3 s overrides it, and a stored clutch-switch fault bypasses key-hold wait."
+
+[[feature.knob]]
+label = "Clutch required to start"
+item = "ct_on"
+fmt = "switch"
+
+[[feature.knob]]
+label = "Key-hold override time"
+item = "ct_hold"
+fmt = "sec_10ms"
+
+
+[[feature]]
+id = "pump_preprime"
+topic = "starter"
+title = "Fuel-pump prime on every key-on and before cold cranks"
+say = "Primes the fuel pump on every ignition-on (even during warm after-run) and pauses 1.5 s to build fuel pressure before cranking after sitting."
+patches = ["pump_prime", "clutch_start"]
+items = ["pp_on", "pp_dly_on", "pp_dly_t", "pp_idle_thr"]
+switch = "pp_on"
+in = ["p2", "p3"]
+why = "On the factory program, if you turn the ignition back on while the ECU is still awake in after-run, it skips the 3-second fuel-pump prime. And if you turn the key straight to Start after the car has sat for several minutes, the starter begins turning before fuel rail pressure has built up. Running the prime on every key-on (p2 & p3) and adding a brief 1.5 s pre-prime before cranking whenever the pump has been off for 3+ minutes (p3) gives crisp, immediate starts."
+catch = "After sitting for 3 minutes or more, turning the key straight to Start pauses 1.5 seconds while the pump primes before the starter spins (just keep holding the key and clutch down — letting go of either cancels it cleanly). Note: this helps mask a weak fuel-rail check valve rather than fixing the valve itself."
+safety = "Continuously checks that the key is still in Start and the clutch is still pressed during the 1.5 s wait — lifting either cancels immediately. Automatically skipped when Oil-Prime mode is armed."
+sim = "Verified in the C166 emulator: primes on warm after-run key-on, waits 1.5 s after ≥3 min pump idle, cranks immediately when pump ran recently, and cancels immediately if key or clutch is released."
+related = ["starter/keep_turning", "fuel/start", "fuel/restart"]
+
+[feature.behavior]
+stock = "Only runs the 3 s fuel-pump prime after a full ECU sleep, and cranks immediately even if the fuel rail has sat unpressurised."
+p2 = "Runs the 3 s fuel-pump prime on every ignition-on, including warm after-run restarts."
+p3 = "Runs the 3 s prime on every ignition-on PLUS waits 1.5 s to pre-prime the fuel rail before cranking if the pump has been off for 3 minutes or more."
+
+[[feature.knob]]
+label = "Prime on every key-on"
+item = "pp_on"
+fmt = "switch"
+
+[[feature.knob]]
+label = "Delayed crank pre-prime"
+item = "pp_dly_on"
+fmt = "switch"
+
+[[feature.knob]]
+label = "Pre-prime wait before crank"
+item = "pp_dly_t"
+fmt = "sec_10ms"
+
+[[feature.knob]]
+label = "Triggers after pump is off for"
+item = "pp_idle_thr"
+fmt = "sec"
+
+
+[[feature]]
+id = "oil_prime_mode"
+topic = "starter"
+title = "Safe oil-prime / clear-flood crank mode"
+say = "Hold Cruise Cancel after turning the key on (foot off gas & brake) to crank with fuel completely cut while flashing the engine light."
+patches = ["clutch_start"]
+items = ["opm_on"]
+switch = "opm_on"
+in = ["p3"]
+why = "After an oil change, filter replacement, or engine work — or if the engine ever floods — it's really useful to spin the starter to build oil pressure without spraying petrol into the cylinders. Holding the Cruise Cancel button after turning the key on arms a clean no-fuel crank mode, and flashes the dashboard engine light so you can see unmistakably that fuel is cut."
+catch = "Requires a deliberate sequence so you can't trigger it by accident: turn ignition ON first with Cancel released, THEN press and hold Cancel with your foot off gas and brake. If the button is stuck before key-on, it refuses to arm."
+safety = "Cuts startup prime, crank fuel, and all 8 of 8 injector events plus skips fuel-pump pre-prime while armed. Flashes the cluster engine light as a clear indicator. Touching the gas (>3%), touching the brake, releasing Cancel, or any cruise-switch communication fault aborts immediately."
+sim = "Verified in the C166 emulator: stuck-button rejection, clean arming, 100% fuel and pump cut, flashing cluster engine light, and instant gas/brake/release abort."
+related = ["starter/longest", "fuel/first_squirt", "oil_service"]
+
+[feature.behavior]
+stock = "No built-in way to crank the engine without injecting fuel (clearing flood requires holding full throttle, which still varies by mode)."
+p3 = "Pressing Cruise Cancel after key-on (0% gas, no brake) flashes the engine light and cranks cleanly with all fuel and pump prime cut; touching gas or brake aborts right away."
+
+[[feature.knob]]
+label = "Safe oil-prime mode"
+item = "opm_on"
+fmt = "switch"
+
+
+[[feature]]
+id = "oil_koeo_fix"
+topic = "oil_service"
+title = "Fix estimated oil temperature while parked with key on"
+say = "Fixes a factory bug where sitting with the ignition on and engine off falsely cooled the ECU's oil temperature estimate."
+patches = ["cold_glide_and_oil"]
+items = ["oi_on"]
+switch = "oi_on"
+in = ["p3"]
+why = "Because the Z16XER has no physical oil-temperature sensor, the ECU estimates oil temperature from coolant, revs, and airflow. In the factory program, leaving the ignition on with the engine stopped keeps running the cooling math as if cold air were flowing over the sump, rapidly dragging the estimated oil temperature down toward outside air. Freezing the estimate while the engine is stopped keeps hot-oil idle and camshaft protection accurate."
+catch = "If you sit parked with the ignition on for a very long time (tens of minutes) while the real engine cools down, the estimate stays frozen until you start the engine — then quickly catches up from real coolant temperature."
+safety = "Only freezes the oil-temperature estimate while the engine is completely stopped with ignition on; normal running thermal math is 100% untouched."
+sim = "Verified in the C166 emulator: oil temperature stays steady during key-on engine-off and resumes normal modelling the instant the engine starts."
+related = ["idle/hot_oil", "oil_service/hot_cold"]
+
+[feature.behavior]
+stock = "Rapidly cools the ECU's estimated oil temperature toward outside air whenever you sit parked with the key on and engine off."
+p3 = "Freezes the estimated oil temperature while the engine is stopped with key on, resuming normal modelling as soon as the engine runs."
+
+[[feature.knob]]
+label = "Key-on oil-temp freeze fix"
+item = "oi_on"
+fmt = "switch"
+
+
+# =================================================================================================
+# GROUP 4: THE ECU ITSELF
+# =================================================================================================
+
+[[feature]]
+id = "safety_failsafes"
+topic = "safety_check"
+title = "Built-in safety walls, clean startup & automatic stand-down"
+say = "Leaves the factory safety check untouched, clamps every live knob to hard ceilings, and automatically reverts to stock behaviour in any fault."
+patches = ["ram_clear"]
+items = []
+switch = ""
+in = ["p2", "p3"]
+why = "Whenever we change program code inside an engine ECU, defensive engineering matters more than any feature. Our startup routine clears our own small RAM area cleanly before the engine scheduler runs, copies default knobs from flash, clamps every live-tunable number to hard safety ceilings, and forces every diagnostic pointer even-aligned so the CPU can never trap. Every driving patch also checks for throttle limp mode or a safety-monitor reaction and steps aside immediately."
+catch = "Uses 128 bytes of verified unused RAM and about 6.4 KB of the ECU's 29.5 KB free flash space. Before flashing onto the real car, we still run a read-only RAM & stack headroom check on the running engine and bench-test everything on a spare ECU first."
+safety = "Factory Level-2 and Level-3 safety-monitor code and tables are 100% untouched and enforced at build time. Every feature with its switch off or blank runs bit-for-bit identical to the Factory program. Verified by static safety lint, register/stack-balance audits, OBD reflash-recovery door test, and 36 extreme safety-monitor stress cases (0 faults)."
+sim = "All-off equivalence proven bit-for-bit across 700 emulator ticks; 36 extreme safety-monitor stress cases pass with 0 faults; 97.1% instruction coverage across all 15 patches."
+related = ["safety_check", "safety_check/how_much", "safety_check/how_long"]
+
+[feature.behavior]
+stock = "Factory program with standard GM Level-2 and Level-3 safety monitors."
+p2 = "Clears its own 64 bytes of unused RAM at startup, leaves Level-2/Level-3 monitors untouched, and turns off cleanly per feature switch."
+p3 = "Full defensive hardening: clears 128 bytes of unused RAM, enforces hard safety ceilings and even-pointer alignment on all live knobs, and stands down automatically to stock behaviour in limp mode or safety-monitor reaction."
+
+
+[[feature]]
+id = "telemetry_recorder"
+topic = "inside"
+title = "Fast diagnostic logging and trip flight recorder"
+say = "Streams live engine data and a per-trip startup/peak flight recorder on the diagnostic bus with zero polling overhead."
+patches = ["heat_and_log"]
+items = ["tl_on", "tl_id", "tl_a", "tl_b", "tr_on"]
+switch = "tl_on"
+in = ["p2", "p3"]
+why = "Standard OBD polling only gives a few readings per second, which misses brief events like clutch-bite dips, cam swings, or fuel-cut transitions. Broadcasting dedicated diagnostic frames lets our laptop logger capture 100-times-a-second engine pull and idle internals (p2 & p3), plus in p3 a 4-times-a-second stream of camshafts, oil temperature, cruise set speed, per-cylinder knock & misfires, fuel trims, and a trip flight recorder (pre-crank battery voltage, lowest crank voltage, crank duration, post-start rev dip, and trip peaks)."
+catch = "Before enabling on the car, we confirm nothing else on the car's high-speed bus uses those diagnostic frame IDs. The fast streams can also be switched off or have their 8 channels swapped live."
+safety = "Only transmits when the ECU is normally allowed to talk on the diagnostic bus, uses two spare hardware message slots left unused by factory, and guarantees even memory alignment so a bad live edit can never crash the CPU."
+sim = "Verified in the C166 emulator: all fast streams, 4 Hz rich telemetry frames, and trip flight recorder peaks transmit cleanly and decode accurately."
+related = ["inside", "fault_finding"]
+
+[feature.behavior]
+stock = "No fast diagnostic broadcast — external tools have to poll one value at a time."
+p2 = "Broadcasts two fast diagnostic streams (8 live engine channels) every 0.01 s without polling."
+p3 = "Keeps the two fast streams (now live-swappable) PLUS adds 4 Hz rich telemetry (cams, oil temp, cruise speed, per-cylinder knock/misfires, fuel trims) and a trip flight recorder."
+
+[[feature.knob]]
+label = "Fast diagnostic streams"
+item = "tl_on"
+fmt = "tl_streams"
+
+[[feature.knob]]
+label = "Fast channels"
+item = "tl_a"
+fmt = "fast_channels"
+
+[[feature.knob]]
+label = "4 Hz rich telemetry + flight recorder"
+item = "tr_on"
+fmt = "switch"
+on = "On (cams, knock, trims, crank stats)"
+off = "Off"
+
+
+[[feature]]
+id = "live_ram_tuning"
+topic = "inside"
+title = "Live on-the-fly adjustment while running (reverts at key-off)"
+say = "Lets our laptop tool tweak p3's switches and knobs temporarily while the engine runs, resetting automatically when you turn the key off."
+patches = ["live_tune"]
+items = ["lv_on"]
+switch = "lv_on"
+in = ["p3"]
+why = "Testing small feel adjustments (like S-curve softness, Damping Air Reserve strength, or trying the optional cam lead) normally requires flashing the ECU over and over. Live RAM tuning lets us tweak any of 42 safe switches and knobs on the fly during a single test drive, compare back-to-back in seconds, and save the winning settings into a calibration file later — without ever writing to flash while driving."
+catch = "Live tweaks are temporary on purpose: turning the ignition off automatically reloads the clean saved defaults from flash. Requires our laptop tool to unlock diagnostic security first."
+safety = "Strictly restricted to the 64-byte live RAM overlay — any write outside that window is rejected immediately. Requires standard ECU security unlock, runs every written value through hard safety ceilings before it takes effect, and supports one-command instant reset back to flash defaults."
+sim = "Verified in the C166 emulator: authorized writes, hard safety clamping, odd-address protection, out-of-range rejection, instant reset, and automatic key-off revert."
+related = ["inside", "safety_check"]
+
+[feature.behavior]
+stock = "Changing any setting requires stopping the engine and flashing a new calibration file."
+p3 = "Allows temporary live RAM tweaks to 42 safe switches and knobs after diagnostic unlock, clamped to hard safety limits and automatically reset at key-off."
+
+[[feature.knob]]
+label = "Live RAM adjustment"
+item = "lv_on"
+fmt = "switch"

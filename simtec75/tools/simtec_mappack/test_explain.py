@@ -13,7 +13,7 @@ import urllib.request
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 
-from . import definition, dtypes, explain, server
+from . import definition, dtypes, explain, programs, server
 
 D = definition.load()
 STOCK = (definition.SPS / "SA58300A.dr").read_bytes()
@@ -44,6 +44,29 @@ class Texts(unittest.TestCase):
     def test_versions_do_not_belong_in_explanations(self):
         self.assertTrue(explain.VERSION_WORDS.search("since v6"))
         self.assertFalse(explain.VERSION_WORDS.search("above 7 km/h"))
+
+    def test_programs_cover_all_patches_and_items_with_plain_english(self):
+        ts = explain.topics()
+        tids = {t["id"] for t in ts}
+        sids = {f"{t['id']}/{s['id']}" for t in ts for s in t["setting"]}
+        self.assertEqual(programs.problems(tids, sids), [])
+        data = programs.load()
+        vids = [v["id"] for v in data["versions"]]
+        self.assertEqual(vids, ["stock", "p2", "p3"])
+        self.assertGreaterEqual(len(data["features"]), 20)
+        by_id = {f["id"]: f for f in data["features"]}
+        # Live-decoded numbers from real companion calibrations match p2 vs p3
+        p2_ls = {k["label"]: k["value"] for k in by_id["idle_support"]["by_prog"]["p2"]["knobs"]}
+        p3_ls = {k["label"]: k["value"] for k in by_id["idle_support"]["by_prog"]["p3"]["knobs"]}
+        self.assertEqual(p2_ls["Max slow help"], "20 Nm")
+        self.assertEqual(p3_ls["Max slow help"], "18 Nm")
+        self.assertEqual(by_id["air_lead"]["by_prog"]["p2"]["state"], "on")
+        self.assertEqual(by_id["air_lead"]["by_prog"]["p3"]["state"], "off")
+        self.assertEqual(by_id["vvt_cam_lead"]["by_prog"]["p3"]["state"], "off")
+        # /api/explain bundle includes programs
+        b = explain.bundle()
+        self.assertIn("programs", b)
+        self.assertEqual(len(b["programs"]["features"]), len(data["features"]))
 
 
 class Files(unittest.TestCase):

@@ -6,7 +6,17 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 const tx = (s) => esc(s).replace(/(\d) (?=°|%|rpm|km|Nm|s\b)/g, "$1\u00a0");  // keep a number and its unit on one line
 // a, b: the two files (sha), the same one when not comparing. only: hide what's the same in both.
 const S = { a: "", b: "", cmp: false, sport: false, only: false };
+// Program comparison state: pa/pb are program ids ("stock", "p2", "p3"), ponly hides unchanged features.
+const P = { a: "stock", b: "p3", only: true };
 let DEF, T, X, FILES, BUF = {}, TOPIC = {}, WHERE = {}, NOTE = {}, SET = {}, PART = {}, ORDER = [], REL = {};
+let PROG = {}, FEAT = {}, PROG_ORDER = [], PROG_BY_TOPIC = {}, REV = new Set();
+
+function loadRev() {
+  try { REV = new Set(JSON.parse(localStorage.getItem("ecu_prog_rev") || "[]")); } catch { REV = new Set(); }
+}
+function saveRev() {
+  try { localStorage.setItem("ecu_prog_rev", JSON.stringify([...REV])); } catch { /* private window */ }
+}
 
 // ---- loading ------------------------------------------------------------------------------------------------------
 async function getJson(url, opt) {
@@ -41,6 +51,14 @@ async function init() {
   for (const n of X.notes) NOTE[n.id] = n;
   for (const k of X.links) { const [p, q] = k.between; (REL[p] ||= []).push({ to: q, how: k.how }); (REL[q] ||= []).push({ to: p, how: k.how }); }
   ORDER = X.drawing.group.flatMap((g) => g.topics);
+  PROG = Object.fromEntries((X.programs?.versions || []).map((v) => [v.id, v]));
+  FEAT = Object.fromEntries((X.programs?.features || []).map((f) => [f.id, f]));
+  const topicRank = Object.fromEntries(ORDER.map((id, i) => [id, i]));
+  PROG_ORDER = [...(X.programs?.features || [])].sort((p, q) => (topicRank[p.topic] ?? 99) - (topicRank[q.topic] ?? 99)).map((f) => f.id);
+  PROG_BY_TOPIC = {};
+  for (const id of PROG_ORDER) { const f = FEAT[id]; (PROG_BY_TOPIC[f.topic] ||= []).push(f); }
+  loadRev();
+  try { const pm = JSON.parse(localStorage.getItem("ecu_prog")); if (pm && PROG[pm.a] && PROG[pm.b]) Object.assign(P, pm); } catch { /* private window */ }
   wordSetup();
   await loadFiles();
   if (!location.hash.includes("?")) {  // come back to what was shown last time
@@ -81,11 +99,47 @@ function to(path, o) {
 }
 const link = (o, path = PATH) => { location.hash = to(path, o); };
 
+function toProg(path, o) {
+  const s = { ...P, ...o }, q = {};
+  if (s.a !== "stock") q.pa = s.a;
+  if (s.b !== "p3") q.pb = s.b;
+  if (!s.only) q.ponly = 0;
+  const qs = new URLSearchParams(q).toString();
+  return "#/" + path + (qs ? "?" + qs : "");
+}
+const linkProg = (o, path = PATH) => { location.hash = toProg(path, o); };
+
+function progDiff(f, a = P.a, b = P.b) {
+  const pa = f.by_prog[a], pb = f.by_prog[b];
+  if (!pa || !pb) return { changed: false, kind: "same", badge: "Same", cls: "" };
+  const ka = JSON.stringify(pa.knobs || []), kb = JSON.stringify(pb.knobs || []);
+  const same = pa.state === pb.state && pa.behavior === pb.behavior && ka === kb;
+  if (a === b) {
+    const lbl = { on: "On", off: "Off by default", always: "Built-in", stock: "Factory" }[pa.state] || "Factory";
+    return { changed: pa.state !== "stock", kind: pa.state, badge: lbl, cls: pa.state === "off" ? "off" : pa.state === "stock" ? "" : "new" };
+  }
+  if (same) return { changed: false, kind: "same", badge: "Same", cls: "off" };
+  if (pa.state === "stock" && (pb.state === "on" || pb.state === "always")) return { changed: true, kind: "new", badge: "New · On", cls: "new" };
+  if (pa.state === "stock" && pb.state === "off") return { changed: true, kind: "new_off", badge: "New · Off by default", cls: "off" };
+  if (pa.state === "on" && pb.state === "off") return { changed: true, kind: "off", badge: "Turned off", cls: "off" };
+  if (pa.state === "off" && pb.state === "on") return { changed: true, kind: "on", badge: "Turned on", cls: "new" };
+  if (pb.state === "stock") return { changed: true, kind: "removed", badge: "Not in " + (PROG[b]?.short || b), cls: "off" };
+  return { changed: true, kind: "upgraded", badge: "Upgraded", cls: "chg" };
+}
+
 async function route() {
   let [path, q] = location.hash.replace(/^#\/?/, "").split("?");
   const p = new URLSearchParams(q || ""), a = byStart(p.get("a")), b = byStart(p.get("b"));
   if (path === "changes") { path = ""; p.set("only", "1"); }  // pages that used to exist
   if (path === "everything") path = "list";
+  const isProg = path === "program" || path.startsWith("program/");
+  if (isProg) {
+    const pa = p.get("pa"), pb = p.get("pb"), ponly = p.get("ponly");
+    if (pa && PROG[pa]) P.a = pa; else if (q !== undefined && !pa) P.a = "stock";
+    if (pb && PROG[pb]) P.b = pb; else if (q !== undefined && !pb) P.b = "p3";
+    if (ponly !== null) P.only = ponly !== "0"; else if (q !== undefined) P.only = true;
+    try { localStorage.setItem("ecu_prog", JSON.stringify({ ...P })); } catch { /* private window */ }
+  }
   const same = path === PATH && $("#main h1, #main .engine, #main .tree"), y = scrollY;
   PATH = path;
   S.a = (a || byStart(factory())).sha; S.b = (b || byStart(S.a)).sha;
@@ -94,18 +148,19 @@ async function route() {
   if (location.hash.replace(/^#\/?/, "").split("?")[0].replace(/^changes$/, "").replace(/^everything$/, "list") !== path) return;  // moved on while loading
   try { localStorage.setItem("ecu", JSON.stringify({ ...S })); } catch { /* private window */ }
   findDiffs();
-  document.body.classList.toggle("cmp", S.cmp); document.body.classList.toggle("home", !path);
+  document.body.classList.toggle("cmp", isProg ? P.a !== P.b : S.cmp); document.body.classList.toggle("home", !path);
   const [page, ...rest] = path.split("/").map(decodeURIComponent), m = $("#main");
   const open = same ? [...m.querySelectorAll("details[open][data-k]")].map((d) => d.dataset.k) : [];
   redraw = []; SEEN = new Set(); m.innerHTML = ""; m.className = "pg-" + (page || "home");
-  lens(); crumbs(page || "", rest);
-  ({ topic: pageTopic, part: pagePart, list: pageList, versions: pageVersions, item: pageItem, questions: pageQuestions }[page] || pageHome)(m, ...rest);
+  if (isProg) progLens(); else lens();
+  crumbs(page || "", rest);
+  ({ topic: pageTopic, part: pagePart, list: pageList, versions: pageVersions, item: pageItem, questions: pageQuestions, program: pageProgram }[page] || pageHome)(m, ...rest);
   for (const k of open) { const d = $(`details[data-k="${k}"]`, m); if (d) d.open = true; }
   drawTree();
   for (const t of document.querySelectorAll("[data-tab]")) {
-    const on = t.dataset.tab === { "": "", list: "list", topic: "", part: "", item: "", versions: "compare" }[page];
+    const on = t.dataset.tab === { "": "", list: "list", topic: "", part: "", item: "", versions: "compare", program: "program" }[page];
     if (on) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current");
-    if (t.href) t.href = to(t.dataset.tab);
+    if (t.href) t.href = t.dataset.tab === "program" ? toProg("program") : to(t.dataset.tab);
   }
   document.title = ($("h1", m)?.textContent || "What's in the ECU") + " · ECU";
   scrollTo(0, same ? y : 0);
@@ -165,12 +220,25 @@ function lead(s) {  // [the one sentence, the rest]
 // ---- the bar on top: where you are, and which file the numbers come from ----------------------------------------------------
 const LAYERS = '<svg class="ic" viewBox="0 0 34 34" aria-hidden="true"><path d="M17 5l13 7-13 7L4 12zM4 18l13 7 13-7M4 24l13 7 13-7"/></svg>';
 const HOUSE = '<svg class="ic" viewBox="0 0 34 34" aria-hidden="true"><path d="M5 16L17 6l12 10M8 14v14h18V14M14 28v-8h6v8"/></svg>';
+const CHIP = '<svg class="ic" viewBox="0 0 34 34" aria-hidden="true"><rect x="10" y="10" width="14" height="14" rx="2"/><path d="M14 5v5M20 5v5M14 24v5M20 24v5M5 14h5M5 20h5M24 14h5M24 20h5"/></svg>';
 function crumbs(page, [x, y]) {  // Home > topic > setting. The last one is also a menu of everything next to it
   const it = page === "item" && T[x], set = page === "topic" ? SET[`${x}/${y}`] : it && WHERE[x], part = page === "part" ? parts(x).find((p) => p.id === y) : it && !set ? PART[x] : null;
   const id = set?.topic || part?.topic || (page === "topic" || page === "part" ? x : ""), topic = TOPIC[id], opt = (path, name, on) => `<option value="${esc(path)}" ${on ? "selected" : ""}>${esc(name)}</option>`;
   const up = [], group = (name, o) => (o ? `<optgroup label="${esc(name)}">${o}</optgroup>` : "");
-  let now = "", menu = "";
-  if (topic) {
+  let now = "", menu = "", progJump = false;
+  if (page === "program") {
+    const f = x && FEAT[x];
+    if (f) {
+      up.push(["program", "Program changes"]);
+      now = f.title;
+      progJump = true;
+      const list = PROG_ORDER.filter((fid) => fid === x || !P.only || progDiff(FEAT[fid]).changed);
+      menu = X.drawing.group.map((g) => {
+        const fs = list.filter((fid) => g.topics.includes(FEAT[fid].topic));
+        return group(g.title, fs.map((fid) => opt("program/" + fid, FEAT[fid].title, fid === x)).join(""));
+      }).join("");
+    } else now = "Program changes";
+  } else if (topic) {
     if (set || part) up.push(["topic/" + id, topic.title]);
     if (part && it) up.push([`part/${id}/${part.id}`, part.title]);
     now = set?.title || (it ? brief(it) : part?.title) || topic.title;
@@ -178,9 +246,18 @@ function crumbs(page, [x, y]) {  // Home > topic > setting. The last one is also
       : set || part ? group(topic.title, topic.setting.filter((s) => !S.only || changed(s) || s === set).map((s) => opt("topic/" + s.where, s.title, s === set)).join("")) + group("Other numbers", parts(id).filter((p) => !S.only || nPart(p) || p === part).map((p) => opt(`part/${id}/${p.id}`, p.title, p === part)).join(""))
       : X.drawing.group.map((g) => group(g.title, g.topics.filter((t) => !S.only || nTopic(t) || t === id).map((t) => opt("topic/" + t, TOPIC[t].title, t === id)).join(""))).join("");
   } else now = { list: "Everything", versions: "Our versions", questions: "Your questions" }[page] || "";
-  $("#crumbs").innerHTML = `<a class="house" href="${to("")}" aria-label="Home" ${now ? "" : 'aria-current="page"'}>${HOUSE}${now ? "" : "<b>Home</b>"}</a>` + up.map(([p, n]) => `<i>›</i><a href="${to(p)}">${esc(n)}</a>`).join("") +
+  $("#crumbs").innerHTML = `<a class="house" href="${to("")}" aria-label="Home" ${now ? "" : 'aria-current="page"'}>${HOUSE}${now ? "" : "<b>Home</b>"}</a>` + up.map(([p, n]) => `<i>›</i><a href="${p === "program" ? toProg(p) : to(p)}">${esc(n)}</a>`).join("") +
     (now ? `<i>›</i>${menu ? `<span class="jump"><b>${esc(now)}</b><select aria-label="Go to another one">${menu}</select></span>` : `<b>${esc(now)}</b>`}` : "");
-  if (menu) $("#crumbs select").onchange = (e) => { location.hash = to(e.target.value); };
+  if (menu) $("#crumbs select").onchange = (e) => { location.hash = progJump ? toProg(e.target.value) : to(e.target.value); };
+}
+function progLens() {
+  const el = $("#lens"), pa = PROG[P.a], pb = PROG[P.b], cmp = P.a !== P.b;
+  const n = PROG_ORDER.filter((id) => progDiff(FEAT[id]).changed).length;
+  el.innerHTML = (cmp
+    ? `<a class="btn" href="${toProg("program")}" style="background:none;padding:6px 4px"><span><i class="key a"></i>${esc(pa?.short || P.a)}</span> <span><i class="key b"></i>${esc(pb?.short || P.b)}</span></a>` +
+      `<div class="seg only" role="group" aria-label="What to show"><button data-ponly="1" aria-pressed="${P.only}">${count(n, "difference")}</button><button data-ponly="" aria-pressed="${!P.only}">All ${PROG_ORDER.length}</button></div>`
+    : `<a class="btn" href="${toProg("program")}">${esc(pa?.name || P.a)}</a>`);
+  for (const b of el.querySelectorAll("[data-ponly]")) b.onclick = () => linkProg({ only: !!b.dataset.ponly });
 }
 function lens() {
   const el = $("#lens"), n = S.cmp ? nAll() : 0;
@@ -209,6 +286,7 @@ function sheet() {  // which file, or which two. The quick ones on top are what 
     <ul class="rowlist">${quick.map(([a, b], i) => `<li><button type="button" data-q="${i}" aria-pressed="${S.cmp && a.sha === S.a && b.sha === S.b}"><span><i class="key a"></i>${esc(a.name)}</span><span><i class="key b"></i>${esc(b.name)}</span><small>${b === car ? "on the car" : b === last ? "newest" : ""}</small></button></li>`).join("")}</ul>
     <h2>Or choose yourself</h2><div class="two"><label><span><i class="key a"></i>Show</span><select id="fa">${options(S.a)}</select></label>
     <label><span><i class="key b"></i>Compare with</span><select id="fb">${options(S.cmp ? S.b : "", "Nothing")}</select></label></div>
+    <p class="more"><a href="${toProg("program")}">Compare ECU programs (Factory, p2 &amp; p3)</a></p>
     <p class="more"><a href="${to("versions")}">What each version changed, and why</a></p><p class="more"><button type="button" class="plain" id="open">Open a file from this device</button></p>
     <div class="btns">${S.cmp ? '<button type="button" class="stop">Stop comparing</button>' : ""}<button class="done">Done</button></div></form>`;
   const pick = (a, b) => link(b && b !== a ? { a, b, cmp: true, only: S.cmp ? S.only : true } : { a, b: a, cmp: false, only: false });
@@ -216,7 +294,7 @@ function sheet() {  // which file, or which two. The quick ones on top are what 
   for (const b of d.querySelectorAll("[data-q]")) b.onclick = () => { const [p, q] = quick[+b.dataset.q]; link({ a: p.sha, b: q.sha, cmp: true, only: true }, S.cmp ? PATH : ""); d.close(); };
   $("#open").onclick = () => $("#pick").click();
   if (S.cmp) $(".stop", d).onclick = () => { link({ b: S.a, cmp: false, only: false }); d.close(); };
-  $(".more a", d).onclick = () => d.close();
+  for (const a of d.querySelectorAll(".more a")) a.onclick = () => d.close();
   if (!d.open) d.showModal();
 }
 const modeSeg = () => `<div class="seg mode" role="group" aria-label="Pedal mode"><button data-mode="0" aria-pressed="${!S.sport}">Normal</button><button data-mode="1" aria-pressed="${S.sport}">Sport</button></div>`;
@@ -234,13 +312,19 @@ function wireFind(el) {
   });
 }
 function sidebar() {
-  $("#side").innerHTML = `<a class="home" href="#/">${HOUSE}Home</a><a class="home vers" href="#/versions">${LAYERS}Our versions</a>${findBox()}`;
+  $("#side").innerHTML = `<a class="home" href="#/">${HOUSE}Home</a><a class="home prog" href="#/program">${CHIP}Program changes <span class="cnt">p3</span></a><a class="home vers" href="#/versions">${LAYERS}Our versions</a>${findBox()}`;
   wireFind($("#side"));
 }
 function drawTree() {
   const cur = PATH.split("/").map(decodeURIComponent), it = cur[0] === "item" && T[cur[1]], at = it ? (WHERE[it.title] || PART[it.title])?.topic : /^(topic|part)$/.test(cur[0]) ? cur[1] : "";
   const html = TREE.q.trim() ? results() : treeHtml(at);
-  for (const [q, p] of [[".home", ""], [".vers", "versions"]]) { const a = $("#side " + q); a.href = to(p); if (PATH === p) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }
+  for (const [q, p] of [[".home", ""], [".prog", "program"], [".vers", "versions"]]) {
+    const a = $("#side " + q);
+    if (!a) continue;
+    a.href = p === "program" ? toProg("program") : to(p);
+    const active = p === "program" ? (PATH === "program" || PATH.startsWith("program/")) : PATH === p;
+    if (active) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  }
   for (const el of document.querySelectorAll(".tree")) {
     el.innerHTML = html;
     for (const a of el.querySelectorAll("a")) if (a.hash.replace(/^#\/?/, "").split("?")[0] === PATH) a.setAttribute("aria-current", "page");
@@ -264,6 +348,14 @@ function treeHtml(at) {
 function results() {
   const ws = TREE.q.toLowerCase().split(/\s+/).filter(Boolean), has = (...x) => { const t = x.flat().join(" ").toLowerCase(); return ws.every((w) => t.includes(w)); };
   const top = [], mid = [], low = [], last = [];
+  for (const id of PROG_ORDER) {
+    const f = FEAT[id], t = TOPIC[f.topic];
+    if (has(f.title, f.say, f.why, f.catch, f.safety, t?.title || "")) {
+      const d = progDiff(f, "stock", "p3");
+      const row = `<li><a href="${toProg("program/" + f.id)}"><span>${esc(f.title)}<small>Program p3 · ${esc(t?.title || "")}</small></span><span class="ptag ${d.cls}">${esc(d.badge)}</span></a></li>`;
+      if (has(f.title)) top.push(row); else mid.push(row);
+    }
+  }
   for (const id of ORDER) {
     const t = TOPIC[id];
     if (has(t.title) && (!S.only || nTopic(id))) top.push(`<li><a href="${to("topic/" + id)}"><span><b>${esc(t.title)}</b></span>${num(nTopic(id))}</a></li>`);
@@ -303,7 +395,9 @@ function brief(it) {  // what the technical note says first, for a list
 function pageHome(m) {
   if (S.only) return pageDiffs(m);
   const tag = (id) => { const n = nTopic(id); return S.cmp && n ? `<tspan class="cnt"> ● ${n}</tspan>` : ""; };
-  m.innerHTML = `<h1 class="sr">What's in the ECU</h1><p class="hint dim">Pick a part to see what the ECU does there.</p>${engineSvg(tag)}` + X.drawing.group.map((g) => {
+  const nProg = PROG_ORDER.filter((id) => progDiff(FEAT[id], "stock", "p3").changed).length;
+  const pBanner = nProg ? `<a class="pbanner" href="${toProg("program", { a: "stock", b: "p3", only: true })}">${CHIP}<span><b>Program changes (Factory → p3)</b><small>${count(nProg, "plain-English change")} to review — compare Factory, p2 &amp; p3</small></span><span class="ptag new">Review</span></a>` : "";
+  m.innerHTML = `<h1 class="sr">What's in the ECU</h1><p class="hint dim">Pick a part to see what the ECU does there.</p>${pBanner}${engineSvg(tag)}` + X.drawing.group.map((g) => {
     const ids = g.topics.filter((id) => !S.only || nTopic(id));
     return ids.length ? `<section class="${g.quiet ? "quiet" : ""}"><h2>${esc(g.title)}</h2><ul class="rowlist">${ids.map((id) => `<li><a href="${to("topic/" + id)}">${icon(id)}<span>${esc(TOPIC[id].title)}</span>${num(nTopic(id))}</a></li>`).join("")}</ul></section>` : "";
   }).join("");
@@ -314,7 +408,7 @@ function pageDiffs(m) {  // home while only the differences are shown: every one
   m.innerHTML = `<h1>${n ? `${count(n, "difference")} between` : "No differences between"} <span class="nb"><i class="key a"></i>${esc(nameOf(S.a))}</span> and <span class="nb"><i class="key b"></i>${esc(nameOf(S.b))}</span></h1>` +
     ORDER.filter(nTopic).map((id) => `<section><h2><a href="${to("topic/" + id)}">${icon(id)}${esc(TOPIC[id].title)}</a></h2><ul class="rowlist">${TOPIC[id].setting.filter(changed).map((s) => `<li><a href="${to("topic/" + s.where)}"><span>${esc(s.title)}</span><span class="val">${what(s)}</span></a></li>`).join("")}${parts(id).filter(nPart).map((p) => `<li class="quiet"><a href="${to(`part/${id}/${p.id}`)}"><span>${esc(p.title)}</span>${num(nPart(p))}</a></li>`).join("")}</ul></section>`).join("");
 }
-function pageList(m) { m.innerHTML = `<h1 class="sr">Everything in the ECU</h1>${findBox().replace('<div class="tree">', `<ul class="rowlist only-phone"><li><a href="${to("versions")}">${LAYERS}<span>Our versions<small>What each one changed, and why</small></span></a></li></ul><div class="tree">`)}`; wireFind(m); }
+function pageList(m) { m.innerHTML = `<h1 class="sr">Everything in the ECU</h1>${findBox().replace('<div class="tree">', `<ul class="rowlist only-phone"><li><a href="${toProg("program")}">${CHIP}<span>Program changes<small>Compare Factory, p2 &amp; p3 in plain English</small></span><span class="cnt">p3</span></a></li><li><a href="${to("versions")}">${LAYERS}<span>Our versions<small>What each calibration changed, and why</small></span></a></li></ul><div class="tree">`)}`; wireFind(m); }
 
 const figures = (t) => (t.picture?.length ? `<div class="figs">${t.picture.map((p) => `<figure><img src="/img/${esc(p.file)}" alt="${esc(p.name)}"><figcaption>${esc(p.name)}</figcaption></figure>`).join("")}</div>` : "");
 function settingRow(s) {
@@ -326,10 +420,12 @@ function pageTopic(m, id, sid) {
   if (!t) return pageHome(m);
   if (sid) return SET[`${id}/${sid}`] ? pageSetting(m, SET[`${id}/${sid}`]) : pageTopic(m, id);
   const sets = t.setting.filter((s) => !S.only || changed(s)), hid = t.setting.length - sets.length, ps = parts(id).filter((p) => !S.only || nPart(p)), sc = t.scene && SCENE[t.scene.kind];
+  const pfs = PROG_BY_TOPIC[id] || [];
   m.innerHTML = `<h1>${esc(t.title)}</h1><p class="lead">${say(t.short)}</p>${sc ? '<div class="scene"></div>' : figures(t)}
     ${!sc && sets.some((s) => s.sport) ? modeSeg() : ""}
     ${sets.length ? `<ul class="rowlist">${sets.map(settingRow).join("")}</ul>` : ""}
     ${hid ? `<p class="dim">${sets.length ? `${hid} more ${hid === 1 ? "is" : "are"} the same in both.` : "Everything here is the same in both."} <button class="plain show">Show them</button></p>` : ""}
+    ${pfs.length && !S.only ? `<h2>Program changes here (p3)</h2><ul class="rowlist">${pfs.map((f) => { const d = progDiff(f, "stock", "p3"); return `<li><a href="${toProg("program/" + f.id, { a: "stock", b: "p3", only: true })}"><span>${REV.has(f.id) ? '<span class="chk" aria-label="Reviewed">✓</span>' : ""}${esc(f.title)}<small>${esc(f.say)}</small></span><span class="val"><span class="ptag ${d.cls}">${esc(d.badge)}</span></span></a></li>`; }).join("")}</ul>` : ""}
     ${sc ? figures(t) : ""}
     ${t.setting.length ? `<details data-k="how"><summary>How it works</summary><div>${paras(t.text)}</div></details>` : paras(t.text)}
     ${ps.length ? `<details class="other" data-k="other" ${t.setting.length ? "" : "open"}><summary>Other numbers <span class="dim">${Calc.num(ps.reduce((n, p) => n + (S.only ? nPart(p) : p.items.length), 0))}</span>${num(ps.reduce((n, p) => n + nPart(p), 0))}</summary>
@@ -434,17 +530,130 @@ function questions(box, btn, s) {
     $(".ok", box).onclick = async (e) => {
       e.target.disabled = true;
       try {
-        X.questions.push(await getJson("/api/question", { method: "POST", body: JSON.stringify({ where: s.where, title: s.title, text: $("textarea", box).value, a: nameOf(S.a), b: nameOf(S.b) }) }));
+        X.questions.push(await getJson("/api/question", { method: "POST", body: JSON.stringify({ where: s.where, title: s.title, text: $("textarea", box).value, a: s.progA || nameOf(S.a), b: s.progB || nameOf(S.b) }) }));
         box.innerHTML = list();
       } catch (err) { e.target.disabled = false; tell("Couldn't save the question: " + err.message); }
     };
   };
 }
 
+// ---- ECU program changes (Factory, p2, p3) ------------------------------------------------------------------------
+function pageProgram(m, fid) {
+  if (fid && FEAT[fid]) return pageProgramFeature(m, FEAT[fid]);
+  const vs = X.programs?.versions || [];
+  if (!vs.length) { m.innerHTML = "<h1>Program changes</h1><p class='dim'>No program descriptions found.</p>"; return; }
+  const pa = PROG[P.a] || vs[0], pb = PROG[P.b] || vs.at(-1), cmp = pa.id !== pb.id;
+  const presets = [["stock", "p3", "Factory → p3"], ["p2", "p3", "p2 → p3"], ["stock", "p2", "Factory → p2"]].filter(([a, b]) => PROG[a] && PROG[b]);
+  const shown = PROG_ORDER.filter((id) => !cmp || !P.only || progDiff(FEAT[id], pa.id, pb.id).changed);
+  const nDiff = PROG_ORDER.filter((id) => progDiff(FEAT[id], pa.id, pb.id).changed).length;
+  const nRev = shown.filter((id) => REV.has(id)).length;
+  const opts = (sel) => vs.map((v) => `<option value="${esc(v.id)}" ${v.id === sel ? "selected" : ""}>${esc(v.name)}${v.on_car ? " (on the car)" : ""}</option>`).join("");
+  const about = pb.id !== "stock" ? pb : pa;
+  const sizeNote = about.new_code_bytes ? `${(about.new_code_bytes / 1024).toFixed(1)} KB of new code` : "";
+
+  const groupsHtml = X.drawing.group.map((g) => {
+    const ids = shown.filter((id) => g.topics.includes(FEAT[id].topic));
+    if (!ids.length) return "";
+    return `<section><h2>${esc(g.title)} <span class="cnt">${ids.length}</span></h2><ul class="rowlist">${ids.map((id) => {
+      const f = FEAT[id], d = progDiff(f, pa.id, pb.id), done = REV.has(id);
+      return `<li><a href="${toProg("program/" + f.id)}">${icon(f.topic)}<span>${done ? '<span class="chk" aria-label="Reviewed">✓</span>' : ""}<b>${esc(f.title)}</b><small>${tx(f.say)}</small></span><span class="val"><span class="ptag ${d.cls}">${esc(d.badge)}</span></span></a></li>`;
+    }).join("")}</ul></section>`;
+  }).join("");
+
+  m.innerHTML = `<h1>${cmp ? `${count(nDiff, "program change")} between <span class="nb"><i class="key a"></i>${esc(pa.short)}</span> and <span class="nb"><i class="key b"></i>${esc(pb.short)}</span>` : esc(pa.name)}</h1>
+    <p class="dim small">${esc(about.status)}</p>
+    <div class="pbar">
+      <div class="chips">${presets.map(([a, b, lbl]) => `<button type="button" data-pre="${a}:${b}" aria-pressed="${pa.id === a && pb.id === b}">${esc(lbl)}</button>`).join("")}</div>
+      ${cmp ? `<div class="seg" role="group" aria-label="Filter"><button type="button" data-po="1" aria-pressed="${P.only}">${count(nDiff, "difference")}</button><button type="button" data-po="" aria-pressed="${!P.only}">All ${PROG_ORDER.length}</button></div>` : ""}
+    </div>
+    <details data-k="pick-prog"><summary>Choose any two programs to compare</summary><div class="pcustom">
+      <label><span><i class="key a"></i>Compare</span><select id="pa">${opts(pa.id)}</select></label>
+      <label><span><i class="key b"></i>With</span><select id="pb">${opts(pb.id)}</select></label>
+    </div></details>
+    <details data-k="about-prog"><summary>About ${esc(about.name)} &amp; companion calibration</summary><div>
+      <p>${say(about.summary)}</p>
+      ${about.cal_notes?.length ? `<h4>Calibration changes that come with ${esc(about.short)}</h4><ul>${about.cal_notes.map((c) => `<li>${say(c)}</li>`).join("")}</ul>` : ""}
+      ${about.tested ? `<p class="small"><b>Testing status:</b> ${tx(about.tested)}</p>` : ""}
+      ${sizeNote ? `<p class="dim small">Size: ${esc(sizeNote)} (fits easily in the ECU's free flash space; factory safety monitor untouched).</p>` : ""}
+    </div></details>
+    <div class="pstat">
+      <span>Reviewed <b>${nRev} of ${shown.length}</b></span>
+      <progress value="${nRev}" max="${Math.max(1, shown.length)}"></progress>
+      ${nRev ? '<button type="button" class="plain clear-rev">Clear checkmarks</button>' : ""}
+    </div>
+    ${groupsHtml || '<p class="dim">No differences between these two programs.</p>'}`;
+
+  for (const b of m.querySelectorAll("[data-pre]")) b.onclick = () => { const [a, b2] = b.dataset.pre.split(":"); linkProg({ a, b: b2, only: true }); };
+  for (const b of m.querySelectorAll("[data-po]")) b.onclick = () => linkProg({ only: !!b.dataset.po });
+  $("#pa", m).onchange = $("#pb", m).onchange = () => linkProg({ a: $("#pa", m).value, b: $("#pb", m).value, only: true });
+  if ($(".clear-rev", m)) $(".clear-rev", m).onclick = () => { REV.clear(); saveRev(); route(); };
+}
+
+function pageProgramFeature(m, f) {
+  const pa = PROG[P.a] || PROG.stock, pb = PROG[P.b] || PROG.p3, cmp = pa.id !== pb.id;
+  const da = f.by_prog[pa.id], db = f.by_prog[pb.id], d = progDiff(f, pa.id, pb.id), done = REV.has(f.id);
+
+  // Merge knobs across A and B in B's display order (plus any A-only knobs)
+  const kA = Object.fromEntries((da?.knobs || []).map((k) => [k.label, k]));
+  const kB = Object.fromEntries((db?.knobs || []).map((k) => [k.label, k]));
+  const labels = [...(db?.knobs || []).map((k) => k.label), ...(da?.knobs || []).map((k) => k.label).filter((l) => !(l in kB))];
+  const knobsHtml = labels.length ? `<h2>Current settings</h2><ul class="pknobs">${labels.map((lbl) => {
+    const a = kA[lbl], b = kB[lbl], va = a?.value, vb = b?.value, isLive = b?.live || a?.live;
+    const sameVal = !cmp || va === vb;
+    const valHtml = !cmp ? esc(va || "—")
+      : sameVal ? esc(vb || "—")
+      : `<span class="old">${esc(va || "Not in " + pa.short)}</span><span class="arr">→</span><span class="now">${esc(vb || "Not in " + pb.short)}</span>`;
+    return `<li class="${sameVal ? "same" : ""}"><span class="kl">${esc(lbl)}${isLive ? ' <span class="ptag live">live</span>' : ""}</span><span class="kv">${valHtml}</span></li>`;
+  }).join("")}</ul>` : "";
+
+  const relHtml = (f.related || []).map((r) => {
+    if (SET[r]) { const s = SET[r]; return `<li><a href="${to("topic/" + s.where)}"><span><span class="dim">${esc(TOPIC[s.topic].title)}:</span> ${esc(s.title)}</span></a></li>`; }
+    if (TOPIC[r]) return `<li><a href="${to("topic/" + r)}">${icon(r)}<span>${esc(TOPIC[r].title)}<small>${esc(TOPIC[r].short)}</small></span></a></li>`;
+    return "";
+  }).filter(Boolean).join("");
+
+  m.innerHTML = `<h1>${esc(f.title)}</h1>
+    <p class="lead">${say(f.say)}</p>
+    <div class="ptags">
+      <span class="ptag ${d.cls}">${esc(d.badge)}</span>
+      ${f.live ? '<span class="ptag live">Can be adjusted live while running</span>' : ""}
+      ${done ? '<span class="ptag done">✓ Reviewed</span>' : ""}
+    </div>
+    ${cmp
+      ? `<div class="pcard a"><h3><i class="key a"></i>In ${esc(pa.name)}</h3><p>${say(da?.behavior || "Not in this program.")}</p></div>
+         <div class="pcard b"><h3><i class="key b"></i>In ${esc(pb.name)}</h3><p>${say(db?.behavior || "Not in this program.")}</p></div>`
+      : `<div class="pcard b"><h3>In ${esc(pa.name)}</h3><p>${say(da?.behavior || "")}</p></div>`}
+    ${knobsHtml}
+    ${f.why ? `<div class="pbox"><h3>Why we changed it</h3>${paras(f.why)}</div>` : ""}
+    ${f.catch ? `<div class="pbox warn"><h3>The catch / things to watch for</h3>${paras(f.catch)}</div>` : ""}
+    ${f.safety ? `<div class="pbox"><h3>What keeps it safe</h3>${paras(f.safety)}</div>` : ""}
+    ${f.sim ? `<div class="pbox"><h3>What simulations showed</h3>${paras(f.sim)}</div>` : ""}
+    ${relHtml ? `<h2>Related calibration pages</h2><ul class="rowlist">${relHtml}</ul>` : ""}
+    <div class="rev-bar">
+      <button type="button" class="rev-btn" aria-pressed="${done}">${done ? "✓ Reviewed" : "Mark as reviewed"}</button>
+      <button type="button" class="huh">I don't get this / leave feedback</button>
+    </div>
+    <div class="ask"></div>`;
+
+  $(".rev-btn", m).onclick = () => { if (REV.has(f.id)) REV.delete(f.id); else REV.add(f.id); saveRev(); route(); };
+  questions($(".ask", m), $(".huh", m), { where: "program/" + f.id, title: "Program: " + f.title, progA: pa.name, progB: pb.name });
+
+  const list = PROG_ORDER.filter((id) => id === f.id || !cmp || !P.only || progDiff(FEAT[id], pa.id, pb.id).changed);
+  const idx = list.indexOf(f.id);
+  const pPrev = list[idx - 1] && ["program/" + list[idx - 1], FEAT[list[idx - 1]].title];
+  const pNext = list[idx + 1] && ["program/" + list[idx + 1], FEAT[list[idx + 1]].title];
+  const aBtn = (x, cls, txt) => (x ? `<a class="${cls}" href="${toProg(x[0])}">${txt(esc(x[1]))}</a>` : "<span></span>");
+  m.insertAdjacentHTML("beforeend", `<nav class="pn" aria-label="Next and previous">${aBtn(pPrev, "p", (x) => "‹ " + x)}${aBtn(pNext, "n", (x) => x + " ›")}</nav>`);
+}
+
 // ---- our versions, and the questions ------------------------------------------------------------------------------------
 function pageVersions(m) {
   const by = (id) => FILES.files.find((x) => x.note === id), st = series()[0];
   const vs = (a, b, txt) => `<a class="btn" href="${to("", { a: a.sha, b: b.sha, cmp: true, only: true })}">${txt}</a>`;
+  const progs = X.programs?.versions || [];
+  const progSec = progs.length ? `<h2>ECU programs</h2><p class="dim small">Calibration files tune numbers; ECU programs add new logic that numbers alone can't do.</p>` +
+    [...progs].reverse().map((pv) => `<section class="ver"><h2>${esc(pv.name)}${pv.on_car ? ' <span class="tag">on the car</span>' : ""}</h2><p>${esc(pv.title)}</p><p class="dim small">${esc(pv.status)}</p><p>${say(pv.summary)}</p>
+      <div class="btns">${pv.id !== "stock" ? `<a class="btn" href="${toProg("program", { a: "stock", b: pv.id, only: true })}">Compare Factory → ${esc(pv.short)}</a>` : ""}${pv.based_on && pv.based_on !== "stock" ? `<a class="btn" href="${toProg("program", { a: pv.based_on, b: pv.id, only: true })}">See what's new since ${esc(PROG[pv.based_on]?.short || pv.based_on)}</a>` : ""}</div></section>`).join("") + `<h2>Calibration versions</h2>` : "";
   const ver = (n) => {
     const f = by(n.id), base = n.based_on && by(n.based_on), sec = (h, x) => (x ? `<h4>${h}</h4>${x}` : "");
     return `<section class="ver"><h2>${esc(n.name)}${f?.on_car ? ' <span class="tag">on the car</span>' : ""}</h2><p>${esc(n.title)}</p><p class="dim small">${esc(n.status)}</p>${n.cars ? `<p class="small">${esc(n.cars)}.</p>` : ""}
@@ -462,7 +671,7 @@ function pageVersions(m) {
   };
   // who comes from whom, with how much is different on each line. The counts need GM's files, so they come in a moment later
   const kin = (id) => gm.filter((n) => (n.near || "stock") === id).map((n) => `<li><button type="button" class="plain" data-to="v-${n.id}"><b>${esc(n.name)}</b> ${esc(n.title)}<small data-n="${n.near || "stock"} ${n.id}"></small></button>${kin(n.id) ? `<ul>${kin(n.id)}</ul>` : ""}</li>`).join("");
-  m.innerHTML = `<h1>Our versions</h1>${X.notes.filter((n) => n.order < 100).sort((p, q) => q.order - p.order).map(ver).join("")}
+  m.innerHTML = `<h1>Our versions</h1>${progSec}${X.notes.filter((n) => n.order < 100).sort((p, q) => q.order - p.order).map(ver).join("")}
     ${extra.length ? `<h2>Files without notes</h2><ul class="rowlist">${extra.map((f) => row(f, f.name + (f.on_car ? " (on the car)" : ""), f.rebuilt ? `The notes for ${NOTE[f.rebuilt].name} were written for another build of this file.` : "Nobody has written notes for this one yet.")).join("")}</ul>` : ""}
     ${gm.length ? `<h2>GM's own files</h2><p class="dim small">For looking up how GM did it on other cars. Each one hangs under the file it's closest to.</p><div class="family"><b>Factory</b> Z16XER 2008<ul>${kin("stock")}</ul></div>${gm.map(gmFile).join("")}` : ""}
     ${FILES.skipped.length ? `<details><summary>${count(FILES.skipped.length, "file")} that can't be shown</summary><div>${FILES.skipped.map((s) => `<p class="small"><b>${esc(s.file)}</b>: ${esc(s.why)}</p>`).join("")}</div></details>` : ""}`;
@@ -475,7 +684,8 @@ function pageQuestions(m) {
   for (const q of qs) {
     const d = document.createElement("div");
     d.className = "ver";
-    d.innerHTML = `<p class="dim small">${esc(q.when)} · <a href="${to(q.where.startsWith("item/") ? "item/" + encodeURIComponent(q.where.slice(5)) : "topic/" + q.where)}">${esc(q.title)}</a></p><p><b>${esc(q.text || "I don't get this.")}</b></p>
+    const qHref = q.where.startsWith("program/") ? toProg(q.where) : to(q.where.startsWith("item/") ? "item/" + encodeURIComponent(q.where.slice(5)) : "topic/" + q.where);
+    d.innerHTML = `<p class="dim small">${esc(q.when)} · <a href="${qHref}">${esc(q.title)}</a></p><p><b>${esc(q.text || "I don't get this.")}</b></p>
       <p>${q.answer ? esc(q.answer) : '<span class="dim">No answer yet.</span>'}</p><button>Remove</button>`;
     $("button", d).onclick = async () => { try { await getJson("/api/question", { method: "POST", body: JSON.stringify({ remove: q.id }) }); X.questions = X.questions.filter((x) => x.id !== q.id); route(); } catch (e) { tell(e.message); } };
     m.append(d);

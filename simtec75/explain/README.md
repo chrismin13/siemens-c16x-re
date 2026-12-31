@@ -118,7 +118,14 @@ A new scene is `SCENE.name = (box, sc) => ...` in one of these; `explain-check` 
 The "I don't get this" button saves to `questions.json` here. To answer: improve the text if it was the text's fault,
 and write a short answer into `answer`. The page shows it next to the explanation and under "Your questions".
 
-## A changed ECU program (p2), later
+## Changed ECU programs (Factory, p2, p3)
 
-`program` in `drawing.toml` says which ECU program the explanations are for. A changed program needs its own block or
-topic text for the parts it changes; the calibration numbers stay as they are.
+`programs.toml` holds the plain-language descriptions of every ECU program version (`stock`, `p2`, `p3`) and every
+feature inside them, grouped by the same topics as `drawing.toml`. All switch states and tuning numbers are decoded live
+from the actual program binaries (`O758301C*.BIN`) and their companion calibration files (`SA58300A_*_p*.dr`) by
+`tools/simtec_mappack/programs.py`, so numbers never go stale.
+
+`explain-check` verifies that every patch and every item in `ecu/simtec75/program/patches.py` is covered by a feature in
+`programs.toml`, that every related link exists, and that no hex addresses appear in the plain-English text. The web view
+shows them under **Program changes** (`#/program`) with side-by-side comparison (`Factory → p3`, `p2 → p3`, `Factory → p2`),
+a local review checklist, and the same "I don't get this / leave feedback" button saved into `questions.json`.

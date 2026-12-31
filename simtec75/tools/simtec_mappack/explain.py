@@ -19,7 +19,7 @@ import time
 import tomllib
 from pathlib import Path
 
-from . import definition, diff, dtypes
+from . import definition, diff, dtypes, programs
 
 ROOT = definition.ROOT
 SIMTEC = definition.SIMTEC
@@ -298,6 +298,7 @@ def problems(d: dict | None = None) -> list[str]:
         for k in n.get("why", {}):
             if k not in sids:
                 bad.append(f"calibrations/{n['id']}: why for {k!r}, which is not a setting")
+    bad += programs.problems(tids, sids)
     return bad
 
 
@@ -454,7 +455,7 @@ def remove_question(qid: int) -> bool:
 def bundle() -> dict:
     ts = topics()
     return dict(topics=ts, drawing=drawing(), notes=notes(), questions=questions(), words=words(), links=links(),
-                places=places(None, ts))
+                places=places(None, ts), programs=programs.load())
 
 
 def cli(_a=None) -> int:
@@ -465,6 +466,10 @@ def cli(_a=None) -> int:
     c = cov["count"]
     print(f"{sum(c.values())} settings: {c['plain']} explained simply, {c['note']} technical note only, "
           f"{c['partly']} partly clear, {c['unclear']} unclear, {c['unused']} not used by the ECU")
+    progs = programs.load()
+    if progs["versions"]:
+        print(f"{len(progs['versions'])} ECU programs ({', '.join(v['short'] for v in progs['versions'])}): "
+              f"{len(progs['features'])} program changes explained")
     for t, v in sorted(cov["changed_unexplained"].items()):
         print(f"  changed but not explained: {t} ({', '.join(v)})")
     for x in cov["no_reason"]:
