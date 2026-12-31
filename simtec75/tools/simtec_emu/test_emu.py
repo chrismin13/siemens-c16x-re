@@ -344,7 +344,7 @@ class Program(unittest.TestCase):
         return c, sent
 
     def test_overheat_chime_and_lamp(self):
-        on = build.calibration(V5, {"tl_on": 0})
+        on = build.calibration(V5, {"tl_on": 0, "tr_on": 0})
         c, sent = self.hot(on, 212, 1300)
         self.assertEqual([(i, d) for i, d, _ in sent], [(199, 0x279), (1200, 0x279)])
         self.assertEqual(sent[0][2], bytes([0x20, 3, 0x3C, 5, 0x7F]))
@@ -522,6 +522,322 @@ class Program(unittest.TestCase):
         c_off.b[0xCB19], c_off.b[0xCADA], c_off.b[0xD63C] = 176, 31, 120
         c_off.call(entry)
         self.assertEqual(c_off.b[0xD63C], 120)
+
+    def test_fuel_cut_reentry_ramp_and_pedal_cancel(self):
+        """Silky fuel-cut re-entry ramps v_tq_min smoothly on 0-pedal return to idle, and cancels immediately on pedal touch."""
+        v12 = (SIMTEC / "custom/out/SA58300A_custom_v12.dr").read_bytes()
+        cal_off = build.calibration(v12, {"fc_on": 0})
+        cal_on = build.calibration(v12, {"fc_on": 1, "fc_step": 40})
+
+        def run_reentry(cal, tap_pedal=False):
+            e = CutLoop(self.img, cal, car=Car(drag_nm=8), settle=3)
+            e.gear, e.locked, e.clutch_nm, e.rpm = 3, True, 250.0, 2200.0
+            e.omega, e.kmh = e.rpm * W, 2.2 * KMH_PER_KRPM[2]
+            for _ in range(100):
+                e.step(14)
+            cut, steps, exited = False, [], 0
+            prev_min = e.c.s["E4D6"]
+            for _ in range(900):
+                cut = cut or (e.state == 5)
+                e.brake_n = 1200.0 if cut else 0.0
+                ped = 0.0
+                if cut and e.state != 5:
+                    exited += 1
+                    if tap_pedal and exited >= 3:
+                        ped = 10.0
+                e.step(ped)
+                cur_min = e.c.s["E4D6"]
+                if cut and e.state != 5 and exited <= 35:
+                    steps.append(cur_min - prev_min)
+                prev_min = cur_min
+                if exited >= 40:
+                    break
+            return max(steps) if steps else 0, e.c.b[FW["fc_act"]], e.faults()
+
+        jump_off, _, f_off = run_reentry(cal_off)
+        jump_on, _, f_on = run_reentry(cal_on)
+        _, act_after_tap, f_tap = run_reentry(cal_on, tap_pedal=True)
+        self.assertEqual((f_off, f_on, f_tap), ([], [], []))
+        self.assertGreater(jump_off, 200)          # stock jumps >6 Nm in one 10 ms step
+        self.assertLessEqual(jump_on, 45)          # ramped to <=1.4 Nm/10 ms
+        self.assertEqual(act_after_tap, 0)         # touching gas cancels ramp immediately
+
+    def test_coast_idle_i_freeze(self):
+        """Freezes negative idle-I integration while coasting > idle_target + 100 rpm (>3 km/h), never when parked."""
+        v12 = (SIMTEC / "custom/out/SA58300A_custom_v12.dr").read_bytes()
+        cal = build.calibration(v12)
+        entry = self.label("idle_support", "idle_i_freeze")
+        for speed, should_freeze in ((25, True), (0, False)):
+            c = Cpu(self.img, cal)
+            c.call(self.label("ram_clear", "ram_clear"))
+            c.b[0xC93C] = 1                         # state 1 = integrating
+            c["FD4E"] = 1 << 2                      # idle CL active
+            c["FDBE"] = 4                           # idle state
+            c["E16A"], c["E15A"] = 780, 1200        # +420 rpm above target
+            c.b[0xCBC6] = speed
+            c.s["D3BA"] = -420                      # negative error (rpm > target -> integrates down)
+            c.s["D3B8"] = c.s["D3D4"] = 100
+            for _ in range(30):
+                c.call(entry)
+            if should_freeze:
+                self.assertEqual(c.s["D3B8"], 100)
+            else:
+                self.assertLess(c.s["D3B8"], 100)
+
+    def test_load_catches_fan_elec_ac(self):
+        """Fan relay inrush pulse, electrical voltage-dip catch, and fast A/C lag catch all fire cleanly and decay/fade."""
+        v12 = (SIMTEC / "custom/out/SA58300A_custom_v12.dr").read_bytes()
+        cal = build.calibration(v12)
+        # 1) Fan inrush pulse fires on rising fl_stage
+        c = Cpu(self.img, cal)
+        c.call(self.label("ram_clear", "ram_clear"))
+        c["FD8A"], c["FDBE"] = 1 << 11, 4           # KL15 on, idling
+        for _ in range(4):
+            c.b[0xC805] = 1                         # stage 0 -> 1 requested
+            c.call(self.label("fan_lead", "fan_step"))
+        self.assertEqual(c[FW["fi_tq"]], 4 * 32)    # +4.0 Nm inrush loaded when relay closes
+        # 2) Electrical voltage-dip catch + 3) Fast A/C lag catch
+        c["FDBE"] = 4
+        c.b[0xCD3A] = 140                           # steady 14.3 V
+        c.call(self.label("idle_support", "support_floor"))
+        self.assertEqual(c[FW["el_tq"]], 0)
+        c.b[0xCD3A] = 132                           # sudden 0.8 V drop (blower/defroster/lights)
+        c.call(self.label("idle_support", "support_floor"))
+        self.assertGreaterEqual(c[FW["el_tq"]], 64) # immediate >=2 Nm catch
+        # 3) Fast A/C lag catch when v_ac_torque = -6 Nm and v_tq_loss_f still lags v_tq_loss
+        c[FW["fi_tq"]] = c[FW["el_tq"]] = 0
+        c.b[0xCD3A] = 140
+        c[FW["el_vref"]] = 140 << 8
+        c.s["E5F6"] = -192                          # -6.0 Nm A/C compressor load
+        c.s["E646"] = -512                          # live loss -16 Nm
+        c.s["E648"] = -320                          # slow filtered loss still -10 Nm (6 Nm lag!)
+        c.call(self.label("idle_support", "support_floor"))
+        self.assertEqual(c[FW["lc_last"]], 192)     # exact +6.0 Nm A/C lag compensated immediately
+        # Once slow loss catches up, A/C catch fades cleanly to 0
+        c.s["E648"] = -512
+        c.call(self.label("idle_support", "support_floor"))
+        self.assertEqual(c[FW["lc_last"]], 0)
+
+    def test_cold_start_idle_glide_and_koeo_oil_fix(self):
+        """Cold start (<45 C) glides idle target up to <=1150 rpm; warm start (90 C) adds 0; KOEO freezes oil temp."""
+        v12 = (SIMTEC / "custom/out/SA58300A_custom_v12.dr").read_bytes()
+        cal = build.calibration(v12)
+        # KOEO oil temp fix
+        for flags, moved in ((1, False), (8, True)):
+            c = Cpu(self.img, cal)
+            c.call(self.label("ram_clear", "ram_clear"))
+            c["FDBE"] = flags
+            c["E488"] = (40 + 90) << 8              # 90 C hot oil
+            c.b[0xCB44] = c.b[0xCB55] = 80          # cool ambient/ECT -> stock would cool oil down
+            c.call(0xCF9A8)
+            if moved:
+                self.assertNotEqual(c["E488"], (40 + 90) << 8)
+            else:
+                self.assertEqual(c["E488"], (40 + 90) << 8)
+        # Cold vs warm start glide
+        cold = EngineLoop(self.img, cal, coolant_c=20, settle=0.2)
+        warm = EngineLoop(self.img, cal, coolant_c=90, settle=0.2)
+        warm_stock = EngineLoop(None, v12, coolant_c=90, settle=0.2)
+        cold_stock = EngineLoop(None, v12, coolant_c=20, settle=0.2)
+        self.assertGreater(cold.c["E16A"], cold_stock.c["E16A"] + 80)
+        self.assertLessEqual(cold.c["E16A"], 1150)  # strictly below Level-2 1216 rpm cap
+        self.assertEqual(warm.c["E16A"], warm_stock.c["E16A"])
+        self.assertEqual(cold.faults(), [])
+        # After 21 seconds, cold glide has cleanly decayed to 0
+        for _ in range(2100):
+            cold.step(0)
+        self.assertEqual(cold.c[FW["cs_tmr"]], 0)
+
+    def test_cruise_shift_survival_soft_cancel_and_10ms_smooth(self):
+        """Cruise survives quick clutch shifts (<3.5 s) with instant 0 torque, glides smoothly on stalk Cancel, cuts immediately on brake."""
+        v12 = (SIMTEC / "custom/out/SA58300A_custom_v12.dr").read_bytes()
+        cal = build.calibration(v12)
+        c = Cpu(self.img, cal)
+        c.call(self.label("ram_clear", "ram_clear"))
+        c["FD74"] = 1 << 8
+        c["FD3C"] = (1 << 14) | (1 << 11)           # cruise active, brake-seen-once
+        c["D1AC"] = 80 * 128                        # 80 km/h
+        c["D18E"] = 4000                            # active cruise demand
+        c["FDBE"] = 8
+        c.b[0xCBBA] = 0                             # manual trans
+        # 10 ms smoothing chases v_cru_demand smoothly
+        c.call(self.label("cruise_plus", "pub_cruise_maxsel"))
+        first_dmd = c["E5EE"]
+        self.assertGreater(first_dmd, 0)
+        self.assertLess(first_dmd, 4000)
+        for _ in range(40):
+            c.call(self.label("cruise_plus", "pub_cruise_maxsel"))
+        self.assertGreater(c["E5EE"], 3800)
+        # Quick clutch press (1.0 s < 3.5 s): cruise stays armed (FD3C.8 stays 0) AND torque drops to 0 immediately
+        c["FD40"] = 1 << 7                          # clutch pressed
+        for _ in range(100):
+            c.call(self.label("cruise_plus", "cru_cancel_wrap"))
+            c.call(self.label("cruise_plus", "pub_cruise_maxsel"))
+        self.assertEqual(c.bit("FD3C", 8), 0)       # NOT cancelled!
+        self.assertEqual(c.b[FW["cr_cl_hold"]], 1)
+        self.assertEqual(c["E5EE"], 0)              # zero cruise torque -> no clutch-in rev blip!
+        # Release clutch: resumes smoothly and sets FD3C.15 to re-init integral for new gear
+        c["FD40"] = 0
+        c.call(self.label("cruise_plus", "cru_cancel_wrap"))
+        self.assertEqual(c.b[FW["cr_cl_hold"]], 0)
+        self.assertEqual(c.bit("FD3C", 15), 1)
+        # Holding clutch past 3.5 s cancels cruise
+        c["FD40"] = 1 << 7
+        for _ in range(360):
+            c.call(self.label("cruise_plus", "cru_cancel_wrap"))
+        self.assertEqual(c.bit("FD3C", 8), 1)
+        # Stalk Cancel (no brake, FD3C.8 == 0): glides smoothly down to 0
+        c["FD40"] = 0
+        c["FD3C"] = (1 << 14) | (1 << 11)
+        c[FW["cr_dmd_f"]] = 3000
+        c.b[0xC7BD] = 1                             # stalk cancel command
+        c.call(self.label("cruise_plus", "cru_sm_wrap"))
+        self.assertEqual(c.bit("FD3C", 14), 0)      # state machine turned cruise off
+        self.assertEqual(c.b[FW["cr_soft_off"]], 1)
+        c.call(self.label("cruise_plus", "pub_cruise_maxsel"))
+        self.assertEqual(c["E5EE"], 2800)           # smoothly stepped down by 200
+        # Pressing brake cuts immediately to 0!
+        c["FD40"] = 1 << 8                          # brake pressed
+        c.call(self.label("cruise_plus", "pub_cruise_maxsel"))
+        self.assertEqual(c["E5EE"], 0)
+        self.assertEqual(c.b[FW["cr_soft_off"]], 0)
+
+    def test_delayed_crank_preprime_and_safe_oil_prime(self):
+        """Delayed pre-prime waits 1.5 s after >=180 s pump idle & aborts if clutch lifts; oil-prime needs Cancel pressed after key-on, flashes MIL, cuts fuel, and aborts on gas/brake."""
+        v12 = (SIMTEC / "custom/out/SA58300A_custom_v12.dr").read_bytes()
+        cal = build.calibration(v12)
+        # 1) Delayed crank pre-prime: clutch lifted mid-wait cancels cleanly
+        c = Cpu(self.img, cal)
+        c.call(self.label("ram_clear", "ram_clear"))
+        c["FD8A"], c["FDBE"], c.b[0xCB57] = 1 << 11, 1, 100
+        c[FW["pp_idle_s"]] = 200                    # > 180 s pump idle
+        c["FD30"], c["FD40"] = 1 << 14, 1 << 7      # key START + clutch down
+        c.call(0xCE35C)
+        self.assertEqual(c.bit("FD66", 5), 0)       # starter held off during pre-prime
+        self.assertEqual(c.bit("FDE8", 14), 1)      # fuel pump ON
+        self.assertEqual(c[FW["pp_wait"]], 150)
+        # Lift clutch after 0.5 s -> pre-prime cancels immediately, starter stays OFF!
+        for _ in range(50):
+            c.call(0xCE35C)
+        c["FD40"] = 0
+        c.call(0xCE35C)
+        self.assertEqual(c[FW["pp_wait"]], 0)
+        self.assertEqual(c.bit("FD66", 5), 0)
+        # Hold key + clutch full 1.5 s -> starter engages right after pre-prime!
+        c["FD40"] = 1 << 7
+        for _ in range(155):
+            c.call(0xCE35C)
+        self.assertEqual(c.bit("FD66", 5), 1)
+        # 2) Safe oil-prime: stuck Cancel at key-on CANNOT arm
+        c = Cpu(self.img, cal)
+        c.call(self.label("ram_clear", "ram_clear"))
+        c["FD8A"], c["FDBE"], c.b[0xCB57] = 1 << 11, 1, 100
+        c["FD32"] = (1 << 2) | (1 << 3)             # CAN valid, Cancel STUCK at boot
+        c.call(0xCE35C)
+        self.assertEqual(c.b[FW["op_st"]] & 2, 0)   # NOT armed!
+        # Release Cancel -> saw_rel set, then press Cancel -> ARMED!
+        c["FD32"] = (1 << 2)
+        c.call(0xCE35C)
+        self.assertEqual(c.b[FW["op_st"]], 1)
+        c["FD32"] = (1 << 2) | (1 << 3)
+        c.call(0xCE35C)
+        self.assertEqual(c.b[FW["op_st"]], 3)       # ARMED!
+        # Cluster MIL flashes (0x55 -> 0x56) when oil-prime is armed!
+        src = "probe:\n calls lamp\n movb rl4,rl1\n movbz r4,rl4\n rets"
+        code, _ = assemble(src, 0xE7000, {"lamp": self.label("heat_and_log", "lamp_byte")})
+        c.load(0xE7000, code)
+        c.b[0xC768] = 0x55
+        self.assertEqual(c.call(0xE7000), 0x56)
+        # Fuel cuts: prime_cut, crank_cut, seg_cut all zero/skip 8/8
+        c["F6B6"] = c["F6B2"] = 1234
+        c.call(self.label("clutch_start", "prime_cut"))
+        c.call(self.label("clutch_start", "crank_cut"))
+        c.call(self.label("clutch_start", "seg_cut"))
+        self.assertEqual((c["F6B6"], c["F6B2"], c.b[0xC92F], c["F6C2"]), (0, 0, 8, 0x80FF))
+        # Tap gas (>3%) -> immediately aborts oil-prime & stops MIL flashing!
+        c.b[0xCB35] = 10
+        c.call(0xCE35C)
+        self.assertEqual(c.b[FW["op_st"]] & 2, 0)
+        self.assertEqual(c.call(0xE7000), 0x55)
+
+    def test_rich_telemetry_flight_recorder_and_live_tune_3d(self):
+        """4 Hz telemetry 0x7F2-0x7F6 + flight recorder + KWP2000 $3D live RAM tuning (clamping, range checks, live fast-log swap, reset)."""
+        v12 = (SIMTEC / "custom/out/SA58300A_custom_v12.dr").read_bytes()
+        cal = build.calibration(v12)
+        c = Cpu(self.img, cal)
+        c.call(self.label("ram_clear", "ram_clear"))
+        # Simulate key-on rest (12.4 V), cranking dip (10.2 V for 40 ticks), then running with peaks
+        c["FDBE"], c.b[0xCD3A] = 1, 122
+        c[FW["can_obj11"]] = c[FW["can_obj12"]] = 0x5555
+        c.call(self.label("heat_and_log", "can_extra"), 0)
+        c["FDBE"], c.b[0xCD3A] = 2, 100
+        for _ in range(40):
+            c[FW["can_obj11"]] = c[FW["can_obj12"]] = 0x5555
+            c.call(self.label("heat_and_log", "can_extra"), 0)
+        c["FDBE"], c.b[0xCD3A], c["E15A"] = 8, 140, 740
+        c.b[0xCB55], c.b[0xCB19] = 190, 142
+        c.b[0xCA5A], c.b[0xCA5B], c.b[0xCA5C], c.b[0xCA5D] = 0x80, 0x78, 0x80, 0x80   # 8 counts retard on cyl 3
+        c["E3F8"], c["E3FA"] = 2, 1
+        seen = {}
+        for _ in range(25):
+            c[FW["can_obj11"]] = c[FW["can_obj12"]] = 0x5555
+            c.call(self.label("heat_and_log", "can_extra"), 0)
+            for o in (FW["can_obj11"], FW["can_obj12"]):
+                if m := self.can(c, o):
+                    seen[m[0]] = m[1]
+        for cid in range(0x7F0, 0x7F7):
+            self.assertIn(cid, seen, f"missing 0x{cid:03X}")
+        self.assertEqual(seen[0x7F5][0], 122)       # pre-crank vrest
+        self.assertEqual(seen[0x7F5][1], 100)       # crank vmin
+        self.assertEqual(int.from_bytes(seen[0x7F5][2:4], "little"), 40)
+        self.assertEqual(seen[0x7F5][4:8], bytes([190, 142, 8, 3]))
+        self.assertEqual(int.from_bytes(seen[0x7F6][0:2], "little"), 740)   # post-start RPM dip
+
+        # KWP2000 $3D live RAM tuning helper
+        def send_3d(payload):
+            buf = 0xC800
+            for i, b in enumerate(payload):
+                c.b[buf + i] = b
+            c["F422"] = buf
+            c["F428"] = 1 + len(payload)
+            c.b[0xF435] = 0xFF
+            c.call(0xAD2A4)
+            return c.b[0xF435], c["F428"]
+
+        # Reject out-of-range write (0xC000) with NRC 0x31
+        self.assertEqual(send_3d(bytes([0x00, 0xC0, 0x00, 1, 0x42]))[0], 0x31)
+        # Reject wrong length with NRC 0x13
+        self.assertEqual(send_3d(bytes([0x00, 0xD7, 0xD0, 2, 0x01]))[0], 0x13)
+        # Write absurd fi_nm=99 -> accepted (NRC 0) and clamped to safe ceiling 8!
+        a_fi = FW["lv_fi_nm"]
+        self.assertEqual(send_3d(bytes([0x00, a_fi >> 8, a_fi & 0xFF, 1, 99])), (0, 5))
+        self.assertEqual(c.b[a_fi], 8)
+        self.assertEqual(c.b[FW["lv_seq"]], 1)
+        # Live-swap fast-log address 0 to an odd address 0xE15B -> masked even (0xE15A) and streamed on 0x7F0!
+        a_log = FW["lv_tl_a"]
+        self.assertEqual(send_3d(bytes([0x00, a_log >> 8, a_log & 0xFF, 2, 0x5B, 0xE1])), (0, 5))
+        self.assertEqual(c[a_log], 0xE15A)
+        # Reset magic 3D 00 00 00 00 -> restores flash default fi_nm=4 & clears lv_seq=0
+        self.assertEqual(send_3d(bytes([0x00, 0x00, 0x00, 0x00])), (0, 5))
+        self.assertEqual((c.b[a_fi], c.b[FW["lv_seq"]]), (4, 0))
+
+    def test_vvt_cam_lead_off_by_default_and_live_toggleable(self):
+        """VVT cam lead is OFF by default and nudges v_cam_load upward on positive tip-in once enabled via live RAM."""
+        v12 = (SIMTEC / "custom/out/SA58300A_custom_v12.dr").read_bytes()
+        cal = build.calibration(v12)
+        c = Cpu(self.img, cal)
+        c.call(self.label("ram_clear", "ram_clear"))
+        c["FDBE"], c["E50A"], c["E58C"] = 8, 5000, 320      # part load, +10 Nm damping lag
+        c.call(self.label("vvt_cam_lead", "cam_load_lead"))
+        self.assertEqual(c["D402"], 5000)                   # OFF by default -> untouched
+        # Enable live via RAM overlay
+        c.b[FW["lv_vl_on"]] = 1
+        c.call(self.label("vvt_cam_lead", "cam_load_lead"))
+        self.assertEqual(c["D402"], 5000 + (320 * 24 >> 2)) # +1920 load lead on tip-in
+        # At steady state (damp_lag == 0): back to exact stock v_air_charge_sp
+        c["E58C"] = 0
+        c.call(self.label("vvt_cam_lead", "cam_load_lead"))
+        self.assertEqual(c["D402"], 5000)
 
 
 class DrivelineTest(unittest.TestCase):

@@ -43,13 +43,28 @@ VALUES = {
     "ls_on": 1, "ls_up": 8, "ls_dn": 12, "ls_kp": 51, "ls_kd": 32, "ls_band": 60, "ls_imax": 576, "ls_pdmax": 576, "ls_fade": 4,
     "ls_nostack": 1, "ls_ns_gain": 32,
     "ls_res_max": 192, "ls_res_rpm": 1250, "ls_res_ped": 30,                                      # 6.0 Nm below 850 rpm, fades to 0 by 1250 rpm / 12% pedal
-    # p3: Ford-style 10 ms pedal sampling + 4x fine 10-bit bottom pedal
+    # p3 Phase 1: Ford-style 10 ms pedal sampling + 4x fine 10-bit bottom pedal
     "p10_on": 1, "pf_on": 1, "pf_max": 24,
-    # p3: S-curve jerk limiter + soft 0 Nm lash crossing + Ford SIM29 C1 Damping Air Reserve
+    # p3 Phase 1: S-curve jerk limiter + soft 0 Nm lash crossing + Ford SIM29 C1 Damping Air Reserve
     "sc_on": 1, "sc_band": 192, "sc_min": 112, "sc_jerk": 28,
-    "dr_on": 1, "dr_rpm": [25, 38, 50, 63, 94, 125, 156, 188], "dr_cap": [16, 16, 14, 11, 7, 3, 0, 0],
-    # p3: Ford SIM29 C2 hot-oil exhaust cam park protection (106 C <= 1408 rpm, 135 C anywhere)
+    "dr_on": 1, "dr_rpm": [25, 38, 50, 63, 94, 125, 156, 188], "dr_cap": [16, 16, 14, 11, 7, 3, 0, 0], "dr_scale": 32,
+    # p3 Phase 1: Ford SIM29 C2 hot-oil exhaust cam park protection (106 C <= 1408 rpm, 135 C anywhere)
     "op_on": 1, "op_lo": 146, "op_hi": 175, "op_rpm": 44,
+    # p3 Phase 2: Silky fuel-cut re-entry, coast idle-I freeze, transient load catches
+    "fc_on": 1, "fc_step": 40,                                                                    # 1.25 Nm/10 ms (~160 ms smooth re-entry)
+    "iz_on": 1, "iz_band": 10,                                                                    # freeze neg idle I > idle_target + 100 rpm while rolling
+    "fi_on": 1, "fi_nm": 4,                                                                       # +4.0 Nm decaying ~0.9 s fan relay inrush pulse
+    "el_on": 1, "el_nm": 4,                                                                       # up to +4.0 Nm fast catch on >=0.4 V electrical dip
+    "ac_on": 1, "ac_cap": 8,                                                                      # up to +8.0 Nm fast A/C load lead (eliminates 1.28 s lag)
+    # p3 Phase 2: Cold-only post-start high-idle glide + KOEO oil-temp bug fix
+    "cg_on": 1, "cg_rpm": 160, "cg_sec": 20, "cg_ect": 124,                                       # +160 rpm over 20 s when ECT < 45 C (capped <=1150 rpm)
+    "oi_on": 1,
+    # p3 Phase 2: Cruise control upgrades (shift survival, smooth Cancel glide-off, 10 ms smoothing)
+    "cr_sh_on": 1, "cr_cl_max": 350, "cr_so_on": 1, "cr_sm_on": 1, "cr_so_rate": 25,
+    # p3 Phase 2: Starting & mechanical care (delayed crank pre-prime, safe oil-prime with flashing cluster MIL)
+    "opm_on": 1, "pp_dly_on": 1, "pp_dly_t": 150, "pp_idle_thr": 180,
+    # p3 Phase 2: Rich 4 Hz HS-CAN telemetry + flight recorder, $3D live RAM tuning, optional VVT cam lead (OFF by default)
+    "tr_on": 1, "lv_on": 1, "vl_on": 0, "vl_gain": 24,
 }
 # With Damping Air Reserve + S-curve active, keep v12's tuned Normal tip-in ramps at 1.0x (no blind 1.4x stretching).
 RAMPS = 1.0
@@ -68,9 +83,9 @@ def names():
 
 def program(patches=PATCHES):
     """The changed program, and [(name, hooks, code address, code, labels)]."""
-    img, at, listing = bytearray(STOCK.read_bytes()), CODE, []
+    img, at, listing, syms = bytearray(STOCK.read_bytes()), CODE, [], names()
     for p in patches:
-        code, labels = assemble(p.source, at, names())
+        code, labels = assemble(p.source, at, syms)
         if set(img[at - BASE:at - BASE + len(code)]) != {0xFF}:
             raise SystemExit(f"{p.name}: {at:06x} is not free")
         for hook, old, entry in p.hooks:
@@ -83,6 +98,9 @@ def program(patches=PATCHES):
             img[o:o + 4] = bytes((0xDA, e >> 16, e & 0xFF, e >> 8 & 0xFF))      # calls
         img[at - BASE:at - BASE + len(code)] = code
         listing.append((p.name, tuple(h for h, *_ in p.hooks), at, code, labels))
+        for k, v in labels.items():
+            if k.startswith("pub_"):
+                syms[k] = v
         at = (at + len(code) + 15) & ~15
     return simtec_cks.fix_bytes(bytes(img)), listing
 
