@@ -869,6 +869,150 @@ class Program(unittest.TestCase):
         c.call(self.label("live_tune", "diag_3d_live"))
         self.assertEqual((c[0xD7FC], c[0xD7FE]), (0x7000, 0x000E))
 
+    def test_all_hooks_preserve_callee_saved_registers_and_stacks(self):
+        """Every patch entry point preserves C166 callee-saved regs (r6-r9) and leaves user stack r0 & SP balanced."""
+        v12 = (SIMTEC / "custom/out/SA58300A_custom_v12.dr").read_bytes()
+        cal_on = build.calibration(v12, {"al_on": 1, "vl_on": 1})
+        # (patch, label, allowed_changed_callee_regs, setup_fn)
+        def _setup_3d(c):
+            c.b[0xC800:0xC805] = bytes([0, 0xD7, 0xD0, 1, 1])
+            c["F422"], c["F428"] = 0xC800, 6
+        cases = (
+            ("ram_clear", "ram_clear", set(), None),
+            ("air_lead", "air_lead", set(), lambda c: c.__setitem__("FDBE", 8)),
+            ("pump_prime", "pump_prime", set(), lambda c: c.__setitem__("FDBE", 1)),
+            ("cruise_snap", "cruise_up", set(), lambda c: None),
+            ("cruise_snap", "cruise_down", set(), lambda c: None),
+            ("cruise_snap", "cruise_held", set(), lambda c: None),
+            ("fan_lead", "fan_step", set(), lambda c: c.__setitem__("FD8A", 1 << 11)),
+            ("fan_lead", "fan_relay_b", {6}, None),             # rl6 is the hook's output register
+            ("fan_lead", "fan_relay_w", {6}, None),             # rl6 is clobbered before stock reloads it
+            ("heat_and_log", "can_extra", set(), lambda c: (c.__setitem__(FW["can_obj11"], 0x5555), c.__setitem__(FW["can_obj12"], 0x5555))),
+            ("heat_and_log", "lamp_byte", set(), None),
+            ("heat_and_log", "gauge_byte", set(), None),
+            ("idle_support", "support_pd", set(), lambda c: c.__setitem__("FDBE", 8)),
+            ("idle_support", "support_floor", set(), lambda c: c.__setitem__("FDBE", 8)),
+            ("idle_support", "idle_i_freeze", set(), lambda c: c.__setitem__("FDBE", 4)),
+            ("cold_glide_and_oil", "oil_temp_koeo_fix", set(), lambda c: c.__setitem__("FDBE", 1)),
+            ("cold_glide_and_oil", "cold_idle_glide", set(), lambda c: c.__setitem__("FDBE", 4)),
+            ("cruise_plus", "cru_cancel_wrap", set(), lambda c: c.__setitem__("FD3C", 1 << 14)),
+            ("cruise_plus", "cru_sm_wrap", set(), lambda c: c.__setitem__("FD3C", 1 << 14)),
+            ("cruise_plus", "pub_cruise_maxsel", set(), lambda c: c.__setitem__("FD3C", 1 << 14)),
+            ("clutch_start", "start_count", set(), lambda c: c.__setitem__("FDBE", 1)),
+            ("clutch_start", "start_allowed", set(), lambda c: c.__setitem__("FDBE", 1)),
+            ("clutch_start", "start_goes_on", set(), None),
+            ("clutch_start", "prime_cut", set(), None),
+            ("clutch_start", "crank_cut", set(), None),
+            ("clutch_start", "seg_cut", set(), None),
+            ("pedal_fine_10ms", "pedal_10ms_odd", set(), lambda c: c.__setitem__("FDBE", 8)),
+            ("pedal_fine_10ms", "pedal_demand_fine", set(), lambda c: (c.__setitem__("FDBE", 8), c.b.__setitem__(0xCB35, 3))),
+            ("scurve_and_reserve", "scurve_damping", set(), lambda c: (c.__setitem__("FDBE", 8), c.b.__setitem__(0xCBC5, 2))),
+            ("scurve_and_reserve", "reserve_inject", {8}, lambda c: (c.__setitem__("FDBE", 8), c.__setitem__("E58C", 320))),
+            ("vvt_oil_park", "oil_cam_park", {6}, lambda c: c.b.__setitem__(0xCB19, 180)),
+            ("vvt_cam_lead", "cam_load_lead", set(), lambda c: (c.__setitem__("FDBE", 8), c.__setitem__("E58C", 320))),
+            ("live_tune", "diag_3d_live", set(), _setup_3d),
+        )
+        for patch, lbl, allow, setup in cases:
+            for cal in (v12, cal_on):
+                if patch == "live_tune" and cal is v12:
+                    continue                                    # tested separately with probe above
+                c = Cpu(self.img, cal)
+                c.call(self.label("ram_clear", "ram_clear"))
+                if setup:
+                    setup(c)
+                r0_before, sp_before = c.r(0), c[0xFE12]
+                for reg in (6, 7, 8, 9):
+                    c.r(reg, 0x1111 * reg)
+                c.call(self.label(patch, lbl), 100, 200)
+                self.assertEqual(c.r(0), r0_before, f"{patch}:{lbl} unbalanced user stack r0")
+                self.assertEqual(c[0xFE12], sp_before, f"{patch}:{lbl} unbalanced sys stack SP")
+                for reg in (6, 7, 8, 9):
+                    if reg not in allow:
+                        self.assertEqual(c.r(reg), 0x1111 * reg, f"{patch}:{lbl} clobbered r{reg}")
+
+    def test_stack_watermarks_stock_vs_p3(self):
+        """p3 adds <=24 B user stack and <=16 B system stack over stock across active driving + CAN + starter + oil tasks."""
+        v12 = (SIMTEC / "custom/out/SA58300A_custom_v12.dr").read_bytes()
+        cal_p3 = build.calibration(v12)
+
+        def peak(prog, cal):
+            e = EngineLoop(prog, cal, settle=1.0)
+            c = e.c
+            r0_top, sp_top = c.r(0), c[0xFE12]
+            for a in range(0xE012, r0_top, 2):
+                c[a] = 0x7F7D
+            for a in range(0xF220, sp_top, 2):
+                c[a] = 0x7D7F
+            e.gear, e.locked, e.clutch_nm, e.rpm = 2, True, 250.0, 1050.0
+            e.omega, e.kmh = e.rpm * W, 1.05 * KMH_PER_KRPM[1]
+            c.s["E5F6"] = -192
+            for i, ped in enumerate([0.0] * 5 + [1.2] * 5 + [15.0] * 10):
+                c.b[0xCD3A] = 132 if i == 8 else 140
+                e.pedal(ped)
+                e._car_inputs()
+                adc = round(e.plate * 1024 / 14349)
+                c["F9C0"], c["F9BE"] = 100 + adc, 900 - adc
+                c["E494"], c["E496"] = 100, 900
+                c["D0BC"] = round(e.plate)
+                c.call(0xC4C08)
+                e.timers()
+                for t in e.tasks10:
+                    e.task(t)
+                if e.tick % 10 == 0:
+                    for t in (0x51, 0x76, 0x89, 0x8A, 0x8B):
+                        e.task(t)
+                if prog is not None:
+                    c[FW["can_obj11"]] = c[FW["can_obj12"]] = 0x5555
+                    c.call(self.label("heat_and_log", "can_extra"), 0)
+                c.call(0xCE35C)
+                if i == 0:
+                    c.call(0xCF9A8)
+                for _ in range(10):
+                    e._ms()
+                    e._crank()
+                e.tick += 1
+            return (
+                r0_top - next(a for a in range(0xE012, r0_top, 2) if c[a] != 0x7F7D),
+                sp_top - next(a for a in range(0xF220, sp_top, 2) if c[a] != 0x7D7F),
+            )
+
+        u0, s0 = peak(None, v12)
+        u1, s1 = peak(self.img, cal_p3)
+        self.assertLessEqual(u1 - u0, 24)
+        self.assertLessEqual(s1 - s0, 16)
+
+    def test_obd_reprogramming_path_and_3d_security_on_p3(self):
+        """Through real diag_service_dispatch (0x0AD206): $3D requires $27 unlock, and $28 + $A5 01 reprogramming entry stays intact."""
+        v12 = (SIMTEC / "custom/out/SA58300A_custom_v12.dr").read_bytes()
+        cal_p3 = build.calibration(v12)
+        for cal, is_p3 in ((v12, False), (cal_p3, True)):
+            c = Cpu(self.img, cal)
+            c.call(0xDCD76, limit=5_000_000)
+            c.b[0xF434] = 1                                     # 1 = physical addressing (mask_p), 2 = functional (mask_f)
+            c["FD02"] = 0
+            c.b[0xF3BE] = 0                                     # engine stopped
+
+            def kwp(req):
+                buf = 0xC800
+                c.b[0xF436] = req[0]
+                for i, b in enumerate(req[1:]):
+                    c.b[buf + i] = b
+                c["F422"] = c["F424"] = buf
+                c["F428"] = len(req)
+                c.b[0xF435] = 0xFF
+                c.call(0xAD206)
+                return c.b[0xF435]
+
+            # Locked (default session = 1): $3D must be rejected with NRC 0x33!
+            c.b[0xF433] = 1
+            self.assertEqual(kwp(bytes([0x3D, 0, 0, 0, 0])), 0x33)
+            # Unlocked ($27 01/02 -> bit 1 set): $28 and $A5 01 (OBD reflash exit) must succeed!
+            c.b[0xF433] = 3
+            self.assertEqual(kwp(bytes([0x28])), 0)
+            self.assertEqual(kwp(bytes([0xA5, 0x01])), 0)
+            if is_p3:
+                self.assertEqual(kwp(bytes([0x3D, 0, 0, 0, 0])), 0)
+
 
 class DrivelineTest(unittest.TestCase):
     """DriveLoop: the engine on an elastic driveline (v6 study)."""
