@@ -147,7 +147,7 @@ function ticks(lo, hi, n) {
 }
 // One dot per version of ours, for the value at the chosen point.
 function strip(s, get, unit, width, title) {
-  const f = series(), v = f.map((x) => get(x.sha));
+  const f = series().filter((x) => BUF[x.sha]), v = f.map((x) => get(x.sha));
   if (f.length < 2 || v.every((x) => Calc.same(x, v[0]))) return f.length > 1 ? `<h4>${title}</h4><p class="dim small">The same in all of them.</p>` : "";
   const W = Math.max(260, width), H = 104, fin = v.filter(isFinite), lo = Math.min(...fin), hi = Math.max(...fin), w = W / f.length;
   const big = unit === "ms" && Math.max(...fin.map(Math.abs)) >= 100, sc = big ? 1000 : 1, u = big ? "s" : unit;
@@ -164,7 +164,7 @@ function scalars(box, s, ts) {
   const draw = () => {
     const rows = ts.map((t, i) => ({ name: s.labels ? s.labels[i] : "", unit: unitOf(s, t), v: S.cmp ? [get(S.a, t), get(S.b, t)] : [get(S.a, t)] }));
     box.innerHTML = rows.length === 1 ? single(rows[0]) : bars(rows);
-    box.insertAdjacentHTML("beforeend", S.cmp ? strips(ts.map((t, i) => { const v = series().map((f) => get(f.sha, t)); return v.length > 1 && v.some((x) => !Calc.same(x, v[0])) ? strip(s, (sha) => get(sha, t), unitOf(s, t), box.clientWidth, ts.length > 1 ? `${esc(rows[i].name || t)} in all our versions` : "All our versions") : ""; })) : "");
+    box.insertAdjacentHTML("beforeend", S.cmp ? strips(ts.map((t, i) => { const v = series().filter((f) => BUF[f.sha]).map((f) => get(f.sha, t)); return v.length > 1 && v.some((x) => !Calc.same(x, v[0])) ? strip(s, (sha) => get(sha, t), unitOf(s, t), box.clientWidth, ts.length > 1 ? `${esc(rows[i].name || t)} in all our versions` : "All our versions") : ""; })) : "");
     wireRace(box, rows[0]);
   };
   draw(); redraw.push(() => { if (box.isConnected) draw(); });
@@ -221,7 +221,7 @@ function onsetTable(box, s, title) {
     box.innerHTML = `<div class="rows">${keys.map((k) => { const v = main.map((o) => o[k] ?? Infinity), t = words2(v, un), ch = v.length > 1 && !Calc.same(...v);
       return `<div><span>${esc((s.onset_name || "Step") + " " + k)}</span><b>${ch ? `${esc(t[0])} → <span class="ch">${esc(t[1])}</span>` : esc(t[0])}</b><div class="track">${v.map((x, i) => `<i class="bar on ${cls(i)}" style="left:${X(x)}%"></i>${other ? `<i class="bar soft ${cls(i)}" style="left:${X(other[i][k])}%;width:${X(x) - X(other[i][k])}%"></i>` : ""}`).join("")}</div></div>`; }).join("")}</div>` +
       (other ? '<p class="dim small">The pale part: it stays on down to there.</p>' : "") +
-      (S.cmp ? keys.map((k) => { const g = (sha) => Calc.onset(table(sha, title, s))[k] ?? Infinity, v = series().map((f) => g(f.sha)); return v.some((x) => !Calc.same(x, v[0])) ? strip(s, g, un, box.clientWidth, `${s.onset_name || "Step"} ${k} in all our versions`) : ""; }).join("") : "");
+      (S.cmp ? keys.map((k) => { const g = (sha) => Calc.onset(table(sha, title, s))[k] ?? Infinity, v = series().filter((f) => BUF[f.sha]).map((f) => g(f.sha)); return v.some((x) => !Calc.same(x, v[0])) ? strip(s, g, un, box.clientWidth, `${s.onset_name || "Step"} ${k} in all our versions`) : ""; }).join("") : "");
   };
   draw(); redraw.push(() => { if (box.isConnected) draw(); });
 }

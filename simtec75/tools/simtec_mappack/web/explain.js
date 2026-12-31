@@ -36,15 +36,26 @@ const file = (sha) => FILES.files.find((f) => f.sha === sha);
 const byStart = (s) => s && FILES.files.find((f) => f.sha.startsWith(s));
 const nameOf = (sha) => file(sha)?.name || "?";
 const series = () => FILES.files.filter((f) => f.note && NOTE[f.note].series).sort((p, q) => NOTE[p.note].order - NOTE[q.note].order);
+let _seriesLoading = false;
+async function preloadSeries() {
+  if (_seriesLoading) return;
+  _seriesLoading = true;
+  try {
+    let added = false;
+    for (const f of series()) {
+      if (!BUF[f.sha]) { await buf(f.sha); added = true; }
+    }
+    if (added) for (const fn of redraw) fn();
+  } catch { /* retry on next compare */ } finally { _seriesLoading = false; }
+}
 
 async function loadFiles() {
   FILES = await getJson("/api/files");
-  await Promise.all(series().map((f) => buf(f.sha)));
 }
 const factory = () => (series()[0] || FILES.files[0]).sha;
 
 async function init() {
-  [DEF, X] = await Promise.all([getJson("/api/def"), getJson("/api/explain")]);
+  [DEF, X, FILES] = await Promise.all([getJson("/api/def"), getJson("/api/explain"), getJson("/api/files")]);
   T = Object.fromEntries(DEF.items.map((i) => [i.title, i]));
   for (const t of X.topics) { TOPIC[t.id] = t; for (const s of t.setting) { s.topic = t.id; s.where = `${t.id}/${s.id}`; SET[s.where] = s; for (const i of own(s)) WHERE[i] = s; } }
   for (const [t, ps] of Object.entries(X.places)) for (const p of ps) { p.topic = t; for (const i of p.items) PART[i] = p; }
@@ -60,9 +71,9 @@ async function init() {
   loadRev();
   try { const pm = JSON.parse(localStorage.getItem("ecu_prog")); if (pm && PROG[pm.a] && PROG[pm.b]) Object.assign(P, pm); } catch { /* private window */ }
   wordSetup();
-  await loadFiles();
-  if (!location.hash.includes("?")) {  // come back to what was shown last time
-    try { const m = JSON.parse(localStorage.getItem("ecu")); if (m && byStart(m.a) && byStart(m.b)) { Object.assign(S, m); history.replaceState(null, "", to(location.hash.replace(/^#\/?/, ""))); } } catch { /* private window, or nothing saved */ }
+  const h0 = location.hash.replace(/^#\/?/, "");
+  if (!h0.includes("?") && h0 !== "program" && !h0.startsWith("program/")) {  // come back to what was shown last time
+    try { const m = JSON.parse(localStorage.getItem("ecu")); if (m && byStart(m.a) && byStart(m.b)) { Object.assign(S, m); history.replaceState(null, "", to(h0)); } } catch { /* private window, or nothing saved */ }
   }
   addEventListener("hashchange", route);
   $("#pick").onchange = (e) => { if (e.target.files[0]) openFile(e.target.files[0]); e.target.value = ""; };
@@ -71,7 +82,7 @@ async function init() {
   sidebar();
   let w = innerWidth;
   addEventListener("resize", () => { if (innerWidth !== w) { w = innerWidth; for (const f of redraw) f(); } });
-  route();
+  await route();
 }
 async function openFile(f) {
   try {
@@ -144,10 +155,13 @@ async function route() {
   PATH = path;
   S.a = (a || byStart(factory())).sha; S.b = (b || byStart(S.a)).sha;
   S.cmp = S.a !== S.b; S.sport = p.get("sport") === "1"; S.only = S.cmp && p.get("only") === "1";
-  try { await Promise.all([buf(S.a), buf(S.b)]); } catch (e) { return tell(e.message); }
+  if (!isProg) {
+    try { await Promise.all(S.cmp ? [buf(S.a), buf(S.b)] : [buf(S.a)]); } catch (e) { return tell(e.message); }
+    if (S.cmp) preloadSeries();
+  }
   if (location.hash.replace(/^#\/?/, "").split("?")[0].replace(/^changes$/, "").replace(/^everything$/, "list") !== path) return;  // moved on while loading
   try { localStorage.setItem("ecu", JSON.stringify({ ...S })); } catch { /* private window */ }
-  findDiffs();
+  if (!isProg) findDiffs();
   document.body.classList.toggle("cmp", isProg ? P.a !== P.b : S.cmp); document.body.classList.toggle("home", !path);
   const [page, ...rest] = path.split("/").map(decodeURIComponent), m = $("#main");
   const open = same ? [...m.querySelectorAll("details[open][data-k]")].map((d) => d.dataset.k) : [];
@@ -676,7 +690,7 @@ function pageVersions(m) {
     ${gm.length ? `<h2>GM's own files</h2><p class="dim small">For looking up how GM did it on other cars. Each one hangs under the file it's closest to.</p><div class="family"><b>Factory</b> Z16XER 2008<ul>${kin("stock")}</ul></div>${gm.map(gmFile).join("")}` : ""}
     ${FILES.skipped.length ? `<details><summary>${count(FILES.skipped.length, "file")} that can't be shown</summary><div>${FILES.skipped.map((s) => `<p class="small"><b>${esc(s.file)}</b>: ${esc(s.why)}</p>`).join("")}</div></details>` : ""}`;
   for (const b of m.querySelectorAll("[data-to]")) b.onclick = () => $("#" + b.dataset.to, m).scrollIntoView({ behavior: "smooth" });
-  Promise.all(gm.map((n) => buf(by(n.id).sha))).then(() => { for (const el of m.querySelectorAll("[data-n]")) { const [p, q] = el.dataset.n.split(" ").map((id) => by(id).sha); el.textContent = `${count(nBetween(p, q), "difference")} from ${nameOf(p)}`; } }).catch(() => {});  // without the counts it still reads fine
+  Promise.all([...(st ? [buf(st.sha)] : []), ...gm.map((n) => buf(by(n.id).sha))]).then(() => { for (const el of m.querySelectorAll("[data-n]")) { const [p, q] = el.dataset.n.split(" ").map((id) => by(id).sha); el.textContent = `${count(nBetween(p, q), "difference")} from ${nameOf(p)}`; } }).catch(() => {});  // without the counts it still reads fine
 }
 function pageQuestions(m) {
   const qs = [...X.questions].reverse();

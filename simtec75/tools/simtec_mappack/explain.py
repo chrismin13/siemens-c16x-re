@@ -30,6 +30,19 @@ LAYOUT_TAG = b"O7583"  # header text at offset 8: the program family whose layou
 SURE = ("solid", "code", "guess")
 UPLOADS: dict[str, dict] = {}  # sha -> file entry with data; files opened from the browser live until the server stops
 _lock = threading.Lock()
+_DEF_CACHE: tuple[int, dict] | None = None
+_FILES_CACHE: tuple[tuple, list[dict]] | None = None
+
+
+def _def_cached() -> dict:
+    """Load definition.json, reusing the parsed dict until the file changes on disk."""
+    global _DEF_CACHE
+    mt = definition.DEF_PATH.stat().st_mtime_ns
+    if _DEF_CACHE and _DEF_CACHE[0] == mt:
+        return _DEF_CACHE[1]
+    d = definition.load()
+    _DEF_CACHE = (mt, d)
+    return d
 
 
 class BadFile(ValueError):
@@ -148,10 +161,26 @@ def _paths() -> list[tuple[str, Path]]:
 
 def files(d: dict | None = None) -> list[dict]:
     """Every calibration that can be shown, one entry per content (a car backup equal to a build is the same entry)."""
-    d = d or definition.load()
+    global _FILES_CACHE
+    use_cache = d is None
+    if use_cache:
+        d = _def_cached()
+        paths = _paths()
+        with _lock:
+            up_key = tuple(sorted(UPLOADS))
+        key = (
+            tuple((g, str(p), p.stat().st_mtime_ns) for g, p in paths),
+            tuple((p.name, p.stat().st_mtime_ns) for p in sorted((DIR / "calibrations").glob("*.toml"))),
+            CHANGELOG.stat().st_mtime_ns if CHANGELOG.is_file() else 0,
+            up_key,
+        )
+        if _FILES_CACHE and _FILES_CACHE[0] == key:
+            return _FILES_CACHE[1]
+    else:
+        paths = _paths()
     byhash: dict[str, dict] = {}
     skipped = []
-    for group, p in _paths():
+    for group, p in paths:
         try:
             data = read_calibration(p.read_bytes(), d)
         except BadFile as e:
@@ -183,7 +212,10 @@ def files(d: dict | None = None) -> list[dict]:
     out = list(byhash.values())
     order = {n["id"]: n.get("order", 999) for n in ns}
     out.sort(key=lambda e: (("ours", "gm", "car", "loaded").index(e["group"]), order.get(e.get("note"), 999), e["file"]))
-    return [dict(e, skipped=skipped) if i == 0 else e for i, e in enumerate(out)]
+    res = [dict(e, skipped=skipped) if i == 0 else e for i, e in enumerate(out)]
+    if use_cache:
+        _FILES_CACHE = (key, res)
+    return res
 
 
 def public(entries: list[dict]) -> dict:
@@ -455,7 +487,7 @@ def remove_question(qid: int) -> bool:
 def bundle() -> dict:
     ts = topics()
     return dict(topics=ts, drawing=drawing(), notes=notes(), questions=questions(), words=words(), links=links(),
-                places=places(None, ts), programs=programs.load())
+                places=places(_def_cached(), ts), programs=programs.load())
 
 
 def cli(_a=None) -> int:

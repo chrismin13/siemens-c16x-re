@@ -27,6 +27,24 @@ STATIC = {"/": ("explain.html", "text/html"), "/explain.css": ("explain.css", "t
           "/details": ("index.html", "text/html")}
 IMAGES = {".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg"}
 MAX_BODY = 1 << 20
+_DEF_BYTES_CACHE: tuple[int, bytes, bytes] | None = None
+
+
+def _def_bytes() -> tuple[bytes, bytes]:
+    """Cached (raw, gzip) bytes for definition.json so mobile clients don't wait on re-compression."""
+    global _DEF_BYTES_CACHE
+    mt = definition.DEF_PATH.stat().st_mtime_ns
+    if _DEF_BYTES_CACHE and _DEF_BYTES_CACHE[0] == mt:
+        return _DEF_BYTES_CACHE[1], _DEF_BYTES_CACHE[2]
+    raw = definition.DEF_PATH.read_bytes()
+    gz = gzip.compress(raw, 5)
+    _DEF_BYTES_CACHE = (mt, raw, gz)
+    return raw, gz
+
+
+class _Server(ThreadingHTTPServer):
+    request_queue_size = 64
+    daemon_threads = True
 
 
 def bin_sources() -> dict[str, Path]:
@@ -49,11 +67,16 @@ def bin_data(name: str) -> bytes | None:
 
 
 class H(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
     def log_message(self, *a):
         pass
 
-    def _send(self, code, body: bytes, ctype="application/json", extra=None):
-        if len(body) > 50_000 and "gzip" in self.headers.get("Accept-Encoding", ""):
+    def _send(self, code, body: bytes, ctype="application/json", extra=None, pre_gz: bytes | None = None):
+        if pre_gz is not None and "gzip" in self.headers.get("Accept-Encoding", ""):
+            body = pre_gz
+            extra = {**(extra or {}), "Content-Encoding": "gzip"}
+        elif len(body) > 50_000 and "gzip" in self.headers.get("Accept-Encoding", ""):
             body = gzip.compress(body, 5)
             extra = {**(extra or {}), "Content-Encoding": "gzip"}
         self.send_response(code)
@@ -80,7 +103,8 @@ class H(BaseHTTPRequestHandler):
                 return self._json({"error": "no such picture"}, 404)
             return self._send(200, f.read_bytes(), IMAGES[f.suffix])
         if u.path == "/api/def":
-            return self._send(200, definition.DEF_PATH.read_bytes())
+            raw, gz = _def_bytes()
+            return self._send(200, raw, pre_gz=gz)
         if u.path == "/api/explain":
             try:
                 return self._json(explain.bundle())
@@ -155,7 +179,7 @@ class H(BaseHTTPRequestHandler):
 
 
 def serve(host="127.0.0.1", port=8770, phone=False):
-    srv = ThreadingHTTPServer(("0.0.0.0" if phone else host, port), H)
+    srv = _Server(("0.0.0.0" if phone else host, port), H)
     print(f"Simtec 75 calibration pages: http://localhost:{port}  (Ctrl+C to stop)")
     if phone:
         from tools.ecudash.server import lan_urls
