@@ -172,6 +172,36 @@ def vin(data: bytes):
     return s.decode("latin1") if all(32 <= c < 127 for c in s) else None
 
 
+def decode_window(img: bytes) -> dict:
+    """Decode either a bare 16 KB adaptation window (0x4000-0x7FFF) or a full >=32 KB flash image."""
+    if len(img) == 0x4000:
+        img = b"\xff" * 0x4000 + img
+    if len(img) < 0x8000:
+        raise ValueError(f"need 16 KB adaptation window or >=32 KB image, got {len(img)} B")
+    slots = [Slot(img, s + i * SLOT_SIZE) for s in SECTORS for i in range(SLOTS_PER_SECTOR)]
+    valid = [s for s in slots if s.valid]
+    if not valid:
+        return {"valid": False, "virgin": True, "code": None, "vin": None, "attempts": None}
+    newest = max(valid, key=lambda s: s.counter)
+    imm = decode_immo(newest.data)
+    code32 = imm["code32"]
+    wire = code32.to_bytes(4, "big")
+    pin = wire.decode() if code32 != 0xFFFFFFFF and all(0x30 <= x <= 0x39 for x in wire) else None
+    return {
+        "valid": True,
+        "slot": newest.base,
+        "counter": newest.counter,
+        "virgin": code32 == 0xFFFFFFFF,
+        "code": pin,
+        "code32": code32,
+        "vin": vin(newest.data),
+        "attempts": imm["attempts"],
+        "flags": imm["flags"],
+        "bad_votes": imm["bad_votes"],
+        "immo": imm,
+    }
+
+
 def main(argv):
     if len(argv) < 2:
         print(__doc__)

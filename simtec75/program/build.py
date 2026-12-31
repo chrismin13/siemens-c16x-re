@@ -20,29 +20,40 @@ from simtec_emu.asm import assemble  # noqa: E402
 
 STOCK = SIMTEC / "sps/O758301C.BIN"
 BASE = 0x90010
-VERSION = "p2"
+VERSION = "p3"
 KEEP_OUT = ((0x90000, 0x91000), (0x9099C, 0x90A5F), (0xA3000, 0xA88B5))      # checksum records and variant bytes, Level-2 tables, library and Level-2 code
 
 # Values for the new items. Reasons and simulations: README.md
 VALUES = {
-    "al_on": 1,
+    # p1/p2 air lead (kept switchable; in p3 Ford-style Damping Air Reserve handles tip-in air pre-fill cleanly via spark)
+    "al_on": 0,
     "al_cap": 1500,
     "al_rpm": [25, 38, 50, 63, 94, 125, 156, 188],                          # 800 1216 1600 2016 3008 4000 4992 6016 rpm
-    "al_up": [48, 48, 44, 38, 20, 8, 0, 0],
+    "al_up": [24, 24, 20, 16, 8, 4, 0, 0],
     "al_dn": [0, 0, 0, 0, 0, 0, 0, 0],
     "pp_on": 1,
-    "cs_on": 0, "cs_grid": 10 * 128, "cs_near": 64, "ch_on": 1, "ch_rep": 100,                     # clicks as stock, a held button jumps in tens, one a second
+    "cs_on": 0, "cs_grid": 10 * 128, "cs_near": 64, "ch_on": 1, "ch_rep": 100,                     # clicks 2 km/h stock, held jumps in tens every 1 s
     "ct_on": 1, "ct_hold": 300,                                                                   # 3 s
     "fl_dly": 3,
     "oh_on": 1, "oh_hi": 210, "oh_lo": 206, "oh_deb": 200, "oh_every": 1000, "oh_id": 0x279,      # 109.5 and 106.5 C, after 2 s, every 10 s
     "oh_chime": [0x20, 3, 0x3C, 5, 0x7F], "oh_lamp": 1, "oh_gauge": 0xFF,
     "tl_on": 2, "tl_id": 0x7F0,
     "tl_a": [0xE15A, 0xE4E6, 0xE55E, 0xE4D6], "tl_b": [0xD3B4, 0xD788, 0xCB34, 0xFDBE],
-    "ls_on": 1, "ls_up": 8, "ls_dn": 12, "ls_kp": 51, "ls_kd": 32, "ls_band": 60, "ls_imax": 640, "ls_pdmax": 640, "ls_fade": 4,
+    # Idle support (p2 core + p3 anti-stacking & low-RPM spark cushion; 576 = 18 Nm keeps >120 counts L2 margin even at 20 C 60 Nm clutch dump)
+    "ls_on": 1, "ls_up": 8, "ls_dn": 12, "ls_kp": 51, "ls_kd": 32, "ls_band": 60, "ls_imax": 576, "ls_pdmax": 576, "ls_fade": 4,
+    "ls_nostack": 1, "ls_ns_gain": 32,
+    "ls_res_max": 192, "ls_res_rpm": 1250, "ls_res_ped": 30,                                      # 6.0 Nm below 850 rpm, fades to 0 by 1250 rpm / 12% pedal
+    # p3: Ford-style 10 ms pedal sampling + 4x fine 10-bit bottom pedal
+    "p10_on": 1, "pf_on": 1, "pf_max": 24,
+    # p3: S-curve jerk limiter + soft 0 Nm lash crossing + Ford SIM29 C1 Damping Air Reserve
+    "sc_on": 1, "sc_band": 192, "sc_min": 112, "sc_jerk": 28,
+    "dr_on": 1, "dr_rpm": [25, 38, 50, 63, 94, 125, 156, 188], "dr_cap": [16, 16, 14, 11, 7, 3, 0, 0],
+    # p3: Ford SIM29 C2 hot-oil exhaust cam park protection (106 C <= 1408 rpm, 135 C anywhere)
+    "op_on": 1, "op_lo": 146, "op_hi": 175, "op_rpm": 44,
 }
-# Normal tip-in ramps (zones 1-3) of the calibration get this much longer: the slow intake used to hide part of them, now they alone shape the torque.
-RAMPS = 1.4
-CRUISE = ((0x708AA, 2 * 128),             # c_cru_tap_step: clicks stock again (v5 has 10 km/h, because the stock program cannot jump on a held button)
+# With Damping Air Reserve + S-curve active, keep v12's tuned Normal tip-in ramps at 1.0x (no blind 1.4x stretching).
+RAMPS = 1.0
+CRUISE = ((0x708AA, 2 * 128),             # c_cru_tap_step: clicks stock 2 km/h (held button jumps in tens via ch_on)
           (0x70894, 35 * 128))            # c_cru_tap_delta_max, stock 20 km/h: room for three jumps ahead of the car
 TIP_IN = (0x922D8, 0x922E4, 0x922F0)      # descriptors of the pass maps, rpm x gear, u8
 
@@ -98,7 +109,7 @@ def calibration(source: bytes, values=None, patches=PATCHES, ramps=1.0):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--list", action="store_true")
-    p.add_argument("--cal", nargs="*", default=["v5"], help="calibrations to equip, default v5")
+    p.add_argument("--cal", nargs="*", default=["v12", "v12_stock_tstat"], help="calibrations to equip, default v12 and v12_stock_tstat")
     a = p.parse_args()
     prog, listing = program()
     for name, hooks, at, code, _ in listing:

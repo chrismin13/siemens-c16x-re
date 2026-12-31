@@ -155,7 +155,8 @@ class Program(unittest.TestCase):
     def test_lead_opens_further_then_settles_on_the_same_place(self):
         stock = STOCK_CAL
         flat = Plant(stop=0, learnt=0)
-        a, b = (AirLoop(1500, 22, program=i, calibration=c, plant=flat) for i, c in ((None, stock), (self.img, build.calibration(stock))))
+        a, b = (AirLoop(1500, 22, program=i, calibration=c, plant=flat)
+                for i, c in ((None, stock), (self.img, build.calibration(stock, {"al_on": 1, "al_up": [48, 48, 44, 38, 20, 8, 0, 0]}))))
         most, soon = [0, 0], []
         for i in range(250):
             for k, x in enumerate((a, b)):
@@ -418,13 +419,109 @@ class Program(unittest.TestCase):
         self.assertGreater(low["on"], low["v5"] + 80)
 
     def test_idle_support_adds_nothing_above_the_idle_speed(self):
-        a, b = (EngineLoop(i, c, settle=8) for i, c in ((None, V5), (self.img, build.calibration(V5, {"al_on": 0, "fl_dly": 0}))))
+        only_ls = {"al_on": 0, "fl_dly": 0, "p10_on": 0, "pf_on": 0, "sc_on": 0, "dr_on": 0, "ls_nostack": 0, "ls_res_max": 0}
+        a, b = (EngineLoop(i, c, settle=8) for i, c in ((None, V5), (self.img, build.calibration(V5, only_ls))))
         for i in range(300):
             for e in (a, b):
                 e.step(12)
             if i > 60:
                 self.assertLess(abs(a.rpm - b.rpm), 10)          # what is left of the moment the foot came down
                 self.assertEqual((b.c[RAM + 8], b.c[RAM + 14]), (0, 0))
+
+    def test_pedal_10ms_updates_on_odd_tick_and_preserves_blends(self):
+        """Ford-style 10 ms pedal sampling updates v_tq_target on the odd 10 ms tick without double-stepping blends."""
+        v12 = (SIMTEC / "custom/out/SA58300A_custom_v12.dr").read_bytes()
+        cal_off = build.calibration(v12, {"p10_on": 0, "pf_on": 0, "sc_on": 0, "dr_on": 0, "ls_on": 0, "fl_dly": 0})
+        cal_on = build.calibration(v12, {"p10_on": 1, "pf_on": 0, "sc_on": 0, "dr_on": 0, "ls_on": 0, "fl_dly": 0})
+        a, b = EngineLoop(self.img, cal_off, settle=3), EngineLoop(self.img, cal_on, settle=3)
+        # Ensure we hit an odd 10 ms tick (0xFD66.9 == 1) when pedal steps from 0% to 10%
+        while a.c.bit("FD66", 9) == 0:
+            a.step(0); b.step(0)
+        stand_a0, stand_b0 = a.c["E4C4"], b.c["E4C4"]
+        a.step(10.0); b.step(10.0)
+        # On the odd tick, p10_on=1 updates v_tq_target immediately while p10_on=0 waits an extra 10 ms
+        self.assertGreater(b.c.s["E4E6"], a.c.s["E4E6"] + 300)
+        # Standstill blend was NOT double-stepped on the odd tick
+        self.assertEqual(b.c["E4C4"] - stand_b0, a.c["E4C4"] - stand_a0)
+        self.assertEqual(b.faults(), [])
+
+    def test_fine_pedal_4x_resolution_and_soft_zero_exit(self):
+        """4x finer 10-bit bottom pedal: more distinct steps in 0.1..2.4%, smaller 0->1 exit, and always <= stock."""
+        v12 = (SIMTEC / "custom/out/SA58300A_custom_v12.dr").read_bytes()
+        cal_on = build.calibration(v12, {"pf_on": 1, "p10_on": 1, "sc_on": 0, "dr_on": 0, "ls_on": 0, "fl_dly": 0})
+        a, b = EngineLoop(None, v12, settle=2), EngineLoop(self.img, cal_on, settle=2)
+        for e in (a, b):
+            e.gear, e.locked, e.clutch_nm, e.kmh = 1, True, 200, 10.0
+        da, db = [], []
+        for k in range(1, 25):
+            pct = k * 0.1
+            for _ in range(4):
+                a.step(pct); b.step(pct)
+            da.append(a.c["E4BE"]); db.append(b.c["E4BE"])
+            self.assertLessEqual(b.c["E4BE"], a.c["E4BE"] + 2)   # never exceeds stock demand -> guaranteed L2 safe
+        self.assertGreater(len(set(db)), len(set(da)) + 3)
+        first_a = next(x for x in da if x > 0)
+        first_b = next(x for x in db if x > 0)
+        self.assertLess(first_b, first_a * 0.5)
+
+    def test_damping_air_reserve_and_scurve_and_neutral_bypass(self):
+        """Damping Air Reserve pre-fills air on tip-in and drops to 0 at steady state; S-curve bypasses neutral."""
+        v12 = (SIMTEC / "custom/out/SA58300A_custom_v12.dr").read_bytes()
+        cal = build.calibration(v12, {"ls_res_max": 0})
+        e = EngineLoop(self.img, cal, settle=3)
+        e.gear, e.locked, e.clutch_nm = 2, True, 250
+        e.rpm = 1050.0; e.omega = e.rpm * W; e.kmh = 1.05 * KMH_PER_KRPM[1]
+        for _ in range(100):
+            e.step(0)
+        res_peak = 0.0
+        for _ in range(80):
+            e.step(15.0)
+            res_peak = max(res_peak, e.c.s["D002"] / 32.0)
+        self.assertGreater(res_peak, 10.0)                       # Ford C1 Damping Air Reserve fires
+        # Hold steady -> reserve drops cleanly back to 0 (no steady-state fuel penalty)
+        for _ in range(80):
+            e.step(15.0)
+        self.assertEqual(e.c.s["D002"], 0)
+        self.assertEqual(e.faults(), [])
+        # In neutral (gear 0): sc_step stays 0 (S-curve bypassed, keeping stock-fast g0 upshifts/blips)
+        e.gear, e.locked, e.clutch_nm = 0, False, 0
+        for _ in range(20):
+            e.step(20.0)
+        self.assertEqual(e.c.s[RAM + 18], 0)
+
+    def test_vvt_hot_oil_exhaust_cam_park(self):
+        """Ford SIM29 C2 hot-oil exhaust cam park: parks at 171 above 106 C at <=1408 rpm or above 135 C anywhere, with hysteresis."""
+        v12 = (SIMTEC / "custom/out/SA58300A_custom_v12.dr").read_bytes()
+        cal = build.calibration(v12)
+        entry = self.label("vvt_oil_park", "oil_cam_park")
+        c = Cpu(self.img, cal)
+        c.call(self.label("ram_clear", "ram_clear"))
+        c.b[0xD40C] = 0
+        # Normal 95 C (raw 135) at 1000 rpm (rpm32=31): untouched
+        c.b[0xCB19], c.b[0xCADA], c.b[0xD63C] = 135, 31, 120
+        c.call(entry)
+        self.assertEqual(c.b[0xD63C], 120)
+        # Hot 108 C (raw 148) at 1000 rpm (rpm32=31 <= 44): parked at 171
+        c.b[0xCB19], c.b[0xCADA], c.b[0xD63C] = 148, 31, 120
+        c.call(entry)
+        self.assertEqual(c.b[0xD63C], 171)
+        # Hysteresis: 105 C (raw 145 >= 146-3) stays parked
+        c.b[0xCB19], c.b[0xCADA], c.b[0xD63C] = 145, 31, 120
+        c.call(entry)
+        self.assertEqual(c.b[0xD63C], 171)
+        # Cooled to 100 C (raw 140 < 143): unparks
+        c.b[0xCB19], c.b[0xCADA], c.b[0xD63C] = 140, 31, 120
+        c.call(entry)
+        self.assertEqual(c.b[0xD63C], 120)
+        # Very hot 136 C (raw 176) at 3200 rpm (rpm32=100): parks even at high RPM
+        c.b[0xCB19], c.b[0xCADA], c.b[0xD63C] = 176, 100, 120
+        c.call(entry)
+        self.assertEqual(c.b[0xD63C], 171)
+        # Switched off (v12 stock cal): untouched even at 136 C
+        c_off = Cpu(self.img, v12)
+        c_off.b[0xCB19], c_off.b[0xCADA], c_off.b[0xD63C] = 176, 31, 120
+        c_off.call(entry)
+        self.assertEqual(c_off.b[0xD63C], 120)
 
 
 class DrivelineTest(unittest.TestCase):

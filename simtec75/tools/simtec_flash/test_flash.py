@@ -422,5 +422,194 @@ class FlashTest(unittest.TestCase):
         self.assertEcuHolds(self.v2)
 
 
+class ProgramFlashTest(unittest.TestCase):
+    """Generic program + combined program/calibration flashing, recovery, and bench Route D tests."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self._bdir = P.BACKUP_DIR
+        P.BACKUP_DIR = Path(self.tmp.name)
+        from .image import SIMTEC_DIR, STOCK_PROGRAM, load_program
+        self.prog_83 = load_program(STOCK_PROGRAM)
+        self.prog_81 = load_program(SIMTEC_DIR / "sps/O758101C.BIN")
+        self.cal_sa = load(STOCK_CAL)                       # Z16XER O75830
+        self.cal_wa = load(SIMTEC_DIR / "sps/WA58300A.dr")  # Z18XER O75830
+        self.cal_tm = load(SIMTEC_DIR / "sps/TM58103A.dr")  # Z18XER O75810
+        self.out = io.StringIO()
+
+    def tearDown(self):
+        P.BACKUP_DIR = self._bdir
+        self.tmp.cleanup()
+
+    def make(self, faults=None, frame_time=0.008, **kw):
+        kw.setdefault("allow_program", True)
+        self.ecu = SimEcu(**kw)
+        self.log = FrameLog(None, echo=False)
+        self.link = SimLink(self.ecu, self.log, frame_time=frame_time, faults=faults)
+        self.log.clock = self.link.now
+        return Session(self.link, self.log)
+
+    def run_quiet(self, fn, *a, **kw):
+        with contextlib.redirect_stdout(self.out):
+            return fn(*a, **kw)
+
+    def test_program_image_checks_and_variants(self):
+        from .image import cal_variant, check_pair, check_program, make_route_d_program, parse_variant, variant_pair
+        self.assertEqual(check_program(self.prog_83), [])
+        self.assertEqual(check_program(self.prog_81), [])
+        self.assertEqual(cal_variant(self.cal_sa), 0x16)
+        self.assertEqual(cal_variant(self.cal_wa), 0x18)
+        self.assertEqual(cal_variant(self.cal_tm), 0x18)
+        self.assertEqual(variant_pair(0x16), b"\x16\xe9")
+        self.assertEqual(variant_pair(0x18), b"\x18\xe7")
+        self.assertEqual(parse_variant("z16xer"), 0x16)
+        self.assertEqual(parse_variant("18"), 0x18)
+        self.assertEqual(check_pair(self.prog_83, self.cal_sa), [])
+        self.assertEqual(check_pair(self.prog_83, self.cal_wa), [])
+        self.assertEqual(check_pair(self.prog_81, self.cal_tm), [])
+        # Mismatched family must be rejected
+        self.assertTrue(check_pair(self.prog_83, self.cal_tm))
+        self.assertTrue(check_pair(self.prog_81, self.cal_sa))
+        # Route D patch works generically on both O758301C and O758101C (exactly 3 bytes changed: 1 table byte + 2 CRC bytes)
+        for src in (self.prog_83, self.prog_81):
+            rd = make_route_d_program(src)
+            self.assertEqual(check_program(rd), [])
+            diffs = [i for i in range(len(src)) if src[i] != rd[i]]
+            self.assertEqual(len(diffs), 3)
+
+    def test_upgrade_o7581_z18_to_o7583_z16(self):
+        """Cross-version generic upgrade: starts on O758101C + TM58103A (Z18XER), flashes O758301C + SA58300A (Z16XER)."""
+        s = self.make(prog=self.prog_81, cal=self.cal_tm)
+        self.assertTrue(self.ecu.flash.variant_ok())
+        self.assertEqual(bytes(self.ecu.flash.prog[0x110:0x112]), b"\x18\xe7")
+        self.assertTrue(self.run_quiet(P.flash_program, s, self.prog_83, cal=self.cal_sa, confirm=YES,
+                                       block=504, readback=False, readback_cal=True))
+        f = self.ecu.flash
+        self.assertEqual(self.ecu.violations, [])
+        self.assertEqual(self.ecu.mode, "app", self.ecu.history)
+        self.assertEqual(f.prog_valid(), 1)
+        self.assertEqual(f.cal_valid(), 1)
+        self.assertTrue(f.variant_ok())
+        self.assertEqual(bytes(f.prog[0x110:0x112]), b"\x16\xe9")
+        self.assertEqual(f.prog[0x4C], 0x00)
+        self.assertEqual(bytes(f.cal[:CAL_LEN]), self.cal_sa)
+
+    def test_refuses_cross_family_without_cal(self):
+        """Switching from O758101C to O758301C without --cal must be rejected before erasing anything."""
+        s = self.make(prog=self.prog_81, cal=self.cal_tm)
+        with self.assertRaises(FlashError) as cm:
+            self.run_quiet(P.flash_program, s, self.prog_83, cal=None, confirm=YES)
+        self.assertFalse(cm.exception.stranded)
+        self.assertIn("--cal", str(cm.exception))
+        self.assertNotIn("boot loader", " ".join(self.ecu.history))
+
+    def test_same_family_program_only_preserves_variant(self):
+        """Flashing a modified O758301C program without touching calibration auto-reads and rewrites 16 E9."""
+        from .image import make_route_d_program
+        rd = make_route_d_program(self.prog_83)
+        s = self.make(prog=self.prog_83, cal=self.cal_sa)
+        self.assertTrue(self.run_quiet(P.flash_program, s, rd, cal=None, confirm=YES, block=1024,
+                                       readback=True, readback_cal=False))
+        f = self.ecu.flash
+        self.assertEqual(self.ecu.violations, [])
+        self.assertEqual(self.ecu.mode, "app")
+        self.assertEqual(f.prog_valid(), 1)
+        self.assertTrue(f.variant_ok())
+        self.assertTrue(f.route_d_enabled())
+        self.assertEqual(bytes(f.prog[0x110:0x112]), b"\x16\xe9")
+
+    def test_power_cut_mid_program_then_recover_program(self):
+        """Power cut mid-program write leaves $A2 = 01; `recover-program` recovers cleanly from cold boot loader."""
+        st = {"n": 0}
+
+        def pred(cid, d, e):
+            if e.mode == "boot" and getattr(e, "dl_active", False) and getattr(e, "f3bd", 0) == 2:
+                st["n"] += 1
+                return st["n"] == 2500
+            return False
+
+        s = self.make(prog=self.prog_81, cal=self.cal_tm, faults=Faults(power_cut=[(pred, 2.0)]))
+        with self.assertRaises(FlashError) as cm:
+            self.run_quiet(P.flash_program, s, self.prog_83, cal=self.cal_sa, confirm=YES,
+                           block=504, readback=False, readback_cal=False, auto_retry=False)
+        self.assertTrue(cm.exception.stranded)
+        self.link.sleep(3.0)
+        self.assertEqual(self.ecu.mode, "boot")
+        self.assertNotEqual(self.ecu.flash.prog_valid(), 1)
+        # User runs recover-program after cycling ignition
+        self.ecu.power_off(self.link.now())
+        self.ecu.power_on(self.link.now() + 5)
+        self.link.sleep(5)
+        s = Session(self.link, self.log)
+        self.assertTrue(self.run_quiet(P.recover_program, s, self.prog_83, cal=self.cal_sa, confirm=YES,
+                                       block=504, readback=False, readback_cal=False))
+        self.assertEqual(self.ecu.violations, [])
+        self.assertEqual(self.ecu.mode, "app")
+        self.assertEqual(self.ecu.flash.prog_valid(), 1)
+        self.assertEqual(self.ecu.flash.cal_valid(), 1)
+        self.assertTrue(self.ecu.flash.variant_ok())
+
+    def test_finish_after_program_verify_dropped(self):
+        """Program write succeeds, verify drops -> $A2 = 01 -> `finish --prog` verifies without re-erasing."""
+        s = self.make(prog=self.prog_83, cal=self.cal_sa)
+        def old_verify():
+            s.tester_present()
+            s.req(s.VERIFY, timeout=2.0, pending_timeout=20.0)
+            if s.programmed_state() != 0:
+                s.fail("verify lost")
+        s.verify = old_verify
+        with self.assertRaises(FlashError) as cm:
+            self.run_quiet(P.flash_program, s, self.prog_83, cal=None, confirm=YES,
+                           block=1024, auto_retry=False)
+        self.assertTrue(cm.exception.stranded)
+        self.assertEqual(self.ecu.flash.prog_valid(), 2)
+        self.link.sleep(60)
+        s = Session(self.link, self.log)
+        self.assertTrue(self.run_quiet(P.finish, s, prog=self.prog_83, variant=0x16, readback=False))
+        self.assertEqual(self.ecu.mode, "app")
+        self.assertEqual(self.ecu.flash.prog_valid(), 1)
+        self.assertTrue(self.ecu.flash.variant_ok())
+        self.assertEqual(sum("erased PROGRAM" in h for h in self.ecu.history), 1)
+
+    def test_boot_did_1f_refused_by_session(self):
+        """Session.write_boot_did must unconditionally refuse DID 0x1F (boot sector 0x3D22)."""
+        s = self.make()
+        with self.assertRaises(FlashError):
+            s.write_boot_did(0x1F, b"\xa8\xa8")
+        self.assertEqual(self.ecu.violations, [])
+
+    def test_bench_route_d_unlock_and_reset_end_to_end(self):
+        """Full bench unlock simulation: locked O758101C donor -> Route D O758301C -> read Car Pass -> $AE 6E reset -> clean O758301C."""
+        from .image import SIMTEC_DIR, make_route_d_program
+        # Build a realistic 16 KB adaptation window from the forum dump (or synthetic valid slot if absent)
+        forum = SIMTEC_DIR / "forum_z18_o7581/simtec75_512.bin"
+        if not forum.exists():
+            self.skipTest("forum dump not present")
+        adapt = forum.read_bytes()[0x4000:0x8000]
+        rd = make_route_d_program(self.prog_83)
+        s = self.make(prog=self.prog_81, cal=self.cal_tm, adapt=adapt, immo_code="0887")
+        # Before Route D: $23 on 0x084000 is refused (NRC 31)
+        s.unlock()
+        with self.assertRaises(FlashError):
+            s.read_mem(0x084000, 16)
+        # Step 1: flash Route D O758301C + SA58300A
+        self.assertTrue(self.run_quiet(P.flash_program, s, rd, cal=self.cal_sa, confirm=YES,
+                                       block=1024, readback=False, readback_cal=False))
+        # Step 2: read adaptation window & decode donor Car Pass
+        out_bin = Path(self.tmp.name) / "adapt.bin"
+        info = self.run_quiet(P.bench_read_immo, s, out_path=out_bin)
+        self.assertEqual(info["code"], "0887")
+        self.assertEqual(out_bin.read_bytes(), adapt)
+        # Step 3: reset immobiliser via $AE 6E (waits out lockout NRC A4)
+        self.assertTrue(self.run_quiet(P.bench_reset_immo, s, info["code"], confirm=YES))
+        self.assertTrue(self.ecu.immo_reset_done)
+        # Step 4: flash clean stock O758301C -> 0x084000 is locked again
+        self.assertTrue(self.run_quiet(P.flash_program, s, self.prog_83, cal=None, confirm=YES,
+                                       block=1024, readback=False, readback_cal=False))
+        self.assertFalse(self.ecu.flash.route_d_enabled())
+        self.assertTrue(self.ecu.flash.variant_ok())
+        self.assertEqual(self.ecu.violations, [])
+
+
 if __name__ == "__main__":
     unittest.main()

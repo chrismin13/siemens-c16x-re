@@ -12,6 +12,7 @@ RAM, RAM_END = 0xD780, 0xD7C0  # unused RAM: nothing in the program refers to 0x
 
 FW = {                         # routines and variables of the stock program (ecu/simtec75/re/symbols)
     "axis_a_u8": 0xA3002, "split1d_u8": 0xA3168, "mul_shr_sat": 0xA4D2E, "sub_sat_u16": 0xA4EB2, "add_sat_u16": 0xA42E6,
+    "add_sat_s16": 0xA4270, "sub_sat_s16": 0xA4E2A, "add_u16_s16_sat": 0xA4280,
     "hooked_call": 0xD0000, "fuel_pump_on": 0xD4E32, "v_pump_prime_tmr": 0xF674,
     "v_rpm32": 0xCADA, "v_eng_flags": 0xFDBE, "v_air_flow_sp": 0xD760, "v_air_flow_cyl": 0xD6E8,
     "fan_output": 0xB663C, "v_fan_stage": 0xC805, "v_cru_tap_count": 0xC7DE, "v_cru_press_tmr": 0xC7E1, "v_cru_cmd_raw": 0xC7DC, "c_cru_hold_time": 0x0316, "v_ect": 0xCB55, "v_can_tx_ptr": 0xD12E, "v_can300_b7": 0xC768, "v_can510_ect": 0xC76A,
@@ -19,9 +20,19 @@ FW = {                         # routines and variables of the stock program (ec
     "v_idle_tq_p": 0xD3B4, "v_idle_tq_spark": 0xD3B6, "v_idle_tq_i": 0xD3B8, "v_tq_min": 0xE4D6, "v_antistall_div": 0xCB78, "mdl": 0xFE0E, "mdh": 0xFE0C,
     "v_clutch_flags": 0xFD40, "v_key_flags": 0xFD30, "v_starter_flags": 0xFD66, "v_flt_stored": 0xFD9E, "v_start_lockout": 0xCB3F, "v_crank_tmr": 0xE44E, "v_crank_reset": 0xCB42,
     "can_obj11": 0xEFB0, "can_obj12": 0xEFC0,                  # message objects of the OBD CAN controller that the program never uses
+    # p3 stock symbols (10 ms fine pedal, S-curve + damping air reserve, anti-stacking, hot-oil VVT park)
+    "air_upstream_pres": 0xC4CC8, "tq_pedal_demand": 0xD0814, "tq_cruise_maxsel": 0xD2220, "tq_target_from_demand": 0xD0BDE,
+    "tq_loadchange_damping": 0xD1538,
+    "v_pedal_pos": 0xCB35, "v_pedal1_full": 0xE442, "v_pedal1_hyst": 0xE44A, "c_ped1_min_u8": 0x03F4, "c_ped1_dead": 0x03F8,
+    "v_pedal_demand": 0xE4BE, "v_standstill_blend": 0xE4C4, "v_rpm_f_ped_a": 0xE4C6, "v_rpm_f_ped_b": 0xE4C8, "v_sport_blend": 0xE4CA,
+    "v_ped_flt_flags": 0xFDA4, "v_limp_flags": 0xFD34, "v_tq_flags": 0xFD70,
+    "v_gear": 0xCBC5, "v_tq_target": 0xE4E6, "v_tq_loss": 0xE646, "v_tq_damped": 0xE58A, "v_tq_damped_prev": 0xE5BA,
+    "v_tq_ind_req": 0xE588, "v_tq_damp_lag": 0xE58C, "v_res_slot": 0xE4EE,
+    "v_oil_temp": 0xCB19, "v_cam_exh_tgt": 0xD63C, "v_cam_in_flt": 0xD40C, "c_cam_exh_park": 0x0103,
     # own variables in RAM
     "fl_stage": RAM, "fl_wait": RAM + 1, "oh_hot": RAM + 2, "oh_wait": RAM + 4, "oh_next": RAM + 6,
     "ls_i": RAM + 8, "ls_add": RAM + 10, "ls_floor_raw": RAM + 12, "ls_pd": RAM + 14, "ct_held": RAM + 16,
+    "sc_step": RAM + 18, "op_act": RAM + 20, "pf_dhi": RAM + 22,
 }
 
 
@@ -566,6 +577,8 @@ IDLE_SUPPORT = Patch(
         Item("ls_imax", 0x52, "w", 0, "most slow torque, 1/32 Nm"),
         Item("ls_pdmax", 0x54, "w", 0, "most quick torque, 1/32 Nm"),
         Item("ls_fade", 0x56, "w", 0, "slow part handed back to idle control, 1/32 Nm per 10 ms"),
+        Item("ls_nostack", 0x78, "b", 0xFF, "1 = hand off wound-up idle I to light pedal above idle rpm instead of stacking"),
+        Item("ls_ns_gain", 0x79, "b", 0, "idle I handoff per pedal count, 1/32 Nm (32 = 1.0 Nm/count)"),
     ),
     source="""
 ; Stock idle control is switched off by any touch of the pedal. This keeps a part of it: torque is only ever added, only below about the idle speed.
@@ -719,9 +732,483 @@ floor_add:
     mov   [ls_add],r4
     add   r4,r13
     add   r4,[ls_floor_raw]
+    jnb   v_eng_flags.3,floor_store
+    movb  rl5,[ls_nostack]                  ; hand off positive idle I smoothly as foot comes on above idle rpm
+    cmpb  rl5,#1
+    jmp   ne,floor_store
+    mov   r12,[v_rpm]
+    cmp   r12,[v_idle_target]
+    jmp   c,floor_store
+    mov   r12,[v_idle_tq_i]
+    cmp   r12,#0
+    jmp   sle,floor_store
+    movbz r13,[v_pedal_pos]
+    cmp   r13,#0
+    jmp   eq,floor_store
+    movbz r5,[ls_ns_gain]
+    mulu  r13,r5
+    mov   r13,[mdl]
+    cmp   r13,r12
+    jmp   ule,ns_cut
+    mov   r13,r12
+ns_cut:
+    mov   r12,r4
+    calls sub_sat_s16
+    cmp   r4,[v_tq_loss]
+    jmp   sge,floor_store
+    mov   r4,[v_tq_loss]
+floor_store:
     mov   [v_tq_min],r4
 floor_done:
     rets
 """)
 
-PATCHES = (AIR_LEAD, PUMP_PRIME, RAM_CLEAR, CRUISE_SNAP, FAN_LEAD, HEAT_AND_LOG, IDLE_SUPPORT, CLUTCH_START)
+PEDAL_FINE_10MS = Patch(
+    "pedal_fine_10ms",
+    ((0xCE728, "da0cc84c", "pedal_10ms_odd"), (0xCE73E, "da0d1408", "pedal_demand_fine")),
+    items=(
+        Item("p10_on", 0x5E, "b", 0xFF, "1 = run pedal-to-torque at 10 ms (Ford SIM29 rate), keeping 20 ms blend/filter timing"),
+        Item("pf_on", 0x5F, "b", 0xFF, "1 = 4x finer 10-bit pedal interpolation in bottom travel + soft 0->1 exit"),
+        Item("pf_max", 0x60, "b", 0, "highest v_pedal_pos count (0..255) for 4x fine interpolation"),
+    ),
+    source="""
+; Odd 10 ms pass of task 0x81: keep air_upstream_pres, then update pedal demand + torque target without double-stepping
+; the slow blends (Sport, standstill, pedal RPM filters).
+pedal_10ms_odd:
+    calls air_upstream_pres
+    movb  rl4,[p10_on]
+    cmpb  rl4,#1
+    jmp   ne,p10_done
+    mov   r4,[v_sport_blend]
+    push  r4
+    mov   r4,[v_standstill_blend]
+    push  r4
+    mov   r4,[v_rpm_f_ped_a]
+    push  r4
+    mov   r4,[v_rpm_f_ped_b]
+    push  r4
+    calls pedal_demand_fine
+    pop   r4
+    mov   [v_rpm_f_ped_b],r4
+    pop   r4
+    mov   [v_rpm_f_ped_a],r4
+    pop   r4
+    mov   [v_standstill_blend],r4
+    pop   r4
+    mov   [v_sport_blend],r4
+    calls tq_cruise_maxsel
+    calls tq_target_from_demand
+p10_done:
+    rets
+
+; Even/odd call of tq_pedal_demand: when 0 < v_pedal_pos <= pf_max and no pedal fault, interpolate smoothly between
+; d(p-1) and d(p) in 1/4-count steps using raw 10-bit pedal ADC 0xE44A. Always <= d(p) -> guaranteed Level-2 safe.
+pedal_demand_fine:
+    calls tq_pedal_demand
+    movb  rl4,[pf_on]
+    cmpb  rl4,#1
+    jmp   ne,pf_early
+    jb    v_ped_flt_flags.9,pf_early
+    jb    v_ped_flt_flags.10,pf_early
+    jb    v_ped_flt_flags.11,pf_early
+    jb    v_limp_flags.8,pf_early
+    movbz r12,[v_pedal_pos]
+    cmp   r12,#0
+    jmp   eq,pf_early
+    movbz r13,[pf_max]
+    cmp   r12,r13
+    jmp   ule,pf_go
+pf_early:
+    rets
+pf_go:
+    push  r8
+    push  r9
+    movbz r8,[c_ped1_min_u8]
+    shl   r8,#2
+    movbz r4,[c_ped1_dead]
+    add   r8,r4                     ; r8 = lo ADC
+    mov   r9,[v_pedal1_full]
+    cmp   r9,r8
+    jmp   ule,pf_pop_early
+    sub   r9,r8                     ; r9 = span (> 0)
+    mov   r4,[v_pedal1_hyst]
+    cmp   r4,r8
+    jmp   ule,pf_pop_early
+    sub   r4,r8                     ; r4 = num = adc - lo
+    cmp   r4,#255
+    jmp   ugt,pf_pop_early          ; safety guard: num << 8 fits u16
+    shl   r4,#8
+    mulu  r12,r9                    ; mdl = p * span (p <= 24, span <= 1024 -> <= 24576)
+    mov   r13,[mdl]
+    cmp   r4,r13
+    jmp   c,pf_zero_rem
+    sub   r4,r13                    ; r4 = rem = num*256 - p*span
+    jmp   uc,pf_got_rem
+pf_zero_rem:
+    mov   r4,#0
+pf_got_rem:
+    cmp   r4,r9
+    jmp   nc,pf_pop_early           ; rem >= span -> full d(p)
+    shl   r4,#2
+    mov   [mdl],r4
+    divu  r9                        ; mdl = frac (0..3)
+    mov   r8,[mdl]
+    add   r8,#1                     ; r8 = weight (1..4)
+    cmp   r8,#4
+    jmp   c,pf_interp               ; weight 1..3 -> interpolate
+pf_pop_early:
+    pop   r9
+    pop   r8
+    rets
+pf_interp:
+    mov   r4,[v_pedal_demand]
+    mov   [pf_dhi],r4               ; save d(p)
+    mov   r4,[v_sport_blend]
+    push  r4
+    mov   r4,[v_standstill_blend]
+    push  r4
+    mov   r4,[v_rpm_f_ped_a]
+    push  r4
+    mov   r4,[v_rpm_f_ped_b]
+    push  r4
+    push  r12                       ; p
+    push  r8                        ; weight (1..3)
+    sub   r12,#1
+    mov   r4,r12
+    movb  [v_pedal_pos],rl4
+    calls tq_pedal_demand           ; d(p-1) -> v_pedal_demand
+    mov   r9,[v_pedal_demand]       ; r9 = d_lo
+    pop   r8                        ; weight
+    pop   r12                       ; p
+    mov   r4,r12
+    movb  [v_pedal_pos],rl4
+    pop   r4
+    mov   [v_rpm_f_ped_b],r4
+    pop   r4
+    mov   [v_rpm_f_ped_a],r4
+    pop   r4
+    mov   [v_standstill_blend],r4
+    pop   r4
+    mov   [v_sport_blend],r4
+    mov   r4,[pf_dhi]               ; d_hi
+    cmp   r4,r9
+    jmp   ule,pf_restore_hi
+    sub   r4,r9                     ; diff = d_hi - d_lo
+    cmp   r4,#16383
+    jmp   ule,pf_mul_ok
+    shr   r4,#2
+    mulu  r4,r8
+    mov   r4,[mdl]
+    add   r4,r9
+    mov   [v_pedal_demand],r4
+    jmp   uc,pf_pop
+pf_mul_ok:
+    mulu  r4,r8
+    mov   r4,[mdl]
+    shr   r4,#2
+    add   r4,r9
+    mov   [v_pedal_demand],r4
+    jmp   uc,pf_pop
+pf_restore_hi:
+    mov   [v_pedal_demand],r4
+pf_pop:
+    pop   r9
+    pop   r8
+pf_ret:
+    rets
+""")
+
+SCURVE_AND_RESERVE = Patch(
+    "scurve_and_reserve",
+    ((0xCE794, "da0d3815", "scurve_damping"), (0xAB6BA, "42f8eee4", "reserve_inject")),
+    items=(
+        Item("sc_on", 0x61, "b", 0xFF, "1 = jerk-limited S-curve + soft zero-torque lash crossing (gears 1-5, neutral untouched)"),
+        Item("sc_band", 0x62, "w", 0, "half-width around 0 Nm for soft lash crossing, 1/32 Nm (192 = +-6 Nm)"),
+        Item("sc_min", 0x64, "b", 0, "step scale at 0 Nm, /256 (112 = 44%)"),
+        Item("sc_jerk", 0x65, "b", 0, "max change in 10 ms torque step, 1/32 Nm (20 = 0.625 Nm/10 ms)"),
+        Item("dr_on", 0x66, "b", 0xFF, "1 = Ford SIM29 C1 Damping Air Reserve (pre-fills air while spark holds smooth ramp)"),
+        Item("dr_rpm", 0x67, "axis", None, "rpm / 32, 8 points"),
+        Item("dr_cap", 0x70, "bytes", None, "max damping air reserve, whole Nm (x32 counts)"),
+        Item("ls_res_max", 0x7A, "w", 0, "instant spark-backed low-RPM anti-stall cushion, 1/32 Nm (192 = 6 Nm, 0 = off)"),
+        Item("ls_res_rpm", 0x7C, "w", 0, "RPM where low-RPM spark cushion fades to 0"),
+        Item("ls_res_ped", 0x7E, "b", 0, "pedal count where low-RPM spark cushion fades to 0"),
+    ),
+    source="""
+; Wraps tq_loadchange_damping (0d1538): rounds corners (jerk limit) and softens the 0 Nm lash crossing in gears 1-5.
+; Updates v_tq_damped (E58A), v_tq_damped_prev (E5BA), v_tq_ind_req (E588), and v_tq_damp_lag (E58C = max(0, target - damped)).
+scurve_damping:
+    push  r8
+    push  r9
+    mov   r8,[v_tq_damped]          ; r8 = prev_damped
+    calls tq_loadchange_damping
+    movb  rl4,[sc_on]
+    cmpb  rl4,#1
+    jmp   ne,sc_early_exit
+    jb    v_eng_flags.0,sc_early_clr
+    jb    v_eng_flags.1,sc_early_clr
+    jb    v_eng_flags.5,sc_early_clr
+    movbz r4,[v_gear]
+    cmp   r4,#0
+    jmp   ne,sc_run                 ; neutral / clutch-in: keep stock-fast g0 ramps
+sc_early_clr:
+    mov   [sc_step],zeros
+sc_early_exit:
+    pop   r9
+    pop   r8
+    rets
+sc_run:
+    mov   r12,[v_tq_damped]
+    mov   r13,r8
+    calls sub_sat_s16
+    mov   r9,r4                     ; r9 = raw_step (signed)
+    cmp   r9,#0
+    jmp   eq,sc_early_clr
+    ; Zero-crossing softness around 0 Nm (+-sc_band)
+    mov   r12,r8
+    cmp   r12,#0
+    jmp   sge,sc_abs_ok
+    neg   r12
+sc_abs_ok:
+    mov   r13,[sc_band]
+    cmp   r13,#0
+    jmp   eq,sc_no_band
+    cmp   r12,r13
+    jmp   nc,sc_no_band
+    movbz r4,[sc_min]
+    mov   r5,#256
+    sub   r5,r4
+    mulu  r5,r12
+    mov   r5,[mdl]
+    mov   [mdl],r5
+    divu  r13                       ; mdl = (256 - sc_min) * abs_q / sc_band
+    add   r4,[mdl]                  ; r4 = scale (sc_min..256)
+    mov   r12,r9
+    cmp   r12,#0
+    jmp   sge,sc_pos_mag
+    neg   r12
+sc_pos_mag:
+    mulu  r12,r4
+    mov   r12,[mdl]
+    shr   r12,#8
+    cmp   r12,#0
+    jmp   ne,sc_mag_nz
+    mov   r12,#1                    ; never stall on tiny steps
+sc_mag_nz:
+    cmp   r9,#0
+    jmp   sge,sc_got_step
+    neg   r12
+    jmp   uc,sc_got_step
+sc_no_band:
+    mov   r12,r9
+sc_got_step:                        ; r12 = scaled step, r9 = raw_step
+    movbz r13,[sc_jerk]
+    cmp   r13,#0
+    jmp   eq,sc_apply
+    mov   r4,[sc_step]              ; previous 10 ms step
+    mov   r5,r4
+    add   r5,r13                    ; hi = prev + jerk
+    cmp   r12,r5
+    jmp   sle,sc_hi_ok
+    mov   r12,r5
+sc_hi_ok:
+    mov   r5,r4
+    sub   r5,r13                    ; lo = prev - jerk
+    cmp   r12,r5
+    jmp   sge,sc_lo_ok
+    mov   r12,r5
+sc_lo_ok:
+    ; Clamp so we never overshoot raw_step in its own direction
+    cmp   r9,#0
+    jmp   slt,sc_neg_clamp
+    cmp   r12,r9
+    jmp   sle,sc_apply
+    mov   r12,r9
+    jmp   uc,sc_apply
+sc_neg_clamp:
+    cmp   r12,r9
+    jmp   sge,sc_apply
+    mov   r12,r9
+sc_apply:
+    mov   [sc_step],r12
+    mov   r13,r8
+    calls add_sat_s16               ; r4 = prev_damped + step
+    mov   [v_tq_damped],r4
+    mov   [v_tq_damped_prev],r4
+    mov   r13,r4                    ; r13 = damped
+    mov   r12,[v_tq_loss]
+    cmp   r12,#0
+    jmp   sge,sc_loss_pos
+    neg   r12
+sc_loss_pos:
+    calls add_u16_s16_sat
+    cmp   r4,#0
+    jmp   sgt,sc_ind_ok
+    mov   r4,#0
+sc_ind_ok:
+    mov   [v_tq_ind_req],r4
+    mov   r12,[v_tq_target]
+    mov   r13,[v_tq_damped]
+    calls sub_sat_s16
+    cmp   r4,#0
+    jmp   sgt,sc_lag_ok
+    mov   r4,#0
+sc_lag_ok:
+    mov   [v_tq_damp_lag],r4
+    jmp   uc,sc_exit
+sc_zero_raw:
+    mov   [sc_step],zeros
+    jmp   uc,sc_exit
+sc_clr:
+    mov   [sc_step],zeros
+sc_exit:
+    pop   r9
+    pop   r8
+    rets
+
+; Hook inside tq_air_req_reserve (0ab6ba): r8 holds max(idle_reserve, standstill_reserve).
+; Injects max of (1) Ford SIM29 C1 Damping Air Reserve and (2) Low-RPM Anti-Stall Spark Cushion into r8,
+; then executes the replaced `cmp r8,[v_res_slot]` so the following `jmpr cc_SGT` sees exact flags.
+reserve_inject:
+    push  r4
+    push  r5
+    push  r12
+    push  r13
+    push  r14
+    jb    v_eng_flags.0,res_done
+    jb    v_eng_flags.1,res_done
+    jb    v_eng_flags.5,res_done
+    jnb   v_eng_flags.3,res_done
+    ; --- (1) Ford SIM29 C1 Damping Air Reserve ---
+    movb  rl4,[dr_on]
+    cmpb  rl4,#1
+    jmp   ne,res_ls
+    mov   r5,[v_tq_damp_lag]
+    cmp   r5,#0
+    jmp   sle,res_ls
+    mov   r12,#dr_rpm_ofs
+    mov   r13,#page
+    movbz r14,[v_rpm32]
+    calls axis_a_u8
+    mov   r12,#dr_cap_ofs
+    mov   r13,#page
+    calls split1d_u8                ; rl4 = cap in whole Nm (note: library calls clobber r5!)
+    movbz r4,rl4
+    shl   r4,#5                     ; 1/32 Nm
+    mov   r5,[v_tq_damp_lag]
+    cmp   r5,r4
+    jmp   sle,res_dr_cmp
+    mov   r5,r4
+res_dr_cmp:
+    cmp   r5,r8
+    jmp   sle,res_ls
+    mov   r8,r5
+    ; --- (2) Instant low-RPM anti-stall spark cushion ---
+res_ls:
+    movb  rl4,[ls_on]
+    cmpb  rl4,#1
+    jmp   ne,res_done
+    mov   r12,[ls_res_max]
+    cmp   r12,#0
+    jmp   eq,res_done
+    movbz r13,[v_pedal_pos]
+    movbz r14,[ls_res_ped]
+    cmp   r13,r14
+    jmp   nc,res_done               ; pedal >= ls_res_ped -> 0
+    mov   r4,[ls_res_rpm]
+    mov   r5,[v_rpm]
+    cmp   r5,r4
+    jmp   nc,res_done               ; rpm >= ls_res_rpm -> 0
+    sub   r4,r5                     ; d_rpm > 0
+    cmp   r4,#400
+    jmp   ule,res_drpm_ok
+    mov   r4,#400
+res_drpm_ok:
+    shr   r12,#2                    ; ls_res_max / 4 (<= 80) -> *400 <= 32000
+    mulu  r12,r4
+    mov   r4,#100
+    divu  r4                        ; mdl = ls_res_max * d_rpm / 400
+    mov   r5,[mdl]
+    ; Fade smoothly in top half of pedal band
+    mov   r4,r14
+    shr   r4,#1                     ; half = ls_res_ped / 2
+    cmp   r4,#0
+    jmp   eq,res_ls_cmp
+    cmp   r13,r4
+    jmp   ule,res_ls_cmp
+    sub   r14,r13                   ; rem_ped = ls_res_ped - pedal
+    mulu  r5,r14
+    divu  r4                        ; mdl = res * rem_ped / half
+    mov   r5,[mdl]
+res_ls_cmp:
+    cmp   r5,r8
+    jmp   sle,res_done
+    mov   r8,r5
+res_done:
+    pop   r14
+    pop   r13
+    pop   r12
+    pop   r5
+    pop   r4
+    cmp   r8,[v_res_slot]           ; replaced instruction: sets exact flags for jmpr cc_SGT
+    rets
+""")
+
+VVT_OIL_PARK = Patch(
+    "vvt_oil_park", ((0xC1C54, "f3fc0cd4", "oil_cam_park"),),
+    items=(
+        Item("op_on", 0x7F, "b", 0xFF, "1 = Ford SIM29 C2 hot-oil exhaust cam park protection"),
+        Item("op_lo", 0x80, "b", 0xFF, "low-RPM park oil temp, raw - 40 C (146 = 106 C)"),
+        Item("op_hi", 0x81, "b", 0xFF, "all-RPM park oil temp, raw - 40 C (175 = 135 C)"),
+        Item("op_rpm", 0x82, "b", 0, "low-RPM ceiling for op_lo, rpm / 32 (44 = 1408 rpm)"),
+    ),
+    source="""
+; After v_cam_exh_tgt (0xD63C) is finalized: park the exhaust phaser (c_cam_exh_park = 171) if oil is too hot.
+oil_cam_park:
+    movb  rl4,[op_on]
+    cmpb  rl4,#1
+    jmp   ne,op_exit
+    movbz r12,[v_oil_temp]
+    movbz r13,[v_rpm32]
+    movbz r4,[op_hi]
+    cmp   r12,r4
+    jmp   nc,op_set
+    movbz r4,[op_lo]
+    cmp   r12,r4
+    jmp   c,op_chk_off
+    movbz r5,[op_rpm]
+    cmp   r13,r5
+    jmp   ule,op_set
+op_chk_off:
+    movb  rl4,[op_act]
+    cmpb  rl4,#1
+    jmp   ne,op_exit
+    movbz r4,[op_hi]
+    sub   r4,#3
+    cmp   r12,r4
+    jmp   nc,op_park                ; still within 3 C of op_hi
+    movbz r4,[op_lo]
+    sub   r4,#3
+    cmp   r12,r4
+    jmp   c,op_clr
+    movbz r5,[op_rpm]
+    add   r5,#4
+    cmp   r13,r5
+    jmp   ule,op_park
+op_clr:
+    movb  [op_act],zeros
+    jmp   uc,op_exit
+op_set:
+    movb  rl4,#1
+    movb  [op_act],rl4
+op_park:
+    movb  rl4,[c_cam_exh_park]
+    movb  [v_cam_exh_tgt],rl4
+op_exit:
+    movb  rl6,[v_cam_in_flt]        ; replaced instruction: sets exact zero flag for jmpr cc_NE
+    rets
+""")
+
+PATCHES = (
+    AIR_LEAD, PUMP_PRIME, RAM_CLEAR, CRUISE_SNAP, FAN_LEAD, HEAT_AND_LOG,
+    IDLE_SUPPORT, CLUTCH_START, PEDAL_FINE_10MS, SCURVE_AND_RESERVE, VVT_OIL_PARK,
+)

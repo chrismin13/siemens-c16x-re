@@ -1,25 +1,31 @@
-# Changed ECU program, version p2 (built and simulated, **not flashed**)
+# Changed ECU program, version p3 (built and simulated on v12, **not flashed**)
 
 A second track next to the calibration-only versions in [../custom](../custom). The program (`O758301C`) is changed once, so that
-later tuning is still only a calibration. State of 2026-12-22: runs in an emulator, has never run on an ECU.
+later tuning is still only a calibration. State of 2026-12-31: **p3** is rebased onto **v12** (`SA58300A_v12_p3.dr` +
+`SA58300A_v12_stock_tstat_p3.dr`), passes 31 C166 emulator tests + 36 Level-2 stress tests (0 faults, max `1400/1600`),
+and has never run on an ECU yet (bench spare ECU first).
 
 ## In short
 
-p2 = p1 (air lead, pump prime) plus the owner's wish list of 2026-12-22. It sits on calibration v5.
+**p3** = all of p2 (rebased onto **v12**) + five new low-RPM/idle driveability & Ford SIM29 upgrades:
 
-| | What it does | Simulated result | Switch |
+| | What it does | Simulated result (`v12` → `v12 p3`) | Switch |
 |---|---|---|---|
-| **Air lead** (p1) | throttle opens further for a moment to fill the intake sooner. No calibration value can do this ([note 29 §2.4](../re/notes/29_air_path.md)) | torque follows the request after 130 ms instead of 250 | `0x77CB0` = 1 |
-| **Idle control under a light pedal** | idle control used to switch off at any touch of the pedal. Now torque is added whenever the revs fall below the idle speed | bare touch plus a sudden 12 Nm load: lowest 753 rpm instead of 611 | `0x77CFA` = 1 |
-| **Overheat warning** | chime every 10 s and flashing engine lamp from 109.5 °C | correct frames sent; sound not tried on the car | `0x77CD7` = 1 |
-| **Cruise: hold to jump in tens** | holding + or − goes to the next multiple of 10 km/h (real speed), then one more every second. Clicks are 2 km/h as stock (the build puts v5's 10 back to 2) | 83 held: 90, 100, 110; click: 85 | `0x77D08` = 1 |
-| **Clutch to start** | the starter needs the clutch pedal. Holding the key 3 s starts without it | see below | `0x77D0A` = 1 |
-| **Torque before the fan** | fan relay closes 0.3 s after its torque is added | dip 66 → 55 rpm: **small** | `0x77CD6` = 3 |
-| **Fast log** | 8 RAM values every 10 ms in two CAN frames, without asking | frames correct | `0x77CE7` = 2 |
-| **Pump prime** (p1) | 3 s prime also when the ECU was still awake (M3) | runs | `0x77CD0` = 1 |
+| **10 ms pedal sampling** (new in p3, Ford SIM29) | runs pedal→torque target every 10 ms instead of 20 ms while preserving exact 20 ms blend & RPM-filter timing | cuts up to 10 ms dead latency at pedal start; blends bit-identical | `0x77D0E` = 1 |
+| **4× finer bottom pedal** (new in p3) | uses 10-bit pedal ADC to interpolate `0..9.4%` travel in ¼-count steps + softens `0 → 1` exit (always `≤` stock → L2-safe) | 14 distinct demand levels vs 8 in `0.1–2.4%`; first `0→1` step 4× smaller (`138` vs `552`) | `0x77D0F` = 1 |
+| **Ford Damping Air Reserve (`C1`)** (new in p3) | feeds `min(target − damped, cap[rpm])` (up to `+16 Nm`) into Simtec's reserve coordinator (`0ab596`), pre-filling the manifold while spark holds smooth torque; `0` in steady cruise/idle | up to `+16 Nm` air pre-fill on tip-in; `0 Nm` steady-state fuel penalty | `0x77D16` = 1 |
+| **S-curve across `0 Nm`** (new in p3) | jerk-limited ramp (`sc_jerk=28`) + gentle lash crossing across `±6 Nm` (`sc_min=112/256`) in gears 1–5; neutral (`g0`) untouched | smooths tip-in & lift-off lash crossing; `g0` upshifts/blips untouched | `0x77D11` = 1 |
+| **Upgraded idle support** (p2 + p3) | keeps anti-stall alive under light pedal (`ls_imax=ls_pdmax=576`, 18 Nm), **stops idle-`I` stacking** above idle RPM (`ls_nostack`), and adds a `6 Nm` low-RPM spark cushion (`<1250 rpm`, `<12%` pedal) | 1% + 12 Nm load: `593 → 748 rpm`; 4% + 25 Nm clutch (LPG): `578 → 736 rpm`; first-touch `idle_I` surge cut `18.2 → 14.1 Nm`; **0 L2 faults** (max `1400/1600`) | `0x77CFA` = 1, `0x77D28` = 1 |
+| **Hot-oil exhaust cam park (`C2`)** (new in p3, Ford SIM29) | parks exhaust cam (`171`) when modelled oil temp `≥ 106 °C` at `≤ 1408 rpm` or `≥ 135 °C` anywhere (3 °C hysteresis) | protects exhaust phaser on hot, thin oil (no oil cooler on MY2007 `Z16XER`) | `0x77D2F` = 1 |
+| **Air lead** (p1, switchable) | optional extra throttle opening on rising air demand (kept off by default in p3 since Damping Air Reserve handles pre-fill via spark) | switchable `0x77CB0` = 0 (set 1 to combine) | `0x77CB0` = 0 |
+| **Overheat warning** | chime every 10 s and flashing engine lamp from 109.5 °C | correct frames sent | `0x77CD7` = 1 |
+| **Cruise: hold to jump in tens** | holding + or − jumps to next 10 km/h multiple (true speed) every 1 s; clicks stay 2 km/h | 83 held: 90, 100, 110; click: 85 | `0x77D08` = 1 |
+| **Clutch to start** | starter requires clutch pedal; 3 s key-hold override + automatic `P0704` bypass | tested in `0ce35c` | `0x77D0A` = 1 |
+| **Torque before the fan** | rising fan relay waits 0.3 s after ECU adds fan torque | idle dip `699 → 713 rpm` on `v12` | `0x77CD6` = 3 |
+| **Fast log** | 8 RAM words every 10 ms on `0x7F0`/`0x7F1` | frames verified | `0x77CE7` = 2 |
+| **Pump prime** | 3 s prime on every KL15-on including after-run | runs | `0x77CD0` = 1 |
 
-About 1,500 bytes of new code in free flash, 18 replaced instructions, one checksum. **A switch byte left blank is the stock behaviour**, and it is blank in every
-existing calibration. So p2 with v4 or v5 drives like the stock program, and going back needs only a calibration flash.
+2,612 bytes of new code in free flash (`0xE0D00–0xE1773`), 23 replaced instructions, 24 bytes of RAM (`0xD780–0xD797`), one checksum. **Every switch byte left blank (`0xFF`) or `0` is bit-for-bit identical to the stock program** (proven across 700 steps in `test_emu.py`), so p3 with any existing `v*` calibration drives identically to stock `O758301C`, and enabling/tuning features is a calibration flash.
 
 Not in p2: anything that cycles the A/C (owner's decision), separate LPG trims and shake control from wheel speed ([PROGRAM_CHANGES.md](../custom/PROGRAM_CHANGES.md)).
 

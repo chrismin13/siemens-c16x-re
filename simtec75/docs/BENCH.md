@@ -61,11 +61,19 @@ Row 4:  [49][50][51][52][53][54][55][56][57][58][59][60][61][62][63][*64*]   (*6
 ## 3. CAN Adapter & Termination Checklist
 
 - **Bitrate:** **500 kbps** (standard 11-bit CAN, TX `0x7E0`, RX `0x7E8`).
-- **MKS CANable V2.0 `120 Ω` jumper:**
+- **Using an OP-COM USB V2 on the bench (before/without a CANable):**
+  - Connect an OBD-II female breakout (or jumpers) to the OP-COM's OBD plug:
+    - **OBD pin 6** → `XC100 / 38` (`HSCAN-H`)
+    - **OBD pin 14** → `XC100 / 6` (`HSCAN-L`)
+    - **OBD pin 4 & 5** → `XC102` (ATX `GND`)
+    - **OBD pin 16** → ATX `+12 V` (OP-COM needs `+12 V` on pin 16 to power its CAN transceiver & relays)
+  - Add a **120 Ω resistor** across `CAN-H` / `CAN-L` if unpowered resistance across `XC100 / 6` and `38` reads open-circuit.
+  - Talk to it directly with `python3 -m tools.simtec_flash status -p /dev/ttyUSB0`, `rehearse`, `flash-program`, `read-immo`, and `immo-reset`.
+- **Using an MKS CANable V2.0 (`120 Ω` jumper):**
   - **On the bench → `ON`**. (Check unpowered resistance across `XC100 / 6` and `XC100 / 38` first: if the ECU has an internal 120 Ω terminator you'll see ~60 Ω with jumper ON; if open, 120 Ω alone is fine on short < 1 m bench wires.)
   - **In the car → `OFF`** (the car's HS-CAN already has both factory 120 Ω terminators).
-- **CAN ground:** connect CANable **`GND`** to **`XC102`** (ATX `GND`), especially on isolated CANable Pro boards.
-- **Pin-contact tip:** this spare ECU comes with its harness plugs and wire tails attached, so connect the bench wires to those tails (identify pins by the numbers moulded on the `K` housing and the colours above). Never push DuPont headers or probes onto the ECU's own male pins.
+  - Connect CANable **`GND`** to **`XC102`** (ATX `GND`), especially on isolated CANable Pro boards.
+- **Pin-contact tip:** if the spare ECU comes with its harness plugs and wire tails attached, connect the bench wires to those tails (identify pins by the numbers moulded on the `K` housing and the colours above). Never push DuPont headers or probes onto the ECU's own male pins.
 
 ---
 

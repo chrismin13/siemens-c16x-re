@@ -49,22 +49,31 @@ class Timing:
 
 
 class SimFlash:
-    """Flash contents the flasher can change: calibration sector 0x70000-0x7FFFF, program 0x90000-0xEFFFF."""
+    """Flash contents the flasher can change: calibration sector 0x70000-0x7FFFF, program 0x90000-0xEFFFF,
+    plus optional 16 KB adaptation/immo window at flash 0x4000-0x7FFF (aliased at CPU 0x084000-0x087FFF)."""
 
-    def __init__(self, cal: bytes, prog_file: bytes):
+    def __init__(self, cal: bytes, prog_file: bytes, variant: int | None = None, adapt: bytes | None = None):
+        from .image import cal_variant, variant_pair
         self.cal = bytearray(b"\xff" * 0x10000)
         self.cal[:CAL_LEN] = cal
         self.cal[CAL_LEN:CAL_LEN + 4] = CAL_MARKER
         self.prog = bytearray(b"\xff" * 0x60000)
         self.prog[0:4] = PROG_MARKER
         self.prog[0x10:0x10 + len(prog_file)] = prog_file
-        self.prog[0x4C] = 0x00      # $3B 1E byte written by the 2024 reflash (our car)
+        self.prog[0x4C] = 0x00      # $3B 1E byte written by SPS
+        v = variant if variant is not None else cal_variant(cal)
+        if v is not None and self.prog[0x110:0x112] == b"\xff\xff":
+            self.prog[0x110:0x112] = variant_pair(v)
+        self.adapt = bytearray(adapt if adapt is not None else (b"\xff" * 0x4000))
+        assert len(self.adapt) == 0x4000
 
     def read(self, addr: int, n: int) -> bytes:
         if 0x70000 <= addr and addr + n <= 0x80000:
             return bytes(self.cal[addr - 0x70000:addr - 0x70000 + n])
         if 0x90000 <= addr and addr + n <= 0xF0000:
             return bytes(self.prog[addr - 0x90000:addr - 0x90000 + n])
+        if 0x84000 <= addr and addr + n <= 0x88000:
+            return bytes(self.adapt[addr - 0x84000:addr - 0x84000 + n])
         return bytes(n)
 
     def program(self, addr: int, data: bytes):
@@ -79,6 +88,19 @@ class SimFlash:
     def prog_valid(self) -> int:
         m = bytes(self.prog[0:4])
         return 1 if m == PROG_MARKER else 2 if m == b"\xff" * 4 else 0
+
+    def variant_ok(self) -> bool:
+        """Mirrors sys_variant_check (0d3eea): 0x90110 == ~0x90111 == cal_variant unless 0x9004C == 0xA8."""
+        from .image import cal_variant
+        if self.prog[0x4C] == 0xA8:
+            return True
+        b0, b1 = self.prog[0x110], self.prog[0x111]
+        cv = cal_variant(bytes(self.cal[:0x100]))
+        return cv is not None and b0 == cv and b1 == ((~b0) & 0xFF)
+
+    def route_d_enabled(self) -> bool:
+        """True if the flashed program widens the $23 boot-alias row to 0x084000 (16_immobiliser.md Route D)."""
+        return bytes.fromhex("00400800ffff08000603") in self.prog
 
     def id_ok(self, cal_mask: int) -> bool:
         p = [bytes(self.prog[0x68 + 12 * i:0x74 + 12 * i]) for i in range(3)]
@@ -111,14 +133,28 @@ class Faults:
 
 
 class SimEcu:
-    def __init__(self, cal: bytes | None = None, engine_running: bool = False, volts: float = 12.6,
-                 timing: Timing | None = None, a5_accepted: bool = True):
+    BOOT_3B_TABLE = {
+        0x1E: (1, 0x9004C),
+        0x98: (10, 0x9012B),
+        0x99: (4, 0x90135),
+        0xFB: (2, 0x90110),
+    }
+
+    def __init__(self, cal: bytes | None = None, prog: bytes | None = None, engine_running: bool = False,
+                 volts: float = 12.6, timing: Timing | None = None, a5_accepted: bool = True,
+                 allow_program: bool = False, adapt: bytes | None = None, immo_code: str | None = None,
+                 immo_lockout: float = 15.0):
         cal = cal if cal is not None else STOCK_CAL.read_bytes()
-        self.flash = SimFlash(cal, STOCK_PROGRAM.read_bytes())
+        prog = prog if prog is not None else STOCK_PROGRAM.read_bytes()
+        self.flash = SimFlash(cal, prog, adapt=adapt)
         self.timing = timing or Timing()
         self.engine_running = engine_running
         self.volts = volts
         self.a5_accepted = a5_accepted
+        self.allow_program = allow_program
+        self.immo_code = immo_code
+        self.immo_lockout = immo_lockout
+        self.immo_reset_done = False
         self.out: list = []          # (t, seq, cid, data)
         self.events: list = []       # (t, seq, fn)
         self._seq = 0
@@ -374,6 +410,19 @@ class SimEcu:
                 self._nrc(tr, sid, 0x22)
         elif sid in (0x34, 0x36):
             self._nrc(tr, sid, 0x22)          # the application's $34/$36 always refuse
+        elif sid == 0xAE and len(p) == 7 and p[1] == 0x6E:
+            if not stopped:
+                self._nrc(tr, sid, 0x22)
+            elif t < self.t_on + self.immo_lockout:
+                self._nrc(tr, sid, 0xA4)
+            elif self.immo_code is not None and p[3:7] == self.immo_code.encode("ascii"):
+                self.immo_code = None
+                self.immo_reset_done = True
+                self.history.append(f"{t:.2f} immobiliser reset ($AE 6E)")
+                self._reply(tr, b"\xee\x6e")
+            else:
+                self.violations.append(f"wrong $AE 6E code {p[3:7].hex()}")
+                self._nrc(tr, sid, 0x35)
         else:
             self._nrc(tr, sid, 0x11)
 
@@ -386,7 +435,8 @@ class SimEcu:
             return self._nrc(tr, 0x23, 0x12)
         end = addr + n - 1
         ram = (0xC000 <= addr and end <= 0xCC80) or (0xCCFC <= addr and end <= 0xFFFF)
-        secured = (0x70000 <= addr and end <= 0x7FFFF) or (0x90000 <= addr and end <= 0xEFFFF)
+        adapt = 0x84000 <= addr and end <= 0x87FFF and self.flash.route_d_enabled()
+        secured = (0x70000 <= addr and end <= 0x7FFFF) or (0x90000 <= addr and end <= 0xEFFFF) or adapt
         if ram:
             data = bytearray(n)
             if addr <= 0xCD3A <= end:
@@ -472,10 +522,32 @@ class SimEcu:
         elif sid == 0x36:
             self._boot_36(t, tr, p)
         elif sid == 0x3B:
-            self.violations.append(f"$3B sent in the boot loader: {p.hex()}")
-            self._nrc(tr, sid, 0x31)
+            self._boot_3b(t, tr, p)
         else:
             self._nrc(tr, sid, 0x11)
+
+    def _boot_3b(self, t: float, tr: float, p: bytes):
+        if not self.allow_program:
+            self.violations.append(f"$3B sent in the boot loader: {p.hex()}")
+            return self._nrc(tr, 0x3B, 0x31)
+        if not self.fd02_13:
+            return self._nrc(tr, 0x3B, 0x22)
+        if len(p) < 2:
+            return self._nrc(tr, 0x3B, 0x12)
+        did = p[1]
+        if did == 0x1F:
+            self.violations.append("$3B 1F (boot sector 0x3D22) sent!")
+            return self._nrc(tr, 0x3B, 0x31)
+        if did not in self.BOOT_3B_TABLE:
+            return self._nrc(tr, 0x3B, 0x31)
+        need_len, addr = self.BOOT_3B_TABLE[did]
+        if len(p) != 2 + need_len:
+            return self._nrc(tr, 0x3B, 0x12)
+        if not self.sec or self.reprog != 2:
+            return self._nrc(tr, 0x3B, 0x22)
+        self.flash.program(addr, p[2:])
+        self.history.append(f"{t:.2f} boot $3B {did:02X} = {p[2:].hex()} -> {addr:#07x}")
+        self._reply(tr, bytes([0x7B, did]))
 
     def _boot_34(self, tr: float, p: bytes):
         self.dl_armed = False
@@ -512,7 +584,7 @@ class SimEcu:
             if mode not in (1, 2):
                 self.dl_active = False
                 return self._nrc(tr, 0x36, 0x31)
-            if mode == 1:
+            if mode == 1 and not self.allow_program:
                 self.violations.append("program erase requested ($36 mode 1)")
             if self.reprog != 2 or self.f3bd != 0:
                 return self._nrc(tr, 0x36, 0x85)
@@ -525,12 +597,13 @@ class SimEcu:
                     self.flash.program(0x90000, b"\x00\x00\x00\x00")
             self._emit(tr, b"\x03\x7f\x36\x78")
             self.rx_state = "busy"
-            self.busy_until = t + self.timing.erase
+            erase_t = self.timing.erase * (4.0 if mode == 1 else 1.0)
+            self.busy_until = t + erase_t
             # The erase blocks bl_main_loop, which is where the 10 ms session tick lives; the 1 ms time base catches up
             # at most ~0.17 s afterwards (16-bit T1), so the session timer is in effect paused during the erase.
             if self.session_deadline is not None:
-                self.session_deadline += self.timing.erase
-            self._at(t + self.timing.erase, lambda te: self._erase_done(te, mode, addr))
+                self.session_deadline += erase_t
+            self._at(t + erase_t, lambda te: self._erase_done(te, mode, addr))
             return
         if not self.dl_active or len(p) < 5 or p[1] != 0x00:
             self.dl_active = False
@@ -543,7 +616,7 @@ class SimEcu:
         if not (lo <= self.addr and self.addr + len(data) - 1 <= hi):
             self.dl_active = False
             return self._nrc(tr, 0x36, 0x31)
-        if self.addr < 0x70000 or self.addr + len(data) > 0x7EFF0:
+        if not self.allow_program and (self.addr < 0x70000 or self.addr + len(data) > 0x7EFF0):
             self.violations.append(f"write outside the calibration at {self.addr:#x}")
         self.flash.program(self.addr, data)
         self.addr += len(data)

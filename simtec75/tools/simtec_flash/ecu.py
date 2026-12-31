@@ -20,7 +20,8 @@ $3E or $A5. $36 does not count, so a tester present goes before every data block
 """
 from ..simtec_seedkey import keygen
 
-from .image import CAL_BASE, CAL_LEN, CAL_MARKER, CAL_MARKER_ADDR, PROG_MARKER
+from .image import (CAL_BASE, CAL_LEN, CAL_MARKER, CAL_MARKER_ADDR, PROG_BASE, PROG_FLAG_ADDR, PROG_LEN,
+                    PROG_MARKER, PROG_VARIANT_ADDR, variant_pair)
 from .isotp import Tester, TpError
 from .link import ECU_RX
 
@@ -221,31 +222,71 @@ class Session:
         return False
 
     # --- download --------------------------------------------------------------------------------------------------
-    def download(self, img: bytes, block: int = 256, progress=None):
-        """Erase, write and verify the calibration. The ECU must be in the boot loader with download enabled."""
-        assert len(img) == CAL_LEN and 1 <= block <= 4090
+    def _request_download(self, length: int):
         if not self.tester_present():
             self.fail("boot loader does not answer tester present")
-        r = self.req(b"\x34\x00" + CAL_LEN.to_bytes(3, "big"))
+        r = self.req(b"\x34\x00" + length.to_bytes(3, "big"))
         if r and r[:2] == b"\x7f\x34" and r[2] in (0x22, 0x33):
             self.log.note(f"$34 refused ({_nrc(r)}); security access again", echo=False)
             self.unlock(max_wait=30.0)
-            r = self.req(b"\x34\x00" + CAL_LEN.to_bytes(3, "big"))
+            r = self.req(b"\x34\x00" + length.to_bytes(3, "big"))
         if r != b"\x74":
-            self.fail(f"$34 request download refused ({_nrc(r)}); calibration not touched")
+            self.fail(f"$34 request download ({length:#x} B) refused ({_nrc(r)})")
 
+    def download_region(self, kind: str, img: bytes, block: int = 256, progress=None):
+        """Erase and write either 'cal' (0x70000, mode 2) or 'prog' (0x90010, mode 1), without running verify yet."""
+        if kind == "cal":
+            base, length, mode, label = CAL_BASE, CAL_LEN, 2, "calibration"
+        elif kind == "prog":
+            base, length, mode, label = PROG_BASE, PROG_LEN, 1, "program"
+        else:
+            raise ValueError(f"unknown region {kind!r}")
+        assert len(img) == length and 1 <= block <= 4090
+        self._request_download(length)
         self.tester_present()
-        self.log.note("erasing the calibration sector")
-        self.stranded = True    # from here on the old calibration may be gone
-        r = self.req(b"\x36\x80" + CAL_BASE.to_bytes(3, "big") + b"\x02", timeout=2.0, pending_timeout=60.0)
+        self.log.note(f"erasing the {label} sector{'s' if kind == 'prog' else ''}")
+        self.stranded = True    # from here on the old flash contents may be gone
+        r = self.req(b"\x36\x80" + base.to_bytes(3, "big") + bytes([mode]), timeout=2.0, pending_timeout=90.0)
         if r != b"\x76":
-            self.fail(f"erase / setup failed ({_nrc(r)})")
-
-        for off in range(0, CAL_LEN, block):
-            self._block(CAL_BASE + off, img[off:off + block])
+            self.fail(f"{label} erase / setup failed ({_nrc(r)})")
+        for off in range(0, length, block):
+            self._block(base + off, img[off:off + block])
             if progress:
-                progress(min(off + block, CAL_LEN), CAL_LEN)
+                progress(min(off + block, length), length)
 
+    def write_boot_did(self, did: int, data: bytes):
+        """Boot-loader $3B WriteDataByIdentifier (0x8AEA4). Refuses DID 0x1F (boot sector 0x3D22)."""
+        if did == 0x1F:
+            self.fail("refusing $3B 1F (writes boot sector 0x3D22)")
+        if not self.tester_present():
+            self.fail(f"no tester-present answer before $3B {did:02X}")
+        r = self.req(bytes([0x3B, did]) + data, timeout=2.0, pending_timeout=10.0)
+        if r != bytes([0x7B, did]):
+            self.fail(f"boot $3B {did:02X} ({data.hex()}) failed ({_nrc(r)})")
+        self.log.note(f"boot $3B {did:02X} = {data.hex()} OK", echo=False)
+
+    def download(self, img: bytes, block: int = 256, progress=None):
+        """Erase, write and verify the calibration. The ECU must be in the boot loader with download enabled."""
+        self.download_region("cal", img, block=block, progress=progress)
+        self.verify()
+
+    def download_program(self, prog: bytes, cal: bytes | None = None, variant: int | None = None,
+                         block: int = 504, cal_progress=None, prog_progress=None, write_prog_flag: bool = True):
+        """Erase, write and verify a program (and optional matching calibration), plus SPS boot DIDs $3B 1E and $3B FB.
+        Order follows GM SPS o7516_a3.utl: calibration (if any), program, $3B 1E / $3B FB, then verify."""
+        assert len(prog) == PROG_LEN and 1 <= block <= 4090
+        if cal is not None:
+            self.download_region("cal", cal, block=block, progress=cal_progress)
+        self.download_region("prog", prog, block=block, progress=prog_progress)
+        if write_prog_flag and prog[PROG_FLAG_ADDR - PROG_BASE] == 0xFF:
+            self.write_boot_did(0x1E, b"\x00")
+        if variant is not None:
+            voff = PROG_VARIANT_ADDR - PROG_BASE
+            pair = variant_pair(variant)
+            if prog[voff:voff + 2] == b"\xff\xff":
+                self.write_boot_did(0xFB, pair)
+            elif prog[voff:voff + 2] != pair:
+                self.fail(f"program 0x90110 already holds {prog[voff:voff + 2].hex()}, cannot write {pair.hex()}")
         self.verify()
 
     VERIFY = b"\x36\x80" + CAL_BASE.to_bytes(3, "big") + b"\x05"
@@ -376,8 +417,42 @@ class Session:
         return b[:CAL_LEN], b[CAL_LEN:]
 
     def read_program_head(self) -> bytes:
-        """0x90000-0x9008F: start marker, CRC record, program id, the three ID-block copies (0x90068-0x9008B)."""
-        return self.read_mem(0x90000, 0x90)
+        """0x90000-0x9013F (320 B): start marker, CRC, 0x9004C flag, program id, ID blocks, 0x90110 variant pair."""
+        return self.read_mem(0x90000, 0xA0) + self.read_mem(0x900A0, 0xA0)
+
+    def read_program(self, progress=None) -> tuple[bytes, bytes]:
+        """Application, unlocked: returns (program 0x90010-0xEFFFF, marker 0x90000-0x90003)."""
+        marker = self.read_mem(0x90000, 4)
+        prog = self.read_range(PROG_BASE, PROG_LEN, progress=progress)
+        return prog, marker
+
+    def read_adaptation_window(self, progress=None) -> bytes:
+        """Application, unlocked, Route D patched program: read 16 KB adaptation/immo window 0x084000-0x087FFF."""
+        return self.read_range(0x084000, 0x4000, progress=progress)
+
+    def immo_reset(self, carpass: str, max_wait: float = 40.0):
+        """Bench-only $AE 6E immobiliser reset (wipes the ECU's stored Car Pass so a CIM can pair it).
+        Waits out the power-up lockout (NRC A4). Sends the code AT MOST ONCE to avoid wasting attempts."""
+        code = carpass.strip()
+        if len(code) != 4 or not code.isdigit():
+            self.fail(f"invalid Car Pass {carpass!r}: must be 4 ASCII digits")
+        payload = b"\xae\x6e\x00" + code.encode("ascii")
+        deadline = self.link.now() + max_wait
+        told = False
+        while True:
+            r = self.req(payload, timeout=2.0, pending_timeout=15.0)
+            if r and r[:2] == b"\xee\x6e":
+                self.log.note("immobiliser reset ($AE 6E) ACCEPTED: ECU is now virgin / ready for CIM pairing")
+                return
+            if r == b"\x7f\xae\xa4":
+                if self.link.now() > deadline:
+                    self.fail("$AE 6E still refused (NRC A4 lockout) after waiting")
+                if not told:
+                    self.log.note("waiting for the ECU's power-up immobiliser lockout (about 15-30 s)")
+                    told = True
+                self.link.sleep(2.0)
+                continue
+            self.fail(f"$AE 6E refused ({_nrc(r)}); NOT retrying (a wrong Car Pass costs an attempt and triggers lockout)")
 
 
 __all__ = ["Session", "FlashError", "CAL_MARKER", "CAL_MARKER_ADDR", "PROG_MARKER"]

@@ -147,18 +147,19 @@ def _job(job):
     return f"{min(r):.0f}, ends {r[-1]:.0f}{bad}" if what == "light" else f"{min(r):.0f} rpm, over {e.excess}/{LEAST_LIMIT}, count {e.count}, margin {e.margin}{bad}"
 
 
-def versions(values=None):
+def versions(values=None, base="v12"):
     img, _ = build.program()
-    v5 = (build.SIMTEC / "custom/out/SA58300A_custom_v5.dr").read_bytes()
-    return {"v5": (v5, None), f"v5 {build.VERSION}": (build.calibration(v5, values, ramps=build.RAMPS), img)}
+    src = (build.SIMTEC / f"custom/out/SA58300A_custom_{base}.dr").read_bytes()
+    return {base: (src, None), f"{base} {build.VERSION}": (build.calibration(src, values, ramps=build.RAMPS), img)}
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("what", choices=("light", "stress", "fan"))
+    p.add_argument("--base", default="v12", help="base calibration name (default v12)")
     p.add_argument("--set", action="append", default=[], help="item=value")
     a = p.parse_args()
-    v = versions({k: int(x) for k, x in (s.split("=") for s in a.set)})
+    v = versions({k: int(x) for k, x in (s.split("=") for s in a.set)}, base=a.base)
     rows = ([(n, c) for n in LIGHT for c in CARS] if a.what == "light" else [(n, c) for n in STRESS for c in STRESS_CARS] if a.what == "stress"
             else [((ped, load), "as modelled") for load in FAN for ped in (0, 1)])
     with Pool() as pool:
