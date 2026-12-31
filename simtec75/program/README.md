@@ -2,8 +2,8 @@
 
 A second track next to the calibration-only versions in [../custom](../custom). The program (`O758301C`) is changed once, so that
 later tuning is still only a calibration (or even live in RAM via `tools.simtec_live` while the engine is running!). State of 2026-12-31: **p3** is rebased onto **v12** (`SA58300A_v12_p3.dr` +
-`SA58300A_v12_stock_tstat_p3.dr`), passes **39 C166 emulator tests** + **46 flasher tests** + **36 extreme Level-2 stress tests** (0 faults, count 0 everywhere, max `1488/1600`),
-and has never run on an ECU yet (bench spare ECU first).
+`SA58300A_v12_stock_tstat_p3.dr`), passes **45 C166 emulator/audit/fuzz tests** + **46 flasher tests** + **36 extreme Level-2 stress tests** (0 faults, max `1490/1600`),
+and has never run on an ECU yet (bench spare ECU first). All edits follow the MISRA-style defensive rules in [../custom/INVARIANTS.md §5](../custom/INVARIANTS.md) (saturating math, zero-divide guards, full live-knob clamping, automatic limp-mode/L2 stand-down, register/stack-balance & ISR audits, OBD `$27/$28/$A5` recovery-door test).
 
 ## In short
 

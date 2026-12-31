@@ -1013,6 +1013,100 @@ class Program(unittest.TestCase):
             if is_p3:
                 self.assertEqual(kwp(bytes([0x3D, 0, 0, 0, 0])), 0)
 
+    def test_fail_safe_limp_mode_stand_down(self):
+        """When throttle limp mode (v_thr_limp_level != 0) or Level-2 reaction (FD20.11) is active, all custom driveability patches stand down."""
+        v12 = (SIMTEC / "custom/out/SA58300A_custom_v12.dr").read_bytes()
+        cal = build.calibration(v12, {"al_on": 1, "vl_on": 1})
+        for limp_setup in (lambda c: c.b.__setitem__(0xC804, 1), lambda c: c.bit("FD20", 11, 1)):
+            c = Cpu(self.img, cal)
+            c.call(self.label("ram_clear", "ram_clear"))
+            limp_setup(c)
+            # air_lead returns unmodified v_air_flow_sp in r12
+            c["FDBE"], c["D760"], c["D6E8"], c.b[0xCADA] = 8, 2000, 500, 40
+            c.call(self.label("air_lead", "air_lead"))
+            self.assertEqual(c.r(12), 2000)
+            # reserve_inject leaves r8 untouched even with huge damp_lag
+            c["E58C"], c["E4EE"] = 1000, 0
+            c.r(8, 0)
+            c.call(self.label("scurve_and_reserve", "reserve_inject"))
+            self.assertEqual(c.r(8), 0)
+            # cam_load_lead leaves v_cam_load == v_air_charge_sp
+            c["E50A"] = 5000
+            c.call(self.label("vvt_cam_lead", "cam_load_lead"))
+            self.assertEqual(c["D402"], 5000)
+            # support_floor clears transient load catches & fuel-cut ramp
+            c[FW["fi_tq"]] = 128
+            c[FW["el_tq"]] = 96
+            c.b[FW["fc_act"]] = 1
+            c.call(self.label("idle_support", "support_floor"))
+            self.assertEqual((c[FW["fi_tq"]], c[FW["el_tq"]], c.b[FW["fc_act"]]), (0, 0, 0))
+            # cruise_snap zero-grid guard never traps or corrupts
+            cal_zero = build.calibration(v12, {"cs_on": 1, "cs_grid": 0})
+            cz = Cpu(self.img, cal_zero)
+            cz.b[0xC7DE] = 1
+            self.assertEqual(cz.call(self.label("cruise_snap", "cruise_up"), 10000, 256), 10256)
+            cz.b[0xC7DE] = 0xFF
+            self.assertEqual(cz.call(self.label("cruise_snap", "cruise_down"), 10000, 256), 9744)
+
+    def test_extreme_live_tuning_fuzz_and_state_recovery(self):
+        """Fuzz all 64 live-tuning RAM bytes with extreme/random values via $3D: zero traps, strict clamps, zero L2 faults, zero stuck states."""
+        v12 = (SIMTEC / "custom/out/SA58300A_custom_v12.dr").read_bytes()
+        cal = build.calibration(v12)
+        rnd = random.Random(2026)
+        patterns = [
+            bytes([0x00] * 64),
+            bytes([0xFF] * 64),
+            bytes([0x01] * 64),
+            bytes([0xFE] * 64),
+            bytes([0x7F] * 64),
+        ] + [bytes(rnd.randrange(256) for _ in range(64)) for _ in range(8)]
+        for idx, pat in enumerate(patterns):
+            e = EngineLoop(self.img, cal, settle=0.5)
+            c = e.c
+            # Write all 64 live-overlay bytes via $3D (0x00D7C0..0x00D7FF) using ISO-TP buffer 0xC210
+            buf = 0xC210
+            hdr = bytes([0x00, 0xD7, 0xC0, 64])
+            for i, b in enumerate(hdr + pat):
+                c.b[buf + i] = b
+            c["F422"], c["F428"], c.b[0xF435] = buf, 5 + 64, 0xFF
+            c.call(0xAD2A4)
+            self.assertEqual(c.b[0xF435], 0, f"pattern {idx} $3D write failed")
+            # Verify all hard safety ceilings and even fast-log addresses
+            for a in range(0xD7C0, 0xD7D0, 2):
+                self.assertEqual(c[a] & 1, 0, f"pattern {idx} odd log addr at 0x{a:04X}")
+            for name, ceiling in (
+                ("lv_fi_nm", 8), ("lv_el_nm", 8), ("lv_ac_cap", 12), ("lv_cg_rpm", 250),
+                ("lv_cg_sec", 40), ("lv_dr_scale", 64), ("lv_pf_max", 60), ("lv_ls_ns_gain", 128),
+                ("lv_ls_res_ped", 100), ("lv_iz_band", 60), ("lv_fc_step", 128), ("lv_cr_so_rate", 100),
+                ("lv_vl_gain", 64),
+            ):
+                v = c.b[FW[name]]
+                if v != 0xFF:
+                    self.assertLessEqual(v, ceiling, f"pattern {idx} {name}={v} > {ceiling}")
+            for name, ceiling in (("lv_ls_res_max", 384), ("lv_cr_cl_max", 500), ("lv_sc_band", 255)):
+                v = c[FW[name]]
+                if v != 0xFFFF:
+                    self.assertLessEqual(v, ceiling, f"pattern {idx} {name}={v} > {ceiling}")
+            # Drive through idle -> light pedal -> brisk tip-in -> lift-off + telemetry + starter + oil + cam
+            e.gear, e.locked, e.clutch_nm = 2, True, 250.0
+            e.rpm = 1200.0
+            e.omega, e.kmh = e.rpm * W, 1.2 * KMH_PER_KRPM[1]
+            for i, ped in enumerate([0.0, 1.5, 18.0, 0.0, 50.0, 0.0] * 3):
+                e.step(ped)
+                c[FW["can_obj11"]] = c[FW["can_obj12"]] = 0x5555
+                c.call(self.label("heat_and_log", "can_extra"), 0)
+                c.call(0xCE35C)
+                c.call(self.label("vvt_cam_lead", "cam_load_lead"))
+            self.assertEqual(e.faults(), [], f"pattern {idx} tripped L2 faults: {e.faults()}")
+            # Verify brake + engine stop clears all transient states cleanly (no stuck flags)
+            c["FD40"] = 1 << 8                                  # brake pressed
+            c["FDBE"] = 1                                       # engine stopped
+            c["FD32"] = 1 << 2                                  # Cancel released
+            c.call(self.label("cruise_plus", "pub_cruise_maxsel"))
+            c.call(self.label("idle_support", "support_floor"))
+            c.call(0xCE35C)
+            self.assertEqual((c.b[FW["cr_soft_off"]], c.b[FW["fc_act"]], c.b[FW["op_st"]] & 2, c[FW["pp_wait"]]), (0, 0, 0, 0))
+
 
 class DrivelineTest(unittest.TestCase):
     """DriveLoop: the engine on an elastic driveline (v6 study)."""

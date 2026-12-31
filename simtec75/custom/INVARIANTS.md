@@ -39,10 +39,30 @@ Read this before designing or editing any calibration (`v10+`) or program change
   3. **ECU torque over-estimation:** The ECU's own torque figure reads up to `8 Nm` high when the exhaust cam is retarded — always check neutral holds with `calsim hold` (resting speeds) **and** `v5_study/neutral_hold.py` (swing).
   4. **No-gear (`g0`) vs clutch switch:** "No gear" is not the same as clutch pressed, and the clutch switch clicks ~80 ms before physical plate separation (trips near top of travel). Always use `GearLoop` when `g0` matters.
 
-## 4. Calibration-only vs Custom Program (`p2`) boundary
+## 4. Calibration-only vs Custom Program (`p3`) boundary
 
-Do **not** keep tweaking calibration ramps to solve physics limits that require `p2` ([PROGRAM_CHANGES.md](PROGRAM_CHANGES.md), [program/README.md](../program/README.md)):
-- **~500 ms two-stage pause on light tip-in out of fuel cut** → intake manifold vacuum fill (`p2` `al_up` air lead; flattening `m_tip_gap_factor` only saves 15–35 ms and risks steady-foot shake).
-- **Idle control under a light pedal** → `p2` light-pedal idle support (into `0xE4D6`).
-- **One-touch starter with clutch check** → `p2` `clutch_start` (with `P0704` immediate bypass + 3 s manual override).
-- **Cruise button jump-to-tens (in true ECU/GPS speed from `v_tyre_circ_cm`), overheat chime, fan-after-torque, fast log frames, pump prime** → `p2` (rebase `p2` from `v5` onto settled `v9+` once road-tested).
+Do **not** keep tweaking calibration ramps to solve physics limits that require the custom program track ([PROGRAM_CHANGES.md](PROGRAM_CHANGES.md), [program/README.md](../program/README.md)):
+- **~500 ms two-stage pause on light tip-in out of fuel cut** → Ford-style Damping Air Reserve (`p3` `dr_on`; optional `al_up`).
+- **Idle control under a light pedal** → `p3` light-pedal idle support (into `0xE4D6`, never idle P/D) + anti-stacking + low-RPM spark cushion.
+- **One-touch starter with clutch check, delayed crank pre-prime, safe oil-prime with flashing cluster MIL** → `p3` `clutch_start`.
+- **Cruise shift survival, smooth stalk Cancel, 10 ms smoothing, hold-to-jump tens, overheat chime, fan-lead + inrush/load catches, cold-only high-idle glide, KOEO oil fix, rich telemetry, `$3D` live RAM tuning** → `p3`.
+
+## 5. Custom Program Defensive Coding & Verification Rules (Mandatory for all `p3+` edits)
+
+Every custom program change (`ecu/simtec75/program/patches.py`) must follow Siemens/MISRA-style defensive rules and pass all automated checks before being built or flashed:
+
+1. **Defensive C166 coding discipline:**
+   - **Zero odd-address word memory ops** (C167 traps immediately on odd word access); even-mask any indirect/RAM-sourced word pointer.
+   - **No silent arithmetic wrap-around or divide-by-zero:** use Siemens's saturating helpers (`mul_shr_sat`, `add_sat_*`, `sub_sat_*`) wherever inputs can overflow 16 bits, clamp every intermediate & live-tunable knob in `pub_lv_clamp`, and guard every `divu` against a `0` divisor.
+   - **Strictly bounded loops & fixed stack:** no unbounded loops, no recursion, no dynamic memory; keep added stack usage tiny (`<= +24 B` user, `<= +16 B` system).
+   - **Automatic fail-safe stand-down:** every custom driveability/torque/air/cam patch must stand down immediately to 100% stock whenever throttle limp mode (`v_thr_limp_level 0xC804 != 0`) or a Level-2 safety reaction (`0xFD20.11 == 1`) is active.
+   - **No ISR data races:** never temporarily swap any stock variable read by a hardware interrupt; verify against `re/decomp` ISRs before adding any swap hook.
+   - **Never touch protected or recovery regions:** zero bytes changed in boot block (`0x000000–0x003FFF`), `sys_main`/scheduler/watchdog, CAN/ISO-TP driver, `$27`/`$28`/`$A5` reprogramming path, or Level-2 monitor (`0xA3000–0xA88B5`, `0x9099C–0x90A5F`).
+2. **Mandatory automated verification suite (`tools.simtec_emu.test_emu` + `simulate_idle.py`):**
+   - **Every hook entry point** must be covered by `test_all_hooks_preserve_callee_saved_registers_and_stacks` (both switches ON and OFF, verifying exact `r6–r9`, user stack `r0`, and system stack `SP` preservation) and `test_3d_off_preserves_r4_r5_and_no_odd_word_accesses`.
+   - **Bit-exact switched-off equivalence:** `test_switched_off_is_stock` + `test_whole_torque_path_switched_off_is_stock` must pass with zero RAM diff outside `0xD780–0xD7FF`.
+   - **OBD recovery door & limp stand-down:** `test_obd_reprogramming_path_and_3d_security_on_p3` and `test_fail_safe_limp_mode_stand_down` must pass.
+   - **Extreme live-tuning fuzz & Level-2 stress:** `test_extreme_live_tuning_fuzz_and_state_recovery` (`all 0x00/0xFF/0x01/random` via `$3D` -> zero traps, strict clamps, zero L2 faults, zero stuck flags) and all 36 `simulate_idle.py stress` scenarios (`0 faults`).
+3. **Real-car rollout safety (always on spare ECU first):**
+   - Always test program flasher & new program on the **bench spare ECU** first while keeping the original married ECU untouched as physical rollback.
+   - Run read-only `program-room`, `rehearse`, and `preflight` before flashing; flash new program with **all switches OFF** (`v12`) first to confirm clean boot + OBD comms, then enable switches via calibration flash (`SA58300A_v12_p3.dr`).

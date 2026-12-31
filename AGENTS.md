@@ -8,6 +8,7 @@ Shared reverse-engineering monorepo for **Siemens VDO C166/C167** engine ECUs (*
 - **No duplication:** Put shared C166/C167 Ghidra scripts in `common/ghidra_scripts/` (symlinked into `<ecu>/re/ghidra_scripts`) and cross-ECU tooling/notes in `common/` or `compare/`.
 - **Evidence in TSVs, not only prose:** Put RE findings in `<ecu>/re/symbols/*.tsv` (one row per address: `kind addr name comment confidence`) and prove claims against disassembly. Rename wrong names rather than excusing them in comments.
 - **No agent auto-memory:** Put lasting RE facts and workflow notes in this repo, never in an agent's private memory directory.
+- **Custom ECU program safety (`simtec75/program/`):** Follow [simtec75/custom/INVARIANTS.md §5](simtec75/custom/INVARIANTS.md) on every edit (MISRA/EGAS-style saturating math, zero-div guards, live-knob clamping, limp-mode stand-down, zero odd-word ops, and full `tools.simtec_emu.test_emu` + `simulate_idle.py stress` pass before building or flashing).
 
 ## Key Starting Points
 

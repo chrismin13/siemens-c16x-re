@@ -32,6 +32,7 @@ FW = {                         # routines and variables of the stock program (ec
     "v_pedal_pos": 0xCB35, "v_pedal1_full": 0xE442, "v_pedal1_hyst": 0xE44A, "c_ped1_min_u8": 0x03F4, "c_ped1_dead": 0x03F8,
     "v_pedal_demand": 0xE4BE, "v_standstill_blend": 0xE4C4, "v_rpm_f_ped_a": 0xE4C6, "v_rpm_f_ped_b": 0xE4C8, "v_sport_blend": 0xE4CA,
     "v_ped_flt_flags": 0xFDA4, "v_limp_flags": 0xFD34, "v_tq_flags": 0xFD70,
+    "v_thr_limp_level": 0xC804, "v_mon_flags": 0xFD20,
     "v_gear": 0xCBC5, "v_vehicle_speed": 0xCBC6, "v_trans_mode": 0xCBBA,
     "v_tq_target": 0xE4E6, "v_tq_loss": 0xE646, "v_tq_loss_f": 0xE648, "v_ac_torque": 0xE5F6, "v_ac_flags": 0xFD9A,
     "v_tq_damped": 0xE58A, "v_tq_damped_prev": 0xE5BA, "v_tq_ind_req": 0xE588, "v_tq_damp_lag": 0xE58C, "v_res_slot": 0xE4EE,
@@ -315,11 +316,75 @@ lvc_drs:
 lvc_clm:
     mov   r4,[lv_cr_cl_max]
     cmp   r4,#0xffff
-    jmp   eq,lvc_done
+    jmp   eq,lvc_scb
     cmp   r4,#500                   ; <= 5.0 s max clutch shift hold
-    jmp   ule,lvc_done
+    jmp   ule,lvc_scb
     mov   r4,#500
     mov   [lv_cr_cl_max],r4
+lvc_scb:
+    mov   r4,[lv_sc_band]
+    cmp   r4,#0xffff
+    jmp   eq,lvc_pfm
+    cmp   r4,#255                   ; <= +-8.0 Nm (guarantees 256*255 fits u16)
+    jmp   ule,lvc_pfm
+    mov   r4,#255
+    mov   [lv_sc_band],r4
+lvc_pfm:
+    movbz r4,[lv_pf_max]
+    cmp   r4,#0xff
+    jmp   eq,lvc_nsg
+    cmp   r4,#60                    ; <= 23.5% pedal (guarantees 60*1024 fits u16)
+    jmp   ule,lvc_nsg
+    movb  rl4,#60
+    movb  [lv_pf_max],rl4
+lvc_nsg:
+    movbz r4,[lv_ls_ns_gain]
+    cmp   r4,#0xff
+    jmp   eq,lvc_lrp
+    cmp   r4,#128                   ; <= 4.0 Nm/count (guarantees 255*128 fits u16)
+    jmp   ule,lvc_lrp
+    movb  rl4,#128
+    movb  [lv_ls_ns_gain],rl4
+lvc_lrp:
+    movbz r4,[lv_ls_res_ped]
+    cmp   r4,#0xff
+    jmp   eq,lvc_izb
+    cmp   r4,#100                   ; <= 39% pedal (guarantees 384*50 fits u16)
+    jmp   ule,lvc_izb
+    movb  rl4,#100
+    movb  [lv_ls_res_ped],rl4
+lvc_izb:
+    movbz r4,[lv_iz_band]
+    cmp   r4,#0xff
+    jmp   eq,lvc_fcs
+    cmp   r4,#60                    ; <= +600 rpm
+    jmp   ule,lvc_fcs
+    movb  rl4,#60
+    movb  [lv_iz_band],rl4
+lvc_fcs:
+    movbz r4,[lv_fc_step]
+    cmp   r4,#0xff
+    jmp   eq,lvc_csr
+    cmp   r4,#128                   ; <= 4.0 Nm/10 ms
+    jmp   ule,lvc_csr
+    movb  rl4,#128
+    movb  [lv_fc_step],rl4
+lvc_csr:
+    movbz r4,[lv_cr_so_rate]
+    cmp   r4,#0xff
+    jmp   eq,lvc_vlg
+    cmp   r4,#100
+    jmp   ule,lvc_vlg
+    movb  rl4,#100
+    movb  [lv_cr_so_rate],rl4
+lvc_vlg:
+    movbz r4,[lv_vl_gain]
+    cmp   r4,#0xff
+    jmp   eq,lvc_done
+    cmp   r4,#64
+    jmp   ule,lvc_done
+    movb  rl4,#64
+    movb  [lv_vl_gain],rl4
 lvc_done:
     pop   r12
     pop   r5
@@ -348,6 +413,10 @@ air_lead:
     jb    v_eng_flags.0,done
     jb    v_eng_flags.1,done
     jb    v_eng_flags.2,done
+    jb    v_mon_flags.11,done
+    movb  rl4,[v_thr_limp_level]
+    cmpb  rl4,#0
+    jmp   ne,done
     push  r8
     push  r9
     mov   r9,[v_air_flow_cyl]       ; read once: the segment task can change it at any moment
@@ -438,9 +507,15 @@ cruise_up:
 up_jump:
     mov   r5,#1
 up_snap:
+    mov   r4,[cs_grid]
+    cmp   r4,#0
+    jmp   ne,up_div_ok
+    calls add_sat_u16               ; zero-grid guard: fall back safely to stock
+    rets
+up_div_ok:
     add   r12,[cs_near]
     mov   [mdl],r12
-    mov   r12,[cs_grid]
+    mov   r12,r4
     divu  r12
     mov   r4,[mdl]                  ; multiples below or at the target
     add   r4,r5
@@ -467,11 +542,17 @@ cruise_down:
 down_jump:
     mov   r5,#1
 down_snap:
+    mov   r4,[cs_grid]
+    cmp   r4,#0
+    jmp   ne,down_div_ok
+    calls sub_sat_u16               ; zero-grid guard: fall back safely to stock
+    rets
+down_div_ok:
     sub   r12,[cs_near]
-    add   r12,[cs_grid]
+    add   r12,r4
     sub   r12,#1
     mov   [mdl],r12
-    mov   r12,[cs_grid]
+    mov   r12,r4
     divu  r12
     mov   r4,[mdl]                  ; multiples up to the first one at or above the target
     cmp   r4,r5
@@ -1351,6 +1432,10 @@ support_pd:
     rets
 sup_active:
     jb    v_tq_ctrl_flags.14,sup_reset
+    jb    v_mon_flags.11,sup_reset
+    movb  rl4,[v_thr_limp_level]
+    cmpb  rl4,#0
+    jmp   ne,sup_reset
     jb    v_eng_flags.0,sup_reset
     jb    v_eng_flags.1,sup_reset
     jb    v_eng_flags.3,sup_drive
@@ -1414,6 +1499,10 @@ sup_above:
     cmp   r12,[ls_band]
     jmp   ule,sup_falling
     sub   r12,[ls_band]
+    cmp   r12,#500                  ; clamp before mulu to prevent 16-bit overflow at high RPM
+    jmp   ule,sup_abv_ok
+    mov   r12,#500
+sup_abv_ok:
     movbz r13,[ls_dn]
     mulu  r13,r12
     mov   r12,[mdl]
@@ -1488,6 +1577,18 @@ fc_edge_done:
     mov   r4,[v_tq_min]
     mov   [ls_floor_raw],r4
 fl_raw_kept:
+    ; Fail-safe stand-down in throttle limp mode or Level-2 reaction -> leave stock v_tq_min untouched
+    jb    v_mon_flags.11,fl_limp_clr
+    movb  rl4,[v_thr_limp_level]
+    cmpb  rl4,#0
+    jmp   eq,fl_chk_any
+fl_limp_clr:
+    movb  [fc_act],zeros
+    mov   [fi_tq],zeros
+    mov   [el_tq],zeros
+    mov   [lc_last],zeros
+    rets
+fl_chk_any:
     ; Quick check: if none of ls_on / fc_on / fi_on / el_on / ac_on is enabled, leave stock untouched
     movb  rl4,[lv_ls_on]
     cmpb  rl4,#1
@@ -1826,6 +1927,10 @@ cold_idle_glide:
     movb  rl4,[lv_cg_on]
     cmpb  rl4,#1
     jmp   ne,cg_done
+    jb    v_mon_flags.11,cg_off
+    movb  rl4,[v_thr_limp_level]
+    cmpb  rl4,#0
+    jmp   ne,cg_off
     jb    v_eng_flags.0,cg_arm
     jb    v_eng_flags.1,cg_arm
     mov   r12,[cs_tmr]
@@ -2006,11 +2111,15 @@ pub_cruise_maxsel:
     calls tq_cruise_maxsel
     rets
 cm_run:
-    ; Hard safety cut on brake, cruise fault, or stopped/crank/fuelcut
+    ; Hard safety cut on brake, cruise fault, limp mode, Level-2 reaction, or stopped/crank/fuelcut
     jb    v_clutch_flags.8,cm_hard_zero
     jb    v_clutch_flags.9,cm_hard_zero
     jb    v_cru_flags.6,cm_hard_zero
     jb    v_cru_flags.7,cm_hard_zero
+    jb    v_mon_flags.11,cm_hard_zero
+    movb  rl4,[v_thr_limp_level]
+    cmpb  rl4,#0
+    jmp   ne,cm_hard_zero
     jb    v_eng_flags.0,cm_hard_zero
     jb    v_eng_flags.1,cm_hard_zero
     jb    v_eng_flags.5,cm_hard_zero
@@ -2282,6 +2391,10 @@ scurve_damping:
     jb    v_eng_flags.0,sc_early_clr
     jb    v_eng_flags.1,sc_early_clr
     jb    v_eng_flags.5,sc_early_clr
+    jb    v_mon_flags.11,sc_early_clr
+    movb  rl4,[v_thr_limp_level]
+    cmpb  rl4,#0
+    jmp   ne,sc_early_clr
     movbz r4,[v_gear]
     cmp   r4,#0
     jmp   ne,sc_run                 ; neutral / clutch-in: keep stock-fast g0 ramps
@@ -2321,9 +2434,10 @@ sc_abs_ok:
     jmp   sge,sc_pos_mag
     neg   r12
 sc_pos_mag:
-    mulu  r12,r4
-    mov   r12,[mdl]
-    shr   r12,#8
+    mov   r13,r4
+    mov   r14,#8
+    calls mul_shr_sat               ; 32-bit intermediate saturating (|raw_step| * scale) >> 8: zero overflow possible
+    mov   r12,r4
     cmp   r12,#0
     jmp   ne,sc_mag_nz
     mov   r12,#1
@@ -2403,6 +2517,10 @@ reserve_inject:
     jb    v_eng_flags.1,res_done
     jb    v_eng_flags.5,res_done
     jnb   v_eng_flags.3,res_done
+    jb    v_mon_flags.11,res_done
+    movb  rl4,[v_thr_limp_level]
+    cmpb  rl4,#0
+    jmp   ne,res_done
     ; --- (1) Ford SIM29 C1 Damping Air Reserve (scaled by lv_dr_scale / 32) ---
     movb  rl4,[lv_dr_on]
     cmpb  rl4,#1
@@ -2554,6 +2672,10 @@ cam_load_lead:
     jb    v_eng_flags.1,vl_done
     jb    v_eng_flags.5,vl_done
     jnb   v_eng_flags.3,vl_done
+    jb    v_mon_flags.11,vl_done
+    movb  rl4,[v_thr_limp_level]
+    cmpb  rl4,#0
+    jmp   ne,vl_done
     mov   r12,[v_tq_damp_lag]
     cmp   r12,#0
     jmp   sle,vl_done
