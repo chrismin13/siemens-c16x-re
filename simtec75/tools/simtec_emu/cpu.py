@@ -19,6 +19,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import weakref
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from pathlib import Path
@@ -148,6 +149,33 @@ class _Signed(_Words):
         return v - 65536 if v > 32767 else v
 
 
+COV_BASE, COV_SIZE = 0xE0C00, 0x7400
+_COV_ENABLED = os.environ.get("SIMTEC_COVERAGE", "0") != "0"
+_COV_BUF = bytearray(COV_SIZE)
+_COV_CPUS: weakref.WeakSet = weakref.WeakSet()
+
+
+def enable_coverage(reset: bool = True) -> None:
+    global _COV_ENABLED
+    _COV_ENABLED = True
+    if reset:
+        _COV_BUF[:] = bytes(COV_SIZE)
+
+
+def _merge_seen(seen) -> None:
+    chunk = bytes(seen[COV_BASE:COV_BASE + COV_SIZE])
+    for i, b in enumerate(chunk):
+        if b:
+            _COV_BUF[i] |= b
+
+
+def collect_coverage() -> bytes:
+    """Return accumulated `seen` coverage flags for 0xE0C00..0xE7FFF across all Cpu runs."""
+    for c in list(_COV_CPUS):
+        _merge_seen(c.seen)
+    return bytes(_COV_BUF)
+
+
 class Cpu(_Words):
     def __init__(self, program: bytes | None = None, calibration: bytes | None = None):
         self.lib = library()
@@ -155,6 +183,9 @@ class Cpu(_Words):
         self.machine.interpret = os.environ.get("SIMTEC_INTERPRET", "0") != "0"
         self.at = ctypes.addressof(self.machine)
         self.seen = self.machine.seen
+        if _COV_ENABLED:
+            self.machine.track = 1
+            _COV_CPUS.add(self)
         super().__init__(self.machine.mem)
         self.s = _Signed(self.b)                                # not of self: a cycle would keep 2 MB per finished simulation until Python looks for cycles
         self.plant = None                                       # what native.py keeps for the loop around this CPU
@@ -163,6 +194,10 @@ class Cpu(_Words):
         for a, v in ((0xFE00, 0x1C), (0xFE02, 0x1D), (0xFE04, 0x24), (0xFE06, 3), (0xFE10, 0xF290), (0xFE12, 0xF290), (0xFF1C, 0), (0xFF1E, 0xFFFF)):
             self[a] = v             # DPP0-3, CP, SP, ZEROS, ONES
         self.r(0, 0xE090)             # user stack (0xE012-0xE090)
+
+    def __del__(self):
+        if _COV_ENABLED and hasattr(self, "seen"):
+            _merge_seen(self.seen)
 
     def load(self, addr: int, data: bytes):
         ctypes.memmove(self.at + addr, data, len(data))

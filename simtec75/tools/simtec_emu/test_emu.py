@@ -1107,6 +1107,24 @@ class Program(unittest.TestCase):
             c.call(0xCE35C)
             self.assertEqual((c.b[FW["cr_soft_off"]], c.b[FW["fc_act"]], c.b[FW["op_st"]] & 2, c[FW["pp_wait"]]), (0, 0, 0, 0))
 
+    def test_static_safety_linter_passes_on_p3_and_catches_bugs(self):
+        import lint
+        from patches import PATCHES, Patch
+        st = lint.lint_patches(PATCHES, self.listing)
+        self.assertGreater(st["instructions"], 1500)
+        self.assertGreater(st["divisions"], 0)
+        # Negative self-checks: linter must catch odd word access, unguarded divu, unapproved write, stack leak
+        for label, bad_src in (
+            ("odd-word", "entry:\n    mov r4,[0xd781]\n    rets"),
+            ("unguarded-divu", "entry:\n    divu r4\n    rets"),
+            ("unapproved-write", "entry:\n    mov [0xe15a],r4\n    rets"),
+            ("stack-leak", "entry:\n    push r4\n    rets"),
+            ("infinite-loop", "entry:\nloop:\n    jmp uc,loop\n    rets"),
+        ):
+            bad = (Patch("air_lead", ((0xC4DF0, "da0cc84c", "entry"),), source=bad_src),)
+            with self.assertRaises(lint.LintError, msg=f"linter missed {label}"):
+                lint.lint_patches(bad, values={})
+
 
 class DrivelineTest(unittest.TestCase):
     """DriveLoop: the engine on an elastic driveline (v6 study)."""

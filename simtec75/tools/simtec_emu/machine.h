@@ -16,7 +16,7 @@ enum { DONE = 0, HAND_OVER = 1, FAULT = 2, ELSEWHERE = 3 };
 
 typedef struct {
     u8 mem[MEM];
-    u8 seen[MEM];           /* only while track is set: bit 0 written, bit 1 read before any write (RAM the code expects somebody else to fill) */
+    u8 seen[MEM];           /* only while track is set: bit 0 written, bit 1 read before write, bit 2 pc executed, bit 3 branch taken, bit 4 branch not taken */
     u8 changed[FUNCTIONS];  /* translated functions whose code in mem differs from the program they were made from: interpreted instead */
     u64 count;              /* instructions so far */
     u64 stop_count, soft_count;     /* error beyond the first; beyond the second only the interpreter runs, so that the error comes at the right instruction */

@@ -2,12 +2,12 @@
 
 A second track next to the calibration-only versions in [../custom](../custom). The program (`O758301C`) is changed once, so that
 later tuning is still only a calibration (or even live in RAM via `tools.simtec_live` while the engine is running!). State of 2026-12-31: **p3** is rebased onto **v12** (`SA58300A_v12_p3.dr` +
-`SA58300A_v12_stock_tstat_p3.dr`), passes **45 C166 emulator/audit/fuzz tests** + **46 flasher tests** + **36 extreme Level-2 stress tests** (0 faults, max `1490/1600`),
+`SA58300A_v12_stock_tstat_p3.dr`), passes **build-time static safety lint (`lint.py`)** + **46 C166 emulator/audit/fuzz tests** (**97.1% instruction / 64.3% both-ways branch coverage** via `coverage.py`) + **46 flasher tests** + **36 extreme Level-2 stress tests** (0 faults, max `1490/1600`),
 and has never run on an ECU yet (bench spare ECU first). All edits follow the MISRA-style defensive rules in [../custom/INVARIANTS.md §5](../custom/INVARIANTS.md) (saturating math, zero-divide guards, full live-knob clamping, automatic limp-mode/L2 stand-down, register/stack-balance & ISR audits, OBD `$27/$28/$A5` recovery-door test).
 
 ## In short
 
-**p3** = all of p2 (rebased onto **v12**) + Phase 1 low-RPM/Ford SIM29 driveability upgrades + Phase 2 smoothness, load-catch, cruise, starting, rich telemetry, and live RAM tuning upgrades (15 patches, 6,412 B of 29.5 KB free flash `0xE0D00–0xE267B`, 128 B of verified unused RAM `0xD780–0xD7FF`, 162 B of 848 B free calibration space):
+**p3** = all of p2 (rebased onto **v12**) + Phase 1 low-RPM/Ford SIM29 driveability upgrades + Phase 2 smoothness, load-catch, cruise, starting, rich telemetry, and live RAM tuning upgrades (15 patches, 6,770 B of 29.5 KB free flash `0xE0D00–0xE27FF`, 128 B of verified unused RAM `0xD780–0xD7FF`, 162 B of 848 B free calibration space):
 
 | | What it does | Simulated result (`v12` → `v12 p3`) | Switch / Live RAM |
 |---|---|---|---|

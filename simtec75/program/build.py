@@ -14,6 +14,7 @@ REPO = SIMTEC.parent
 sys.path[:0] = [str(REPO), str(SIMTEC / "tools"), str(HERE)]
 
 from patches import CAL, CODE, FW, OFFSET, PAGE, PATCHES  # noqa: E402
+import lint  # noqa: E402
 import simtec_cks  # noqa: E402
 import simtec_maps as sm  # noqa: E402
 from simtec_emu.asm import assemble  # noqa: E402
@@ -102,6 +103,7 @@ def program(patches=PATCHES):
             if k.startswith("pub_"):
                 syms[k] = v
         at = (at + len(code) + 15) & ~15
+    lint.lint_patches(patches, listing)
     return simtec_cks.fix_bytes(bytes(img)), listing
 
 

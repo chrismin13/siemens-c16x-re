@@ -51,6 +51,7 @@ static int step(S *s) {
     const int xk = e0 ? s->ext_kind : -1, xr = r0 != 0; const u32 xb = s->ext_base;
     F local = {0}, *const f = &local;
     if (UNLIKELY(!len)) return BAD_OPCODE;
+    if (UNLIKELY(s->track)) s->seen[a] |= 4;
     NEAR(s->pc + len);
     s->count++; steps++;
     switch (op) {
@@ -58,10 +59,21 @@ static int step(S *s) {
     OPS(CASE)
 #define J(h) case 0x##h##D:
     J(0) J(1) J(2) J(3) J(4) J(5) J(6) J(7) J(8) J(9) J(A) J(B) J(C) J(D) J(E) J(F)
-        if (COND(hi)) NEAR(s->pc + 2 * (s8)b1);
+        if (COND(hi)) {
+            if (UNLIKELY(s->track && hi)) s->seen[a] |= 8;
+            NEAR(s->pc + 2 * (s8)b1);
+        } else if (UNLIKELY(s->track && hi)) {
+            s->seen[a] |= 16;
+        }
         break;
     case 0x8A: case 0x9A: case 0xAA: case 0xBA: { int q = b3 >> 4, v = GETBIT(b1, q), want = hi == 8 || hi == 10;       /* JB JNB JBC JNBS */
-        if (v == want) { if (hi >= 10) SETBIT(b1, q, !v); NEAR(s->pc + 2 * (s8)b2); }
+        if (v == want) {
+            if (UNLIKELY(s->track)) s->seen[a] |= 8;
+            if (hi >= 10) SETBIT(b1, q, !v);
+            NEAR(s->pc + 2 * (s8)b2);
+        } else if (UNLIKELY(s->track)) {
+            s->seen[a] |= 16;
+        }
         if (hi >= 10) setf(s, f, v, 0, 0, !v, 0);
         break; }
     case 0xEA: if (COND(N)) NEAR(W); break;
