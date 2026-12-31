@@ -44,8 +44,8 @@ VALUES = {
     "ls_on": 1, "ls_up": 8, "ls_dn": 12, "ls_kp": 51, "ls_kd": 32, "ls_band": 60, "ls_imax": 576, "ls_pdmax": 576, "ls_fade": 4,
     "ls_nostack": 1, "ls_ns_gain": 32,
     "ls_res_max": 192, "ls_res_rpm": 1250, "ls_res_ped": 30,                                      # 6.0 Nm below 850 rpm, fades to 0 by 1250 rpm / 12% pedal
-    # p3 Phase 1: Ford-style 10 ms pedal sampling + 4x fine 10-bit bottom pedal
-    "p10_on": 1, "pf_on": 1, "pf_max": 24,
+    # p3 Phase 1: Ford-style 10 ms pedal sampling + 4x fine 10-bit bottom pedal (0..23.5% travel)
+    "p10_on": 1, "pf_on": 1, "pf_max": 60,
     # p3 Phase 1: S-curve jerk limiter + soft 0 Nm lash crossing + Ford SIM29 C1 Damping Air Reserve
     "sc_on": 1, "sc_band": 192, "sc_min": 112, "sc_jerk": 28,
     "dr_on": 1, "dr_rpm": [25, 38, 50, 63, 94, 125, 156, 188], "dr_cap": [16, 16, 14, 11, 7, 3, 0, 0], "dr_scale": 32,

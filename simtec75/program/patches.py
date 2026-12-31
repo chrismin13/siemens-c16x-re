@@ -373,6 +373,13 @@ lvc_csr:
     movbz r4,[lv_cr_so_rate]
     cmp   r4,#0xff
     jmp   eq,lvc_vlg
+    cmp   r4,#0
+    jmp   eq,lvc_vlg                ; 0 = off (instant cut)
+    cmp   r4,#15
+    jmp   nc,lvc_csr_hi
+    movb  rl4,#15                   ; >= 15 (120/10ms -> <=2.7 s even from 100% cruise, inside L2 3.4 s window)
+    movb  [lv_cr_so_rate],rl4
+lvc_csr_hi:
     cmp   r4,#100
     jmp   ule,lvc_vlg
     movb  rl4,#100
@@ -2279,14 +2286,17 @@ pf_go:
     cmp   r4,r8
     jmp   ule,pf_pop_early
     sub   r4,r8                     ; r4 = num = adc - lo
-    cmp   r4,#255
-    jmp   ugt,pf_pop_early          ; safety guard: num << 8 fits u16
+    cmp   r4,#250
+    jmp   ugt,pf_pop_early          ; safety guard: num*256 + (span>>1) <= 64512 fits u16
     shl   r4,#8
+    mov   r13,r9
+    shr   r13,#1
+    add   r4,r13                    ; stock 0a44e6 rounds to nearest p -> bucket spans [p-0.5, p+0.5)
     mulu  r12,r9                    ; mdl = p * span
     mov   r13,[mdl]
     cmp   r4,r13
     jmp   c,pf_zero_rem
-    sub   r4,r13                    ; r4 = rem = num*256 - p*span
+    sub   r4,r13                    ; r4 = rem = num*256 + span/2 - p*span  (0..span-1)
     jmp   uc,pf_got_rem
 pf_zero_rem:
     mov   r4,#0

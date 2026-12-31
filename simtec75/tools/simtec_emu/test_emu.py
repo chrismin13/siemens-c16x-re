@@ -446,23 +446,85 @@ class Program(unittest.TestCase):
         self.assertEqual(b.faults(), [])
 
     def test_fine_pedal_4x_resolution_and_soft_zero_exit(self):
-        """4x finer 10-bit bottom pedal: more distinct steps in 0.1..2.4%, smaller 0->1 exit, and always <= stock."""
+        """Fine 10-bit bottom pedal (0..23.5%): every count 1..60 splits smoothly, strictly monotone, <= stock, smooth cutoff."""
         v12 = (SIMTEC / "custom/out/SA58300A_custom_v12.dr").read_bytes()
-        cal_on = build.calibration(v12, {"pf_on": 1, "p10_on": 1, "sc_on": 0, "dr_on": 0, "ls_on": 0, "fl_dly": 0})
-        a, b = EngineLoop(None, v12, settle=2), EngineLoop(self.img, cal_on, settle=2)
+        cal_off = build.calibration(v12, {"pf_on": 0, "p10_on": 1, "sc_on": 0, "dr_on": 0, "ls_on": 0, "fl_dly": 0})
+        cal_on = build.calibration(v12, {"pf_on": 1, "pf_max": 60, "p10_on": 1, "sc_on": 0, "dr_on": 0, "ls_on": 0, "fl_dly": 0})
+        a, b = EngineLoop(self.img, cal_off, settle=2), EngineLoop(self.img, cal_on, settle=2)
         for e in (a, b):
-            e.gear, e.locked, e.clutch_nm, e.kmh = 1, True, 200, 10.0
-        da, db = [], []
-        for k in range(1, 25):
-            pct = k * 0.1
-            for _ in range(4):
-                a.step(pct); b.step(pct)
-            da.append(a.c["E4BE"]); db.append(b.c["E4BE"])
-            self.assertLessEqual(b.c["E4BE"], a.c["E4BE"] + 2)   # never exceeds stock demand -> guaranteed L2 safe
-        self.assertGreater(len(set(db)), len(set(da)) + 3)
-        first_a = next(x for x in da if x > 0)
-        first_b = next(x for x in db if x > 0)
-        self.assertLess(first_b, first_a * 0.5)
+            e.gear, e.locked, e.clutch_nm, e.kmh = 2, True, 200, 30.0
+            e.rpm = 2000.0; e.omega = e.rpm * W
+        by_p, prev = {}, -1
+        stock_by_p = {}
+        for adc in range(218, 350):                             # full raw 10-bit ADC sweep across 0..25% pedal
+            for e in (a, b):
+                e.rpm = 2000.0; e.omega = e.rpm * W; e.kmh = 30.0
+                e.c[0xF9BC] = adc; e.c[0xF9BA] = adc // 2
+                e.task(0x3D)
+                e.task(0x81); e.task(0x81)
+            p = b.c.b[0xCB35]
+            da, db = a.c["E4BE"], b.c["E4BE"]
+            self.assertLessEqual(db, da, f"adc={adc} p={p} exceeded stock ({db} > {da})")
+            self.assertGreaterEqual(db, prev, f"non-monotonic at adc={adc} p={p}: {db} < {prev}")
+            prev = db
+            by_p.setdefault(p, set()).add(db)
+            stock_by_p[p] = da
+        # Soft 0->1 exit: first non-zero demand <= 50% of stock's p=1 step
+        self.assertLessEqual(min(by_p[1]), stock_by_p[1] * 0.5)
+        # Every single integer pedal step 1..60 with >=2 raw ADC points must split into >=2 distinct levels (catches rounding bugs!)
+        for p in range(1, 61):
+            self.assertGreaterEqual(len(by_p[p]), 2, f"pedal count {p} collapsed to {by_p[p]}")
+        # Smooth hand-off across pf_max=60 -> 61 (no sudden jump > 1.35x a normal 1-count step)
+        normal_step = stock_by_p[61] - stock_by_p[60]
+        cutoff_jump = min(by_p[61]) - max(by_p[60])
+        self.assertLessEqual(cutoff_jump, normal_step * 1.35 + 2)
+
+    def test_behavioral_sweeps_and_oracles(self):
+        """Full-range behavioral/oracle sweeps for cold glide, spark cushion taper, electrical dip, and cruise soft-cancel floor."""
+        v12 = (SIMTEC / "custom/out/SA58300A_custom_v12.dr").read_bytes()
+        cal = build.calibration(v12, {})
+        # 1) Cruise stalk-Cancel rate lower clamp: live-writing 1 must clamp to >=15 and finish well inside L2's 3.4 s window
+        e = EngineLoop(self.img, build.calibration(v12, {"cr_so_rate": 1}), settle=2)
+        self.assertGreaterEqual(e.c.b[FW["lv_cr_so_rate"]], 15)
+        e.gear, e.locked, e.clutch_nm, e.kmh = 4, True, 250, 90.0
+        e.rpm = 2700.0; e.omega = e.rpm * W
+        e.c.bit("FD3C", 14, True); e.c[0xD18E] = 24000; e.c[FW["cr_dmd_f"]] = 24000
+        for _ in range(3):
+            e.step(0)
+        e.c.bit("FD3C", 14, False); e.c.b[FW["cr_soft_off"]] = 1; e.c[FW["cr_dmd_f"]] = 24000
+        active = sum(1 for _ in range(340) if (e.step(0), e.c.b[FW["cr_soft_off"]] == 1)[1])
+        self.assertLess(active, 250)                            # < 2.5 s (safely inside L2's 3.4 s hold)
+        self.assertEqual(e.faults(), [])
+        # 2) Cold-start idle glide: strictly monotone decay over 20 s at 20 C, never exceeding 1150 rpm
+        e = EngineLoop(self.img, cal, settle=1)
+        e.c.b[0xCB55] = 91                                      # 20 C
+        e.c.bit("FDBE", 0, False); e.c.bit("FDBE", 1, True); e.task(0x80)
+        e.c.bit("FDBE", 1, False); e.c[0xE15A] = 900
+        prev = 9999
+        for _ in range(2050):
+            e.task(0x80)
+            tgt = e.c[0xE16A]
+            self.assertLessEqual(tgt, 1150)
+            self.assertLessEqual(tgt, prev)
+            prev = tgt
+        self.assertEqual(prev, 780)
+        # 3) Low-RPM spark cushion pedal taper matches exact linear oracle from ped=15 to ped=30
+        e = EngineLoop(self.img, build.calibration(v12, {"ls_res_max": 320}), settle=2)
+        e.c[0xE596] = e.c[0xE5B6] = e.c[0xE4EE] = 0
+        for ped, want in ((0, 320), (15, 320), (18, 256), (20, 213)):
+            e.c[0xD002] = 0; e.c.b[0xCB35] = ped; e.c[0xE15A] = 850
+            e.c.bit("FDBE", 3, True); e.c.bit("FDBE", 0, False); e.c.bit("FDBE", 1, False); e.c.bit("FDBE", 5, False)
+            e.c[0xE58C] = 0; e.c.call(0x0AB596, limit=50000)
+            self.assertEqual(e.c.s[0xD002], want, f"spark cushion mismatch at ped={ped}")
+        # 4) Electrical dip catch: 0 Nm for <=0.4 V dip, ramps cleanly and caps at 4.0 Nm
+        e = EngineLoop(self.img, cal, settle=2)
+        e.c.bit("FDBE", 2, True); e.c.bit("FDBE", 0, False); e.c.bit("FDBE", 1, False); e.c.bit("FDBE", 5, False)
+        for dip, lo_nm, hi_nm in ((0, 0.0, 0.0), (4, 0.0, 0.0), (5, 2.0, 3.0), (12, 3.9, 4.1)):
+            e.c[FW["el_tq"]] = 0; e.c[FW["el_vref"]] = 142 << 8; e.c.b[0xCD3A] = 142 - dip
+            e.c[0xE5F6] = 0; e.c[FW["fi_tq"]] = 0
+            e.task(0x82)
+            got = e.c[FW["lc_last"]] / 32.0
+            self.assertTrue(lo_nm <= got <= hi_nm, f"dip={dip/10}V gave {got} Nm")
 
     def test_damping_air_reserve_and_scurve_and_neutral_bypass(self):
         """Damping Air Reserve pre-fills air on tip-in and drops to 0 at steady state; S-curve bypasses neutral."""
@@ -1083,6 +1145,9 @@ class Program(unittest.TestCase):
                 v = c.b[FW[name]]
                 if v != 0xFF:
                     self.assertLessEqual(v, ceiling, f"pattern {idx} {name}={v} > {ceiling}")
+            v_csr = c.b[FW["lv_cr_so_rate"]]
+            if v_csr not in (0, 0xFF):
+                self.assertGreaterEqual(v_csr, 15, f"pattern {idx} lv_cr_so_rate={v_csr} < 15")
             for name, ceiling in (("lv_ls_res_max", 384), ("lv_cr_cl_max", 500), ("lv_sc_band", 255)):
                 v = c[FW[name]]
                 if v != 0xFFFF:

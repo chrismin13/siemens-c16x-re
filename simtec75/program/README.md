@@ -2,7 +2,7 @@
 
 A second track next to the calibration-only versions in [../custom](../custom). The program (`O758301C`) is changed once, so that
 later tuning is still only a calibration (or even live in RAM via `tools.simtec_live` while the engine is running!). State of 2026-12-31: **p3** is rebased onto **v12** (`SA58300A_v12_p3.dr` +
-`SA58300A_v12_stock_tstat_p3.dr`), passes **build-time static safety lint (`lint.py`)** + **46 C166 emulator/audit/fuzz tests** (**97.1% instruction / 64.3% both-ways branch coverage** via `coverage.py`) + **46 flasher tests** + **36 extreme Level-2 stress tests** (0 faults, max `1490/1600`),
+`SA58300A_v12_stock_tstat_p3.dr`), passes **build-time static safety lint (`lint.py`)** + **47 C166 emulator/audit/behavioral-sweep/fuzz tests** (**97%+ instruction / 64%+ both-ways branch coverage** via `coverage.py`) + **46 flasher tests** + **36 extreme Level-2 stress tests** (0 faults, max `1494/1600`),
 and has never run on an ECU yet (bench spare ECU first). All edits follow the MISRA-style defensive rules in [../custom/INVARIANTS.md §5](../custom/INVARIANTS.md) (saturating math, zero-divide guards, full live-knob clamping, automatic limp-mode/L2 stand-down, register/stack-balance & ISR audits, OBD `$27/$28/$A5` recovery-door test).
 
 ## In short
@@ -12,7 +12,7 @@ and has never run on an ECU yet (bench spare ECU first). All edits follow the MI
 | | What it does | Simulated result (`v12` → `v12 p3`) | Switch / Live RAM |
 |---|---|---|---|
 | **10 ms pedal sampling** (Ford SIM29) | runs pedal→torque target every 10 ms instead of 20 ms while preserving exact 20 ms blend & RPM-filter timing | cuts up to 10 ms dead latency at pedal start; blends bit-identical | `0x77D0E` (`p10_on`) = 1 |
-| **4× finer bottom pedal** | uses 10-bit pedal ADC to interpolate `0..9.4%` travel in ¼-count steps + softens `0 → 1` exit (always `≤` stock → L2-safe) | 14 distinct demand levels vs 8 in `0.1–2.4%`; first `0→1` step 4× smaller (`138` vs `552`) | `0x77D0F` (`pf_on`) = 1 |
+| **4× finer bottom pedal** | uses 10-bit pedal ADC (matching stock nearest-integer rounding) to interpolate `0..23.5%` travel in ¼-count steps + softens `0 → 1` exit (always `≤` stock → L2-safe) | every single count `1..60` splits smoothly (zero collapsed steps, zero cutoff jump); first `0→1` step cut in half (`276` vs `552`) | `0x77D0F` (`pf_on`) = 1, `pf_max` = 60 |
 | **Ford Damping Air Reserve (`C1`)** | feeds `min(target − damped, cap[rpm] × dr_scale/32)` (up to `+16 Nm`) into Simtec's reserve coordinator (`0ab596`), pre-filling the manifold while spark holds smooth torque; `0` in steady cruise/idle | up to `+16 Nm` air pre-fill on tip-in; `0 Nm` steady-state fuel penalty | `0x77D16` (`dr_on`) = 1 |
 | **S-curve across `0 Nm`** | jerk-limited ramp (`sc_jerk=28`) + gentle lash crossing across `±6 Nm` (`sc_min=112/256`) in gears 1–5; neutral (`g0`) untouched | smooths tip-in & lift-off lash crossing; `g0` upshifts/blips untouched | `0x77D11` (`sc_on`) = 1 |
 | **Silky fuel-cut re-entry ramp** | ramps `v_tq_min` smoothly out of overrun fuel cut (`1.25 Nm / 10 ms`, ~160 ms) on 0-pedal coast to idle; immediately cancelled on gas touch or emergency low RPM | peak return-to-idle torque jump cut from `>6 Nm/10 ms` to `≤1.25 Nm/10 ms`; zero tip-in lag | `0x77D34` (`fc_on`) = 1 |
