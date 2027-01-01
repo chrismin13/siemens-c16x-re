@@ -57,6 +57,19 @@ affects = "How long you have to drive before the correction settles after a repa
 sure = "solid"
 
 [[setting]]
+id = "rear_o2_aging"
+title = "Rear exhaust sensor trim limit on an aging catalyst"
+items = ["c_lam_dly_adapt_cat_age_max"]
+say = "Stops the rear exhaust sensor from nudging fuel trims once the catalyst shows this much aging."
+text = """
+A healthy catalytic converter smooths out exhaust pulses so the rear sensor can gently center the mixture over time. As a catalyst ages and loses oxygen storage, exhaust pulses leak straight through; lowering this limit ensures a worn catalyst cannot bias long-term fuel trims, leaving mixture control cleanly to the front sensor.
+"""
+higher = "keeps letting the rear sensor trim fuel on a more worn catalyst"
+lower = "hands mixture trimming back to the front sensor alone sooner as the catalyst ages"
+affects = "Long-term fuel trim accuracy on higher-mileage catalysts."
+sure = "solid"
+
+[[setting]]
 id = "sensor_heating"
 title = "Waiting for a dry exhaust"
 items = ["c_o2h_front_dew_tmin", "c_o2h_front_dew_tmax"]

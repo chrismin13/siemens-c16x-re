@@ -96,6 +96,20 @@ affects = "The rev dip when you press the clutch during a fuel cut."
 sure = "solid"
 
 [[setting]]
+id = "fastfall"
+title = "Early fuel rescue when revs plunge"
+items = ["c_fc_fastfall_rpm32", "c_fc_fastfall_grad"]
+labels = ["Rescue below these revs", "When revs fall faster than"]
+say = "Stops fuel cut early if revs are dropping steeply, such as pressing the clutch while coasting."
+text = """
+During gentle in-gear braking, revs drop slowly and fuel stays off down to the normal return speed. If you press the clutch while coasting, revs fall much faster; below this rev ceiling, fuel cut is blocked or ended early so the engine catches idle cleanly instead of plunging below it.
+"""
+higher = "higher rev ceiling rescues fuel sooner on a steep clutch-in drop"
+lower = "waits closer to idle before bringing fuel back"
+affects = "Clutch-in rev catch when coasting down toward a stop."
+sure = "solid"
+
+[[setting]]
 id = "hot_catalyst"
 title = "Not with a very hot catalyst"
 items = ["c_fc_cat_inhibit_temp", "c_fc_cat_inhibit_speed"]

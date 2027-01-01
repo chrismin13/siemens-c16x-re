@@ -22045,7 +22045,7 @@
    "descriptor": "",
    "lib": "",
    "name": "c_fan_hot_soak_ect",
-   "comment": "engine off: coolant above this sets 0xFD44.13 (hot soak) (raw*0.75-48: 211 = 110 C)",
+   "comment": "engine off: coolant above this sets 0xFD44.13 (thermostat map-control hot-soak inhibit in 0a9b12, NOT a radiator fan turn-on stage) (raw*0.75-48: 211 = 110.25 C)",
    "conf": "high",
    "subsystem": "cool",
    "category": "Cooling / fan",

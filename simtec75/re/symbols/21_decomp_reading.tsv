@@ -138,7 +138,7 @@ cal	70132	c_evap_idle_reserve_pt1	PT1 factor (x256) of the purge idle reserve 0x
 # --- cool_fan_ctrl 0b623a (100 ms)
 cal	70369	c_fan_ectdiff_hyst	hysteresis (not a decay) of the coolant difference 0xC810 used for the thermostat-error fan request: a rise counts only beyond 2 raw = 1.5 K	high
 cal	70367	c_fan_thsterr_hyst	hysteresis (not a decay) of the thermostat error 0xC811: a rise counts only beyond 2 raw = 1.5 K	high
-cal	7038a	c_fan_hot_soak_ect	engine off: coolant above this sets 0xFD44.13 (hot soak) (raw*0.75-48: 211 = 110 C)	high
+cal	7038a	c_fan_hot_soak_ect	engine off: coolant above this sets 0xFD44.13 (thermostat map-control hot-soak inhibit in 0a9b12, NOT a radiator fan turn-on stage) (raw*0.75-48: 211 = 110.25 C)	high
 cal	7036c	c_fan_hot_ect_hyst	hysteresis of c_fan_hot_soak_ect and c_thst_overheat_open_ect (7 = 5.25 C)	high
 cal	7037d	c_fan_thst_req_ect	thermostat-error fan request (maps 0x90E58/0x90E64) only above this coolant (171 = 80.25 C)	high
 cal	7037e	c_fan_thst_req_ect_hyst	hysteresis of c_fan_thst_req_ect (7 = 5.25 C)	high

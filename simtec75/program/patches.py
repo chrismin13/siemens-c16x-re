@@ -15,7 +15,7 @@ FW = {                         # routines and variables of the stock program (ec
     "add_sat_s16": 0xA4270, "sub_sat_s16": 0xA4E2A, "add_u16_s16_sat": 0xA4280, "add_u16_s16_sat_u16": 0xA42F4,
     "div_shl16_rnd_sat": 0xA4504, "sys_call_far_r4r5": 0xBFFF8,
     "hooked_call": 0xD0000, "fuel_pump_on": 0xD4E32, "v_pump_prime_tmr": 0xF674,
-    "v_rpm32": 0xCADA, "v_eng_flags": 0xFDBE, "v_air_flow_sp": 0xD760, "v_air_flow_cyl": 0xD6E8,
+    "v_rpm32": 0xCADA, "v_rpm_grad": 0xCADB, "v_eng_flags": 0xFDBE, "v_air_flow_sp": 0xD760, "v_air_flow_cyl": 0xD6E8,
     "fan_output": 0xB663C, "v_fan_stage": 0xC805, "v_cru_tap_count": 0xC7DE, "v_cru_press_tmr": 0xC7E1, "v_cru_cmd_raw": 0xC7DC, "c_cru_hold_time": 0x0316, "v_ect": 0xCB55, "v_can_tx_ptr": 0xD12E, "v_can300_b7": 0xC768, "v_can510_ect": 0xC76A,
     "idle_pd_ctrl": 0xBB648, "idle_i_ctrl": 0xBB8D2, "idle_target_rpm": 0xC7EB8, "tq_antistall_floor": 0xD0A98,
     "v_tq_ctrl_flags": 0xFD6C, "v_idle_target": 0xE16A, "v_rpm_idle_ratio": 0xE172, "v_rpm": 0xE15A, "v_idle_grad_f": 0xC937,
@@ -1789,13 +1789,23 @@ fl_after_ls:
     calls add_sat_s16
     mov   r8,r4
 fl_after_lc:
-    ; --- Silky fuel-cut re-entry ramp (0-pedal return to idle only) ---
+    ; --- Silky fuel-cut re-entry ramp (0-pedal in-gear return to idle only) ---
     movb  rl4,[fc_act]
     cmpb  rl4,#1
     jmp   ne,fl_commit
     jb    v_eng_flags.0,fc_stop
     jb    v_eng_flags.1,fc_stop
     jb    v_eng_flags.5,fc_stop
+    jb    v_clutch_flags.7,fc_stop  ; clutch pressed -> immediate full anti-stall floor!
+    movbz r4,[v_gear]
+    cmp   r4,#0
+    jmp   eq,fc_stop                ; neutral -> immediate full floor (no plunge delay!)
+    movbz r4,[v_rpm_grad]
+    cmp   r4,#128
+    jmp   c,fc_grad_ok              ; 0..127 = rising/flat -> OK
+    cmp   r4,#237                   ; signed -128..-19 (falling <= -608 rpm/s) -> immediate full floor!
+    jmp   ule,fc_stop
+fc_grad_ok:
     movbz r4,[v_pedal_pos]
     cmp   r4,#0
     jmp   ne,fc_stop                ; foot touched gas -> immediate full torque!

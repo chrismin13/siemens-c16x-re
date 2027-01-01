@@ -5788,7 +5788,7 @@ Identical in all seven O7583 calibrations.
 Checksums: run `python3 -m tools.simtec_mappack check &lt;bin&gt; --fix` after saving.</description><CATEGORYMEM index="0" category="17" /><EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x389" mmedelementsizebits="8" mmedmajorstridebits="0" mmedminorstridebits="0" /><units>degC</units><decimalpl>2</decimalpl><datatype>0</datatype><unittype>0</unittype><DALINK index="0" /><MATH equation="X*0.75-48"><VAR id="X" /></MATH></XDFCONSTANT>
   <XDFCONSTANT uniqueid="0xEDD7A" flags="0x0"><title>c_fan_hot_soak_ect</title><description>Known: the program code proves it.
 c_fan_hot_soak_ect [high confidence]
-engine off: coolant above this sets 0xFD44.13 (hot soak) (raw*0.75-48: 211 = 110 C)
+engine off: coolant above this sets 0xFD44.13 (thermostat map-control hot-soak inhibit in 0a9b12, NOT a radiator fan turn-on stage) (raw*0.75-48: 211 = 110.25 C)
 Address 0x7038A (file 0x038A), 1 u8, 1 bytes. Subsystem: cool.
 Read by: cool_fan_ctrl (0b623a)
 Values: degC = X*0.75-48 (symbol comment).

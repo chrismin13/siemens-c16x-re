@@ -659,6 +659,10 @@ class Variant:
     knk_cell_adapt_adv: tuple[int, ...] | None = None  # 0x7C884 (6x u16 at [512,832,2112,3488,4992,6016] rpm): advance recovery rate /256 per knock-free firing
     ign_base_retard_counts: dict[int, dict[int, int]] | None = None  # row_idx (0..15) -> {col_idx (0..11): counts to subtract} applied equally to all 4 cam corner maps 0x76164/224/2E4/3A4
     va_ign_temp_base_w: bool = False    # True = copy GM 2010-2011 Z16XER VA58301A hot-IAT negative spark weight map 0x765CC (8x6 u8)
+    va_ign_temp_axis_and_opt_w: bool = False  # True = also copy VA58301A shared load axis 0x743F0 [13,26,37,48,61,68] & matching 0x76CBC opt-neg weight (fixes v11/v12 1-col axis shift!)
+    fc_reentry_tags_aligned: bool = False     # True = align 0x71976/80/86 staged overrun fuel-cut upper-nibble tags (1,3,5) with monotonic 0x7194A masks
+    fc_fastfall: tuple[int, int] | None = None  # (0x70275 c_fc_fastfall_rpm32, 0x709ED c_fc_fastfall_grad s8): GM 2010 VA58301A (36=1152 rpm, -19=-608 rpm/s)
+    lam_dly_cat_age_max: int | None = None    # 0x7011A c_lam_dly_adapt_cat_age_max: GM 2010 Euro-4 VA58301A = 24 (stock 64)
     rolling_idle_kmh: tuple[int, ...] | None = None   # 0x74485 (6x u8 after length byte 0x74484=6): speed breakpoints for rolling idle floor 0x91F6A
     rolling_idle_rpm: tuple[int, ...] | None = None   # 0x7D038 (6x u16): rolling idle floor target rpm (descriptor 0x91F6A; stock inactive 255)
     ex_vvt_min_raw_by_row: dict[int, int] | None = None  # row_idx (0..3 only) -> min u8 raw in m_cam_ex_base_warm (0x7560D, park=171, 0.375 deg/count)
@@ -995,6 +999,34 @@ VARIANTS["v12"] = replace(
 
 VARIANTS["v12_stock_tstat"] = replace(
     VARIANTS["v12"], label="v12_stock_tstat", diff_name="DIFF_v12_stock_tstat.md",
+    custom_cooling=False,
+    overheat_protection="stock_tstat",
+    custom_ols=True,
+)
+
+# v13: Surgical safety & factory-bugfix polish on top of v12 (every pedal, ramp, idle, VVT, cooling, and 95 RON base-spark
+# setting stays byte-for-byte identical to v12):
+# 1. Hot-IAT spark-retard load-axis fix (0x743F0 + 0x76CBC from GM 2010 Euro-4 VA58301A): v11/v12 copied VA58301A's 0x765CC
+#    weights onto SA58300A's old load axis [26,37,48,61,68,110], shifting every column +1 step too high and zeroing hot-IAT
+#    retard up to load 26 (and weakening load 37 — directly matching the 47.2 C IAT load-37 knock logged on 2026-12-30_1836_v12).
+#    Copying VA58301A's matched load axis [13,26,37,48,61,68] + matching 0x76CBC aligns all 4 maps on 0x743F0 (both cold/positive
+#    maps 0x765FC & 0x76CEC are flat 128 across every cell, so cold timing is 100% unchanged).
+# 2. Overrun fuel-cut ramp tags (0x71976=0x1040, 0x71980=0x3089, 0x71986=0x506E): align the 3 upper-nibble pattern tags with
+#    v9-v12's reordered monotonic 0x7194A skip masks so the exhaust/cat temp model sees true skip fractions (1, 3, 5 of 8).
+# 3. GM 2010 Euro-4 fast-fall fuel-cut rescue (0x70275=36 = 1152 rpm, 0x709ED=-19 = -608 rpm/s, vs stock 992 rpm / -512 rpm/s):
+#    cancels/inhibits fuel cut 160 rpm earlier during rapid clutch-in RPM plunges.
+# 4. GM 2010 Euro-4 rear-O2 catalyst-aging trim cutoff (0x7011A=24 vs stock 64): stops rear-O2 delay trim learning earlier
+#    on aged catalysts so tired cats cannot bias long-term fuel trims (same Euro-4 Z16XER architecture as SA58300A).
+VARIANTS["v13"] = replace(
+    VARIANTS["v12"], label="v13", diff_name="DIFF_v13.md",
+    va_ign_temp_axis_and_opt_w=True,
+    fc_reentry_tags_aligned=True,
+    fc_fastfall=(36, -19),
+    lam_dly_cat_age_max=24,
+)
+
+VARIANTS["v13_stock_tstat"] = replace(
+    VARIANTS["v13"], label="v13_stock_tstat", diff_name="DIFF_v13_stock_tstat.md",
     custom_cooling=False,
     overheat_protection="stock_tstat",
     custom_ols=True,
@@ -1366,6 +1398,27 @@ def apply_all_edits(p: CalPatcher, prog: bytes, var: Variant):
         for st_i, (word, why_s) in enumerate(zip(m2_words, step_descs)):
             p.set_u16(g4, "E16", 0x71976 + 6 * st_i, word, f"m_fc_reentry_step{st_i} (CC02=2,s={st_i})", why_s, lambda v: f"{v:#06x}")
 
+    if var.fc_reentry_tags_aligned:
+        # Align upper-nibble pattern indices of the 3 active overrun ramp words with monotonic 0x7194A masks (low-byte skip masks 100% unchanged)
+        p.set_u16(g4, "E16, cat temp model", 0x71976, 0x1040, "m_fc_reentry_step0 (exit, 1/8 cut)",
+                  "Align overrun fuel-cut exit tag with monotonic 0x7194A (tag 4 -> 1 for 1/8 skipped mask 0x40; injector mask unchanged)",
+                  lambda v: f"{v:#06x}")
+        p.set_u16(g4, "E16, cat temp model", 0x71980, 0x3089, "m_fc_entry_step2 (enter, 3/8 cut)",
+                  "Align overrun fuel-cut entry step 1 tag with monotonic 0x7194A (tag 5 -> 3 for 3/8 skipped mask 0x89; injector mask unchanged)",
+                  lambda v: f"{v:#06x}")
+        p.set_u16(g4, "E16, cat temp model", 0x71986, 0x506E, "m_fc_entry_step3 (enter, 5/8 cut)",
+                  "Align overrun fuel-cut entry step 2 tag with monotonic 0x7194A (tag 3 -> 5 for 5/8 skipped mask 0x6E; injector mask unchanged)",
+                  lambda v: f"{v:#06x}")
+
+    if var.fc_fastfall is not None:
+        ff_rpm32, ff_grad = var.fc_fastfall
+        p.set_u8(g4, "E16, clutch-in plunge", 0x70275, ff_rpm32, "c_fc_fastfall_rpm32",
+                 "GM 2010 Euro-4 VA58301A fast-fall fuel-cut rescue ceiling (1152 rpm vs stock 992 rpm): inhibits/exits overrun fuel cut 160 rpm earlier during rapid clutch-in drops",
+                 lambda v: f"{v} ({v * 32} rpm)")
+        p.set_u8(g4, "E16, clutch-in plunge", 0x709ED, ff_grad & 0xFF, "c_fc_fastfall_grad",
+                 "GM 2010 Euro-4 VA58301A fast-fall fuel-cut rescue gradient (-608 rpm/s vs stock -512 rpm/s)",
+                 lambda v: f"{v - 256 if v > 127 else v} (s8, {(v - 256 if v > 127 else v) * 32} rpm/s)")
+
     if var.fc_reentry_cancel_grad is not None:
         p.set_u8(g4, "E16, near-stall with the clutch pressed", 0x709F0, var.fc_reentry_cancel_grad & 0xFF, "c_cut_ramp2_grad_thr",
                  "End the staged fuel return when rpm falls quickly. Pressing the clutch during a fuel cut or braking in gear can trigger this",
@@ -1707,9 +1760,25 @@ def apply_all_edits(p: CalPatcher, prog: bytes, var: Variant):
             va_bytes = va_path.read_bytes()
             va_w = list(va_bytes[0x65CC:0x65CC + 48])
             old_w = list(stock[0x65CC:0x65CC + 48])
+            if var.va_ign_temp_axis_and_opt_w:
+                va_ax = list(va_bytes[0x43F0:0x43F7])
+                old_ax = list(stock[0x43F0:0x43F7])
+                p.set_bytes(g8, "M8, hot-IAT knock", 0x743F0, va_ax, "ax_ign_temp_load",
+                            "Adopt GM 2010 Euro-4 Z16XER (VA58301A) shared load axis for hot-IAT/ECT spark weight maps: drops unreachable 110 load col and shifts left to [13,26,37,48,61,68] so 0x765CC aligns to its true load breakpoints (cold/pos maps 0x765FC/0x76CEC are flat 128 -> zero cold-timing change)",
+                            f"SA58300A {old_ax[1:]}", f"VA58301A {va_ax[1:]}")
             p.set_bytes(g8, "M8, hot-IAT knock", 0x765CC, va_w, "m_ign_temp_base_w",
-                        "Adopt GM 2010-2011 Z16XER (VA58301A) hot-IAT negative spark weight map (8x6 u8): strengthens >32 C IAT pull-away retard at 512-992 rpm high load (0.20-0.60 -> 0.50-0.70) while removing idle/light-load (load 26) hot retard (0.20-0.60 -> 0.00)",
+                        "Adopt GM 2010 Euro-4 Z16XER (VA58301A) hot-IAT negative spark weight map (8x6 u8): zeroes hot retard only at idle/vacuum (load 13) while strengthening >32 C IAT retard at load 37-68",
                         f"SA58300A 8x6 (col0={old_w[0::6]})", f"VA58301A 8x6 (col0={va_w[0::6]})")
+            if var.va_ign_temp_axis_and_opt_w:
+                va_opt_w = list(va_bytes[0x6CBC:0x6CBC + 48])
+                old_opt_w = list(stock[0x6CBC:0x6CBC + 48])
+                p.set_bytes(g8, "M8, hot-IAT knock", 0x76CBC, va_opt_w, "m_ign_temp_w_opt_neg",
+                            "Adopt GM 2010 Euro-4 Z16XER (VA58301A) matching opt-neg temperature weight map on shared load axis 0x743F0 (keeps v_ign_corr_cool aligned with v_ign_corr_iat; outside L2 checksum)",
+                            f"SA58300A 8x6 (col0={old_opt_w[0::6]})", f"VA58301A 8x6 (col0={va_opt_w[0::6]})")
+        if var.lam_dly_cat_age_max is not None:
+            p.set_u8(g8, "Fuel trim hygiene", 0x7011A, var.lam_dly_cat_age_max, "c_lam_dly_adapt_cat_age_max",
+                     "GM 2010 Euro-4 VA58301A catalyst-aging limit for rear-O2 switching-delay trim learning (24 vs stock 64): stops aged cats from skewing long-term fuel trims",
+                     lambda v: f"{v}")
 
     # =========================================================================
     # GROUP 9: Low-RPM Warm Exhaust VVT Trim & Full-Load VVT Threshold (Ford SIM29-inspired)
@@ -2228,8 +2297,15 @@ def verify_v2(stock: bytes, mod: bytes, pmaps: dict, l2: dict, var: Variant) -> 
 
     # Fuel-cut re-entry: staged when coasting back (mode 2), at once on pedal (mode 3, stock)
     mode = lambda c, m: [struct.unpack_from("<H", c, 0x1972 + 2 * m + 6 * st)[0] for st in range(4)]
-    exp_m2 = list(var.fc_reentry_mode2) + [0] * (4 - len(var.fc_reentry_mode2))
-    assert mode(mod, 2) == exp_m2 and mode(mod, 1) == mode(stock, 1) and mode(mod, 3) == mode(stock, 3) == [0] * 4
+    if var.fc_reentry_tags_aligned:
+        exp_m1 = [0x0000, 0x0000, 0x3089, 0x506E]
+        exp_m2 = [0x1040, 0x0000, 0x0000, 0x0000]
+        assert mode(mod, 1) == exp_m1 and mode(mod, 2) == exp_m2 and mode(mod, 3) == [0] * 4
+        assert [w & 0xFF for w in mode(mod, 1)] == [w & 0xFF for w in mode(stock, 1)]
+        assert [w & 0xFF for w in mode(mod, 2)] == [w & 0xFF for w in mode(stock, 2)]
+    else:
+        exp_m2 = list(var.fc_reentry_mode2) + [0] * (4 - len(var.fc_reentry_mode2))
+        assert mode(mod, 2) == exp_m2 and mode(mod, 1) == mode(stock, 1) and mode(mod, 3) == mode(stock, 3) == [0] * 4
     if var.fc_reentry_mode2 == (0x2088, 0x1040):
         m2_desc = "6/8, 7/8, all"
     elif var.fc_reentry_mode2 == (0x5089, 0x4040):

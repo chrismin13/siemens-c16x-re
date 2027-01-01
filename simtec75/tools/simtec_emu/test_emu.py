@@ -661,6 +661,17 @@ class Program(unittest.TestCase):
         self.assertGreater(jump_off, 200)          # stock jumps >6 Nm in one 10 ms step
         self.assertLessEqual(jump_on, 45)          # ramped to <=1.4 Nm/10 ms
         self.assertEqual(act_after_tap, 0)         # touching gas cancels ramp immediately
+        # Clutch-in or steep RPM plunge (<= -608 rpm/s) must also cancel fc_on immediately (zero stall delay!)
+        for setup in ("clutch", "neutral", "plunge"):
+            c = Cpu(self.img, cal_on)
+            c.call(self.label("ram_clear", "ram_clear"))
+            c["FDBE"] = 4; c["E15A"] = 1100; c["E16A"] = 780
+            c.b[0xCBC5] = 0 if setup == "neutral" else 3
+            c["FD40"] = (1 << 7) if setup == "clutch" else 0
+            c.b[0xCADB] = (256 - 20) if setup == "plunge" else 0
+            c.b[FW["fc_act"]] = 1; c.s[FW["fc_out"]] = -400; c.s["E4D6"] = 100
+            c.call(self.label("idle_support", "support_floor"))
+            self.assertEqual(c.b[FW["fc_act"]], 0, f"fc_on did not abort on {setup}")
 
     def test_coast_idle_i_freeze(self):
         """Freezes negative idle-I integration while coasting > idle_target + 100 rpm (>3 km/h), lets positive idle-I unwind to 0, and blends ls_nostack smoothly."""
@@ -735,19 +746,22 @@ class Program(unittest.TestCase):
         c.b[0xCD3A] = 132                           # sudden 0.8 V drop (blower/defroster/lights)
         c.call(self.label("idle_support", "support_floor"))
         self.assertGreaterEqual(c[FW["el_tq"]], 64) # immediate >=2 Nm catch
-        # 3) Fast A/C lag catch when v_ac_torque = -6 Nm and v_tq_loss_f still lags v_tq_loss
-        c[FW["fi_tq"]] = c[FW["el_tq"]] = 0
-        c.b[0xCD3A] = 140
-        c[FW["el_vref"]] = 140 << 8
-        c.s["E5F6"] = -192                          # -6.0 Nm A/C compressor load
-        c.s["E646"] = -512                          # live loss -16 Nm
-        c.s["E648"] = -320                          # slow filtered loss still -10 Nm (6 Nm lag!)
-        c.call(self.label("idle_support", "support_floor"))
-        self.assertEqual(c[FW["lc_last"]], 192)     # exact +6.0 Nm A/C lag compensated immediately
+        # 3) Fast A/C lag catch (OFF by default because stock 700 ms pre-lead + 130% boost handles A/C; works when enabled live)
+        cal_ac = build.calibration(v12, {"ac_on": 1})
+        c_ac = Cpu(self.img, cal_ac)
+        c_ac.call(self.label("ram_clear", "ram_clear"))
+        c_ac["FDBE"] = 4
+        c_ac.b[0xCD3A] = 140
+        c_ac[FW["el_vref"]] = 140 << 8
+        c_ac.s["E5F6"] = -192                       # -6.0 Nm A/C compressor load
+        c_ac.s["E646"] = -512                       # live loss -16 Nm
+        c_ac.s["E648"] = -320                       # slow filtered loss still -10 Nm (6 Nm lag!)
+        c_ac.call(self.label("idle_support", "support_floor"))
+        self.assertEqual(c_ac[FW["lc_last"]], 192)  # exact +6.0 Nm A/C lag compensated when enabled
         # Once slow loss catches up, A/C catch fades cleanly to 0
-        c.s["E648"] = -512
-        c.call(self.label("idle_support", "support_floor"))
-        self.assertEqual(c[FW["lc_last"]], 0)
+        c_ac.s["E648"] = -512
+        c_ac.call(self.label("idle_support", "support_floor"))
+        self.assertEqual(c_ac[FW["lc_last"]], 0)
 
     def test_cold_start_idle_glide_and_koeo_oil_fix(self):
         """Cold start (<45 C) glides idle target up to <=1150 rpm; warm start (90 C) adds 0; KOEO freezes oil temp."""
@@ -950,8 +964,10 @@ class Program(unittest.TestCase):
         c.call(self.label("clutch_start", "crank_cut"))
         c.call(0x0D0CE4)                            # real tq_cyl_cut_apply -> hooks fuel_cut_pattern
         self.assertEqual((c["F6B6"], c["F6B2"], c.b[0xC92F], c["F6C2"]), (0, 0, 8, 0x80FF))
-        # Verify one-touch starter timeout (0x7075A = 200 = 2.0 s) is enabled in v12_p3 calibration!
+        # Verify one-touch starter (0x7075A=200), fast Damping Air Reserve spark blend (0x70594=8192), and 1 Nm reserve hyst (0x7096C=32)
         self.assertEqual(int.from_bytes(cal[0x75A:0x75C], "little"), 200)
+        self.assertEqual(int.from_bytes(cal[0x594:0x596], "little"), 8192)
+        self.assertEqual(int.from_bytes(cal[0x96C:0x96E], "little"), 32)
         # Tap gas (>3%) -> immediately aborts oil-prime & stops MIL flashing!
         c.b[0xCB35] = 10
         c.call(0xCE35C)

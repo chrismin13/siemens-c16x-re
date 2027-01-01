@@ -35,17 +35,17 @@ tested = "Simulated on recorded drives and in the full C166 engine emulator. Sup
 id = "p3"
 name = "Program p3"
 short = "p3"
-title = "Full driveability, cruise, care & live-tuning program (on v12)"
-status = "Built and simulated on top of v12 — never flashed yet (waiting for bench test on spare ECU)"
+title = "Full driveability, cruise, care & live-tuning program (on v13)"
+status = "Built and simulated on top of v13 — never flashed yet (waiting for bench test on spare ECU)"
 on_car = false
 based_on = "p2"
-base_cal = "v12"
+base_cal = "v13"
 binary = "program/out/O758301C_p3.BIN"
-cal = "program/out/SA58300A_v12_p3.dr"
-summary = "Builds on v12 with every proven p2 feature plus smoother low-speed throttle control (10 ms pedal, 4x finer bottom pedal, S-curve across drivetrain slack, Damping Air Reserve), anti-stacking and instant low-rev spark cushion, silky fuel-cut return to idle, instant A/C and electrical-load catches, cold-only high-idle glide, hot-oil camshaft protection, cruise shift survival and gentle Cancel, delayed crank pre-prime, safe oil-prime mode, rich telemetry, and live on-the-fly RAM adjustment."
+cal = "program/out/SA58300A_v13_p3.dr"
+summary = "Builds on v13 with every proven p2 feature plus smoother low-speed throttle control (10 ms pedal, 4x finer bottom pedal, continuous S-curve across drivetrain slack, Damping Air Reserve with fast spark authority), smoothly blended anti-stacking and instant low-rev spark cushion, silky fuel-cut return to idle, fan pre-relay inrush and electrical-dip catches, cold-only high-idle glide, smoothly slewed hot-oil camshaft protection, cruise shift survival and gentle Cancel, one-touch clutch starter and delayed crank pre-prime, safe oil-prime mode, rich telemetry, and live on-the-fly RAM adjustment."
 cal_notes = [
-  "All of v12's tuned maps (pedal, ramps, idle, cams, cooling, spark, knock, fueling) stay untouched — unlike p2, Normal tip-in ramps are NOT stretched.",
-  "Two regular calibration settings change vs v12: cruise single-click step returns from 10 km/h to 2 km/h (holding + or − now jumps cleanly by 10 km/h), and the one-touch starter timeout is set to 2.0 s (safe on p3 because releasing the clutch cuts cranking immediately).",
+  "All of v13's tuned maps (pedal, ramps, idle, cams, cooling, spark, knock, fueling) stay untouched — unlike p2, Normal tip-in ramps are NOT stretched.",
+  "Four regular calibration settings are equipped alongside p3's switches: cruise single-click step returns from 10 km/h to 2 km/h (holding + or − jumps cleanly by 10 km/h), the one-touch starter timeout is set to 2.0 s (safe because lifting the clutch cuts cranking immediately), the spark-torque blend-down rate is sped up (~0.08 s vs stock 1.82 s) so Damping Air Reserve holds pre-filled air cleanly on spark, and 1.0 Nm of hysteresis is added to the 3.0 Nm torque-reserve switch so the low-rev spark cushion never chatters.",
   "Every new feature has its own switch byte. Leaving any switch off or blank runs bit-for-bit identical to the Factory program.",
 ]
 tested = "Passes static safety lint, 48 emulator/audit/fuzz/regression tests, 46 flasher tests, and 36 extreme safety-monitor stress tests with 0 faults. Must be bench-tested on a spare ECU before going on the car."

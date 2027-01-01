@@ -1,0 +1,24 @@
+name = "v13"
+sha256 = ["08e54624"]
+file = "SA58300A_custom_v13.dr"
+title = "Hot-intake spark axis fix and GM 2010 Euro-4 factory refinements"
+status = "Built and simulated (also built as v13_stock_tstat for stock 105 C thermostats); ready to flash on stock program or under p3 (v13_p3)"
+order = 13
+series = true
+based_on = "v12"
+
+wanted = "Keep every driveability, pedal, damping, idle, VVT, cooling, and 95 RON base-spark setting from v12 untouched while fixing the hot-intake spark-retard load-axis mismatch caught on review (and matching the hot-city 95 RON light-load knock logged on v12), aligning the three overrun fuel-cut ramp tags with the reordered cylinder-cut table, and rolling in two clean GM 2010 Euro-4 Z16XER factory fixes."
+changed = [
+  "Shifted the hot-intake and hot-coolant spark-retard load columns to GM's 2010 Euro-4 Z16XER breakpoints (and matched the paired optimum-spark negative temperature weight table) so hot-air timing retard actually protects light cruise and gentle pull-away instead of dropping to zero below medium load",
+  "Aligned the three overrun fuel-cut ramp level tags (1, 3, and 5 of 8 skipped) with the fixed cylinder-cut table so the exhaust and catalyst temperature model sees the true cut fraction during brief coast transitions (injector skip patterns unchanged)",
+  "Adopted GM's 2010 Euro-4 fast-fall fuel-cut rescue ceiling (1,152 rpm at -608 rpm/s, up from 992 rpm at -512 rpm/s) so rapid clutch-in rev drops cancel fuel cut 160 rpm sooner",
+  "Adopted GM's 2010 Euro-4 rear-O2 catalyst-aging cutoff (24, down from 64) so an aging catalytic converter stops biasing long-term fuel trims",
+]
+drove = "Not flashed yet. Verified against v12 in the calibration simulator (Normal and Sport, zero regressions) and in the full C166 engine and safety-monitor stress tests."
+learned = "Reviewing v12 against stock uncovered that v11 had copied GM's 2010 hot-intake spark-retard weights without their shifted load axis — explaining the light-load knock logged during v12's 47 C hot-city 95 RON drive."
+
+[why]
+"spark/temperature_weight" = { why = "GM's 2010 Euro-4 Z16XER update dropped an unreachable full-load column and shifted the shared load breakpoints one step lower so hot-intake retard zeroes out only at idle vacuum while protecting light cruise and gentle pull-away. Copying the weights without the shifted axis left a 4 to 5.4 degree hot-air blind spot at light load, which showed up directly on v12's 47 C hot-city 95 RON log. Bringing over the matched axis and paired weight table closes that blind spot while leaving cold timing 100% unchanged.", catch = "Slightly more spark retard during light-load driving when intake air exceeds 32 C — exactly what GM calibrated for 95 RON knock protection." }
+"fuel_cut/fastfall" = { why = "When pressing the clutch while coasting off-gas, raising the rapid-drop fuel-cut rescue ceiling from 992 rpm to GM's 2010 value of 1,152 rpm (at -608 rpm/s) restores fuel 160 rpm earlier during steep rev plunges.", catch = "None in normal in-gear braking, where revs fall slower than -608 rpm/s." }
+"fuel_cut/in_steps" = { why = "v9 fixed the scrambled stock cylinder-cut table so pattern numbers 0 through 8 cut 0 through 8 injections. Updating the three overrun ramp tags (1, 3, and 5) keeps the exhaust temperature model consistent with the actual injector skip masks.", catch = "None — physical injector pulses during the overrun ramp are completely unchanged." }
+"mixture/rear_o2_aging" = { why = "As a catalytic converter ages and loses oxygen storage, rear-O2 fluctuations can skew long-term fuel trims. GM lowered the catalyst-aging cutoff from 64 to 24 in the 2010 Euro-4 Z16XER calibration so trim adaptation relies solely on the front O2 sensor once the catalyst wears.", catch = "None on a healthy catalyst; strictly protective as the catalyst ages." }

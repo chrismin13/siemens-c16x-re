@@ -88,10 +88,10 @@ at = 45
 [[setting]]
 id = "temperature_weight"
 title = "Where hot-air pullback applies"
-items = ["m_ign_temp_w_base_neg"]
-say = "How much of the hot-air spark pullback is used at each speed and load."
+items = ["m_ign_temp_w_base_neg", "m_ign_temp_w_base_pos", "m_ign_temp_w_opt_neg", "m_ign_temp_w_opt_pos"]
+say = "How much of the temperature spark shift is used at each speed and load."
 text = """
-Hot intake air mainly makes the engine knock under load, not at light cruise or idle. This weight lets the ECU pull timing hard under load without wasting efficiency when coasting or idling.
+Hot intake air mainly makes the engine knock under load, not at idle vacuum. All four temperature weight maps share the same load breakpoints, letting the ECU pull timing firmly under load when intake air is hot while leaving idle vacuum and cold-advance weights clean.
 """
 higher = "stronger spark pullback when intake air is hot"
 lower = "less pullback in that speed and load zone"

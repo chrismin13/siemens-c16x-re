@@ -46,17 +46,19 @@ VALUES = {
     "ls_res_max": 192, "ls_res_rpm": 1250, "ls_res_ped": 30,                                      # 6.0 Nm below 850 rpm, fades to 0 by 1250 rpm / 12% pedal
     # p3 Phase 1: Ford-style 10 ms pedal sampling + 4x fine 10-bit bottom pedal (0..23.5% travel)
     "p10_on": 1, "pf_on": 1, "pf_max": 60,
-    # p3 Phase 1: S-curve jerk limiter + soft 0 Nm lash crossing + Ford SIM29 C1 Damping Air Reserve
-    "sc_on": 1, "sc_band": 192, "sc_min": 112, "sc_jerk": 28,
+    # p3 Phase 1: S-curve jerk limiter (continuous everywhere; 64 = 2.0 Nm/10 ms^2 cuts jerk ~4x while keeping 100 ms firm tip-in) + Ford SIM29 C1 Damping Air Reserve
+    "sc_on": 1, "sc_band": 192, "sc_min": 112, "sc_jerk": 64,
     "dr_on": 1, "dr_rpm": [25, 38, 50, 63, 94, 125, 156, 188], "dr_cap": [16, 16, 14, 11, 7, 3, 0, 0], "dr_scale": 32,
     # p3 Phase 1: Ford SIM29 C2 hot-oil exhaust cam park protection (106 C <= 1408 rpm, 135 C anywhere)
     "op_on": 1, "op_lo": 146, "op_hi": 175, "op_rpm": 44,
     # p3 Phase 2: Silky fuel-cut re-entry, coast idle-I freeze, transient load catches
+    # Note: ac_on defaults to 0 because Opel's factory ac_compressor_ctrl already pre-leads A/C torque by 700 ms before clutch close
+    # with a built-in 130% inrush boost (m_ac_torque_on_fade = 83/64) and 0 ms filter lag into v_tq_loss (0xE646).
     "fc_on": 1, "fc_step": 40,                                                                    # 1.25 Nm/10 ms (~160 ms smooth re-entry)
     "iz_on": 1, "iz_band": 10,                                                                    # freeze neg idle I > idle_target + 100 rpm while rolling
-    "fi_on": 1, "fi_nm": 4,                                                                       # +4.0 Nm decaying ~0.9 s fan relay inrush pulse
+    "fi_on": 1, "fi_nm": 4,                                                                       # +4.0 Nm decaying ~0.9 s fan relay pre-inrush pulse
     "el_on": 1, "el_nm": 4,                                                                       # up to +4.0 Nm fast catch on >0.4 V (>=0.5 V) electrical dip
-    "ac_on": 1, "ac_cap": 8,                                                                      # up to +8.0 Nm fast A/C load lead (eliminates 1.28 s lag)
+    "ac_on": 0, "ac_cap": 8,                                                                      # OFF by default (stock 700 ms pre-lead + 130% boost already handles A/C); live-toggleable
     # p3 Phase 2: Cold-only post-start high-idle glide + KOEO oil-temp bug fix
     "cg_on": 1, "cg_rpm": 160, "cg_sec": 20, "cg_ect": 124,                                       # +160 rpm over 20 s when ECT < 45 C (capped <=1150 rpm)
     "oi_on": 1,
@@ -74,12 +76,18 @@ CAL_OVERRIDES = {
         "oh_hi": 219, "oh_lo": 215,                                                               # 116.25 C on / 113.25 C off (above fan stages 1-3)
         "op_lo": 152,                                                                             # 112 C low-RPM oil cam park (vs 106 C on 96 C stat)
     },
+    "v13_stock_tstat": {
+        "oh_hi": 219, "oh_lo": 215,                                                               # 116.25 C on / 113.25 C off (above fan stages 1-3)
+        "op_lo": 152,                                                                             # 112 C low-RPM oil cam park (vs 106 C on 96 C stat)
+    },
 }
-# With Damping Air Reserve + S-curve active, keep v12's tuned Normal tip-in ramps at 1.0x (no blind 1.4x stretching).
+# With Damping Air Reserve + S-curve active, keep v12/v13's tuned Normal tip-in ramps at 1.0x (no blind 1.4x stretching).
 RAMPS = 1.0
 CRUISE = ((0x708AA, 2 * 128),             # c_cru_tap_step: clicks stock 2 km/h (held button jumps in tens via ch_on)
           (0x70894, 35 * 128))            # c_cru_tap_delta_max, stock 20 km/h: room for three jumps ahead of the car
 ONE_TOUCH_STARTER = (0x7075A, 200)        # c_starter_keyoff_abort: 2.0 s one-touch crank (safe on p3 because ct_on cuts on clutch-up)
+IGNPATH_BLEND_DN = (0x70594, 8192)        # c_ignpath_blend_dn: ~80 ms spark-torque blend-down (stock 360 = 1.82 s) so Damping Air Reserve actually holds torque via spark!
+TQ_RES_ON_HYST = (0x7096C, 32)            # c_tq_res_on_hyst: 1.00 Nm hysteresis on 3.00 Nm torque-reserve switch (stock 0 -> eliminates chatter as ls_res_max fades!)
 TIP_IN = (0x922D8, 0x922E4, 0x922F0)      # descriptors of the pass maps, rpm x gear, u8
 
 
@@ -138,6 +146,12 @@ def calibration(source: bytes, values=None, patches=PATCHES, ramps=1.0, check_ov
     if values.get("ct_on") == 1:
         a, v = ONE_TOUCH_STARTER
         img[a - 0x70000:a - 0x70000 + 2] = v.to_bytes(2, "little")
+    if values.get("dr_on") == 1:
+        a, v = IGNPATH_BLEND_DN
+        img[a - 0x70000:a - 0x70000 + 2] = v.to_bytes(2, "little")
+    if values.get("ls_on") == 1:
+        a, v = TQ_RES_ON_HYST
+        img[a - 0x70000:a - 0x70000 + 2] = v.to_bytes(2, "little")
     for p in patches:
         for i in p.items:
             d, o = i.encode(values[i.name]), i.address - 0x70000
@@ -150,7 +164,7 @@ def calibration(source: bytes, values=None, patches=PATCHES, ramps=1.0, check_ov
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--list", action="store_true")
-    p.add_argument("--cal", nargs="*", default=["v12", "v12_stock_tstat"], help="calibrations to equip, default v12 and v12_stock_tstat")
+    p.add_argument("--cal", nargs="*", default=["v13", "v13_stock_tstat"], help="calibrations to equip, default v13 and v13_stock_tstat")
     a = p.parse_args()
     prog, listing = program()
     for name, hooks, at, code, _ in listing:
