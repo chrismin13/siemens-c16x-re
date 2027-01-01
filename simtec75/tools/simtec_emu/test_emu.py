@@ -561,38 +561,67 @@ class Program(unittest.TestCase):
         self.assertEqual(e.c.s[RAM + 18], 0)
 
     def test_vvt_hot_oil_exhaust_cam_park(self):
-        """Ford SIM29 C2 hot-oil exhaust cam park: parks at 171 above 106 C at <=1408 rpm or above 135 C anywhere, with hysteresis."""
+        """Ford SIM29 C2 hot-oil exhaust cam park: feeds park target BEFORE stock slew/PT1 so entry & exit ramp smoothly."""
         v12 = (SIMTEC / "custom/out/SA58300A_custom_v12.dr").read_bytes()
         cal = build.calibration(v12)
         entry = self.label("vvt_oil_park", "oil_cam_park")
+        # Probe wrapper to inspect returned r12 from oil_cam_park
+        probe_src = "probe:\n calls fn\n mov r4,r12\n rets"
+        probe_code, _ = assemble(probe_src, 0xE7100, {"fn": entry})
         c = Cpu(self.img, cal)
+        c.load(0xE7100, probe_code)
         c.call(self.label("ram_clear", "ram_clear"))
-        c.b[0xD40C] = 0
-        # Normal 95 C (raw 135) at 1000 rpm (rpm32=31): untouched
-        c.b[0xCB19], c.b[0xCADA], c.b[0xD63C] = 135, 31, 120
-        c.call(entry)
-        self.assertEqual(c.b[0xD63C], 120)
-        # Hot 108 C (raw 148) at 1000 rpm (rpm32=31 <= 44): parked at 171
-        c.b[0xCB19], c.b[0xCADA], c.b[0xD63C] = 148, 31, 120
-        c.call(entry)
-        self.assertEqual(c.b[0xD63C], 171)
+        c.b[0xD63D] = 120                           # unparked raw target
+        # Normal 95 C (raw 135) at 1000 rpm: returns unparked raw target (120)
+        c.b[0xCB19], c.b[0xCADA] = 135, 31
+        self.assertEqual(c.call(0xE7100), 120)
+        # Hot 108 C (raw 148) at 1000 rpm: returns park target (171) into stock slew/PT1
+        c.b[0xCB19], c.b[0xCADA] = 148, 31
+        self.assertEqual(c.call(0xE7100), 171)
         # Hysteresis: 105 C (raw 145 >= 146-3) stays parked
-        c.b[0xCB19], c.b[0xCADA], c.b[0xD63C] = 145, 31, 120
-        c.call(entry)
-        self.assertEqual(c.b[0xD63C], 171)
-        # Cooled to 100 C (raw 140 < 143): unparks
-        c.b[0xCB19], c.b[0xCADA], c.b[0xD63C] = 140, 31, 120
-        c.call(entry)
-        self.assertEqual(c.b[0xD63C], 120)
-        # Very hot 136 C (raw 176) at 3200 rpm (rpm32=100): parks even at high RPM
-        c.b[0xCB19], c.b[0xCADA], c.b[0xD63C] = 176, 100, 120
-        c.call(entry)
-        self.assertEqual(c.b[0xD63C], 171)
+        c.b[0xCB19], c.b[0xCADA] = 145, 31
+        self.assertEqual(c.call(0xE7100), 171)
+        # Cooled to 100 C (raw 140 < 143): unparks cleanly
+        c.b[0xCB19], c.b[0xCADA] = 140, 31
+        self.assertEqual(c.call(0xE7100), 120)
+        # Very hot 136 C (raw 176) at 3200 rpm: parks even at high RPM
+        c.b[0xCB19], c.b[0xCADA] = 176, 100
+        self.assertEqual(c.call(0xE7100), 171)
+        # Full cam_target_schedule slew/PT1 integration: entering & exiting park must ramp smoothly (never jump in 1 tick!)
+        c2 = Cpu(self.img, cal)
+        c2.call(self.label("ram_clear", "ram_clear"))
+        c2["FDBE"] = 8                              # running drive
+        c2["E15A"] = 1200; c2.b[0xCADA] = 1200 // 32
+        c2["D402"] = 15000                          # part-load cam load
+        c2.b[0xD3EA] = 2                            # v_cam_ctrl_state = normal active
+        c2.b[0xD65D] = 1                            # exhaust map enabled
+        c2.b[0xD643] = 0                            # warm blend
+        c2.b[0xD540] = 0                            # exhaust cam active
+        c2["D65E"] = c2["D660"] = 0x0400            # 4 counts/tick slew rate
+        c2.b[0xCB19] = 135                          # 95 C oil -> unparked
+        c2.call(0x0C15E0)
+        raw = c2.b[0xD63D]
+        c2["D63E"] = c2["D640"] = raw << 8
+        c2.b[0xD63C] = raw
+        c2.b[0xCB19] = 148                          # 108 C oil -> trigger hot-oil park
+        for _ in range(5):
+            c2.call(0x0C15E0)
+        self.assertGreater(c2.b[0xD63C], raw)
+        self.assertLess(c2.b[0xD63C], 171)          # ramped via stock slew/PT1, NOT jumped in 1 tick!
+        # Settle into park, then cool down -> exit must also ramp smoothly (not slam back in 1 tick!)
+        for _ in range(80):
+            c2.call(0x0C15E0)
+        self.assertEqual(c2.b[0xD63C], 171)
+        c2.b[0xCB19] = 135                          # cool down -> unpark
+        for _ in range(5):
+            c2.call(0x0C15E0)
+        self.assertLess(c2.b[0xD63C], 171)
+        self.assertGreater(c2.b[0xD63C], raw + 10)  # smooth ramp out, no 38-deg jump!
         # Switched off (v12 stock cal): untouched even at 136 C
         c_off = Cpu(self.img, v12)
-        c_off.b[0xCB19], c_off.b[0xCADA], c_off.b[0xD63C] = 176, 31, 120
-        c_off.call(entry)
-        self.assertEqual(c_off.b[0xD63C], 120)
+        c_off.load(0xE7100, probe_code)
+        c_off.b[0xCB19], c_off.b[0xCADA], c_off.b[0xD63D] = 176, 31, 120
+        self.assertEqual(c_off.call(0xE7100), 120)
 
     def test_fuel_cut_reentry_ramp_and_pedal_cancel(self):
         """Silky fuel-cut re-entry ramps v_tq_min smoothly on 0-pedal return to idle, and cancels immediately on pedal touch."""
@@ -634,10 +663,11 @@ class Program(unittest.TestCase):
         self.assertEqual(act_after_tap, 0)         # touching gas cancels ramp immediately
 
     def test_coast_idle_i_freeze(self):
-        """Freezes negative idle-I integration while coasting > idle_target + 100 rpm (>3 km/h), never when parked."""
+        """Freezes negative idle-I integration while coasting > idle_target + 100 rpm (>3 km/h), lets positive idle-I unwind to 0, and blends ls_nostack smoothly."""
         v12 = (SIMTEC / "custom/out/SA58300A_custom_v12.dr").read_bytes()
         cal = build.calibration(v12)
         entry = self.label("idle_support", "idle_i_freeze")
+        # 1) Already-negative idle I freezes while coasting (25 km/h), still integrates when parked (0 km/h)
         for speed, should_freeze in ((25, True), (0, False)):
             c = Cpu(self.img, cal)
             c.call(self.label("ram_clear", "ram_clear"))
@@ -647,13 +677,43 @@ class Program(unittest.TestCase):
             c["E16A"], c["E15A"] = 780, 1200        # +420 rpm above target
             c.b[0xCBC6] = speed
             c.s["D3BA"] = -420                      # negative error (rpm > target -> integrates down)
-            c.s["D3B8"] = c.s["D3D4"] = 100
+            c.s["D3B8"] = c.s["D3D4"] = -40
             for _ in range(30):
                 c.call(entry)
             if should_freeze:
-                self.assertEqual(c.s["D3B8"], 100)
+                self.assertEqual(c.s["D3B8"], -40)
             else:
-                self.assertLess(c.s["D3B8"], 100)
+                self.assertLess(c.s["D3B8"], -40)
+        # 2) Positive wound-up idle I (+100) MUST unwind to 0 Nm while coasting downhill (never lock positive!)
+        c = Cpu(self.img, cal)
+        c.call(self.label("ram_clear", "ram_clear"))
+        c.b[0xC93C] = 1
+        c["FD4E"] = 1 << 2
+        c["FDBE"] = 4
+        c["E16A"], c["E15A"] = 780, 1200
+        c.b[0xCBC6] = 25
+        c.s["D3BA"] = -420
+        c.s["D3B8"] = c.s["D3D4"] = 100
+        for _ in range(150):
+            c.call(entry)
+        self.assertEqual(c.s["D3B8"], 0)            # unwound cleanly to 0 Nm and stopped (no negative dip, no stuck push!)
+        # 3) ls_nostack ramps smoothly across idle_target..idle_target+128 rpm (no 1-rpm cliff at 779->780!)
+        cuts = []
+        for rpm in (779, 780, 781, 844, 908):
+            c = Cpu(self.img, cal)
+            c.call(self.label("ram_clear", "ram_clear"))
+            c["FDBE"] = 8                           # drive state
+            c["E16A"], c["E15A"] = 780, rpm
+            c.b[0xCB35] = 10                        # light pedal
+            c.s["D3B8"] = 320                       # +10 Nm wound-up idle I
+            c.s["E646"] = c.s["E648"] = -400
+            c.s["E4D6"] = 200
+            c.call(self.label("idle_support", "support_floor"))
+            cuts.append(c.s["E4D6"])
+        self.assertEqual(cuts[0], cuts[1])          # 779 and 780 rpm identical (zero cliff!)
+        self.assertLess(cuts[1] - cuts[2], 10)      # +1 rpm steps by <0.3 Nm (not 10 Nm!)
+        self.assertGreater(cuts[2], cuts[3])        # ~50% blended at +64 rpm
+        self.assertGreater(cuts[3], cuts[4])        # 100% blended at +128 rpm
 
     def test_load_catches_fan_elec_ac(self):
         """Fan relay inrush pulse, electrical voltage-dip catch, and fast A/C lag catch all fire cleanly and decay/fade."""
@@ -739,26 +799,63 @@ class Program(unittest.TestCase):
         for _ in range(40):
             c.call(self.label("cruise_plus", "pub_cruise_maxsel"))
         self.assertGreater(c["E5EE"], 3800)
-        # Quick clutch press (1.0 s < 3.5 s): cruise stays armed (FD3C.8 stays 0) AND torque drops to 0 immediately
+        # Quick clutch shift 3rd -> 4th running BOTH cru_cancel_wrap AND cru_dev_wrap (real cru_deviation_cancel):
+        # gear drops to 0 during clutch-in, RPM drops from 2700 -> 2000 (ratio change >30%), then 4th gear engages!
+        c.b[0xCD3A] = 140                           # 14.3 V battery (above ubatt min)
+        c.b[0xC7DC] = 0; c.b[0xC7BD] = 0
+        c.b[0xCBC5] = 3                             # 3rd gear
+        c["E15A"] = 2700                            # 2700 rpm @ 80 km/h
+        c["D19C"] = 80 * 128                        # cruise target = 80 km/h
+        c.b[0xC7C2] = 1                             # cru_state = hold
+        c.call(self.label("cruise_plus", "cru_dev_wrap"))
+        c["D19E"] = c["D184"]                       # latch 3rd-gear ratio on engagement
         c["FD40"] = 1 << 7                          # clutch pressed
-        for _ in range(100):
+        c.b[0xCBC5] = 0                             # neutral during shift!
+        c["E15A"] = 1400                            # RPM drops while clutch is in
+        for _ in range(80):
             c.call(self.label("cruise_plus", "cru_cancel_wrap"))
+            c.call(self.label("cruise_plus", "cru_dev_wrap"))
             c.call(self.label("cruise_plus", "pub_cruise_maxsel"))
-        self.assertEqual(c.bit("FD3C", 8), 0)       # NOT cancelled!
+        self.assertEqual(c.bit("FD3C", 8), 0)       # NOT hardware-cancelled!
+        self.assertEqual(c.bit("FD3C", 9), 0)       # NOT deviation-cancelled despite gear==0 & ratio drop!
         self.assertEqual(c.b[FW["cr_cl_hold"]], 1)
         self.assertEqual(c["E5EE"], 0)              # zero cruise torque -> no clutch-in rev blip!
-        # Release clutch: resumes smoothly, clears stale wound-up demand, and sets FD3C.15 to re-init integral for new gear
+        # Release clutch into 4th gear (2000 rpm @ 80 km/h: 26% lower ratio; first 50 ms gear filter still says 0, then 4)
         c["FD40"] = 0
-        c.call(self.label("cruise_plus", "cru_cancel_wrap"))
-        self.assertEqual(c.b[FW["cr_cl_hold"]], 0)
+        c["E15A"] = 2000
+        for i in range(60):
+            if i == 5:
+                c.b[0xCBC5] = 4                     # 4th gear recognized after 50 ms
+            c.call(self.label("cruise_plus", "cru_cancel_wrap"))
+            c.call(self.label("cruise_plus", "cru_dev_wrap"))
+        self.assertEqual(c.bit("FD3C", 8), 0)
+        self.assertEqual(c.bit("FD3C", 9), 0)       # survived full 3rd->4th shift AND re-latched 4th gear ratio!
+        self.assertEqual(c.b[FW["cr_cl_hold"]], 0)  # settle window cleanly finished
+        self.assertEqual(c["D19E"], c["D184"])      # v_cru_ratio_engaged updated to 4th gear!
         self.assertEqual(c.bit("FD3C", 15), 1)
         self.assertEqual(c["D18E"], 0)
+        # Shifting into 1st gear MUST cancel immediately once clutch is released!
+        c["FD40"] = 1 << 7; c.b[0xCBC5] = 0
+        c.call(self.label("cruise_plus", "cru_cancel_wrap"))
+        c.call(self.label("cruise_plus", "cru_dev_wrap"))
+        c["FD40"] = 0; c.b[0xCBC5] = 1              # released into 1st gear!
+        c.call(self.label("cruise_plus", "cru_cancel_wrap"))
+        c.call(self.label("cruise_plus", "cru_dev_wrap"))
+        self.assertEqual(c.bit("FD3C", 9), 1)       # 1st gear immediately suspends cruise!
+        c["FD3C"] &= ~(1 << 9); c.b[0xCBC5] = 4
         # Holding clutch past 3.5 s cancels cruise
         c["FD40"] = 1 << 7
         for _ in range(360):
             c.call(self.label("cruise_plus", "cru_cancel_wrap"))
         self.assertEqual(c.bit("FD3C", 8), 1)
-        # Stalk Cancel (no brake, FD3C.8 == 0): glides smoothly down to 0 and keeps 0xD18E mirroring cr_dmd_f for L2
+        # Safety suspend (v_cru_cmd == 2 or FD3C.9 == 1) must NEVER arm soft glide-off!
+        c["FD40"] = 0
+        c["FD3C"] = (1 << 14) | (1 << 11)
+        c[FW["cr_dmd_f"]] = 3000
+        c.b[0xC7BD] = 2                             # suspend command (overspeed/ratio/gear)
+        c.call(self.label("cruise_plus", "cru_sm_wrap"))
+        self.assertEqual(c.b[FW["cr_soft_off"]], 0) # NEVER glides on safety suspend!
+        # Stalk Cancel (v_cru_cmd == 1, no brake, FD3C.8 == 0, FD3C.9 == 0): glides smoothly down to 0 and keeps 0xD18E mirroring cr_dmd_f for L2
         c["FD40"] = 0
         c["FD3C"] = (1 << 14) | (1 << 11)
         c[FW["cr_dmd_f"]] = 3000
@@ -845,12 +942,16 @@ class Program(unittest.TestCase):
         c.load(0xE7000, code)
         c.b[0xC768] = 0x55
         self.assertEqual(c.call(0xE7000), 0x56)
-        # Fuel cuts: prime_cut, crank_cut, seg_cut all zero/skip 8/8
+        # Fuel cuts: prime_cut, crank_cut, and REAL 10 ms tq_cyl_cut_apply (with v_cut_ramp_mode == 0 during crank!) all zero/skip 8/8
         c["F6B6"] = c["F6B2"] = 1234
+        c.b[0xCC02] = 0                             # v_cut_ramp_mode = 0 during cranking!
+        c.b[0xCBB6] = 0                             # v_cyl_cut_pattern_req = 0
         c.call(self.label("clutch_start", "prime_cut"))
         c.call(self.label("clutch_start", "crank_cut"))
-        c.call(self.label("clutch_start", "seg_cut"))
+        c.call(0x0D0CE4)                            # real tq_cyl_cut_apply -> hooks fuel_cut_pattern
         self.assertEqual((c["F6B6"], c["F6B2"], c.b[0xC92F], c["F6C2"]), (0, 0, 8, 0x80FF))
+        # Verify one-touch starter timeout (0x7075A = 200 = 2.0 s) is enabled in v12_p3 calibration!
+        self.assertEqual(int.from_bytes(cal[0x75A:0x75C], "little"), 200)
         # Tap gas (>3%) -> immediately aborts oil-prime & stops MIL flashing!
         c.b[0xCB35] = 10
         c.call(0xCE35C)

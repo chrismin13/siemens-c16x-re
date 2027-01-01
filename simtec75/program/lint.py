@@ -66,9 +66,12 @@ ALLOWED_STOCK_WRITES: dict[str, set[int]] = {
     "scurve_and_reserve": {
         FW["v_tq_damped"], FW["v_tq_damped_prev"], FW["v_tq_ind_req"], FW["v_tq_damp_lag"], FW["mdl"],
     },
-    "vvt_oil_park": {FW["v_cam_exh_tgt"]},
+    "vvt_oil_park": set(),
     "cold_glide_and_oil": {FW["v_idle_target"], FW["v_rpm_idle_ratio"]},
-    "cruise_plus": {FW["v_cru_flags"], FW["v_clutch_flags"], FW["v_cru_demand"]},
+    "cruise_plus": {
+        FW["v_cru_flags"], FW["v_clutch_flags"], FW["v_cru_demand"],
+        FW["v_gear"], FW["v_trans_mode"], FW["v_cru_ratio_engaged"],
+    },
     "vvt_cam_lead": {FW["v_cam_load"]},
     "live_tune": {FW["v_diag_len"], FW["v_diag_nrc"]},
 }

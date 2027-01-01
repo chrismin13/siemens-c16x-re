@@ -79,6 +79,7 @@ CAL_OVERRIDES = {
 RAMPS = 1.0
 CRUISE = ((0x708AA, 2 * 128),             # c_cru_tap_step: clicks stock 2 km/h (held button jumps in tens via ch_on)
           (0x70894, 35 * 128))            # c_cru_tap_delta_max, stock 20 km/h: room for three jumps ahead of the car
+ONE_TOUCH_STARTER = (0x7075A, 200)        # c_starter_keyoff_abort: 2.0 s one-touch crank (safe on p3 because ct_on cuts on clutch-up)
 TIP_IN = (0x922D8, 0x922E4, 0x922F0)      # descriptors of the pass maps, rpm x gear, u8
 
 
@@ -134,6 +135,9 @@ def calibration(source: bytes, values=None, patches=PATCHES, ramps=1.0, check_ov
     if values["ch_on"] == 1:
         for a, v in CRUISE:
             img[a - 0x70000:a - 0x70000 + 2] = v.to_bytes(2, "little")
+    if values.get("ct_on") == 1:
+        a, v = ONE_TOUCH_STARTER
+        img[a - 0x70000:a - 0x70000 + 2] = v.to_bytes(2, "little")
     for p in patches:
         for i in p.items:
             d, o = i.encode(values[i.name]), i.address - 0x70000

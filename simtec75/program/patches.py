@@ -37,11 +37,11 @@ FW = {                         # routines and variables of the stock program (ec
     "v_tq_target": 0xE4E6, "v_tq_loss": 0xE646, "v_tq_loss_f": 0xE648, "v_ac_torque": 0xE5F6, "v_ac_flags": 0xFD9A,
     "v_tq_damped": 0xE58A, "v_tq_damped_prev": 0xE5BA, "v_tq_ind_req": 0xE588, "v_tq_damp_lag": 0xE58C, "v_res_slot": 0xE4EE,
     "v_oil_temp": 0xCB19, "v_ubatt": 0xCD3A,
-    "v_cam_exh_tgt": 0xD63C, "v_cam_in_tgt": 0xD508, "v_cam_in_flt": 0xD40C, "v_cam_in_pos_filt": 0xD41E, "v_cam_ex_pos_filt": 0xD552,
+    "v_cam_exh_tgt": 0xD63C, "v_cam_ex_tgt_raw": 0xD63D, "v_cam_in_tgt": 0xD508, "v_cam_in_flt": 0xD40C, "v_cam_in_pos_filt": 0xD41E, "v_cam_ex_pos_filt": 0xD552,
     "v_cam_load": 0xD402, "c_cam_exh_park": 0x0103, "cam_load_fault_snap": 0xBF856,
     # p3 Phase 2 stock symbols (cruise, fuel cut, crank fuel, telemetry, KWP2000 $3D)
-    "cru_cancel_conditions": 0xB35D2, "cru_state_machine": 0xB3ED2, "v_cru_flags": 0xFD3C, "v_cru_cmd": 0xC7BD,
-    "v_cru_demand": 0xD18E, "v_cru_vtarget": 0xD19C, "v_veh_speed_f": 0xD1AC,
+    "cru_cancel_conditions": 0xB35D2, "cru_deviation_cancel": 0xB379C, "cru_state_machine": 0xB3ED2, "v_cru_flags": 0xFD3C, "v_cru_cmd": 0xC7BD,
+    "v_cru_demand": 0xD18E, "v_cru_rpm_speed_ratio": 0xD184, "v_cru_ratio_engaged": 0xD19E, "v_cru_vtarget": 0xD19C, "v_veh_speed_f": 0xD1AC,
     "fuel_cut_pattern": 0xBB0DC, "v_cyl_cut_pattern": 0xC92F, "v_inj_skip_req": 0xF6C2,
     "v_start_prime_qty": 0xF6B6, "v_inj_quantity": 0xF6B2,
     "v_knk_retard_cyl": 0xCA5A, "v_misf_cyl_cnt": 0xE3F8, "v_lam_stft": 0xF464, "v_lam_ltft_mul": 0xF470, "v_air_charge_pred": 0xD6DE,
@@ -690,7 +690,7 @@ held_store:
 CLUTCH_START = Patch(
     "clutch_start",
     ((0xCE35E, "f3f242cb", "start_count"), (0xCE4AE, "f3f23fcb", "start_allowed"), (0xCE43A, "f2fc4ee4", "start_goes_on"),
-     (0xD5ED6, "f6f4b6f6", "prime_cut"), (0xD60EC, "f6f9b2f6", "crank_cut"), (0xD5B12, "da0bdcb0", "seg_cut")),
+     (0xD5ED6, "f6f4b6f6", "prime_cut"), (0xD60EC, "f6f9b2f6", "crank_cut"), (0xD0D00, "da0bdcb0", "seg_cut")),
     items=(
         Item("ct_on", 0x5A, "b", 0xFF, "1 = the starter needs the clutch pedal"),
         Item("ct_hold", 0x5C, "w", 0, "key held this long starts without it, 10 ms"),
@@ -863,7 +863,7 @@ cc_stock:
     mov   [v_inj_quantity],r9
     rets
 
-seg_cut:                                ; 0d5b12: calls fuel_cut_pattern in crank segment dispatcher
+seg_cut:                                ; 0d0d00: calls fuel_cut_pattern in tq_cyl_cut_apply (every 10 ms, incl. cranking)
     calls fuel_cut_pattern
     movbz r4,[op_st]
     and   r4,#2
@@ -880,12 +880,13 @@ FAN_LEAD = Patch(
     "fan_lead", ((0xB65A8, "da0b3c66", "fan_step"), (0xB6744, "f3fc05c8", "fan_relay_b"), (0xB674E, "c2fc05c8", "fan_relay_w")),
     items=(
         Item("fl_dly", 0x26, "b", 0xFF, "relay this many 100 ms passes after the torque; 0 or 0xFF = together"),
-        Item("fi_on", 0x88, "b", 0xFF, "1 = short decaying inrush pulse when fan relay closes"),
+        Item("fi_on", 0x88, "b", 0xFF, "1 = short decaying inrush pulse 100 ms before fan relay closes"),
         Item("fi_nm", 0x89, "b", 0, "fan inrush pulse amplitude in whole Nm (4 = +4.0 Nm)"),
     ),
     source="""
 ; The fan stage 0xC805 changes as before and with it the torque for the fan (tq_fan_load). Only the relays follow a rising stage later.
-; When fl_stage actually steps UP (exact tick the fan relay closes), triggers a short decaying inrush pulse fi_tq.
+; When fl_stage steps UP (100 ms before cool_fan_output closes the relay on the next pass), triggers a short decaying inrush pulse fi_tq
+; so intake air fills just ahead of the electrical load hit.
 fan_step:                           ; in place of the only call of cool_fan_output, every 100 ms
     calls pub_lv_ensure
     calls fan_output                ; the relays use fl_stage of the pass before
@@ -1741,19 +1742,34 @@ floor_add:
     jmp   ne,fl_after_ls
     mov   r12,[v_rpm]
     cmp   r12,[v_idle_target]
-    jmp   c,fl_after_ls
+    jmp   ule,fl_after_ls
+    sub   r12,[v_idle_target]       ; r12 = drpm above idle_target (> 0)
+    push  r12
     mov   r12,[v_idle_tq_i]
     cmp   r12,#0
-    jmp   sle,fl_after_ls
+    jmp   sle,ns_pop_skip
     movbz r13,[v_pedal_pos]
     cmp   r13,#0
-    jmp   eq,fl_after_ls
+    jmp   eq,ns_pop_skip
     movbz r5,[lv_ls_ns_gain]
     mulu  r13,r5
     mov   r13,[mdl]
     cmp   r13,r12
-    jmp   ule,ns_cut
+    jmp   ule,ns_blend
     mov   r13,r12
+ns_blend:
+    pop   r12                       ; r12 = drpm above idle_target
+    cmp   r12,#128
+    jmp   nc,ns_cut                 ; >= +128 rpm above idle target -> 100% handoff
+    push  r4                        ; save candidate v_tq_min across mul_shr_sat
+    mov   r14,#7                    ; smooth linear blend: (cut * drpm) >> 7
+    calls mul_shr_sat
+    mov   r13,r4
+    pop   r4
+    jmp   uc,ns_cut
+ns_pop_skip:
+    pop   r12
+    jmp   uc,fl_after_ls
 ns_cut:
     mov   r12,r4
     calls sub_sat_s16
@@ -1965,7 +1981,16 @@ idle_i_freeze:
     mov   r4,[v_idle_tq_i]
     cmp   r4,r8
     jmp   sge,iz_done               ; moving up or unchanged: keep it
-    mov   [v_idle_tq_i],r8          ; tried to wind negative while coasting -> freeze!
+    cmp   r4,#0
+    jmp   sge,iz_done               ; still >= 0 Nm: allow positive idle-I to unwind cleanly back to 0!
+    cmp   r8,#0
+    jmp   slt,iz_restore            ; was already negative: hold previous value
+    mov   [v_idle_tq_i],zeros       ; crossed from >= 0 into negative: stop cleanly at 0 Nm
+    mov   [v_idle_i_acc],zeros
+    mov   [v_idle_i_acc_lo],zeros
+    jmp   uc,iz_done
+iz_restore:
+    mov   [v_idle_tq_i],r8          ; tried to wind further negative while coasting -> freeze!
     mov   [v_idle_i_acc],r8
     mov   [v_idle_i_acc_lo],r9
 iz_done:
@@ -2093,8 +2118,9 @@ cg_done:
 
 CRUISE_PLUS = Patch(
     "cruise_plus",
-    ((0xB3396, "da0bd235", "cru_cancel_wrap"), (0xB3454, "da0bd23e", "cru_sm_wrap"),
-     (0xB3486, "da0bd23e", "cru_sm_wrap"), (0xCE742, "da0d2022", "pub_cruise_maxsel")),
+    ((0xB3396, "da0bd235", "cru_cancel_wrap"), (0xB339A, "da0b9c37", "cru_dev_wrap"),
+     (0xB3454, "da0bd23e", "cru_sm_wrap"), (0xB3486, "da0bd23e", "cru_sm_wrap"),
+     (0xCE742, "da0d2022", "pub_cruise_maxsel")),
     items=(
         Item("cr_sh_on", 0x93, "b", 0xFF, "1 = keep cruise armed across quick manual gear shifts (pauses torque immediately)"),
         Item("cr_cl_max", 0x94, "w", 0, "max clutch hold before cruise cancels, 10 ms (350 = 3.5 s)"),
@@ -2104,6 +2130,7 @@ CRUISE_PLUS = Patch(
     ),
     source="""
 ; Hook 0xB3396 (cru_cancel_conditions, 10 ms): allows quick manual gear shifts without dropping cruise.
+; cr_cl_hold encoding: 0 = normal, 1 = clutch pressed during shift window, 2..51 = 500 ms post-release ratio settle.
 ; Brake, fault, speed < 25 km/h, or clutch held > lv_cr_cl_max always cancel immediately.
 cru_cancel_wrap:
     calls pub_lv_ensure
@@ -2138,7 +2165,8 @@ ccw_clutch_up:
     movb  rl4,[cr_cl_hold]
     cmpb  rl4,#1
     jmp   ne,ccw_clr_stock
-    movb  [cr_cl_hold],zeros
+    movb  rl4,#51                   ; 500 ms post-release ratio settle window (51..2 -> 0, never hits 1)
+    movb  [cr_cl_hold],rl4
     mov   [cr_cl_tmr],zeros
     mov   [cr_dmd_f],zeros          ; ramp torque smoothly back in for the new gear
     mov   [v_cru_demand],zeros      ; drop stale demand during the 0-90 ms before 100 ms PI re-seeds
@@ -2163,7 +2191,71 @@ ccw_clr:
     mov   [cr_cl_tmr],zeros
     rets
 
-; Hook 0xB3454 / 0xB3486 (cru_state_machine): detect clean stalk Cancel (no brake, no fault) to arm smooth glide-off.
+; Hook 0xB339A (cru_deviation_cancel, 10 ms): keeps cruise alive across manual gear shifts by:
+; (1) ignoring neutral/gear<2 while clutch is down (cr_cl_hold == 1) and transient gear==0 for 200 ms after release
+;     (shifting into 1st gear ALWAYS cancels immediately on release!),
+; (2) re-latching v_cru_ratio_engaged to the new gear's rpm/speed ratio across the shift and 500 ms settle window,
+; while keeping ubatt, overspeed, underspeed, and brake/fault checks 100% live.
+cru_dev_wrap:
+    calls pub_lv_ensure
+    movb  rl4,[lv_cr_sh_on]
+    cmpb  rl4,#1
+    jmp   ne,cdw_stock
+    movb  rl4,[v_trans_mode]
+    cmpb  rl4,#0
+    jmp   ne,cdw_stock
+    jnb   v_cru_flags.14,cdw_clr_stock
+    jb    v_clutch_flags.8,cdw_clr_stock
+    jb    v_clutch_flags.9,cdw_clr_stock
+    movbz r4,[cr_cl_hold]
+    cmp   r4,#0
+    jmp   eq,cdw_stock
+    push  r8
+    push  r9
+    movbz r8,[v_gear]               ; save real v_gear
+    movbz r9,[v_trans_mode]         ; save real v_trans_mode (0)
+    cmp   r4,#1
+    jmp   eq,cdw_clutch_down
+    ; Post-release settle (cr_cl_hold = 51..2 -> decrement, mapping 1 -> 0)
+    sub   r4,#1
+    cmp   r4,#1
+    jmp   ugt,cdw_rel_store
+    mov   r4,#0
+cdw_rel_store:
+    movb  [cr_cl_hold],rl4
+    cmp   r4,#31                    ; first ~200 ms after clutch release: tolerate transient gear==0 (NOT gear==1!)
+    jmp   c,cdw_run_masked
+    cmp   r8,#0
+    jmp   ne,cdw_run_masked
+    movb  rl4,#2
+    movb  [v_gear],rl4
+    jmp   uc,cdw_run_masked
+cdw_clutch_down:
+    cmp   r8,#2
+    jmp   nc,cdw_run_masked
+    movb  rl4,#2                    ; while clutch is pressed in shift window, don't trip gear < 2
+    movb  [v_gear],rl4
+cdw_run_masked:
+    movb  rl4,#1                    ; Easytronic mode inside cru_deviation_cancel skips manual ratio-dev check only
+    movb  [v_trans_mode],rl4
+    calls cru_deviation_cancel
+    mov   r4,r9
+    movb  [v_trans_mode],rl4
+    mov   r4,r8
+    movb  [v_gear],rl4
+    mov   r4,[v_cru_rpm_speed_ratio]
+    mov   [v_cru_ratio_engaged],r4  ; latch live ratio so new gear matches cleanly once settle ends
+    pop   r9
+    pop   r8
+    rets
+cdw_clr_stock:
+    movb  [cr_cl_hold],zeros
+cdw_stock:
+    calls cru_deviation_cancel
+    rets
+
+; Hook 0xB3454 / 0xB3486 (cru_state_machine): detect clean stalk Cancel (cmd == 1 ONLY, no brake/fault/deviation suspend)
+; to arm smooth glide-off. Hardware cancels (FD3C.8) and safety suspends (cmd == 2 / FD3C.9) ALWAYS cut immediately.
 cru_sm_wrap:
     calls pub_lv_ensure
     movb  rl4,[lv_cr_so_on]
@@ -2171,14 +2263,12 @@ cru_sm_wrap:
     jmp   ne,csm_call
     jnb   v_cru_flags.14,csm_call
     jb    v_cru_flags.8,csm_call    ; hardware/brake/clutch/fault cancel -> never glide!
+    jb    v_cru_flags.9,csm_call    ; overspeed/underspeed/ubatt/ratio/gear suspend -> never glide!
     jb    v_clutch_flags.8,csm_call
     jb    v_clutch_flags.9,csm_call
     movb  rl4,[v_cru_cmd]
-    cmpb  rl4,#1
-    jmp   eq,csm_arm
-    cmpb  rl4,#2
+    cmpb  rl4,#1                    ; stalk Cancel ONLY (never cmd == 2 suspend!)
     jmp   ne,csm_call
-csm_arm:
     mov   r4,[cr_dmd_f]
     cmp   r4,#0
     jmp   eq,csm_call
@@ -2736,7 +2826,7 @@ res_done:
 """)
 
 VVT_OIL_PARK = Patch(
-    "vvt_oil_park", ((0xC1C54, "f3fc0cd4", "oil_cam_park"),),
+    "vvt_oil_park", ((0xC1A32, "c2fc3dd6", "oil_cam_park"),),
     items=(
         Item("op_on", 0x7F, "b", 0xFF, "1 = Ford SIM29 C2 hot-oil exhaust cam park protection"),
         Item("op_lo", 0x80, "b", 0xFF, "low-RPM park oil temp, raw - 40 C (146 = 106 C)"),
@@ -2744,7 +2834,8 @@ VVT_OIL_PARK = Patch(
         Item("op_rpm", 0x82, "b", 0, "low-RPM ceiling for op_lo, rpm / 32 (44 = 1408 rpm)"),
     ),
     source="""
-; After v_cam_exh_tgt (0xD63C) is finalized: park the exhaust phaser (c_cam_exh_park = 171) if oil is too hot.
+; Hook 0xC1A32 (movbz r12, v_cam_ex_tgt_raw, gated by v_cam_ex_struct == 0) right BEFORE stock slew & PT1 filter:
+; feeds c_cam_exh_park (171) into the factory ramp limiter when oil is too hot so entering AND exiting park ramp smoothly.
 oil_cam_park:
     calls pub_lv_ensure
     movb  rl4,[lv_op_on]
@@ -2784,10 +2875,10 @@ op_set:
     movb  rl4,#1
     movb  [op_act],rl4
 op_park:
-    movb  rl4,[c_cam_exh_park]
-    movb  [v_cam_exh_tgt],rl4
+    movbz r12,[c_cam_exh_park]      ; return park angle into stock slew/PT1 filter
+    rets
 op_exit:
-    movb  rl6,[v_cam_in_flt]        ; replaced instruction: sets exact zero flag for jmpr cc_NE
+    movbz r12,[v_cam_ex_tgt_raw]    ; replaced instruction: normal unparked raw target into stock slew/PT1
     rets
 """)
 

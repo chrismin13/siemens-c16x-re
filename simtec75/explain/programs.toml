@@ -45,10 +45,10 @@ cal = "program/out/SA58300A_v12_p3.dr"
 summary = "Builds on v12 with every proven p2 feature plus smoother low-speed throttle control (10 ms pedal, 4x finer bottom pedal, S-curve across drivetrain slack, Damping Air Reserve), anti-stacking and instant low-rev spark cushion, silky fuel-cut return to idle, instant A/C and electrical-load catches, cold-only high-idle glide, hot-oil camshaft protection, cruise shift survival and gentle Cancel, delayed crank pre-prime, safe oil-prime mode, rich telemetry, and live on-the-fly RAM adjustment."
 cal_notes = [
   "All of v12's tuned maps (pedal, ramps, idle, cams, cooling, spark, knock, fueling) stay untouched — unlike p2, Normal tip-in ramps are NOT stretched.",
-  "Only one regular calibration setting changes vs v12: cruise single-click step returns from 10 km/h to 2 km/h because holding + or − now jumps cleanly by 10 km/h.",
+  "Two regular calibration settings change vs v12: cruise single-click step returns from 10 km/h to 2 km/h (holding + or − now jumps cleanly by 10 km/h), and the one-touch starter timeout is set to 2.0 s (safe on p3 because releasing the clutch cuts cranking immediately).",
   "Every new feature has its own switch byte. Leaving any switch off or blank runs bit-for-bit identical to the Factory program.",
 ]
-tested = "Passes static safety lint, 46 emulator/audit/fuzz tests (97.1% instruction coverage), 46 flasher tests, and 36 extreme safety-monitor stress tests with 0 faults. Must be bench-tested on a spare ECU before going on the car."
+tested = "Passes static safety lint, 48 emulator/audit/fuzz/regression tests, 46 flasher tests, and 36 extreme safety-monitor stress tests with 0 faults. Must be bench-tested on a spare ECU before going on the car."
 
 
 # =================================================================================================
