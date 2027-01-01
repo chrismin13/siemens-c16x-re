@@ -661,13 +661,21 @@ class Program(unittest.TestCase):
         self.assertGreater(jump_off, 200)          # stock jumps >6 Nm in one 10 ms step
         self.assertLessEqual(jump_on, 45)          # ramped to <=1.4 Nm/10 ms
         self.assertEqual(act_after_tap, 0)         # touching gas cancels ramp immediately
-        # Clutch-in or steep RPM plunge (<= -608 rpm/s) must also cancel fc_on immediately (zero stall delay!)
-        for setup in ("clutch", "neutral", "plunge"):
+        # Touching the top-of-travel clutch switch while still coupled (in gear, not plunging) must NOT
+        # snap torque early; actual decoupling (neutral or steep RPM plunge <= -608 rpm/s) aborts immediately.
+        c = Cpu(self.img, cal_on)
+        c.call(self.label("ram_clear", "ram_clear"))
+        c["FDBE"] = 4; c["E15A"] = 1100; c["E16A"] = 780
+        c.b[0xCBC5] = 3; c["FD40"] = (1 << 7); c.b[0xCADB] = 250  # gentle -192 rpm/s while coupled
+        c.b[FW["fc_act"]] = 1; c.s[FW["fc_out"]] = -400; c.s["E4D6"] = 100
+        c.call(self.label("idle_support", "support_floor"))
+        self.assertEqual(c.b[FW["fc_act"]], 1, "top-of-travel clutch switch alone must not snap fc_on")
+        for setup in ("neutral", "plunge"):
             c = Cpu(self.img, cal_on)
             c.call(self.label("ram_clear", "ram_clear"))
             c["FDBE"] = 4; c["E15A"] = 1100; c["E16A"] = 780
             c.b[0xCBC5] = 0 if setup == "neutral" else 3
-            c["FD40"] = (1 << 7) if setup == "clutch" else 0
+            c["FD40"] = 0
             c.b[0xCADB] = (256 - 20) if setup == "plunge" else 0
             c.b[FW["fc_act"]] = 1; c.s[FW["fc_out"]] = -400; c.s["E4D6"] = 100
             c.call(self.label("idle_support", "support_floor"))

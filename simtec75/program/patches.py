@@ -1796,14 +1796,13 @@ fl_after_lc:
     jb    v_eng_flags.0,fc_stop
     jb    v_eng_flags.1,fc_stop
     jb    v_eng_flags.5,fc_stop
-    jb    v_clutch_flags.7,fc_stop  ; clutch pressed -> immediate full anti-stall floor!
     movbz r4,[v_gear]
     cmp   r4,#0
     jmp   eq,fc_stop                ; neutral -> immediate full floor (no plunge delay!)
     movbz r4,[v_rpm_grad]
     cmp   r4,#128
     jmp   c,fc_grad_ok              ; 0..127 = rising/flat -> OK
-    cmp   r4,#237                   ; signed -128..-19 (falling <= -608 rpm/s) -> immediate full floor!
+    cmp   r4,#237                   ; signed -128..-19 (falling <= -608 rpm/s, i.e. clutch truly disengaged) -> immediate full floor!
     jmp   ule,fc_stop
 fc_grad_ok:
     movbz r4,[v_pedal_pos]
